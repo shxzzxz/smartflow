@@ -12,7 +12,15 @@ import 'app_header_control_surface.dart';
 import 'app_header_select_button.dart';
 import 'app_select.dart';
 
-enum AppSegmentedControlVariant { filled, frosted, header, adaptiveHeader }
+enum AppSegmentedControlVariant {
+  filled,
+  translucent,
+  frosted,
+  header,
+  adaptiveHeader,
+}
+
+enum AppSegmentedControlLayout { compact, expanded }
 
 class AppSegment<T> {
   const AppSegment({required this.value, required this.label});
@@ -31,6 +39,7 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
     super.key,
     this.textStyle,
     this.variant = AppSegmentedControlVariant.filled,
+    this.layout = AppSegmentedControlLayout.compact,
   }) : assert(segments.length >= 2, '分段控件至少需要两个选项');
 
   final List<AppSegment<T>> segments;
@@ -38,6 +47,9 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
   final TextStyle? textStyle;
   final AppSegmentedControlVariant variant;
+
+  /// 铺满有界的可用宽度；标签放不下时保留最小项宽并允许横向滚动。
+  final AppSegmentedControlLayout layout;
 
   static const _slideDuration = Duration(milliseconds: 200);
   static const _slideCurve = Curves.easeOutCubic;
@@ -73,12 +85,14 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
             .copyWith(color: colors.onSurfaceVariant);
     final cellSize = _measureCell(context, selectedStyle);
 
-    if (variant == AppSegmentedControlVariant.adaptiveHeader) {
+    if (variant == AppSegmentedControlVariant.adaptiveHeader ||
+        layout == AppSegmentedControlLayout.expanded) {
       return LayoutBuilder(
         builder: (context, constraints) {
-          final width =
+          final minimumWidth =
               cellSize.width * segments.length + AppSpacing.space2 * 2;
-          if (width > constraints.maxWidth) {
+          if (variant == AppSegmentedControlVariant.adaptiveHeader &&
+              minimumWidth > constraints.maxWidth) {
             final current = segments.firstWhere(
               (segment) => segment.value == selected,
             );
@@ -98,13 +112,33 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
               ),
             );
           }
-          return _buildControl(
+          final expanded =
+              layout == AppSegmentedControlLayout.expanded &&
+              constraints.hasBoundedWidth;
+          final fittedCellSize = expanded
+              ? Size(
+                  math.max(
+                    cellSize.width,
+                    (constraints.maxWidth - AppSpacing.space2 * 2) /
+                        segments.length,
+                  ),
+                  cellSize.height,
+                )
+              : cellSize;
+          final control = _buildControl(
             context,
-            cellSize,
+            fittedCellSize,
             selectedStyle,
             unselectedStyle,
             frosted,
           );
+          if (expanded && minimumWidth > constraints.maxWidth) {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: control,
+            );
+          }
+          return control;
         },
       );
     }
@@ -124,7 +158,9 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
     TextStyle unselectedStyle,
     bool frosted,
   ) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final translucent = variant == AppSegmentedControlVariant.translucent;
     final headerTypography = _isHeader || frosted;
     final selectedIndex = segments.indexWhere(
       (segment) => segment.value == selected,
@@ -149,6 +185,8 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
                       ? colors.primary.withValues(
                           alpha: AppComponentTokens.selectedContainerOpacity,
                         )
+                      : translucent && theme.brightness == Brightness.dark
+                      ? colors.surfaceContainerHigh
                       : colors.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(AppRadius.radiusFull),
                   boxShadow: headerTypography
@@ -192,7 +230,11 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
     }
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
+        color: translucent
+            ? colors.surfaceContainerLowest.withValues(
+                alpha: AppComponentTokens.segmentedControlTrackOpacity,
+              )
+            : colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppRadius.radiusFull),
       ),
       child: control,
@@ -223,9 +265,10 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
     return Size(
       width + horizontalPadding * 2,
       math.max(
-        variant != AppSegmentedControlVariant.filled
-            ? AppSpacing.space32
-            : AppSpacing.space28,
+        variant == AppSegmentedControlVariant.filled ||
+                variant == AppSegmentedControlVariant.translucent
+            ? AppSpacing.space28
+            : AppSpacing.space32,
         height + AppSpacing.space6 * 2,
       ),
     );

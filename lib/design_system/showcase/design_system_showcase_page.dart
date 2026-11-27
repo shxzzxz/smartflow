@@ -1285,6 +1285,17 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
       spacing: AppSpacing.space12,
       children: [
         AppSlidingSegmentedControl<int>(
+          variant: AppSegmentedControlVariant.translucent,
+          layout: AppSegmentedControlLayout.expanded,
+          segments: const [
+            AppSegment(value: 0, label: '本月'),
+            AppSegment(value: 1, label: '年度'),
+            AppSegment(value: 2, label: '自定义'),
+          ],
+          selected: _selectedSegment,
+          onChanged: (value) => setState(() => _selectedSegment = value),
+        ),
+        AppSlidingSegmentedControl<int>(
           segments: const [
             AppSegment(value: 0, label: '本月'),
             AppSegment(value: 1, label: '年度'),

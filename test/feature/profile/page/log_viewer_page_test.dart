@@ -6,6 +6,7 @@ import 'package:smartflow/application/shared/app_appearance_settings.dart';
 import 'package:smartflow/core/logging/app_log_reader.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/widget/app_page_header.dart';
+import 'package:smartflow/design_system/widget/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/app_surface.dart';
 import 'package:smartflow/feature/profile/page/log_viewer_page.dart';
 import 'package:smartflow/feature/profile/view_model/log_viewer_view_model.dart';
@@ -14,6 +15,7 @@ void main() {
   for (final config in [
     (width: 320.0, dark: false, style: AppHeaderStyle.frostedGlass, scale: 1.0),
     (width: 320.0, dark: true, style: AppHeaderStyle.classic, scale: 1.5),
+    (width: 320.0, dark: false, style: AppHeaderStyle.classic, scale: 2.0),
     (width: 1200.0, dark: false, style: AppHeaderStyle.classic, scale: 1.0),
     (width: 390.0, dark: true, style: AppHeaderStyle.frostedGlass, scale: 1.5),
   ]) {
@@ -35,6 +37,11 @@ void main() {
       expect(header.width, config.width);
       expect(header.top, 24);
       expect(tester.getCenter(find.text('日志')).dx, config.width / 2);
+      final filters = tester.getRect(
+        find.byType(AppSlidingSegmentedControl<LogLevelFilter>),
+      );
+      expect(filters.left, 16);
+      expect(filters.right, config.width - 16);
       final card = tester.getRect(find.byType(AppSurface));
       expect(card.left, 16);
       expect(card.right, config.width - 16);

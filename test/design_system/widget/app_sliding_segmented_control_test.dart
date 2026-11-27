@@ -14,6 +14,7 @@ void main() {
     bool enabled = true,
     double? width,
     AppSegmentedControlVariant variant = AppSegmentedControlVariant.filled,
+    AppSegmentedControlLayout layout = AppSegmentedControlLayout.compact,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -30,6 +31,7 @@ void main() {
               width: width,
               child: AppSlidingSegmentedControl<int>(
                 variant: variant,
+                layout: layout,
                 segments: const [
                   AppSegment(value: 0, label: '支出'),
                   AppSegment(value: 1, label: '收入'),
@@ -143,7 +145,9 @@ void main() {
     }
   });
 
-  testWidgets('fits five filter options on a narrow phone', (tester) async {
+  testWidgets('expands five filters and keeps the full row tappable', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -159,6 +163,8 @@ void main() {
             child: Align(
               alignment: Alignment.centerLeft,
               child: AppSlidingSegmentedControl<int>(
+                variant: AppSegmentedControlVariant.translucent,
+                layout: AppSegmentedControlLayout.expanded,
                 segments: const [
                   AppSegment(value: 0, label: '全部'),
                   AppSegment(value: 1, label: '调试'),
@@ -176,12 +182,48 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(
-      tester.getSize(find.byType(AppSlidingSegmentedControl<int>)).width,
-      lessThanOrEqualTo(280),
+    final control = tester.getRect(
+      find.byType(AppSlidingSegmentedControl<int>),
     );
-    await tester.tap(find.text('错误'));
+    expect(control.width, 280);
+    final centers = [
+      for (final label in ['全部', '调试', '信息', '警告', '错误'])
+        tester.getCenter(find.text(label)).dx,
+    ];
+    for (var index = 2; index < centers.length; index++) {
+      expect(
+        centers[index] - centers[index - 1],
+        moreOrLessEquals(centers[1] - centers[0], epsilon: 0.5),
+      );
+    }
+    await tester.tapAt(Offset(control.right - 8, control.center.dy));
     expect(selected, 4);
+  });
+
+  testWidgets('expanded layout keeps large labels reachable by scrolling', (
+    tester,
+  ) async {
+    int? selected;
+    await pumpControl(
+      tester,
+      selected: 0,
+      width: 150,
+      textScaler: const TextScaler.linear(2),
+      variant: AppSegmentedControlVariant.translucent,
+      layout: AppSegmentedControlLayout.expanded,
+      onChanged: (value) => selected = value,
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(-300, 0),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('对比'));
+    expect(selected, 2);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('adaptive header uses the available width and text size', (
