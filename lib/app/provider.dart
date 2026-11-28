@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:logging/logging.dart';
 import '../application/analytics/analytics_command_api.dart';
@@ -146,11 +148,17 @@ import '../application/shared/transaction_runner.dart';
 import '../application/shared/update_channel_store.dart';
 import '../application/shared/app_data_refresh.dart';
 import '../application/data_management/backup/backup_service.dart';
+import '../application/data_management/backup/command/automatic_backup_service.dart';
+import '../application/data_management/backup/port/automatic_backup_state_store.dart';
+import '../application/data_management/backup/port/automatic_backup_storage.dart';
+import '../application/data_management/task/automatic_backup_task.dart';
 import '../application/data_management/icons/port/user_business_icon_store.dart';
 import '../infrastructure/data_management/icons/platform_user_business_icon_store.dart';
 import '../infrastructure/data_management/backup/drift_backup_gateway.dart';
 import '../application/data_management/backup/backup_archive.dart';
 import '../infrastructure/data_management/backup/platform_backup_archive.dart';
+import '../infrastructure/data_management/backup/drift_automatic_backup_state_store.dart';
+import '../infrastructure/data_management/backup/platform_automatic_backup_storage.dart';
 import '../core/id/id_generator.dart';
 import '../application/insurance/attachment/port/insurance_attachment_storage.dart';
 import '../application/insurance/commercial_insurance/command/commercial_insurance_app_service.dart';
@@ -481,6 +489,29 @@ final userBusinessIconStoreProvider = Provider<UserBusinessIconStore>((ref) {
 
 final backupArchivePortProvider = Provider<BackupArchivePort>((ref) {
   return const PlatformBackupArchive();
+});
+
+final automaticBackupCoordinatorProvider = Provider<AutomaticBackupCoordinator>(
+  (ref) => AutomaticBackupCoordinator(),
+);
+
+final automaticBackupStateStoreProvider = Provider<AutomaticBackupStateStore>(
+  (ref) => DriftAutomaticBackupStateStore(ref.watch(appDatabaseProvider)),
+);
+
+final automaticBackupStorageProvider = Provider<AutomaticBackupStorage>(
+  (ref) => PlatformAutomaticBackupStorage(),
+);
+
+final automaticBackupServiceProvider = Provider<AutomaticBackupService>((ref) {
+  final service = AutomaticBackupService(
+    backup: ref.watch(backupServiceProvider),
+    stateStore: ref.watch(automaticBackupStateStoreProvider),
+    storage: ref.watch(automaticBackupStorageProvider),
+    coordinator: ref.watch(automaticBackupCoordinatorProvider),
+  );
+  ref.onDispose(service.close);
+  return service;
 });
 
 final appDataRefreshProvider = Provider<AppDataRefresh>((ref) {
@@ -1157,6 +1188,7 @@ AmortizationGenerationTask amortizationGenerationTask(Ref ref) {
 
 @Riverpod(keepAlive: true)
 PullTaskScheduler pullTaskScheduler(Ref ref) {
+  final automaticBackup = ref.watch(automaticBackupServiceProvider);
   final scheduler = PullTaskScheduler(
     tasks: [
       DateBoundaryTask(
@@ -1174,8 +1206,33 @@ PullTaskScheduler pullTaskScheduler(Ref ref) {
       ),
       ref.watch(repaymentReminderTaskProvider),
       ref.watch(notificationVisibilityTaskProvider),
+      AutomaticBackupTask(automaticBackup),
     ],
   );
+  var disposed = false;
+  var revision = 0;
+  Future<void> updateBackupSchedule() async {
+    final currentRevision = ++revision;
+    try {
+      final next = await automaticBackup.nextCheckAt();
+      if (!disposed && currentRevision == revision) {
+        scheduler.updateTaskSchedule(AutomaticBackupTask.taskKey, next);
+      }
+    } on Exception catch (error, stackTrace) {
+      Logger(
+        'app.tasks',
+      ).warning('Cannot update automatic backup schedule.', error, stackTrace);
+    }
+  }
+
+  final backupChanges = automaticBackup.changes.listen(
+    (_) => unawaited(updateBackupSchedule()),
+  );
+  unawaited(updateBackupSchedule());
+  ref.onDispose(() {
+    disposed = true;
+    backupChanges.cancel();
+  });
   ref.onDispose(scheduler.dispose);
   return scheduler;
 }

@@ -14,12 +14,22 @@ void main() {
       addTearDown(container.dispose);
       final icons = container.read(userBusinessIconStoreProvider);
       final backup = container.read(backupServiceProvider);
+      final automatic = container.read(automaticBackupServiceProvider);
+      final coordinator = container.read(automaticBackupCoordinatorProvider);
 
       container.read(appDataRefreshProvider).refresh();
       await container.pump();
 
       expect(container.read(userBusinessIconStoreProvider), isNot(same(icons)));
       expect(container.read(backupServiceProvider), isNot(same(backup)));
+      expect(
+        container.read(automaticBackupServiceProvider),
+        isNot(same(automatic)),
+      );
+      expect(
+        container.read(automaticBackupCoordinatorProvider),
+        same(coordinator),
+      );
     },
   );
 }

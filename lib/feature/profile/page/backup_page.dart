@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../application/data_management/backup/backup_service.dart';
+import '../../../application/data_management/backup/automatic_backup_models.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_page_header.dart';
@@ -11,6 +12,7 @@ import '../../../design_system/widget/app_submit_button.dart';
 import '../../../design_system/widget/app_surface.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/backup_view_model.dart';
+import '../widget/automatic_backup_section.dart';
 import '../../../design_system/widget/app_scaffold.dart';
 
 class BackupPage extends ConsumerWidget {
@@ -34,6 +36,11 @@ class BackupPage extends ConsumerWidget {
                   AppSpacing.space24,
                 ),
                 children: [
+                  const AppStatusBanner(
+                    tone: AppStatusBannerTone.warning,
+                    message: '恢复会整体替换当前数据。恢复前请先导出一份安全快照。',
+                  ),
+                  const SizedBox(height: AppSpacing.space16),
                   AppSurface(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.space16),
@@ -41,12 +48,12 @@ class BackupPage extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            '完整快照',
+                            '手动备份',
                             style: context.appTextStyles.sectionTitleStrong,
                           ),
                           const SizedBox(height: AppSpacing.space8),
                           Text(
-                            '备份包含账务、信贷和导入数据，使用原始 ID 与时间保存。移动端将备份保存为 ZIP 文件。',
+                            '备份包含全部账本的业务数据、用户偏好和用户图标，保存为 ZIP 文件。',
                             style: context.appTextStyles.listSupporting
                                 .copyWith(
                                   color: Theme.of(
@@ -58,7 +65,7 @@ class BackupPage extends ConsumerWidget {
                           AppSubmitButton(
                             label: '导出备份',
                             loading: state.busy,
-                            onPressed: state.busy
+                            onPressed: state.working
                                 ? null
                                 : () => ref
                                       .read(backupViewModelProvider.notifier)
@@ -66,7 +73,7 @@ class BackupPage extends ConsumerWidget {
                           ),
                           const SizedBox(height: AppSpacing.space8),
                           OutlinedButton.icon(
-                            onPressed: state.busy
+                            onPressed: state.working
                                 ? null
                                 : () => _restore(context, ref),
                             icon: const Icon(RemixIcons.download_2_line),
@@ -75,6 +82,10 @@ class BackupPage extends ConsumerWidget {
                         ],
                       ),
                     ),
+                  ),
+                  const SizedBox(height: AppSpacing.space16),
+                  AutomaticBackupSection(
+                    onRestore: (entry) => _restore(context, ref, entry: entry),
                   ),
                   if (state.message != null) ...[
                     const SizedBox(height: AppSpacing.space16),
@@ -90,11 +101,6 @@ class BackupPage extends ConsumerWidget {
                       tone: AppStatusBannerTone.danger,
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.space16),
-                  const AppStatusBanner(
-                    tone: AppStatusBannerTone.warning,
-                    message: '恢复会整体替换当前数据。恢复前请先导出一份安全快照。',
-                  ),
                 ],
               ),
             ),
@@ -104,9 +110,15 @@ class BackupPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+  Future<void> _restore(
+    BuildContext context,
+    WidgetRef ref, {
+    AutomaticBackupEntry? entry,
+  }) async {
     final viewModel = ref.read(backupViewModelProvider.notifier);
-    final prepared = await viewModel.prepareRestore();
+    final prepared = entry == null
+        ? await viewModel.prepareRestore()
+        : await viewModel.prepareAutomaticRestore(entry);
     if (prepared is! UiActionSuccess<RestorePlan?>) {
       return;
     }

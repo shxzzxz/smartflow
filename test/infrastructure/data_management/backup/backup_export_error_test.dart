@@ -1,5 +1,6 @@
 import '../../../helper/backup_workflow.dart';
 import '../../../helper/backup_snapshot.dart';
+import '../../../helper/test_app_database.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +34,7 @@ void main() {
     });
     container = ProviderContainer(
       overrides: [
+        testAppDatabaseOverride(),
         backupServiceProvider.overrideWithValue(
           BackupService(
             gateway: gateway,

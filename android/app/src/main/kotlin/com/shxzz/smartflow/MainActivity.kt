@@ -17,6 +17,7 @@ import java.io.File
 
 class MainActivity : FlutterActivity() {
     private var captureIntakeChannel: CaptureIntakeChannel? = null
+    private var automaticBackupChannel: AutomaticBackupChannel? = null
     private val updateChannel = "com.shxzz.smartflow/app_update"
     private val updatePreferences by lazy {
         getSharedPreferences("app_update", Context.MODE_PRIVATE)
@@ -37,6 +38,10 @@ class MainActivity : FlutterActivity() {
             this,
             flutterEngine.dartExecutor.binaryMessenger,
         ).also { it.handleIntent(intent) }
+        automaticBackupChannel = AutomaticBackupChannel(
+            this,
+            flutterEngine.dartExecutor.binaryMessenger,
+        )
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updateChannel)
             .setMethodCallHandler { call, result ->
@@ -98,9 +103,17 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        automaticBackupChannel?.dispose()
+        automaticBackupChannel = null
         captureIntakeChannel?.dispose()
         captureIntakeChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (automaticBackupChannel?.onActivityResult(requestCode, resultCode, data) == true) return
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     private fun getVersionInfo(): Map<String, Any> {
