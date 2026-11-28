@@ -1,3 +1,4 @@
+import '../../helper/backup_workflow.dart';
 import '../../helper/fake_book_repository.dart';
 import 'dart:io';
 
@@ -22,7 +23,6 @@ import 'package:smartflow/domain/orchestration/valobj/amortization_enums.dart';
 import 'package:smartflow/infrastructure/database/app_database.dart';
 import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
 import 'package:smartflow/infrastructure/data_management/backup/drift_backup_gateway.dart';
-import 'package:smartflow/infrastructure/data_management/backup/file_backup_package_store.dart';
 import 'package:smartflow/infrastructure/ledger/repository/drift_account_repository.dart';
 import 'package:smartflow/infrastructure/ledger/repository/drift_posting_repository.dart';
 import 'package:smartflow/infrastructure/ledger/repository/drift_system_account_resolver.dart';
@@ -137,10 +137,10 @@ void main() {
     addTearDown(() => backupDirectory.delete(recursive: true));
     final backup = BackupService(
       gateway: DriftBackupGateway(fixture.database),
-      packageStore: const FileBackupPackageStore(),
+      transactionRunner: DriftTransactionRunner(fixture.database),
     );
-    final manifest = await backup.createBackup(backupDirectory);
-    final inspection = await backup.inspect(backupDirectory);
+    final manifest = await writeBackup(backup, backupDirectory);
+    final inspection = await readBackupContent(backupDirectory);
     expect(
       manifest.backupSchemaVersion,
       BackupManifest.currentBackupSchemaVersion,

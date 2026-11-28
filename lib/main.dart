@@ -11,10 +11,7 @@ import 'app/business_icon_provider.dart';
 import 'app/provider.dart';
 import 'app/provider_error_observer.dart';
 import 'app/user_business_icon_providers.dart';
-import 'app/user_business_icon_source.dart';
-import 'infrastructure/data_management/icons/platform_user_business_icon_store.dart';
 import 'infrastructure/intake/rules/recognition_rule_catalog_loader.dart';
-import 'infrastructure/shared/uuid_id_generator.dart';
 
 Future<void> main() async {
   final errorHandler = AppGlobalErrorHandler(
@@ -25,31 +22,33 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
     final logFileSink = await bootstrap();
     errorHandler.install();
-    final userIconStore = PlatformUserBusinessIconStore(
-      ids: const UuidIdGenerator(),
-    );
-    final iconRegistry = await BusinessIconRegistryLoader(
-      bundle: rootBundle,
-      userIcons: AppUserBusinessIconSource(userIconStore),
-    ).load();
     final builtinRecognitionRuleCatalog =
         await const RecognitionRuleCatalogLoader().load(rootBundle);
-
-    runApp(
-      ProviderScope(
-        observers: [AppProviderErrorObserver()],
-        overrides: [
-          appLogFileSinkProvider.overrideWithValue(logFileSink),
-          userBusinessIconStoreProvider.overrideWithValue(userIconStore),
-          businessIconRegistryProvider.overrideWith(
-            () => BusinessIconRegistryNotifier(iconRegistry),
-          ),
-          builtinRecognitionRuleCatalogProvider.overrideWithValue(
-            builtinRecognitionRuleCatalog,
-          ),
-        ],
-        child: SmartFlowApp(scaffoldMessengerKey: appScaffoldMessengerKey),
-      ),
+    final container = ProviderContainer(
+      observers: [AppProviderErrorObserver()],
+      overrides: [
+        appLogFileSinkProvider.overrideWithValue(logFileSink),
+        builtinRecognitionRuleCatalogProvider.overrideWithValue(
+          builtinRecognitionRuleCatalog,
+        ),
+      ],
     );
+    try {
+      final iconRegistry = await container
+          .read(businessIconRegistryLoaderProvider)
+          .load();
+      container
+          .read(businessIconRegistryProvider.notifier)
+          .replace(iconRegistry);
+      runApp(
+        UncontrolledProviderScope(
+          container: container,
+          child: SmartFlowApp(scaffoldMessengerKey: appScaffoldMessengerKey),
+        ),
+      );
+    } catch (_) {
+      container.dispose();
+      rethrow;
+    }
   }, errorHandler.handleZoneError);
 }

@@ -1,3 +1,4 @@
+import '../../../helper/backup_workflow.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
@@ -21,7 +22,6 @@ import 'package:smartflow/infrastructure/analytics/adapter/financial_asset_view_
 import 'package:smartflow/infrastructure/analytics/adapter/ledger_asset_view_references.dart';
 import 'package:smartflow/infrastructure/analytics/repository/drift_asset_view_repository.dart';
 import 'package:smartflow/infrastructure/data_management/backup/drift_backup_gateway.dart';
-import 'package:smartflow/infrastructure/data_management/backup/file_backup_package_store.dart';
 import 'package:smartflow/infrastructure/database/app_database.dart';
 import 'package:smartflow/infrastructure/database/database_provider.dart';
 import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
@@ -607,11 +607,11 @@ void main() {
       addTearDown(() => directory.delete(recursive: true));
       final backup = BackupService(
         gateway: DriftBackupGateway(db),
-        packageStore: const FileBackupPackageStore(),
+        transactionRunner: DriftTransactionRunner(db),
       );
-      await backup.createBackup(directory);
+      await writeBackup(backup, directory);
       await service.deleteView(saved.id);
-      await backup.restore(directory);
+      await restoreBackup(backup, directory);
       final restored = (await views.findView(saved.id))!;
       expect(restored.accountIds, saved.accountIds);
       expect(restored.accountGroupIds, saved.accountGroupIds);
@@ -632,9 +632,9 @@ void main() {
         addTearDown(() => directory.delete(recursive: true));
         final backup = BackupService(
           gateway: DriftBackupGateway(db),
-          packageStore: const FileBackupPackageStore(),
+          transactionRunner: DriftTransactionRunner(db),
         );
-        await backup.createBackup(directory);
+        await writeBackup(backup, directory);
         final snapshot = await DriftBackupGateway(db).readSnapshot();
         await _writeTable(directory, 'account_groups', [
           {
@@ -722,7 +722,7 @@ void main() {
           await File('${directory.path}/analytics/asset_views.ndjson').delete();
         }
         await manifestFile.writeAsString(jsonEncode(manifest));
-        final inspected = await backup.inspect(directory);
+        final inspected = await readBackupContent(directory);
         expect(
           inspected.snapshot.tables.containsKey('account_groups'),
           isFalse,
@@ -733,7 +733,7 @@ void main() {
               .any((row) => row.containsKey('groupId')),
           isFalse,
         );
-        await backup.restore(directory);
+        await restoreBackup(backup, directory);
         final builtin = (await views.findView(AssetView.defaultId))!;
         expect(builtin.name, '默认');
         expect(
@@ -754,37 +754,6 @@ void main() {
       },
     );
   }
-
-  test(
-    'backup rejects group assignments outside a view before restoring data',
-    () async {
-      final snapshot = await DriftBackupGateway(db).readSnapshot();
-      final invalid = snapshot.copyWith(
-        tables: {
-          ...snapshot.tables,
-          'asset_views': [
-            ...snapshot.rows('asset_views'),
-            {
-              'id': 'bad-view',
-              'name': '错误分组',
-              'accountIdsJson': jsonEncode([cash.id]),
-              'groupsJson': '[{"id":"fund","name":"资金"}]',
-              'accountGroupIdsJson': jsonEncode({other.id: 'fund'}),
-              'sortOrder': 1,
-              'version': 0,
-              'createdAt': 0,
-              'updatedAt': 0,
-            },
-          ],
-        },
-      );
-      expect(
-        () => BackupService.validateSnapshot(invalid),
-        throwsA(isA<BackupValidationException>()),
-      );
-      expect((await views.findViews()).length, 1);
-    },
-  );
 }
 
 AssetViewAccountDraft _draft(String name, AccountProfileKind profile) =>

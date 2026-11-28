@@ -1,3 +1,5 @@
+import '../../../helper/backup_workflow.dart';
+import '../../../helper/backup_snapshot.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,31 +35,19 @@ void main() {
 
 BackupService _unusedService() {
   return BackupService(
-    gateway: _UnusedGateway(),
-    packageStore: _UnusedPackageStore(),
+    gateway: MemoryBackupGateway(createBackupSnapshot()),
+    transactionRunner: const DirectTransactionRunner(),
   );
 }
 
 class _FailingBackupArchive implements BackupArchivePort {
   @override
-  Future<BackupManifest?> export(BackupService service) async {
+  Future<bool> save(BackupPackage package) async {
     throw InfrastructureException(_BackupWriteFailed());
   }
 
   @override
-  Future<BackupSelection?> pickForRestore() => throw UnimplementedError();
-
-  @override
-  Future<BackupDiff> compare(
-    BackupService service,
-    BackupSelection selection,
-  ) => throw UnimplementedError();
-
-  @override
-  Future<BackupDiff> restore(
-    BackupService service,
-    BackupSelection selection,
-  ) => throw UnimplementedError();
+  Future<BackupPackage?> pick() => throw UnimplementedError();
 }
 
 class _BackupWriteFailed implements AppErrorCode {
@@ -66,25 +56,4 @@ class _BackupWriteFailed implements AppErrorCode {
 
   @override
   String get defaultMessage => '无法保存备份，请重试或选择其他保存位置。';
-}
-
-class _UnusedGateway implements BackupSnapshotGateway {
-  @override
-  int get schemaVersion => 1;
-
-  @override
-  Future<BackupSnapshot> readSnapshot() => throw UnimplementedError();
-
-  @override
-  Future<void> replaceSnapshot(BackupSnapshot snapshot) =>
-      throw UnimplementedError();
-}
-
-class _UnusedPackageStore implements BackupPackageStore {
-  @override
-  Future<void> write(Object destination, BackupPackage package) =>
-      throw UnimplementedError();
-
-  @override
-  Future<BackupPackage> read(Object source) => throw UnimplementedError();
 }

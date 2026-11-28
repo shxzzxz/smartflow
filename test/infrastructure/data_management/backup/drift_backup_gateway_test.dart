@@ -1,9 +1,10 @@
+import '../../../helper/backup_workflow.dart';
+import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 
 import 'package:smartflow/infrastructure/data_management/backup/drift_backup_gateway.dart';
 import 'package:smartflow/application/data_management/backup/backup_service.dart';
-import 'package:smartflow/infrastructure/data_management/backup/file_backup_package_store.dart';
 import 'package:smartflow/infrastructure/database/app_database.dart';
 import 'package:smartflow/domain/intake/import/import_models.dart';
 import 'package:smartflow/domain/credit/valobj/bill_enums.dart';
@@ -77,12 +78,12 @@ void main() {
       addTearDown(() => directory.delete(recursive: true));
       final service = BackupService(
         gateway: gateway,
-        packageStore: const FileBackupPackageStore(),
+        transactionRunner: DriftTransactionRunner(database),
       );
-      await service.createBackup(directory);
+      await writeBackup(service, directory);
       await database.delete(database.repaymentItems).go();
       await database.delete(database.repayments).go();
-      await service.restore(directory);
+      await restoreBackup(service, directory);
       final restored = (await DriftRepaymentRepository(
         database,
       ).findRepayment('repayment'))!;
@@ -114,7 +115,7 @@ void main() {
       ]),
     );
 
-    await gateway.replaceSnapshot(before);
+    await replaceBackupSnapshot(gateway, before);
     final after = await gateway.readSnapshot();
 
     for (final table in before.tables.keys) {
@@ -140,7 +141,7 @@ void main() {
 
     final snapshot = await gateway.readSnapshot();
     await database.delete(database.amortizationAllocations).go();
-    await gateway.replaceSnapshot(snapshot);
+    await replaceBackupSnapshot(gateway, snapshot);
 
     final restored = await database
         .select(database.amortizationAllocations)
@@ -177,7 +178,7 @@ void main() {
     final snapshot = await gateway.readSnapshot();
     expect(snapshot.rows('account_reconciliation_snapshots'), hasLength(1));
     await database.delete(database.accountReconciliationSnapshots).go();
-    await gateway.replaceSnapshot(snapshot);
+    await replaceBackupSnapshot(gateway, snapshot);
 
     final restored = await database
         .select(database.accountReconciliationSnapshots)
@@ -230,7 +231,7 @@ void main() {
     final snapshot = await gateway.readSnapshot();
     await database.delete(database.transactions).go();
     await database.delete(database.counterparties).go();
-    await gateway.replaceSnapshot(snapshot);
+    await replaceBackupSnapshot(gateway, snapshot);
 
     final transaction = await database
         .select(database.transactions)
@@ -249,13 +250,13 @@ void main() {
     addTearDown(() => directory.delete(recursive: true));
     final service = BackupService(
       gateway: gateway,
-      packageStore: const FileBackupPackageStore(),
+      transactionRunner: DriftTransactionRunner(database),
     );
 
-    final manifest = await service.createBackup(directory);
+    final manifest = await writeBackup(service, directory);
     expect(manifest.files, isNotEmpty);
     expect(
-      (await service.inspect(directory)).snapshot.rows('accounts'),
+      (await readBackupContent(directory)).snapshot.rows('accounts'),
       isNotEmpty,
     );
   });
@@ -289,12 +290,12 @@ void main() {
     addTearDown(() => directory.delete(recursive: true));
     final service = BackupService(
       gateway: gateway,
-      packageStore: const FileBackupPackageStore(),
+      transactionRunner: DriftTransactionRunner(database),
     );
 
-    await service.createBackup(directory);
+    await writeBackup(service, directory);
 
-    final snapshot = (await service.inspect(directory)).snapshot;
+    final snapshot = (await readBackupContent(directory)).snapshot;
     expect(snapshot.rows('import_entity_mappings'), hasLength(1));
     expect(snapshot.rows('budgets'), hasLength(1));
   });

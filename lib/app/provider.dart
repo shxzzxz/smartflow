@@ -149,7 +149,6 @@ import '../application/data_management/backup/backup_service.dart';
 import '../application/data_management/icons/port/user_business_icon_store.dart';
 import '../infrastructure/data_management/icons/platform_user_business_icon_store.dart';
 import '../infrastructure/data_management/backup/drift_backup_gateway.dart';
-import '../infrastructure/data_management/backup/file_backup_package_store.dart';
 import '../application/data_management/backup/backup_archive.dart';
 import '../infrastructure/data_management/backup/platform_backup_archive.dart';
 import '../core/id/id_generator.dart';
@@ -467,14 +466,17 @@ AppSettingsStore appSettingsStore(Ref ref) {
 final backupServiceProvider = Provider<BackupService>((ref) {
   return BackupService(
     gateway: DriftBackupGateway(ref.watch(appDatabaseProvider)),
-    packageStore: const FileBackupPackageStore(),
+    transactionRunner: ref.watch(transactionRunnerProvider),
     assets: ref.watch(userBusinessIconStoreProvider),
     appVersion: '0.7.0-dev.2+58',
   );
 });
 
 final userBusinessIconStoreProvider = Provider<UserBusinessIconStore>((ref) {
-  return PlatformUserBusinessIconStore(ids: const UuidIdGenerator());
+  return PlatformUserBusinessIconStore(
+    ids: const UuidIdGenerator(),
+    database: ref.watch(appDatabaseProvider),
+  );
 });
 
 final backupArchivePortProvider = Provider<BackupArchivePort>((ref) {

@@ -1,3 +1,4 @@
+import 'package:smartflow/application/data_management/backup/backup_models.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -91,7 +92,12 @@ class _FakeIconStore implements UserBusinessIconStore {
   Future<Map<String, Uint8List>> exportBackupFiles() async => const {};
 
   @override
-  Future<void> restoreBackupFiles(Map<String, Uint8List> files) async {}
+  Future<BackupAssetReplacement> prepareBackupFiles(
+    Map<String, Uint8List> files,
+  ) async => throw UnimplementedError();
+
+  @override
+  Future<T> runExclusive<T>(Future<T> Function() action) => action();
 }
 
 class _FakeReferenceQuery implements UserBusinessIconReferenceQuery {

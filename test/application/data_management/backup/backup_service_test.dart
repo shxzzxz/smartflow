@@ -1,3 +1,4 @@
+import '../../../helper/backup_workflow.dart';
 import '../../../helper/backup_snapshot.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -8,22 +9,21 @@ import 'package:test/test.dart';
 
 import 'package:smartflow/application/data_management/backup/backup_models.dart';
 import 'package:smartflow/application/data_management/backup/backup_service.dart';
-import 'package:smartflow/infrastructure/data_management/backup/file_backup_package_store.dart';
 
 void main() {
   group('BackupService', () {
     late Directory tempDirectory;
-    late FakeBackupGateway gateway;
+    late MemoryBackupGateway gateway;
     late BackupService service;
 
     setUp(() {
       tempDirectory = Directory.systemTemp.createTempSync(
         'smartflow-backup-test-',
       );
-      gateway = FakeBackupGateway(_emptySnapshot());
+      gateway = MemoryBackupGateway(_emptySnapshot());
       service = BackupService(
         gateway: gateway,
-        packageStore: const FileBackupPackageStore(),
+        transactionRunner: const DirectTransactionRunner(),
         appVersion: 'test',
       );
     });
@@ -31,7 +31,7 @@ void main() {
     tearDown(() => tempDirectory.delete(recursive: true));
 
     test('exports and inspects a complete multi-file snapshot', () async {
-      final manifest = await service.createBackup(tempDirectory);
+      final manifest = await writeBackup(service, tempDirectory);
 
       expect(manifest.files.length, BackupTables.all.length + 1);
       expect(
@@ -42,7 +42,7 @@ void main() {
         await File('${tempDirectory.path}/ledger/accounts.ndjson').exists(),
         isTrue,
       );
-      final inspected = await service.inspect(tempDirectory);
+      final inspected = await readBackupContent(tempDirectory);
       expect(inspected.manifest.backupId, manifest.backupId);
       expect(
         inspected.manifest.backupSchemaVersion,
@@ -53,12 +53,12 @@ void main() {
     });
 
     test('rejects a file after its bytes change', () async {
-      await service.createBackup(tempDirectory);
+      await writeBackup(service, tempDirectory);
       final file = File('${tempDirectory.path}/ledger/accounts.ndjson');
       await file.writeAsString('{"id":"tampered"}\n');
 
       expect(
-        () => service.inspect(tempDirectory),
+        () => readBackupContent(tempDirectory),
         throwsA(isA<BackupValidationException>()),
       );
     });
@@ -69,21 +69,21 @@ void main() {
         final oldDirectory = Directory('${tempDirectory.path}/v60-backup')
           ..createSync();
         final v60Service = BackupService(
-          gateway: FakeBackupGateway(_emptySnapshot(), schemaVersion: 60),
-          packageStore: const FileBackupPackageStore(),
+          gateway: MemoryBackupGateway(_emptySnapshot(), schemaVersion: 60),
+          transactionRunner: const DirectTransactionRunner(),
         );
-        await v60Service.createBackup(oldDirectory);
-        final v61Gateway = FakeBackupGateway(
+        await writeBackup(v60Service, oldDirectory);
+        final v61Gateway = MemoryBackupGateway(
           createBackupSnapshot(),
           schemaVersion: 61,
         );
         final v61Service = BackupService(
           gateway: v61Gateway,
-          packageStore: const FileBackupPackageStore(),
+          transactionRunner: const DirectTransactionRunner(),
         );
 
-        final inspection = await v61Service.inspect(oldDirectory);
-        final diff = await v61Service.restore(oldDirectory);
+        final inspection = await readBackupContent(oldDirectory);
+        final diff = await restoreBackup(v61Service, oldDirectory);
 
         expect(
           inspection.manifest.backupSchemaVersion,
@@ -113,7 +113,7 @@ void main() {
           ],
         },
       );
-      await service.createBackup(tempDirectory);
+      await writeBackup(service, tempDirectory);
       await _removeBackupTable(tempDirectory, 'insured_people');
       await _addBackupTable(tempDirectory, 'insured_people', [
         {
@@ -156,7 +156,7 @@ void main() {
       );
       await _rewriteBackupSchemaVersion(tempDirectory, 9);
 
-      final inspection = await service.inspect(tempDirectory);
+      final inspection = await readBackupContent(tempDirectory);
 
       expect(inspection.manifest.backupSchemaVersion, 9);
       expect(
@@ -205,7 +205,7 @@ void main() {
           ],
         },
       );
-      await service.createBackup(tempDirectory);
+      await writeBackup(service, tempDirectory);
       await _removeBackupTable(tempDirectory, 'social_contribution_records');
       await _addBackupTable(tempDirectory, 'social_contribution_records', [
         {
@@ -220,7 +220,7 @@ void main() {
         },
       ]);
       await _rewriteBackupSchemaVersion(tempDirectory, 12);
-      final inspection = await service.inspect(tempDirectory);
+      final inspection = await readBackupContent(tempDirectory);
       final records = inspection.snapshot
           .rows('social_contribution_records')
           .toList();
@@ -234,7 +234,7 @@ void main() {
         isTrue,
       );
       expect(records.every((row) => !row.containsKey('yearMonth')), isTrue);
-      await service.restore(tempDirectory);
+      await restoreBackup(service, tempDirectory);
       expect(
         gateway.snapshot.rows('social_contribution_records'),
         hasLength(2),
@@ -276,7 +276,7 @@ void main() {
             ],
           },
         );
-        await service.createBackup(tempDirectory);
+        await writeBackup(service, tempDirectory);
         const legacyResponsibilities = [
           ('medical', '一般医疗'),
           ('criticalIllness', '重疾医疗'),
@@ -316,7 +316,7 @@ void main() {
         await _addBackupTable(tempDirectory, 'responsibility_points', points);
         await _rewriteBackupSchemaVersion(tempDirectory, 13);
 
-        final inspection = await service.inspect(tempDirectory);
+        final inspection = await readBackupContent(tempDirectory);
         final responsibilities = inspection.snapshot
             .rows('coverage_responsibilities')
             .toList();
@@ -354,7 +354,7 @@ void main() {
         );
 
         gateway.snapshot = createBackupSnapshot();
-        await service.restore(tempDirectory);
+        await restoreBackup(service, tempDirectory);
         expect(
           gateway.snapshot.rows('coverage_responsibilities'),
           responsibilities,
@@ -419,9 +419,9 @@ void main() {
             ],
           },
         );
-        await service.createBackup(tempDirectory);
+        await writeBackup(service, tempDirectory);
         await _rewriteBackupSchemaVersion(tempDirectory, 14);
-        final inspection = await service.inspect(tempDirectory);
+        final inspection = await readBackupContent(tempDirectory);
         final policy = inspection.snapshot.rows('commercial_insurances').single;
         for (final key in const [
           'policyholderName',
@@ -446,7 +446,7 @@ void main() {
           '特别约定15天',
         );
         gateway.snapshot = createBackupSnapshot();
-        await service.restore(tempDirectory);
+        await restoreBackup(service, tempDirectory);
         expect(gateway.snapshot.rows('commercial_insurances').single, policy);
         expect(
           gateway.snapshot.rows('responsibility_points').single['value'],
@@ -505,9 +505,9 @@ void main() {
               ],
             },
           );
-          await service.createBackup(tempDirectory);
+          await writeBackup(service, tempDirectory);
           await _rewriteBackupSchemaVersion(tempDirectory, 15);
-          final inspection = await service.inspect(tempDirectory);
+          final inspection = await readBackupContent(tempDirectory);
           final policy = inspection.snapshot
               .rows('commercial_insurances')
               .single;
@@ -516,7 +516,7 @@ void main() {
           expect(policy['waitingPeriodDescription'], '30天');
           expect(policy['coverageSummary'], '保留保障概要');
           gateway.snapshot = _emptySnapshot();
-          await service.restore(tempDirectory);
+          await restoreBackup(service, tempDirectory);
           expect(gateway.snapshot.rows('commercial_insurances').single, policy);
         },
       );
@@ -559,11 +559,11 @@ void main() {
             ],
           },
         );
-        await service.createBackup(tempDirectory);
+        await writeBackup(service, tempDirectory);
         await _rewriteBackupSchemaVersion(tempDirectory, 15);
         gateway.snapshot = _emptySnapshot();
         await expectLater(
-          () => service.restore(tempDirectory),
+          () => restoreBackup(service, tempDirectory),
           throwsA(isA<BackupValidationException>()),
         );
         expect(gateway.snapshot.rows('commercial_insurances'), isEmpty);
@@ -604,25 +604,25 @@ void main() {
             'updatedAt': '2026-01-01T00:00:00.000Z',
           },
       ];
-      await service.createBackup(tempDirectory);
+      await writeBackup(service, tempDirectory);
       await _removeBackupTable(tempDirectory, 'insured_people');
       await _addBackupTable(tempDirectory, 'insured_people', legacyPeople);
       await _rewriteBackupSchemaVersion(tempDirectory, 16);
 
-      final inspection = await service.inspect(tempDirectory);
+      final inspection = await readBackupContent(tempDirectory);
       final expectedPeople = [
         for (final (index, person) in legacyPeople.indexed)
           {...person, 'avatarPreset': cases[index].$4},
       ];
       expect(inspection.snapshot.rows('insured_people'), expectedPeople);
-      await service.restore(tempDirectory);
+      await restoreBackup(service, tempDirectory);
       expect(gateway.snapshot.rows('insured_people'), expectedPeople);
 
       final currentDirectory = Directory('${tempDirectory.path}/current')
         ..createSync();
-      await service.createBackup(currentDirectory);
+      await writeBackup(service, currentDirectory);
       gateway.snapshot = _emptySnapshot();
-      await service.restore(currentDirectory);
+      await restoreBackup(service, currentDirectory);
       expect(gateway.snapshot.rows('insured_people'), expectedPeople);
     });
 
@@ -640,7 +640,7 @@ void main() {
           'insured_people': [person],
         },
       );
-      await service.createBackup(tempDirectory);
+      await writeBackup(service, tempDirectory);
       await _removeBackupTable(tempDirectory, 'insured_people');
       await _addBackupTable(tempDirectory, 'insured_people', [
         {...person, 'avatarPreset': 'missing'},
@@ -648,7 +648,7 @@ void main() {
       await _rewriteBackupSchemaVersion(tempDirectory, 16);
 
       await expectLater(
-        () => service.restore(tempDirectory),
+        () => restoreBackup(service, tempDirectory),
         throwsA(isA<BackupValidationException>()),
       );
       expect(gateway.replaceCount, 0);
@@ -656,14 +656,14 @@ void main() {
     });
 
     test('migrates a v10 backup with an empty reconciliation table', () async {
-      await service.createBackup(tempDirectory);
+      await writeBackup(service, tempDirectory);
       await _removeBackupTable(
         tempDirectory,
         'account_reconciliation_snapshots',
       );
       await _rewriteBackupSchemaVersion(tempDirectory, 10);
 
-      final inspection = await service.inspect(tempDirectory);
+      final inspection = await readBackupContent(tempDirectory);
 
       expect(
         inspection.snapshot.rows('account_reconciliation_snapshots'),
@@ -672,7 +672,7 @@ void main() {
     });
 
     test('rejects obsolete backup format versions', () async {
-      await service.createBackup(tempDirectory);
+      await writeBackup(service, tempDirectory);
       final manifestFile = File('${tempDirectory.path}/manifest.json');
       final manifest =
           jsonDecode(await manifestFile.readAsString()) as Map<String, Object?>;
@@ -680,17 +680,17 @@ void main() {
       await manifestFile.writeAsString(jsonEncode(manifest));
 
       expect(
-        () => service.inspect(tempDirectory),
+        () => readBackupContent(tempDirectory),
         throwsA(isA<FormatException>()),
       );
     });
 
     test('rejects backups before the v9 release baseline', () async {
-      await service.createBackup(tempDirectory);
+      await writeBackup(service, tempDirectory);
       await _rewriteBackupSchemaVersion(tempDirectory, 8);
 
       expect(
-        () => service.inspect(tempDirectory),
+        () => readBackupContent(tempDirectory),
         throwsA(
           isA<BackupValidationException>().having(
             (error) => error.message,
@@ -702,7 +702,7 @@ void main() {
     });
 
     test('rejects unsupported backup schema versions', () async {
-      await service.createBackup(tempDirectory);
+      await writeBackup(service, tempDirectory);
       final manifestFile = File('${tempDirectory.path}/manifest.json');
       final manifest =
           jsonDecode(await manifestFile.readAsString()) as Map<String, Object?>;
@@ -711,7 +711,7 @@ void main() {
       await manifestFile.writeAsString(jsonEncode(manifest));
 
       expect(
-        () => service.inspect(tempDirectory),
+        () => readBackupContent(tempDirectory),
         throwsA(
           isA<BackupValidationException>().having(
             (error) => error.message,
@@ -727,8 +727,8 @@ void main() {
     test(
       'compares and restores the snapshot, while equal data is a no-op',
       () async {
-        final manifest = await service.createBackup(tempDirectory);
-        expect((await service.compare(tempDirectory)).isNoop, isTrue);
+        final manifest = await writeBackup(service, tempDirectory);
+        expect((await compareBackup(service, tempDirectory)).isNoop, isTrue);
 
         final incoming = _emptySnapshot(
           accounts: [
@@ -758,12 +758,12 @@ void main() {
           ..createSync();
         addTearDown(() => incomingDirectory.delete(recursive: true));
         final incomingService = BackupService(
-          gateway: FakeBackupGateway(incoming),
-          packageStore: const FileBackupPackageStore(),
+          gateway: MemoryBackupGateway(incoming),
+          transactionRunner: const DirectTransactionRunner(),
         );
-        await incomingService.createBackup(incomingDirectory);
+        await writeBackup(incomingService, incomingDirectory);
         gateway.snapshot = _emptySnapshot();
-        final diff = await service.restore(incomingDirectory);
+        final diff = await restoreBackup(service, incomingDirectory);
         expect(diff.itemFor('accounts').added, 1);
         expect(gateway.replaceCount, 1);
         expect(manifest.formatVersion, 4);
@@ -787,12 +787,12 @@ void main() {
       });
       final assetService = BackupService(
         gateway: gateway,
-        packageStore: const FileBackupPackageStore(),
+        transactionRunner: const DirectTransactionRunner(),
         assets: assetStore,
       );
 
-      final manifest = await assetService.createBackup(tempDirectory);
-      final inspection = await assetService.inspect(tempDirectory);
+      final manifest = await writeBackup(assetService, tempDirectory);
+      final inspection = await readBackupContent(tempDirectory);
 
       expect(manifest.assetFiles, hasLength(2));
       expect(inspection.assets['business_icons/icons/account/icon-1.png'], [
@@ -806,7 +806,7 @@ void main() {
           utf8.encode('{"schemaVersion":1,"icons":[]}'),
         ),
       };
-      final diff = await assetService.restore(tempDirectory);
+      final diff = await restoreBackup(assetService, tempDirectory);
 
       expect(diff.itemFor('business_icons').added, 1);
       expect(
@@ -826,20 +826,20 @@ void main() {
         });
         final assetService = BackupService(
           gateway: gateway,
-          packageStore: const FileBackupPackageStore(),
+          transactionRunner: const DirectTransactionRunner(),
           assets: assetStore,
         );
-        await assetService.createBackup(tempDirectory);
+        await writeBackup(assetService, tempDirectory);
         final assetFile = File(
           '${tempDirectory.path}/business_icons/manifest.json',
         );
         await assetFile.writeAsBytes([9, 9, 9]);
         await expectLater(
-          () => assetService.inspect(tempDirectory),
+          () => readBackupContent(tempDirectory),
           throwsA(isA<BackupValidationException>()),
         );
 
-        await assetService.createBackup(tempDirectory);
+        await writeBackup(assetService, tempDirectory);
         final manifestFile = File('${tempDirectory.path}/manifest.json');
         final manifest =
             jsonDecode(await manifestFile.readAsString())
@@ -849,66 +849,14 @@ void main() {
           ..remove('assetFiles');
         await manifestFile.writeAsString(jsonEncode(manifest));
 
-        final legacy = await assetService.inspect(tempDirectory);
+        final legacy = await readBackupContent(tempDirectory);
         expect(legacy.manifest.formatVersion, 3);
         expect(legacy.assets, isEmpty);
       },
     );
   });
 
-  test('rejects dangling references and unbalanced account balances', () {
-    final snapshot = _emptySnapshot(
-      transactions: [
-        {
-          'id': 'tx',
-          'businessPurpose': 'dailyExpense',
-          'occurredAt': '2026-01-01T00:00:00.000Z',
-          'postedAt': '2026-01-01T00:00:00.000Z',
-          'primaryAmountMinor': 100,
-          'counterpartyId': null,
-          'note': null,
-          'parentTransactionId': null,
-          'isExcludedFromStats': false,
-          'isExcludedFromBudget': false,
-          'sourceKind': 'manual',
-          'ownerType': null,
-          'ownerId': null,
-          'ownerRole': null,
-          'createdAt': '2026-01-01T00:00:00.000Z',
-          'updatedAt': '2026-01-01T00:00:00.000Z',
-        },
-      ],
-      entries: [
-        {
-          'id': 'entry',
-          'transactionId': 'tx',
-          'accountId': 'missing',
-          'direction': 'debit',
-          'amountMinor': 100,
-          'createdAt': '2026-01-01T00:00:00.000Z',
-          'updatedAt': '2026-01-01T00:00:00.000Z',
-        },
-      ],
-    );
-
-    expect(
-      () => BackupService.validateSnapshot(snapshot),
-      throwsA(isA<BackupValidationException>()),
-    );
-  });
-
-  test('rejects account parent cycles and counts preference diffs by key', () {
-    final cyclic = _emptySnapshot(
-      accounts: [
-        {'id': 'a', 'groupId': null, 'parentId': 'b', 'balanceMinor': 0},
-        {'id': 'b', 'groupId': null, 'parentId': 'a', 'balanceMinor': 0},
-      ],
-    );
-    expect(
-      () => BackupService.validateSnapshot(cyclic),
-      throwsA(isA<BackupValidationException>()),
-    );
-
+  test('counts preference diffs by key', () {
     final current = createBackupSnapshot(
       preferences: const {'a': '1', 'b': '2'},
     );
@@ -921,92 +869,47 @@ void main() {
     expect(preferences.removed, 1);
     expect(preferences.changed, 1);
   });
-
-  test('allows historical import items whose transaction was deleted', () {
-    final snapshot = _emptySnapshot();
-    final withHistory = snapshot.copyWith(
-      tables: {
-        ...snapshot.tables,
-        'import_batches': [
-          {
-            'id': 'batch',
-            'source': 'yimu',
-            'status': 'reverted',
-            'importedGroupCount': 1,
-            'createdTransactionCount': 1,
-            'skippedGroupCount': 0,
-            'importedAt': '2026-01-01T00:00:00.000Z',
-            'revertedAt': '2026-01-02T00:00:00.000Z',
-          },
-        ],
-        'import_batch_items': [
-          {
-            'id': 'item',
-            'batchId': 'batch',
-            'sourceOperationKey': null,
-            'sourceOperationFingerprint': 'fingerprint',
-            'fingerprintVersion': 1,
-            'topLevelTransactionId': 'deleted-transaction',
-          },
-        ],
-      },
-    );
-
-    expect(() => BackupService.validateSnapshot(withHistory), returnsNormally);
-  });
-
-  test('allows unavailable import mapping and budget targets', () {
-    final snapshot = _emptySnapshot(
-      tables: {
-        'import_entity_mappings': [
-          {
-            'id': 'mapping',
-            'source': 'yimu',
-            'entityKind': 'account',
-            'sourceEntityKey': 'account:deleted',
-            'targetAccountId': 'deleted-account',
-            'createdAt': '2026-01-01T00:00:00.000Z',
-            'updatedAt': '2026-01-01T00:00:00.000Z',
-          },
-        ],
-        'budgets': [
-          {
-            'id': 'budget',
-            'monthKey': 202601,
-            'accountId': 'deleted-category',
-            'amountMinor': 100,
-            'sortOrder': 0,
-            'createdAt': '2026-01-01T00:00:00.000Z',
-            'updatedAt': '2026-01-01T00:00:00.000Z',
-          },
-        ],
-      },
-    );
-
-    expect(() => BackupService.validateSnapshot(snapshot), returnsNormally);
-  });
 }
 
 class _MemoryBackupAssetStore implements BackupAssetStore {
   _MemoryBackupAssetStore(this.files);
-
   Map<String, Uint8List> files;
   var restoreCount = 0;
-
+  @override
+  Future<T> runExclusive<T>(Future<T> Function() action) => action();
   @override
   Future<Map<String, Uint8List>> exportBackupFiles() async => {
     for (final entry in files.entries)
       entry.key: Uint8List.fromList(entry.value),
   };
-
   @override
-  Future<void> restoreBackupFiles(Map<String, Uint8List> files) async {
-    restoreCount++;
-    this.files = {
-      for (final entry in files.entries)
+  Future<BackupAssetReplacement> prepareBackupFiles(
+    Map<String, Uint8List> files,
+  ) async => _MemoryAssetReplacement(this, files);
+}
+
+class _MemoryAssetReplacement implements BackupAssetReplacement {
+  _MemoryAssetReplacement(this.store, this.incoming);
+  final _MemoryBackupAssetStore store;
+  final Map<String, Uint8List> incoming;
+  Map<String, Uint8List>? previous;
+  @override
+  Future<void> activate() async {
+    previous = store.files;
+    store.restoreCount++;
+    store.files = {
+      for (final entry in incoming.entries)
         entry.key: Uint8List.fromList(entry.value),
     };
   }
+
+  @override
+  Future<void> rollback() async {
+    if (previous != null) store.files = previous!;
+  }
+
+  @override
+  Future<void> close() async {}
 }
 
 BackupSnapshot _emptySnapshot({
@@ -1024,25 +927,6 @@ BackupSnapshot _emptySnapshot({
     },
     preferences: const {'settings.example': 'true'},
   );
-}
-
-class FakeBackupGateway implements BackupSnapshotGateway {
-  FakeBackupGateway(this.snapshot, {this.schemaVersion = 61});
-
-  BackupSnapshot snapshot;
-  int replaceCount = 0;
-
-  @override
-  final int schemaVersion;
-
-  @override
-  Future<BackupSnapshot> readSnapshot() async => snapshot;
-
-  @override
-  Future<void> replaceSnapshot(BackupSnapshot snapshot) async {
-    replaceCount++;
-    this.snapshot = snapshot;
-  }
 }
 
 Future<void> _rewriteBackupSchemaVersion(

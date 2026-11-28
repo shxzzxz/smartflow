@@ -3,67 +3,140 @@ import 'dart:typed_data';
 
 import '../../../core/persistence/persistence_baseline.dart';
 
-/// The logical tables included in a SmartFlow backup.
+/// Stable logical table names and their package sections.
 class BackupTables {
   BackupTables._();
 
-  static const all = <String>[
-    'books',
-    'accounts',
-    'asset_views',
-    'account_reconciliation_snapshots',
-    'transactions',
-    'transaction_lines',
-    'entries',
-    'tags',
-    'transaction_tags',
-    'counterparties',
-    'budgets',
-    'credit_liability_accounts',
-    'bills',
-    'bill_items',
-    'bill_generation_suppressions',
-    'installment_products',
-    'installment_product_stage_configs',
-    'installment_stage_configs',
-    'installment_contracts',
-    'installment_schedules',
-    'installment_refund_reductions',
-    'reference_rates',
-    'installment_repricing_records',
-    'installment_repricing_configs',
-    'installment_interest_adjustments',
-    'repayments',
-    'repayment_items',
-    'import_entity_mappings',
-    'import_batches',
-    'import_batch_items',
-    'advance_cases',
-    'amortization_plans',
-    'amortization_periods',
-    'amortization_refunds',
-    'amortization_terminations',
-    'amortization_allocations',
-    'insured_people',
-    'commercial_insurances',
-    'commercial_insurance_insured_people',
-    'coverage_responsibilities',
-    'responsibility_points',
-    'insurance_attachments',
-    'social_insurances',
-    'social_contribution_records',
-  ];
+  static const books = 'books';
+  static const accounts = 'accounts';
+  static const assetViews = 'asset_views';
+  static const accountReconciliationSnapshots =
+      'account_reconciliation_snapshots';
+  static const transactions = 'transactions';
+  static const transactionLines = 'transaction_lines';
+  static const entries = 'entries';
+  static const tags = 'tags';
+  static const transactionTags = 'transaction_tags';
+  static const counterparties = 'counterparties';
+  static const budgets = 'budgets';
+  static const creditLiabilityAccounts = 'credit_liability_accounts';
+  static const bills = 'bills';
+  static const billItems = 'bill_items';
+  static const billGenerationSuppressions = 'bill_generation_suppressions';
+  static const installmentProducts = 'installment_products';
+  static const installmentProductStageConfigs =
+      'installment_product_stage_configs';
+  static const installmentStageConfigs = 'installment_stage_configs';
+  static const installmentContracts = 'installment_contracts';
+  static const installmentSchedules = 'installment_schedules';
+  static const installmentRefundReductions = 'installment_refund_reductions';
+  static const referenceRates = 'reference_rates';
+  static const installmentRepricingRecords = 'installment_repricing_records';
+  static const installmentRepricingConfigs = 'installment_repricing_configs';
+  static const installmentInterestAdjustments =
+      'installment_interest_adjustments';
+  static const repayments = 'repayments';
+  static const repaymentItems = 'repayment_items';
+  static const importEntityMappings = 'import_entity_mappings';
+  static const importBatches = 'import_batches';
+  static const importBatchItems = 'import_batch_items';
+  static const advanceCases = 'advance_cases';
+  static const amortizationPlans = 'amortization_plans';
+  static const amortizationPeriods = 'amortization_periods';
+  static const amortizationRefunds = 'amortization_refunds';
+  static const amortizationTerminations = 'amortization_terminations';
+  static const amortizationAllocations = 'amortization_allocations';
+  static const insuredPeople = 'insured_people';
+  static const commercialInsurances = 'commercial_insurances';
+  static const commercialInsuranceInsuredPeople =
+      'commercial_insurance_insured_people';
+  static const coverageResponsibilities = 'coverage_responsibilities';
+  static const responsibilityPoints = 'responsibility_points';
+  static const insuranceAttachments = 'insurance_attachments';
+  static const socialInsurances = 'social_insurances';
+  static const socialContributionRecords = 'social_contribution_records';
+  static const preferences = 'preferences';
 
-  static const insurance = <String>{
-    'insured_people',
-    'commercial_insurances',
-    'commercial_insurance_insured_people',
-    'coverage_responsibilities',
-    'responsibility_points',
-    'insurance_attachments',
-    'social_insurances',
-    'social_contribution_records',
+  static const _sectionByTable = <String, String>{
+    books: 'ledger',
+    accounts: 'ledger',
+    assetViews: 'analytics',
+    accountReconciliationSnapshots: 'ledger',
+    transactions: 'ledger',
+    transactionLines: 'ledger',
+    entries: 'ledger',
+    tags: 'ledger',
+    transactionTags: 'ledger',
+    counterparties: 'ledger',
+    budgets: 'ledger',
+    creditLiabilityAccounts: 'credit',
+    bills: 'credit',
+    billItems: 'credit',
+    billGenerationSuppressions: 'credit',
+    installmentProducts: 'credit',
+    installmentProductStageConfigs: 'credit',
+    installmentStageConfigs: 'credit',
+    installmentContracts: 'credit',
+    installmentSchedules: 'credit',
+    installmentRefundReductions: 'credit',
+    referenceRates: 'credit',
+    installmentRepricingRecords: 'credit',
+    installmentRepricingConfigs: 'credit',
+    installmentInterestAdjustments: 'credit',
+    repayments: 'credit',
+    repaymentItems: 'credit',
+    importEntityMappings: 'import',
+    importBatches: 'import',
+    importBatchItems: 'import',
+    advanceCases: 'orchestration',
+    amortizationPlans: 'orchestration',
+    amortizationPeriods: 'orchestration',
+    amortizationRefunds: 'orchestration',
+    amortizationTerminations: 'orchestration',
+    amortizationAllocations: 'orchestration',
+    insuredPeople: 'insurance',
+    commercialInsurances: 'insurance',
+    commercialInsuranceInsuredPeople: 'insurance',
+    coverageResponsibilities: 'insurance',
+    responsibilityPoints: 'insurance',
+    insuranceAttachments: 'insurance',
+    socialInsurances: 'insurance',
+    socialContributionRecords: 'insurance',
   };
+
+  static const _primaryKeys = <String, List<_BackupKeyColumn>>{
+    transactionTags: [
+      _BackupKeyColumn('transactionId'),
+      _BackupKeyColumn('tagId'),
+    ],
+    billGenerationSuppressions: [
+      _BackupKeyColumn('accountId'),
+      _BackupKeyColumn.integer('period'),
+    ],
+    referenceRates: [
+      _BackupKeyColumn.integer('rateDate'),
+      _BackupKeyColumn('type'),
+    ],
+    commercialInsuranceInsuredPeople: [
+      _BackupKeyColumn('commercialInsuranceId'),
+      _BackupKeyColumn('insuredPersonId'),
+    ],
+    socialContributionRecords: [
+      _BackupKeyColumn('socialInsuranceId'),
+      _BackupKeyColumn('period'),
+    ],
+    accountReconciliationSnapshots: [
+      _BackupKeyColumn('accountId'),
+      _BackupKeyColumn.integer('ledgerDateKey'),
+    ],
+  };
+
+  static final all = List<String>.unmodifiable(_sectionByTable.keys);
+  static final insurance = Set<String>.unmodifiable(
+    _sectionByTable.entries
+        .where((entry) => entry.value == 'insurance')
+        .map((entry) => entry.key),
+  );
 
   /// Insurance tables written by the v9 backup contract.
   static const insuranceV9 = <String>{
@@ -80,68 +153,64 @@ class BackupTables {
   };
 
   static bool accepts(String table) =>
-      table == 'preferences' ||
+      table == preferences ||
       table == 'account_groups' ||
-      all.contains(table) ||
+      _sectionByTable.containsKey(table) ||
       insuranceV9.contains(table);
 
   static String sectionFor(String table) {
-    if (table == 'asset_views') return 'analytics';
-    if (const {
-      'books',
-      'accounts',
-      'account_groups',
-      'account_reconciliation_snapshots',
-      'transactions',
-      'transaction_lines',
-      'entries',
-      'tags',
-      'transaction_tags',
-      'counterparties',
-      'budgets',
-    }.contains(table)) {
-      return 'ledger';
-    }
-    if (const {
-      'credit_liability_accounts',
-      'bills',
-      'bill_items',
-      'bill_generation_suppressions',
-      'installment_products',
-      'installment_product_stage_configs',
-      'installment_stage_configs',
-      'installment_contracts',
-      'installment_schedules',
-      'installment_refund_reductions',
-      'reference_rates',
-      'installment_repricing_records',
-      'installment_repricing_configs',
-      'installment_interest_adjustments',
-      'repayments',
-      'repayment_items',
-    }.contains(table)) {
-      return 'credit';
-    }
-    if (const {
-      'import_entity_mappings',
-      'import_batches',
-      'import_batch_items',
-    }.contains(table)) {
-      return 'import';
-    }
-    if (table == 'advance_cases' ||
-        table == 'amortization_plans' ||
-        table == 'amortization_periods' ||
-        table == 'amortization_refunds' ||
-        table == 'amortization_terminations' ||
-        table == 'amortization_allocations') {
-      return 'orchestration';
-    }
-    if (insurance.contains(table) || insuranceV9.contains(table)) {
-      return 'insurance';
-    }
+    final section = _sectionByTable[table];
+    if (section != null) return section;
+    if (table == 'account_groups') return 'ledger';
+    if (insuranceV9.contains(table)) return 'insurance';
     throw ArgumentError('Unknown backup table: $table');
   }
+}
+
+/// Stable JSON names for current enum fields and their discriminators.
+abstract final class BackupFields {
+  static const stageKind = 'stageKind';
+  static const repaymentMethod = 'repaymentMethod';
+  static const ratePeriod = 'ratePeriod';
+  static const accrual = 'accrual';
+  static const amountAlgorithm = 'amountAlgorithm';
+  static const inPeriodRepricingPolicy = 'inPeriodRepricingPolicy';
+  static const tailDifference = 'tailDifference';
+  static const accountType = 'accountType';
+  static const accountSubtype = 'accountSubtype';
+  static const systemKey = 'systemKey';
+  static const source = 'source';
+  static const businessPurpose = 'businessPurpose';
+  static const sourceKind = 'sourceKind';
+  static const role = 'role';
+  static const direction = 'direction';
+  static const kind = 'kind';
+  static const status = 'status';
+  static const itemType = 'itemType';
+  static const billingState = 'billingState';
+  static const installmentType = 'installmentType';
+  static const rounding = 'rounding';
+  static const rateType = 'rateType';
+  static const referenceRateType = 'referenceRateType';
+  static const type = 'type';
+  static const repaymentType = 'repaymentType';
+  static const targetType = 'targetType';
+  static const entityKind = 'entityKind';
+  static const scenario = 'scenario';
+  static const trackingMode = 'trackingMode';
+  static const cadenceUnit = 'cadenceUnit';
+  static const subjectType = 'subjectType';
+  static const dimension = 'dimension';
+  static const category = 'category';
+  static const premiumFrequency = 'premiumFrequency';
+  static const relationship = 'relationship';
+  static const gender = 'gender';
+  static const avatarPreset = 'avatarPreset';
+  static const insuranceType = 'insuranceType';
+  static const participantType = 'participantType';
+  static const ownerType = 'ownerType';
+  static const dayCount = 'dayCount';
+  static const pricingMethod = 'pricingMethod';
 }
 
 typedef BackupJson = Map<String, Object?>;
@@ -151,39 +220,47 @@ typedef BackupJson = Map<String, Object?>;
 /// know whether it is backed by a directory, ZIP archive, or another store.
 class BackupPackage {
   BackupPackage({required this.manifest, required Map<String, Uint8List> files})
-    : files = {
+    : files = Map.unmodifiable({
         for (final entry in files.entries)
-          entry.key: Uint8List.fromList(entry.value),
-      };
+          entry.key: Uint8List.fromList(entry.value).asUnmodifiableView(),
+      });
 
   final BackupManifest manifest;
   final Map<String, Uint8List> files;
 }
 
 abstract interface class BackupAssetStore {
+  /// Serializes live resource reads and writes, including the restore commit.
+  Future<T> runExclusive<T>(Future<T> Function() action);
+
   Future<Map<String, Uint8List>> exportBackupFiles();
 
-  Future<void> restoreBackupFiles(Map<String, Uint8List> files);
+  Future<BackupAssetReplacement> prepareBackupFiles(
+    Map<String, Uint8List> files,
+  );
 }
 
-abstract interface class BackupPackageStore {
-  Future<void> write(Object destination, BackupPackage package);
+abstract interface class BackupAssetReplacement {
+  /// Switches to staged files while retaining the previous resources.
+  Future<void> activate();
 
-  Future<BackupPackage> read(Object source);
+  Future<void> rollback();
+
+  /// Cleans staging/previous files. Cleanup cannot undo a committed restore.
+  Future<void> close();
 }
 
 class BackupSnapshot {
   BackupSnapshot({
     Map<String, Iterable<BackupJson>> tables = const {},
     Map<String, Object?> preferences = const {},
-  }) : tables = {
-         for (final table in BackupTables.all)
-           table: List.unmodifiable(tables[table] ?? const <BackupJson>[]),
-         for (final table in [...BackupTables.insuranceV9, 'account_groups'])
-           if (tables.containsKey(table))
-             table: List.unmodifiable(tables[table] ?? const <BackupJson>[]),
-       },
-       preferences = Map.unmodifiable(preferences);
+  }) : tables = Map.unmodifiable({
+         for (final entry in tables.entries)
+           entry.key: List<BackupJson>.unmodifiable(
+             entry.value.map(_freezeJson),
+           ),
+       }),
+       preferences = _freezeJson(preferences);
 
   final Map<String, List<BackupJson>> tables;
   final Map<String, Object?> preferences;
@@ -474,6 +551,8 @@ class BackupBusinessDiffItem {
 class BackupDiff {
   const BackupDiff(this.items);
 
+  static const businessIcons = 'business_icons';
+
   final List<BackupDiffItem> items;
 
   bool get isNoop => items.every((item) => item.total == 0);
@@ -485,44 +564,48 @@ class BackupDiff {
   List<BackupBusinessDiffItem> get businessItems {
     final grouped = <String, List<int>>{};
     String area(String table) {
-      if (table == 'accounts' || table == 'account_groups') return '账户';
-      if (table == 'transactions' ||
-          table == 'transaction_lines' ||
-          table == 'entries' ||
-          table == 'transaction_tags' ||
-          table == 'counterparties' ||
-          table == 'books') {
+      if (table == BackupTables.accounts || table == 'account_groups') {
+        return '账户';
+      }
+      if (table == BackupTables.transactions ||
+          table == BackupTables.transactionLines ||
+          table == BackupTables.entries ||
+          table == BackupTables.transactionTags ||
+          table == BackupTables.counterparties ||
+          table == BackupTables.books) {
         return '交易组';
       }
-      if (table == 'budgets') return '预算';
-      if (table == 'asset_views') return '分析视图';
-      if (table == 'business_icons') return '用户图标';
-      if (table == 'account_reconciliation_snapshots') return '对账快照';
+      if (table == BackupTables.budgets) return '预算';
+      if (table == BackupTables.assetViews) return '分析视图';
+      if (table == businessIcons) return '用户图标';
+      if (table == BackupTables.accountReconciliationSnapshots) return '对账快照';
       if (BackupTables.insurance.contains(table)) return '保险';
-      if (table == 'advance_cases') return '垫付编排';
+      if (table == BackupTables.advanceCases) return '垫付编排';
       if (table.startsWith('amortization_')) {
         return '摊销计划';
       }
-      if (table == 'import_batches' ||
-          table == 'import_batch_items' ||
-          table == 'import_entity_mappings') {
+      if (table == BackupTables.importBatches ||
+          table == BackupTables.importBatchItems ||
+          table == BackupTables.importEntityMappings) {
         return '导入批次';
       }
-      if (table == 'bills' || table == 'bill_items') return '账单';
-      if (table == 'installment_products') return '分期产品';
-      if (table == 'installment_product_stage_configs') return '产品阶段配置';
-      if (table == 'installment_stage_configs') return '分期阶段';
-      if (table == 'reference_rates') return '参考利率历史';
-      if (table == 'installment_repricing_records') return '贷款重定价';
-      if (table == 'installment_repricing_configs') return '阶段重定价配置';
-      if (table == 'installment_interest_adjustments') return '合同利息调整';
-      if (table == 'installment_contracts' ||
-          table == 'installment_schedules' ||
-          table == 'installment_refund_reductions' ||
-          table == 'repayments' ||
-          table == 'repayment_items' ||
-          table == 'credit_liability_accounts' ||
-          table == 'bill_generation_suppressions') {
+      if (table == BackupTables.bills || table == BackupTables.billItems) {
+        return '账单';
+      }
+      if (table == BackupTables.installmentProducts) return '分期产品';
+      if (table == BackupTables.installmentProductStageConfigs) return '产品阶段配置';
+      if (table == BackupTables.installmentStageConfigs) return '分期阶段';
+      if (table == BackupTables.referenceRates) return '参考利率历史';
+      if (table == BackupTables.installmentRepricingRecords) return '贷款重定价';
+      if (table == BackupTables.installmentRepricingConfigs) return '阶段重定价配置';
+      if (table == BackupTables.installmentInterestAdjustments) return '合同利息调整';
+      if (table == BackupTables.installmentContracts ||
+          table == BackupTables.installmentSchedules ||
+          table == BackupTables.installmentRefundReductions ||
+          table == BackupTables.repayments ||
+          table == BackupTables.repaymentItems ||
+          table == BackupTables.creditLiabilityAccounts ||
+          table == BackupTables.billGenerationSuppressions) {
         return '信贷合同';
       }
       return table;
@@ -569,8 +652,8 @@ class BackupDiff {
   }) {
     final result = <BackupDiffItem>[];
     for (final table in BackupTables.all) {
-      final currentById = _indexRows(current.rows(table), table);
-      final incomingById = _indexRows(incoming.rows(table), table);
+      final currentById = indexBackupRows(current.rows(table), table);
+      final incomingById = indexBackupRows(incoming.rows(table), table);
       var added = 0;
       var removed = 0;
       var changed = 0;
@@ -611,7 +694,7 @@ class BackupDiff {
     if (addedPreferences + removedPreferences + changedPreferences > 0) {
       result.add(
         BackupDiffItem(
-          table: 'preferences',
+          table: BackupTables.preferences,
           added: addedPreferences,
           removed: removedPreferences,
           changed: changedPreferences,
@@ -629,7 +712,7 @@ class BackupDiff {
     if (addedAssets + removedAssets + changedAssets > 0) {
       result.add(
         BackupDiffItem(
-          table: 'business_icons',
+          table: businessIcons,
           added: addedAssets,
           removed: removedAssets,
           changed: changedAssets,
@@ -649,12 +732,14 @@ class BackupValidationException implements Exception {
   String toString() => 'BackupValidationException: $message';
 }
 
-class BackupValidationReport {
-  const BackupValidationReport({required this.errors});
+BackupJson _freezeJson(BackupJson value) => Map.unmodifiable({
+  for (final entry in value.entries) entry.key: _freezeValue(entry.value),
+});
 
-  final List<String> errors;
-
-  bool get isValid => errors.isEmpty;
+Object? _freezeValue(Object? value) {
+  if (value is Map<String, Object?>) return _freezeJson(value);
+  if (value is List) return List<Object?>.unmodifiable(value.map(_freezeValue));
+  return value;
 }
 
 String _requiredString(Map<String, Object?> map, String key) {
@@ -697,39 +782,36 @@ bool _bytesEqual(List<int> left, List<int> right) {
   return true;
 }
 
-Map<String, BackupJson> _indexRows(Iterable<BackupJson> rows, String table) {
-  final result = <String, BackupJson>{};
-  for (final row in rows) {
-    final id = _rowIdentity(row, table);
-    if (result.containsKey(id)) {
-      throw BackupValidationException('Duplicate identity "$id" in $table.');
-    }
-    result[id] = row;
-  }
-  return result;
+class _BackupKeyColumn {
+  const _BackupKeyColumn(this.name) : isInteger = false;
+  const _BackupKeyColumn.integer(this.name) : isInteger = true;
+  final String name;
+  final bool isInteger;
+  bool accepts(Object? value) =>
+      isInteger ? value is int : value is String && value.isNotEmpty;
 }
 
-String _rowIdentity(BackupJson row, String table) {
-  if (table == 'reference_rates') {
-    return '${row['rateDate']}\u0000${row['type']}';
+/// Logical primary keys, including composite keys, for snapshot comparison.
+Map<String, BackupJson> indexBackupRows(
+  Iterable<BackupJson> rows,
+  String table,
+) {
+  final columns =
+      BackupTables._primaryKeys[table] ?? const [_BackupKeyColumn('id')];
+  final result = <String, BackupJson>{};
+  for (final row in rows) {
+    if (columns.any((column) => !column.accepts(row[column.name]))) {
+      throw BackupValidationException('表 $table 存在无效主键。');
+    }
+    final identity = jsonEncode([
+      for (final column in columns) row[column.name],
+    ]);
+    if (result.containsKey(identity)) {
+      throw BackupValidationException('表 $table 存在重复主键。');
+    }
+    result[identity] = row;
   }
-  if (table == 'preferences') return '${row['key']}';
-  if (table == 'transaction_tags') {
-    return '${row['transactionId']}\u0000${row['tagId']}';
-  }
-  if (table == 'bill_generation_suppressions') {
-    return '${row['accountId']}\u0000${row['period']}';
-  }
-  if (table == 'account_reconciliation_snapshots') {
-    return '${row['accountId']}\u0000${row['ledgerDateKey']}';
-  }
-  if (table == 'commercial_insurance_insured_people') {
-    return '${row['commercialInsuranceId']}\u0000${row['insuredPersonId']}';
-  }
-  if (table == 'social_contribution_records') {
-    return '${row['socialInsuranceId']}\u0000${row['period']}';
-  }
-  return '${row['id']}';
+  return result;
 }
 
 String _canonical(Object? value) {

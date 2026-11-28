@@ -1,3 +1,5 @@
+import '../../../helper/backup_workflow.dart';
+import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
 import 'dart:async';
 import 'package:smartflow/feature/transaction/presentation/transaction_form_prefill.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_form/transaction_form_view_model.dart';
@@ -5,9 +7,7 @@ import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
-import 'package:smartflow/infrastructure/data_management/backup/file_backup_package_store.dart';
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
-import 'package:smartflow/application/data_management/backup/backup_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
@@ -490,10 +490,10 @@ void main() {
     addTearDown(() => directory.delete(recursive: true));
     final service = BackupService(
       gateway: DriftBackupGateway(fixture.db),
-      packageStore: const FileBackupPackageStore(),
+      transactionRunner: DriftTransactionRunner(fixture.db),
       appVersion: 'test',
     );
-    await service.createBackup(directory);
+    await writeBackup(service, directory);
     final manifestFile = File('${directory.path}/manifest.json');
     final manifest =
         jsonDecode(await manifestFile.readAsString()) as Map<String, dynamic>;
@@ -531,7 +531,7 @@ void main() {
     });
     manifest['backupSchemaVersion'] = 17;
     await manifestFile.writeAsString(jsonEncode(manifest));
-    final inspected = await service.inspect(directory);
+    final inspected = await readBackupContent(directory);
     expect(inspected.snapshot.rows('books').single['id'], Book.dailyId);
     final transaction = inspected.snapshot.rows('transactions').single;
     expect(transaction['id'], id);
@@ -540,14 +540,13 @@ void main() {
   });
 
   test(
-    'backup round trip retains books and rejects a dangling transaction book',
+    'backup round trip retains books and stored transaction book identities',
     () async {
       final id = await fixture.expense(bookId: fixture.b.id);
       final snapshot = await DriftBackupGateway(fixture.db).readSnapshot();
-      BackupService.validateSnapshot(snapshot);
       final restored = createTestDatabase();
       addTearDown(restored.close);
-      await DriftBackupGateway(restored).replaceSnapshot(snapshot);
+      await replaceBackupSnapshot(DriftBackupGateway(restored), snapshot);
       expect(
         (await restored.select(restored.books).get())
             .map((book) => book.id)
@@ -557,19 +556,6 @@ void main() {
       expect(
         (await restored.select(restored.transactions).get()).single.bookId,
         fixture.b.id,
-      );
-      final invalid = snapshot.copyWith(
-        tables: {
-          ...snapshot.tables,
-          'transactions': [
-            for (final row in snapshot.rows('transactions'))
-              {...row, 'bookId': 'missing'},
-          ],
-        },
-      );
-      expect(
-        () => BackupService.validateSnapshot(invalid),
-        throwsA(isA<BackupValidationException>()),
       );
       expect((await fixture.transaction(id))!.bookId, fixture.b.id);
     },

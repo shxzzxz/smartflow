@@ -1,3 +1,4 @@
+import '../../../helper/test_app_database.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -18,9 +19,12 @@ void main() {
         'smartflow-user-icon-',
       );
       addTearDown(() => directory.delete(recursive: true));
+      final database = createTestDatabase();
+      addTearDown(database.close);
       final png = await _pngBytes();
       final store = PlatformUserBusinessIconStore(
         ids: _TestIds(),
+        database: database,
         supportDirectory: () async => directory,
         pickImage: () async =>
             PickedUserBusinessIcon(name: '银行卡.png', bytes: png),

@@ -5,12 +5,10 @@ import 'dart:typed_data';
 import '../../../application/data_management/backup/backup_models.dart';
 
 /// Filesystem adapter for the logical backup package.
-class FileBackupPackageStore implements BackupPackageStore {
+class FileBackupPackageStore {
   const FileBackupPackageStore();
 
-  @override
-  Future<void> write(Object destination, BackupPackage package) async {
-    final directory = _directory(destination);
+  Future<void> write(Directory directory, BackupPackage package) async {
     await directory.create(recursive: true);
     for (final entry in package.files.entries) {
       final file = _resolve(directory, entry.key);
@@ -21,9 +19,7 @@ class FileBackupPackageStore implements BackupPackageStore {
     await manifest.writeAsString('${package.manifest.encode()}\n', flush: true);
   }
 
-  @override
-  Future<BackupPackage> read(Object source) async {
-    final directory = _directory(source);
+  Future<BackupPackage> read(Directory directory) async {
     final manifestFile = _resolve(directory, 'manifest.json');
     if (!await manifestFile.exists()) {
       throw const BackupValidationException('备份缺少 manifest.json。');
@@ -50,12 +46,6 @@ class FileBackupPackageStore implements BackupPackageStore {
           entry.key: Uint8List.fromList(entry.value),
       },
     );
-  }
-
-  Directory _directory(Object location) {
-    if (location is Directory) return location;
-    if (location is String) return Directory(location);
-    throw ArgumentError.value(location, 'location');
   }
 
   File _resolve(Directory root, String relativePath) {

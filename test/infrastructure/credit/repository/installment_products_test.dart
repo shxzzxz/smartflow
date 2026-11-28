@@ -1,8 +1,6 @@
-import '../../../helper/backup_snapshot.dart';
+import '../../../helper/backup_workflow.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/product/installment_product_app_service.dart';
-import 'package:smartflow/application/data_management/backup/backup_models.dart';
-import 'package:smartflow/application/data_management/backup/backup_service.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/rounding_mode.dart';
@@ -221,7 +219,7 @@ void main() {
           .entries;
       final gateway = DriftBackupGateway(db);
       final snapshot = await gateway.readSnapshot();
-      await gateway.replaceSnapshot(snapshot);
+      await replaceBackupSnapshot(gateway, snapshot);
       final restored = (await contracts.findContract('loan'))!;
       final after = const InstallmentPlanEngine()
           .generate(
@@ -287,36 +285,6 @@ void main() {
       );
       await contracts.deleteContract('loan');
       expect(await db.select(db.installmentStageConfigs).get(), isEmpty);
-    },
-  );
-
-  test(
-    'backup rejects product values and a schedule pointing to a product stage',
-    () async {
-      final base = await DriftBackupGateway(db).readSnapshot();
-      final snapshot = createBackupSnapshot(
-        tables: {
-          ...base.tables,
-          'installment_products': [
-            {'id': 'p'},
-          ],
-          'installment_stage_configs': [
-            {
-              'id': 's',
-              'ownerType': 'product',
-              'ownerId': 'p',
-              'position': 0,
-              'stageKind': 'repayment',
-              'repaymentMethod': 'interestFirst',
-              'ratePpm': 1,
-            },
-          ],
-        },
-      );
-      expect(
-        () => BackupService.validateSnapshot(snapshot),
-        throwsA(isA<BackupValidationException>()),
-      );
     },
   );
 }

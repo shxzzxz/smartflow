@@ -34,8 +34,8 @@ class BackupPageState {
 const _unset = Object();
 
 class BackupViewModel extends Notifier<BackupPageState> {
-  late final BackupService _service;
-  late final BackupArchivePort _archive;
+  late BackupService _service;
+  late BackupArchivePort _archive;
 
   @override
   BackupPageState build() {
@@ -48,10 +48,10 @@ class BackupViewModel extends Notifier<BackupPageState> {
     if (state.busy) return const UiActionOutcome.failure(UiError.unknown());
     _set(state.copyWith(busy: true, message: null, error: null));
     try {
-      final outcome = await _guard(
-        'Backup export',
-        () => _archive.export(_service),
-      );
+      final outcome = await _guard('Backup export', () async {
+        final package = await _service.export();
+        return await _archive.save(package) ? package.manifest : null;
+      });
       if (outcome is UiActionSuccess<BackupManifest?> &&
           outcome.value != null) {
         _set(
@@ -71,34 +71,29 @@ class BackupViewModel extends Notifier<BackupPageState> {
     }
   }
 
-  Future<UiActionOutcome<BackupSelection?>> pickForRestore() async {
+  Future<UiActionOutcome<RestorePlan?>> prepareRestore() async {
     if (state.busy) return const UiActionOutcome.success(null);
     _set(state.copyWith(busy: true, message: null, error: null));
-    final outcome = await _guard('Pick backup', _archive.pickForRestore);
-    if (outcome is UiActionFailure<BackupSelection?>) {
-      _set(state.copyWith(error: outcome.error));
+    try {
+      final outcome = await _guard('Prepare backup restore', () async {
+        final package = await _archive.pick();
+        return package == null ? null : await _service.prepareRestore(package);
+      });
+      if (outcome is UiActionFailure<RestorePlan?>) {
+        _set(state.copyWith(error: outcome.error));
+      }
+      return outcome;
+    } finally {
+      _set(state.copyWith(busy: false));
     }
-    _set(state.copyWith(busy: false));
-    return outcome;
   }
 
-  Future<UiActionOutcome<BackupDiff>> compare(BackupSelection selection) async {
-    final outcome = await _guard(
-      'Compare backup',
-      () => _archive.compare(_service, selection),
-    );
-    if (outcome is UiActionFailure<BackupDiff>) {
-      _set(state.copyWith(error: outcome.error));
-    }
-    return outcome;
-  }
-
-  Future<UiActionOutcome<BackupDiff>> restore(BackupSelection selection) async {
+  Future<UiActionOutcome<BackupDiff>> restore(RestorePlan plan) async {
     _set(state.copyWith(busy: true, message: null, error: null));
     try {
       final outcome = await _guard(
         'Restore backup',
-        () => _archive.restore(_service, selection),
+        () => _service.restore(plan),
       );
       if (outcome is UiActionSuccess<BackupDiff>) {
         _set(state.copyWith(message: '恢复完成。${outcome.value.summary}'));

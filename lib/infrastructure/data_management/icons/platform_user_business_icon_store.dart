@@ -1,24 +1,28 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:drift/drift.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../application/data_management/backup/backup_models.dart';
 import '../../../application/data_management/icons/port/user_business_icon_store.dart';
 import '../../../application/data_management/icons/user_business_icon_models.dart';
 import '../../../core/error/app_error_code.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/id/id_generator.dart';
+import '../../database/app_database.dart';
 
 final _logger = Logger('infra.data_management.icons');
 
 const backupBusinessIconPrefix = 'business_icons';
 const _manifestName = 'manifest.json';
+const _activeRootKey = 'resources.user_icons.active_root';
 const _iconSize = 256;
 const _maxInputBytes = 16 * 1024 * 1024;
 const _supportedExtensions = {'.png', '.jpg', '.jpeg', '.webp'};
@@ -100,21 +104,44 @@ Future<Directory> _applicationSupportDirectory() =>
 class PlatformUserBusinessIconStore implements UserBusinessIconStore {
   PlatformUserBusinessIconStore({
     required IdGenerator ids,
+    required AppDatabase database,
     Future<Directory> Function()? supportDirectory,
     Future<PickedUserBusinessIcon?> Function()? pickImage,
   }) : _ids = ids,
+       _database = database,
        _supportDirectory = supportDirectory ?? _applicationSupportDirectory,
        _pickImage = pickImage ?? _pickUserIcon;
 
   final IdGenerator _ids;
+  final AppDatabase _database;
   final Future<Directory> Function() _supportDirectory;
   final Future<PickedUserBusinessIcon?> Function() _pickImage;
+  static final _exclusiveZone = Object();
+  Future<void> _tail = Future<void>.value();
 
   @override
-  Future<List<UserBusinessIconRecord>> load() async {
+  Future<T> runExclusive<T>(Future<T> Function() action) {
+    if (identical(Zone.current[_exclusiveZone], this)) return action();
+    final previous = _tail;
+    final released = Completer<void>();
+    _tail = released.future;
+    Future<T> run() async {
+      await previous;
+      try {
+        return await runZoned(action, zoneValues: {_exclusiveZone: this});
+      } finally {
+        released.complete();
+      }
+    }
+
+    return run();
+  }
+
+  @override
+  Future<List<UserBusinessIconRecord>> load() => runExclusive(() async {
     final root = await _root();
     return _loadRecords(root);
-  }
+  });
 
   @override
   Future<UserBusinessIconRecord?> pickAndStore(
@@ -143,6 +170,14 @@ class PlatformUserBusinessIconStore implements UserBusinessIconStore {
     }
 
     final normalized = await _normalize(picked.bytes);
+    return runExclusive(() => _storePicked(type, picked!, normalized));
+  }
+
+  Future<UserBusinessIconRecord> _storePicked(
+    UserBusinessIconType type,
+    PickedUserBusinessIcon picked,
+    Uint8List normalized,
+  ) async {
     final root = await _root();
     final records = await _loadRecords(root);
     final key = _newUniqueKey(records);
@@ -176,7 +211,10 @@ class PlatformUserBusinessIconStore implements UserBusinessIconStore {
   }
 
   @override
-  Future<void> delete(UserBusinessIconRecord icon) async {
+  Future<void> delete(UserBusinessIconRecord icon) =>
+      runExclusive(() => _delete(icon));
+
+  Future<void> _delete(UserBusinessIconRecord icon) async {
     final root = await _root();
     final records = await _loadRecords(root);
     final remaining = [
@@ -206,7 +244,10 @@ class PlatformUserBusinessIconStore implements UserBusinessIconStore {
   }
 
   @override
-  Future<Map<String, Uint8List>> exportBackupFiles() async {
+  Future<Map<String, Uint8List>> exportBackupFiles() =>
+      runExclusive(_exportBackupFiles);
+
+  Future<Map<String, Uint8List>> _exportBackupFiles() async {
     final root = await _root();
     final records = await _loadRecords(root);
     if (records.isEmpty) return const {};
@@ -226,59 +267,58 @@ class PlatformUserBusinessIconStore implements UserBusinessIconStore {
   }
 
   @override
-  Future<void> restoreBackupFiles(Map<String, Uint8List> files) async {
-    final support = await _supportDirectory();
-    final root = Directory(path.join(support.path, 'user_icons'));
-    if (files.isEmpty) {
-      await _deleteDirectory(root);
-      return;
-    }
-    for (final key in files.keys) {
-      if (!_isValidBackupPath(key)) {
-        throw InfrastructureException(_UserBusinessIconErrorCode.invalidBackup);
-      }
-    }
-    final manifestKey = '$backupBusinessIconPrefix/$_manifestName';
-    if (!files.containsKey(manifestKey)) {
+  Future<BackupAssetReplacement> prepareBackupFiles(
+    Map<String, Uint8List> files,
+  ) => runExclusive(() => _prepareBackupFiles(files));
+
+  Future<BackupAssetReplacement> _prepareBackupFiles(
+    Map<String, Uint8List> files,
+  ) async {
+    if (files.keys.any((key) => !_isValidBackupPath(key)) ||
+        (files.isNotEmpty &&
+            !files.containsKey('$backupBusinessIconPrefix/$_manifestName'))) {
       throw InfrastructureException(_UserBusinessIconErrorCode.invalidBackup);
     }
-
-    final staging = Directory(
-      path.join(support.path, 'user_icons.restore-${_ids.newId()}'),
-    );
-    final previous = Directory(
-      path.join(support.path, 'user_icons.previous-${_ids.newId()}'),
+    final support = await _supportDirectory();
+    final revision = _ids.newId();
+    if (!_isIdentifier(revision)) {
+      throw StateError('Invalid resource revision id.');
+    }
+    final staging = _iconRoot(support, revision);
+    if (await staging.exists()) {
+      throw StateError('Resource revision directory already exists.');
+    }
+    final replacement = _UserIconReplacement(
+      database: _database,
+      currentRoot: _root,
+      staging: staging,
+      revision: revision,
     );
     try {
-      await staging.create(recursive: true);
+      await replacement.staging.create(recursive: true);
       for (final entry in files.entries) {
         final relative = entry.key.substring(
           backupBusinessIconPrefix.length + 1,
         );
-        final file = File(path.joinAll([staging.path, ...relative.split('/')]));
+        final file = File(
+          path.joinAll([replacement.staging.path, ...relative.split('/')]),
+        );
         await file.parent.create(recursive: true);
         await file.writeAsBytes(entry.value, flush: true);
       }
-      try {
-        await _loadRecords(staging, requireAllFiles: true);
-      } on InfrastructureException catch (error, stackTrace) {
+      if (files.isNotEmpty) {
+        await _loadRecords(replacement.staging, requireAllFiles: true);
+      }
+      return replacement;
+    } catch (error, stackTrace) {
+      await replacement.close();
+      if (error is InfrastructureException) {
         throw InfrastructureException(
           _UserBusinessIconErrorCode.invalidBackup,
           cause: error,
           stackTrace: stackTrace,
         );
       }
-
-      if (await root.exists()) await root.rename(previous.path);
-      await staging.rename(root.path);
-      await _deleteDirectory(previous);
-    } catch (error, stackTrace) {
-      if (await previous.exists()) {
-        await _deleteDirectory(root);
-        await previous.rename(root.path);
-      }
-      await _deleteDirectory(staging);
-      if (error is InfrastructureException) rethrow;
       throw InfrastructureException(
         _UserBusinessIconErrorCode.saveFailed,
         cause: error,
@@ -288,8 +328,10 @@ class PlatformUserBusinessIconStore implements UserBusinessIconStore {
   }
 
   Future<Directory> _root() async {
-    final support = await _supportDirectory();
-    return Directory(path.join(support.path, 'user_icons'));
+    final metadata = await (_database.select(
+      _database.appMetadata,
+    )..where((row) => row.key.equals(_activeRootKey))).getSingleOrNull();
+    return _iconRoot(await _supportDirectory(), metadata?.value);
   }
 
   Future<List<UserBusinessIconRecord>> _loadRecords(
@@ -495,6 +537,74 @@ class PlatformUserBusinessIconStore implements UserBusinessIconStore {
         _isIdentifier(path.basenameWithoutExtension(parts[2])) &&
         path.extension(parts[2]).toLowerCase() == '.png';
   }
+}
+
+class _UserIconReplacement implements BackupAssetReplacement {
+  _UserIconReplacement({
+    required this.database,
+    required this.currentRoot,
+    required this.staging,
+    required this.revision,
+  });
+  final AppDatabase database;
+  final Future<Directory> Function() currentRoot;
+  final Directory staging;
+  final String revision;
+  Directory? _previous;
+  bool _activated = false;
+  Future<void>? _closing;
+
+  @override
+  Future<void> activate() async {
+    if (_closing != null || _activated) {
+      throw StateError(
+        'User icon replacement has already been activated or closed.',
+      );
+    }
+    _previous = await currentRoot();
+    await database
+        .into(database.appMetadata)
+        .insertOnConflictUpdate(
+          AppMetadataCompanion.insert(
+            key: _activeRootKey,
+            value: revision,
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+    _activated = true;
+  }
+
+  @override
+  Future<void> rollback() async {
+    // The application transaction has already restored the active-root marker.
+    _activated = false;
+  }
+
+  @override
+  Future<void> close() => _closing ??= _close();
+
+  Future<void> _close() async {
+    if (_activated) {
+      final previous = _previous;
+      if (previous != null && previous.path != staging.path) {
+        await _deleteDirectory(previous);
+      }
+    } else {
+      await _deleteDirectory(staging);
+    }
+  }
+}
+
+Directory _iconRoot(Directory support, String? revision) {
+  if (revision != null && !_isIdentifier(revision)) {
+    throw InfrastructureException(_UserBusinessIconErrorCode.invalidManifest);
+  }
+  return Directory(
+    path.join(
+      support.path,
+      revision == null ? 'user_icons' : 'user_icons.snapshot-$revision',
+    ),
+  );
 }
 
 bool _isIdentifier(String value) =>

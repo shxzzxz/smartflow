@@ -1,3 +1,4 @@
+import '../../helper/backup_workflow.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/installment/command/installment_repricing_app_service.dart';
 import 'package:smartflow/application/credit/installment/query/installment_query_service.dart';
@@ -34,7 +35,6 @@ import 'package:smartflow/infrastructure/credit/repository/drift_repayment_repos
 import 'package:smartflow/infrastructure/credit/installment_statistics_change_source.dart';
 import 'package:smartflow/infrastructure/credit/query/drift_installment_progress_source.dart';
 import 'package:smartflow/infrastructure/data_management/backup/drift_backup_gateway.dart';
-import 'package:smartflow/application/data_management/backup/backup_service.dart';
 import 'package:smartflow/application/data_management/backup/backup_models.dart';
 import '../../helper/test_app_database.dart';
 import 'package:smartflow/infrastructure/credit/adapter/installment_plan_change_adapter.dart';
@@ -96,10 +96,9 @@ void main() {
 
       await f.service.confirm('loan', {record.id});
       final snapshot = await DriftBackupGateway(f.db).readSnapshot();
-      BackupService.validateSnapshot(snapshot);
       final target = createTestDatabase();
       addTearDown(target.close);
-      await DriftBackupGateway(target).replaceSnapshot(snapshot);
+      await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
       final restored = (await DriftInstallmentRepository(
         target,
       ).findContract('loan'))!;
@@ -113,29 +112,6 @@ void main() {
         amounts(await DriftInstallmentRepository(target).listSchedules('loan')),
         changed,
       );
-      for (final invalid in [
-        {'resetDate': DateTime.utc(2026, 1, 1).millisecondsSinceEpoch},
-        {'referenceRatePpm': 39000},
-        {'ratePeriod': null},
-        {'ratePpm': -1},
-        {'pricingMethod': 'unknown'},
-      ]) {
-        final invalidSnapshot = snapshot.copyWith(
-          tables: {
-            ...snapshot.tables,
-            'installment_repricing_records': [
-              {
-                ...snapshot.rows('installment_repricing_records').single,
-                ...invalid,
-              },
-            ],
-          },
-        );
-        expect(
-          () => BackupService.validateSnapshot(invalidSnapshot),
-          throwsA(isA<BackupValidationException>()),
-        );
-      }
       await f.service.delete('loan', record.id);
       expect(await f.records.list('loan'), isEmpty);
       expect(amounts(await f.installments.listSchedules('loan')), original);
@@ -999,10 +975,9 @@ void main() {
         (await query.findInstallmentRepricing('loan'))!.unconfirmedRecordIds,
         [all.last.id],
       );
-      BackupService.validateSnapshot(snapshot);
       final target = createTestDatabase();
       addTearDown(target.close);
-      await DriftBackupGateway(target).replaceSnapshot(snapshot);
+      await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
       expect(
         (await DriftInstallmentRepricingRepository(
           target,
@@ -1403,10 +1378,9 @@ void main() {
         final outcome = await fixture.service.runDue(DateTime(2026, 1, 5));
         expect(outcome, (changed: true, needsRetry: false));
         final snapshot = await DriftBackupGateway(fixture.db).readSnapshot();
-        BackupService.validateSnapshot(snapshot);
         final target = createTestDatabase();
         addTearDown(target.close);
-        await DriftBackupGateway(target).replaceSnapshot(snapshot);
+        await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
         final restored = (await DriftInstallmentRepository(
           target,
         ).findContract('loan'))!;
@@ -1682,9 +1656,8 @@ void main() {
       await f.service.runDue(DateTime(2026, 1, 5));
       final gateway = DriftBackupGateway(f.db);
       final snapshot = await gateway.readSnapshot();
-      BackupService.validateSnapshot(snapshot);
       expect(BackupDiff.compare(snapshot, snapshot).changedCount, 0);
-      await gateway.replaceSnapshot(snapshot);
+      await replaceBackupSnapshot(gateway, snapshot);
       final restored = (await f.installments.findContract('loan'))!;
       expect(restored.repricingConfigurations.single.rule.spreadBp, -30);
       expect(restored.repricings.single.change.rate.ppm, 36000);

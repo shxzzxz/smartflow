@@ -1,7 +1,7 @@
+import '../../../helper/backup_workflow.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:smartflow/application/data_management/backup/backup_service.dart';
 import 'package:smartflow/domain/insurance/valobj/insurance_enums.dart';
 import 'package:smartflow/infrastructure/data_management/backup/drift_backup_gateway.dart';
 import 'package:smartflow/infrastructure/database/app_database.dart';
@@ -150,9 +150,7 @@ void main() {
     expect(snapshot.rows('insured_people'), hasLength(2));
     expect(snapshot.rows('commercial_insurance_insured_people'), hasLength(2));
     expect(snapshot.rows('social_contribution_records'), hasLength(4));
-    BackupService.validateSnapshot(snapshot);
-
-    await DriftBackupGateway(target).replaceSnapshot(snapshot);
+    await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
     expect(
       snapshot.rows('commercial_insurances').single,
       isNot(contains('preExistingConditionDescription')),

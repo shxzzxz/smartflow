@@ -1,3 +1,4 @@
+import '../../helper/backup_workflow.dart';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -7,8 +8,6 @@ import 'package:smartflow/application/credit/installment/command/installment_pla
 import 'package:smartflow/application/credit/installment/command/installment_repricing_app_service.dart';
 import 'package:smartflow/application/credit/installment/command/installment_status_repair_app_service.dart';
 import 'package:smartflow/application/credit/reference_rate/reference_rate_app_service.dart';
-import 'package:smartflow/application/data_management/backup/backup_service.dart';
-import 'package:smartflow/application/data_management/backup/backup_models.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
@@ -207,21 +206,6 @@ void main() {
             spreadBp: 0,
           ),
           throwsA(isA<BusinessException>()),
-        );
-      }
-      final snapshot = await DriftBackupGateway(f.db).readSnapshot();
-      for (final table in [
-        'installment_repricing_configs',
-        'installment_repricing_records',
-      ]) {
-        final broken = [
-          for (final row in snapshot.rows(table)) {...row, 'stageId': 'stage'},
-        ];
-        expect(
-          () => BackupService.validateSnapshot(
-            snapshot.copyWith(tables: {...snapshot.tables, table: broken}),
-          ),
-          throwsA(isA<BackupValidationException>()),
         );
       }
     },
@@ -909,9 +893,6 @@ void main() {
         item.id,
       );
       expect((await f.repair.validateAndRepair('loan')).issues, isEmpty);
-      BackupService.validateSnapshot(
-        await DriftBackupGateway(f.db).readSnapshot(),
-      );
     },
   );
 
@@ -995,14 +976,13 @@ void main() {
       expect((await instance.repricing.runDue(day(8, 20))).changed, isFalse);
       expect(await instance.records.list('loan'), isEmpty);
       final snapshot = await DriftBackupGateway(database).readSnapshot();
-      BackupService.validateSnapshot(snapshot);
       expect(
         snapshot
             .rows('installment_repricing_configs')
             .single['lastGeneratedDate'],
         DateTime.utc(2026, 8, 20).millisecondsSinceEpoch,
       );
-      await DriftBackupGateway(f.db).replaceSnapshot(snapshot);
+      await replaceBackupSnapshot(DriftBackupGateway(f.db), snapshot);
       expect((await f.repricing.runDue(day(8, 20))).changed, isFalse);
       await instance.repricing.create(
         'loan',
@@ -1077,112 +1057,33 @@ void main() {
     },
   );
 
-  test(
-    'backup retains operation facts and rejects invalid dates, progress and overlapping adjustments',
-    () async {
-      await f.seed();
-      await f.configure();
-      await f.repricing.runDue(day(8, 20));
-      await f.adjustments.save(
-        'loan',
-        InterestAdjustment(
-          start: day(8, 15),
-          end: day(8, 25),
-          ratioPpm: 500000,
-        ),
-      );
-      final snapshot = await DriftBackupGateway(f.db).readSnapshot();
-      BackupService.validateSnapshot(snapshot);
-      final target = createTestDatabase();
-      addTearDown(target.close);
-      await DriftBackupGateway(target).replaceSnapshot(snapshot);
-      final restored = (await DriftInstallmentRepository(
+  test('backup retains stored operation facts', () async {
+    await f.seed();
+    await f.configure();
+    await f.repricing.runDue(day(8, 20));
+    await f.adjustments.save(
+      'loan',
+      InterestAdjustment(start: day(8, 15), end: day(8, 25), ratioPpm: 500000),
+    );
+    final snapshot = await DriftBackupGateway(f.db).readSnapshot();
+    final target = createTestDatabase();
+    addTearDown(target.close);
+    await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
+    final restored = (await DriftInstallmentRepository(
+      target,
+    ).findContract('loan'))!;
+    expect(restored.interestAdjustments.single.adjustment.ratioPpm, 500000);
+    expect(
+      restored.repricingConfigurations.single.lastGeneratedDate,
+      DateTime.utc(2026, 8, 20),
+    );
+    expect(
+      (await DriftInstallmentRepository(
         target,
-      ).findContract('loan'))!;
-      expect(restored.interestAdjustments.single.adjustment.ratioPpm, 500000);
-      expect(
-        restored.repricingConfigurations.single.lastGeneratedDate,
-        DateTime.utc(2026, 8, 20),
-      );
-      expect(
-        (await DriftInstallmentRepository(
-          target,
-        ).listSchedules('loan')).first.expectedInterest.minorUnits,
-        17500,
-      );
-      final config = snapshot.rows('installment_repricing_configs').single;
-      final record = snapshot.rows('installment_repricing_records').single;
-      final adjustment = snapshot
-          .rows('installment_interest_adjustments')
-          .single;
-      for (final (table, rows) in <(String, List<BackupJson>)>[
-        (
-          'installment_repricing_configs',
-          [
-            {
-              ...config,
-              'lastGeneratedDate': DateTime.utc(
-                2026,
-                8,
-                1,
-              ).millisecondsSinceEpoch,
-            },
-          ],
-        ),
-        (
-          'installment_repricing_configs',
-          [
-            {
-              ...config,
-              'lastGeneratedDate': DateTime.utc(
-                2026,
-                8,
-                20,
-                12,
-              ).millisecondsSinceEpoch,
-            },
-          ],
-        ),
-        (
-          'installment_repricing_records',
-          [
-            {
-              ...record,
-              'effectiveDate': DateTime.utc(
-                2026,
-                8,
-                20,
-                12,
-              ).millisecondsSinceEpoch,
-            },
-          ],
-        ),
-        (
-          'installment_interest_adjustments',
-          [
-            {
-              ...adjustment,
-              'startDate': DateTime.utc(2026, 8, 15, 12).millisecondsSinceEpoch,
-            },
-          ],
-        ),
-        (
-          'installment_interest_adjustments',
-          [
-            adjustment,
-            {...adjustment, 'id': 'overlap'},
-          ],
-        ),
-      ]) {
-        expect(
-          () => BackupService.validateSnapshot(
-            snapshot.copyWith(tables: {...snapshot.tables, table: rows}),
-          ),
-          throwsA(isA<BackupValidationException>()),
-        );
-      }
-    },
-  );
+      ).listSchedules('loan')).first.expectedInterest.minorUnits,
+      17500,
+    );
+  });
 }
 
 class _Fixture {

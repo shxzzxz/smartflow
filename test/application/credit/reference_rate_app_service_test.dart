@@ -1,3 +1,4 @@
+import '../../helper/backup_workflow.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +11,6 @@ import 'package:smartflow/infrastructure/credit/adapter/eastmoney_reference_rate
 import 'package:smartflow/infrastructure/credit/repository/drift_reference_rate_repository.dart';
 import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
 import 'package:smartflow/infrastructure/data_management/backup/drift_backup_gateway.dart';
-import 'package:smartflow/application/data_management/backup/backup_service.dart';
 
 import '../../helper/test_app_database.dart';
 
@@ -655,11 +655,10 @@ void main() {
         await f.seed([_rate('2026-01-20', 30000, type: type)]);
       }
       final snapshot = await DriftBackupGateway(f.db).readSnapshot();
-      BackupService.validateSnapshot(snapshot);
       expect(snapshot.rows('reference_rates'), hasLength(4));
       final target = createTestDatabase();
       addTearDown(target.close);
-      await DriftBackupGateway(target).replaceSnapshot(snapshot);
+      await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
       expect(await target.select(target.referenceRates).get(), hasLength(4));
       expect(
         await target

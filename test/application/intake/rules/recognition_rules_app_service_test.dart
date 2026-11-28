@@ -1,3 +1,4 @@
+import '../../../helper/backup_workflow.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -654,7 +655,7 @@ void main() {
       await repository.saveConfiguration(
         const RecognitionRuleConfiguration(order: []),
       );
-      await gateway.replaceSnapshot(backup);
+      await replaceBackupSnapshot(gateway, backup);
       final restored = await repository.loadConfiguration();
       expect(restored.targetBindings, previous.targetBindings);
       expect(restored.deletedRuleIds, previous.deletedRuleIds);
