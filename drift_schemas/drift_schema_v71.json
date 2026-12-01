@@ -387,6 +387,46 @@
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
+          },
+          {
+            "name": "note",
+            "getter_name": "note",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "quantity_after_micros",
+            "getter_name": "quantityAfterMicros",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "cost_after_minor",
+            "getter_name": "costAfterMinor",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "sale_basis_minor",
+            "getter_name": "saleBasisMinor",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -5176,6 +5216,41 @@
     {
       "id": 47,
       "references": [
+        2
+      ],
+      "type": "index",
+      "data": {
+        "on": 2,
+        "name": "investment_holding_order_idx",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "account_id",
+            "order_by": null
+          },
+          {
+            "column": "product_id",
+            "order_by": null
+          },
+          {
+            "column": "venue",
+            "order_by": null
+          },
+          {
+            "column": "occurred_at",
+            "order_by": null
+          },
+          {
+            "column": "id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 48,
+      "references": [
         24
       ],
       "type": "index",
@@ -5188,7 +5263,7 @@
       }
     },
     {
-      "id": 48,
+      "id": 49,
       "references": [
         25
       ],
@@ -5226,7 +5301,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"investment_activities\" (\"id\" TEXT NOT NULL, \"account_id\" TEXT NOT NULL, \"product_id\" TEXT NOT NULL, \"book_id\" TEXT NOT NULL, \"kind\" TEXT NOT NULL, \"venue\" TEXT NOT NULL, \"occurred_at\" INTEGER NOT NULL, \"quantity_micros\" INTEGER NOT NULL, \"amount_minor\" INTEGER NOT NULL, \"fee_minor\" INTEGER NOT NULL, PRIMARY KEY (\"id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"investment_activities\" (\"id\" TEXT NOT NULL, \"account_id\" TEXT NOT NULL, \"product_id\" TEXT NOT NULL, \"book_id\" TEXT NOT NULL, \"kind\" TEXT NOT NULL, \"venue\" TEXT NOT NULL, \"occurred_at\" INTEGER NOT NULL, \"quantity_micros\" INTEGER NOT NULL, \"amount_minor\" INTEGER NOT NULL, \"fee_minor\" INTEGER NOT NULL, \"note\" TEXT NULL, \"quantity_after_micros\" INTEGER NOT NULL DEFAULT 0, \"cost_after_minor\" INTEGER NOT NULL DEFAULT 0, \"sale_basis_minor\" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (\"id\"));"
         }
       ]
     },
@@ -5623,6 +5698,15 @@
         {
           "dialect": "sqlite",
           "sql": "CREATE TABLE IF NOT EXISTS \"social_contribution_records\" (\"social_insurance_id\" TEXT NOT NULL, \"period\" TEXT NOT NULL, \"contribution_base_minor\" INTEGER NULL, \"contribution_amount_minor\" INTEGER NULL, \"note\" TEXT NULL, PRIMARY KEY (\"social_insurance_id\", \"period\"), CHECK (contribution_base_minor IS NULL OR contribution_base_minor >= 0), CHECK (contribution_amount_minor IS NULL OR contribution_amount_minor >= 0));"
+        }
+      ]
+    },
+    {
+      "name": "investment_holding_order_idx",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX investment_holding_order_idx ON investment_activities (account_id, product_id, venue, occurred_at, id)"
         }
       ]
     },

@@ -356,6 +356,41 @@ class InvestmentActivities extends Table with TableInfo {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  late final GeneratedColumn<int> quantityAfterMicros = GeneratedColumn<int>(
+    'quantity_after_micros',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  late final GeneratedColumn<int> costAfterMinor = GeneratedColumn<int>(
+    'cost_after_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  late final GeneratedColumn<int> saleBasisMinor = GeneratedColumn<int>(
+    'sale_basis_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -368,6 +403,10 @@ class InvestmentActivities extends Table with TableInfo {
     quantityMicros,
     amountMinor,
     feeMinor,
+    note,
+    quantityAfterMicros,
+    costAfterMinor,
+    saleBasisMinor,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5718,6 +5757,10 @@ class DatabaseAtV71 extends GeneratedDatabase {
   late final SocialInsurances socialInsurances = SocialInsurances(this);
   late final SocialContributionRecords socialContributionRecords =
       SocialContributionRecords(this);
+  late final Index investmentHoldingOrderIdx = Index(
+    'investment_holding_order_idx',
+    'CREATE INDEX investment_holding_order_idx ON investment_activities (account_id, product_id, venue, occurred_at, id)',
+  );
   late final Index installmentRepricingRecordsPendingIdx = Index(
     'installment_repricing_records_pending_idx',
     'CREATE INDEX installment_repricing_records_pending_idx ON installment_repricing_records (contract_id) WHERE status = \'pending\'',
@@ -5778,6 +5821,7 @@ class DatabaseAtV71 extends GeneratedDatabase {
     insuranceAttachments,
     socialInsurances,
     socialContributionRecords,
+    investmentHoldingOrderIdx,
     installmentRepricingRecordsPendingIdx,
     installmentRepricingConfigsActiveIdx,
   ];

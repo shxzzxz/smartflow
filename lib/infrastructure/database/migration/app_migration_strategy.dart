@@ -3,7 +3,6 @@ import 'package:logging/logging.dart';
 
 import '../../../core/persistence/persistence_baseline.dart';
 import '../../../application/data_management/backup/migration/asset_view_organization_v20.dart';
-import '../../../application/data_management/backup/migration/investment_balances_v23.dart';
 import '../app_database.dart';
 import '../builtin_data.dart';
 import 'current_schema.dart';
@@ -58,48 +57,15 @@ Future<void> _upgrade(
 
   await migrator.database.transaction(() async {
     await stepByStep(
-      from73To74: (m, schema) async {
-        await m.addColumn(
-          schema.investmentActivities,
-          schema.investmentActivities.note,
-        );
-        await m.database.customStatement(
-          "UPDATE investment_activities SET kind = 'holdingFee', note = '补扣红利税' WHERE kind = 'dividendTax'",
-        );
-      },
-      from72To73: (m, schema) async {
-        final t = schema.investmentActivities;
-        await m.addColumn(t, t.quantityAfterMicros);
-        await m.addColumn(t, t.costAfterMinor);
-        await m.addColumn(t, t.saleBasisMinor);
-        await m.database.customStatement(
-          'CREATE INDEX investment_holding_order_idx ON investment_activities (account_id, product_id, venue, occurred_at, id)',
-        );
-        final rows = await m.database
-            .customSelect(
-              'SELECT id, account_id AS accountId, product_id AS productId, venue, kind, occurred_at AS occurredAt, quantity_micros AS quantityMicros, amount_minor AS amountMinor FROM investment_activities',
-            )
-            .get();
-        for (final r in investmentBalancesV23(rows.map((r) => r.data))) {
-          await m.database.customStatement(
-            'UPDATE investment_activities SET quantity_after_micros=?, cost_after_minor=?, sale_basis_minor=? WHERE id=?',
-            [
-              r['quantityAfterMicros'],
-              r['costAfterMinor'],
-              r['saleBasisMinor'],
-              r['id'],
-            ],
-          );
-        }
-      },
-      from71To72: (migration, schema) => migration.database.customStatement(
-        "UPDATE accounts SET account_subtype = 'investment' "
-        "WHERE account_type = 'asset' AND account_subtype = 'fund' "
-        "AND account_profile_key = 'investment.account'",
-      ),
       from70To71: (migration, schema) async {
         await migration.createTable(schema.investmentProducts);
         await migration.createTable(schema.investmentActivities);
+        await migration.createIndex(schema.investmentHoldingOrderIdx);
+        await migration.database.customStatement(
+          "UPDATE accounts SET account_subtype = 'investment' "
+          "WHERE account_type = 'asset' AND account_subtype = 'fund' "
+          "AND account_profile_key = 'investment.account'",
+        );
       },
       from60To61: (migration, schema) async {
         await migration.alterTable(

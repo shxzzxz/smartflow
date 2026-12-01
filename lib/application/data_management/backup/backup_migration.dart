@@ -1,6 +1,5 @@
 import 'backup_models.dart';
 import 'migration/investment_categories_v21.dart';
-import 'migration/investment_balances_v23.dart';
 import 'migration/asset_view_organization_v20.dart';
 
 /// Fixed, adjacent migrations from supported historical backup contracts.
@@ -30,16 +29,10 @@ abstract final class BackupMigration {
         20 => upgraded.copyWith(
           tables: {
             ...upgraded.tables,
-            'accounts': investmentCategoriesV21(upgraded.rows('accounts')),
-            'investment_products': [],
-            'investment_activities': [],
-          },
-        ),
-        21 => upgraded.copyWith(
-          tables: {
-            ...upgraded.tables,
             'accounts': [
-              for (final row in upgraded.rows('accounts'))
+              for (final row in investmentCategoriesV21(
+                upgraded.rows('accounts'),
+              ))
                 if (row['accountType'] == 'asset' &&
                     row['accountSubtype'] == 'fund' &&
                     row['accountProfileKey'] == 'investment.account')
@@ -47,26 +40,8 @@ abstract final class BackupMigration {
                 else
                   row,
             ],
-          },
-        ),
-        22 => upgraded.copyWith(
-          tables: {
-            ...upgraded.tables,
-            'investment_activities': investmentBalancesV23(
-              upgraded.rows('investment_activities'),
-            ),
-          },
-        ),
-        23 => upgraded.copyWith(
-          tables: {
-            ...upgraded.tables,
-            'investment_activities': [
-              for (final row in upgraded.rows('investment_activities'))
-                if (row['kind'] == 'dividendTax')
-                  {...row, 'kind': 'holdingFee', 'note': '补扣红利税'}
-                else
-                  {...row, 'note': null},
-            ],
+            'investment_products': [],
+            'investment_activities': [],
           },
         ),
         _ => throw BackupValidationException(
