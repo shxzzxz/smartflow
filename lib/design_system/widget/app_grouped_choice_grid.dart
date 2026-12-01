@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_text_styles.dart';
@@ -42,7 +44,6 @@ class AppGroupedChoiceGrid<T> extends StatelessWidget {
     super.key,
     this.selectedId,
     this.minItemWidth = AppComponentTokens.choiceGridMinItemWidth,
-    this.maxColumns = 4,
     this.iconSize = AppSpacing.space20,
   });
 
@@ -50,7 +51,6 @@ class AppGroupedChoiceGrid<T> extends StatelessWidget {
   final ValueChanged<AppChoiceGridItem<T>> onSelected;
   final String? selectedId;
   final double minItemWidth;
-  final int maxColumns;
   final double iconSize;
 
   @override
@@ -66,7 +66,7 @@ class AppGroupedChoiceGrid<T> extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var index = 0; index < visibleGroups.length; index++) ...[
-          if (index > 0) const SizedBox(height: AppSpacing.space16),
+          if (index > 0) const SizedBox(height: AppSpacing.space12),
           AppSectionHeader(
             key: ValueKey('app-choice-grid-group-${visibleGroups[index].id}'),
             title: visibleGroups[index].label,
@@ -77,7 +77,6 @@ class AppGroupedChoiceGrid<T> extends StatelessWidget {
             selectedId: selectedId,
             onSelected: onSelected,
             minItemWidth: minItemWidth,
-            maxColumns: maxColumns,
             iconSize: iconSize,
           ),
         ],
@@ -92,7 +91,6 @@ class _AppChoiceGroupGrid<T> extends StatelessWidget {
     required this.selectedId,
     required this.onSelected,
     required this.minItemWidth,
-    required this.maxColumns,
     required this.iconSize,
   });
 
@@ -100,109 +98,114 @@ class _AppChoiceGroupGrid<T> extends StatelessWidget {
   final String? selectedId;
   final ValueChanged<AppChoiceGridItem<T>> onSelected;
   final double minItemWidth;
-  final int maxColumns;
   final double iconSize;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final effectiveMinWidth = (minItemWidth * textScale.clamp(1.0, 1.75))
         .toDouble();
-    final itemMainExtent =
-        (AppComponentTokens.choiceGridItemMainExtent +
-                (textScale.clamp(1.0, 3.0) - 1) * AppSpacing.space24)
-            .toDouble();
     const spacing = AppSpacing.space8;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columnCount =
-            ((constraints.maxWidth + spacing) / (effectiveMinWidth + spacing))
-                .floor()
-                .clamp(1, maxColumns)
-                .toInt();
-        final rowCount = (group.items.length / columnCount).ceil();
-        final height = rowCount * itemMainExtent + (rowCount - 1) * spacing;
+        final columnCount = math.max(
+          1,
+          ((constraints.maxWidth + spacing) / (effectiveMinWidth + spacing))
+              .floor(),
+        );
+        final itemWidth =
+            (constraints.maxWidth - (columnCount - 1) * spacing) / columnCount;
 
-        return SizedBox(
-          height: height,
-          child: GridView.builder(
-            key: ValueKey('app-choice-grid-${group.id}'),
-            padding: EdgeInsets.zero,
-            primary: false,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: group.items.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columnCount,
-              mainAxisExtent: itemMainExtent,
-              mainAxisSpacing: spacing,
-              crossAxisSpacing: spacing,
-            ),
-            itemBuilder: (context, index) {
-              final item = group.items[index];
-              final selected = item.id == selectedId;
-              final foreground = selected ? colors.primary : colors.onSurface;
-
-              return Semantics(
-                button: true,
-                selected: selected,
-                label: item.label,
-                excludeSemantics: true,
-                child: Material(
-                  color: selected
-                      ? colors.primary.withValues(
-                          alpha: AppComponentTokens.selectedContainerOpacity,
-                        )
-                      : colors.surfaceContainerLow,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    key: ValueKey(
-                      'app-choice-grid-item-${group.id}-${item.id}',
-                    ),
-                    onTap: () => onSelected(item),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space4,
-                        vertical: AppSpacing.space6,
+        return Column(
+          key: ValueKey('app-choice-grid-${group.id}'),
+          spacing: spacing,
+          children: [
+            for (
+              var start = 0;
+              start < group.items.length;
+              start += columnCount
+            )
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: spacing,
+                  children: [
+                    for (final item in group.items.getRange(
+                      start,
+                      math.min(start + columnCount, group.items.length),
+                    ))
+                      SizedBox(
+                        width: itemWidth,
+                        child: _buildItem(context, item),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox.square(
-                            dimension: iconSize,
-                            child: IconTheme.merge(
-                              data: IconThemeData(
-                                color: foreground,
-                                size: iconSize,
-                              ),
-                              child: item.iconBuilder(context, iconSize),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.space4),
-                          Flexible(
-                            child: Text(
-                              item.label,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.appTextStyles.iconGridLabel
-                                  .copyWith(color: foreground),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
-              );
-            },
-          ),
+              ),
+          ],
         );
       },
+    );
+  }
+
+  Widget _buildItem(BuildContext context, AppChoiceGridItem<T> item) {
+    final colors = Theme.of(context).colorScheme;
+    final selected = item.id == selectedId;
+    final foreground = selected ? colors.primary : colors.onSurface;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      excludeSemantics: true,
+      child: Material(
+        color: selected
+            ? colors.primary.withValues(
+                alpha: AppComponentTokens.selectedContainerOpacity,
+              )
+            : colors.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey('app-choice-grid-item-${group.id}-${item.id}'),
+          onTap: () => onSelected(item),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppComponentTokens.choiceGridMinItemHeight,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.space4,
+                vertical: AppSpacing.space6,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox.square(
+                    dimension: iconSize,
+                    child: IconTheme.merge(
+                      data: IconThemeData(color: foreground, size: iconSize),
+                      child: item.iconBuilder(context, iconSize),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.space4),
+                  Text(
+                    item.label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.appTextStyles.iconGridLabel.copyWith(
+                      color: foreground,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
