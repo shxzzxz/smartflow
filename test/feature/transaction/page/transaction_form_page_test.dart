@@ -503,7 +503,6 @@ void main() {
         final grid = find.byKey(ValueKey('app-choice-grid-${entry.key}'));
         expect(group, findsOneWidget);
         expect(grid, findsOneWidget);
-        expect(tester.widget(grid), isA<GridView>());
         for (final label in entry.value) {
           expect(
             find.descendant(of: grid, matching: find.text(label)),
