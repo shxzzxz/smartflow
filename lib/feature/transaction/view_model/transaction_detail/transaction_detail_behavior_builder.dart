@@ -4,6 +4,18 @@ DetailBehaviorConfig _buildTransactionDetailBehavior(
   TransactionDetailContext context,
 ) {
   final transaction = context.transaction;
+  if (transaction.ownership?.ownerType ==
+      TransactionOwnership.investmentActivity) {
+    const locked = DetailEditPermission.denied(reason: '请在投资账户的持仓页修改或删除这笔活动');
+    return const DetailBehaviorConfig(
+      canEditOccurredAt: locked,
+      canEditPostedAt: locked,
+      canEditNote: locked,
+      canEditSettlementAccount: locked,
+      canEditTags: locked,
+      deletePermission: locked,
+    );
+  }
   final item = context.businessItem;
   final amortizationFactKind = _amortizationFactKind(context);
   const postedAtPermission = DetailEditPermission.allowed();

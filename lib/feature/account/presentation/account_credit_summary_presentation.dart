@@ -98,6 +98,7 @@ String _installmentSourceLabel(
       AccountProfileKind.credit => '现金分期',
       AccountProfileKind.loan => '贷款分期',
       AccountProfileKind.fund ||
+      AccountProfileKind.investment ||
       AccountProfileKind.reimbursement ||
       AccountProfileKind.receivable ||
       AccountProfileKind.payable ||

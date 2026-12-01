@@ -721,6 +721,7 @@ class DebtReliefInstruction extends PostingInstruction {
 
 class OpeningBalanceInstruction {
   const OpeningBalanceInstruction({
+    this.ownership,
     this.bookId,
     required this.accountId,
     required this.amount,
@@ -730,6 +731,8 @@ class OpeningBalanceInstruction {
     this.note,
     this.sourceKind = SourceKind.manual,
   });
+
+  final TransactionOwnership? ownership;
 
   final String? bookId;
   final String accountId;

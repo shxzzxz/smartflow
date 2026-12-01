@@ -1,5 +1,7 @@
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/domain/ledger/entity/transaction.dart';
+import 'package:smartflow/domain/ledger/entity/account.dart';
+import 'package:smartflow/domain/ledger/valobj/transaction_ownership.dart';
 import 'package:smartflow/domain/ledger/port/account_repository.dart';
 import 'package:smartflow/domain/ledger/port/transaction_group_repository.dart';
 import 'package:smartflow/domain/ledger/port/transaction_repository.dart';
@@ -100,7 +102,7 @@ class TransactionLedgerWriter {
       await _assertCounterpartiesExist([posting.transaction]);
       await _assertBooksExist([posting.transaction]);
       await _transactionRepository.save(posting.transaction);
-      await _accountRepository.saveAll(posting.accounts);
+      await _saveBalances(posting.accounts, [posting.transaction]);
       if (tagIds.isNotEmpty) {
         await _transactionTagRepository.replaceTransactionTags(
           transactionId: posting.transaction.id,
@@ -127,7 +129,7 @@ class TransactionLedgerWriter {
     await _assertCounterpartiesExist(rewrite.currentGroup.transactions);
     await _assertBooksExist(rewrite.currentGroup.transactions);
     await _transactionGroupRepository.applyRewrite(rewrite.plan);
-    await _accountRepository.saveAll(rewrite.accounts);
+    await _saveBalances(rewrite.accounts, rewrite.currentGroup.transactions);
     return PostedTransactionResult(
       transactionId: rewrite.currentTransaction.id,
     );
@@ -143,7 +145,7 @@ class TransactionLedgerWriter {
         deletion.targetTransactionId,
       );
     }
-    await _accountRepository.saveAll(deletion.accounts);
+    await _saveBalances(deletion.accounts, deletion.deletedTransactions);
   }
 
   Future<PostedTransactionResult> persistUpdate(
@@ -153,11 +155,29 @@ class TransactionLedgerWriter {
       await _assertCounterpartiesExist(update.transactions);
       await _assertBooksExist(update.transactions);
       await _transactionRepository.updateAll(update.transactions);
-      await _accountRepository.saveAll(update.accounts);
+      await _saveBalances(update.accounts, update.transactions);
       return PostedTransactionResult(
         transactionId: update.currentTransaction.id,
       );
     });
+  }
+
+  Future<void> _saveBalances(
+    List<Account> accounts,
+    Iterable<Transaction> transactions,
+  ) async {
+    // 投资活动会重算多笔分录，由理财域在整批写完后校验可用现金。
+    if (transactions.any(
+      (t) => t.ownership?.ownerType != TransactionOwnership.investmentActivity,
+    )) {
+      for (final account in accounts) {
+        await _accountRepository.requireAvailableInvestmentCash(
+          account,
+          account.balance.minorUnits,
+        );
+      }
+    }
+    await _accountRepository.saveAll(accounts);
   }
 
   Future<void> _assertBooksExist(Iterable<Transaction> transactions) async {

@@ -10,6 +10,12 @@ void main() {
   test('defines the classification and owner for every account profile', () {
     const expectations = [
       (
+        AccountProfileKind.investment,
+        AccountType.asset,
+        AccountSubtype.investment,
+        AccountProfileOwner.ledger,
+      ),
+      (
         AccountProfileKind.fund,
         AccountType.asset,
         AccountSubtype.fund,
@@ -85,6 +91,14 @@ void main() {
         isFalse,
       );
     }
+    expect(
+      isAccountProfileCompatible(
+        type: AccountType.asset,
+        subtype: AccountSubtype.fund,
+        profileKey: AccountProfileKind.investment.key,
+      ),
+      isFalse,
+    );
     expect(
       isAccountProfileCompatible(
         type: AccountType.asset,

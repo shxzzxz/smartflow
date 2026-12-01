@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../application/credit/credit_query_api.dart';
+import '../../../application/investment/holding_valuation.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/component.dart';
@@ -15,6 +16,7 @@ import '../../../design_system/widget/app_surface.dart';
 import '../../../design_system/widget/app_detail_summary_card.dart';
 import '../../../design_system/widget/app_inline_action_button.dart';
 import '../../../shared/account_profile/account_profile_kind.dart';
+import '../../investment/investment_holdings_list.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/widget/business/transaction/transaction_feed.dart';
@@ -115,6 +117,7 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
                   :final contracts,
                   :final bills,
                   :final creditOverview,
+                  :final investmentAmounts,
                 ) =>
                   _AccountDetailContent(
                     account: account,
@@ -123,6 +126,7 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
                     contracts: contracts,
                     bills: bills,
                     creditOverview: creditOverview,
+                    investmentAmounts: investmentAmounts,
                     showClosingBalance: _showClosingBalance,
                     onLoadMoreTransactions: () => ref
                         .read(
@@ -243,6 +247,7 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
 
 class _AccountDetailContent extends StatelessWidget {
   const _AccountDetailContent({
+    required this.investmentAmounts,
     required this.account,
     required this.actions,
     required this.transactions,
@@ -254,6 +259,7 @@ class _AccountDetailContent extends StatelessWidget {
   });
 
   final AccountView account;
+  final InvestmentBookAmounts? investmentAmounts;
   final List<AccountDetailAction> actions;
   final AccountTransactionsState transactions;
   final AccountContractsState contracts;
@@ -316,7 +322,11 @@ class _AccountDetailContent extends StatelessWidget {
         AppSpacing.space20,
       ),
       leading: [
-        _AccountInfoSection(account: account, creditOverview: creditOverview),
+        _AccountInfoSection(
+          account: account,
+          creditOverview: creditOverview,
+          investmentAmounts: investmentAmounts,
+        ),
         const SizedBox(height: AppSpacing.space12),
         if (actions.isNotEmpty) _AccountActionBar(actions: actions),
         if (showInstallments) ...[
@@ -327,6 +337,15 @@ class _AccountDetailContent extends StatelessWidget {
             accountId: account.id,
             contracts: contracts,
             accountKind: account.kind,
+          ),
+          const SizedBox(height: AppSpacing.space20),
+        ],
+        if (account.kind == AccountProfileKind.investment) ...[
+          const SizedBox(height: AppSpacing.space20),
+          _OverviewSection(
+            title: '持仓',
+            onViewAll: () => context.push('/account/${account.id}/investments'),
+            child: InvestmentHoldingsPreview(account: account.id),
           ),
           const SizedBox(height: AppSpacing.space20),
         ],
@@ -347,11 +366,13 @@ class _AccountDetailContent extends StatelessWidget {
 
 class _AccountInfoSection extends StatelessWidget {
   const _AccountInfoSection({
+    required this.investmentAmounts,
     required this.account,
     required this.creditOverview,
   });
 
   final AccountView account;
+  final InvestmentBookAmounts? investmentAmounts;
   final AccountCreditOverviewState creditOverview;
 
   @override
@@ -362,7 +383,13 @@ class _AccountInfoSection extends StatelessWidget {
       headerTrailing: _AccountTypePill(label: account.kind.label),
       style: AppDetailSummaryCardStyle.accent,
       mainItems: _mainItems(account, creditOverview, colors),
-      supportingItems: _supportingItems(account, creditOverview),
+      supportingItems: [
+        ..._supportingItems(account, creditOverview),
+        if (investmentAmounts case final amounts?) ...[
+          AppDetailSummaryCardItem(label: '现金', value: amounts.cash.format()),
+          AppDetailSummaryCardItem(label: '持仓成本', value: amounts.cost.format()),
+        ],
+      ],
     );
   }
 }
@@ -400,6 +427,7 @@ String _balanceTitle(AccountView account) {
     AccountProfileKind.payable => '当前应付',
     AccountProfileKind.credit || AccountProfileKind.loan => '当前欠款',
     AccountProfileKind.prepaidExpense => '预付金额',
+    AccountProfileKind.investment => '账面金额',
     AccountProfileKind.deferredIncome => '预收金额',
     AccountProfileKind.fund || AccountProfileKind.reimbursement => '当前余额',
   };
@@ -506,6 +534,7 @@ class _AccountActionBar extends StatelessWidget {
         for (final action in actions)
           AppInlineActionButton(
             icon: switch (action.iconKey) {
+              'add-line' => RemixIcons.add_line,
               'logout-box-r-line' => RemixIcons.logout_box_r_line,
               'refund-income' => RemixIcons.refund_2_line,
               'money-cny-circle-line' => RemixIcons.money_cny_circle_line,

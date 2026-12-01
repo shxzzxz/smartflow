@@ -95,6 +95,19 @@ const accountCreationGroups = <AccountCreationGroup>[
     ],
   ),
   AccountCreationGroup(
+    id: 'investment',
+    label: '投资理财',
+    presets: [
+      AccountCreationPreset(
+        id: 'investment-account',
+        label: '投资账户',
+        kind: AccountProfileKind.investment,
+        iconKey: 'bank-account',
+        defaultName: '投资账户',
+      ),
+    ],
+  ),
+  AccountCreationGroup(
     id: 'credit',
     label: '信贷账户',
     presets: [

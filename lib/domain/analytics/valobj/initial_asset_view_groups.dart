@@ -44,6 +44,11 @@ const _definitions = [
     name: '预收',
     profile: AccountProfileKind.deferredIncome,
   ),
+  (
+    id: 'builtin-account-group-investment',
+    name: '投资',
+    profile: AccountProfileKind.investment,
+  ),
 ];
 
 List<AssetViewGroup> initialAssetViewGroups() => [

@@ -355,7 +355,9 @@ class TransactionFormState {
   final List<TagView> tags;
   final List<CounterpartyView> counterparties;
 
-  List<Account> get settlementAccounts => accountOptions.settlementAccounts;
+  List<Account> get settlementAccounts => mode == TransactionFormMode.transfer
+      ? accountOptions.transferAccounts
+      : accountOptions.settlementAccounts;
   List<Account> get fundAccounts => accountOptions.fundAccounts;
   List<Account> get liabilityAccounts => accountOptions.liabilityAccounts;
   List<Account> get creditAccounts => [

@@ -2,6 +2,8 @@ import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../app/provider.dart';
+import '../../../app/investment_providers.dart';
+import '../../../application/investment/holding_valuation.dart';
 import '../../../application/credit/credit_command_api.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_command_api.dart';
@@ -69,6 +71,13 @@ class AccountDetailViewModel extends _$AccountDetailViewModel {
       contracts: _contractsStateFor(ref, accountValue),
       bills: bills,
       creditOverview: _creditOverviewStateFor(ref, accountValue),
+      investmentAmounts: accountValue.kind == AccountProfileKind.investment
+          ? ref
+                .watch(investmentAccountProvider(accountId))
+                .asData
+                ?.value
+                .bookAmounts
+          : null,
     );
   }
 
@@ -172,6 +181,21 @@ List<AccountDetailAction> accountDetailActions(AccountView account) {
         label: '债务豁免',
         iconKey: 'hand-heart-line',
         route: '/account/${account.id}/debt-relief',
+      ),
+    ],
+    AccountProfileKind.investment => [
+      AccountDetailAction(
+        label: '新增持仓',
+        iconKey: 'add-line',
+        route: '/account/${account.id}/investments/new',
+      ),
+      AccountDetailAction(
+        label: '转账',
+        iconKey: 'transfer',
+        route: _transactionRoute(
+          mode: 'transfer',
+          queryParameters: {'fromAccountId': account.id},
+        ),
       ),
     ],
     AccountProfileKind.fund => [
@@ -346,6 +370,7 @@ sealed class AccountDetailPageState {
   const factory AccountDetailPageState.notFound() = AccountDetailNotFound;
 
   const factory AccountDetailPageState.loaded({
+    InvestmentBookAmounts? investmentAmounts,
     required AccountView account,
     required List<AccountDetailAction> actions,
     required AccountTransactionsState transactions,
@@ -371,6 +396,7 @@ final class AccountDetailNotFound extends AccountDetailPageState {
 
 final class AccountDetailLoaded extends AccountDetailPageState {
   const AccountDetailLoaded({
+    this.investmentAmounts,
     required this.account,
     required this.actions,
     required this.transactions,
@@ -380,6 +406,7 @@ final class AccountDetailLoaded extends AccountDetailPageState {
   });
 
   final AccountView account;
+  final InvestmentBookAmounts? investmentAmounts;
   final List<AccountDetailAction> actions;
   final AccountTransactionsState transactions;
   final AccountContractsState contracts;

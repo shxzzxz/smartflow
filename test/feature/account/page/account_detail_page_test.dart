@@ -7,6 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/app/provider.dart';
+import 'package:smartflow/app/investment_providers.dart';
+import 'package:smartflow/application/investment/quote_query.dart';
+import 'package:smartflow/feature/investment/investment_page.dart';
+import 'package:smartflow/feature/investment/investment_activity_form_page.dart';
+import 'package:smartflow/feature/investment/investment_view_model.dart';
+import 'package:smartflow/widget/business/finance/finance_activity_row.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
@@ -26,6 +32,172 @@ import 'package:smartflow/widget/business/finance/finance_tone.dart';
 import 'package:smartflow/widget/business/transaction/transaction_row.dart';
 
 void main() {
+  testWidgets(
+    'investment overview previews two holdings; activities only open for the selected holding',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final account = _account(kind: AccountProfileKind.investment);
+      final events = <InvestmentEvent>[
+        for (var i = 1; i <= 4; i++)
+          (
+            id: 'open-$i',
+            book: 'b',
+            product: '$i',
+            venue: InvestmentVenue.usa,
+            kind: InvestmentKind.opening,
+            time: DateTime(2025, 1, i),
+            quantity: i == 3 ? 0 : 1000000,
+            amount: i == 3 ? 0 : 1200,
+            fee: 0,
+            note: null,
+          ),
+        (
+          id: 'sell',
+          book: 'b',
+          product: '4',
+          venue: InvestmentVenue.usa,
+          kind: InvestmentKind.sell,
+          time: DateTime(2025, 2),
+          quantity: 1000000,
+          amount: 1400,
+          fee: 0,
+          note: null,
+        ),
+        (
+          id: 'interest',
+          book: 'b',
+          product: '5',
+          venue: InvestmentVenue.usa,
+          kind: InvestmentKind.interest,
+          time: DateTime(2025, 3),
+          quantity: 0,
+          amount: 100,
+          fee: 0,
+          note: null,
+        ),
+      ];
+      final InvestmentAccountData data = (
+        name: account.name,
+        archived: false,
+        balance: 5100,
+        portfolio: InvestmentPortfolio.replay(events),
+        products: {
+          for (var i = 1; i <= 5; i++)
+            '$i': (id: '$i', name: '产品 $i', code: '', market: 'us'),
+        },
+      );
+      final state = AccountDetailPageState.loaded(
+        account: account,
+        actions: accountDetailActions(account),
+        transactions: const AccountTransactionsState.loaded(
+          groups: [],
+          hasMore: false,
+          isLoadingMore: false,
+        ),
+        contracts: const AccountContractsState.notApplicable(),
+        bills: const AccountBillsState.notApplicable(),
+        creditOverview: const AccountCreditOverviewState.notApplicable(),
+      );
+      final reads = <HoldingKey>[];
+      final router = GoRouter(
+        initialLocation: '/account/account',
+        routes: [
+          GoRoute(
+            path: '/account/:id',
+            builder: (_, state) =>
+                AccountDetailPage(accountId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/account/:id/investments',
+            builder: (_, state) =>
+                InvestmentPage(accountId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/account/:id/investments/new',
+            builder: (_, state) =>
+                NewHoldingPage(account: state.pathParameters['id']!),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            accountDetailViewModelProvider(
+              account.id,
+            ).overrideWith(() => _FixedAccountDetailViewModel(state)),
+            investmentAccountProvider(
+              account.id,
+            ).overrideWith((ref) => Stream.value(data)),
+            quoteQueryProvider.overrideWithValue(QuoteQuery([])),
+            holdingActivitiesProvider.overrideWith((ref, scope) {
+              expect(scope.account, account.id);
+              reads.add(scope.holding);
+              return Stream.value(
+                events
+                    .where(
+                      (e) =>
+                          e.product == scope.holding.product &&
+                          e.venue == scope.holding.venue,
+                    )
+                    .toList(),
+              );
+            }),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('产品 1'), findsOneWidget);
+      expect(find.text('产品 2'), findsOneWidget);
+      expect(find.text('产品 3'), findsNothing);
+      expect(find.text('账户交易'), findsOneWidget);
+      expect(find.text('转账'), findsOneWidget);
+      await tester.tap(find.text('新增持仓'));
+      await tester.pumpAndSettle();
+      expect(find.text('期初持仓'), findsOneWidget);
+      expect(find.text('买入'), findsNothing);
+      await tester.tap(find.text('取消'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FinanceActivityRow), findsNothing);
+      expect(reads, isEmpty);
+      await tester.tap(find.text('产品 2'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FinanceActivityRow), findsOneWidget);
+      expect(reads.single, (product: '2', venue: InvestmentVenue.usa));
+      await tester.tap(find.byTooltip('返回'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('查看全部'));
+      await tester.pumpAndSettle();
+      expect(find.text('产品 3'), findsOneWidget);
+      expect(find.text('历史持仓'), findsOneWidget);
+      expect(find.byType(FinanceActivityRow), findsNothing);
+      expect(reads, hasLength(1));
+      await tester.tap(find.text('产品 3'));
+      await tester.pumpAndSettle();
+      expect(find.text('0 股'), findsOneWidget);
+      expect(find.text('¥0.00'), findsWidgets);
+      expect(find.text('无当前持仓'), findsNothing);
+      expect(find.text('买入'), findsOneWidget);
+      expect(find.text('卖出'), findsNothing);
+      await tester.tap(find.byTooltip('返回'));
+      await tester.pumpAndSettle();
+      for (final (id, count) in [('4', 2), ('5', 1)]) {
+        await tester.ensureVisible(find.text('产品 $id'));
+        await tester.tap(find.text('产品 $id'));
+        await tester.pumpAndSettle();
+        expect(find.text('无当前持仓'), findsOneWidget);
+        expect(find.byType(FinanceActivityRow), findsNWidgets(count));
+        expect(reads.last, (product: id, venue: InvestmentVenue.usa));
+        await tester.tap(find.byTooltip('返回'));
+        await tester.pumpAndSettle();
+      }
+    },
+  );
   testWidgets(
     'overview limits contracts to two and view all opens the full account list',
     (tester) async {

@@ -672,6 +672,7 @@ class LedgerImportPort implements ImportLedgerPort {
     if (profile != null) {
       return switch (profile) {
         AccountProfileKind.fund => ImportTargetDescriptor.fundAccount,
+        AccountProfileKind.investment => ImportTargetDescriptor.unsupported,
         AccountProfileKind.reimbursement =>
           ImportTargetDescriptor.advanceAccount,
         AccountProfileKind.receivable =>
@@ -689,6 +690,8 @@ class LedgerImportPort implements ImportLedgerPort {
       (_, _, SystemKey.ghostAccount) => ImportTargetDescriptor.ghostAccount,
       (AccountType.asset, AccountSubtype.receivable, _) =>
         ImportTargetDescriptor.receivableAccount,
+      (AccountType.asset, AccountSubtype.investment, _) =>
+        ImportTargetDescriptor.unsupported,
       (AccountType.asset, _, _) => ImportTargetDescriptor.fundAccount,
       // AccountType.liability alone does not identify a credit card versus a
       // loan.  The import mapping must rely on an explicit account profile.

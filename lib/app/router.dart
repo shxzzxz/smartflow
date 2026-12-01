@@ -10,6 +10,8 @@ import '../core/time/month_key.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import '../design_system/showcase/design_system_showcase_page.dart';
 import '../feature/account/page/account_detail_page.dart';
+import '../feature/investment/investment_page.dart';
+import '../feature/investment/investment_activity_form_page.dart';
 import '../feature/account/page/account_bills_page.dart';
 import '../feature/account/page/account_installments_page.dart';
 import '../feature/account/page/account_reconciliation_page.dart';
@@ -451,6 +453,16 @@ final appRouter = GoRouter(
       path: '/account/:id/edit',
       builder: (context, state) =>
           AccountFormPage(accountId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/account/:id/investments',
+      builder: (context, state) =>
+          InvestmentPage(accountId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/account/:id/investments/new',
+      builder: (context, state) =>
+          NewHoldingPage(account: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/account/:id/reconcile',

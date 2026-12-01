@@ -26,12 +26,18 @@ class AccountRoleContext {
   factory AccountRoleContext.expense({
     required Iterable<String> paidFromAccountIds,
     required Iterable<String> expenseAccountIds,
+    bool investmentActivity = false,
   }) {
     return AccountRoleContext([
       for (final accountId in paidFromAccountIds)
         AccountRoleRequirement(
           accountId: accountId,
-          requiredUsage: AccountUsage.expenseSettlement,
+          requiredSubtype: investmentActivity
+              ? AccountSubtype.investment
+              : null,
+          requiredUsage: investmentActivity
+              ? null
+              : AccountUsage.expenseSettlement,
         ),
       for (final accountId in expenseAccountIds)
         AccountRoleRequirement(
@@ -44,12 +50,16 @@ class AccountRoleContext {
   factory AccountRoleContext.income({
     required Iterable<String> receiveAccountIds,
     required Iterable<String> incomeAccountIds,
+    bool investmentActivity = false,
   }) {
     return AccountRoleContext([
       for (final accountId in receiveAccountIds)
         AccountRoleRequirement(
           accountId: accountId,
-          requiredUsage: AccountUsage.settlement,
+          requiredSubtype: investmentActivity
+              ? AccountSubtype.investment
+              : null,
+          requiredUsage: investmentActivity ? null : AccountUsage.settlement,
         ),
       for (final accountId in incomeAccountIds)
         AccountRoleRequirement(

@@ -460,6 +460,7 @@ class TransactionPostingAppServiceImpl
     return _ledgerWriter.persistPosting(
       await _ledgerPostingService.postOpeningBalance(
         OpeningBalanceInstruction(
+          ownership: command.ownership,
           bookId: command.bookId,
           accountId: command.accountId,
           amount: command.amount,

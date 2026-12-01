@@ -301,6 +301,9 @@ class _MemoryBudgetRepository implements BudgetRepository {
 }
 
 class _MemoryAccountRepository implements AccountRepository {
+  @override
+  Future<int> investmentHoldingCost(String accountId) async => 0;
+
   _MemoryAccountRepository(Iterable<Account> accounts)
     : _items = {for (final item in accounts) item.id: item};
 

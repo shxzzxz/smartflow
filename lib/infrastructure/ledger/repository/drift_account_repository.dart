@@ -5,6 +5,7 @@ import '../../../domain/ledger/entity/account.dart';
 import '../../../domain/ledger/port/account_repository.dart';
 import '../../../domain/ledger/valobj/ledger_enum.dart';
 import '../../database/app_database.dart';
+import '../../investment/investment_activity_mapper.dart';
 import '../mapper/account_mapper.dart';
 
 class DriftAccountRepository implements AccountRepository {
@@ -55,6 +56,12 @@ class DriftAccountRepository implements AccountRepository {
 
   @override
   Future<void> delete(String id) async {
+    final used =
+        await (_database.select(_database.investmentActivities)
+              ..where((e) => e.accountId.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
+    if (used != null) throw const FormatException('投资账户仍有活动记录，不能永久删除');
     await (_database.delete(
       _database.accounts,
     )..where((account) => account.id.equals(id))).go();
@@ -109,6 +116,10 @@ class DriftAccountRepository implements AccountRepository {
   Future<void> save(Account account) {
     return _updateAccount(account);
   }
+
+  @override
+  Future<int> investmentHoldingCost(String accountId) async =>
+      (await readInvestmentHoldings(_database, accountId)).cost;
 
   @override
   Future<void> saveAll(Iterable<Account> accounts) {

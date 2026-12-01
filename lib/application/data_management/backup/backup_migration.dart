@@ -1,4 +1,6 @@
 import 'backup_models.dart';
+import 'migration/investment_categories_v21.dart';
+import 'migration/investment_balances_v23.dart';
 import 'migration/asset_view_organization_v20.dart';
 
 /// Fixed, adjacent migrations from supported historical backup contracts.
@@ -25,6 +27,48 @@ abstract final class BackupMigration {
         17 => _upgradeBackupV17ToV18(upgraded),
         18 => _upgradeBackupV18ToV19(upgraded),
         19 => _upgradeBackupV19ToV20(upgraded),
+        20 => upgraded.copyWith(
+          tables: {
+            ...upgraded.tables,
+            'accounts': investmentCategoriesV21(upgraded.rows('accounts')),
+            'investment_products': [],
+            'investment_activities': [],
+          },
+        ),
+        21 => upgraded.copyWith(
+          tables: {
+            ...upgraded.tables,
+            'accounts': [
+              for (final row in upgraded.rows('accounts'))
+                if (row['accountType'] == 'asset' &&
+                    row['accountSubtype'] == 'fund' &&
+                    row['accountProfileKey'] == 'investment.account')
+                  {...row, 'accountSubtype': 'investment'}
+                else
+                  row,
+            ],
+          },
+        ),
+        22 => upgraded.copyWith(
+          tables: {
+            ...upgraded.tables,
+            'investment_activities': investmentBalancesV23(
+              upgraded.rows('investment_activities'),
+            ),
+          },
+        ),
+        23 => upgraded.copyWith(
+          tables: {
+            ...upgraded.tables,
+            'investment_activities': [
+              for (final row in upgraded.rows('investment_activities'))
+                if (row['kind'] == 'dividendTax')
+                  {...row, 'kind': 'holdingFee', 'note': '补扣红利税'}
+                else
+                  {...row, 'note': null},
+            ],
+          },
+        ),
         _ => throw BackupValidationException(
           '备份 backupSchemaVersion $version 到当前 '
           '${BackupManifest.currentBackupSchemaVersion} 的迁移尚未实现。',
@@ -347,6 +391,9 @@ abstract final class BackupMigration {
     if (version >= 11) tables.add('account_reconciliation_snapshots');
     if (version >= 18) tables.add('books');
     if (version >= 19) tables.add('asset_views');
+    if (version >= 21) {
+      tables.addAll(['investment_products', 'investment_activities']);
+    }
     if (version >= 20) tables.remove('account_groups');
     return tables;
   }

@@ -2,6 +2,7 @@ enum AccountType { asset, liability, equity, income, expense }
 
 enum AccountSubtype {
   fund,
+  investment,
   receivable,
   prepaidExpense,
   payable,
@@ -59,6 +60,13 @@ enum SourceKind { manual, import, auto }
 enum AdvanceShortfallKind { selfBorne, badDebt }
 
 enum SystemKey {
+  investmentIncome,
+  capitalGain,
+  distributionIncome,
+  investmentInterest,
+  investmentExpense,
+  capitalLoss,
+  investmentCost,
   openingBalance,
   advanceCompensationIncome,
   interestExpense,

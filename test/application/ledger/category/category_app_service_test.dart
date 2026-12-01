@@ -317,6 +317,9 @@ CategoryAppServiceImpl _service({
 }
 
 class _FakeAccountRepository implements AccountRepository {
+  @override
+  Future<int> investmentHoldingCost(String accountId) async => 0;
+
   _FakeAccountRepository(Iterable<Account> accounts)
     : _accounts = {for (final account in accounts) account.id: account};
 

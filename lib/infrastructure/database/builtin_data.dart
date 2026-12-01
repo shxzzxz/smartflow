@@ -6,6 +6,7 @@ import '../../domain/ledger/entity/book.dart';
 import '../../domain/analytics/entity/asset_view.dart';
 import '../../domain/credit/entity/installment_product.dart';
 import 'dart:convert';
+import '../../application/data_management/backup/migration/investment_categories_v21.dart';
 import '../../domain/analytics/valobj/initial_asset_view_groups.dart';
 import '../../shared/account_profile/account_profile_kind.dart';
 import '../credit/initial_installment_products.dart';
@@ -13,7 +14,7 @@ import '../credit/repository/drift_installment_product_repository.dart';
 import 'app_database.dart';
 
 const builtinDataVersionKey = 'builtin_data_version';
-const currentBuiltinDataVersion = 20;
+const currentBuiltinDataVersion = 21;
 
 const _accountIconStyleSettingKey = 'settings.account_icon_style';
 const _categoryIconStyleSettingKey = 'settings.category_icon_style';
@@ -147,6 +148,54 @@ Future<void> ensureBuiltinData(AppDatabase database) async {
         return;
       }
       await _seedDefaultAssetView(database);
+    }
+    if (version < 21) {
+      final originals = await database.select(database.accounts).get();
+      final before = {for (final a in originals) a.id: a};
+      // Share the fixed wire identities with upgrades of historical backups.
+      final specs = investmentCategoriesV21([
+        for (final a in originals)
+          {
+            'id': a.id,
+            'name': a.name,
+            'accountType': a.accountType.name,
+            'systemKey': a.systemKey?.name,
+            'source': a.source.name,
+            'parentId': a.parentId,
+          },
+      ]);
+      for (final s in specs) {
+        final key = s['systemKey'] as String?;
+        if (key == null) continue;
+        final id = s['id'] as String;
+        final old = before[id];
+        if (old != null) {
+          if (old.systemKey == null) {
+            await (database.update(
+              database.accounts,
+            )..where((r) => r.id.equals(id))).write(
+              AccountsCompanion(systemKey: Value(SystemKey.values.byName(key))),
+            );
+          }
+          continue;
+        }
+        await database
+            .into(database.accounts)
+            .insert(
+              AccountsCompanion.insert(
+                id: id,
+                name: s['name'] as String,
+                accountType: AccountType.values.byName(
+                  s['accountType'] as String,
+                ),
+                systemKey: Value(SystemKey.values.byName(key)),
+                parentId: Value(s['parentId'] as String?),
+                source: const Value(AccountSource.builtin),
+                sortOrder: Value(s['sortOrder'] as int),
+                iconKey: Value(s['iconKey'] as String?),
+              ),
+            );
+      }
     }
     await _writeBuiltinDataVersion(database, currentBuiltinDataVersion);
   });

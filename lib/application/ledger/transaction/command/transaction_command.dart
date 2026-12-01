@@ -450,6 +450,7 @@ class CreateDebtReliefCommand {
 
 class CreateOpeningBalanceCommand {
   const CreateOpeningBalanceCommand({
+    this.ownership,
     this.bookId,
     required this.accountId,
     required this.amount,
@@ -459,6 +460,8 @@ class CreateOpeningBalanceCommand {
     this.note,
     this.sourceKind = SourceKind.manual,
   });
+
+  final TransactionOwnership? ownership;
 
   final String? bookId;
   final String accountId;

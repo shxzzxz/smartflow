@@ -431,6 +431,9 @@ class _TransactionGroupRepository implements TransactionGroupRepository {
 
 class _AccountRepository implements AccountRepository {
   @override
+  Future<int> investmentHoldingCost(String accountId) async => 0;
+
+  @override
   Future<List<Account>> findByIds(Set<String> ids) async => const [];
 
   @override

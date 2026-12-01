@@ -17,6 +17,7 @@ import 'table/ledger/accounts.dart';
 import 'table/analytics/asset_views.dart';
 import 'table/ledger/account_reconciliation_snapshots.dart';
 import 'table/app_metadata.dart';
+import 'table/investment/investment_tables.dart';
 import 'table/ledger/budgets.dart';
 import 'table/ledger/books.dart';
 import 'table/ledger/counterparties.dart';
@@ -64,6 +65,8 @@ part 'app_database.g.dart';
 @DriftDatabase(
   tables: [
     Accounts,
+    InvestmentProducts,
+    InvestmentActivities,
     Books,
     AssetViews,
     AccountReconciliationSnapshots,
@@ -115,7 +118,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The first supported schema is defined by `PersistenceBaseline`.
   @override
-  int get schemaVersion => 70;
+  int get schemaVersion => 74;
 
   @override
   MigrationStrategy get migration => buildMigrationStrategy(this);

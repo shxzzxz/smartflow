@@ -1,6 +1,7 @@
 import '../../../core/error/app_error_code.dart';
 import '../entity/account.dart';
 import '../valobj/ledger_enum.dart';
+import '../valobj/ledger_violation_reason.dart';
 
 enum AccountRepositoryErrorCode implements AppErrorCode {
   concurrentUpdate(
@@ -39,6 +40,23 @@ abstract interface class AccountRepository {
 
   Future<void> saveAll(Iterable<Account> accounts);
 
+  /// 不能由普通账务交易动用的投资持仓账面成本（分）。
+  Future<int> investmentHoldingCost(String accountId);
+
   /// 物理删除。仅用于无业务引用的分类或已归档用户账户，调用方负责前置校验。
   Future<void> delete(String id);
+}
+
+extension InvestmentCashConstraint on AccountRepository {
+  Future<void> requireAvailableInvestmentCash(
+    Account account,
+    int resultingBalance,
+  ) async {
+    if (account.subtype == AccountSubtype.investment &&
+        resultingBalance < await investmentHoldingCost(account.id)) {
+      LedgerViolationReason.allocationExceedsAvailable.throwException(
+        message: '投资账户可用现金不足，持仓成本不能用于结算。',
+      );
+    }
+  }
 }

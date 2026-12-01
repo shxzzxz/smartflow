@@ -309,6 +309,9 @@ class _TransactionGroupRepository implements TransactionGroupRepository {
 }
 
 class _AccountRepository implements AccountRepository {
+  @override
+  Future<int> investmentHoldingCost(String accountId) async => 0;
+
   _AccountRepository(Iterable<Account> accounts)
     : _accounts = {for (final account in accounts) account.id: account};
 

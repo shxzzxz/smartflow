@@ -61,6 +61,8 @@ class BackupTables {
     books: 'ledger',
     accounts: 'ledger',
     assetViews: 'analytics',
+    'investment_products': 'investment',
+    'investment_activities': 'investment',
     accountReconciliationSnapshots: 'ledger',
     transactions: 'ledger',
     transactionLines: 'ledger',
@@ -397,7 +399,7 @@ class BackupManifest {
   ///
   /// This is independent from the database schema version and only changes
   /// when exported tables, fields or wire codes change.
-  static const currentBackupSchemaVersion = 20;
+  static const currentBackupSchemaVersion = 24;
   static const minimumSupportedBackupSchemaVersion =
       PersistenceBaseline.backupSchemaVersion;
 
@@ -577,6 +579,7 @@ class BackupDiff {
       }
       if (table == BackupTables.budgets) return '预算';
       if (table == BackupTables.assetViews) return '分析视图';
+      if (table.startsWith('investment_')) return '投资理财';
       if (table == businessIcons) return '用户图标';
       if (table == BackupTables.accountReconciliationSnapshots) return '对账快照';
       if (BackupTables.insurance.contains(table)) return '保险';

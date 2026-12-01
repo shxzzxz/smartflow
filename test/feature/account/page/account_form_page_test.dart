@@ -59,9 +59,13 @@ void main() {
       ),
     );
 
-    for (final label in ['资金', '报销', '应收', '应付', '信用', '贷款', '预付', '预收']) {
-      expect(find.text(label), findsWidgets);
+    for (final profile in AccountProfileKind.values) {
+      expect(find.text(profile.label.replaceFirst('账户', '')), findsWidgets);
     }
+
+    await tester.tap(find.text('投资'));
+    await tester.pumpAndSettle();
+    expect(find.text('期初现金'), findsOneWidget);
   });
 
   testWidgets('name validator blocks account submit', (tester) async {

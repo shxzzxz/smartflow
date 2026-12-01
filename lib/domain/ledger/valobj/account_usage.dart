@@ -32,7 +32,8 @@ bool accountMatchesUsage(Account account, AccountUsage usage) {
     AccountUsage.transfer =>
       accountMatchesUsage(account, AccountUsage.settlement) ||
           (account.type == AccountType.asset &&
-              account.subtype == AccountSubtype.prepaidExpense),
+              (account.subtype == AccountSubtype.prepaidExpense ||
+                  account.subtype == AccountSubtype.investment)),
     AccountUsage.expenseSettlement =>
       accountMatchesUsage(account, AccountUsage.settlement) ||
           accountMatchesUsage(account, AccountUsage.receivable) ||

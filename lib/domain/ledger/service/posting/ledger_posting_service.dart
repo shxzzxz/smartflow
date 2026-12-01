@@ -7,6 +7,7 @@ import '../../valobj/ledger_enum.dart';
 import '../../valobj/ledger_violation_reason.dart';
 import '../../valobj/posting_instruction.dart';
 import '../../valobj/posting_result.dart';
+import '../../valobj/transaction_ownership.dart';
 import '../account/account_role_policy.dart';
 import 'account_posting_service.dart';
 import 'posting_engine.dart';
@@ -82,6 +83,8 @@ class LedgerPostingService {
     final roleViolation = await _accountRolePolicy.validate(
       switch (instruction) {
         ExpenseInstruction i => AccountRoleContext.expense(
+          investmentActivity:
+              i.ownership?.ownerType == TransactionOwnership.investmentActivity,
           paidFromAccountIds: i.settlementAllocations.map(
             (allocation) => allocation.accountId,
           ),
@@ -90,6 +93,8 @@ class LedgerPostingService {
           ),
         ),
         IncomeInstruction i => AccountRoleContext.income(
+          investmentActivity:
+              i.ownership?.ownerType == TransactionOwnership.investmentActivity,
           receiveAccountIds: i.settlementAllocations.map(
             (allocation) => allocation.accountId,
           ),

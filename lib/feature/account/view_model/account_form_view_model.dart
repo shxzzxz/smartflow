@@ -505,6 +505,7 @@ String manualBalanceLabel({
   if (isLiabilityAccountKind(kind)) {
     return isEdit ? '当前应付' : '应付金额';
   }
+  if (kind == AccountProfileKind.investment) return isEdit ? '账面金额' : '期初现金';
   return isEdit ? '当前余额' : '初始余额';
 }
 
@@ -526,6 +527,9 @@ String manualBalanceHint({
   }
   if (isLiabilityAccountKind(kind)) {
     return isEdit ? '请输入当前应付' : '请输入应付金额';
+  }
+  if (kind == AccountProfileKind.investment) {
+    return isEdit ? '现金加持仓成本' : '仅填写现金，已有股票和基金在持仓页录入';
   }
   return isEdit ? '请输入当前余额' : '请输入初始余额';
 }

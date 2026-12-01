@@ -474,6 +474,11 @@ class _AccountKindTabs extends StatelessWidget {
             onTap: () => onChanged(AccountProfileKind.fund),
           ),
           _AccountKindTab(
+            label: '投资',
+            selected: kind == AccountProfileKind.investment,
+            onTap: () => onChanged(AccountProfileKind.investment),
+          ),
+          _AccountKindTab(
             label: '信用',
             selected: kind == AccountProfileKind.credit,
             onTap: () => onChanged(AccountProfileKind.credit),

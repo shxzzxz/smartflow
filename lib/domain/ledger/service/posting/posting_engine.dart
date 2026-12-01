@@ -921,6 +921,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.openingBalance,
+        ownership: instruction.ownership,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount.abs(),

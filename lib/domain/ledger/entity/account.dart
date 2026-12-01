@@ -246,6 +246,7 @@ class Account {
     return switch (type) {
       AccountType.asset =>
         subtype == AccountSubtype.fund ||
+            subtype == AccountSubtype.investment ||
             subtype == AccountSubtype.receivable ||
             subtype == AccountSubtype.prepaidExpense,
       AccountType.liability =>

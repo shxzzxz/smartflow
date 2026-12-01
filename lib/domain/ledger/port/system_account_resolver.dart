@@ -43,6 +43,7 @@ extension SystemAccountResolution on SystemAccountResolver {
       SystemKey.interestIncome => _receivable.resolveInterestIncome(),
       SystemKey.badDebtExpense => _receivable.resolveBadDebtExpense(),
       SystemKey.debtReliefIncome => _receivable.resolveDebtReliefIncome(),
+      _ => throw StateError('Not an implicit posting category: $key'),
     };
   }
 

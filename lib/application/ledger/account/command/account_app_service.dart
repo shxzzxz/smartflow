@@ -100,6 +100,10 @@ class AccountAppServiceImpl
 
     return _runner.run<Account>(() async {
       await _assertBookAvailable(posting.transaction.bookId);
+      await _repository.requireAvailableInvestmentCash(
+        account,
+        command.openingBalance.minorUnits,
+      );
       await _repository.create(account);
       await _transactionRepository.save(posting.transaction);
       await _repository.saveAll(posting.accounts);
@@ -134,6 +138,10 @@ class AccountAppServiceImpl
         await _repository.save(account);
         return;
       }
+      await _repository.requireAvailableInvestmentCash(
+        account,
+        targetBalance.minorUnits,
+      );
       final adjustment = await _ledgerPostingService
           .postBalanceAdjustmentForAccount(
             account: account,
