@@ -3,22 +3,31 @@ import 'package:flutter/services.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/design_system/token/form.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/app_plain_form_field.dart';
 
 const moneyInputMaxDigits = 12;
 
-final moneyInputFormatter = TextInputFormatter.withFunction(
-  (oldValue, newValue) =>
-      _isAcceptedMoneyInputText(newValue.text) ? newValue : oldValue,
-);
+final moneyInputFormatter = moneyInputFormatterFor(defaultInputCurrency);
 
-String appendMoneyInputText(String current, String input) {
+TextInputFormatter moneyInputFormatterFor(Currency currency) =>
+    TextInputFormatter.withFunction(
+      (oldValue, newValue) => _isAcceptedMoneyInputText(newValue.text, currency)
+          ? newValue
+          : oldValue,
+    );
+
+String appendMoneyInputText(
+  String current,
+  String input, {
+  Currency currency = defaultInputCurrency,
+}) {
   if (input == '.') {
     if (current.contains('.')) return current;
     final next = current.isEmpty ? '0.' : '$current.';
-    return _isAcceptedMoneyInputText(next) ? next : current;
+    return _isAcceptedMoneyInputText(next, currency) ? next : current;
   }
 
   if (input.length != 1 || !RegExp(r'^\d$').hasMatch(input)) {
@@ -26,7 +35,7 @@ String appendMoneyInputText(String current, String input) {
   }
 
   final next = current == '0' ? input : '$current$input';
-  return _isAcceptedMoneyInputText(next) ? next : current;
+  return _isAcceptedMoneyInputText(next, currency) ? next : current;
 }
 
 String deleteLastMoneyInputText(String current) {
@@ -36,28 +45,35 @@ String deleteLastMoneyInputText(String current) {
 
 String? validatePositiveMoneyText(
   String? value, {
+  Currency currency = defaultInputCurrency,
   String invalidMessage = '请输入有效金额',
   String nonPositiveMessage = '金额必须大于 0',
 }) {
-  if (!_isValidMoneyValueText(value?.trim() ?? '')) return invalidMessage;
-  final money = Money.tryParse(value);
+  if (!_isValidMoneyValueText(value?.trim() ?? '', currency)) {
+    return invalidMessage;
+  }
+  final money = Money.tryParse(value, currency: currency);
   if (money == null) return invalidMessage;
   return money.minorUnits > 0 ? null : nonPositiveMessage;
 }
 
 String? validateNonNegativeMoneyText(
   String? value, {
+  Currency currency = defaultInputCurrency,
   String invalidMessage = '请输入有效金额',
   String negativeMessage = '金额不能小于 0',
 }) {
-  if (!_isValidMoneyValueText(value?.trim() ?? '')) return invalidMessage;
-  final money = Money.tryParse(value);
+  if (!_isValidMoneyValueText(value?.trim() ?? '', currency)) {
+    return invalidMessage;
+  }
+  final money = Money.tryParse(value, currency: currency);
   if (money == null) return invalidMessage;
   return money.minorUnits >= 0 ? null : negativeMessage;
 }
 
 String? validateOptionalNonNegativeMoneyText(
   String? value, {
+  Currency currency = defaultInputCurrency,
   String invalidMessage = '请输入有效金额',
   String negativeMessage = '金额不能小于 0',
 }) {
@@ -65,24 +81,32 @@ String? validateOptionalNonNegativeMoneyText(
   if (trimmed.isEmpty) return null;
   return validateNonNegativeMoneyText(
     trimmed,
+    currency: currency,
     invalidMessage: invalidMessage,
     negativeMessage: negativeMessage,
   );
 }
 
-int? parseMoneyMinorUnitsOrNull(String? value) {
-  return Money.tryParse(value)?.minorUnits;
+int? parseMoneyMinorUnitsOrNull(
+  String? value, {
+  Currency currency = defaultInputCurrency,
+}) {
+  return Money.tryParse(value, currency: currency)?.minorUnits;
 }
 
-bool _isAcceptedMoneyInputText(String text) {
-  if (!RegExp(r'^-?\d*\.?\d{0,2}$').hasMatch(text)) return false;
+bool _isAcceptedMoneyInputText(String text, Currency currency) {
+  if (!_isValidMoneyValueText(text, currency)) return false;
   final digitCount = text.replaceAll(RegExp(r'[-.]'), '').length;
-  if (digitCount > moneyInputMaxDigits) return false;
   return !(text.endsWith('.') && digitCount >= moneyInputMaxDigits);
 }
 
-bool _isValidMoneyValueText(String text) {
-  if (!RegExp(r'^-?\d*\.?\d{0,2}$').hasMatch(text)) return false;
+bool _isValidMoneyValueText(String text, Currency currency) {
+  final pattern = currency.digits == 0
+      ? r'^-?\d*$'
+      : r'^-?\d*(?:\.\d{0,'
+            '${currency.digits}'
+            r'})?$';
+  if (!RegExp(pattern).hasMatch(text)) return false;
   return text.replaceAll(RegExp(r'[-.]'), '').length <= moneyInputMaxDigits;
 }
 
@@ -90,6 +114,7 @@ class MoneyPlainFormRow extends StatefulWidget {
   const MoneyPlainFormRow({
     required this.label,
     required this.controller,
+    this.currency = defaultInputCurrency,
     super.key,
     this.hintText,
     this.supportingText,
@@ -101,6 +126,7 @@ class MoneyPlainFormRow extends StatefulWidget {
   });
 
   final String label;
+  final Currency currency;
   final TextEditingController controller;
   final String? hintText;
   final String? supportingText;
@@ -144,11 +170,11 @@ class _MoneyPlainFormRowState extends State<MoneyPlainFormRow> {
         onChanged: widget.onChanged,
       ),
       requiredIndicator: widget.requiredIndicator,
-      keyboardType: const TextInputType.numberWithOptions(
-        decimal: true,
+      keyboardType: TextInputType.numberWithOptions(
+        decimal: widget.currency.digits != 0,
         signed: true,
       ),
-      inputFormatters: [moneyInputFormatter],
+      inputFormatters: [moneyInputFormatterFor(widget.currency)],
       validator: widget.validator,
       onChanged: widget.onChanged,
       textAlign: widget.textAlign,

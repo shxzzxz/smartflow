@@ -24,3 +24,9 @@ enum Currency {
     orElse: () => throw FormatException('Unknown currency: $code'),
   );
 }
+
+/// Shared by all books. This is not a user preference.
+const ledgerBaseCurrency = Currency.cny;
+
+/// Default for intake without a source currency, independent of the ledger.
+const defaultInputCurrency = Currency.cny;

@@ -33,7 +33,7 @@ class PostingEngine {
     Map<SystemKey, String> systemAccountIds = const {},
     Map<String, AccountType> accountTypes = const {},
   }) {
-    final legs = <({String accountId, int signedMinor})>[];
+    final legs = <({String accountId, int signedMinor, int signedBase})>[];
     for (final line in lines) {
       final leg = _legFor(
         businessPurpose: businessPurpose,
@@ -41,10 +41,17 @@ class PostingEngine {
         systemAccountIds: systemAccountIds,
         accountTypes: accountTypes,
       );
-      if (leg != null) legs.add(leg);
+      if (leg != null) {
+        legs.add((
+          accountId: leg.accountId,
+          signedMinor: leg.signedMinor,
+          signedBase: leg.signedMinor.sign * line.baseAmount.minorUnits.abs(),
+        ));
+      }
     }
 
     final imbalance = legs.fold(0, (sum, leg) => sum + leg.signedMinor);
+    final baseImbalance = legs.fold(0, (sum, leg) => sum + leg.signedBase);
     if (imbalance != 0) {
       legs.add((
         accountId: _balancingAccountId(
@@ -53,10 +60,12 @@ class PostingEngine {
           systemAccountIds: systemAccountIds,
         ),
         signedMinor: -imbalance,
+        signedBase: -baseImbalance,
       ));
     }
 
     final netByAccount = <String, int>{};
+    final baseByAccount = <String, int>{};
     final accountOrder = <String>[];
     for (final leg in legs) {
       if (!netByAccount.containsKey(leg.accountId)) {
@@ -64,6 +73,8 @@ class PostingEngine {
       }
       netByAccount[leg.accountId] =
           (netByAccount[leg.accountId] ?? 0) + leg.signedMinor;
+      baseByAccount[leg.accountId] =
+          (baseByAccount[leg.accountId] ?? 0) + leg.signedBase;
     }
 
     return [
@@ -75,7 +86,14 @@ class PostingEngine {
             direction: netByAccount[accountId]! > 0
                 ? EntryDirection.debit
                 : EntryDirection.credit,
-            amount: Money(minorUnits: netByAccount[accountId]!.abs()),
+            amount: Money(
+              currency: lines.first.amount.currency,
+              minorUnits: netByAccount[accountId]!.abs(),
+            ),
+            baseAmount: Money(
+              currency: lines.first.baseAmount.currency,
+              minorUnits: baseByAccount[accountId]!.abs(),
+            ),
           ),
     ];
   }
@@ -134,6 +152,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.dailyExpense,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -186,6 +205,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.dailyIncome,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -921,6 +941,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.openingBalance,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount.abs(),
@@ -957,6 +978,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.balanceAdjustment,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         primaryAmount: signedDelta.abs(),
         counterpartyId: instruction.counterpartyId,
@@ -1139,6 +1161,51 @@ class PostingEngine {
     Map<SystemKey, String> systemAccountIds = const {},
     Map<String, AccountType> accountTypes = const {},
   }) {
+    if (draft.businessPurpose == BusinessPurpose.openingBalance ||
+        draft.businessPurpose == BusinessPurpose.balanceAdjustment) {
+      final line = draft.lines.single;
+      final booked = draft.bookingRates.book(line.amount);
+      draft = draft.copyWith(
+        baseAmount: booked.baseAmount.abs(),
+        lines: [
+          TransactionLine(
+            id: line.id,
+            transactionId: line.transactionId,
+            lineNo: line.lineNo,
+            role: line.role,
+            accountId: line.accountId,
+            amount: line.amount,
+            baseAmount: booked.baseAmount,
+          ),
+        ],
+      );
+    }
+    if (draft.businessPurpose == BusinessPurpose.dailyExpense ||
+        draft.businessPurpose == BusinessPurpose.dailyIncome) {
+      final base = draft.bookingRates.book(draft.primaryAmount).baseAmount;
+      final lines = <TransactionLine>[];
+      for (final role in draft.lines.map((line) => line.role).toSet()) {
+        final group = draft.linesOf(role).toList();
+        final booked = draft.bookingRates.allocate(base, [
+          for (final line in group) line.amount,
+        ]);
+        for (var i = 0; i < group.length; i++) {
+          final line = group[i];
+          lines.add(
+            TransactionLine(
+              id: line.id,
+              transactionId: line.transactionId,
+              lineNo: line.lineNo,
+              role: line.role,
+              accountId: line.accountId,
+              amount: line.amount,
+              baseAmount: booked[i].baseAmount,
+            ),
+          );
+        }
+      }
+      draft = draft.copyWith(baseAmount: base, lines: lines);
+    }
     final transaction = draft.copyWith(
       entries: postEntries(
         transactionId: draft.id,
@@ -1249,6 +1316,7 @@ class PostingEngine {
     required String accountId,
     required EntryDirection direction,
     required Money amount,
+    required Money baseAmount,
   }) {
     return Entry(
       id: _idGenerator.newId(),
@@ -1256,6 +1324,7 @@ class PostingEngine {
       accountId: accountId,
       direction: direction,
       amount: amount,
+      baseAmount: baseAmount,
     );
   }
 }

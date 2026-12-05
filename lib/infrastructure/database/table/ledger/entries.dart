@@ -4,6 +4,8 @@ import '../../../../domain/ledger/valobj/ledger_enum.dart';
 
 @DataClassName('EntryRow')
 class Entries extends Table {
+  TextColumn get currencyCode => text().withDefault(const Constant('CNY'))();
+  IntColumn get baseAmountMinor => integer()();
   @override
   String get tableName => 'entries';
 

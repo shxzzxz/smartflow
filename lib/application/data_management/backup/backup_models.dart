@@ -5,6 +5,7 @@ import '../../../core/persistence/persistence_baseline.dart';
 
 /// Stable logical table names and their package sections.
 class BackupTables {
+  static const transactionBookingRates = 'transaction_booking_rates';
   BackupTables._();
 
   static const books = 'books';
@@ -63,6 +64,7 @@ class BackupTables {
     assetViews: 'analytics',
     accountReconciliationSnapshots: 'ledger',
     transactions: 'ledger',
+    transactionBookingRates: 'ledger',
     transactionLines: 'ledger',
     entries: 'ledger',
     tags: 'ledger',
@@ -105,6 +107,10 @@ class BackupTables {
   };
 
   static const _primaryKeys = <String, List<_BackupKeyColumn>>{
+    transactionBookingRates: [
+      _BackupKeyColumn('transactionId'),
+      _BackupKeyColumn('currencyCode'),
+    ],
     transactionTags: [
       _BackupKeyColumn('transactionId'),
       _BackupKeyColumn('tagId'),
@@ -397,7 +403,7 @@ class BackupManifest {
   ///
   /// This is independent from the database schema version and only changes
   /// when exported tables, fields or wire codes change.
-  static const currentBackupSchemaVersion = 20;
+  static const currentBackupSchemaVersion = 21;
   static const minimumSupportedBackupSchemaVersion =
       PersistenceBaseline.backupSchemaVersion;
 

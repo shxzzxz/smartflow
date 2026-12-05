@@ -152,8 +152,8 @@ void main() {
             await fixture.database.customStatement(
               '''
 INSERT INTO transactions
-(id, business_purpose, occurred_at, posted_at, primary_amount_minor, source_kind)
-VALUES ('tx-current', 'debtRepayment', ?, ?, 1000, 'manual')
+(id, business_purpose, occurred_at, posted_at, primary_amount_minor, base_amount_minor, source_kind)
+VALUES ('tx-current', 'debtRepayment', ?, ?, 1000, 1000, 'manual')
 ''',
               [
                 original.millisecondsSinceEpoch ~/ 1000,

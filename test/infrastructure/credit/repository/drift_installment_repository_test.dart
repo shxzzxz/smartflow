@@ -232,6 +232,7 @@ void main() {
               occurredAt: DateTime(2026, 3, 8, 10),
               postedAt: DateTime(2026, 3, 9),
               primaryAmountMinor: 60000,
+              baseAmountMinor: 60000,
               sourceKind: SourceKind.manual,
             ),
           );

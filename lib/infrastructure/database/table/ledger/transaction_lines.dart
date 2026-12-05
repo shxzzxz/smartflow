@@ -4,6 +4,8 @@ import '../../../../domain/ledger/valobj/ledger_enum.dart';
 
 @DataClassName('TransactionLineRow')
 class TransactionLines extends Table {
+  TextColumn get currencyCode => text().withDefault(const Constant('CNY'))();
+  IntColumn get baseAmountMinor => integer()();
   TextColumn get id => text()();
   TextColumn get transactionId => text().named('transaction_id')();
   IntColumn get lineNo => integer().named('line_no')();

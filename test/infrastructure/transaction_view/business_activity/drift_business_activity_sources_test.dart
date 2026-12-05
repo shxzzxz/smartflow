@@ -1361,6 +1361,7 @@ LIMIT 21
             occurredAt: start.add(Duration(minutes: index)),
             postedAt: start.add(Duration(minutes: index)),
             primaryAmountMinor: 100,
+            baseAmountMinor: 100,
             sourceKind: SourceKind.manual,
             ownerType: index.isEven
                 ? const Value('orchestration.advance')
@@ -1578,6 +1579,7 @@ Future<void> _insertTransaction(
           occurredAt: occurredAt,
           postedAt: occurredAt,
           primaryAmountMinor: amountMinor,
+          baseAmountMinor: amountMinor,
           sourceKind: SourceKind.manual,
           parentTransactionId: Value(parentTransactionId),
           ownerType: Value(ownerType),
@@ -1622,6 +1624,7 @@ Future<void> _insertLine(
           role: role,
           accountId: Value(accountId),
           amountMinor: amountMinor,
+          baseAmountMinor: amountMinor,
         ),
       );
 }

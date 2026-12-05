@@ -25,6 +25,7 @@ abstract final class BackupMigration {
         17 => _upgradeBackupV17ToV18(upgraded),
         18 => _upgradeBackupV18ToV19(upgraded),
         19 => _upgradeBackupV19ToV20(upgraded),
+        20 => _upgradeBackupV20ToV21(upgraded),
         _ => throw BackupValidationException(
           '备份 backupSchemaVersion $version 到当前 '
           '${BackupManifest.currentBackupSchemaVersion} 的迁移尚未实现。',
@@ -280,6 +281,36 @@ abstract final class BackupMigration {
     } on FormatException {
       throw const BackupValidationException('旧资产视图配置无法升级。');
     }
+  }
+
+  static BackupSnapshot _upgradeBackupV20ToV21(BackupSnapshot snapshot) {
+    return snapshot.copyWith(
+      tables: {
+        ...snapshot.tables,
+        for (final table in [
+          'accounts',
+          'amortization_plans',
+          'transactions',
+          'transaction_lines',
+          'entries',
+        ])
+          table: [
+            for (final row in snapshot.rows(table))
+              {
+                ...row,
+                'currencyCode': 'CNY',
+                if (table == 'transactions')
+                  'baseAmountMinor': row['primaryAmountMinor'],
+                if (table == 'transaction_lines' || table == 'entries')
+                  'baseAmountMinor': row['amountMinor'],
+              },
+          ],
+        'transaction_booking_rates': [
+          for (final tx in snapshot.rows('transactions'))
+            {'transactionId': tx['id'], 'currencyCode': 'CNY', 'rate': '1'},
+        ],
+      },
+    );
   }
 
   // Frozen table membership of the release v9 contract.

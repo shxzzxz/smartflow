@@ -84,6 +84,7 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('cat-food'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'food-cash-settlement-fact',
@@ -92,6 +93,7 @@ void main() {
           role: TransactionRole.settlementOut,
           accountId: const Value('acc-cash'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'parent-owned-category-fact',
@@ -100,6 +102,7 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('cat-food'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'parent-owned-settlement-fact',
@@ -108,6 +111,7 @@ void main() {
           role: TransactionRole.settlementOut,
           accountId: const Value('acc-cash'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'food-bank-category-fact',
@@ -116,6 +120,7 @@ void main() {
           role: TransactionRole.advanceExpenseCategory,
           accountId: const Value('cat-line-only'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'food-bank-settlement-fact',
@@ -124,6 +129,7 @@ void main() {
           role: TransactionRole.settlementOut,
           accountId: const Value('acc-line-only'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'food-bank-bank-fact',
@@ -132,6 +138,7 @@ void main() {
           role: TransactionRole.settlementOut,
           accountId: const Value('acc-bank'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
       ]);
     });

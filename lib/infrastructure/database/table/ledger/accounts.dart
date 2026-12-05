@@ -4,6 +4,7 @@ import '../../../../domain/ledger/valobj/ledger_enum.dart';
 
 @DataClassName('AccountRow')
 class Accounts extends Table {
+  TextColumn get currencyCode => text().withDefault(const Constant('CNY'))();
   TextColumn get id => text()();
   TextColumn get name => text().withLength(min: 1, max: 120)();
   TextColumn get accountType => textEnum<AccountType>().named('account_type')();

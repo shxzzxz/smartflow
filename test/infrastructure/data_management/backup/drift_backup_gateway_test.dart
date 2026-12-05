@@ -223,11 +223,21 @@ void main() {
             occurredAt: DateTime(2026, 1, 1),
             postedAt: DateTime(2026, 1, 1),
             primaryAmountMinor: 100,
+            baseAmountMinor: 100,
             counterpartyId: const Value('cp-ziroom'),
             sourceKind: SourceKind.manual,
           ),
         );
 
+    await database
+        .into(database.transactionBookingRates)
+        .insert(
+          TransactionBookingRatesCompanion.insert(
+            transactionId: 'tx-1',
+            currencyCode: 'CNY',
+            rate: '1',
+          ),
+        );
     final snapshot = await gateway.readSnapshot();
     await database.delete(database.transactions).go();
     await database.delete(database.counterparties).go();

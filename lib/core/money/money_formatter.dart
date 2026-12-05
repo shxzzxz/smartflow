@@ -2,10 +2,6 @@ import 'money.dart';
 
 enum MoneyFormatStyle { exact, plain, compact, tenThousand }
 
-const _minorUnitsPerTenThousand = 10000 * 100;
-const _minorUnitsPerHundredMillion = 100000000 * 100;
-const _minorUnitsPerTrillion = 1000000000000 * 100;
-
 String formatMoney(
   Money money, {
   MoneyFormatStyle style = MoneyFormatStyle.exact,
@@ -19,42 +15,46 @@ String formatMoney(
 }
 
 String _formatTenThousandMoney(Money money) {
+  final minorUnitsPerTenThousand = money.currency.scale * 10000;
   final absolute = money.minorUnits.abs();
-  if (absolute < _minorUnitsPerTenThousand) {
+  if (absolute < minorUnitsPerTenThousand) {
     return _trimTrailingZeros(money.format());
   }
-  final whole = absolute ~/ _minorUnitsPerTenThousand;
-  final remainder = absolute % _minorUnitsPerTenThousand;
+  final whole = absolute ~/ minorUnitsPerTenThousand;
+  final remainder = absolute % minorUnitsPerTenThousand;
   final fraction = remainder == 0
       ? ''
-      : '.${remainder.toString().padLeft(6, '0').replaceFirst(RegExp(r'0+$'), '')}';
+      : '.${remainder.toString().padLeft(4 + money.currency.digits, '0').replaceFirst(RegExp(r'0+$'), '')}';
   return '${money.minorUnits < 0 ? '-' : ''}$whole$fraction 万';
 }
 
 String _formatCompactMoney(Money money) {
+  final minorUnitsPerTenThousand = money.currency.scale * 10000;
+  final minorUnitsPerHundredMillion = money.currency.scale * 100000000;
+  final minorUnitsPerTrillion = money.currency.scale * 1000000000000;
   final absoluteMinorUnits = money.minorUnits.abs();
   final sign = money.minorUnits < 0 ? '-' : '';
 
-  if (absoluteMinorUnits >= _minorUnitsPerTrillion) {
-    return '$sign${_formatScaled(absoluteMinorUnits, _minorUnitsPerTrillion)}万亿';
+  if (absoluteMinorUnits >= minorUnitsPerTrillion) {
+    return '$sign${_formatScaled(absoluteMinorUnits, minorUnitsPerTrillion)}万亿';
   }
-  if (absoluteMinorUnits >= _minorUnitsPerHundredMillion) {
+  if (absoluteMinorUnits >= minorUnitsPerHundredMillion) {
     final scaled = _roundedHundredths(
       absoluteMinorUnits,
-      _minorUnitsPerHundredMillion,
+      minorUnitsPerHundredMillion,
     );
     if (scaled >= 10000 * 100) {
-      return '$sign${_formatScaled(absoluteMinorUnits, _minorUnitsPerTrillion)}万亿';
+      return '$sign${_formatScaled(absoluteMinorUnits, minorUnitsPerTrillion)}万亿';
     }
     return '$sign${_formatRoundedHundredths(scaled)}亿';
   }
-  if (absoluteMinorUnits >= _minorUnitsPerTenThousand) {
+  if (absoluteMinorUnits >= minorUnitsPerTenThousand) {
     final scaled = _roundedHundredths(
       absoluteMinorUnits,
-      _minorUnitsPerTenThousand,
+      minorUnitsPerTenThousand,
     );
     if (scaled >= 10000 * 100) {
-      return '$sign${_formatScaled(absoluteMinorUnits, _minorUnitsPerHundredMillion)}亿';
+      return '$sign${_formatScaled(absoluteMinorUnits, minorUnitsPerHundredMillion)}亿';
     }
     return '$sign${_formatRoundedHundredths(scaled)}万';
   }

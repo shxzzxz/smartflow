@@ -16,12 +16,11 @@ void main() {
     await _link(database, 'tx-both', 'tag-travel');
     await _link(database, 'tx-both', 'tag-work');
 
-    final page =
-        await DriftTransactionReadRepository(database)
-            .watchPage(
-              const TransactionPageQuery(tagIds: {'tag-travel', 'tag-work'}),
-            )
-            .first;
+    final page = await DriftTransactionReadRepository(database)
+        .watchPage(
+          const TransactionPageQuery(tagIds: {'tag-travel', 'tag-work'}),
+        )
+        .first;
 
     expect(page.map((transaction) => transaction.id), ['tx-both', 'tx-travel']);
   });
@@ -34,15 +33,14 @@ void main() {
       await _seedTransactions(database);
       await _link(database, 'tx-travel', 'tag-travel');
 
-      final page =
-          await DriftTransactionReadRepository(database)
-              .watchPage(
-                const TransactionPageQuery(
-                  tagIds: {'tag-travel'},
-                  topLevelOnly: false,
-                ),
-              )
-              .first;
+      final page = await DriftTransactionReadRepository(database)
+          .watchPage(
+            const TransactionPageQuery(
+              tagIds: {'tag-travel'},
+              topLevelOnly: false,
+            ),
+          )
+          .first;
 
       expect(page.map((transaction) => transaction.id), [
         'refund-child',
@@ -57,10 +55,9 @@ void main() {
     await _seedTransactions(database);
     await _link(database, 'tx-travel', 'tag-travel');
 
-    final page =
-        await DriftTransactionReadRepository(
-          database,
-        ).watchPage(const TransactionPageQuery(untaggedOnly: true)).first;
+    final page = await DriftTransactionReadRepository(
+      database,
+    ).watchPage(const TransactionPageQuery(untaggedOnly: true)).first;
 
     expect(page.map((transaction) => transaction.id), [
       'tx-both',
@@ -77,15 +74,11 @@ void main() {
       await _seedTransactions(database);
       await _link(database, 'tx-travel', 'tag-travel');
 
-      final page =
-          await DriftTransactionReadRepository(database)
-              .watchPage(
-                const TransactionPageQuery(
-                  untaggedOnly: true,
-                  topLevelOnly: false,
-                ),
-              )
-              .first;
+      final page = await DriftTransactionReadRepository(database)
+          .watchPage(
+            const TransactionPageQuery(untaggedOnly: true, topLevelOnly: false),
+          )
+          .first;
 
       expect(page.map((transaction) => transaction.id), [
         'tx-both',
@@ -102,17 +95,14 @@ void main() {
     await _link(database, 'tx-travel', 'tag-travel');
     await _link(database, 'tx-untagged-1', 'tag-travel');
 
-    final page =
-        await DriftTransactionReadRepository(database)
-            .watchPage(
-              const TransactionPageQuery(
-                match: TransactionImpactMatch(
-                  categoryAccountIds: {'travel'},
-                ),
-                tagIds: {'tag-travel'},
-              ),
-            )
-            .first;
+    final page = await DriftTransactionReadRepository(database)
+        .watchPage(
+          const TransactionPageQuery(
+            match: TransactionImpactMatch(categoryAccountIds: {'travel'}),
+            tagIds: {'tag-travel'},
+          ),
+        )
+        .first;
 
     expect(page.map((transaction) => transaction.id), [
       'tx-travel',
@@ -159,6 +149,7 @@ TransactionsCompanion _transactionAt(
   occurredAt: occurredAt,
   postedAt: occurredAt,
   primaryAmountMinor: 100,
+  baseAmountMinor: 100,
   sourceKind: SourceKind.manual,
   parentTransactionId: Value(parentTransactionId),
 );
@@ -170,6 +161,7 @@ EntriesCompanion _entryAt(String id, String transactionId, String accountId) =>
       accountId: accountId,
       direction: EntryDirection.debit,
       amountMinor: 100,
+      baseAmountMinor: 100,
     );
 
 Future<void> _link(

@@ -43,8 +43,14 @@ EntryDirection directionForBalanceDelta({
 bool entriesAreBalanced(Iterable<Object> entries) {
   var debitMinor = 0;
   var creditMinor = 0;
+  var baseDelta = 0;
 
   for (final item in entries) {
+    if (item is Entry) {
+      baseDelta += item.direction == EntryDirection.debit
+          ? item.baseAmount.minorUnits
+          : -item.baseAmount.minorUnits;
+    }
     final (:direction, :amountMinor) = switch (item) {
       Entry(:final direction, :final amount) => (
         direction: direction,
@@ -60,7 +66,7 @@ bool entriesAreBalanced(Iterable<Object> entries) {
     }
   }
 
-  return debitMinor == creditMinor;
+  return debitMinor == creditMinor && baseDelta == 0;
 }
 
 bool sameLines(Iterable<Object> left, Iterable<Object> right) {

@@ -31,7 +31,10 @@ MigrationStrategy buildMigrationStrategy(AppDatabase database) {
       } else {
         _logger.fine('Database opened at v${details.versionNow}.');
       }
-      await ensureBuiltinData(database);
+      // Built-in data uses current row mappers, not intermediate schemas.
+      if (details.versionNow == database.schemaVersion) {
+        await ensureBuiltinData(database);
+      }
     },
     onUpgrade: (migrator, from, to) =>
         _upgrade(migrator, from, to, currentVersion: database.schemaVersion),
@@ -318,6 +321,50 @@ END
           "UPDATE accounts SET sort_order = 0 WHERE account_type IN ('asset', 'liability')",
         );
         await migration.deleteTable('account_groups');
+      },
+      from70To71: (m, schema) async {
+        await m.addColumn(schema.accounts, schema.accounts.currencyCode);
+        await m.addColumn(
+          schema.amortizationPlans,
+          schema.amortizationPlans.currencyCode,
+        );
+        await m.alterTable(
+          TableMigration(
+            schema.transactions,
+            newColumns: [schema.transactions.currencyCode],
+            columnTransformer: {
+              schema.transactions.baseAmountMinor: const CustomExpression(
+                'primary_amount_minor',
+              ),
+            },
+          ),
+        );
+        await m.alterTable(
+          TableMigration(
+            schema.transactionLines,
+            newColumns: [schema.transactionLines.currencyCode],
+            columnTransformer: {
+              schema.transactionLines.baseAmountMinor: const CustomExpression(
+                'amount_minor',
+              ),
+            },
+          ),
+        );
+        await m.alterTable(
+          TableMigration(
+            schema.entries,
+            newColumns: [schema.entries.currencyCode],
+            columnTransformer: {
+              schema.entries.baseAmountMinor: const CustomExpression(
+                'amount_minor',
+              ),
+            },
+          ),
+        );
+        await m.createTable(schema.transactionBookingRates);
+        await m.database.customStatement(
+          "INSERT INTO transaction_booking_rates (transaction_id, currency_code, rate) SELECT id, 'CNY', '1' FROM transactions",
+        );
       },
     )(migrator, from, to);
   });

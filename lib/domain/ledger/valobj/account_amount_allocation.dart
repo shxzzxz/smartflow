@@ -20,7 +20,9 @@ class AccountAmountAllocation {
 
 Money sumAllocations(Iterable<AccountAmountAllocation> allocations) {
   return allocations.fold(
-    Money.zero(),
+    allocations.isEmpty
+        ? Money.zero()
+        : Money.zero(allocations.first.amount.currency),
     (total, allocation) => total + allocation.amount,
   );
 }

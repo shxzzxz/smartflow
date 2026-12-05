@@ -87,6 +87,7 @@ Future<void> _insertExpense(
           occurredAt: occurredAt,
           postedAt: postedAt,
           primaryAmountMinor: amountMinor,
+          baseAmountMinor: amountMinor,
           sourceKind: SourceKind.manual,
           ownerType: Value(ownerType),
           ownerId: Value(ownerId),
@@ -100,6 +101,7 @@ Future<void> _insertExpense(
         accountId: 'credit-card',
         direction: EntryDirection.credit,
         amountMinor: amountMinor,
+        baseAmountMinor: amountMinor,
       ),
     ]);
   });
@@ -121,6 +123,7 @@ Future<void> _insertRefund(
           occurredAt: occurredAt,
           postedAt: postedAt,
           primaryAmountMinor: amountMinor,
+          baseAmountMinor: amountMinor,
           sourceKind: SourceKind.manual,
         ),
       );
@@ -132,6 +135,7 @@ Future<void> _insertRefund(
         accountId: 'credit-card',
         direction: EntryDirection.debit,
         amountMinor: amountMinor,
+        baseAmountMinor: amountMinor,
       ),
     ]);
   });

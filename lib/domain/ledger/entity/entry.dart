@@ -8,11 +8,13 @@ class Entry {
     required this.accountId,
     required this.direction,
     required this.amount,
-  });
+    Money? baseAmount,
+  }) : baseAmount = baseAmount ?? amount;
 
   final String id;
   final String transactionId;
   final String accountId;
   final EntryDirection direction;
   final Money amount;
+  final Money baseAmount;
 }

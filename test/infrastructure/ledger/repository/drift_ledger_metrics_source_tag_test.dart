@@ -236,6 +236,7 @@ Future<void> _insertTransaction(
           occurredAt: occurredAt,
           postedAt: occurredAt,
           primaryAmountMinor: entries.first.$4,
+          baseAmountMinor: entries.first.$4,
           parentTransactionId: Value(parentTransactionId),
           isExcludedFromStats: Value(excludedFromStats),
           sourceKind: SourceKind.manual,
@@ -250,6 +251,7 @@ Future<void> _insertTransaction(
           accountId: accountId,
           direction: direction,
           amountMinor: amount,
+          baseAmountMinor: amount,
         ),
     ]);
   });

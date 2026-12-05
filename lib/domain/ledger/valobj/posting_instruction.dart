@@ -1,4 +1,5 @@
 import '../../../core/money/money.dart';
+import '../../../core/money/booking_rates.dart';
 import '../../../core/patch/patch.dart';
 import 'account_amount_allocation.dart';
 import 'ledger_enum.dart';
@@ -17,6 +18,7 @@ sealed class PostingInstruction {
 
 class ExpenseInstruction extends PostingInstruction {
   ExpenseInstruction({
+    this.bookingRates,
     super.bookId,
     required this.amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -33,6 +35,7 @@ class ExpenseInstruction extends PostingInstruction {
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
   final Money amount;
+  final BookingRates? bookingRates;
   final List<AccountAmountAllocation> categoryAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
   final DateTime occurredAt;
@@ -68,6 +71,7 @@ class ExpenseInstruction extends PostingInstruction {
   }) {
     final nextAmount = amount ?? this.amount;
     return ExpenseInstruction(
+      bookingRates: bookingRates,
       bookId: bookId,
       amount: nextAmount,
       categoryAllocations: patchAllocations(
@@ -94,6 +98,7 @@ class ExpenseInstruction extends PostingInstruction {
 
 class IncomeInstruction extends PostingInstruction {
   IncomeInstruction({
+    this.bookingRates,
     super.bookId,
     required this.amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -110,6 +115,7 @@ class IncomeInstruction extends PostingInstruction {
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
   final Money amount;
+  final BookingRates? bookingRates;
   final List<AccountAmountAllocation> categoryAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
   final DateTime occurredAt;
@@ -145,6 +151,7 @@ class IncomeInstruction extends PostingInstruction {
   }) {
     final nextAmount = amount ?? this.amount;
     return IncomeInstruction(
+      bookingRates: bookingRates,
       bookId: bookId,
       amount: nextAmount,
       categoryAllocations: patchAllocations(
@@ -720,7 +727,9 @@ class DebtReliefInstruction extends PostingInstruction {
 }
 
 class OpeningBalanceInstruction {
+  final BookingRates? bookingRates;
   const OpeningBalanceInstruction({
+    this.bookingRates,
     this.bookId,
     required this.accountId,
     required this.amount,
@@ -742,7 +751,9 @@ class OpeningBalanceInstruction {
 }
 
 class BalanceAdjustmentInstruction {
+  final BookingRates? bookingRates;
   const BalanceAdjustmentInstruction({
+    this.bookingRates,
     this.bookId,
     required this.accountId,
     required this.targetBalance,

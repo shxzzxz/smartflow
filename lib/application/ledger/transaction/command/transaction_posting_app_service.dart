@@ -164,6 +164,7 @@ class TransactionPostingAppServiceImpl
     return _ledgerWriter.persistPosting(
       await _ledgerPostingService.postExpense(
         ExpenseInstruction(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           amount: command.amount,
           categoryAllocations: command.categoryAllocations,
@@ -189,6 +190,7 @@ class TransactionPostingAppServiceImpl
     return _ledgerWriter.persistPosting(
       await _ledgerPostingService.postIncome(
         IncomeInstruction(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           amount: command.amount,
           categoryAllocations: command.categoryAllocations,
@@ -460,6 +462,7 @@ class TransactionPostingAppServiceImpl
     return _ledgerWriter.persistPosting(
       await _ledgerPostingService.postOpeningBalance(
         OpeningBalanceInstruction(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           accountId: command.accountId,
           amount: command.amount,
@@ -477,9 +480,10 @@ class TransactionPostingAppServiceImpl
   Future<PostedTransactionResult> adjustBalance(
     AdjustBalanceCommand command,
   ) async {
-    return _ledgerWriter.persistPosting(
-      await _ledgerPostingService.postBalanceAdjustment(
+    return _ledgerWriter.planAndPersistPosting(
+      () => _ledgerPostingService.postBalanceAdjustment(
         BalanceAdjustmentInstruction(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           accountId: command.accountId,
           targetBalance: command.targetBalance,

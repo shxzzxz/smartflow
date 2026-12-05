@@ -170,7 +170,7 @@ class SectionMoneyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final absoluteMajor = money.minorUnits.abs() ~/ 100;
+    final absoluteMajor = money.minorUnits.abs() ~/ money.currency.scale;
     final useCompact = absoluteMajor.toString().length > 6;
     return Text(
       formatMoney(

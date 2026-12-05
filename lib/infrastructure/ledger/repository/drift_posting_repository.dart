@@ -1,7 +1,10 @@
 import 'package:drift/drift.dart';
+import 'package:rational/rational.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
+import '../../../core/money/booking_rates.dart';
 import '../../../domain/ledger/entity/account.dart';
 import '../../../domain/ledger/entity/entry.dart';
 import '../../../domain/ledger/entity/transaction_group.dart';
@@ -13,6 +16,7 @@ import '../../../domain/ledger/port/transaction_repository.dart';
 import '../../../domain/ledger/service/mutation/transaction_group_rewrite_plan.dart';
 import '../../database/app_database.dart';
 import '../mapper/account_mapper.dart';
+import '../mapper/entry_mapper.dart';
 import '../mapper/transaction_line_mapper.dart';
 import '../mapper/transaction_mapper.dart';
 
@@ -41,7 +45,9 @@ class DriftPostingRepository
     final row = await (_database.select(
       _database.transactions,
     )..where((row) => row.id.equals(transactionId))).getSingleOrNull();
-    return row == null ? null : mapTransaction(row);
+    if (row == null) return null;
+    final rates = await _loadRates({transactionId});
+    return mapTransaction(row, bookingRates: rates[transactionId]!);
   }
 
   @override
@@ -186,6 +192,9 @@ class DriftPostingRepository
   Future<void> _deleteTransactions(Set<String> transactionIds) async {
     if (transactionIds.isEmpty) return;
     await (_database.delete(
+      _database.transactionBookingRates,
+    )..where((r) => r.transactionId.isIn(transactionIds))).go();
+    await (_database.delete(
       _database.entries,
     )..where((row) => row.transactionId.isIn(transactionIds))).go();
     await (_database.delete(
@@ -200,6 +209,7 @@ class DriftPostingRepository
   }
 
   Future<void> _saveTransaction(Transaction transaction) async {
+    await _replaceRates(transaction);
     final exists =
         await (_database.selectOnly(_database.transactions)
               ..addColumns([_database.transactions.id])
@@ -223,6 +233,8 @@ class DriftPostingRepository
             occurredAt: transaction.occurredAt,
             postedAt: transaction.postedAt,
             primaryAmountMinor: transaction.primaryAmount.minorUnits,
+            currencyCode: Value(transaction.primaryAmount.currency.code),
+            baseAmountMinor: transaction.baseAmount.minorUnits,
             sourceKind: transaction.sourceKind,
             ownerType: Value(transaction.ownership?.ownerType),
             ownerId: Value(transaction.ownership?.ownerId),
@@ -257,6 +269,8 @@ class DriftPostingRepository
             accountId: entry.accountId,
             direction: entry.direction,
             amountMinor: entry.amount.minorUnits,
+            baseAmountMinor: entry.baseAmount.minorUnits,
+            currencyCode: Value(entry.amount.currency.code),
             createdAt: Value(now),
             updatedAt: Value(now),
           ),
@@ -266,6 +280,7 @@ class DriftPostingRepository
   }
 
   Future<void> _rewriteTransaction(Transaction transaction) async {
+    await _replaceRates(transaction);
     await updateTransaction(transaction);
     await (_database.delete(
       _database.entries,
@@ -296,6 +311,8 @@ class DriftPostingRepository
             accountId: entry.accountId,
             direction: entry.direction,
             amountMinor: entry.amount.minorUnits,
+            baseAmountMinor: entry.baseAmount.minorUnits,
+            currencyCode: Value(entry.amount.currency.code),
             createdAt: Value(now),
             updatedAt: Value(now),
           ),
@@ -349,6 +366,8 @@ class DriftPostingRepository
         role: Value(line.role),
         accountId: Value(line.accountId),
         amountMinor: Value(line.amount.minorUnits),
+        baseAmountMinor: Value(line.baseAmount.minorUnits),
+        currencyCode: Value(line.amount.currency.code),
         updatedAt: Value(now),
       ),
     );
@@ -375,6 +394,8 @@ class DriftPostingRepository
               accountId: entry.accountId,
               direction: entry.direction,
               amountMinor: entry.amount.minorUnits,
+              baseAmountMinor: entry.baseAmount.minorUnits,
+              currencyCode: Value(entry.amount.currency.code),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -389,6 +410,8 @@ class DriftPostingRepository
         accountId: Value(entry.accountId),
         direction: Value(entry.direction),
         amountMinor: Value(entry.amount.minorUnits),
+        baseAmountMinor: Value(entry.baseAmount.minorUnits),
+        currencyCode: Value(entry.amount.currency.code),
         updatedAt: Value(now),
       ),
     );
@@ -405,6 +428,8 @@ class DriftPostingRepository
         occurredAt: Value(transaction.occurredAt),
         postedAt: Value(transaction.postedAt),
         primaryAmountMinor: Value(transaction.primaryAmount.minorUnits),
+        baseAmountMinor: Value(transaction.baseAmount.minorUnits),
+        currencyCode: Value(transaction.primaryAmount.currency.code),
         sourceKind: Value(transaction.sourceKind),
         ownerType: Value(transaction.ownership?.ownerType),
         ownerId: Value(transaction.ownership?.ownerId),
@@ -438,19 +463,12 @@ class DriftPostingRepository
               ..orderBy([(row) => OrderingTerm.asc(row.lineNo)]))
             .get();
 
+    final rates = await _loadRates(rows.map((row) => row.id).toSet());
     final entriesByTx = <String, List<Entry>>{};
     for (final row in entryRows) {
       entriesByTx
           .putIfAbsent(row.transactionId, () => <Entry>[])
-          .add(
-            Entry(
-              id: row.id,
-              transactionId: row.transactionId,
-              accountId: row.accountId,
-              direction: row.direction,
-              amount: Money(minorUnits: row.amountMinor),
-            ),
-          );
+          .add(mapEntry(row));
     }
     final linesByTx = <String, List<TransactionLine>>{};
     for (final row in lineRows) {
@@ -460,10 +478,64 @@ class DriftPostingRepository
     }
     return [
       for (final row in rows)
-        mapTransaction(row).copyWith(
+        mapTransaction(row, bookingRates: rates[row.id]!).copyWith(
           lines: List.unmodifiable(linesByTx[row.id] ?? const []),
           entries: List.unmodifiable(entriesByTx[row.id] ?? const []),
         ),
     ];
+  }
+
+  Future<void> _replaceRates(Transaction tx) async {
+    final rates = tx.bookingRates;
+    if (rates.baseCurrency != ledgerBaseCurrency) {
+      throw ArgumentError('Booking base currency differs from ledger.');
+    }
+    final used = {ledgerBaseCurrency};
+    void check(Money amount, Money base) {
+      rates.rateFor(amount.currency);
+      if (base.currency != ledgerBaseCurrency) {
+        throw ArgumentError('Invalid booked amount unit.');
+      }
+      used.add(amount.currency);
+    }
+
+    check(tx.primaryAmount, tx.baseAmount);
+    for (final line in tx.lines) {
+      check(line.amount, line.baseAmount);
+    }
+    for (final entry in tx.entries) {
+      check(entry.amount, entry.baseAmount);
+    }
+    await (_database.delete(
+      _database.transactionBookingRates,
+    )..where((r) => r.transactionId.equals(tx.id))).go();
+    await _database.batch(
+      (b) => b.insertAll(_database.transactionBookingRates, [
+        for (final currency in used)
+          TransactionBookingRatesCompanion.insert(
+            transactionId: tx.id,
+            currencyCode: currency.code,
+            rate: rates.rateFor(currency).toString(),
+          ),
+      ]),
+    );
+  }
+
+  Future<Map<String, BookingRates>> _loadRates(Set<String> ids) async {
+    final rows = await (_database.select(
+      _database.transactionBookingRates,
+    )..where((r) => r.transactionId.isIn(ids))).get();
+    final grouped = <String, Map<Currency, Rational>>{};
+    for (final row in rows) {
+      (grouped[row.transactionId] ??= {})[Currency.parse(row.currencyCode)] =
+          BookingRates.decodeRate(row.rate);
+    }
+    return {
+      for (final id in ids)
+        id: BookingRates(
+          ledgerBaseCurrency,
+          grouped[id] ?? (throw StateError('Missing booking rates for $id')),
+        ),
+    };
   }
 }

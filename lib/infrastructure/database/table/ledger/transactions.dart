@@ -5,6 +5,8 @@ import '../../../../domain/ledger/entity/book.dart';
 
 @DataClassName('TransactionRow')
 class Transactions extends Table {
+  TextColumn get currencyCode => text().withDefault(const Constant('CNY'))();
+  IntColumn get baseAmountMinor => integer()();
   @override
   String get tableName => 'transactions';
 

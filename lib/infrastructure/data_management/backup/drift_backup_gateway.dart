@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
 import '../../../application/data_management/backup/backup_models.dart';
+import '../../../application/data_management/backup/backup_booking_facts.dart';
 import '../../../application/data_management/backup/backup_service.dart';
 import '../../database/app_database.dart';
 
@@ -41,6 +42,7 @@ class DriftBackupGateway implements BackupSnapshotGateway {
       tables: {for (final table in prepared) table.name: table.rows},
       preferences: snapshot.preferences,
     );
+    validateBackupBookingFacts(normalized);
     final temporaryDatabase = AppDatabase(
       DatabaseConnection(
         NativeDatabase.memory(),
@@ -64,6 +66,11 @@ class DriftBackupGateway implements BackupSnapshotGateway {
 }
 
 final List<_BackupTable<DataClass>> _tables = [
+  _BackupTable(
+    BackupTables.transactionBookingRates,
+    (db) => db.transactionBookingRates,
+    TransactionBookingRateRow.fromJson,
+  ),
   _BackupTable(
     BackupTables.installmentRepricingConfigs,
     (db) => db.installmentRepricingConfigs,

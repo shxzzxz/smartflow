@@ -1,5 +1,6 @@
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/text/text_normalizer.dart';
 import '../../entity/account.dart';
 import '../../valobj/ledger_error_code.dart';
@@ -12,6 +13,7 @@ class AccountFactory {
     required String id,
     required String name,
     required AccountType type,
+    Currency currency = defaultInputCurrency,
     AccountSubtype? subtype,
     String? profileKey,
     String? iconKey,
@@ -45,7 +47,7 @@ class AccountFactory {
       type: type,
       subtype: subtype,
       profileKey: normalizedProfileKey,
-      balance: const Money(minorUnits: 0),
+      balance: Money.zero(currency),
       iconKey: trimToNull(iconKey),
       note: trimToNull(note),
       isHidden: isHidden,

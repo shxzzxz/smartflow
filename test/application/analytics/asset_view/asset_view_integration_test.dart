@@ -813,6 +813,7 @@ Future<void> _post(
           occurredAt: date,
           postedAt: date,
           primaryAmountMinor: amount,
+          baseAmountMinor: amount,
           sourceKind: SourceKind.manual,
         ),
       );
@@ -829,6 +830,7 @@ Future<void> _post(
             accountId: entry.account,
             direction: entry.direction,
             amountMinor: amount,
+            baseAmountMinor: amount,
           ),
         );
   }

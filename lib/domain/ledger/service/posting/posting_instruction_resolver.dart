@@ -95,6 +95,7 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
           .throwException(message: 'Expense accounts cannot be resolved.');
     }
     return ExpenseInstruction(
+      bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       amount: transaction.primaryAmount,
       categoryAllocations: categories,
@@ -123,6 +124,7 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
       );
     }
     return IncomeInstruction(
+      bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       amount: transaction.primaryAmount,
       categoryAllocations: categories,

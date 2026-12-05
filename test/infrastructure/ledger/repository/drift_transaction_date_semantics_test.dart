@@ -21,6 +21,7 @@ void main() {
             occurredAt: DateTime(2026, 4, 3),
             postedAt: DateTime(2026, 4, 3),
             primaryAmountMinor: 100,
+            baseAmountMinor: 100,
             sourceKind: SourceKind.manual,
           ),
           TransactionsCompanion.insert(
@@ -29,6 +30,7 @@ void main() {
             occurredAt: DateTime(2026, 4, 2),
             postedAt: DateTime(2026, 4, 2),
             primaryAmountMinor: 100,
+            baseAmountMinor: 100,
             sourceKind: SourceKind.manual,
           ),
           TransactionsCompanion.insert(
@@ -37,6 +39,7 @@ void main() {
             occurredAt: DateTime(2026, 4, 2),
             postedAt: DateTime(2026, 4, 2),
             primaryAmountMinor: 100,
+            baseAmountMinor: 100,
             sourceKind: SourceKind.manual,
           ),
           TransactionsCompanion.insert(
@@ -45,28 +48,27 @@ void main() {
             occurredAt: DateTime(2026, 4, 1),
             postedAt: DateTime(2026, 4, 1),
             primaryAmountMinor: 100,
+            baseAmountMinor: 100,
             sourceKind: SourceKind.manual,
           ),
         ]);
       });
       final transactions = DriftTransactionReadRepository(database);
 
-      final firstPage =
-          await transactions
-              .watchPage(const TransactionPageQuery(limit: 2))
-              .first;
-      final nextPage =
-          await transactions
-              .watchPage(
-                TransactionPageQuery(
-                  limit: 2,
-                  before: TransactionListCursor(
-                    occurredAt: firstPage.last.occurredAt,
-                    id: firstPage.last.id,
-                  ),
-                ),
-              )
-              .first;
+      final firstPage = await transactions
+          .watchPage(const TransactionPageQuery(limit: 2))
+          .first;
+      final nextPage = await transactions
+          .watchPage(
+            TransactionPageQuery(
+              limit: 2,
+              before: TransactionListCursor(
+                occurredAt: firstPage.last.occurredAt,
+                id: firstPage.last.id,
+              ),
+            ),
+          )
+          .first;
 
       expect(firstPage.map((transaction) => transaction.id), [
         'tx-newest',
@@ -86,27 +88,25 @@ void main() {
     await _insertExpense(database);
 
     final transactions = DriftTransactionReadRepository(database);
-    final page =
-        await transactions
-            .watchPage(
-              TransactionPageQuery(
-                occurredFrom: DateTime(2026, 4, 1),
-                occurredUntil: DateTime(2026, 5, 1),
-              ),
-            )
-            .first;
+    final page = await transactions
+        .watchPage(
+          TransactionPageQuery(
+            occurredFrom: DateTime(2026, 4, 1),
+            occurredUntil: DateTime(2026, 5, 1),
+          ),
+        )
+        .first;
     expect(page, isEmpty);
 
-    final balances = await DriftLedgerMetricsSource(
-      database,
-    ).aggregateByAccountType(
-      accountTypes: const {AccountType.expense},
-      scope: TransactionScopeFilter.stats,
-      window: DateTimeWindow(
-        from: DateTime(2026, 4, 1),
-        until: DateTime(2026, 5, 1),
-      ),
-    );
+    final balances = await DriftLedgerMetricsSource(database)
+        .aggregateByAccountType(
+          accountTypes: const {AccountType.expense},
+          scope: TransactionScopeFilter.stats,
+          window: DateTimeWindow(
+            from: DateTime(2026, 4, 1),
+            until: DateTime(2026, 5, 1),
+          ),
+        );
     expect(balances, isEmpty);
   });
 }
@@ -138,6 +138,7 @@ Future<void> _insertExpense(AppDatabase database) async {
           occurredAt: DateTime(2026, 3, 31),
           postedAt: DateTime(2026, 4, 1),
           primaryAmountMinor: 1200,
+          baseAmountMinor: 1200,
           sourceKind: SourceKind.manual,
         ),
       );
@@ -149,6 +150,7 @@ Future<void> _insertExpense(AppDatabase database) async {
         accountId: 'test-food',
         direction: EntryDirection.debit,
         amountMinor: 1200,
+        baseAmountMinor: 1200,
       ),
       EntriesCompanion.insert(
         id: 'tx-cash',
@@ -156,6 +158,7 @@ Future<void> _insertExpense(AppDatabase database) async {
         accountId: 'test-cash',
         direction: EntryDirection.credit,
         amountMinor: 1200,
+        baseAmountMinor: 1200,
       ),
     ]);
   });

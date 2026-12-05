@@ -27,6 +27,7 @@ void main() {
             role: TransactionRole.category,
             accountId: const Value('food'),
             amountMinor: 100,
+            baseAmountMinor: 100,
           ),
         );
         batch.insert(
@@ -38,6 +39,7 @@ void main() {
             role: TransactionRole.receivable,
             accountId: const Value('cash'),
             amountMinor: 100,
+            baseAmountMinor: 100,
           ),
         );
         batch.insert(
@@ -236,6 +238,7 @@ void main() {
           role: TransactionRole.advanceExpenseCategory,
           accountId: const Value('food'),
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
       );
     });
@@ -283,6 +286,7 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('food'),
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
         TransactionLinesCompanion.insert(
           id: 'old-refund-category',
@@ -291,6 +295,7 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('food'),
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
       ]);
     });
@@ -327,6 +332,7 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('food'),
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
         TransactionLinesCompanion.insert(
           id: 'same-time-z-category',
@@ -335,6 +341,7 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('food'),
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
       ]);
     });
@@ -404,6 +411,7 @@ TransactionsCompanion _transactionCompanionAt(
   occurredAt: occurredAt,
   postedAt: occurredAt,
   primaryAmountMinor: 100,
+  baseAmountMinor: 100,
   sourceKind: SourceKind.manual,
   parentTransactionId: Value(parentTransactionId),
   counterpartyId: Value(counterpartyId),
@@ -419,4 +427,5 @@ EntriesCompanion _entryCompanion(
   accountId: accountId,
   direction: EntryDirection.debit,
   amountMinor: 100,
+  baseAmountMinor: 100,
 );

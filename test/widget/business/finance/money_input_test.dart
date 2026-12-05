@@ -1,9 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/widget/business/finance/money_input.dart';
 
 void main() {
+  testWidgets('yen entry and keypad accept only whole units', (tester) async {
+    final controller = TextEditingController(text: '10');
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: MoneyPlainFormRow(
+            label: 'JPY',
+            controller: controller,
+            currency: Currency.jpy,
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), '10.5');
+    expect(controller.text, '10');
+    expect(appendMoneyInputText('10', '.', currency: Currency.jpy), '10');
+    expect(
+      validatePositiveMoneyText('10.5', currency: Currency.jpy),
+      isNotNull,
+    );
+    expect(parseMoneyMinorUnitsOrNull('123', currency: Currency.jpy), 123);
+  });
   testWidgets('keeps the amount value vertically centered with its label', (
     tester,
   ) async {

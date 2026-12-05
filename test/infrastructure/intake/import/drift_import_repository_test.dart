@@ -80,8 +80,8 @@ void main() {
 
       await database.customStatement('''
       INSERT INTO transactions
-        (id, business_purpose, occurred_at, posted_at, primary_amount_minor, source_kind)
-      VALUES ('tx-live', 'dailyExpense', 100, 100, 100, 'import')
+        (id, business_purpose, occurred_at, posted_at, primary_amount_minor, base_amount_minor, source_kind)
+      VALUES ('tx-live', 'dailyExpense', 100, 100, 100, 100, 'import')
     ''');
       await repository.saveImportedBatch(
         batch: ImportBatch(

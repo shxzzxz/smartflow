@@ -87,6 +87,7 @@ TransactionsCompanion _transaction(String id, [String? counterpartyId]) {
     occurredAt: DateTime(2026, 10, 1),
     postedAt: DateTime(2026, 10, 1),
     primaryAmountMinor: 100,
+    baseAmountMinor: 100,
     counterpartyId: Value(counterpartyId),
     sourceKind: SourceKind.manual,
   );

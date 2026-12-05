@@ -1,4 +1,5 @@
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
 import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
@@ -6,6 +7,7 @@ import 'package:smartflow/domain/ledger/valobj/transaction_ownership.dart';
 
 class CreateExpenseCommand {
   CreateExpenseCommand({
+    this.bookingRates,
     this.bookId,
     required this.amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -24,6 +26,7 @@ class CreateExpenseCommand {
 
   final String? bookId;
   final Money amount;
+  final BookingRates? bookingRates;
   final List<AccountAmountAllocation> categoryAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
   final DateTime occurredAt;
@@ -41,6 +44,7 @@ class CreateExpenseCommand {
 
 class CreateIncomeCommand {
   CreateIncomeCommand({
+    this.bookingRates,
     this.bookId,
     required this.amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -59,6 +63,7 @@ class CreateIncomeCommand {
 
   final String? bookId;
   final Money amount;
+  final BookingRates? bookingRates;
   final List<AccountAmountAllocation> categoryAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
   final DateTime occurredAt;
@@ -449,7 +454,9 @@ class CreateDebtReliefCommand {
 }
 
 class CreateOpeningBalanceCommand {
+  final BookingRates? bookingRates;
   const CreateOpeningBalanceCommand({
+    this.bookingRates,
     this.bookId,
     required this.accountId,
     required this.amount,
@@ -471,7 +478,9 @@ class CreateOpeningBalanceCommand {
 }
 
 class AdjustBalanceCommand {
+  final BookingRates? bookingRates;
   const AdjustBalanceCommand({
+    this.bookingRates,
     this.bookId,
     required this.accountId,
     required this.targetBalance,

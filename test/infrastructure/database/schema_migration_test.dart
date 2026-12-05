@@ -115,7 +115,7 @@ void main() {
         );
       },
       oldVersion: 60,
-      newVersion: 67,
+      newVersion: 71,
     );
   });
 

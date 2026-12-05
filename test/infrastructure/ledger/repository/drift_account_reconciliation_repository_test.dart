@@ -137,6 +137,7 @@ Future<void> _insertTransaction(
           occurredAt: occurredAt,
           postedAt: occurredAt,
           primaryAmountMinor: 100,
+          baseAmountMinor: 100,
           sourceKind: SourceKind.manual,
           createdAt: Value(updatedAt),
           updatedAt: Value(updatedAt),
@@ -158,6 +159,7 @@ Future<void> _insertEntry(
           accountId: 'cash',
           direction: EntryDirection.credit,
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
       );
 }
