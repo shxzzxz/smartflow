@@ -2,10 +2,51 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/application/shared/financial_data/market.dart';
+import 'package:smartflow/application/shared/financial_data/market_data_app_service.dart';
 import 'package:smartflow/infrastructure/shared/financial_data/financial_data_client.dart';
+import 'package:smartflow/infrastructure/shared/financial_data/market/product_names.dart';
+import 'package:smartflow/infrastructure/shared/financial_data/market/security_quotes.dart';
 
 void main() {
   final day = DateTime.utc(2026, 12, 1);
+  test(
+    'product name and NAV share the in-flight fund profile, not a persistent cache',
+    () async {
+      final profile = Completer<List<int>>();
+      var hits = 0;
+      final client = FinancialDataClient(
+        spacing: Duration.zero,
+        transport: (r) {
+          hits++;
+          return profile.future;
+        },
+      );
+      final nav = EastmoneyFundProfile(getBytes: client.getBytes);
+      final names = MarketDataAppService([FundProductNames(nav), nav]);
+      expect(
+        (await names.lookupProductNameFrom(
+          const QueryTarget.online(DataProvider.tencent),
+          ProductMarket.fund,
+          '110011',
+        )).status,
+        ObservationStatus.unsupported,
+      );
+      expect(hits, 0);
+      final name = names.lookupProductName(ProductMarket.fund, '110011');
+      final prices = nav.unitNavs('110011', (start: day, end: day));
+      profile.complete(
+        utf8.encode(
+          'var fS_code="110011"; var fS_name="基金"; var Data_netWorthTrend=[{"x":${day.millisecondsSinceEpoch},"y":1.23}];',
+        ),
+      );
+      expect((await name).value?.name, '基金');
+      expect((await prices).single.price.toString(), '1.23');
+      expect(hits, 1);
+      await names.lookupProductName(ProductMarket.fund, '110011');
+      expect(hits, 2);
+    },
+  );
   test(
     'queued sibling endpoint observes cooldown while distinct quotas remain available',
     () async {
