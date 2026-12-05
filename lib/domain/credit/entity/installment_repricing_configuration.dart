@@ -1,7 +1,7 @@
+import '../../shared/financial_data/reference_rate.dart';
 import '../../../core/error/app_exception.dart';
 import '../valobj/credit_error_code.dart';
 import '../valobj/floating_rate.dart';
-import '../valobj/reference_rate.dart';
 
 class InstallmentRepricingConfiguration {
   const InstallmentRepricingConfiguration({

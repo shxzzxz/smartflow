@@ -1,3 +1,4 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
@@ -16,7 +17,6 @@ import '../../../design_system/widget/app_submit_button.dart';
 import '../../../domain/credit/valobj/installment_enums.dart';
 import '../../../domain/credit/valobj/installment_stage_rule.dart';
 import '../../../domain/credit/valobj/floating_rate.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../../../domain/credit/valobj/tail_difference_policy.dart';
 import '../../../design_system/widget/app_select.dart';
 import '../../../widget/business/finance/money_input.dart';

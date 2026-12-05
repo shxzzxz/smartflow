@@ -1,3 +1,4 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:drift/drift.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/rounding_mode.dart';
@@ -9,7 +10,6 @@ import '../../../domain/credit/valobj/installment_stage_rule.dart';
 import '../../../domain/credit/valobj/equal_installment_amount.dart';
 import '../../../domain/credit/valobj/interest_rate.dart';
 import '../../../domain/credit/valobj/floating_rate.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../../../domain/credit/valobj/rate_change.dart';
 import '../../../domain/credit/valobj/repayment_dates_strategy.dart';
 import '../../database/app_database.dart';

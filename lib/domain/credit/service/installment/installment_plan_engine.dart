@@ -1,3 +1,4 @@
+import '../../../shared/financial_data/reference_rate.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/money/money.dart';
 import '../../valobj/credit_error_code.dart';
@@ -5,7 +6,6 @@ import '../../valobj/installment_enums.dart';
 import '../../valobj/installment_plan_operation.dart';
 import '../../valobj/installment_plan_terms.dart';
 import '../../valobj/interest_accrual_segment.dart';
-import '../../valobj/reference_rate.dart';
 import 'calculator/interest_accrual_policy.dart';
 import 'calculator/repayment_method_calculator.dart';
 import 'handler/fee_allocation_handler.dart';

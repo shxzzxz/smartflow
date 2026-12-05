@@ -1,10 +1,10 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import '../../../core/money/rounding_mode.dart';
 import '../../../domain/credit/valobj/bill_enums.dart';
 import '../../../domain/credit/valobj/credit_account_enums.dart';
 import '../../../domain/credit/valobj/in_period_repricing_policy.dart';
 import '../../../domain/credit/valobj/installment_enums.dart';
 import '../../../domain/credit/valobj/installment_stage_rule.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../../../domain/credit/valobj/repayment_enums.dart';
 import '../../../domain/credit/valobj/tail_difference_policy.dart';
 import '../../../domain/insurance/valobj/insurance_enums.dart';

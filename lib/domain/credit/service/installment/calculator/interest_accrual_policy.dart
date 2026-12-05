@@ -1,3 +1,4 @@
+import '../../../../shared/financial_data/reference_rate.dart';
 import 'package:rational/rational.dart';
 
 import '../../../../../core/money/money.dart';
@@ -5,7 +6,6 @@ import '../../../valobj/day_count_convention.dart';
 import '../../../valobj/installment_enums.dart';
 import '../../../valobj/interest_rate.dart';
 import '../../../valobj/interest_accrual_segment.dart';
-import '../../../valobj/reference_rate.dart';
 import '../../../valobj/repayment_dates_strategy.dart';
 
 /// 一期的时间跨度：实际天数与还款节奏月数。

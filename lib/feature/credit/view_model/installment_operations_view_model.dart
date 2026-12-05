@@ -1,3 +1,4 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -7,7 +8,6 @@ import '../../../application/credit/credit_query_api.dart';
 import '../../../domain/credit/valobj/credit_error_code.dart';
 import '../../../domain/credit/valobj/floating_rate.dart';
 import '../../../domain/credit/valobj/installment_plan_operation.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../provider/credit_account_query_providers.dart';

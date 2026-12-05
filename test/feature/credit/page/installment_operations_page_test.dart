@@ -1,3 +1,4 @@
+import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,7 +9,6 @@ import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/domain/credit/valobj/credit_error_code.dart';
-import 'package:smartflow/domain/credit/valobj/reference_rate.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
 import 'package:smartflow/feature/credit/page/installment_operations_page.dart';
 import 'package:smartflow/feature/credit/provider/installment_query_providers.dart';

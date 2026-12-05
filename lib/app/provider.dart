@@ -20,9 +20,7 @@ import '../feature/shared/provider/current_date_time_provider.dart';
 import 'notification_providers.dart';
 import '../application/credit/repayment_reminder/command/repayment_reminder_app_service.dart';
 import '../application/credit/task/repayment_reminder_task.dart';
-import '../infrastructure/credit/adapter/chinamoney_reference_rate_source.dart';
-import '../infrastructure/credit/adapter/eastmoney_reference_rate_source.dart';
-import '../infrastructure/credit/repository/drift_reference_rate_repository.dart';
+import 'financial_data_providers.dart';
 import '../infrastructure/credit/repository/drift_installment_repricing_repository.dart';
 import '../infrastructure/credit/repository/drift_installment_interest_adjustment_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Provider;
@@ -1206,6 +1204,8 @@ PullTaskScheduler pullTaskScheduler(Ref ref) {
       ),
       ref.watch(repaymentReminderTaskProvider),
       ref.watch(notificationVisibilityTaskProvider),
+      ref.watch(referenceRatesTaskProvider),
+      ref.watch(exchangeRatesTaskProvider),
       AutomaticBackupTask(automaticBackup),
     ],
   );
@@ -1275,17 +1275,6 @@ RepaymentReminderAppService repaymentReminderAppService(Ref ref) {
 RepaymentReminderTask repaymentReminderTask(Ref ref) {
   return RepaymentReminderTask(ref.watch(repaymentReminderAppServiceProvider));
 }
-
-@Riverpod(keepAlive: true)
-ReferenceRateAppService referenceRateAppService(Ref ref) =>
-    ReferenceRateAppService(
-      repository: DriftReferenceRateRepository(ref.watch(appDatabaseProvider)),
-      sources: [
-        EastmoneyReferenceRateSource(),
-        ChinamoneyReferenceRateSource(),
-      ],
-      runner: ref.watch(transactionRunnerProvider),
-    );
 
 @Riverpod(keepAlive: true)
 InstallmentPlanAppService installmentPlanAppService(Ref ref) =>

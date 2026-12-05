@@ -1,8 +1,8 @@
+import '../../shared/financial_data/reference_rate.dart';
 import '../../../core/error/app_exception.dart';
 import 'credit_error_code.dart';
 import 'installment_enums.dart';
 import 'in_period_repricing_policy.dart';
-import 'reference_rate.dart';
 import 'tail_difference_policy.dart';
 
 enum InstallmentStageKind { deferment, repayment }

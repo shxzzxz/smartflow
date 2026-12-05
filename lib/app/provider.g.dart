@@ -5669,7 +5669,7 @@ final class PullTaskSchedulerProvider
   }
 }
 
-String _$pullTaskSchedulerHash() => r'efc30d4ae1a1c3c3c88fc328e68325d47e59022b';
+String _$pullTaskSchedulerHash() => r'95dd561738fa42c4a83132a87ced72e943d43306';
 
 @ProviderFor(foregroundTaskRunner)
 final foregroundTaskRunnerProvider = ForegroundTaskRunnerProvider._();
@@ -5815,54 +5815,6 @@ final class RepaymentReminderTaskProvider
 
 String _$repaymentReminderTaskHash() =>
     r'0fccf4097dd831f89ccca32820cfb98c158c356a';
-
-@ProviderFor(referenceRateAppService)
-final referenceRateAppServiceProvider = ReferenceRateAppServiceProvider._();
-
-final class ReferenceRateAppServiceProvider
-    extends
-        $FunctionalProvider<
-          ReferenceRateAppService,
-          ReferenceRateAppService,
-          ReferenceRateAppService
-        >
-    with $Provider<ReferenceRateAppService> {
-  ReferenceRateAppServiceProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'referenceRateAppServiceProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$referenceRateAppServiceHash();
-
-  @$internal
-  @override
-  $ProviderElement<ReferenceRateAppService> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  ReferenceRateAppService create(Ref ref) {
-    return referenceRateAppService(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(ReferenceRateAppService value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<ReferenceRateAppService>(value),
-    );
-  }
-}
-
-String _$referenceRateAppServiceHash() =>
-    r'ca3298949c6fe001e7cbf41561509bb2293dd7b4';
 
 @ProviderFor(installmentPlanAppService)
 final installmentPlanAppServiceProvider = InstallmentPlanAppServiceProvider._();

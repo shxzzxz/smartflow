@@ -1,3 +1,4 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
@@ -7,7 +8,6 @@ import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
 import '../../../design_system/widget/app_form_field.dart';
 import '../../../design_system/widget/app_select.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../../../domain/credit/valobj/rate_change.dart';
 import '../../../domain/credit/valobj/installment_enums.dart';
 import '../../../widget/business/finance/money_input.dart';

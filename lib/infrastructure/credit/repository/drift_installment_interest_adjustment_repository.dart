@@ -1,8 +1,8 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:drift/drift.dart';
 
 import '../../../domain/credit/entity/installment_interest_adjustment.dart';
 import '../../../domain/credit/port/installment_interest_adjustment_repository.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../../database/app_database.dart';
 
 class DriftInstallmentInterestAdjustmentRepository

@@ -1,3 +1,4 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:decimal/decimal.dart';
 
 import '../../../core/error/app_exception.dart';
@@ -12,7 +13,6 @@ import '../../../domain/credit/valobj/installment_plan_terms.dart';
 import '../../../domain/credit/valobj/installment_stage_rule.dart';
 import '../../../domain/credit/valobj/interest_rate.dart';
 import '../../../domain/credit/valobj/floating_rate.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../../../domain/credit/valobj/repayment_dates_strategy.dart';
 import '../../../domain/credit/valobj/tail_difference_policy.dart';
 

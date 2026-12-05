@@ -1,3 +1,4 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/id/id_generator.dart';
 import '../../../core/money/rounding_mode.dart';
@@ -6,7 +7,6 @@ import '../../../domain/credit/port/installment_product_repository.dart';
 import '../../../domain/credit/valobj/credit_error_code.dart';
 import '../../../domain/credit/valobj/day_count_convention.dart';
 import '../../../domain/credit/valobj/installment_stage_rule.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../../../domain/credit/valobj/in_period_repricing_policy.dart';
 import '../../shared/transaction_runner.dart';
 

@@ -1,7 +1,7 @@
+import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
-import 'package:smartflow/domain/credit/valobj/reference_rate.dart';
 import 'package:smartflow/domain/credit/valobj/rate_change.dart';
 import 'package:smartflow/feature/credit/view_model/loan_change_state.dart';
 import 'package:smartflow/feature/credit/presentation/loan_change_presentation.dart';

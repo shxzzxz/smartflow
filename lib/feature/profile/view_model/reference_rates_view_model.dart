@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../app/provider.dart';
-import '../../../application/credit/credit_command_api.dart';
+import '../../../app/financial_data_providers.dart';
+import '../../../application/shared/financial_data/reference_rate_app_service.dart';
 import '../presentation/reference_rates_presentation.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -102,7 +102,7 @@ class ReferenceRatesViewModel extends _$ReferenceRatesViewModel {
       'Load reference rate history',
       () async {
         await for (final history
-            in ref.read(referenceRateAppServiceProvider).history(group.types)) {
+            in ref.read(referenceRateAppServiceProvider).refreshHistory(group.types)) {
           if (!ref.mounted || _requests[group] != request) return;
           _update(
             group,

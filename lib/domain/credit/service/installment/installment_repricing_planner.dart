@@ -1,6 +1,6 @@
+import '../../../shared/financial_data/reference_rate.dart';
 import '../../entity/installment_repricing_configuration.dart';
 import '../../valobj/installment_contract_terms.dart';
-import '../../valobj/reference_rate.dart';
 
 class InstallmentRepricingCandidate {
   const InstallmentRepricingCandidate(

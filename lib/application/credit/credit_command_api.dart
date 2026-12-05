@@ -38,6 +38,3 @@ export 'installment/command/contract_status_validation_result.dart';
 export 'repayment/command/installment_prepayment_app_service.dart';
 export 'repayment/command/repayment_command.dart';
 export 'repayment/command/repayment_amount_dto.dart';
-export 'reference_rate/reference_rate_app_service.dart'
-    show ReferenceRateAppService, ReferenceRateHistory;
-export '../../domain/credit/valobj/reference_rate.dart';

@@ -1,3 +1,4 @@
+import '../../shared/financial_data/reference_rate.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/rounding_mode.dart';
@@ -8,7 +9,6 @@ import 'installment_enums.dart';
 import 'installment_plan_terms.dart';
 import 'interest_rate.dart';
 import 'repayment_dates_strategy.dart';
-import 'reference_rate.dart';
 
 /// 阶段身份与条款分开：规则修改后仍可识别原有计划所属的阶段。
 class InstallmentContractStage {

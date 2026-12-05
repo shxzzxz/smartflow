@@ -1,3 +1,4 @@
+import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/domain/credit/entity/installment_repricing_configuration.dart';
 import 'package:smartflow/domain/credit/service/installment/installment_repricing_planner.dart';
@@ -5,7 +6,6 @@ import 'package:smartflow/domain/credit/valobj/floating_rate.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
 import 'package:smartflow/domain/credit/valobj/installment_plan_terms.dart';
-import 'package:smartflow/domain/credit/valobj/reference_rate.dart';
 import 'package:smartflow/domain/credit/valobj/repayment_dates_strategy.dart';
 
 void main() {

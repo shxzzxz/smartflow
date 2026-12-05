@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
-import '../../../core/error/app_exception.dart';
-import '../../../domain/credit/port/reference_rate_repository.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
-import '../../database/app_database.dart';
+import '../../../../core/error/app_exception.dart';
+import '../../../../domain/shared/financial_data/reference_rate_repository.dart';
+import '../../../../domain/shared/financial_data/reference_rate.dart';
+import '../../../database/app_database.dart';
 
 class DriftReferenceRateRepository implements ReferenceRateRepository {
   DriftReferenceRateRepository(this.database);

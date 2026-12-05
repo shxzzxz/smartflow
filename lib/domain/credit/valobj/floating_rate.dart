@@ -1,6 +1,6 @@
+import '../../shared/financial_data/reference_rate.dart';
 import '../../../core/error/app_exception.dart';
 import 'credit_error_code.dart';
-import 'reference_rate.dart';
 
 export 'in_period_repricing_policy.dart';
 

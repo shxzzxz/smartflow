@@ -1,3 +1,4 @@
+import '../../../shared/financial_data/reference_rate_app_service.dart';
 import 'package:logging/logging.dart';
 
 import '../../../../core/error/app_exception.dart';
@@ -14,7 +15,6 @@ import '../../../../domain/credit/valobj/floating_rate.dart';
 import '../../../../domain/credit/valobj/interest_rate.dart';
 import '../../../../domain/credit/valobj/rate_change.dart';
 import '../../../shared/transaction_runner.dart';
-import '../../reference_rate/reference_rate_app_service.dart';
 
 class InstallmentRepricingAppService {
   InstallmentRepricingAppService({

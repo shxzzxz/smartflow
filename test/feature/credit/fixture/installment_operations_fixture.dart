@@ -1,3 +1,4 @@
+import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/credit/installment/command/installment_interest_adjustment_app_service.dart';
 import 'package:smartflow/application/credit/installment/command/installment_repricing_app_service.dart';
@@ -5,7 +6,6 @@ import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/valobj/floating_rate.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:smartflow/domain/credit/valobj/installment_plan_operation.dart';
-import 'package:smartflow/domain/credit/valobj/reference_rate.dart';
 import 'package:smartflow/domain/credit/valobj/rate_change.dart';
 
 InstallmentDTO operationsContract({bool multipleStages = false}) =>

@@ -1,6 +1,6 @@
+import '../../../../shared/financial_data/reference_rate.dart';
 import '../../../valobj/rate_change.dart';
 import '../../../valobj/installment_plan_operation.dart';
-import '../../../valobj/reference_rate.dart';
 import '../../../../../core/money/money.dart';
 import '../../../valobj/installment_enums.dart';
 import '../calculator/repayment_method_calculator.dart';

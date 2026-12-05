@@ -1,8 +1,8 @@
+import '../../shared/financial_data/reference_rate.dart';
 import '../../../core/error/app_exception.dart';
 import 'credit_error_code.dart';
 import 'installment_enums.dart';
 import 'interest_rate.dart';
-import 'reference_rate.dart';
 
 /// 已确定的执行利率事实；两种确定方式按生效日共用同一计息时间线。
 sealed class RateChange {

@@ -1,14 +1,15 @@
+import '../../support/benchmark_sources.dart';
 import '../../helper/backup_workflow.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logging/logging.dart';
-import 'package:smartflow/core/error/app_exception.dart';
-import 'package:smartflow/application/credit/reference_rate/reference_rate_app_service.dart';
-import 'package:smartflow/domain/credit/port/reference_rate_source.dart';
-import 'package:smartflow/infrastructure/credit/adapter/chinamoney_reference_rate_source.dart';
-import 'package:smartflow/infrastructure/credit/adapter/eastmoney_reference_rate_source.dart';
-import 'package:smartflow/infrastructure/credit/repository/drift_reference_rate_repository.dart';
+import 'package:smartflow/application/shared/financial_data/observation.dart';
+import 'package:smartflow/application/shared/financial_data/reference_rate_app_service.dart';
+
+import 'package:smartflow/infrastructure/shared/financial_data/benchmarks/chinamoney_reference_rate_source.dart';
+import 'package:smartflow/infrastructure/shared/financial_data/benchmarks/eastmoney_reference_rate_source.dart';
+import 'package:smartflow/infrastructure/shared/financial_data/local/drift_reference_rate_repository.dart';
 import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
 import 'package:smartflow/infrastructure/data_management/backup/drift_backup_gateway.dart';
 
@@ -20,13 +21,48 @@ ReferenceRate _rate(String date, int ppm, {InterestRateType type = _type}) =>
       type: type,
       date: DateTime.parse('${date}T00:00:00Z'),
       ratePpm: ppm,
-      source: 'fixture',
+      source: 'eastmoney',
     );
 
 void main() {
   late _Fixture f;
   setUp(() => f = _Fixture());
   tearDown(() => f.db.close());
+
+  test(
+    'source inspection preserves provenance and never adopts inspected values',
+    () async {
+      final day = DateTime.utc(2026, 2, 20);
+      await f.seed([_rate('2026-02-20', 30000)]);
+      f.source.rows = [_rate('2026-02-20', 28000)];
+      final saved = await f.service.historyFrom(
+        const QueryTarget.local(),
+        _type,
+        day,
+        day,
+      );
+      expect(saved.readMethod, ReadMethod.local);
+      expect(saved.value!.single.source, 'eastmoney');
+      expect(f.source.calls, isEmpty);
+      final online = await f.service.historyFrom(
+        const QueryTarget.online(DataProvider.eastmoney),
+        _type,
+        day,
+        day,
+      );
+      expect(online.readMethod, ReadMethod.online);
+      expect(online.value!.single.ratePpm, 28000);
+      expect((await f.repository.read(_type)).single.ratePpm, 30000);
+      final missing = await f.service.historyFrom(
+        const QueryTarget.online(DataProvider.yahoo),
+        _type,
+        day,
+        day,
+      );
+      expect(missing.status, ObservationStatus.unsupported);
+      expect(f.source.calls, hasLength(1));
+    },
+  );
 
   for (final failure in ['request', 'validation', 'anchor', 'conflict']) {
     test(
@@ -43,7 +79,7 @@ void main() {
           await f.seed([_rate('2026-02-20', 30000)]);
         }
         if (failure == 'anchor') f.source.rows = [_rate('2026-03-01', 29000)];
-        final fallback = _Source(key: 'fallback', order: 200)
+        final fallback = _Source(key: 'chinamoney', order: 200)
           ..rows = [_rate('2026-02-20', 30000)];
         f.sources.add(fallback);
 
@@ -54,18 +90,13 @@ void main() {
           ]);
           expect(results.every((r) => r.rate?.ratePpm == 30000), isTrue);
           final failures = logs
-              .where((r) => r.loggerName == 'application.credit.reference_rate')
+              .where((r) => r.loggerName == 'financial_data.benchmarks')
               .toList();
           expect(failures, hasLength(attempt));
           final log = failures.last;
           expect(log.level, Level.WARNING);
-          expect(log.message, contains('fixture'));
-          if (failure == 'conflict') {
-            expect(log.message, contains(ReferenceRateErrorCode.conflict.code));
-            expect(log.error, isA<AppException>());
-          } else {
-            expect(log.error, isA<FormatException>());
-          }
+          expect(log.message, contains('eastmoney'));
+          expect(log.error, isA<FormatException>());
           expect(log.stackTrace, isNotNull);
         }
         expect(fallback.calls, hasLength(2));
@@ -87,7 +118,7 @@ void main() {
       final result = await f.service.resolveOne(_type, DateTime(2026, 3, 2));
       expect(result.reason, ReferenceRateMissingReason.sourceUnavailable);
       final log = logs
-          .where((r) => r.loggerName == 'application.credit.reference_rate')
+          .where((r) => r.loggerName == 'financial_data.benchmarks')
           .single;
       expect(log.stackTrace, same(stack));
       expect(
@@ -128,7 +159,7 @@ void main() {
       f.source.fail = true;
       final snapshots = <ReferenceRateHistory>[];
       final first = Completer<void>();
-      final result = f.service.history([_type]).forEach((snapshot) {
+      final result = f.service.refreshHistory([_type]).forEach((snapshot) {
         snapshots.add(snapshot);
         if (!first.isCompleted) first.complete();
       });
@@ -155,7 +186,7 @@ void main() {
         _rate('2026-02-20', 29000),
         _rate('2026-02-20', 35000, type: other),
       ];
-      final snapshots = await f.service.history([_type, other]).toList();
+      final snapshots = await f.service.refreshHistory([_type, other]).toList();
       expect(snapshots.first.rates, isEmpty);
       expect(snapshots.last.rates, hasLength(3));
       expect(snapshots.last.failures, isEmpty);
@@ -169,7 +200,7 @@ void main() {
     'today history avoids networking and ignores future stored records',
     () async {
       await f.seed([_rate('2026-03-02', 30000), _rate('2027-01-20', 20000)]);
-      final snapshots = await f.service.history([_type]).toList();
+      final snapshots = await f.service.refreshHistory([_type]).toList();
       expect(snapshots.single.rates.single.ratePpm, 30000);
       expect(snapshots.single.updating, isFalse);
       expect(f.source.calls, isEmpty);
@@ -179,21 +210,21 @@ void main() {
   test(
     'equal priority uses key and construction takes a copy of the source list',
     () async {
-      final preferred = _Source(key: 'a-source')
+      final preferred = _Source(key: 'chinamoney')
         ..rows = [_rate('2026-02-20', 29000)];
-      final other = _Source(key: 'z-source')
+      final other = _Source(key: 'eastmoney')
         ..rows = [_rate('2026-02-20', 35000)];
-      final sources = <ReferenceRateSource>[other, preferred];
+      final sources = <BenchmarkSource>[other, preferred];
       final service = ReferenceRateAppService(
         repository: f.repository,
-        sources: sources,
+        benchmarks: BenchmarkQueries(sources),
         runner: f.runner,
         clock: () => DateTime(2026, 3, 2),
       );
       expect(sources.first, same(other));
       sources.clear();
       final result = await service.resolveOne(_type, DateTime(2026, 3, 1));
-      expect(result.rate?.source, 'a-source');
+      expect(result.rate?.source, 'chinamoney');
       expect(other.calls, isEmpty);
     },
   );
@@ -206,10 +237,10 @@ void main() {
           type: _type,
           date: DateTime.utc(2026, 1, 20),
           ratePpm: 30000,
-          source: 'another-source',
+          source: 'safe',
         ),
       ];
-      final snapshots = await f.service.history([_type]).toList();
+      final snapshots = await f.service.refreshHistory([_type]).toList();
       expect(
         snapshots.last.failures[_type],
         ReferenceRateMissingReason.sourceUnavailable,
@@ -268,7 +299,7 @@ void main() {
       );
       final service = ReferenceRateAppService(
         repository: f.repository,
-        sources: [chinamoney, eastmoney],
+        benchmarks: BenchmarkQueries([chinamoney, eastmoney]),
         runner: f.runner,
         clock: () => DateTime(2026, 3, 2),
       );
@@ -383,9 +414,9 @@ void main() {
   test(
     'unsupported sources are skipped and failures try the next supported source',
     () async {
-      final unsupported = _Source(key: 'unsupported', order: 0)
+      final unsupported = _Source(key: 'yahoo', order: 0)
         ..supported = {InterestRateType.loanBenchmarkLongTerm};
-      final failing = _Source(key: 'failing', order: 50)..fail = true;
+      final failing = _Source(key: 'safe', order: 50)..fail = true;
       f.sources.insertAll(0, [unsupported, failing]);
       f.source.rows = [_rate('2026-01-20', 30000)];
       expect(
@@ -499,8 +530,8 @@ void main() {
       const missing = InterestRateType.loanBenchmarkLongTerm;
       f.source.rows = [_rate('2026-01-20', 30000)];
       f.source.omitted = {other, missing};
-      final failing = _Source(key: 'failing', order: 200)..fail = true;
-      final fallback = _Source(key: 'fallback', order: 300)
+      final failing = _Source(key: 'safe', order: 200)..fail = true;
+      final fallback = _Source(key: 'chinamoney', order: 300)
         ..supported = {_type, other}
         ..rows = [_rate('2026-01-20', 35000, type: other)];
       f.sources.addAll([failing, fallback]);
@@ -587,7 +618,7 @@ void main() {
   test(
     'empty history tries a later source and exhausted empty histories report no history',
     () async {
-      final fallback = _Source(key: 'fallback', order: 300)
+      final fallback = _Source(key: 'chinamoney', order: 300)
         ..rows = [_rate('2026-01-20', 30000)];
       f.sources.add(fallback);
       expect(
@@ -608,7 +639,7 @@ void main() {
     () async {
       await f.seed([_rate('2026-01-20', 30000)]);
       f.source.rows = [_rate('2026-02-20', 29000)];
-      final fallback = _Source(key: 'fallback', order: 300)
+      final fallback = _Source(key: 'chinamoney', order: 300)
         ..rows = [_rate('2026-01-20', 30000), _rate('2026-02-20', 28000)];
       f.sources.add(fallback);
       expect(
@@ -675,12 +706,12 @@ void main() {
 class _Fixture {
   final db = createTestDatabase();
   final source = _Source();
-  late final sources = <ReferenceRateSource>[source];
+  late final sources = <BenchmarkSource>[source];
   late final repository = DriftReferenceRateRepository(db);
   late final runner = DriftTransactionRunner(db);
   late final service = ReferenceRateAppService(
     repository: repository,
-    sources: sources,
+    benchmarks: BenchmarkQueries(sources),
     runner: runner,
     clock: () => DateTime(2026, 3, 2),
   );
@@ -688,15 +719,15 @@ class _Fixture {
       runner.run(() => repository.merge(rows.first.type, rows));
 }
 
-class _Source implements ReferenceRateSource {
-  _Source({this.key = 'fixture', this.order = 100});
+class _Source extends CreditFixtureSource {
+  _Source({this.key = 'eastmoney', this.order = 100});
   @override
   final String key;
   @override
   final int order;
   Set<InterestRateType> supported = InterestRateType.referenceTypes.toSet();
   @override
-  Set<InterestRateType> get supportedTypes => supported;
+  Set<InterestRateType> get creditTypes => supported;
   List<ReferenceRate> rows = [];
   bool fail = false;
   Exception? failure;
@@ -707,7 +738,7 @@ class _Source implements ReferenceRateSource {
   final calls =
       <({List<InterestRateType> types, DateTime from, DateTime through})>[];
   @override
-  Future<Map<InterestRateType, List<ReferenceRate>>> fetch(
+  Future<Map<InterestRateType, List<ReferenceRate>>> fetchCredit(
     List<InterestRateType> types, {
     required DateTime from,
     required DateTime through,
@@ -732,7 +763,7 @@ class _Source implements ReferenceRateSource {
                   type: row.type,
                   date: row.date,
                   ratePpm: row.ratePpm,
-                  source: row.source == 'fixture' ? key : row.source,
+                  source: row.source == 'eastmoney' ? key : row.source,
                 ),
               )
               .toList(),
