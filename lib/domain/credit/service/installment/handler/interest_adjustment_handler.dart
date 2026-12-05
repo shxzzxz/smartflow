@@ -1,3 +1,4 @@
+import '../../../../shared/financial_data/reference_rate.dart';
 import 'package:rational/rational.dart';
 
 import '../../../../../core/error/app_exception.dart';
@@ -7,7 +8,6 @@ import '../../../valobj/credit_error_code.dart';
 import '../../../valobj/installment_enums.dart';
 import '../../../valobj/installment_plan_operation.dart';
 import '../../../valobj/interest_accrual_segment.dart';
-import '../../../valobj/reference_rate.dart';
 
 class InterestAdjustmentHandler {
   const InterestAdjustmentHandler();

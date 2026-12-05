@@ -1,3 +1,4 @@
+import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smartflow/application/credit/installment/command/disbursement_installment_app_service.dart';
@@ -11,7 +12,6 @@ import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/installment_product.dart';
 import 'package:smartflow/domain/credit/entity/installment_repricing.dart';
 import 'package:smartflow/domain/credit/valobj/floating_rate.dart';
-import 'package:smartflow/domain/credit/valobj/reference_rate.dart';
 import 'package:smartflow/domain/credit/port/credit_ledger_port.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';

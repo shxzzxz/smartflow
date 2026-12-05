@@ -1,10 +1,10 @@
+import '../../shared/financial_data/reference_rate.dart';
 import 'package:rational/rational.dart';
 
 import '../../../core/money/money.dart';
 import 'day_count_convention.dart';
 import 'installment_enums.dart';
 import 'interest_rate.dart';
-import 'reference_rate.dart';
 
 /// 未舍入的基础计息依据。日片段可按天切分；月、年片段记录所属完整计息单位。
 class InterestAccrualSegment {

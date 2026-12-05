@@ -1,9 +1,9 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:decimal/decimal.dart';
 
 import '../../../application/credit/credit_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../core/time/date_label.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../view_model/loan_change_state.dart';
 import 'installment_schedule_presentation.dart';
 import 'loan_calculator_presentation.dart';

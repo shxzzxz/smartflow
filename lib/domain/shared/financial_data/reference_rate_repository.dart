@@ -1,4 +1,4 @@
-import '../valobj/reference_rate.dart';
+import 'reference_rate.dart';
 
 abstract interface class ReferenceRateRepository {
   Future<List<ReferenceRate>> read(InterestRateType type);

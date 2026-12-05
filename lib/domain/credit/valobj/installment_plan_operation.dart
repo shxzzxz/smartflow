@@ -1,9 +1,9 @@
+import '../../shared/financial_data/reference_rate.dart';
 import 'package:rational/rational.dart';
 
 import '../../../core/error/app_exception.dart';
 import '../../../core/money/money.dart';
 import 'credit_error_code.dart';
-import 'reference_rate.dart';
 import 'rate_change.dart';
 
 /// 计划计算使用的本金扣减事实；可同时表达结清已产生利息，不包含实际息费金额。

@@ -1,3 +1,6 @@
+import 'package:smartflow/infrastructure/shared/financial_data/local/drift_reference_rate_repository.dart';
+import 'package:smartflow/application/shared/financial_data/reference_rate_app_service.dart';
+import '../../support/benchmark_sources.dart';
 import '../../helper/backup_workflow.dart';
 import 'dart:io';
 
@@ -7,7 +10,6 @@ import 'package:smartflow/application/credit/installment/command/installment_int
 import 'package:smartflow/application/credit/installment/command/installment_plan_app_service.dart';
 import 'package:smartflow/application/credit/installment/command/installment_repricing_app_service.dart';
 import 'package:smartflow/application/credit/installment/command/installment_status_repair_app_service.dart';
-import 'package:smartflow/application/credit/reference_rate/reference_rate_app_service.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
@@ -31,7 +33,6 @@ import 'package:smartflow/infrastructure/credit/repository/drift_bill_repository
 import 'package:smartflow/infrastructure/credit/repository/drift_installment_interest_adjustment_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_installment_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_installment_repricing_repository.dart';
-import 'package:smartflow/infrastructure/credit/repository/drift_reference_rate_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_repayment_repository.dart';
 import 'package:smartflow/infrastructure/data_management/backup/drift_backup_gateway.dart';
 import 'package:smartflow/infrastructure/database/app_database.dart';
@@ -1115,7 +1116,7 @@ class _Fixture {
     runner: runner,
     referenceRates: ReferenceRateAppService(
       repository: DriftReferenceRateRepository(db),
-      sources: [],
+      benchmarks: BenchmarkQueries([]),
       runner: runner,
       clock: () => DateTime(2027, 1, 1),
     ),

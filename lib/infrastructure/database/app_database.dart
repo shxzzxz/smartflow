@@ -30,7 +30,7 @@ import 'table/credit/installment_products.dart';
 import 'table/credit/installment_product_stage_configs.dart';
 import 'table/credit/installment_stage_configs.dart';
 import 'table/credit/installment_schedules.dart';
-import 'table/credit/reference_rates.dart';
+import 'table/shared/reference_rates.dart';
 import 'table/credit/installment_repricing_records.dart';
 import 'table/credit/installment_repricing_configs.dart';
 import 'table/credit/installment_interest_adjustments.dart';

@@ -1,8 +1,8 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:decimal/decimal.dart';
 
 import '../../../core/time/date_label.dart';
 import '../../../application/credit/credit_query_api.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../view_model/installment_terms_draft.dart';
 import '../../shared/presentation/reference_rate_presentation.dart';
 

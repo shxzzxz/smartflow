@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:smartflow/app/provider.dart';
-import 'package:smartflow/application/credit/reference_rate/reference_rate_app_service.dart';
+import 'package:smartflow/app/financial_data_providers.dart';
+import 'package:smartflow/application/shared/financial_data/reference_rate_app_service.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/widget/app_page_header.dart';
 import 'package:smartflow/design_system/widget/app_sliding_segmented_control.dart';
@@ -76,9 +76,9 @@ void main() {
       expect(_table(tester).rows, hasLength(1));
       await _switchGroup(tester, '贷款基准利率');
       expect(find.text('2015 年'), findsOneWidget);
-      verify(() => service.history(ReferenceRateGroup.lpr.types)).called(1);
+      verify(() => service.refreshHistory(ReferenceRateGroup.lpr.types)).called(1);
       verify(
-        () => service.history(ReferenceRateGroup.loanBenchmark.types),
+        () => service.refreshHistory(ReferenceRateGroup.loanBenchmark.types),
       ).called(1);
     },
   );
@@ -89,7 +89,7 @@ void main() {
       final service = _service();
       final updates = StreamController<ReferenceRateHistory>();
       when(
-        () => service.history(ReferenceRateGroup.lpr.types),
+        () => service.refreshHistory(ReferenceRateGroup.lpr.types),
       ).thenAnswer((_) => updates.stream);
       await tester.pumpWidget(_app(service));
       await tester.pump();
@@ -111,7 +111,7 @@ void main() {
       expect(find.text('五年期以上暂未更新'), findsOneWidget);
       expect(_table(tester).rows, hasLength(3));
       when(
-        () => service.history(ReferenceRateGroup.lpr.types),
+        () => service.refreshHistory(ReferenceRateGroup.lpr.types),
       ).thenAnswer((_) => Stream.value(_history(ReferenceRateGroup.lpr)));
       await tester.ensureVisible(find.text('重试'));
       await tester.tap(find.text('重试'));
@@ -130,7 +130,7 @@ void main() {
       final service = _service();
       final lpr = StreamController<ReferenceRateHistory>();
       when(
-        () => service.history(ReferenceRateGroup.lpr.types),
+        () => service.refreshHistory(ReferenceRateGroup.lpr.types),
       ).thenAnswer((_) => lpr.stream);
       await tester.pumpWidget(_app(service));
       await tester.pump();
@@ -156,7 +156,7 @@ void main() {
     'empty and failed first loads provide distinct feedback and retry',
     (tester) async {
       final service = _service();
-      when(() => service.history(ReferenceRateGroup.lpr.types)).thenAnswer(
+      when(() => service.refreshHistory(ReferenceRateGroup.lpr.types)).thenAnswer(
         (_) => Stream.value(
           ReferenceRateHistory(asOf: DateTime.utc(2026, 9, 10), rates: []),
         ),
@@ -165,7 +165,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('暂无参考利率记录'), findsOneWidget);
       when(
-        () => service.history(ReferenceRateGroup.loanBenchmark.types),
+        () => service.refreshHistory(ReferenceRateGroup.loanBenchmark.types),
       ).thenAnswer(
         (_) => Stream.value(
           ReferenceRateHistory(
@@ -203,7 +203,7 @@ void main() {
             source: 'eastmoney',
           ),
     ];
-    when(() => service.history(ReferenceRateGroup.lpr.types)).thenAnswer(
+    when(() => service.refreshHistory(ReferenceRateGroup.lpr.types)).thenAnswer(
       (_) => Stream.value(
         ReferenceRateHistory(asOf: DateTime.utc(2026, 9, 10), rates: rows),
       ),
@@ -291,7 +291,7 @@ _Service _service() {
   final service = _Service();
   for (final group in ReferenceRateGroup.values) {
     when(
-      () => service.history(group.types),
+      () => service.refreshHistory(group.types),
     ).thenAnswer((_) => Stream.value(_history(group)));
   }
   return service;

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartflow/domain/credit/valobj/reference_rate.dart';
-import 'package:smartflow/infrastructure/credit/adapter/chinamoney_reference_rate_source.dart';
-import 'package:smartflow/infrastructure/credit/adapter/eastmoney_reference_rate_source.dart';
-import 'package:smartflow/infrastructure/credit/adapter/reference_rate_http.dart';
+import 'package:smartflow/application/shared/financial_data/benchmarks.dart';
+import 'package:smartflow/infrastructure/shared/financial_data/benchmarks/chinamoney_reference_rate_source.dart';
+import 'package:smartflow/infrastructure/shared/financial_data/benchmarks/eastmoney_reference_rate_source.dart';
+import 'package:smartflow/infrastructure/shared/financial_data/benchmarks/rate_fields.dart';
 
 void main() {
   test(
@@ -28,11 +28,11 @@ void main() {
         },
       );
       final rates = await source.fetch(
-        [InterestRateType.lprOneYear],
+        [BenchmarkSeries.lpr1y],
         from: DateTime(2019, 8, 20),
         through: DateTime(2026, 3),
       );
-      expect(rates[InterestRateType.lprOneYear]!.map((r) => r.ratePpm), [
+      expect(rates[BenchmarkSeries.lpr1y]!.map((r) => r.ratePpm), [
         30500,
         30500,
       ]);
@@ -70,7 +70,7 @@ void main() {
       );
       await expectLater(
         source.fetch(
-          [InterestRateType.lprOneYear],
+          [BenchmarkSeries.lpr1y],
           from: DateTime(2019, 8, 20),
           through: DateTime(2026, 3),
         ),
@@ -95,26 +95,23 @@ void main() {
         },
       );
       final rates = await source.fetch(
-        [InterestRateType.loanBenchmarkShortTerm],
+        [BenchmarkSeries.shortLoan],
         from: DateTime(2015, 10, 24),
         through: DateTime(2026, 3),
       );
       expect(requests.single.queryParameters['filter'], contains("1991-04-21"));
-      expect(rates[InterestRateType.loanBenchmarkShortTerm], hasLength(1));
+      expect(rates[BenchmarkSeries.shortLoan], hasLength(1));
       expect(
-        rates[InterestRateType.loanBenchmarkShortTerm]!.single.date,
+        rates[BenchmarkSeries.shortLoan]!.single.date,
         DateTime.utc(2015, 10, 24),
       );
-      expect(
-        rates[InterestRateType.loanBenchmarkShortTerm]!.single.ratePpm,
-        43500,
-      );
+      expect(rates[BenchmarkSeries.shortLoan]!.single.ratePpm, 43500);
       final absent = await source.fetch(
-        [InterestRateType.loanBenchmarkShortTerm],
+        [BenchmarkSeries.shortLoan],
         from: DateTime(2026),
         through: DateTime(2026, 3),
       );
-      expect(absent[InterestRateType.loanBenchmarkShortTerm], isEmpty);
+      expect(absent[BenchmarkSeries.shortLoan], isEmpty);
     },
   );
 
@@ -137,7 +134,7 @@ void main() {
         },
       );
       final rows = await source.fetch(
-        [InterestRateType.lprFiveYearPlus],
+        [BenchmarkSeries.lpr5y],
         from: DateTime(2025, 12),
         through: DateTime(2026, 1, 31),
       );
@@ -149,14 +146,11 @@ void main() {
         '2025-12-31',
         '2026-01-31',
       ]);
-      expect(rows[InterestRateType.lprFiveYearPlus]!.map((r) => r.ratePpm), [
+      expect(rows[BenchmarkSeries.lpr5y]!.map((r) => r.ratePpm), [
         35000,
         35000,
       ]);
-      expect(
-        source.supportedTypes.contains(InterestRateType.loanBenchmarkLongTerm),
-        isFalse,
-      );
+      expect(source.supportedTypes.contains(BenchmarkSeries.longLoan), isFalse);
     },
   );
 
@@ -172,7 +166,7 @@ void main() {
       );
       await expectLater(
         businessError.fetch(
-          [InterestRateType.lprOneYear],
+          [BenchmarkSeries.lpr1y],
           from: DateTime(2019, 8, 20),
           through: DateTime(2026),
         ),
@@ -193,7 +187,7 @@ void main() {
       );
       await expectLater(
         partial.fetch(
-          [InterestRateType.lprOneYear],
+          [BenchmarkSeries.lpr1y],
           from: DateTime(2025, 12),
           through: DateTime(2026, 2),
         ),
@@ -236,7 +230,7 @@ void main() {
         },
       );
       final result = await source.fetch(
-        InterestRateType.referenceTypes,
+        BenchmarkSeries.values,
         from: DateTime(1991, 4, 21),
         through: DateTime(2026, 3),
       );
@@ -245,16 +239,13 @@ void main() {
         requests.first.queryParameters['columns'],
         'TRADE_DATE,LPR1Y,LPR5Y,RATE_1,RATE_2',
       );
-      expect(result[InterestRateType.lprOneYear], hasLength(2));
-      expect(result.containsKey(InterestRateType.lprFiveYearPlus), isFalse);
-      expect(
-        result[InterestRateType.loanBenchmarkShortTerm]!.single.ratePpm,
-        43500,
-      );
-      expect(
-        result[InterestRateType.loanBenchmarkLongTerm]!.map((r) => r.ratePpm),
-        [49000, 48000],
-      );
+      expect(result[BenchmarkSeries.lpr1y], hasLength(2));
+      expect(result.containsKey(BenchmarkSeries.lpr5y), isFalse);
+      expect(result[BenchmarkSeries.shortLoan]!.single.ratePpm, 43500);
+      expect(result[BenchmarkSeries.longLoan]!.map((r) => r.ratePpm), [
+        49000,
+        48000,
+      ]);
     },
   );
 
@@ -274,17 +265,17 @@ void main() {
         ]),
       );
       final result = await source.fetch(
-        InterestRateType.referenceTypes,
+        BenchmarkSeries.values,
         from: DateTime(1991, 4, 21),
         through: DateTime(2026, 3),
       );
-      expect(result.keys, unorderedEquals(InterestRateType.referenceTypes));
+      expect(result.keys, unorderedEquals(BenchmarkSeries.values));
       expect(
-        result[InterestRateType.lprOneYear]!.single.date,
+        result[BenchmarkSeries.lpr1y]!.single.date,
         DateTime.utc(2026, 1, 20),
       );
       expect(
-        result[InterestRateType.loanBenchmarkShortTerm]!.single.date,
+        result[BenchmarkSeries.shortLoan]!.single.date,
         DateTime.utc(2015, 10, 24),
       );
     },
@@ -309,16 +300,16 @@ void main() {
         },
       );
       final result = await source.fetch(
-        [InterestRateType.lprOneYear, InterestRateType.lprFiveYearPlus],
+        [BenchmarkSeries.lpr1y, BenchmarkSeries.lpr5y],
         from: DateTime(2025, 12),
         through: DateTime(2026, 1, 31),
       );
       expect(requests, hasLength(2));
-      expect(result[InterestRateType.lprOneYear]!.map((r) => r.ratePpm), [
+      expect(result[BenchmarkSeries.lpr1y]!.map((r) => r.ratePpm), [
         30000,
         30000,
       ]);
-      expect(result.containsKey(InterestRateType.lprFiveYearPlus), isFalse);
+      expect(result.containsKey(BenchmarkSeries.lpr5y), isFalse);
     },
   );
 }

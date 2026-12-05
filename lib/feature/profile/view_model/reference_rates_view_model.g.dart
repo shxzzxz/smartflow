@@ -42,7 +42,7 @@ final class ReferenceRatesViewModelProvider
 }
 
 String _$referenceRatesViewModelHash() =>
-    r'd92dfd9fb3be6bc9ca21e552cdf9e2bb68e26213';
+    r'8fcf8d25d1f89067be555b69c108ae152a7e6174';
 
 abstract class _$ReferenceRatesViewModel
     extends $Notifier<ReferenceRatesState> {

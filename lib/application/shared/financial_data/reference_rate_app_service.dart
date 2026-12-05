@@ -1,39 +1,115 @@
-import 'package:logging/logging.dart';
+import 'benchmarks.dart';
+import 'benchmark_queries.dart';
+import 'observation.dart';
 
-import '../../shared/transaction_runner.dart';
+import '../transaction_runner.dart';
 import '../../../core/error/app_exception.dart';
-import '../../../domain/credit/port/reference_rate_repository.dart';
-import '../../../domain/credit/port/reference_rate_source.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
+import '../../../domain/shared/financial_data/reference_rate_repository.dart';
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'reference_rate_history.dart';
 
-export '../../../domain/credit/valobj/reference_rate.dart';
+export '../../../domain/shared/financial_data/reference_rate.dart';
 export 'reference_rate_history.dart';
 
 class ReferenceRateAppService {
   ReferenceRateAppService({
     required this.repository,
-    required List<ReferenceRateSource> sources,
+    required this.benchmarks,
     required this.runner,
     DateTime Function()? clock,
-  }) : clock = clock ?? DateTime.now,
-       _sources = List.unmodifiable(
-         List<ReferenceRateSource>.of(sources)..sort((a, b) {
-           final order = a.order.compareTo(b.order);
-           return order != 0 ? order : a.key.compareTo(b.key);
-         }),
-       );
+  }) : clock = clock ?? DateTime.now;
 
   final ReferenceRateRepository repository;
-  final List<ReferenceRateSource> _sources;
+  final BenchmarkQueries benchmarks;
   final TransactionRunner runner;
   final DateTime Function() clock;
   final _synchronizations = <_Synchronization>[];
 
-  /// Reads one coherent local snapshot, then supplements it through today.
-  /// Source selection, merging and partial failures stay inside this service.
-  Stream<ReferenceRateHistory> history(List<InterestRateType> types) async* {
-    final today = referenceDate(clock());
+  /// Inspect one source. Inspection never adopts the returned rates.
+  Future<Observation<List<ReferenceRate>>> historyFrom(
+    QueryTarget target,
+    InterestRateType type,
+    DateTime from,
+    DateTime through,
+  ) async {
+    if (through.isBefore(from)) {
+      throw ArgumentError('Invalid reference rate range');
+    }
+    if (!type.isFloating) return const Observation.unsupported();
+    final provider = target.provider;
+    if (provider == null) {
+      final rows = (await repository.read(type))
+          .where((r) => !r.date.isBefore(from) && !r.date.isAfter(through))
+          .toList();
+      return rows.isEmpty
+          ? const Observation.absent()
+          : Observation.found(rows, method: ReadMethod.local);
+    }
+    final series = _series(type);
+    if (!benchmarks.supports(provider, series)) {
+      return const Observation.unsupported();
+    }
+    final result = (await benchmarks.benchmarkRateHistory(
+      {series: from},
+      through,
+      {},
+      only: provider,
+    ))[series]!;
+    return _observations(type, result);
+  }
+
+  Observation<List<ReferenceRate>> _observations(
+    InterestRateType type,
+    BenchmarkResult result,
+  ) => switch (result.issue) {
+    BenchmarkIssue.noHistory => const Observation.absent(),
+    null => Observation.found([
+      for (final r in result.rows)
+        ReferenceRate(
+          type: type,
+          date: r.date,
+          ratePpm: r.ratePpm,
+          source: r.source.code,
+        ),
+    ]),
+    _ => const Observation.unavailable(),
+  };
+
+  /// Read-only history; sources are selected per series. No observations are adopted.
+  Future<Observation<List<ReferenceRate>>> history(
+    InterestRateType type,
+    DateTime from,
+    DateTime through,
+  ) async {
+    if (through.isBefore(from)) {
+      throw ArgumentError('Invalid reference rate range');
+    }
+    if (!type.isFloating) return const Observation.unsupported();
+    final series = _series(type);
+    final local = await repository.read(type);
+    final known = {for (final r in local) r.date: r.ratePpm};
+    if (local.isNotEmpty && !local.last.date.isBefore(through)) {
+      final rows = local
+          .where((r) => !r.date.isBefore(from) && !r.date.isAfter(through))
+          .toList();
+      return rows.isEmpty
+          ? const Observation.absent()
+          : Observation.found(rows, method: ReadMethod.local);
+    }
+    final result = (await benchmarks.benchmarkRateHistory(
+      {series: from},
+      through,
+      {series: known},
+    ))[series]!;
+    return _observations(type, result);
+  }
+
+  /// Refresh command: yields the local view before and after adoption.
+  Stream<ReferenceRateHistory> refreshHistory(
+    List<InterestRateType> types, {
+    DateTime? through,
+  }) async* {
+    final today = referenceDate(through ?? clock());
     final uniqueTypes = types.toSet();
     final local = <ReferenceRate>[];
     final starts = <InterestRateType, DateTime>{};
@@ -199,136 +275,56 @@ class ReferenceRateAppService {
     Map<InterestRateType, DateTime> starts,
     DateTime through,
   ) async {
-    final remaining = starts.keys.toSet();
-    final results = <InterestRateType, ReferenceRateMissingReason?>{
-      for (final type in remaining)
-        type: ReferenceRateMissingReason.sourceUnavailable,
-    };
-    for (final source in _sources) {
-      final types = remaining.where(source.supportedTypes.contains).toList();
-      if (types.isEmpty) continue;
-      final from = types.map((type) => starts[type]!).reduce(_earlier);
-      Map<InterestRateType, List<ReferenceRate>> histories;
-      try {
-        histories = await source.fetch(types, from: from, through: through);
-      } on Exception catch (error, stack) {
-        _logFallback(source.key, 'request failed', error, stack);
-        continue;
-      }
-      for (final type in types) {
-        final rows = histories[type];
-        if (rows == null) continue;
-        try {
-          _validate(rows, type, source.key, from, through);
-          // Inclusive refresh must retain the stored anchor. Otherwise the
-          // source has not established complete coverage for this type.
-          final stored = await repository.read(type);
-          final anchor = stored
-              .where((row) => !row.date.isAfter(through))
-              .lastOrNull;
-          if (anchor != null &&
-              !anchor.date.isBefore(from) &&
-              !rows.any((row) => row.date == anchor.date)) {
-            throw const FormatException(
-              'Reference rate history omits the stored anchor.',
-            );
-          }
-        } on FormatException catch (error, stack) {
-          _logFallback(
-            source.key,
-            'history validation failed for ${type.name}',
-            error,
-            stack,
-          );
-          continue;
-        }
-        if (rows.isEmpty) {
-          if (results[type] != ReferenceRateMissingReason.dataConflict) {
-            results[type] = ReferenceRateMissingReason.noHistory;
-          }
-          continue;
-        }
-        try {
-          await runner.run(() => repository.merge(type, rows));
-        } on AppException catch (error, stack) {
-          if (error.code != ReferenceRateErrorCode.conflict.code) rethrow;
-          _logFallback(
-            source.key,
-            'history conflict for ${type.name}',
-            error,
-            stack,
-          );
-          results[type] = ReferenceRateMissingReason.dataConflict;
-          continue;
-        }
-        results[type] = null;
-        remaining.remove(type);
-      }
-      if (remaining.isEmpty) break;
+    final known = <BenchmarkSeries, Map<DateTime, int>>{};
+    for (final type in starts.keys) {
+      known[_series(type)] = {
+        for (final r in await repository.read(type)) r.date: r.ratePpm,
+      };
     }
-    return results;
-  }
-
-  void _logFallback(
-    String source,
-    String operation,
-    Exception error,
-    StackTrace stack,
-  ) {
-    final appError = error is AppException ? error : null;
-    final cause = appError?.cause ?? error;
-    // JSON decoding FormatException.source may contain the full response.
-    final safeCause = cause is FormatException && cause.source != null
-        ? FormatException(cause.message)
-        : cause;
-    Logger('application.credit.reference_rate').warning(
-      'Reference rate $operation from $source'
-      '${appError == null ? '' : ' [${appError.code}]'}; '
-      'trying remaining sources, otherwise returning a missing result.',
-      safeCause,
-      appError?.stackTrace ?? stack,
+    final remote = await benchmarks.benchmarkRateHistory(
+      {for (final e in starts.entries) _series(e.key): e.value},
+      through,
+      known,
     );
-  }
-
-  void _validate(
-    List<ReferenceRate> rows,
-    InterestRateType type,
-    String source,
-    DateTime from,
-    DateTime through,
-  ) {
-    final dates = <DateTime>{};
-    for (final row in rows) {
-      if (row.type != type || row.source != source) {
-        throw const FormatException(
-          'Reference rate type or source does not match the request.',
+    final result = <InterestRateType, ReferenceRateMissingReason?>{};
+    for (final type in starts.keys) {
+      final data = remote[_series(type)]!;
+      result[type] = switch (data.issue) {
+        BenchmarkIssue.conflict => ReferenceRateMissingReason.dataConflict,
+        BenchmarkIssue.noHistory => ReferenceRateMissingReason.noHistory,
+        BenchmarkIssue.unavailable =>
+          ReferenceRateMissingReason.sourceUnavailable,
+        null => null,
+      };
+      if (data.issue != null) continue;
+      try {
+        await runner.run(
+          () => repository.merge(type, [
+            for (final r in data.rows)
+              ReferenceRate(
+                type: type,
+                date: r.date,
+                ratePpm: r.ratePpm,
+                source: r.source.code,
+              ),
+          ]),
         );
-      }
-      if (row.ratePpm < 0) {
-        throw const FormatException('Reference rate must not be negative.');
-      }
-      if (row.date != referenceDate(row.date)) {
-        throw const FormatException(
-          'Reference rate date must be a UTC calendar date.',
-        );
-      }
-      if (row.date.isBefore(from) ||
-          row.date.isBefore(type.historyStart) ||
-          row.date.isAfter(through)) {
-        throw const FormatException(
-          'Reference rate date is outside the requested history range.',
-        );
-      }
-      if (!dates.add(row.date)) {
-        throw const FormatException(
-          'Reference rate history contains duplicate dates.',
-        );
+      } on AppException catch (e) {
+        if (e.code != ReferenceRateErrorCode.conflict.code) rethrow;
+        result[type] = ReferenceRateMissingReason.dataConflict;
       }
     }
+    return result;
   }
 }
 
-DateTime _earlier(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
+BenchmarkSeries _series(InterestRateType type) => switch (type) {
+  InterestRateType.lprOneYear => BenchmarkSeries.lpr1y,
+  InterestRateType.lprFiveYearPlus => BenchmarkSeries.lpr5y,
+  InterestRateType.loanBenchmarkShortTerm => BenchmarkSeries.shortLoan,
+  InterestRateType.loanBenchmarkLongTerm => BenchmarkSeries.longLoan,
+  InterestRateType.fixed => throw ArgumentError('固定利率没有公共报价'),
+};
 
 class _Synchronization {
   _Synchronization(this.starts, this.through);

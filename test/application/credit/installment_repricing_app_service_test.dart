@@ -1,12 +1,12 @@
+import 'package:smartflow/infrastructure/shared/financial_data/local/drift_reference_rate_repository.dart';
+import 'package:smartflow/application/shared/financial_data/reference_rate_app_service.dart';
+import '../../support/benchmark_sources.dart';
 import '../../helper/backup_workflow.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/installment/command/installment_repricing_app_service.dart';
 import 'package:smartflow/application/credit/installment/query/installment_query_service.dart';
-import 'package:smartflow/application/credit/reference_rate/reference_rate_app_service.dart';
 import 'package:smartflow/application/credit/task/installment_repricing_task.dart';
 import 'package:smartflow/application/shared/task/app_task.dart';
-import 'package:smartflow/domain/credit/port/reference_rate_source.dart';
-import 'package:smartflow/infrastructure/credit/repository/drift_reference_rate_repository.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/installment_schedule.dart';
@@ -1672,15 +1672,15 @@ void main() {
   );
 }
 
-class _Source implements ReferenceRateSource {
+class _Source extends CreditFixtureSource {
   final calls = <List<InterestRateType>>[];
   final omitted = <InterestRateType>{};
   @override
-  String get key => 'fixture';
+  String get key => 'eastmoney';
   @override
   int get order => 100;
   @override
-  Set<InterestRateType> get supportedTypes =>
+  Set<InterestRateType> get creditTypes =>
       InterestRateType.referenceTypes.toSet();
 
   final rates = [
@@ -1688,12 +1688,12 @@ class _Source implements ReferenceRateSource {
       type: InterestRateType.lprFiveYearPlus,
       date: DateTime.utc(2025, 12, 19),
       ratePpm: 39000,
-      source: 'fixture',
+      source: 'eastmoney',
     ),
   ];
 
   @override
-  Future<Map<InterestRateType, List<ReferenceRate>>> fetch(
+  Future<Map<InterestRateType, List<ReferenceRate>>> fetchCredit(
     List<InterestRateType> types, {
     required DateTime from,
     required DateTime through,
@@ -1722,7 +1722,7 @@ class _Fixture {
   final source = _Source();
   late final referenceRates = ReferenceRateAppService(
     repository: DriftReferenceRateRepository(db),
-    sources: [source],
+    benchmarks: BenchmarkQueries([source]),
     runner: DriftTransactionRunner(db),
     clock: () => currentDate,
   );

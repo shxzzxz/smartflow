@@ -1,4 +1,4 @@
-import '../../../domain/credit/valobj/reference_rate.dart';
+import '../../../domain/shared/financial_data/reference_rate.dart';
 
 String referenceRateTypeLabel(InterestRateType type) => switch (type) {
   InterestRateType.fixed => '固定利率',

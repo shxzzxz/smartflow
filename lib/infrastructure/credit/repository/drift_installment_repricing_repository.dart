@@ -1,10 +1,10 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:drift/drift.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../domain/credit/valobj/credit_error_code.dart';
 import '../../../domain/credit/entity/installment_repricing.dart';
 import '../../../domain/credit/entity/installment_repricing_configuration.dart';
 import '../../../domain/credit/port/installment_repricing_repository.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../../../domain/credit/valobj/installment_enums.dart';
 import '../../database/app_database.dart';
 import '../mapper/installment_stage_mapper.dart';

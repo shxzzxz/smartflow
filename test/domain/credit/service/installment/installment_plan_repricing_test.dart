@@ -1,4 +1,4 @@
-import 'package:smartflow/domain/credit/valobj/reference_rate.dart';
+import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/valobj/floating_rate.dart';

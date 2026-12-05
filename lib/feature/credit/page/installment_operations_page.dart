@@ -1,3 +1,4 @@
+import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +13,6 @@ import '../../../design_system/widget/app_form_field.dart';
 import '../../../design_system/widget/app_form_section.dart';
 import '../../../design_system/widget/app_page_header.dart';
 import '../../../design_system/widget/app_select.dart';
-import '../../../domain/credit/valobj/reference_rate.dart';
 import '../../shared/presentation/reference_rate_presentation.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/installment_operations_view_model.dart';

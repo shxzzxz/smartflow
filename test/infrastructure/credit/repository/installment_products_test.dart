@@ -1,3 +1,4 @@
+import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import '../../../helper/backup_workflow.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/product/installment_product_app_service.dart';
@@ -16,7 +17,6 @@ import 'package:smartflow/domain/credit/valobj/installment_plan_terms.dart';
 import 'package:smartflow/domain/credit/valobj/installment_stage_rule.dart';
 import 'package:smartflow/domain/credit/valobj/interest_rate.dart';
 import 'package:smartflow/domain/credit/valobj/repayment_dates_strategy.dart';
-import 'package:smartflow/domain/credit/valobj/reference_rate.dart';
 import 'package:smartflow/domain/credit/valobj/in_period_repricing_policy.dart';
 import 'package:smartflow/domain/credit/valobj/tail_difference_policy.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_installment_product_repository.dart';

@@ -1,3 +1,4 @@
+import '../../../../domain/shared/financial_data/reference_rate.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/money/money.dart';
 import '../../../../domain/credit/service/installment/calculator/installment_metrics.dart'
@@ -7,7 +8,6 @@ import '../../../../domain/credit/valobj/installment_plan_operation.dart';
 import '../../../../domain/credit/valobj/credit_error_code.dart';
 import '../../../../domain/credit/valobj/installment_enums.dart';
 import '../../../../domain/credit/valobj/installment_plan_terms.dart';
-import '../../../../domain/credit/valobj/reference_rate.dart';
 import '../../../../domain/credit/valobj/rate_change.dart';
 import '../../installment/query/contract_metrics_read_model.dart';
 import 'loan_calculator_read_model.dart';

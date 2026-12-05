@@ -1,4 +1,4 @@
-import '../../../domain/credit/valobj/reference_rate.dart';
+import '../../../domain/shared/financial_data/reference_rate.dart';
 
 /// One snapshot of confirmed history, first local and then supplemented online.
 class ReferenceRateHistory {
