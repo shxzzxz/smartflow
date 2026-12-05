@@ -3,7 +3,7 @@ import 'package:rational/rational.dart';
 import 'package:drift/drift.dart';
 import '../../../../domain/shared/financial_data/data_provider.dart';
 import '../../../../application/shared/financial_data/exchange_rate_app_service.dart';
-import '../../../../domain/shared/financial_data/quote_currency.dart';
+import '../../../../core/money/currency.dart';
 import '../../../database/app_database.dart';
 
 /// Device-local replaceable public data; not part of settings or logical backup.
@@ -16,9 +16,9 @@ class DriftExchangeQuoteStore implements ExchangeQuoteStore {
   ExchangeQuoteSnapshot _decode(AppMetadataRow? row) {
     if (row == null) return (checkedAt: null, quotes: const {});
     final data = jsonDecode(row.value) as Map<String, dynamic>;
-    final quotes = <QuoteCurrency, ExchangeQuote>{};
+    final quotes = <Currency, ExchangeQuote>{};
     for (final item in (data['rates'] as Map<String, dynamic>).entries) {
-      final c = QuoteCurrency.parse(item.key),
+      final c = Currency.parse(item.key),
           v = item.value as Map<String, dynamic>;
       quotes[c] = (
         currency: c,

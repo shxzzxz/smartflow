@@ -86,7 +86,7 @@ void main() {
         [b],
       ]);
       expect(both.first[b]!.value?.source, DataProvider.eastmoney);
-      expect(both.last[c]!.value?.currency, QuoteCurrency.cny);
+      expect(both.last[c]!.value?.currency, Currency.cny);
     },
   );
   test(

@@ -121,7 +121,7 @@ class MarketDataAppService implements SecurityMarketData {
           price: trade.price,
           time: trade.tradedAt,
           source: source.provider,
-          currency: QuoteCurrency.cny,
+          currency: Currency.cny,
         ));
       } on Exception {
         failed = true;
@@ -260,9 +260,9 @@ class MarketDataAppService implements SecurityMarketData {
             time: row.day,
             source: source.provider,
             currency: switch (i.market) {
-              'hk' => QuoteCurrency.hkd,
-              'us' => QuoteCurrency.usd,
-              _ => QuoteCurrency.cny,
+              'hk' => Currency.hkd,
+              'us' => Currency.usd,
+              _ => Currency.cny,
             },
           );
         }

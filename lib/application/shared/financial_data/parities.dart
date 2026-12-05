@@ -1,9 +1,9 @@
 import 'package:rational/rational.dart';
-import '../../../domain/shared/financial_data/quote_currency.dart';
+import '../../../core/money/currency.dart';
 import 'observation.dart';
 
 typedef ExchangeQuote = ({
-  QuoteCurrency currency,
+  Currency currency,
   DateTime date,
   Rational cnyPerUnit,
   DataProvider source,
@@ -21,6 +21,6 @@ abstract interface class ParitySource {
 }
 
 typedef LatestCnyParities =
-    Future<Map<QuoteCurrency, Observation<ExchangeQuote>>> Function(
-      Set<QuoteCurrency> currencies,
+    Future<Map<Currency, Observation<ExchangeQuote>>> Function(
+      Set<Currency> currencies,
     );

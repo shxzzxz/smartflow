@@ -1,6 +1,6 @@
 import 'observation.dart';
 import 'parities.dart';
-import '../../../domain/shared/financial_data/quote_currency.dart';
+import '../../../core/money/currency.dart';
 import 'query_budget.dart';
 
 class ParityQueries {
@@ -8,19 +8,19 @@ class ParityQueries {
     : _now = now ?? DateTime.now;
   final ParitySource _safe;
   final DateTime Function() _now;
-  Future<Map<QuoteCurrency, Observation<ExchangeQuote>>> latestCnyParities(
-    Set<QuoteCurrency> currencies,
+  Future<Map<Currency, Observation<ExchangeQuote>>> latestCnyParities(
+    Set<Currency> currencies,
   ) => financialQuery(() async {
     final local = _now().toUtc().add(const Duration(hours: 8));
     final end = DateTime.utc(local.year, local.month, local.day);
-    final result = <QuoteCurrency, Observation<ExchangeQuote>>{
+    final result = <Currency, Observation<ExchangeQuote>>{
       for (final c in currencies) c: const Observation.unavailable(),
     };
     // CNY is the denominator, not a published foreign-currency quotation.
-    if (currencies.contains(QuoteCurrency.cny)) {
-      result[QuoteCurrency.cny] = const Observation.absent();
+    if (currencies.contains(Currency.cny)) {
+      result[Currency.cny] = const Observation.absent();
     }
-    final missing = currencies.difference({QuoteCurrency.cny});
+    final missing = currencies.difference({Currency.cny});
     if (currencies.isEmpty) return result;
     try {
       var through = end;
@@ -30,9 +30,9 @@ class ParityQueries {
         if (missing.isEmpty) break;
         final from = through.subtract(Duration(days: days));
         final rows = await _safe.fetch(from: from, through: through);
-        final latest = <QuoteCurrency, ParityRow>{};
+        final latest = <Currency, ParityRow>{};
         for (final row in rows) {
-          final c = QuoteCurrency.parse(row.currency);
+          final c = Currency.parse(row.currency);
           if (!missing.contains(c)) continue;
           final previous = latest[c];
           if (previous == null || row.date.isAfter(previous.date)) {

@@ -1,14 +1,14 @@
 import 'package:decimal/decimal.dart';
-import '../../../domain/shared/financial_data/quote_currency.dart';
+import '../../../core/money/currency.dart';
 import 'observation.dart';
 
 export 'observation.dart';
-export '../../../domain/shared/financial_data/quote_currency.dart';
+export '../../../core/money/currency.dart';
 
 typedef QuoteInstrument = ({String market, String code});
 typedef MarketPrice = ({
   Decimal price,
-  QuoteCurrency currency,
+  Currency currency,
   DateTime time,
   DataProvider source,
 });

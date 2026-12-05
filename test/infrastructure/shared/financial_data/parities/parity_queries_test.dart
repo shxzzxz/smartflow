@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rational/rational.dart';
 import 'package:smartflow/application/shared/financial_data/observation.dart';
-import 'package:smartflow/domain/shared/financial_data/quote_currency.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/infrastructure/shared/financial_data/financial_data_client.dart';
 import 'package:smartflow/application/shared/financial_data/parity_queries.dart';
 import 'package:smartflow/infrastructure/shared/financial_data/parities/safe_exchange_rates.dart';
@@ -82,10 +82,10 @@ void main() {
       final results = await ParityQueries(
         source,
         now: () => day,
-      ).latestCnyParities({QuoteCurrency.krw, QuoteCurrency.jpy});
-      expect(results[QuoteCurrency.krw]!.status, ObservationStatus.unavailable);
+      ).latestCnyParities({Currency.krw, Currency.jpy});
+      expect(results[Currency.krw]!.status, ObservationStatus.unavailable);
       expect(
-        results[QuoteCurrency.jpy]!.value!.cnyPerUnit,
+        results[Currency.jpy]!.value!.cnyPerUnit,
         Rational.fromInt(4, 100),
       );
     },
@@ -112,14 +112,14 @@ void main() {
         now: () => DateTime.utc(2026, 11, 30, 2),
       );
       final rows = await query.latestCnyParities({
-        QuoteCurrency.usd,
-        QuoteCurrency.jpy,
-        QuoteCurrency.gbp,
+        Currency.usd,
+        Currency.jpy,
+        Currency.gbp,
       });
-      expect(rows[QuoteCurrency.usd]!.value?.date, DateTime.utc(2026, 11, 27));
-      expect(rows[QuoteCurrency.jpy]!.value?.date, DateTime.utc(2026, 11, 26));
-      expect(rows[QuoteCurrency.jpy]!.value?.source, DataProvider.safe);
-      expect(rows[QuoteCurrency.gbp]!.status, ObservationStatus.unavailable);
+      expect(rows[Currency.usd]!.value?.date, DateTime.utc(2026, 11, 27));
+      expect(rows[Currency.jpy]!.value?.date, DateTime.utc(2026, 11, 26));
+      expect(rows[Currency.jpy]!.value?.source, DataProvider.safe);
+      expect(rows[Currency.gbp]!.status, ObservationStatus.unavailable);
       expect(calls, 2);
     },
   );

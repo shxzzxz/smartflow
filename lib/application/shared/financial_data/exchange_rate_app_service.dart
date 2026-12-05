@@ -1,11 +1,11 @@
-import '../../../domain/shared/financial_data/quote_currency.dart';
+import '../../../core/money/currency.dart';
 import 'observation.dart';
 import 'parities.dart';
 export 'parities.dart' show ExchangeQuote;
 
 typedef ExchangeQuoteSnapshot = ({
   DateTime? checkedAt,
-  Map<QuoteCurrency, ExchangeQuote> quotes,
+  Map<Currency, ExchangeQuote> quotes,
 });
 
 abstract interface class ExchangeQuoteStore {
@@ -22,13 +22,13 @@ class ExchangeRateAppService {
 
   Stream<ExchangeQuoteSnapshot> watchLocal() => _store.watch();
 
-  Future<Map<QuoteCurrency, Observation<ExchangeQuote>>> latestCnyParities(
-    Set<QuoteCurrency> currencies,
+  Future<Map<Currency, Observation<ExchangeQuote>>> latestCnyParities(
+    Set<Currency> currencies,
   ) => _fetch(currencies);
 
-  Future<Map<QuoteCurrency, Observation<ExchangeQuote>>> latestCnyParitiesFrom(
+  Future<Map<Currency, Observation<ExchangeQuote>>> latestCnyParitiesFrom(
     QueryTarget target,
-    Set<QuoteCurrency> currencies,
+    Set<Currency> currencies,
   ) async {
     if (target.provider == DataProvider.safe) return _fetch(currencies);
     if (target.provider != null) {
@@ -58,7 +58,7 @@ class ExchangeRateAppService {
       return;
     }
     final quotes = await _fetch(
-      QuoteCurrency.values.where((c) => c != QuoteCurrency.cny).toSet(),
+      Currency.values.where((c) => c != Currency.cny).toSet(),
     );
     if (quotes.isEmpty ||
         quotes.values.every((r) => r.status == ObservationStatus.unavailable)) {

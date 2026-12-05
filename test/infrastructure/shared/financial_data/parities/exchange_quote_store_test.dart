@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rational/rational.dart';
 import 'package:smartflow/application/shared/financial_data/exchange_rate_app_service.dart';
 import 'package:smartflow/application/shared/financial_data/observation.dart';
-import 'package:smartflow/domain/shared/financial_data/quote_currency.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/infrastructure/data_management/backup/drift_backup_gateway.dart';
 import 'package:smartflow/infrastructure/shared/financial_data/local/drift_exchange_quote_store.dart';
 import '../../../../helper/test_app_database.dart';
@@ -16,7 +16,7 @@ void main() {
       final store = DriftExchangeQuoteStore(db),
           backup = DriftBackupGateway(db);
       final before = await backup.readSnapshot();
-      const c = QuoteCurrency.krw;
+      const c = Currency.krw;
       final date = DateTime.utc(2026, 12, 1);
       var calls = 0, offline = false;
       final quote = (
