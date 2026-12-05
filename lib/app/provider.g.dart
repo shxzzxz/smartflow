@@ -5669,7 +5669,7 @@ final class PullTaskSchedulerProvider
   }
 }
 
-String _$pullTaskSchedulerHash() => r'1727b95a6e11c9eefbe9bbdebfa3216dc2a2e614';
+String _$pullTaskSchedulerHash() => r'95dd561738fa42c4a83132a87ced72e943d43306';
 
 @ProviderFor(foregroundTaskRunner)
 final foregroundTaskRunnerProvider = ForegroundTaskRunnerProvider._();

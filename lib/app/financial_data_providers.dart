@@ -1,5 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/shared/financial_data/benchmark_queries.dart';
+import '../application/shared/financial_data/exchange_rate_app_service.dart';
+import '../application/shared/financial_data/parity_queries.dart';
+import '../application/shared/financial_data/task/exchange_rates_task.dart';
+import '../infrastructure/shared/financial_data/local/drift_exchange_quote_store.dart';
+import '../infrastructure/shared/financial_data/parities/safe_exchange_rates.dart';
 import '../application/shared/financial_data/market_data_app_service.dart';
 import '../infrastructure/shared/financial_data/market/overseas_closes.dart';
 import '../infrastructure/shared/financial_data/market/product_names.dart';
@@ -14,6 +19,18 @@ import '../infrastructure/shared/financial_data/local/drift_reference_rate_repos
 import 'provider.dart' show transactionRunnerProvider;
 
 final financialDataClientProvider = Provider((ref) => FinancialDataClient());
+
+final exchangeRateAppServiceProvider = Provider(
+  (ref) => ExchangeRateAppService(
+    DriftExchangeQuoteStore(ref.watch(appDatabaseProvider)),
+    ParityQueries(
+      SafeExchangeRates(ref.watch(financialDataClientProvider)),
+    ).latestCnyParities,
+  ),
+);
+final exchangeRatesTaskProvider = Provider(
+  (ref) => ExchangeRatesTask(ref.watch(exchangeRateAppServiceProvider)),
+);
 
 final marketDataAppServiceProvider = Provider((ref) {
   final read = ref.watch(financialDataClientProvider).getBytes;

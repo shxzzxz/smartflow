@@ -1205,6 +1205,7 @@ PullTaskScheduler pullTaskScheduler(Ref ref) {
       ref.watch(repaymentReminderTaskProvider),
       ref.watch(notificationVisibilityTaskProvider),
       ref.watch(referenceRatesTaskProvider),
+      ref.watch(exchangeRatesTaskProvider),
       AutomaticBackupTask(automaticBackup),
     ],
   );
