@@ -47,9 +47,11 @@ void main() {
       expect(find.text('范围外账户'), findsNothing);
       await tester.tap(_type('资产'));
       await tester.pumpAndSettle();
-      final statistics = tester
-          .widget<AssetSummaryCard>(find.byType(AssetSummaryCard))
-          .statistics;
+      final statistics =
+          tester
+                  .widget<AssetSummaryCard>(find.byType(AssetSummaryCard))
+                  .statistics
+              as AssetViewValuation;
       expect(statistics.assets.minorUnits, 10000);
       expect(statistics.liabilities.minorUnits, 5000);
       expect(find.byType(AccountSectionCard), findsOneWidget);
@@ -518,10 +520,9 @@ class _Harness {
             }
           }
         }
-        return AssetViewStatistics(
+        return AssetViewValuation(
           assets: Money(minorUnits: assets),
           liabilities: Money(minorUnits: liabilities),
-          netAssetChange: const Money(minorUnits: 0),
         );
       },
     );

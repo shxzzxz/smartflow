@@ -29,7 +29,7 @@ void main() {
         'liability',
         'asset',
       ]);
-      expect(sections.first.netTotal.minorUnits, 7500);
+      expect(sections.first.netTotals.single.minorUnits, 7500);
       expect(sections.last.accounts, isEmpty);
     },
   );

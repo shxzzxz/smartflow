@@ -20,9 +20,6 @@ class AssetSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final asset = statistics.assets.minorUnits;
-    final liability = statistics.liabilities.minorUnits;
-    final total = (asset.abs() + liability.abs()).clamp(1, 1 << 62);
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.radiusXl),
@@ -43,11 +40,39 @@ class AssetSummaryCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.space20),
         child: LayoutBuilder(
           builder: (context, constraints) {
+            final value = statistics;
+            if (value is MissingAssetQuotes) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '净资产估值（${value.baseCurrency.code}）',
+                    style: context.appTextStyles.onPrimaryLabel,
+                  ),
+                  const SizedBox(height: AppSpacing.space14),
+                  Text(
+                    hideBalances
+                        ? '****'
+                        : value.currencies
+                              .map(
+                                (c) =>
+                                    '缺少 ${c.code}→${value.baseCurrency.code} 汇率',
+                              )
+                              .join('\n'),
+                    style: context.appTextStyles.onPrimarySupporting,
+                  ),
+                ],
+              );
+            }
+            final valuation = value as AssetViewValuation;
+            final asset = valuation.assets.minorUnits.toDouble().abs();
+            final liability = valuation.liabilities.minorUnits.toDouble().abs();
+            final total = asset + liability;
             final stacked =
                 constraints.maxWidth < AppSpacing.space48 * 6 ||
                 MediaQuery.textScalerOf(context).scale(1) > 1.3;
-            final overview = _overview(context);
-            final legends = _legends(context);
+            final overview = _overview(context, valuation);
+            final legends = _legends(context, valuation);
             if (stacked) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -68,13 +93,17 @@ class AssetSummaryCard extends StatelessWidget {
                     children: [
                       SizedBox.square(
                         dimension: AppSpacing.space40 * 2,
-                        child: CustomPaint(
-                          painter: _AssetDonutPainter(
-                            assetRatio: asset.abs() / total,
-                            liabilityRatio: liability.abs() / total,
-                            baseColor: colors.onPrimary,
-                          ),
-                        ),
+                        child: hideBalances
+                            ? null
+                            : CustomPaint(
+                                painter: _AssetDonutPainter(
+                                  assetRatio: total == 0 ? 0 : asset / total,
+                                  liabilityRatio: total == 0
+                                      ? 0
+                                      : liability / total,
+                                  baseColor: colors.onPrimary,
+                                ),
+                              ),
                       ),
                       const SizedBox(height: AppSpacing.space10),
                       legends,
@@ -89,7 +118,7 @@ class AssetSummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _overview(BuildContext context) {
+  Widget _overview(BuildContext context, AssetViewValuation statistics) {
     final styles = context.appTextStyles;
     final colors = Theme.of(context).colorScheme;
     return Column(
@@ -97,7 +126,12 @@ class AssetSummaryCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('净资产（元）', style: styles.onPrimaryLabel),
+            Flexible(
+              child: Text(
+                '净资产估值（${statistics.baseCurrency.code}）',
+                style: styles.onPrimaryLabel,
+              ),
+            ),
             const SizedBox(width: AppSpacing.space6),
             Icon(
               RemixIcons.eye_line,
@@ -110,10 +144,10 @@ class AssetSummaryCard extends StatelessWidget {
         LayoutBuilder(
           builder: (context, constraints) => AdaptiveMoneyText(
             preciseText: hideBalances
-                ? '¥ **,***.**'
-                : _formatMoney(statistics.netAssets.minorUnits),
+                ? '${statistics.baseCurrency.prefix} **,***.**'
+                : statistics.netAssets.format(),
             compactText: hideBalances
-                ? '¥ **,***.**'
+                ? '${statistics.baseCurrency.prefix} **,***.**'
                 : formatMoney(
                     statistics.netAssets,
                     style: MoneyFormatStyle.compact,
@@ -123,16 +157,11 @@ class AssetSummaryCard extends StatelessWidget {
             textAlign: TextAlign.start,
           ),
         ),
-        const SizedBox(height: AppSpacing.space12),
-        Text(
-          hideBalances ? '较上月 ****' : _formatNetAssetComparison(statistics),
-          style: styles.onPrimarySupporting,
-        ),
       ],
     );
   }
 
-  Widget _legends(BuildContext context) {
+  Widget _legends(BuildContext context, AssetViewValuation statistics) {
     final color = Theme.of(context).colorScheme.onPrimary;
     return Column(
       children: [
@@ -234,7 +263,7 @@ class _LegendRow extends StatelessWidget {
           flex: 3,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final hiddenText = '¥ ****';
+              final hiddenText = '${money.currency.prefix} ****';
               return AdaptiveMoneyText(
                 preciseText: hideBalance ? hiddenText : money.format(),
                 compactText: hideBalance
@@ -249,27 +278,4 @@ class _LegendRow extends StatelessWidget {
       ],
     );
   }
-}
-
-String _formatMoney(int minor) {
-  final money = Money(minorUnits: minor);
-  return money.format();
-}
-
-String _formatSignedMoney(int minor) {
-  final sign = minor >= 0 ? '+' : '-';
-  return '$sign¥${Money(minorUnits: minor.abs()).format()}';
-}
-
-String _formatNetAssetComparison(AssetViewStatistics change) {
-  final delta = _formatSignedMoney(change.netAssetChange.minorUnits);
-  final ratio = change.netAssetChangeRatio;
-  if (change.netAssetChange.minorUnits == 0) {
-    return '与上月持平';
-  }
-  if (change.isNewNetAssetValue || ratio == null) {
-    return '较上月 $delta';
-  }
-  final sign = ratio >= 0 ? '+' : '-';
-  return '较上月 $delta ($sign${(ratio.abs() * 100).toStringAsFixed(2)}%)';
 }

@@ -543,11 +543,9 @@ Widget _buildAccountsPageApp({
   );
   final queries = FakeAssetViewQueryService(
     views: [view],
-    statistics: (_) => const AssetViewStatistics(
+    statistics: (_) => const AssetViewValuation(
       assets: Money(minorUnits: -1700),
       liabilities: Money(minorUnits: 32772),
-      netAssetChange: Money(minorUnits: -2472),
-      netAssetChangeRatio: -0.07725,
     ),
   );
   return ProviderScope(

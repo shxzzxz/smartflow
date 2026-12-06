@@ -1,4 +1,9 @@
 import '../../../helper/backup_workflow.dart';
+import 'package:rational/rational.dart';
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/domain/shared/financial_data/data_provider.dart';
+import 'package:smartflow/infrastructure/shared/financial_data/local/drift_exchange_quote_store.dart';
+import 'package:smartflow/application/shared/financial_data/cross_rate.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
@@ -84,6 +89,91 @@ void main() {
 
   Future<AssetView> createView(String name, Iterable<String> ids) =>
       service.saveView(SaveAssetViewCommand(name: name, accountIds: ids));
+
+  test('cross rate uses two dated legs without intermediate rounding', () {
+    final day = DateTime(2026, 1, 4);
+    final quotes = {
+      for (final (currency, price) in [(Currency.usd, 7), (Currency.eur, 8)])
+        currency: (
+          currency: currency,
+          date: day,
+          source: DataProvider.safe,
+          cnyPerUnit: Rational.fromInt(price),
+        ),
+    };
+    expect(
+      referenceRate(
+        original: Currency.eur,
+        base: Currency.usd,
+        asOf: day,
+        quotes: quotes,
+      )?.rate,
+      Rational(BigInt.from(8), BigInt.from(7)),
+    );
+    expect(
+      referenceRate(
+        original: Currency.eur,
+        base: Currency.usd,
+        asOf: day,
+        quotes: {Currency.eur: quotes[Currency.eur]!},
+      ),
+      isNull,
+    );
+    expect(
+      referenceRate(
+        original: Currency.eur,
+        base: Currency.usd,
+        asOf: DateTime(2026, 1, 3),
+        quotes: quotes,
+      ),
+      isNull,
+    );
+  });
+
+  test(
+    'missing nonzero FX balance blocks the whole estimate; quote refresh never changes balances',
+    () async {
+      final view = await createView('估值', [cash.id, debt.id]);
+      await (db.update(db.accounts)..where((r) => r.id.equals(cash.id))).write(
+        const AccountsCompanion(currencyCode: Value('EUR')),
+      );
+      final day = DateTime(2026, 1, 4);
+      Future<AssetViewStatistics> read() =>
+          query.watchStatistics(view, day).first;
+      expect(((await read()) as MissingAssetQuotes).currencies, {Currency.eur});
+      final store = DriftExchangeQuoteStore(db);
+      for (final price in [7, 8]) {
+        await store.merge([
+          (
+            currency: Currency.eur,
+            date: day,
+            source: DataProvider.safe,
+            cnyPerUnit: Rational.fromInt(price),
+          ),
+        ], day);
+        expect(
+          ((await read()) as AssetViewValuation).netAssets.minorUnits,
+          price * 10000 - 5000,
+        );
+        expect(
+          (await (db.select(
+            db.accounts,
+          )..where((r) => r.id.equals(cash.id))).getSingle()).balanceMinor,
+          10000,
+        );
+      }
+      await (db.update(db.accounts)..where((r) => r.id.equals(cash.id))).write(
+        const AccountsCompanion(
+          currencyCode: Value('JPY'),
+          balanceMinor: Value(0),
+        ),
+      );
+      expect(
+        ((await read()) as AssetViewValuation).netAssets.minorUnits,
+        -5000,
+      );
+    },
+  );
   String fundGroup(AssetView view) =>
       view.groups.firstWhere((group) => group.name == '资金').id;
 
@@ -197,14 +287,16 @@ void main() {
         archived.id,
       ]);
       expect(
-        (await query.watchStatistics(changed, DateTime(2099)).first)
+        ((await query.watchStatistics(changed, DateTime(2099)).first)
+                as AssetViewValuation)
             .assets
             .minorUnits,
         10000,
       );
       await ledger.restoreAccount(RestoreAccountCommand(id: archived.id));
       expect(
-        (await query.watchStatistics(changed, DateTime(2099)).first)
+        ((await query.watchStatistics(changed, DateTime(2099)).first)
+                as AssetViewValuation)
             .assets
             .minorUnits,
         40000,
@@ -346,9 +438,9 @@ void main() {
           accountIds: [],
         ),
       );
-      final statistics = await query
-          .watchStatistics(edited, DateTime(2099))
-          .first;
+      final statistics =
+          (await query.watchStatistics(edited, DateTime(2099)).first)
+              as AssetViewValuation;
       expect(statistics.assets.minorUnits, 0);
       expect(statistics.liabilities.minorUnits, 0);
       await expectLater(
@@ -519,72 +611,27 @@ void main() {
   );
 
   test(
-    'scoped current and previous balances include only selected entry accounts',
+    'valuation uses current balances of active accounts within scope',
     () async {
-      await db.delete(db.entries).go();
-      await db.delete(db.transactions).go();
-      await db
-          .update(db.accounts)
-          .write(const AccountsCompanion(balanceMinor: Value(0)));
-      final equity =
-          (await container.read(accountQueryServiceProvider).findAccountsById())
-              .values
-              .firstWhere(
-                (account) => account.systemKey == SystemKey.openingBalance,
-              )
-              .id;
-      await _post(
-        db,
-        'cash-opening',
-        DateTime(2025, 12, 31),
-        cash.id,
-        equity,
-        8000,
-      );
-      await _post(
-        db,
-        'other-opening',
-        DateTime(2025, 12, 31),
-        other.id,
-        equity,
-        100000,
-      );
-      await _post(
-        db,
-        'debt-opening',
-        DateTime(2025, 12, 31),
-        equity,
-        debt.id,
-        4000,
-      );
-      await _post(
-        db,
-        'transfer',
-        DateTime(2026, 1, 2),
-        cash.id,
-        other.id,
-        2000,
-      );
-      await _post(
-        db,
-        'debt-change',
-        DateTime(2026, 1, 6),
-        equity,
-        debt.id,
-        1000,
-      );
+      for (final (account, balance) in [
+        (cash, 10000),
+        (debt, 5000),
+        (other, 100000),
+      ]) {
+        await (db.update(db.accounts)..where((r) => r.id.equals(account.id)))
+            .write(AccountsCompanion(balanceMinor: Value(balance)));
+      }
       final view = await createView('局部资产', [cash.id, debt.id]);
-      final statistics = await query
-          .watchStatistics(view, DateTime(2026, 1, 10))
-          .first;
+      final statistics =
+          (await query.watchStatistics(view, DateTime(2026, 1, 10)).first)
+              as AssetViewValuation;
       expect(statistics.assets.minorUnits, 10000);
       expect(statistics.liabilities.minorUnits, 5000);
       expect(statistics.netAssets.minorUnits, 5000);
-      expect(statistics.netAssetChange.minorUnits, 1000);
       await ledger.archiveAccount(ArchiveAccountCommand(id: cash.id));
-      final withoutArchived = await query
-          .watchStatistics(view, DateTime(2026, 1, 12))
-          .first;
+      final withoutArchived =
+          (await query.watchStatistics(view, DateTime(2026, 1, 12)).first)
+              as AssetViewValuation;
       expect(withoutArchived.assets.minorUnits, 0);
       expect(withoutArchived.liabilities.minorUnits, 5000);
       expect((await views.findView(view.id))!.accountIds, [cash.id, debt.id]);
@@ -793,47 +840,6 @@ class _FailingViews implements AssetViewRepository {
   Future<List<AssetView>> findViews() => delegate.findViews();
   @override
   Future<void> delete(String id) => delegate.delete(id);
-}
-
-Future<void> _post(
-  AppDatabase db,
-  String id,
-  DateTime date,
-  String debit,
-  String credit,
-  int amount,
-) async {
-  await db
-      .into(db.transactions)
-      .insert(
-        TransactionsCompanion.insert(
-          id: id,
-          bookId: const Value(Book.dailyId),
-          businessPurpose: BusinessPurpose.openingBalance,
-          occurredAt: date,
-          postedAt: date,
-          primaryAmountMinor: amount,
-          baseAmountMinor: amount,
-          sourceKind: SourceKind.manual,
-        ),
-      );
-  for (final entry in [
-    (id: '$id-debit', account: debit, direction: EntryDirection.debit),
-    (id: '$id-credit', account: credit, direction: EntryDirection.credit),
-  ]) {
-    await db
-        .into(db.entries)
-        .insert(
-          EntriesCompanion.insert(
-            id: entry.id,
-            transactionId: id,
-            accountId: entry.account,
-            direction: entry.direction,
-            amountMinor: amount,
-            baseAmountMinor: amount,
-          ),
-        );
-  }
 }
 
 Future<void> _writeTable(

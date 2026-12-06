@@ -899,7 +899,8 @@ AssetViewQueryService assetViewQueryService(Ref ref) =>
     AssetViewQueryServiceImpl(
       views: ref.watch(_assetViewStorageProvider),
       metrics: LedgerAssetViewMetricsSource(
-        ref.watch(financialMetricsServiceProvider),
+        ref.watch(accountQueryServiceProvider),
+        ref.watch(exchangeRateAppServiceProvider),
       ),
     );
 

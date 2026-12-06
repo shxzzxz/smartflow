@@ -49,11 +49,16 @@ class AccountSectionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.space12),
-              AccountAmountText(
-                money: section.netTotal,
-                semantic: MoneySemantic.neutral,
-                hidden: hideBalances,
-                showSign: true,
+              Column(
+                children: [
+                  for (final total in section.netTotals)
+                    AccountAmountText(
+                      money: total,
+                      semantic: MoneySemantic.neutral,
+                      hidden: hideBalances,
+                      showSign: true,
+                    ),
+                ],
               ),
               const SizedBox(width: AppSpacing.space4),
               SizedBox.square(

@@ -49,10 +49,9 @@ class FakeAssetViewQueryService implements AssetViewQueryService {
   Stream<AssetViewStatistics> watchStatistics(AssetView view, DateTime asOf) =>
       Stream.value(
         statistics?.call(view) ??
-            const AssetViewStatistics(
+            const AssetViewValuation(
               assets: Money(minorUnits: 0),
               liabilities: Money(minorUnits: 0),
-              netAssetChange: Money(minorUnits: 0),
             ),
       );
 }

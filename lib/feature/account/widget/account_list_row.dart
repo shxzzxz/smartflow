@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
@@ -121,15 +122,18 @@ class AccountAmountText extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerRight,
-        child:
-            hidden
-                ? Text('¥ ****', style: context.appTextStyles.amountList)
-                : MoneyText(
-                  money: money,
-                  showSign: showSign,
-                  semantic: semantic,
-                  style: context.appTextStyles.amountList,
-                ),
+        child: hidden
+            ? Text(
+                '${money.currency.prefix} ****',
+                style: context.appTextStyles.amountList,
+              )
+            : MoneyText(
+                money: money,
+                showCurrency: money.currency != ledgerBaseCurrency,
+                showSign: showSign,
+                semantic: semantic,
+                style: context.appTextStyles.amountList,
+              ),
       ),
     );
   }
