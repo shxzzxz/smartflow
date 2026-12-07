@@ -574,6 +574,13 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
         'Termination category and settlement totals must match.',
       );
     }
+    final returnBookingRates = command.returnBookingRates;
+    if (returnAmount.minorUnits > 0 && returnBookingRates == null) {
+      throw _error(
+        AmortizationErrorCode.invalidCommand,
+        'Booking rates are required for a positive termination return.',
+      );
+    }
     await _ledger.validateRefundAccounts(
       kind: plan.kind,
       categoryAccountIds: command.categoryReturnAllocations.map(
@@ -649,7 +656,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
     final returnTransactionId = returnAmount.minorUnits > 0
         ? await _postReturnTransfer(
             bookId: returnBookId ?? command.bookId,
-            bookingRates: command.returnBookingRates,
+            bookingRates: returnBookingRates!,
             plan: normalized,
             amount: returnAmount,
             settlementAllocations: command.settlementAllocations,

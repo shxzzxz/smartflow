@@ -167,7 +167,7 @@ class UpdateAmortizationConfigurationCommand {
 class TerminateAmortizationPlanCommand {
   TerminateAmortizationPlanCommand({
     this.bookId,
-    required this.returnBookingRates,
+    this.returnBookingRates,
     required this.planId,
     required this.terminatedAt,
     required List<AccountAmountAllocation> categoryReturnAllocations,
@@ -178,7 +178,9 @@ class TerminateAmortizationPlanCommand {
   final String? bookId;
   final String planId;
   final DateTime terminatedAt;
-  final BookingRates returnBookingRates;
+
+  /// Required only when the termination creates a positive return.
+  final BookingRates? returnBookingRates;
   final List<AccountAmountAllocation> categoryReturnAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
 }
@@ -186,7 +188,7 @@ class TerminateAmortizationPlanCommand {
 class EditAmortizationTerminationCommand {
   EditAmortizationTerminationCommand({
     this.bookId,
-    required this.returnBookingRates,
+    this.returnBookingRates,
     required this.planId,
     required this.terminationId,
     required this.terminatedAt,
@@ -198,7 +200,9 @@ class EditAmortizationTerminationCommand {
   final String? bookId;
   final String planId;
   final String terminationId;
-  final BookingRates returnBookingRates;
+
+  /// Required when adding a positive return; existing returns retain their rate.
+  final BookingRates? returnBookingRates;
   final DateTime terminatedAt;
   final List<AccountAmountAllocation> categoryReturnAllocations;
   final List<AccountAmountAllocation> settlementAllocations;

@@ -123,6 +123,19 @@ void main() {
         await verify(first, 666, 4662);
         final returned = split(category, 500),
             settlement = split('fund-usd', 500);
+        await expectLater(
+          fixture.service.terminate(
+            TerminateAmortizationPlanCommand(
+              planId: id,
+              terminatedAt: DateTime(2026, 2, 3),
+              categoryReturnAllocations: returned,
+              settlementAllocations: settlement,
+            ),
+          ),
+          throwsA(isA<BusinessException>()),
+        );
+        expect((await fixture.repository.findById(id))!.termination, isNull);
+        expect(await fixture.balance('def-usd'), usd(1334));
         final end = await fixture.service.terminate(
           TerminateAmortizationPlanCommand(
             planId: id,
@@ -137,7 +150,6 @@ void main() {
         final closed = (await fixture.repository.findById(id))!;
         final edited = await fixture.service.editTermination(
           EditAmortizationTerminationCommand(
-            returnBookingRates: testBookingRates(),
             planId: id,
             terminationId: closed.termination!.id,
             terminatedAt: DateTime(2026, 2, 4),
@@ -147,6 +159,73 @@ void main() {
         );
         await verify(edited.returnTransactionId!, 400, 2960);
         await verify(edited.recognitionTransactionId!, 934, 6538);
+        expect(await fixture.balance('def-usd'), usd(0));
+
+        final withReturn = (await fixture.repository.findById(id))!;
+        final withoutReturn = await fixture.service.editTermination(
+          EditAmortizationTerminationCommand(
+            planId: id,
+            terminationId: withReturn.termination!.id,
+            terminatedAt: DateTime(2026, 2, 4),
+            categoryReturnAllocations: const [],
+            settlementAllocations: const [],
+          ),
+        );
+        expect(withoutReturn.returnTransactionId, isNull);
+        await verify(withoutReturn.recognitionTransactionId!, 1334, 9338);
+        expect(await fixture.balance('def-usd'), usd(0));
+
+        final zeroReturnPlan = (await fixture.repository.findById(id))!;
+        EditAmortizationTerminationCommand addReturn([BookingRates? quote]) =>
+            EditAmortizationTerminationCommand(
+              returnBookingRates: quote,
+              planId: id,
+              terminationId: zeroReturnPlan.termination!.id,
+              terminatedAt: DateTime(2026, 2, 4),
+              categoryReturnAllocations: returned,
+              settlementAllocations: settlement,
+            );
+        await expectLater(
+          fixture.service.editTermination(addReturn()),
+          throwsA(isA<BusinessException>()),
+        );
+        await expectLater(
+          fixture.service.editTermination(
+            addReturn(BookingRates.baseOnly(Currency.cny)),
+          ),
+          throwsA(anyOf(isA<ArgumentError>(), isA<BusinessException>())),
+        );
+        expect(
+          (await fixture.repository.findById(id))!.termination!.id,
+          zeroReturnPlan.termination!.id,
+        );
+        await verify(withoutReturn.recognitionTransactionId!, 1334, 9338);
+        expect(await fixture.balance('def-usd'), usd(0));
+        final newReturn = await fixture.service.editTermination(
+          addReturn(rates('38/5')),
+        );
+        await verify(newReturn.returnTransactionId!, 500, 3800);
+        await verify(newReturn.recognitionTransactionId!, 834, 5838);
+        expect(await fixture.balance('def-usd'), usd(0));
+
+        final beforeDelete = (await fixture.repository.findById(id))!;
+        await fixture.service.deleteTermination(
+          DeleteAmortizationTerminationCommand(
+            planId: id,
+            terminationId: beforeDelete.termination!.id,
+            now: DateTime(2026, 2, 4),
+          ),
+        );
+        final zeroReturn = await fixture.service.terminate(
+          TerminateAmortizationPlanCommand(
+            planId: id,
+            terminatedAt: DateTime(2026, 2, 4),
+            categoryReturnAllocations: const [],
+            settlementAllocations: const [],
+          ),
+        );
+        expect(zeroReturn.returnTransactionId, isNull);
+        await verify(zeroReturn.recognitionTransactionId!, 1334, 9338);
         expect(await fixture.balance('def-usd'), usd(0));
       },
     );

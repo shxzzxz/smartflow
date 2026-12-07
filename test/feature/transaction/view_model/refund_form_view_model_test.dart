@@ -3,16 +3,18 @@ import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/app/financial_data_providers.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/credit/credit_command_api.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
+import 'package:smartflow/application/shared/financial_data/cross_rate.dart';
+import 'package:smartflow/application/shared/financial_data/exchange_rate_app_service.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
-import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_error_code.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
@@ -416,6 +418,169 @@ void main() {
     expect(command.categoryReturnAllocations, isEmpty);
     expect(command.settlementAllocations, isEmpty);
   });
+
+  test('USD zero-return termination needs no current quote', () async {
+    final plan = _amortizationPlan(currency: Currency.usd);
+    final service = _FakeAmortizationPlanService();
+    final container = _amortizationContainer(plan: plan, service: service);
+    final provider = refundFormViewModelProvider(
+      'amortization-tx',
+      amortizationTermination: true,
+    );
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+    await container.read(provider.future);
+    container.read(provider.notifier).setOccurredAt(DateTime(2026, 1, 15));
+
+    final outcome = await container
+        .read(provider.notifier)
+        .submit(amountText: '', noteText: '');
+
+    expect(
+      outcome,
+      isA<SubmitSuccess>(),
+      reason: outcome is SubmitFailure ? outcome.error.message : null,
+    );
+    final command = service.terminationCommands.single;
+    expect(command.returnBookingRates, isNull);
+    expect(command.categoryReturnAllocations, isEmpty);
+    expect(command.settlementAllocations, isEmpty);
+  });
+
+  for (final amountText in ['0', '75']) {
+    test(
+      'USD termination edit retains history without loading its rate (return=$amountText)',
+      () async {
+        const currency = Currency.usd;
+        final created = _amortizationPlan(currency: currency);
+        final returned = Money.parse('50', currency: currency);
+        final terminated = created.terminatedWith(
+          termination: AmortizationTermination(
+            id: 'termination',
+            planId: created.id,
+            currency: currency,
+            terminatedAt: DateTime(2026, 1, 15),
+            categoryReturnAllocations: singleAllocation(
+              accountId: 'expense',
+              amount: returned,
+            ),
+            settlementAllocations: singleAllocation(
+              accountId: 'cash',
+              amount: returned,
+            ),
+            recognitionTransactionId: 'termination-entry',
+            returnTransactionId: 'termination-return',
+          ),
+          periods: [for (final period in created.periods) period.canceled()],
+        );
+        final service = _FakeAmortizationPlanService();
+        final container = _amortizationContainer(
+          plan: terminated,
+          service: service,
+          transactionId: 'termination-entry',
+          transactionDetail: _amortizationDetail(
+            plan: terminated,
+            transactionId: 'termination-entry',
+            occurredAt: DateTime(2026, 1, 15),
+            amount: Money.parse('250', currency: currency),
+          ),
+          delayHistoricalReturn: true,
+        );
+        final provider = refundFormViewModelProvider(
+          'termination-entry',
+          editing: true,
+          amortizationTermination: true,
+        );
+        final subscription = container.listen(provider, (_, _) {});
+        addTearDown(subscription.close);
+        await container.read(provider.future);
+        final outcome = await container
+            .read(provider.notifier)
+            .submit(amountText: amountText, noteText: '');
+
+        expect(outcome, isA<SubmitSuccess>());
+        final command = service.terminationEditCommands.single;
+        expect(command.returnBookingRates, isNull);
+        if (amountText == '0') {
+          expect(command.categoryReturnAllocations, isEmpty);
+          expect(command.settlementAllocations, isEmpty);
+        } else {
+          final amount = Money.parse(amountText, currency: currency);
+          expect(command.categoryReturnAllocations.single.amount, amount);
+          expect(command.settlementAllocations.single.amount, amount);
+        }
+      },
+    );
+  }
+
+  for (final available in [false, true]) {
+    test(
+      'adding a return to USD termination needs a new quote (available=$available)',
+      () async {
+        const currency = Currency.usd;
+        final created = _amortizationPlan(currency: currency);
+        final terminated = created.terminatedWith(
+          termination: AmortizationTermination(
+            id: 'termination',
+            planId: created.id,
+            currency: currency,
+            terminatedAt: DateTime(2026, 1, 15),
+            categoryReturnAllocations: const [],
+            settlementAllocations: const [],
+            recognitionTransactionId: 'termination-entry',
+          ),
+          periods: [for (final period in created.periods) period.canceled()],
+        );
+        final service = _FakeAmortizationPlanService();
+        final container = _amortizationContainer(
+          plan: terminated,
+          service: service,
+          transactionId: 'termination-entry',
+          quoteAvailable: available,
+        );
+        final provider = refundFormViewModelProvider(
+          'termination-entry',
+          editing: true,
+          amortizationTermination: true,
+        );
+        final subscription = container.listen(provider, (_, _) {});
+        addTearDown(subscription.close);
+        await container.read(provider.future);
+
+        final amount = Money.parse('50', currency: currency);
+        container.read(provider.notifier)
+          ..setCategoryAllocations(
+            singleAllocation(accountId: 'expense', amount: amount),
+          )
+          ..setSettlementAllocations(
+            singleAllocation(accountId: 'cash', amount: amount),
+          );
+        final outcome = await container
+            .read(provider.notifier)
+            .submit(amountText: '50', noteText: '');
+
+        if (!available) {
+          expect(outcome, isA<SubmitFailure>());
+          expect(
+            (outcome as SubmitFailure).error.message,
+            contains('缺少 USD→CNY 退款汇率'),
+          );
+          expect(service.terminationEditCommands, isEmpty);
+          return;
+        }
+        expect(outcome, isA<SubmitSuccess>());
+        final command = service.terminationEditCommands.single;
+        expect(
+          command.returnBookingRates!.rateFor(currency),
+          BookingRates.decodeRate('36/5'),
+        );
+        expect(
+          command.categoryReturnAllocations.single.amount,
+          Money.parse('50', currency: currency),
+        );
+      },
+    );
+  }
 
   test('loads refund form for a completed amortization plan', () async {
     final created = _amortizationPlan();
@@ -1030,6 +1195,7 @@ ProviderContainer _amortizationContainer({
   String transactionId = 'amortization-tx',
   TransactionReadModel? transactionDetail,
   bool quoteAvailable = false,
+  bool delayHistoricalReturn = false,
 }) {
   final cash = _account('cash')
     ..balance = Money.zero(plan.originalAmount.currency);
@@ -1045,29 +1211,24 @@ ProviderContainer _amortizationContainer({
   final container = ProviderContainer(
     overrides: [
       testLedgerConfigurationOverride(),
-      refundQuoteProvider(Currency.usd).overrideWith(
-        (ref) async => quoteAvailable
-            ? (
-                rate: BookingRates.decodeRate('36/5'),
-                originalDate: DateTime(2026, 1, 1),
-                baseDate: null,
-              )
-            : null,
+      exchangeRateAppServiceProvider.overrideWithValue(
+        _FakeExchangeRateAppService(available: quoteAvailable),
       ),
       if (plan.termination?.returnTransactionId != null &&
           plan.termination!.returnTransactionId != transactionId)
         transactionDetailProvider(
           plan.termination!.returnTransactionId!,
-        ).overrideWithValue(
-          AsyncData(
-            _amortizationDetail(
-              plan: plan,
-              transactionId: plan.termination!.returnTransactionId!,
-              occurredAt: plan.termination!.terminatedAt,
-              amount: plan.termination!.returnAmount,
-            ),
-          ),
-        ),
+        ).overrideWith((ref) async* {
+          if (delayHistoricalReturn) {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          }
+          yield _amortizationDetail(
+            plan: plan,
+            transactionId: plan.termination!.returnTransactionId!,
+            occurredAt: plan.termination!.terminatedAt,
+            amount: plan.termination!.returnAmount,
+          );
+        }),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider(
@@ -1161,6 +1322,33 @@ Money _money(int minorUnits) => Money(minorUnits: minorUnits);
 
 Account _account(String id, {AccountType type = AccountType.asset}) {
   return Account(id: id, name: id, type: type, balance: Money.zero());
+}
+
+class _FakeExchangeRateAppService implements ExchangeRateAppService {
+  _FakeExchangeRateAppService({required this.available});
+
+  final bool available;
+
+  @override
+  Future<CrossRate?> currentBookingQuote(
+    Currency original,
+    Currency base,
+  ) async {
+    expect(original, Currency.usd);
+    expect(base, Currency.cny);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    return available
+        ? (
+            rate: BookingRates.decodeRate('36/5'),
+            originalDate: DateTime(2026, 1, 1),
+            baseDate: null,
+          )
+        : null;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 class _FakeAmortizationPlanService implements AmortizationPlanAppService {

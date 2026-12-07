@@ -3,6 +3,7 @@ import '../../../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../../app/financial_data_providers.dart';
 import '../../../../../app/provider.dart';
 import '../../../../../application/credit/credit_command_api.dart';
 import '../../../../../application/credit/credit_query_api.dart';
@@ -13,7 +14,6 @@ import '../../../../../core/money/money.dart';
 import '../../../../../core/money/currency.dart';
 import '../../../../../core/money/booking_rates.dart';
 import '../../../../../core/error/app_exception.dart';
-import '../../../../shared/provider/booking_quote_provider.dart';
 import '../../../../../core/money/money_formatter.dart';
 import '../../../../../core/patch/patch.dart';
 import '../../../../../core/text/text_normalizer.dart';
@@ -672,17 +672,23 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         current.amortizationTermination ? '请输入有效退还金额' : '请输入有效退款金额',
       );
     }
-    final categoryAllocations = switch (current.categoryAllocations) {
-      final allocations? => patchAllocations(
-        current: allocations,
-        total: amount,
-      ),
-      null
-          when amount.minorUnits > 0 &&
-              current.availableCategoryAllocations.length == 1 =>
-        [current.availableCategoryAllocations.single.copyWith(amount: amount)],
-      null => const <AccountAmountAllocation>[],
-    };
+    final categoryAllocations = amount.minorUnits == 0
+        ? const <AccountAmountAllocation>[]
+        : switch (current.categoryAllocations) {
+            final allocations? => patchAllocations(
+              current: allocations,
+              total: amount,
+            ),
+            null
+                when amount.minorUnits > 0 &&
+                    current.availableCategoryAllocations.length == 1 =>
+              [
+                current.availableCategoryAllocations.single.copyWith(
+                  amount: amount,
+                ),
+              ],
+            null => const <AccountAmountAllocation>[],
+          };
     if (sumAllocations(categoryAllocations, currency: current.currency) !=
             amount ||
         !allocationsFitAvailable(
@@ -725,13 +731,12 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         () async {
           final service = ref.read(amortizationPlanAppServiceProvider);
           final planId = current.amortizationPlanId!;
-          final priorRefundId = historicalRefundId(current);
-          final returnRates = priorRefundId == null
-              ? await _refundRates(current.currency)
-              : (await ref.read(
-                  transactionDetailProvider(priorRefundId).future,
-                ))!.bookingRates;
           if (current.amortizationTermination) {
+            final needsNewReturn =
+                amount.minorUnits > 0 && historicalRefundId(current) == null;
+            final returnRates = needsNewReturn
+                ? await _refundRates(current.currency)
+                : null;
             if (current.editing) {
               await service.editTermination(
                 EditAmortizationTerminationCommand(
@@ -781,7 +786,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
           } else {
             await service.refund(
               CreateAmortizationRefundCommand(
-                bookingRates: returnRates,
+                bookingRates: await _refundRates(current.currency),
                 bookId:
                     (await ref
                             .read(bookSelectionViewModelProvider.notifier)
@@ -905,7 +910,10 @@ class RefundFormViewModel extends _$RefundFormViewModel {
 
   Future<BookingRates> _refundRates(Currency unit) async {
     final baseCurrency = ref.read(ledgerBaseCurrencyProvider);
-    final quote = await ref.read(refundQuoteProvider(unit).future);
+    if (unit == baseCurrency) return BookingRates.baseOnly(baseCurrency);
+    final quote = await ref
+        .read(exchangeRateAppServiceProvider)
+        .currentBookingQuote(unit, baseCurrency);
     if (quote == null) {
       throw BusinessException(
         LedgerErrorCode.transactionInvalidCommand,
