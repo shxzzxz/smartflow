@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/service/posting/posting_engine.dart';
@@ -17,6 +18,7 @@ void main() {
   test('lending moves principal from fund to receivable', () {
     final transaction = engine.createLending(
       LendingInstruction(
+        bookingRates: testBookingRates(),
         amount: Money.parse('200'),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'fund',
@@ -44,6 +46,7 @@ void main() {
   test('collection records principal and interest without empty lines', () {
     final transaction = engine.createReceivableCollection(
       ReceivableCollectionInstruction(
+        bookingRates: testBookingRates(),
         principal: Money.parse('80'),
         interest: Money.parse('5'),
         receivableAccountId: 'receivable',
@@ -63,6 +66,7 @@ void main() {
 
     final withoutInterest = engine.createReceivableCollection(
       ReceivableCollectionInstruction(
+        bookingRates: testBookingRates(),
         principal: Money.parse('80'),
         receivableAccountId: 'receivable',
         receiveAccountId: 'fund',
@@ -76,6 +80,7 @@ void main() {
   test('collection resolution reads lines, not entry order', () {
     final transaction = engine.createReceivableCollection(
       ReceivableCollectionInstruction(
+        bookingRates: testBookingRates(),
         principal: Money.parse('50'),
         interest: Money.parse('50'),
         receivableAccountId: 'receivable',
@@ -101,6 +106,7 @@ void main() {
   test('bad debt and debt relief use expense and income counterparts', () {
     final badDebt = engine.createBadDebt(
       BadDebtInstruction(
+        bookingRates: testBookingRates(),
         amount: Money.parse('20'),
         receivableAccountId: 'receivable',
         occurredAt: DateTime(2026, 8, 20),
@@ -109,6 +115,7 @@ void main() {
     );
     final relief = engine.createDebtRelief(
       DebtReliefInstruction(
+        bookingRates: testBookingRates(),
         amount: Money.parse('30'),
         liabilityAccountId: 'payable',
         occurredAt: DateTime(2026, 8, 20),
@@ -127,6 +134,7 @@ void main() {
   test('bad debt reporting flags can be edited like an expense', () {
     final badDebt = engine.createBadDebt(
       BadDebtInstruction(
+        bookingRates: testBookingRates(),
         amount: Money.parse('20'),
         receivableAccountId: 'receivable',
         occurredAt: DateTime(2026, 8, 20),
@@ -144,6 +152,7 @@ void main() {
   test('debt relief keeps independent reporting flags', () {
     final relief = engine.createDebtRelief(
       DebtReliefInstruction(
+        bookingRates: testBookingRates(),
         amount: Money.parse('30'),
         liabilityAccountId: 'payable',
         occurredAt: DateTime(2026, 8, 20),

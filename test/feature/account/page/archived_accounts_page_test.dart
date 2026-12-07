@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'package:flutter/material.dart';
@@ -113,6 +114,7 @@ Widget _buildArchivedAccountsPage({
       ]);
   return ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       archivedAccountViewsProvider.overrideWith((ref) => archivedAccountValue),
       selectedAssetViewProvider.overrideWithValue(
         AsyncData(

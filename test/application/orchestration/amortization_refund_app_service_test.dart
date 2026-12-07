@@ -1,3 +1,5 @@
+import '../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/orchestration/amortization/command/amortization_command.dart';
 import 'package:smartflow/application/orchestration/amortization/command/amortization_plan_app_service.dart';
@@ -23,6 +25,7 @@ void main() {
     final service = _service(repository, ledger);
     final planId = await service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
         total: const Money(minorUnits: 60000),
         fundingAllocations: const [
@@ -58,6 +61,7 @@ void main() {
 
     final result = await service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: const [
           AccountAmountAllocation(
@@ -119,6 +123,7 @@ void main() {
     final service = _service(repository, ledger);
     final planId = await service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
         total: const Money(minorUnits: 60000),
         fundingAllocations: const [
@@ -151,6 +156,7 @@ void main() {
     );
     await service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: const [
           AccountAmountAllocation(
@@ -179,6 +185,7 @@ void main() {
 
     final result = await service.terminate(
       TerminateAmortizationPlanCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminatedAt: DateTime(2026, 3, 15),
         categoryReturnAllocations: const [
@@ -232,6 +239,7 @@ void main() {
       final service = _service(repository, ledger);
       final planId = await service.createPlan(
         CreateAmortizationPlanCommand(
+          bookingRates: testBookingRates(),
           kind: AmortizationKind.prepaidExpense,
           total: _money(120000),
           fundingAllocations: singleAllocation(
@@ -257,6 +265,7 @@ void main() {
 
       await service.terminate(
         TerminateAmortizationPlanCommand(
+          returnBookingRates: testBookingRates(),
           planId: planId,
           terminatedAt: DateTime(2026, 3, 15),
           categoryReturnAllocations: singleAllocation(
@@ -284,6 +293,7 @@ void main() {
       final service = _service(repository, ledger);
       final planId = await service.createPlan(
         CreateAmortizationPlanCommand(
+          bookingRates: testBookingRates(),
           kind: AmortizationKind.prepaidExpense,
           total: const Money(minorUnits: 12000),
           fundingAllocations: singleAllocation(
@@ -307,6 +317,7 @@ void main() {
 
       await service.refund(
         CreateAmortizationRefundCommand(
+          bookingRates: testBookingRates(),
           planId: planId,
           categoryAllocations: singleAllocation(
             accountId: 'category-a',
@@ -333,6 +344,7 @@ void main() {
     final service = _service(repository, ledger);
     final planId = await service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
         total: _money(30000),
         fundingAllocations: singleAllocation(
@@ -359,6 +371,7 @@ void main() {
 
     await service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: singleAllocation(
           accountId: 'category-a',
@@ -385,6 +398,7 @@ void main() {
     final service = _service(repository, ledger);
     final planId = await service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
         total: _money(30000),
         fundingAllocations: singleAllocation(
@@ -411,6 +425,7 @@ void main() {
 
     await service.terminate(
       TerminateAmortizationPlanCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminatedAt: DateTime(2026, 2, 15),
         categoryReturnAllocations: singleAllocation(
@@ -436,6 +451,7 @@ void main() {
     final service = _service(repository, ledger);
     final planId = await service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
         total: const Money(minorUnits: 60000),
         fundingAllocations: singleAllocation(
@@ -463,6 +479,7 @@ void main() {
     await service.generateDue(DateTime(2026, 1, 31));
     final refund = await service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: const [
           AccountAmountAllocation(
@@ -539,6 +556,7 @@ void main() {
       await service.generateDue(DateTime(2026, 1, 31));
       await service.refund(
         CreateAmortizationRefundCommand(
+          bookingRates: testBookingRates(),
           planId: planId,
           categoryAllocations: singleAllocation(
             accountId: 'category-a',
@@ -586,6 +604,7 @@ void main() {
     );
     final refund = await service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: singleAllocation(
           accountId: 'category-a',
@@ -627,6 +646,7 @@ void main() {
     );
     final original = await service.terminate(
       TerminateAmortizationPlanCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminatedAt: DateTime(2026, 1, 15),
         categoryReturnAllocations: singleAllocation(
@@ -643,6 +663,7 @@ void main() {
 
     final updated = await service.editTermination(
       EditAmortizationTerminationCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminationId: terminationId,
         terminatedAt: DateTime(2026, 1, 16),
@@ -675,6 +696,7 @@ void main() {
     );
     await service.terminate(
       TerminateAmortizationPlanCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminatedAt: DateTime(2026, 1, 15),
         categoryReturnAllocations: singleAllocation(
@@ -711,6 +733,7 @@ void main() {
       final service = _service(repository, ledger);
       final planId = await service.createPlan(
         CreateAmortizationPlanCommand(
+          bookingRates: testBookingRates(),
           kind: AmortizationKind.prepaidExpense,
           total: _money(300000),
           fundingAllocations: singleAllocation(
@@ -731,6 +754,7 @@ void main() {
       );
       final result = await service.terminate(
         TerminateAmortizationPlanCommand(
+          returnBookingRates: testBookingRates(),
           planId: planId,
           terminatedAt: DateTime(2026, 3, 15),
           categoryReturnAllocations: singleAllocation(
@@ -784,6 +808,7 @@ void main() {
       final service = _service(repository, ledger);
       final planId = await service.createPlan(
         CreateAmortizationPlanCommand(
+          bookingRates: testBookingRates(),
           kind: AmortizationKind.prepaidExpense,
           total: _money(120000),
           fundingAllocations: singleAllocation(
@@ -839,6 +864,7 @@ CreateAmortizationPlanCommand _createPlanCommand({
   required int recognitionCount,
 }) {
   return CreateAmortizationPlanCommand(
+    bookingRates: testBookingRates(),
     kind: AmortizationKind.prepaidExpense,
     total: _money(totalMinor),
     fundingAllocations: singleAllocation(
@@ -940,7 +966,7 @@ class _FakeLedger implements AmortizationLedgerPort {
   @override
   Future<({String? bookId, BookingRates rates})> postingContext(
     String id,
-  ) async => (bookId: null, rates: BookingRates.baseOnly);
+  ) async => (bookId: null, rates: BookingRates.baseOnly(Currency.cny));
   int _nextTransaction = 1;
   final transfers = <_TransferRequest>[];
   final transferRewrites = <_TransferRequest>[];

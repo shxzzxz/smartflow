@@ -1,3 +1,5 @@
+import '../../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../../../helper/fake_book_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
@@ -25,13 +27,17 @@ void main() {
   setUp(() async {
     database = createTestDatabase();
     final runner = DriftTransactionRunner(database);
-    final postingRepository = DriftPostingRepository(database);
+    final postingRepository = DriftPostingRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
     accounts = DriftAccountRepository(database);
     final editService = TransactionEditAppServiceImpl(
       accountRepository: accounts,
       transactionGroupRepository: postingRepository,
       systemAccountResolver: DriftSystemAccountResolver(database),
       ledgerWriter: TransactionLedgerWriter(
+        baseCurrency: Currency.cny,
         bookRepository: FakeBookRepository(),
         transactionRunner: runner,
         transactionRepository: postingRepository,
@@ -44,7 +50,10 @@ void main() {
     );
     service = TransactionCleanupAppServiceImpl(
       transactionRunner: runner,
-      transactionReadRepository: DriftTransactionReadRepository(database),
+      transactionReadRepository: DriftTransactionReadRepository(
+        database,
+        baseCurrency: Currency.cny,
+      ),
       editService: editService,
     );
 
@@ -183,6 +192,7 @@ Transaction _transaction({
           ? BusinessPurpose.dailyExpense
           : BusinessPurpose.refund);
   return Transaction(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: purpose,
     occurredAt: occurredAt,

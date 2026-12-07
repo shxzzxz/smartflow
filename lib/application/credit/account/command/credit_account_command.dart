@@ -4,9 +4,9 @@ import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/credit/valobj/credit_account_enums.dart';
 
 class CreateCreditLiabilityAccountCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const CreateCreditLiabilityAccountCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.transactionBookId,
     required this.name,
     required this.kind,

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 
 import '../../../application/ledger/ledger_query_port_api.dart';
@@ -9,13 +10,19 @@ import '../mapper/booking_rate_mapper.dart';
 import '../sql/balance_expressions.dart';
 
 class DriftTransactionReadRepository implements TransactionReadRepository {
-  const DriftTransactionReadRepository(this._db);
+  const DriftTransactionReadRepository(this._db, {required this.baseCurrency});
+
+  final Currency baseCurrency;
 
   final AppDatabase _db;
 
   Future<List<Transaction>> _mapRows(List<TransactionRow> rows) async {
-    final rates = await loadBookingRates(_db, {for (final r in rows) r.id});
-    return [for (final r in rows) mapTransaction(r, bookingRates: rates[r.id])];
+    final rates = await loadBookingRates(_db, {
+      for (final r in rows) r.id,
+    }, baseCurrency: baseCurrency);
+    return [
+      for (final r in rows) mapTransaction(r, bookingRates: rates[r.id]!),
+    ];
   }
 
   @override

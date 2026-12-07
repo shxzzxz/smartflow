@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -237,6 +239,7 @@ Future<void> _pumpCalendar(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        testLedgerConfigurationOverride(),
         appSettingsStoreProvider.overrideWithValue(
           settingsStore ?? _InMemoryAppSettingsStore(),
         ),
@@ -366,6 +369,7 @@ BoxDecoration? _dayCellDecoration(WidgetTester tester, String dayLabel) {
 
 TransactionReadModel _item(DateTime occurredAt, {String id = 'tx-1'}) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyIncome,
     occurredAt: occurredAt,

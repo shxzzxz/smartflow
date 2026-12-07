@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/entity/transaction.dart';
@@ -25,6 +26,7 @@ void main() {
   test('expense keeps category and settlement dimensions independent', () {
     final transaction = engine.createExpense(
       ExpenseInstruction(
+        bookingRates: testBookingRates(),
         amount: _money(120),
         categoryAllocations: [
           _allocation('digital', 100),
@@ -69,6 +71,7 @@ void main() {
   test('income keeps category and settlement dimensions independent', () {
     final transaction = engine.createIncome(
       IncomeInstruction(
+        bookingRates: testBookingRates(),
         amount: _money(120),
         categoryAllocations: [
           _allocation('salary', 100),
@@ -113,6 +116,7 @@ void main() {
   test('ordinary refund allocates categories and receiving accounts', () {
     final parent = engine.createExpense(
       ExpenseInstruction(
+        bookingRates: testBookingRates(),
         amount: _money(100),
         categoryAllocations: [
           _allocation('food', 70),
@@ -124,6 +128,7 @@ void main() {
     );
     final refund = engine.createRefund(
       instruction: RefundInstruction(
+        bookingRates: testBookingRates(),
         parentTransactionId: parent.id,
         amount: _money(50),
         categoryAllocations: [
@@ -163,6 +168,7 @@ void main() {
       final advance = _advance(engine, occurredAt);
       final refund = engine.createRefund(
         instruction: RefundInstruction(
+          bookingRates: testBookingRates(),
           parentTransactionId: advance.id,
           amount: _money(40),
           categoryAllocations: [
@@ -256,6 +262,7 @@ void main() {
     final advance = _advance(engine, occurredAt);
     final refund = engine.createRefund(
       instruction: RefundInstruction(
+        bookingRates: testBookingRates(),
         parentTransactionId: advance.id,
         amount: _money(40),
         categoryAllocations: [
@@ -307,6 +314,7 @@ void main() {
     final advance = _advance(engine, occurredAt);
     final receipt = engine.createAdvanceCollection(
       instruction: AdvanceCollectionInstruction(
+        bookingRates: testBookingRates(),
         advanceTransactionId: advance.id,
         amount: _money(40),
         receivableAccountId: 'receivable',
@@ -335,6 +343,7 @@ void main() {
     final advance = _advance(engine, occurredAt);
     final close = engine.createAdvanceSettlement(
       instruction: AdvanceSettlementInstruction(
+        bookingRates: testBookingRates(),
         advanceTransactionId: advance.id,
         actualReceivedAmount: _money(50),
         receivableAccountId: 'receivable',
@@ -371,6 +380,7 @@ void main() {
     expect(
       () => engine.createExpense(
         ExpenseInstruction(
+          bookingRates: testBookingRates(),
           amount: _money(100),
           categoryAllocations: [_allocation('food', 90)],
           settlementAllocations: [_allocation('cash', 100)],
@@ -384,6 +394,7 @@ void main() {
   test('group tracks remaining refundable amount per category', () {
     final parent = engine.createExpense(
       ExpenseInstruction(
+        bookingRates: testBookingRates(),
         amount: _money(100),
         categoryAllocations: [
           _allocation('food', 70),
@@ -395,6 +406,7 @@ void main() {
     );
     final refund = engine.createRefund(
       instruction: RefundInstruction(
+        bookingRates: testBookingRates(),
         parentTransactionId: parent.id,
         amount: _money(40),
         categoryAllocations: [
@@ -423,6 +435,7 @@ void main() {
 
   test('targeted category replacement preserves unrelated allocations', () {
     final current = ExpenseInstruction(
+      bookingRates: testBookingRates(),
       amount: _money(100),
       categoryAllocations: [
         _allocation('source', 60),
@@ -446,6 +459,7 @@ void main() {
 
   test('targeted category replacement updates one income allocation', () {
     final current = IncomeInstruction(
+      bookingRates: testBookingRates(),
       amount: _money(100),
       categoryAllocations: [
         _allocation('salary', 60),
@@ -472,6 +486,7 @@ void main() {
     'targeted category replacement updates advance totals and self-borne shares',
     () {
       final current = AdvanceInstruction(
+        bookingRates: testBookingRates(),
         amount: _money(100),
         advanceAmount: _money(70),
         receivableAccountId: 'receivable',
@@ -503,6 +518,7 @@ void main() {
 
 AdvanceInstruction _advanceInstruction(DateTime occurredAt) {
   return AdvanceInstruction(
+    bookingRates: testBookingRates(),
     amount: _money(100),
     receivableAccountId: 'receivable',
     categoryAllocations: [_allocation('travel', 70), _allocation('meal', 30)],

@@ -187,7 +187,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
     required String feeText,
     required String discountText,
     required String noteText,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded) {
@@ -215,10 +215,9 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
     if (current.createTransaction && paidFromAccountId == null) {
       return _invalidCommand('请选择还款账户');
     }
-    if (current.editingRepaymentId == null &&
-        current.createTransaction &&
-        currency != ledgerBaseCurrency &&
-        bookingRates == null) {
+    if (current.createTransaction &&
+        current.editingRepaymentId == null &&
+        !bookingRates.rates.containsKey(currency)) {
       return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
 
@@ -262,9 +261,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
                                   .snapshot())
                               .currentBook
                               .id,
-                      bookingRates: current.editingRepaymentId == null
-                          ? bookingRates
-                          : null,
+                      bookingRates: bookingRates,
                       paidFromAccountId: paidFromAccountId,
                       occurredAt: current.occurredAt,
                     ),
@@ -282,6 +279,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
               transactionInfo: paidFromAccountId == null
                   ? null
                   : credit.RepaymentTransactionInfo(
+                      bookingRates: bookingRates,
                       bookId:
                           (await ref
                                   .read(bookSelectionViewModelProvider.notifier)

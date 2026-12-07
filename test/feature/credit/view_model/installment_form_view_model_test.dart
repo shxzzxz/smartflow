@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,6 +115,7 @@ void main() {
       );
 
       final outcome = await viewModel.submit(
+        bookingRates: testBookingRates(),
         principalText: '12.34',
         nameText: ' 家庭贷款 ',
         noteText: ' note ',
@@ -163,6 +166,7 @@ void main() {
         viewModel.setCreateDisbursementTransaction(false);
 
         final outcome = await viewModel.submit(
+          bookingRates: testBookingRates(),
           principalText: '100',
 
           noteText: '',
@@ -207,7 +211,11 @@ void main() {
             );
         final outcome = await container
             .read(installmentFormViewModelProvider(args).notifier)
-            .submit(principalText: '100', noteText: '');
+            .submit(
+              bookingRates: testBookingRates(),
+              principalText: '100',
+              noteText: '',
+            );
 
         expect(outcome, isA<UiActionSuccess<String>>());
         final command = service.disbursementCommands.single;
@@ -251,6 +259,7 @@ void main() {
         );
 
         final outcome = await viewModel.submit(
+          bookingRates: testBookingRates(),
           principalText: '100',
 
           noteText: '',
@@ -281,7 +290,11 @@ void main() {
 
       final outcome = await container
           .read(installmentFormViewModelProvider(args).notifier)
-          .submit(principalText: '10', noteText: '');
+          .submit(
+            bookingRates: testBookingRates(),
+            principalText: '10',
+            noteText: '',
+          );
 
       expect(outcome, isA<UiActionFailure<String>>());
       final failure = outcome as UiActionFailure<String>;
@@ -305,7 +318,11 @@ void main() {
 
       final outcome = await container
           .read(installmentFormViewModelProvider(args).notifier)
-          .submit(principalText: '10', noteText: '');
+          .submit(
+            bookingRates: testBookingRates(),
+            principalText: '10',
+            noteText: '',
+          );
 
       expect(outcome, isA<UiActionFailure<String>>());
       expect((outcome as UiActionFailure<String>).error.code, 'unknown');
@@ -364,6 +381,7 @@ ProviderContainer _container({
   final funds = [_account('cash', AccountType.asset)];
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       if (products != null)

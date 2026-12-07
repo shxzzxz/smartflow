@@ -1,3 +1,4 @@
+import '../../../../../helper/booking_context_fixtures.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -159,6 +160,7 @@ void main() {
 
 WechatImportParser _parser(List<Map<String, Object?>> rows) =>
     WechatImportParser(
+      bookingRates: testBookingRates(),
       reader: _FakeReader(
         ImportTabularFile(
           sheets: [

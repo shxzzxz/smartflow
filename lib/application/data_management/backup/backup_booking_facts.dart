@@ -3,7 +3,10 @@ import '../../../core/money/currency.dart';
 import 'backup_models.dart';
 
 /// Validate the units of stored amounts, without replaying any transaction.
-void validateBackupBookingFacts(BackupSnapshot snapshot) {
+void validateBackupBookingFacts(
+  BackupSnapshot snapshot, {
+  required Currency baseCurrency,
+}) {
   final needed = <Object?, Set<Currency>>{};
   final stored = <Object?, Set<Currency>>{};
   Currency currency(BackupJson row) {
@@ -22,7 +25,7 @@ void validateBackupBookingFacts(BackupSnapshot snapshot) {
     }
   }
   for (final row in snapshot.rows(BackupTables.transactions)) {
-    needed[row['id']] = {ledgerBaseCurrency, currency(row)};
+    needed[row['id']] = {baseCurrency, currency(row)};
   }
   for (final table in [BackupTables.entries, BackupTables.transactionLines]) {
     for (final row in snapshot.rows(table)) {
@@ -40,7 +43,7 @@ void validateBackupBookingFacts(BackupSnapshot snapshot) {
     if (needed[id]?.contains(unit) != true ||
         !(stored[id] ??= {}).add(unit) ||
         rate is! String ||
-        (unit == ledgerBaseCurrency && rate != '1')) {
+        (unit == baseCurrency && rate != '1')) {
       throw BackupValidationException('交易 $id 的入账汇率记录无效。');
     }
     try {

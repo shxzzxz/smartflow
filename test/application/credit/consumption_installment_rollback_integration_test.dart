@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,6 +123,7 @@ void main() {
       await expectLater(
         () => service.createRefund(
           CreateConsumptionInstallmentRefundCommand(
+            bookingRates: testBookingRates(),
             contractId: 'purchase-contract',
             parentTransactionId: 'purchase-transaction',
             amount: const Money(minorUnits: 10000),
@@ -192,6 +194,7 @@ CreateConsumptionInstallmentCommand _command({
   InstallmentContractTerms? stageTerms,
 }) {
   return CreateConsumptionInstallmentCommand(
+    bookingRates: testBookingRates(),
     liabilityAccountId: 'credit',
     amount: const Money(minorUnits: 10000),
     categoryAllocations: const [

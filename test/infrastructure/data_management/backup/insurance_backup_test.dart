@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/backup_workflow.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
@@ -146,11 +147,17 @@ void main() {
       ]);
     });
 
-    final snapshot = await DriftBackupGateway(source).readSnapshot();
+    final snapshot = await DriftBackupGateway(
+      source,
+      baseCurrency: Currency.cny,
+    ).readSnapshot();
     expect(snapshot.rows('insured_people'), hasLength(2));
     expect(snapshot.rows('commercial_insurance_insured_people'), hasLength(2));
     expect(snapshot.rows('social_contribution_records'), hasLength(4));
-    await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
+    await replaceBackupSnapshot(
+      DriftBackupGateway(target, baseCurrency: Currency.cny),
+      snapshot,
+    );
     expect(
       snapshot.rows('commercial_insurances').single,
       isNot(contains('preExistingConditionDescription')),

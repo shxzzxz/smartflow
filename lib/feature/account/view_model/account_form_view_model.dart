@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import '../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -9,7 +11,6 @@ import '../../../application/analytics/analytics_command_api.dart';
 import '../../../application/ledger/ledger_query_api.dart' show AccountType;
 import '../../../core/error/app_exception.dart';
 import '../../../core/money/money.dart';
-import '../../../core/money/booking_rates.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/patch/patch.dart';
 import '../../../core/text/text_normalizer.dart';
@@ -61,6 +62,9 @@ class AccountFormViewModel extends _$AccountFormViewModel {
         _initializedState = _withBookingQuotes(
           _initializedState ??
               AccountFormState.initial(
+                bookingRates: BookingRates.baseOnly(
+                  ref.watch(ledgerBaseCurrencyProvider),
+                ),
                 view: view,
                 kind: _creationKind,
                 iconKey: _creationIconKey,
@@ -71,17 +75,25 @@ class AccountFormViewModel extends _$AccountFormViewModel {
     return ref.watch(accountViewProvider(accountId)).whenData((account) {
       if (account == null) return null;
       return _initializedState = _withBookingQuotes(
-        _initializedState ?? AccountFormState.fromAccount(account, view: view),
+        _initializedState ??
+            AccountFormState.fromAccount(
+              account,
+              view: view,
+              bookingRates: BookingRates.baseOnly(
+                ref.watch(ledgerBaseCurrencyProvider),
+              ),
+            ),
       );
     });
   }
 
   AccountFormState _withBookingQuotes(AccountFormState current) {
-    if (current.currency == ledgerBaseCurrency) return current;
+    if (current.bookingRates.isBase(current.currency)) return current;
     return current.copyWith(
       rateDraft: current.rateDraft.withQuotes(
         ref.watch(bookingQuotesProvider).value?.quotes ?? {},
         DateTime.now(),
+        baseCurrency: current.bookingRates.baseCurrency,
       ),
     );
   }
@@ -176,7 +188,6 @@ class AccountFormViewModel extends _$AccountFormViewModel {
 
   Future<SubmitOutcome> submit({
     Currency? currency,
-    BookingRates? bookingRates,
     required String nameText,
     required String openingBalanceText,
     required String creditLimitText,
@@ -190,7 +201,11 @@ class AccountFormViewModel extends _$AccountFormViewModel {
     final name = trimToNull(nameText);
     if (name == null) return _invalidCommand('请输入账户名称');
     final unit = currency ?? current.currency;
-    bookingRates ??= current.rateDraft.resolve({unit});
+    final bookingRates =
+        current.rateDraft.resolve({
+          unit,
+        }, baseCurrency: current.bookingRates.baseCurrency) ??
+        current.bookingRates;
     if (accountId != null && unit != current.initialValues.currency) {
       return _invalidCommand('不可更改已有账户币种');
     }
@@ -203,10 +218,10 @@ class AccountFormViewModel extends _$AccountFormViewModel {
     final initial =
         Money.tryParse(current.initialValues.openingBalance, currency: unit) ??
         Money.zero(unit);
-    if (openingBalance != initial &&
-        unit != ledgerBaseCurrency &&
-        bookingRates?.rates[unit] == null) {
-      return _invalidCommand('缺少 ${unit.code}→${ledgerBaseCurrency.code} 汇率');
+    if (openingBalance != initial && !bookingRates.rates.containsKey(unit)) {
+      return _invalidCommand(
+        '缺少 ${unit.code}→${current.bookingRates.baseCurrency.code} 汇率',
+      );
     }
     final creditLimit = _creditLimitForText(creditLimitText, current, unit);
     if (creditLimit == _invalidMoney) return _invalidCommand('请输入有效金额');
@@ -252,8 +267,8 @@ class AccountFormViewModel extends _$AccountFormViewModel {
     final next = update(current);
     _initializedState = next;
     state = AsyncValue.data(next);
-    if ((current.currency == ledgerBaseCurrency) !=
-        (next.currency == ledgerBaseCurrency)) {
+    if ((current.bookingRates.isBase(current.currency)) !=
+        (next.bookingRates.isBase(next.currency))) {
       ref.invalidateSelf();
     }
   }
@@ -283,7 +298,7 @@ class AccountFormViewModel extends _$AccountFormViewModel {
   }
 
   Future<void> _createAccount({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required AccountFormState formState,
     required String iconRef,
     required String name,
@@ -324,7 +339,7 @@ class AccountFormViewModel extends _$AccountFormViewModel {
   }
 
   Future<void> _editAccount({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required AccountFormState formState,
     required String iconRef,
     required String id,
@@ -424,6 +439,7 @@ class AccountFormViewModel extends _$AccountFormViewModel {
 
 class AccountFormState {
   const AccountFormState({
+    required this.bookingRates,
     required this.initialValues,
     required this.kind,
     required this.iconKey,
@@ -439,10 +455,12 @@ class AccountFormState {
   });
 
   factory AccountFormState.initial({
+    required BookingRates bookingRates,
     required AssetView view,
     AccountProfileKind kind = AccountProfileKind.fund,
     String? iconKey,
   }) => AccountFormState(
+    bookingRates: bookingRates,
     initialValues: const AccountFormInitialValues(),
     kind: kind,
     viewId: view.id,
@@ -454,7 +472,9 @@ class AccountFormState {
   factory AccountFormState.fromAccount(
     AccountView account, {
     required AssetView view,
+    required BookingRates bookingRates,
   }) => AccountFormState(
+    bookingRates: bookingRates,
     initialValues: AccountFormInitialValues.fromAccount(account),
     kind: account.kind,
     viewId: view.id,
@@ -467,6 +487,7 @@ class AccountFormState {
     submitting: false,
   );
 
+  final BookingRates bookingRates;
   final AccountFormInitialValues initialValues;
   final Currency? selectedCurrency;
   Currency get currency => selectedCurrency ?? initialValues.currency;
@@ -494,6 +515,7 @@ class AccountFormState {
     Object? groupId = _sentinel,
   }) {
     return AccountFormState(
+      bookingRates: bookingRates,
       selectedCurrency: selectedCurrency ?? this.selectedCurrency,
       rateDraft: rateDraft ?? this.rateDraft,
       initialValues: initialValues ?? this.initialValues,

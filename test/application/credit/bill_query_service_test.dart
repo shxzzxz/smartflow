@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_command_api.dart' as credit;
 import 'package:smartflow/application/credit/credit_query_api.dart'
@@ -382,6 +383,7 @@ class _Fixture {
 
 ledger.TransactionReadModel _transactionDetail() {
   final transaction = ledger.Transaction(
+    bookingRates: testBookingRates(),
     id: 'tx-root',
     businessPurpose: ledger.BusinessPurpose.debtRepayment,
     occurredAt: DateTime(2026, 6, 20),

@@ -6,9 +6,9 @@ import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
 import 'package:smartflow/domain/orchestration/valobj/advance_enums.dart';
 
 class CreateAdvanceWorkflowCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   CreateAdvanceWorkflowCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.amount,
     required this.scenario,
@@ -113,9 +113,9 @@ final class AccountAdvanceSceneTarget extends ExpenseSceneTarget {
 }
 
 class CreateExpenseSceneWorkflowCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   CreateExpenseSceneWorkflowCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.amount,
     required this.target,
@@ -178,9 +178,9 @@ class EditExpenseSceneWorkflowCommand {
 }
 
 class CreateAdvanceCollectionWorkflowCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   CreateAdvanceCollectionWorkflowCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.amount,
     required this.advanceTransactionId,
@@ -204,9 +204,9 @@ class CreateAdvanceCollectionWorkflowCommand {
 }
 
 class CreateAdvanceSettlementWorkflowCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   CreateAdvanceSettlementWorkflowCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.actualReceivedAmount,
     required this.advanceTransactionId,
@@ -283,9 +283,9 @@ class EditAdvanceSettlementWorkflowCommand {
 }
 
 class CreateAdvanceRefundWorkflowCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   CreateAdvanceRefundWorkflowCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.parentTransactionId,
     required this.amount,

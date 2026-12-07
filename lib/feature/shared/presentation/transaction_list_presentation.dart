@@ -2,7 +2,6 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money_formatter.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
 import 'package:smartflow/domain/credit/valobj/repayment_enums.dart';
@@ -398,7 +397,7 @@ TransactionRowPresentation buildTransactionRowPresentation({
 }) {
   final cashflowDelta = amountSource is TransactionCashflowImpactAmountSource
       ? Money(
-          currency: ledgerBaseCurrency,
+          currency: item.baseAmount.currency,
           minorUnits: amountSource.accountIds.fold<int>(0, (sum, id) {
             final type = accountLookup.find(id)?.type;
             final change =
@@ -419,7 +418,7 @@ TransactionRowPresentation buildTransactionRowPresentation({
   };
   final categoryAmount = switch (amountSource) {
     TransactionCategoryImpactAmountSource(:final accountIds) => Money(
-      currency: ledgerBaseCurrency,
+      currency: item.baseAmount.currency,
       minorUnits: accountIds.fold(
         0,
         (sum, id) =>

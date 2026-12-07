@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 import 'package:smartflow/application/analytics/analytics_command_api.dart';
 import 'package:smartflow/application/analytics/analytics_query_api.dart';
@@ -50,6 +51,7 @@ class FakeAssetViewQueryService implements AssetViewQueryService {
       Stream.value(
         statistics?.call(view) ??
             const AssetViewValuation(
+              baseCurrency: Currency.cny,
               assets: Money(minorUnits: 0),
               liabilities: Money(minorUnits: 0),
             ),

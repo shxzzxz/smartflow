@@ -163,7 +163,8 @@ CalendarMonthlySummaryPresentation buildCalendarMonthlySummaryPresentation(
         ..sort((a, b) => a.code.compareTo(b.code))) {
     metrics.add(
       CalendarMonthlySummaryMetricPresentation(
-        label: pendingByCurrency.length == 1 && currency == ledgerBaseCurrency
+        label:
+            pendingByCurrency.length == 1 && currency == summary.income.currency
             ? '待还'
             : '待还 ${currency.code}',
         amountText: formatMoney(

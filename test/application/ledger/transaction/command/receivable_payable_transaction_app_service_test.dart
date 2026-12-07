@@ -1,3 +1,5 @@
+import '../../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../../../helper/fake_book_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/transaction/command/transaction_command.dart';
@@ -26,6 +28,7 @@ void main() {
 
     final lending = await fixture.posting.createLending(
       CreateLendingCommand(
+        bookingRates: testBookingRates(),
         amount: Money.parse('200'),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'fund',
@@ -43,6 +46,7 @@ void main() {
 
     final collection = await fixture.posting.createReceivableCollection(
       CreateReceivableCollectionCommand(
+        bookingRates: testBookingRates(),
         principal: Money.parse('50'),
         interest: Money.parse('5'),
         receivableAccountId: 'receivable',
@@ -82,6 +86,7 @@ void main() {
       addTearDown(fixture.close);
       await fixture.posting.createLending(
         CreateLendingCommand(
+          bookingRates: testBookingRates(),
           amount: Money.parse('100'),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'fund',
@@ -90,6 +95,7 @@ void main() {
       );
       final badDebt = await fixture.posting.createBadDebt(
         CreateBadDebtCommand(
+          bookingRates: testBookingRates(),
           amount: Money.parse('40'),
           receivableAccountId: 'receivable',
           occurredAt: DateTime(2026, 8, 21),
@@ -140,6 +146,7 @@ void main() {
       addTearDown(fixture.close);
       await fixture.posting.createBorrowing(
         CreateBorrowingCommand(
+          bookingRates: testBookingRates(),
           amount: Money.parse('100'),
           liabilityAccountId: 'payable',
           receiveAccountId: 'fund',
@@ -148,6 +155,7 @@ void main() {
       );
       final relief = await fixture.posting.createDebtRelief(
         CreateDebtReliefCommand(
+          bookingRates: testBookingRates(),
           amount: Money.parse('40'),
           liabilityAccountId: 'payable',
           occurredAt: DateTime(2026, 8, 21),
@@ -190,6 +198,7 @@ void main() {
     for (final liabilityId in ['payable', 'loan']) {
       await fixture.posting.createBorrowing(
         CreateBorrowingCommand(
+          bookingRates: testBookingRates(),
           amount: Money.parse('100'),
           liabilityAccountId: liabilityId,
           receiveAccountId: 'fund',
@@ -198,6 +207,7 @@ void main() {
       );
       await fixture.posting.createRepayment(
         CreateRepaymentCommand(
+          bookingRates: testBookingRates(),
           principal: Money.parse('30'),
           liabilityAccountId: liabilityId,
           paidFromAccountId: 'fund',
@@ -268,11 +278,15 @@ class _Fixture {
       ),
     );
 
-    final transactions = DriftPostingRepository(database);
+    final transactions = DriftPostingRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
     final runner = DriftTransactionRunner(database);
     final resolver = DriftSystemAccountResolver(database);
     final ids = SequentialIdGenerator(prefix: 'receivable-payable');
     final writer = TransactionLedgerWriter(
+      baseCurrency: Currency.cny,
       bookRepository: FakeBookRepository(),
       transactionRunner: runner,
       transactionRepository: transactions,

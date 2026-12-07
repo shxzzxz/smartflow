@@ -32,21 +32,29 @@ void main() {
             accountId: 'cash',
             accountType: AccountType.asset,
             amountMinor: 7000,
+
+            currency: Currency.cny,
           ),
           AccountMetric(
             accountId: 'receivable',
             accountType: AccountType.asset,
             amountMinor: 3000,
+
+            currency: Currency.cny,
           ),
           AccountMetric(
             accountId: 'loan',
             accountType: AccountType.liability,
             amountMinor: 2000,
+
+            currency: Currency.cny,
           ),
           AccountMetric(
             accountId: 'overpaid-card',
             accountType: AccountType.liability,
             amountMinor: -500,
+
+            currency: Currency.cny,
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -145,6 +146,7 @@ TransactionBatchOperationAppService _service({
 
 Transaction _transaction(String id, BusinessPurpose purpose) {
   return Transaction(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: purpose,
     occurredAt: DateTime(2026, 1, 1),

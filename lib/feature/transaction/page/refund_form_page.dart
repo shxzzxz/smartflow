@@ -1,3 +1,4 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,7 +32,7 @@ class _RefundQuoteRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = historicalId;
-    final pair = '${unit.code}→${ledgerBaseCurrency.code}';
+    final pair = '${unit.code}→${ref.read(ledgerBaseCurrencyProvider).code}';
     final quote = id == null ? ref.watch(refundQuoteProvider(unit)) : null;
     final historical = id == null
         ? null
@@ -223,7 +224,8 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                         }
                       },
                     ),
-                    if (state.currency != ledgerBaseCurrency &&
+                    if (state.currency !=
+                            ref.read(ledgerBaseCurrencyProvider) &&
                         state.installmentContractId == null)
                       ValueListenableBuilder<TextEditingValue>(
                         valueListenable: _amountController,

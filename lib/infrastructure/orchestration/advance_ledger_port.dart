@@ -23,7 +23,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> postExpense({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     String? bookId,
     required amount,
     required categoryAllocations,
@@ -59,7 +59,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> postAdvance({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     String? bookId,
     required amount,
     required advanceAmount,
@@ -103,7 +103,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> postAdvanceCollection({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     String? bookId,
     required amount,
     required advanceTransactionId,
@@ -133,7 +133,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> postAdvanceSettlement({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     String? bookId,
     required actualReceivedAmount,
     required advanceTransactionId,
@@ -243,7 +243,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> postRefund({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     String? bookId,
     required parentTransactionId,
     required amount,

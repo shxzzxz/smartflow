@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,6 +52,7 @@ void main() {
       ..setPaidFromAccountId('cash');
 
     final outcome = await viewModel.submit(
+      bookingRates: testBookingRates(),
       principalText: '12.34',
       interestText: '',
       feeText: '',
@@ -112,7 +115,7 @@ void main() {
         command.principal,
         const Money(minorUnits: 1234, currency: Currency.usd),
       );
-      expect(command.bookingRates!.rates[Currency.usd], Rational.fromInt(7));
+      expect(command.bookingRates.rates[Currency.usd], Rational.fromInt(7));
     },
   );
 
@@ -161,6 +164,7 @@ void main() {
       ..setPaidFromAccountId('cash');
 
     final outcome = await viewModel.submit(
+      bookingRates: testBookingRates(),
       principalText: '0',
       interestText: '1',
       feeText: '',
@@ -187,6 +191,7 @@ void main() {
       ..setPaidFromAccountId('cash');
 
     final outcome = await viewModel.submit(
+      bookingRates: testBookingRates(),
       principalText: '0',
       interestText: '',
       feeText: '',
@@ -216,6 +221,7 @@ void main() {
       ..setPaidFromAccountId('cash');
 
     final outcome = await viewModel.submit(
+      bookingRates: testBookingRates(),
       principalText: '99',
       interestText: '',
       feeText: '',
@@ -273,6 +279,7 @@ void main() {
       ..setPaidFromAccountId('company')
       ..setOccurredAt(DateTime(2026, 10, 21, 10));
     final outcome = await viewModel.submit(
+      bookingRates: testBookingRates(),
       principalText: '40',
       interestText: '',
       feeText: '1',
@@ -318,6 +325,7 @@ void main() {
     final outcome = await container
         .read(provider.notifier)
         .submit(
+          bookingRates: testBookingRates(),
           principalText: '99',
           interestText: '',
           feeText: '',
@@ -367,6 +375,7 @@ void main() {
       final state = await container.read(provider.future);
       final notifier = container.read(provider.notifier);
       final outcome = await notifier.submit(
+        bookingRates: testBookingRates(),
         principalText: '10',
         interestText: '',
         feeText: '',
@@ -404,6 +413,7 @@ void main() {
     final notifier = container.read(provider.notifier);
 
     final outcome = await notifier.submit(
+      bookingRates: testBookingRates(),
       principalText: '0',
       interestText: '1',
       feeText: '',
@@ -430,6 +440,7 @@ void main() {
     final outcome = await container
         .read(provider.notifier)
         .submit(
+          bookingRates: testBookingRates(),
           principalText: state.principalText,
           interestText: state.interestText,
           feeText: state.feeText,
@@ -505,7 +516,7 @@ void main() {
         const Money(minorUnits: 1000, currency: Currency.jpy),
       );
       expect(
-        command.transactionInfo!.bookingRates!.rates[Currency.jpy],
+        command.transactionInfo!.bookingRates.rates[Currency.jpy],
         Rational(BigInt.one, BigInt.from(20)),
       );
     },
@@ -534,6 +545,7 @@ void main() {
       final outcome = await container
           .read(provider.notifier)
           .submit(
+            bookingRates: testBookingRates(),
             principalText: state.principalText,
             interestText: state.interestText,
             feeText: state.feeText,
@@ -565,6 +577,7 @@ void main() {
         await (container.read(
           provider.notifier,
         )..setCreateTransaction(false)).submit(
+          bookingRates: testBookingRates(),
           principalText: state.principalText,
           interestText: state.interestText,
           feeText: state.feeText,
@@ -595,6 +608,7 @@ void main() {
         fee: Money.zero(),
       );
     final outcome = await notifier.submit(
+      bookingRates: testBookingRates(),
       principalText: '0',
       interestText: '2',
       feeText: '0',
@@ -709,6 +723,7 @@ void main() {
       expect(loaded.feeText, '0.10');
       expect(loaded.discountText, '0.05');
       Future<SubmitOutcome> submit() => notifier.submit(
+        bookingRates: testBookingRates(),
         principalText: loaded.principalText,
         interestText: loaded.interestText,
         feeText: loaded.feeText,
@@ -777,6 +792,7 @@ void main() {
       discountText: '',
     );
     final outcome = await notifier.submit(
+      bookingRates: testBookingRates(),
       principalText: '60',
       interestText: '',
       feeText: '',
@@ -826,6 +842,7 @@ void main() {
           principal: const Money(minorUnits: 4000),
         );
       final outcome = await notifier.submit(
+        bookingRates: testBookingRates(),
         principalText: '60',
         interestText: '',
         feeText: '',
@@ -867,6 +884,7 @@ void main() {
         principal: const Money(minorUnits: 4000),
       );
     final outcome = await notifier.submit(
+      bookingRates: testBookingRates(),
       principalText: '60',
       interestText: '',
       feeText: '',
@@ -899,6 +917,7 @@ void main() {
     final outcome = await container
         .read(provider.notifier)
         .submit(
+          bookingRates: testBookingRates(),
           principalText: state.principalText,
           interestText: state.interestText,
           feeText: state.feeText,
@@ -998,6 +1017,7 @@ void main() {
     final state = await container.read(provider.future);
     final notifier = container.read(provider.notifier);
     final outcome = await notifier.submit(
+      bookingRates: testBookingRates(),
       principalText: state.principalText,
       interestText: '1',
       feeText: '2',
@@ -1052,7 +1072,7 @@ void main() {
         const Money(minorUnits: 1000, currency: Currency.usd),
       );
       expect(
-        command.transactionInfo.bookingRates!.rates[Currency.usd],
+        command.transactionInfo.bookingRates.rates[Currency.usd],
         Rational.fromInt(7),
       );
     },
@@ -1085,7 +1105,11 @@ void main() {
     final viewModel = container.read(provider.notifier)
       ..setReceiveAccountId('cash');
 
-    final outcome = await viewModel.submit(amountText: '8', noteText: '');
+    final outcome = await viewModel.submit(
+      bookingRates: testBookingRates(),
+      amountText: '8',
+      noteText: '',
+    );
 
     expect(outcome, isA<SubmitSuccess>());
     expect(posting.closeCommands.single.advanceTransactionId, 'parent');
@@ -1132,6 +1156,7 @@ ProviderContainer _container({
   final repaymentServices = repaymentAppService ?? _FakeRepaymentAppService();
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider.overrideWith(
@@ -1419,6 +1444,7 @@ Account _account(
 
 TransactionReadModel _repaymentDetail({String liabilityAccountId = 'payable'}) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'repayment-transaction',
     businessPurpose: BusinessPurpose.debtRepayment,
     occurredAt: DateTime(2026, 10, 20, 9),
@@ -1692,6 +1718,7 @@ credit_query.CreditAccountOverviewReadModel _creditOverview({
 
 TransactionReadModel _detail() {
   final transaction = Transaction(
+    bookingRates: testBookingRates(),
     id: 'parent',
     businessPurpose: BusinessPurpose.advance,
     occurredAt: DateTime(2026),
@@ -1770,6 +1797,7 @@ TransactionReadModel _detail() {
     ),
     children: [
       TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'refund',
         parentTransactionId: 'parent',
         businessPurpose: BusinessPurpose.refund,

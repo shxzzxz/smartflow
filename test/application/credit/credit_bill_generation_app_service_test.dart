@@ -1,3 +1,5 @@
+import '../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/infrastructure/database/app_database.dart'
     show BooksCompanion;
 import 'package:smartflow/infrastructure/ledger/repository/drift_book_repository.dart';
@@ -98,6 +100,7 @@ void main() {
               ),
           ],
           transactionInfo: RepaymentTransactionInfo(
+            bookingRates: testBookingRates(),
             bookId: 'book-c',
             paidFromAccountId: 'bank-book-test',
             occurredAt: DateTime(2026, 6, 6),
@@ -785,6 +788,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
       );
       await fixture.postingAppService.createBorrowing(
         CreateBorrowingCommand(
+          bookingRates: testBookingRates(),
           amount: const Money(minorUnits: 50000),
           liabilityAccountId: account.id,
           receiveAccountId: 'asset-cash',
@@ -1379,8 +1383,10 @@ class _Fixture {
   );
   late final DriftPostingRepository postingRepository = DriftPostingRepository(
     database,
+    baseCurrency: Currency.cny,
   );
   late final TransactionLedgerWriter ledgerWriter = TransactionLedgerWriter(
+    baseCurrency: Currency.cny,
     bookRepository: DriftBookRepository(database),
     transactionRunner: runner,
     transactionRepository: postingRepository,
@@ -1412,9 +1418,19 @@ class _Fixture {
   );
   late final TransactionQueryService transactionQueryService =
       TransactionQueryServiceImpl(
-        transactionRead: DriftTransactionReadRepository(database),
-        entryRead: DriftEntryReadRepository(database),
-        lineRead: DriftTransactionLineReadRepository(database),
+        baseCurrency: Currency.cny,
+        transactionRead: DriftTransactionReadRepository(
+          database,
+          baseCurrency: Currency.cny,
+        ),
+        entryRead: DriftEntryReadRepository(
+          database,
+          baseCurrency: Currency.cny,
+        ),
+        lineRead: DriftTransactionLineReadRepository(
+          database,
+          baseCurrency: Currency.cny,
+        ),
         accountQuery: accountQueryService,
         counterpartyRepository: FakeCounterpartyRepository(),
         metricsSource: DriftLedgerMetricsSource(database),
@@ -1427,6 +1443,7 @@ class _Fixture {
   Future<CreditLedgerAccountSnapshot> createCreditAccount() {
     return creditAccountAppService.createAccount(
       CreateCreditLiabilityAccountCommand(
+        bookingRates: testBookingRates(),
         name: 'Huabei',
         kind: CreditLiabilityAccountKind.credit,
         billingDay: 5,
@@ -1437,7 +1454,8 @@ class _Fixture {
 
   Future<CreditLedgerAccountSnapshot> createLoanAccount() {
     return creditAccountAppService.createAccount(
-      const CreateCreditLiabilityAccountCommand(
+      CreateCreditLiabilityAccountCommand(
+        bookingRates: testBookingRates(),
         name: 'Jiebei',
         kind: CreditLiabilityAccountKind.loan,
       ),
@@ -1533,6 +1551,7 @@ class _Fixture {
   }) {
     return postingAppService.createExpense(
       CreateExpenseCommand(
+        bookingRates: testBookingRates(),
         bookId: bookId,
         amount: amount,
         categoryAllocations: singleAllocation(
@@ -1557,6 +1576,7 @@ class _Fixture {
   }) {
     return postingAppService.createRefund(
       CreateRefundCommand(
+        bookingRates: testBookingRates(),
         bookId: bookId,
         amount: amount,
         parentTransactionId: parentTransactionId,

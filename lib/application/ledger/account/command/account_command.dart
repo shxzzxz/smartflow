@@ -4,9 +4,9 @@ import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
 
 class CreateAccountCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const CreateAccountCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.transactionBookId,
     required this.name,
     required this.type,

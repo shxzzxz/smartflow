@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -41,8 +42,9 @@ void main() {
       pickImage: () async =>
           PickedUserBusinessIcon(name: pickedName, bytes: await _pngBytes()),
     );
-    gateway = DriftBackupGateway(database);
+    gateway = DriftBackupGateway(database, baseCurrency: Currency.cny);
     service = BackupService(
+      baseCurrency: Currency.cny,
       gateway: gateway,
       transactionRunner: DriftTransactionRunner(database),
       assets: icons,
@@ -374,8 +376,12 @@ void main() {
       final package = await service.export();
       final target = createTestDatabase();
       addTearDown(target.close);
-      final targetGateway = DriftBackupGateway(target);
+      final targetGateway = DriftBackupGateway(
+        target,
+        baseCurrency: Currency.cny,
+      );
       final targetService = BackupService(
+        baseCurrency: Currency.cny,
         gateway: targetGateway,
         transactionRunner: DriftTransactionRunner(target),
       );
@@ -537,6 +543,7 @@ void main() {
         if (!controlled.release.isCompleted) controlled.release.complete();
       });
       final restoringService = BackupService(
+        baseCurrency: Currency.cny,
         gateway: gateway,
         transactionRunner: DriftTransactionRunner(database),
         assets: controlled,
@@ -615,6 +622,7 @@ void main() {
         );
         final runner = _FailingCommitRunner(database);
         final restoringService = BackupService(
+          baseCurrency: Currency.cny,
           gateway: gateway,
           transactionRunner: runner,
           assets: icons,

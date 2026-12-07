@@ -1,3 +1,4 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rational/rational.dart';
@@ -128,6 +129,9 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
       return AsyncValue.data(
         _initializedState ??= _withBookingQuotes(
           TransactionFormState.initial(
+            bookingRates: BookingRates.baseOnly(
+              ref.watch(ledgerBaseCurrencyProvider),
+            ),
             bookId: bookSelectionAsync.requireValue.currentBook.id,
             bookOptions: bookSelectionAsync.requireValue.books,
             canSelectBook: canSelectBook,
@@ -280,12 +284,16 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
       _update((current) => current.copyWith(bookId: bookId));
 
   TransactionFormState _withBookingQuotes(TransactionFormState current) {
-    if (current.bookingCurrencies.every((c) => c == ledgerBaseCurrency)) {
+    if (current.bookingCurrencies.every(current.bookingRates.isBase)) {
       return current;
     }
     final quotes = ref.watch(bookingQuotesProvider).value?.quotes ?? {};
     return current.copyWith(
-      rateDraft: current.rateDraft.withQuotes(quotes, DateTime.now()),
+      rateDraft: current.rateDraft.withQuotes(
+        quotes,
+        DateTime.now(),
+        baseCurrency: current.bookingRates.baseCurrency,
+      ),
     );
   }
 
@@ -295,7 +303,6 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
   );
 
   Future<SubmitOutcome> submit({
-    BookingRates? bookingRates,
     String? incomingText,
     required String amountText,
     required String noteText,
@@ -342,14 +349,17 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
     }
     final currencyError = _accountCurrencyError(current);
     if (currencyError != null) return _invalidCommand(currencyError);
-    final rates =
-        bookingRates ?? current.rateDraft.resolve(current.bookingCurrencies);
-    final missing = current.bookingCurrencies
-        .where((c) => rates?.rates[c] == null)
-        .firstOrNull;
-    if (missing != null) {
+    final rates = current.rateDraft.resolve(
+      current.bookingCurrencies,
+      baseCurrency: current.bookingRates.baseCurrency,
+    );
+    if (rates == null) {
+      final missing = current.rateDraft.missing(
+        current.bookingCurrencies,
+        baseCurrency: current.bookingRates.baseCurrency,
+      )!;
       return _invalidCommand(
-        '缺少 ${missing.code}→${ledgerBaseCurrency.code} 汇率',
+        '缺少 ${missing.code}→${current.bookingRates.baseCurrency.code} 汇率',
       );
     }
     current = current.copyWith(bookingRates: rates);
@@ -378,8 +388,10 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
         }
       }
       for (final c in {unit, other}) {
-        if (rates!.rates[c] == null) {
-          return _invalidCommand('缺少 ${c.code}→${ledgerBaseCurrency.code} 汇率');
+        if (rates.rates[c] == null) {
+          return _invalidCommand(
+            '缺少 ${c.code}→${current.bookingRates.baseCurrency.code} 汇率',
+          );
         }
       }
       current = current.copyWith(
@@ -579,8 +591,8 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
     );
     _initializedState = next;
     state = AsyncValue.data(next);
-    if (current.bookingCurrencies.any((c) => c != ledgerBaseCurrency) !=
-        next.bookingCurrencies.any((c) => c != ledgerBaseCurrency)) {
+    if (current.bookingCurrencies.any((c) => !current.bookingRates.isBase(c)) !=
+        next.bookingCurrencies.any((c) => !next.bookingRates.isBase(c))) {
       ref.invalidateSelf();
     }
   }

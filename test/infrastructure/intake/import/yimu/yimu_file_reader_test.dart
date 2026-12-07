@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -45,11 +46,15 @@ void main() {
   });
 
   test('Yimu parser explains how to import an XLS file', () {
-    final result = YimuImportParser(reader: YimuFileReader()).parse(
-      ImportBundle(
-        files: [ImportFilePayload(name: '账单.xls', bytes: Uint8List(0))],
-      ),
-    );
+    final result =
+        YimuImportParser(
+          bookingRates: testBookingRates(),
+          reader: YimuFileReader(),
+        ).parse(
+          ImportBundle(
+            files: [ImportFilePayload(name: '账单.xls', bytes: Uint8List(0))],
+          ),
+        );
 
     final issue = result.fileResults.single.fatalIssues.single;
     expect(issue.code, 'unsupported_file_format');
@@ -59,6 +64,7 @@ void main() {
 
   test('Yimu parser consumes CSV through the same source handler path', () {
     final parser = YimuImportParser(
+      bookingRates: testBookingRates(),
       reader: YimuFileReader(
         csvReader: const CsvFileReader(),
         xlsxReader: const _FakeReader(),
@@ -82,7 +88,10 @@ void main() {
   });
 
   test('Yimu parser consumes XLSX through the same source handler path', () {
-    final parser = YimuImportParser(reader: YimuFileReader());
+    final parser = YimuImportParser(
+      bookingRates: testBookingRates(),
+      reader: YimuFileReader(),
+    );
 
     final result = parser.parse(
       ImportBundle(

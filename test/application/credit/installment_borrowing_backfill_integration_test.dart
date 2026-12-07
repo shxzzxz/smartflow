@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +33,7 @@ void main() {
 
       final result = await service.createBorrowingTransaction(
         CreateDisbursementTransactionCommand(
+          bookingRates: testBookingRates(),
           contractId: 'contract-1',
           receiveAccountId: 'cash',
           occurredAt: DateTime(2026, 8, 20, 14, 30),
@@ -62,6 +64,7 @@ void main() {
     await expectLater(
       () => service.createBorrowingTransaction(
         CreateDisbursementTransactionCommand(
+          bookingRates: testBookingRates(),
           contractId: 'contract-1',
           receiveAccountId: 'cash',
           occurredAt: DateTime(2026, 6, 1),

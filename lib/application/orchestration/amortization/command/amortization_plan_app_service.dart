@@ -125,7 +125,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
       );
       final initialTransactionId = await _ledger.postTransfer(
         bookId: command.bookId,
-        bookingRates: command.bookingRates ?? BookingRates.baseOnly,
+        bookingRates: command.bookingRates,
         amount: command.total,
         outgoingAllocations: initialTransfer.outgoing,
         incomingAllocations: initialTransfer.incoming,
@@ -320,7 +320,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
       );
       final transferTransactionId = await _postReturnTransfer(
         bookId: command.bookId,
-        bookingRates: command.bookingRates ?? BookingRates.baseOnly,
+        bookingRates: command.bookingRates,
         plan: plan,
         amount: refundAmount,
         settlementAllocations: command.settlementAllocations,
@@ -649,7 +649,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
     final returnTransactionId = returnAmount.minorUnits > 0
         ? await _postReturnTransfer(
             bookId: returnBookId ?? command.bookId,
-            bookingRates: command.returnBookingRates ?? BookingRates.baseOnly,
+            bookingRates: command.returnBookingRates,
             plan: normalized,
             amount: returnAmount,
             settlementAllocations: command.settlementAllocations,

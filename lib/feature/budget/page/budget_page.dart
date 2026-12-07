@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../application/ledger/ledger_query_api.dart';
+import '../../../app/ledger_configuration_provider.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/time/month_key.dart';
 import '../../../design_system/theme/app_text_styles.dart';
@@ -790,9 +792,14 @@ class _BudgetMessage extends StatelessWidget {
 }
 
 class _BudgetAmountSheet extends StatefulWidget {
-  const _BudgetAmountSheet({required this.title, this.existing});
+  const _BudgetAmountSheet({
+    required this.title,
+    required this.currency,
+    this.existing,
+  });
 
   final String title;
+  final Currency currency;
   final BudgetProgress? existing;
 
   @override
@@ -835,9 +842,11 @@ class _BudgetAmountSheetState extends State<_BudgetAmountSheet> {
               MoneyPlainFormRow(
                 label: '预算金额',
                 controller: _controller,
-                hintText: '0.00',
+                currency: widget.currency,
+                hintText: Money.zero(widget.currency).format(),
                 requiredIndicator: true,
-                validator: validatePositiveMoneyText,
+                validator: (value) =>
+                    validatePositiveMoneyText(value, currency: widget.currency),
               ),
               const SizedBox(height: AppSpacing.space16),
               FilledButton(
@@ -862,7 +871,7 @@ class _BudgetAmountSheetState extends State<_BudgetAmountSheet> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final amount = Money.tryParse(_controller.text);
+    final amount = Money.tryParse(_controller.text, currency: widget.currency);
     if (amount == null) return;
     Navigator.of(context).pop(_BudgetEditorResult.save(amount));
   }
@@ -892,6 +901,8 @@ Future<void> _editBudget(
     builder: (_) => _BudgetAmountSheet(
       title: title ?? existing?.name ?? '设置总预算',
       existing: existing,
+      currency:
+          existing?.budget.currency ?? ref.read(ledgerBaseCurrencyProvider),
     ),
   );
   if (result == null || !context.mounted) return;

@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
@@ -860,6 +861,7 @@ TransactionDetailLoaded _build({
 }) {
   final detail = TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'child',
       parentTransactionId: parentTransactionId,
       businessPurpose: purpose,
@@ -1184,6 +1186,7 @@ BusinessActivityReadModel _advanceActivity({
     id: caseId,
   );
   final ownedTransaction = TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: transaction.id,
     businessPurpose: transaction.businessPurpose,
     occurredAt: transaction.occurredAt,
@@ -1221,6 +1224,7 @@ TransactionReadModel _activityTransaction({
   required String ownerId,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.transfer,
     occurredAt: DateTime(2026, 7, 23),
@@ -1237,6 +1241,7 @@ TransactionReadModel _child({
   required int amountMinor,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     parentTransactionId: 'child',
     businessPurpose: purpose,

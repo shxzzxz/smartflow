@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -114,6 +115,7 @@ void main() {
 
       final transaction = engine.createOpeningBalance(
         instruction: OpeningBalanceInstruction(
+          bookingRates: testBookingRates(),
           accountId: account.id,
           amount: Money.parse('100.00'),
           occurredAt: DateTime(2026, 5, 1),
@@ -135,6 +137,7 @@ void main() {
 
       final transaction = engine.createRepayment(
         RepaymentInstruction(
+          bookingRates: testBookingRates(),
           principal: Money.zero(),
           interest: Money.parse('1.00'),
           liabilityAccountId: 'loan',
@@ -263,6 +266,7 @@ void main() {
           ownerId: 'plan',
         );
         final current = TransferInstruction.simple(
+          bookingRates: testBookingRates(),
           amount: Money.parse('12.30'),
           fromAccountId: 'cash',
           toAccountId: 'bank',
@@ -301,6 +305,7 @@ void main() {
       );
       final transaction = engine.createTransfer(
         TransferInstruction.simple(
+          bookingRates: testBookingRates(),
           amount: Money.parse('100'),
           fromAccountId: 'cash',
           toAccountId: 'bank',
@@ -349,6 +354,7 @@ void main() {
         );
         final transaction = engine.createTransfer(
           TransferInstruction.simple(
+            bookingRates: testBookingRates(),
             amount: Money.parse('10000'),
             fromAccountId: 'cash',
             toAccountId: 'bank',
@@ -382,6 +388,7 @@ void main() {
       expect(
         () => engine.createTransfer(
           TransferInstruction.simple(
+            bookingRates: testBookingRates(),
             amount: Money.parse('100'),
             fromAccountId: 'cash',
             toAccountId: 'bank',
@@ -400,6 +407,7 @@ void main() {
       );
       final transaction = engine.createTransfer(
         TransferInstruction(
+          bookingRates: testBookingRates(),
           amount: const Money(minorUnits: 30000),
           outgoingAllocations: const [
             AccountAmountAllocation(
@@ -458,6 +466,7 @@ void main() {
       expect(
         () => engine.createTransfer(
           TransferInstruction(
+            bookingRates: testBookingRates(),
             amount: const Money(minorUnits: 30000),
             outgoingAllocations: const [
               AccountAmountAllocation(
@@ -484,6 +493,7 @@ void main() {
 
     test('repayment edit patch preserves posting time', () {
       final current = RepaymentInstruction(
+        bookingRates: testBookingRates(),
         principal: Money.parse('100.00'),
         liabilityAccountId: 'loan',
         paidFromAccountId: 'cash',
@@ -501,6 +511,7 @@ void main() {
 
     test('refund edit patch preserves posting time', () {
       final current = RefundInstruction(
+        bookingRates: testBookingRates(),
         parentTransactionId: 'parent',
         amount: Money.parse('12.30'),
         categoryAllocations: const [
@@ -623,6 +634,7 @@ void main() {
       );
       final advance = engine.createAdvance(
         AdvanceInstruction(
+          bookingRates: testBookingRates(),
           amount: Money.parse('100.00'),
           advanceAmount: Money.parse('100.00'),
           receivableAccountId: 'receivable',

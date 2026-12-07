@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -115,6 +116,7 @@ void main() {
 
 TransactionReadModel _transaction(String id, {String? ownerType}) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyExpense,
     occurredAt: DateTime(2026, 1),

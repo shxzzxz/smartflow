@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -164,6 +165,7 @@ void main() {
     ).thenAnswer((_) async => transaction);
     when(() => transactions.findTransactionById('advance')).thenAnswer(
       (_) async => Transaction(
+        bookingRates: testBookingRates(),
         id: 'advance',
         businessPurpose: BusinessPurpose.advance,
         occurredAt: DateTime(2026, 1),
@@ -223,6 +225,7 @@ TransactionReadModel _transaction({
   String? parentTransactionId,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     parentTransactionId: parentTransactionId,
     businessPurpose: purpose,

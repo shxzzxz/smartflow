@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +36,11 @@ void main() {
       expect(loaded.shortfallKind, AdvanceShortfallKind.selfBorne);
       expect(viewModel.state.value?.status, AdvanceFormStatus.loaded);
 
-      var outcome = await viewModel.submit(amountText: '30', noteText: '');
+      var outcome = await viewModel.submit(
+        bookingRates: testBookingRates(),
+        amountText: '30',
+        noteText: '',
+      );
 
       expect(
         outcome,
@@ -51,7 +57,11 @@ void main() {
       );
 
       viewModel.setSelfBorne(false);
-      outcome = await viewModel.submit(amountText: '30', noteText: '');
+      outcome = await viewModel.submit(
+        bookingRates: testBookingRates(),
+        amountText: '30',
+        noteText: '',
+      );
 
       expect(
         outcome,
@@ -189,6 +199,7 @@ ProviderContainer _container(
   final accounts = {cash.id: cash, receivable.id: receivable, food.id: food};
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider(
@@ -216,6 +227,7 @@ TransactionReadModel _advanceDetail({
 }) {
   final outstanding = Money(minorUnits: outstandingMinorUnits);
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'advance',
     businessPurpose: BusinessPurpose.advance,
     occurredAt: DateTime(2026, 10, 23),

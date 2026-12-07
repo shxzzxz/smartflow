@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import 'dart:async';
 
 import '../../../helper/book_selection_override.dart';
@@ -45,6 +47,7 @@ void main() {
       tester,
     ) async {
       final detail = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'purpose-icon',
         businessPurpose: scenario.$1,
         occurredAt: DateTime(2026, 10, 17),
@@ -55,6 +58,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            testLedgerConfigurationOverride(),
             bookSelectionTestOverride,
             bookListTestOverride,
             _detailContextOverride('purpose-icon', detail),
@@ -87,6 +91,7 @@ void main() {
     tester,
   ) async {
     final detail = TransactionReadModel(
+      bookingRates: testBookingRates(),
       id: 'lending',
       businessPurpose: BusinessPurpose.lending,
       occurredAt: DateTime(2026, 10, 17),
@@ -115,6 +120,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           _detailContextOverride('lending', detail),
@@ -163,6 +169,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           _detailContextOverride('tx-1', _detail()),
@@ -245,6 +252,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           _detailContextOverride('tx-advance', _combinedAdvanceDetail()),
@@ -278,6 +286,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           _detailContextOverride('transfer', _transferDetail()),
@@ -370,6 +379,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            testLedgerConfigurationOverride(),
             bookSelectionTestOverride,
             bookListTestOverride,
             _detailContextOverride('cross-transfer', detail),
@@ -406,6 +416,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     final detail = TransactionReadModel(
+      bookingRates: testBookingRates(),
       id: 'amortization-entry',
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 10, 17),
@@ -420,6 +431,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           _detailContextOverride(
@@ -513,6 +525,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            testLedgerConfigurationOverride(),
             bookSelectionTestOverride,
             bookListTestOverride,
             _detailContextOverride('tx-multi', _multiDetail()),
@@ -649,6 +662,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           _detailContextOverride('tx-many', _multiDetail(many: true)),
@@ -765,6 +779,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              testLedgerConfigurationOverride(),
               bookSelectionTestOverride,
               bookListTestOverride,
               transactionDetailReadModelProvider(
@@ -836,6 +851,7 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(480, 1300));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final child = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'child',
         parentTransactionId: 'parent',
         businessPurpose: BusinessPurpose.refund,
@@ -845,6 +861,7 @@ void main() {
         isExcludedFromBudget: false,
       );
       final parent = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'parent',
         businessPurpose: BusinessPurpose.dailyExpense,
         occurredAt: DateTime(2026, 10, 17),
@@ -855,6 +872,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            testLedgerConfigurationOverride(),
             bookSelectionTestOverride,
             bookListTestOverride,
             _detailContextOverride('child', child, parent: parent),
@@ -908,6 +926,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           _detailContextOverride('tx-1', _detail()),
@@ -990,6 +1009,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           _detailContextOverride('tx-advance', _advanceDetail()),
@@ -1186,6 +1206,7 @@ BusinessActivityReadModel _advanceActivity({
     id: ownerId,
   );
   final anchor = TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: transaction.id,
     businessPurpose: transaction.businessPurpose,
     occurredAt: transaction.occurredAt,
@@ -1294,6 +1315,7 @@ TransactionReadModel _detail({
 }) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'tx-1',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 1, 8),
@@ -1327,6 +1349,7 @@ TransactionReadModel _detail({
 TransactionReadModel _transferDetail() {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'transfer',
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 1, 1, 8),
@@ -1374,6 +1397,7 @@ TransactionReadModel _transferDetail() {
 TransactionReadModel _multiDetail({bool many = false}) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: many ? 'tx-many' : 'tx-multi',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 1, 8),
@@ -1474,6 +1498,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
 TransactionReadModel _advanceDetail() {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'tx-advance',
       businessPurpose: BusinessPurpose.advance,
       occurredAt: DateTime(2026, 1, 1, 8),
@@ -1523,6 +1548,7 @@ TransactionReadModel _combinedAdvanceDetail() {
   return detail.copyWith(
     children: [
       TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'refund',
         parentTransactionId: detail.id,
         businessPurpose: BusinessPurpose.refund,
@@ -1543,6 +1569,7 @@ TransactionReadModel _combinedAdvanceDetail() {
         ],
       ),
       TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'receipt',
         parentTransactionId: detail.id,
         businessPurpose: BusinessPurpose.advanceCollection,

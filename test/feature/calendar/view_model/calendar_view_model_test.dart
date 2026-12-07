@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -306,6 +308,7 @@ ProviderContainer _container(
 }) {
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       currentDateTimeProvider.overrideWith(
         (ref) => now ?? DateTime(2026, 1, 15, 9),
       ),
@@ -335,6 +338,7 @@ Future<void> _flush() async {
 
 TransactionReadModel _item(DateTime occurredAt, {String id = 'tx-1'}) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyIncome,
     occurredAt: occurredAt,

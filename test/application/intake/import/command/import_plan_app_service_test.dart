@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rational/rational.dart';
 import 'package:smartflow/application/intake/import/command/import_parser_registry.dart';
@@ -46,7 +47,7 @@ void main() {
 
   test('draft edit clears only parser issues repaired by edited fields', () {
     final service = _service();
-    final rates = BookingRates(ledgerBaseCurrency, {
+    final rates = BookingRates(Currency.cny, {
       Currency.usd: Rational.fromInt(7),
     });
     final group = ImportTransactionGroupDraft(
@@ -100,7 +101,7 @@ void main() {
       groupIndex: 0,
       edit: ImportDraftEdit(
         amount: Money.parse('25.00'),
-        bookingRates: BookingRates(ledgerBaseCurrency, {
+        bookingRates: BookingRates(Currency.cny, {
           Currency.usd: Rational.fromInt(8),
         }),
         occurredAt: DateTime(2026, 7, 22, 9),
@@ -112,7 +113,7 @@ void main() {
     final draft = editedGroup.topLevel as ImportTransferDraft;
     expect(draft.amount, Money.parse('25.00'));
     expect(draft.feeAmount, Money.parse('1.00'));
-    expect(draft.bookingRates?.rates[Currency.usd], Rational.fromInt(8));
+    expect(draft.bookingRates.rates[Currency.usd], Rational.fromInt(8));
     expect(draft.occurredAt, DateTime(2026, 7, 22, 9));
     expect(editedGroup.issues.map((issue) => issue.code), [
       'multi_currency_unsupported',
@@ -124,6 +125,7 @@ void main() {
     final service = _service();
     final group = ImportTransactionGroupDraft(
       topLevel: ImportExpenseDraft(
+        bookingRates: testBookingRates(),
         amount: Money.parse('70.00'),
         paidFrom: const ImportAccountReference.source(
           sourceEntityKey: 'account:cash',
@@ -138,6 +140,7 @@ void main() {
       ),
       children: [
         ImportRefundDraft(
+          bookingRates: testBookingRates(),
           amount: Money.parse('2.00'),
           refundTo: const ImportAccountReference.source(
             sourceEntityKey: 'account:cash',
@@ -174,7 +177,10 @@ void main() {
 ImportPlanAppServiceImpl _service() {
   return ImportPlanAppServiceImpl(
     parsers: ImportParserRegistry([
-      YimuImportParser(reader: const _UnusedReader()),
+      YimuImportParser(
+        bookingRates: testBookingRates(),
+        reader: const _UnusedReader(),
+      ),
     ]),
   );
 }

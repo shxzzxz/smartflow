@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -13,6 +14,7 @@ void main() {
       BusinessPurpose.advanceSettlement,
     ]) {
       final transaction = Transaction(
+        bookingRates: testBookingRates(),
         id: purpose.name,
         businessPurpose: purpose,
         occurredAt: DateTime(2026, 10, 28),
@@ -28,6 +30,7 @@ void main() {
 
   test('amountOf sums every line for the role', () {
     final transaction = Transaction(
+      bookingRates: testBookingRates(),
       id: 'receipt',
       businessPurpose: BusinessPurpose.advanceCollection,
       occurredAt: DateTime(2026, 7, 23),
@@ -46,6 +49,7 @@ void main() {
 
   test('accountAllocationsOf preserves every account-bearing line', () {
     final transaction = Transaction(
+      bookingRates: testBookingRates(),
       id: 'expense',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 7, 23),
@@ -87,6 +91,7 @@ void main() {
 
   test('accountAllocationsOf rejects a missing account consistently', () {
     final transaction = Transaction(
+      bookingRates: testBookingRates(),
       id: 'expense',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 7, 23),
@@ -179,6 +184,7 @@ Transaction _transaction({
   List<int> settlementAmounts = const [],
   int? receivableAmount,
 }) => Transaction(
+  bookingRates: testBookingRates(),
   id: id,
   parentTransactionId: parentId,
   businessPurpose: purpose,

@@ -1,3 +1,4 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import '../../../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -695,10 +696,12 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         () async {
           final service = ref.read(amortizationPlanAppServiceProvider);
           final planId = current.amortizationPlanId!;
-          final newReturn = historicalRefundId(current) == null;
-          final returnRates = newReturn && amount.minorUnits > 0
+          final priorRefundId = historicalRefundId(current);
+          final returnRates = priorRefundId == null
               ? await _refundRates(current.currency)
-              : null;
+              : (await ref.read(
+                  transactionDetailProvider(priorRefundId).future,
+                ))!.bookingRates;
           if (current.amortizationTermination) {
             if (current.editing) {
               await service.editTermination(
@@ -872,15 +875,15 @@ class RefundFormViewModel extends _$RefundFormViewModel {
   }
 
   Future<BookingRates> _refundRates(Currency unit) async {
-    if (unit == ledgerBaseCurrency) return BookingRates.baseOnly;
+    final baseCurrency = ref.read(ledgerBaseCurrencyProvider);
     final quote = await ref.read(refundQuoteProvider(unit).future);
     if (quote == null) {
       throw BusinessException(
         LedgerErrorCode.transactionInvalidCommand,
-        message: '缺少 ${unit.code}→${ledgerBaseCurrency.code} 退款汇率',
+        message: '缺少 ${unit.code}→${baseCurrency.code} 退款汇率',
       );
     }
-    return BookingRates(ledgerBaseCurrency, {unit: quote.rate});
+    return BookingRates(baseCurrency, {unit: quote.rate});
   }
 }
 

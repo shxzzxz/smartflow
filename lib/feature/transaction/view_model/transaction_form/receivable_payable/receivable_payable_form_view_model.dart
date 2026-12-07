@@ -133,7 +133,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
     required String amountText,
     required String interestText,
     required String noteText,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded) {
@@ -148,8 +148,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
       return _invalidCommand(current.accountMissingMessage);
     }
     if (current.transactionId == null &&
-        current.currency != ledgerBaseCurrency &&
-        bookingRates == null) {
+        !bookingRates.rates.containsKey(current.currency)) {
       return _invalidCommand('请补充 ${current.currency.code} 入账汇率');
     }
 
@@ -267,7 +266,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
     required String accountId,
     required String? receiveAccountId,
     required String? note,
-    required BookingRates? bookingRates,
+    required BookingRates bookingRates,
   }) async {
     final posting =
         ref.read(transactionPostingAppServiceProvider)

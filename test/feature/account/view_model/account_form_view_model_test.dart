@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,7 +59,7 @@ void main() {
           Money.parse('10', currency: Currency.usd),
         );
         expect(
-          command.bookingRates!.rateFor(Currency.usd),
+          command.bookingRates.rateFor(Currency.usd),
           BookingRates.decodeRate('7'),
         );
         model.setCurrency(Currency.jpy);
@@ -173,6 +174,7 @@ void main() {
         );
         final container = ProviderContainer(
           overrides: [
+            testLedgerConfigurationOverride(),
             ..._viewOverrides(),
             bookSelectionTestOverride,
             bookListTestOverride,
@@ -511,6 +513,7 @@ ProviderContainer _container(
 }) {
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       ..._viewOverrides(),
       bookSelectionTestOverride,
       bookListTestOverride,

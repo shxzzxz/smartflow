@@ -1,3 +1,5 @@
+import '../../helper/booking_context_fixtures.dart';
+import '../../helper/ledger_configuration_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'package:flutter/material.dart';
@@ -26,6 +28,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           amortizationPlanProvider(
             'plan',
           ).overrideWith((ref) => const Stream<AmortizationPlan?>.empty()),
@@ -305,6 +308,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           amortizationPlanProvider(
             plan.id,
           ).overrideWith((ref) => Stream.value(plan)),
@@ -351,6 +355,7 @@ Widget _app({
     for (final id in transactionIds)
       id: TransactionReadModel.fromTransaction(
         transaction: Transaction(
+          bookingRates: testBookingRates(),
           id: id,
           businessPurpose: BusinessPurpose.transfer,
           occurredAt: DateTime(2026, 1, 15),
@@ -363,6 +368,7 @@ Widget _app({
   };
   return ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       amortizationPlanProvider(
         plan.id,
       ).overrideWith((ref) => Stream.value(plan)),
@@ -403,6 +409,7 @@ AmortizationPlan _plan({int totalMinor = 10000, int recognitionCount = 1}) {
 TransactionReadModel _transaction(String id) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: id,
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 1, 15),

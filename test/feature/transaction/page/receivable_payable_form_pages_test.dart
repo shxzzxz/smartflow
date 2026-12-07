@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +44,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           accountQueryServiceProvider.overrideWithValue(
@@ -118,6 +120,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           accountQueryServiceProvider.overrideWithValue(
@@ -162,7 +165,7 @@ void main() {
       command.interest,
       const Money(minorUnits: 100, currency: Currency.usd),
     );
-    expect(command.bookingRates!.rateFor(Currency.usd), Rational.fromInt(7));
+    expect(command.bookingRates.rateFor(Currency.usd), Rational.fromInt(7));
   });
 
   testWidgets('bad debt and debt relief expose editable transaction dates', (
@@ -171,6 +174,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           accountsByIdProvider.overrideWithValue(
@@ -192,6 +196,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           accountsByIdProvider.overrideWithValue(

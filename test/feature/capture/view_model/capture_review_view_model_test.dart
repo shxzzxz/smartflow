@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import 'dart:async';
 
 import 'package:smartflow/app/recognition_rules_provider.dart';
@@ -368,6 +370,7 @@ void main() {
         ),
       ];
       final existing = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'existing',
         businessPurpose: BusinessPurpose.dailyExpense,
         occurredAt: time,
@@ -478,6 +481,7 @@ ProviderContainer _container(
   final transactionQuery = _TransactionQuery(transactions, previousAccounts);
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       _captureProvider.overrideWith(
         () => CaptureReviewViewModel('test-capture', now: () => _captureTime),
       ),

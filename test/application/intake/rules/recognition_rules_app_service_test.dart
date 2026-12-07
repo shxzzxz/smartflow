@@ -1,3 +1,5 @@
+import '../../../helper/ledger_configuration_override.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/backup_workflow.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -646,7 +648,7 @@ void main() {
       await service.delete('expense_food_tea');
       final before = await service.loadCatalog();
       final previous = await repository.loadConfiguration();
-      final gateway = DriftBackupGateway(database);
+      final gateway = DriftBackupGateway(database, baseCurrency: Currency.cny);
       final backup = await gateway.readSnapshot();
       expect(
         backup.preferences,
@@ -672,6 +674,7 @@ void main() {
     () async {
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           appDatabaseProvider.overrideWithValue(database),
           builtinRecognitionRuleCatalogProvider.overrideWithValue(builtins),
         ],

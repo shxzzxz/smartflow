@@ -1,3 +1,4 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rational/rational.dart';
@@ -28,21 +29,27 @@ class RepaymentBookingRateInput extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (currency == ledgerBaseCurrency) return const SizedBox.shrink();
+    final baseCurrency = ref.watch(ledgerBaseCurrencyProvider);
+    if (currency == baseCurrency) {
+      return FormField<void>(
+        onSaved: (_) => onSaved(BookingRates.baseOnly(baseCurrency)),
+        builder: (_) => const SizedBox.shrink(),
+      );
+    }
     final quote = referenceRate(
       original: currency,
-      base: ledgerBaseCurrency,
+      base: baseCurrency,
       asOf: DateTime.now(),
       quotes: ref.watch(bookingQuotesProvider).value?.quotes ?? {},
     );
     return FormField<Rational>(
       validator: (pinned) => pinned == null && quote == null
-          ? '缺少 ${currency.code}→${ledgerBaseCurrency.code} 汇率'
+          ? '缺少 ${currency.code}→${baseCurrency.code} 汇率'
           : null,
       onSaved: (pinned) {
         final rate = pinned ?? quote?.rate;
         if (rate != null) {
-          onSaved(BookingRates(ledgerBaseCurrency, {currency: rate}));
+          onSaved(BookingRates(baseCurrency, {currency: rate}));
         }
       },
       builder: (field) => ListenableBuilder(
@@ -68,7 +75,7 @@ class RepaymentBookingRateInput extends ConsumerWidget {
           final original = amount.minorUnits < 0 ? amount.abs() : amount;
           return BookingRateField(
             original: original,
-            base: ledgerBaseCurrency,
+            base: baseCurrency,
             quote: quote,
             pinned: field.value,
             onChanged: field.didChange,

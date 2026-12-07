@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -266,6 +268,7 @@ ProviderContainer _container(
 }) {
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       transactionFeedQueryServiceProvider.overrideWithValue(transactionService),
       accountQueryServiceProvider.overrideWithValue(accountService),
       ...overrides,
@@ -293,6 +296,7 @@ TransactionReadModel _item(
   int settlementDeltaMinor = -1234,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyExpense,
     occurredAt: occurredAt ?? DateTime(2026, 1, 1, 8, 30),

@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -42,7 +43,10 @@ void main() {
   });
 
   test('parses a CP936 export through the complete JD source path', () {
-    final parser = const JdImportParser(reader: reader);
+    final parser = JdImportParser(
+      bookingRates: testBookingRates(),
+      reader: reader,
+    );
     final result = parser.parse(
       ImportBundle(
         files: [

@@ -75,6 +75,7 @@ abstract interface class TransactionQueryService
 
 class TransactionQueryServiceImpl implements TransactionQueryService {
   const TransactionQueryServiceImpl({
+    required this.baseCurrency,
     required TransactionReadRepository transactionRead,
     required EntryReadRepository entryRead,
     required TransactionLineReadRepository lineRead,
@@ -87,6 +88,8 @@ class TransactionQueryServiceImpl implements TransactionQueryService {
        _accountQuery = accountQuery,
        _counterpartyRepository = counterpartyRepository,
        _metricsSource = metricsSource;
+
+  final Currency baseCurrency;
 
   final TransactionReadRepository _txRead;
   final EntryReadRepository _entryRead;
@@ -351,19 +354,19 @@ class TransactionQueryServiceImpl implements TransactionQueryService {
             debitAmount: Money(
               currency: account.type.isUserAccount
                   ? account.balance.currency
-                  : ledgerBaseCurrency,
+                  : baseCurrency,
               minorUnits: debitByAccountId[accountId] ?? 0,
             ),
             creditAmount: Money(
               currency: account.type.isUserAccount
                   ? account.balance.currency
-                  : ledgerBaseCurrency,
+                  : baseCurrency,
               minorUnits: creditByAccountId[accountId] ?? 0,
             ),
             netChange: Money(
               currency: account.type.isUserAccount
                   ? account.balance.currency
-                  : ledgerBaseCurrency,
+                  : baseCurrency,
               minorUnits:
                   balanceDeltaMinor(
                     accountType: account.type,
@@ -398,11 +401,11 @@ class TransactionQueryServiceImpl implements TransactionQueryService {
     );
     return CashflowSummary(
       income: Money(
-        currency: ledgerBaseCurrency,
+        currency: baseCurrency,
         minorUnits: result[AccountType.income] ?? 0,
       ),
       expense: Money(
-        currency: ledgerBaseCurrency,
+        currency: baseCurrency,
         minorUnits: result[AccountType.expense] ?? 0,
       ),
     );

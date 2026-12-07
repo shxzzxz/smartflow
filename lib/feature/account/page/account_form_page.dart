@@ -302,7 +302,7 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                               currency: _currency,
                             ),
                           ),
-                        if (_currency != ledgerBaseCurrency &&
+                        if (_currency != formState.bookingRates.baseCurrency &&
                             showsManualBalanceField(formState.kind))
                           ValueListenableBuilder(
                             valueListenable: _openingBalanceController,
@@ -325,7 +325,7 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                               }
                               return BookingRateField(
                                 original: delta,
-                                base: ledgerBaseCurrency,
+                                base: formState.bookingRates.baseCurrency,
                                 quote: formState.rateDraft.quotes[_currency],
                                 pinned:
                                     formState.rateDraft.confirmed[_currency],

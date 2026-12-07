@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/fake_book_repository.dart';
 import 'package:smartflow/application/ledger/transaction/command/transaction_ledger_writer.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
@@ -26,6 +28,7 @@ void main() {
       final transactions = _FakeTransactionRepository(runner);
       final accounts = _FakeAccountRepository(runner);
       final writer = TransactionLedgerWriter(
+        baseCurrency: Currency.cny,
         bookRepository: FakeBookRepository(),
         transactionRunner: runner,
         transactionRepository: transactions,
@@ -67,6 +70,7 @@ void main() {
       final transactions = _FakeTransactionRepository(runner);
       final accounts = _FakeAccountRepository(runner);
       final writer = TransactionLedgerWriter(
+        baseCurrency: Currency.cny,
         bookRepository: FakeBookRepository(),
         transactionRunner: runner,
         transactionRepository: transactions,
@@ -99,6 +103,7 @@ void main() {
       final transactions = _FakeTransactionRepository(runner);
       final accounts = _FakeAccountRepository(runner);
       final writer = TransactionLedgerWriter(
+        baseCurrency: Currency.cny,
         bookRepository: FakeBookRepository(),
         transactionRunner: runner,
         transactionRepository: transactions,
@@ -128,6 +133,7 @@ void main() {
     final runner = _TrackingRunner();
     final transactions = _FakeTransactionRepository(runner);
     final writer = TransactionLedgerWriter(
+      baseCurrency: Currency.cny,
       bookRepository: FakeBookRepository(),
       transactionRunner: runner,
       transactionRepository: transactions,
@@ -159,6 +165,7 @@ Transaction _transaction(
   String? counterpartyId,
 }) {
   return Transaction(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyExpense,
     occurredAt: DateTime(2026, 1, 1),

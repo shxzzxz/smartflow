@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
@@ -49,6 +50,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           unattributedRepaymentFormViewModelProvider(

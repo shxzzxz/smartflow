@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
@@ -316,6 +317,7 @@ void main() {
 
 TransactionReadModel _childTransaction() {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'refund-1',
     parentTransactionId: 'advance-tx',
     businessPurpose: BusinessPurpose.refund,
@@ -332,6 +334,7 @@ TransactionReadModel _childTransaction() {
 
 TransactionReadModel _amortizationTransaction(String id) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.transfer,
     occurredAt: DateTime(2026, 1, 15),
@@ -347,6 +350,7 @@ TransactionReadModel _amortizationTransaction(String id) {
 
 TransactionReadModel _installmentTransaction(BusinessPurpose purpose) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'tx-1',
     businessPurpose: purpose,
     occurredAt: DateTime(2026, 1, 15),
@@ -365,6 +369,7 @@ TransactionReadModel _repaymentTransaction({
   required String repaymentId,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.debtRepayment,
     occurredAt: DateTime(2026, 1, 15),

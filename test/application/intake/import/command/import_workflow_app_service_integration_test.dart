@@ -1,3 +1,5 @@
+import '../../../../helper/booking_context_fixtures.dart';
+import '../../../../helper/ledger_configuration_override.dart';
 import '../../../../helper/book_selection_override.dart';
 import '../../../../helper/fake_book_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_credit_bill_source_repository.dart';
@@ -102,6 +104,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('10.00', currency: Currency.usd),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:cash-usd',
@@ -133,7 +136,7 @@ void main() {
         isTrue,
       );
 
-      final rates = BookingRates(ledgerBaseCurrency, {
+      final rates = BookingRates(Currency.cny, {
         Currency.usd: Rational.fromInt(7),
       });
       final editedDraft = applyImportDraftEdit(
@@ -159,10 +162,11 @@ void main() {
       expect(transaction.currencyCode, Currency.usd.code);
       expect(transaction.primaryAmountMinor, 1000);
       expect(transaction.baseAmountMinor, 7000);
-      final storedRate = (await fixture.database
-              .select(fixture.database.transactionBookingRates)
-              .get())
-          .singleWhere((rate) => rate.currencyCode == Currency.usd.code);
+      final storedRate =
+          (await fixture.database
+                  .select(fixture.database.transactionBookingRates)
+                  .get())
+              .singleWhere((rate) => rate.currencyCode == Currency.usd.code);
       expect(storedRate.currencyCode, Currency.usd.code);
       expect(storedRate.rate, '7');
     },
@@ -568,6 +572,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportOpeningBalanceDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('500'),
               account: const ImportAccountReference.source(
                 sourceEntityKey: 'account:来源信用卡',
@@ -626,6 +631,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportOpeningBalanceDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('1000'),
               account: const ImportAccountReference.source(
                 sourceEntityKey: 'account:来源贷款',
@@ -708,6 +714,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('12'),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:cash',
@@ -771,6 +778,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('25.00'),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:new-wallet',
@@ -881,6 +889,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportInterestExpenseDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('2.00'),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: sharedSourceKey,
@@ -961,6 +970,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('18.00'),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:import-wallet',
@@ -1001,6 +1011,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('20.00'),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:import-wallet',
@@ -1052,6 +1063,7 @@ void main() {
       groups: [
         ImportTransactionGroupDraft(
           topLevel: ImportExpenseDraft(
+            bookingRates: testBookingRates(),
             amount: Money.parse('12.00'),
             paidFrom: const ImportAccountReference.unresolved(
               sourceEntityKey: missingKey,
@@ -1117,6 +1129,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('12.00'),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:regular',
@@ -1182,6 +1195,7 @@ void main() {
       groups: [
         ImportTransactionGroupDraft(
           topLevel: ImportOpeningBalanceDraft(
+            bookingRates: testBookingRates(),
             amount: Money.parse('100.00'),
             account: const ImportAccountReference.unresolved(
               sourceEntityKey: missingKey,
@@ -1359,6 +1373,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('27.00'),
               feeAmount: Money.parse('3.00'),
               fromAccount: const ImportAccountReference.source(
@@ -1435,6 +1450,7 @@ void main() {
           base.groups.first,
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('10'),
               fromAccount: _accountReference('cash'),
               toAccount: _accountReference('cash'),
@@ -1719,6 +1735,7 @@ void main() {
       groups: [
         ImportTransactionGroupDraft(
           topLevel: ImportBorrowingDraft(
+            bookingRates: testBookingRates(),
             amount: Money.parse('100'),
             liabilityAccount: const ImportAccountReference.source(
               sourceEntityKey: liabilityKey,
@@ -1787,6 +1804,7 @@ void main() {
       groups: [
         ImportTransactionGroupDraft(
           topLevel: ImportExpenseDraft(
+            bookingRates: testBookingRates(),
             amount: Money.parse('25.00'),
             paidFrom: const ImportAccountReference.unresolved(
               sourceEntityKey: missingKey,
@@ -1859,6 +1877,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('10.00'),
               fromAccount: const ImportAccountReference.source(
                 sourceEntityKey: 'account:cash',
@@ -1912,6 +1931,7 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
+              bookingRates: testBookingRates(),
               amount: Money.parse('10'),
               fromAccount: const ImportAccountReference.source(
                 sourceEntityKey: 'account:conflicted',
@@ -1954,6 +1974,7 @@ ImportViewModel _preparedViewModel(_Fixture fixture, ImportPlanReview review) {
   );
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       importWorkflowAppServiceProvider.overrideWithValue(fixture.service),
@@ -1999,9 +2020,13 @@ class _Fixture {
     final ids = SequentialIdGenerator(prefix: 'import');
     final runner = DriftTransactionRunner(database);
     final accounts = DriftAccountRepository(database);
-    final postings = DriftPostingRepository(database);
+    final postings = DriftPostingRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
     final systemAccounts = DriftSystemAccountResolver(database);
     final writer = TransactionLedgerWriter(
+      baseCurrency: Currency.cny,
       bookRepository: FakeBookRepository(),
       transactionRunner: runner,
       transactionRepository: postings,
@@ -2028,9 +2053,16 @@ class _Fixture {
       accounts: DriftAccountQueryRepository(database),
     );
     final transactionQuery = TransactionQueryServiceImpl(
-      transactionRead: DriftTransactionReadRepository(database),
-      entryRead: DriftEntryReadRepository(database),
-      lineRead: DriftTransactionLineReadRepository(database),
+      baseCurrency: Currency.cny,
+      transactionRead: DriftTransactionReadRepository(
+        database,
+        baseCurrency: Currency.cny,
+      ),
+      entryRead: DriftEntryReadRepository(database, baseCurrency: Currency.cny),
+      lineRead: DriftTransactionLineReadRepository(
+        database,
+        baseCurrency: Currency.cny,
+      ),
       accountQuery: accountQuery,
       counterpartyRepository: FakeCounterpartyRepository(),
       metricsSource: DriftLedgerMetricsSource(database),
@@ -2067,6 +2099,7 @@ class _Fixture {
       idGenerator: ids,
     );
     final ledger = LedgerImportPort(
+      baseCurrency: Currency.cny,
       posting: posting,
       editing: editing,
       transactions: transactionQuery,
@@ -2096,6 +2129,7 @@ class _Fixture {
       accounts: accounts,
       mappings: mappings,
       service: ImportWorkflowAppServiceImpl(
+        baseCurrency: Currency.cny,
         loadRules: loadRules,
         mappings: mappings,
         batches: DriftImportBatchRepository(database),
@@ -2163,6 +2197,7 @@ ImportParseResult _singleExpensePlan({
   groups: [
     ImportTransactionGroupDraft(
       topLevel: ImportExpenseDraft(
+        bookingRates: testBookingRates(),
         amount: Money.parse('25'),
         paidFrom: ImportAccountReference.source(
           sourceEntityKey: account.sourceEntityKey,
@@ -2207,6 +2242,7 @@ ImportParseResult _expenseRefundAndNoAccountIncomePlan() {
     groups: [
       ImportTransactionGroupDraft(
         topLevel: ImportExpenseDraft(
+          bookingRates: testBookingRates(),
           amount: Money.parse('70'),
           paidFrom: _accountReference('cash'),
           category: _expenseCategory,
@@ -2216,6 +2252,7 @@ ImportParseResult _expenseRefundAndNoAccountIncomePlan() {
         ),
         children: [
           ImportRefundDraft(
+            bookingRates: testBookingRates(),
             amount: Money.parse('2'),
             refundTo: _accountReference('cash'),
             occurredAt: DateTime(2026, 4, 4, 13),
@@ -2227,6 +2264,7 @@ ImportParseResult _expenseRefundAndNoAccountIncomePlan() {
       ),
       ImportTransactionGroupDraft(
         topLevel: ImportIncomeDraft(
+          bookingRates: testBookingRates(),
           amount: Money.parse('1500'),
           receiveAccount: const ImportAccountReference.explicitNone(),
           category: _incomeCategory,

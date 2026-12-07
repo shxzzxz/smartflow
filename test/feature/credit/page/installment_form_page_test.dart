@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,7 @@ void main() {
       );
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           installmentProductAppServiceProvider.overrideWithValue(products),
           accountsForSelectionPurposeProvider.overrideWith(
             (ref, purpose) => Stream.value(
@@ -122,6 +124,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           accountsForSelectionPurposeProvider.overrideWith(
             (ref, purpose) => Stream.value(switch (purpose) {
               AccountSelectionPurpose.repaymentTarget => [_loanAccount()],
@@ -254,6 +257,7 @@ void main() {
     (tester) async {
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           accountsForSelectionPurposeProvider.overrideWith(
             (ref, purpose) => Stream.value(switch (purpose) {
               AccountSelectionPurpose.repaymentTarget => [_loanAccount()],

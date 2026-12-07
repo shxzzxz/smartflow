@@ -1,3 +1,5 @@
+import '../../../helper/seed_booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -56,7 +58,10 @@ void main() {
       await _insertAccounts(database);
       await _insertTransactions(database);
 
-      final repository = DriftTransactionReadRepository(database);
+      final repository = DriftTransactionReadRepository(
+        database,
+        baseCurrency: Currency.cny,
+      );
       final rows = await repository
           .watchPage(
             TransactionPageQuery(
@@ -325,6 +330,7 @@ Future<void> _insertTransaction(
           sourceKind: SourceKind.manual,
         ),
       );
+  await seedBookingRates(database);
   await database.batch((batch) {
     batch.insertAll(
       database.entries,

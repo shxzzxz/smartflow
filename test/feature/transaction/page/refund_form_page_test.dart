@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'package:flutter/material.dart';
@@ -90,6 +92,7 @@ Widget _app({required AmortizationPlan plan, required bool termination}) {
   final accounts = {cash.id: cash, prepaid.id: prepaid, expense.id: expense};
   return ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       accountsForSelectionPurposeProvider(
         AccountSelectionPurpose.settlement,
       ).overrideWithValue(AsyncData([cash])),
@@ -137,6 +140,7 @@ AmortizationPlan _plan() {
 TransactionReadModel _detail(AmortizationPlan plan) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'amortization-tx',
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 1, 1),

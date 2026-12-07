@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,7 +54,7 @@ void main() {
         final command = service.refundCommands.single;
         final amount = command.categoryAllocations.single.amount;
         expect(amount, const Money(minorUnits: 1000, currency: Currency.usd));
-        expect(command.bookingRates!.book(amount).baseAmount, _money(7200));
+        expect(command.bookingRates.book(amount).baseAmount, _money(7200));
       },
     );
   }
@@ -297,7 +299,11 @@ void main() {
 
     final outcome = await container
         .read(provider.notifier)
-        .submit(amountText: '50', noteText: '');
+        .submit(
+          bookingRates: testBookingRates(),
+          amountText: '50',
+          noteText: '',
+        );
 
     expect(outcome, isA<SubmitSuccess>());
     final gaps = posting.closeCommands.single.gapExpenseAllocations;
@@ -315,7 +321,11 @@ void main() {
 
     final outcome = await container
         .read(provider.notifier)
-        .submit(amountText: '50', noteText: '');
+        .submit(
+          bookingRates: testBookingRates(),
+          amountText: '50',
+          noteText: '',
+        );
 
     expect(outcome, isA<SubmitFailure>());
     expect(posting.closeCommands, isEmpty);
@@ -666,6 +676,7 @@ ProviderContainer _container({
   };
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider(
@@ -865,6 +876,7 @@ TransactionReadModel _purchaseParentDetail() {
   ];
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'parent',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 6, 1),
@@ -895,6 +907,7 @@ TransactionReadModel _purchaseParentDetail() {
 TransactionReadModel _refundDetail() {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'refund',
       parentTransactionId: 'parent',
       businessPurpose: BusinessPurpose.refund,
@@ -934,6 +947,7 @@ TransactionReadModel _parentDetail({
 }) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'parent',
       businessPurpose: BusinessPurpose.advance,
       occurredAt: DateTime(2026, 7, 1),
@@ -980,6 +994,7 @@ TransactionReadModel _parentDetail({
 
 TransactionReadModel _child(String id, BusinessPurpose purpose, int amount) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     parentTransactionId: 'parent',
     businessPurpose: purpose,
@@ -1027,6 +1042,7 @@ ProviderContainer _amortizationContainer({
   };
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       refundQuoteProvider(Currency.usd).overrideWith(
         (ref) async => quoteAvailable
             ? (
@@ -1036,6 +1052,20 @@ ProviderContainer _amortizationContainer({
               )
             : null,
       ),
+      if (plan.termination?.returnTransactionId != null &&
+          plan.termination!.returnTransactionId != transactionId)
+        transactionDetailProvider(
+          plan.termination!.returnTransactionId!,
+        ).overrideWithValue(
+          AsyncData(
+            _amortizationDetail(
+              plan: plan,
+              transactionId: plan.termination!.returnTransactionId!,
+              occurredAt: plan.termination!.terminatedAt,
+              amount: plan.termination!.returnAmount,
+            ),
+          ),
+        ),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider(
@@ -1071,6 +1101,10 @@ TransactionReadModel _amortizationDetail({
 }) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: BookingRates(Currency.cny, {
+        if (plan.originalAmount.currency != Currency.cny)
+          plan.originalAmount.currency: BookingRates.decodeRate('7'),
+      }),
       id: transactionId,
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: occurredAt,

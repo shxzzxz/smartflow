@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/entity/account.dart';
@@ -67,6 +68,7 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       IncomeInstruction(
+        bookingRates: testBookingRates(),
         amount: const Money(minorUnits: 2300),
         categoryAllocations: const [
           AccountAmountAllocation(
@@ -107,6 +109,7 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       TransferInstruction.simple(
+        bookingRates: testBookingRates(),
         amount: const Money(minorUnits: 4500),
         fromAccountId: 'cash',
         toAccountId: 'bank',
@@ -118,6 +121,7 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       RepaymentInstruction(
+        bookingRates: testBookingRates(),
         principal: const Money(minorUnits: 5000),
         interest: const Money(minorUnits: 300),
         fee: const Money(minorUnits: 100),
@@ -131,6 +135,7 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       BorrowingInstruction(
+        bookingRates: testBookingRates(),
         amount: const Money(minorUnits: 6100),
         liabilityAccountId: 'liability',
         receiveAccountId: 'bank',
@@ -141,6 +146,7 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       LendingInstruction(
+        bookingRates: testBookingRates(),
         amount: const Money(minorUnits: 7200),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
@@ -151,6 +157,7 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       ReceivableCollectionInstruction(
+        bookingRates: testBookingRates(),
         principal: const Money(minorUnits: 7000),
         interest: const Money(minorUnits: 300),
         receivableAccountId: 'receivable',
@@ -162,6 +169,7 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       BadDebtInstruction(
+        bookingRates: testBookingRates(),
         amount: const Money(minorUnits: 8400),
         receivableAccountId: 'receivable',
         occurredAt: occurredAt,
@@ -173,6 +181,7 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       DebtReliefInstruction(
+        bookingRates: testBookingRates(),
         amount: const Money(minorUnits: 9500),
         liabilityAccountId: 'liability',
         occurredAt: occurredAt,
@@ -251,6 +260,7 @@ void main() {
       expense,
       engine.createIncome(
         IncomeInstruction(
+          bookingRates: testBookingRates(),
           amount: const Money(minorUnits: 1000),
           categoryAllocations: singleAllocation(
             accountId: 'salary',
@@ -265,6 +275,7 @@ void main() {
       ),
       engine.createTransfer(
         TransferInstruction.simple(
+          bookingRates: testBookingRates(),
           amount: const Money(minorUnits: 1000),
           fromAccountId: 'cash',
           toAccountId: 'bank',
@@ -309,6 +320,7 @@ void main() {
       ),
       engine.createRepayment(
         RepaymentInstruction(
+          bookingRates: testBookingRates(),
           principal: const Money(minorUnits: 1000),
           interest: const Money(minorUnits: 100),
           fee: const Money(minorUnits: 50),
@@ -321,6 +333,7 @@ void main() {
       ),
       engine.createBorrowing(
         BorrowingInstruction(
+          bookingRates: testBookingRates(),
           amount: const Money(minorUnits: 1000),
           liabilityAccountId: 'liability',
           receiveAccountId: 'bank',
@@ -329,6 +342,7 @@ void main() {
       ),
       engine.createLending(
         LendingInstruction(
+          bookingRates: testBookingRates(),
           amount: const Money(minorUnits: 1000),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'cash',
@@ -337,6 +351,7 @@ void main() {
       ),
       engine.createReceivableCollection(
         ReceivableCollectionInstruction(
+          bookingRates: testBookingRates(),
           principal: const Money(minorUnits: 1000),
           interest: const Money(minorUnits: 100),
           receivableAccountId: 'receivable',
@@ -347,6 +362,7 @@ void main() {
       ),
       engine.createBadDebt(
         BadDebtInstruction(
+          bookingRates: testBookingRates(),
           amount: const Money(minorUnits: 1000),
           receivableAccountId: 'receivable',
           occurredAt: occurredAt,
@@ -355,6 +371,7 @@ void main() {
       ),
       engine.createDebtRelief(
         DebtReliefInstruction(
+          bookingRates: testBookingRates(),
           amount: const Money(minorUnits: 1000),
           liabilityAccountId: 'liability',
           occurredAt: occurredAt,
@@ -363,6 +380,7 @@ void main() {
       ),
       engine.createOpeningBalance(
         instruction: OpeningBalanceInstruction(
+          bookingRates: testBookingRates(),
           accountId: asset.id,
           amount: const Money(minorUnits: 1000),
           occurredAt: occurredAt,
@@ -372,6 +390,7 @@ void main() {
       ),
       engine.createBalanceAdjustment(
         instruction: BalanceAdjustmentInstruction(
+          bookingRates: testBookingRates(),
           accountId: asset.id,
           targetBalance: const Money(minorUnits: 9000),
           occurredAt: occurredAt,

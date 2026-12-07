@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -18,6 +19,7 @@ void main() {
   late BackupPackage package;
   setUp(() async {
     package = await BackupService(
+      baseCurrency: Currency.cny,
       gateway: MemoryBackupGateway(createBackupSnapshot()),
       transactionRunner: const DirectTransactionRunner(),
     ).export(createdAt: DateTime.utc(2026, 1, 1));

@@ -102,23 +102,26 @@ class RestorePlan {
 /// Preserves stored facts and owns restore preparation, confirmation and commit.
 class BackupService {
   BackupService({
+    required Currency baseCurrency,
     required BackupSnapshotGateway gateway,
     required TransactionRunner transactionRunner,
     this.appVersion = 'unknown',
     BackupAssetStore? assets,
     Uuid? idGenerator,
-  }) : _gateway = gateway,
+  }) : _baseCurrency = baseCurrency,
+       _gateway = gateway,
        _transactionRunner = transactionRunner,
        _assets = assets,
        _idGenerator = idGenerator ?? const Uuid();
 
+  final Currency _baseCurrency;
   final BackupSnapshotGateway _gateway;
   final TransactionRunner _transactionRunner;
   final BackupAssetStore? _assets;
   final Uuid _idGenerator;
   final String appVersion;
-  String get baseCurrency => ledgerBaseCurrency.code;
-  int get minorUnit => ledgerBaseCurrency.digits;
+  String get baseCurrency => _baseCurrency.code;
+  int get minorUnit => _baseCurrency.digits;
 
   Future<BackupPackage> export({DateTime? createdAt}) async {
     final (snapshot, assets) = await _readCurrent();

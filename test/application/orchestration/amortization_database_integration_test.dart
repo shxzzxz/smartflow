@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import '../../helper/backup_workflow.dart';
 import '../../helper/fake_book_repository.dart';
 import 'dart:io';
@@ -49,10 +50,12 @@ void main() {
         Money usd(int minor) => Money(minorUnits: minor, currency: unit);
         List<AccountAmountAllocation> split(String id, int minor) =>
             singleAllocation(accountId: id, amount: usd(minor));
-        BookingRates rates(String rate) => BookingRates(ledgerBaseCurrency, {
-          unit: BookingRates.decodeRate(rate),
-        });
-        final transactions = DriftPostingRepository(fixture.database);
+        BookingRates rates(String rate) =>
+            BookingRates(Currency.cny, {unit: BookingRates.decodeRate(rate)});
+        final transactions = DriftPostingRepository(
+          fixture.database,
+          baseCurrency: Currency.cny,
+        );
         Future<void> verify(String id, int minor, int baseMinor) async {
           final transaction = (await transactions.findCompleteById(id))!;
           expect(transaction.primaryAmount, usd(minor));
@@ -98,7 +101,7 @@ void main() {
           id,
         ))!.periods.first.transactionId!;
         await verify(first, 1000, 7000);
-        CreateAmortizationRefundCommand refund(BookingRates? quote) =>
+        CreateAmortizationRefundCommand refund(BookingRates quote) =>
             CreateAmortizationRefundCommand(
               planId: id,
               bookingRates: quote,
@@ -108,7 +111,7 @@ void main() {
             );
         final count = await _ownerTransactionCount(fixture.database, id);
         await expectLater(
-          fixture.service.refund(refund(null)),
+          fixture.service.refund(refund(BookingRates.baseOnly(Currency.cny))),
           throwsA(anyOf(isA<ArgumentError>(), isA<BusinessException>())),
         );
         expect(await _ownerTransactionCount(fixture.database, id), count);
@@ -134,6 +137,7 @@ void main() {
         final closed = (await fixture.repository.findById(id))!;
         final edited = await fixture.service.editTermination(
           EditAmortizationTerminationCommand(
+            returnBookingRates: testBookingRates(),
             planId: id,
             terminationId: closed.termination!.id,
             terminatedAt: DateTime(2026, 2, 4),
@@ -153,6 +157,7 @@ void main() {
 
     final prepaidId = await fixture.service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
         total: _money(300000),
         fundingAllocations: const [
@@ -193,6 +198,7 @@ void main() {
 
     await fixture.service.terminate(
       TerminateAmortizationPlanCommand(
+        returnBookingRates: testBookingRates(),
         planId: prepaidId,
         terminatedAt: DateTime(2026, 2, 15),
         categoryReturnAllocations: const [
@@ -219,6 +225,7 @@ void main() {
 
     await fixture.service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.deferredIncome,
         total: _money(300000),
         fundingAllocations: singleAllocation(
@@ -248,7 +255,8 @@ void main() {
     );
     addTearDown(() => backupDirectory.delete(recursive: true));
     final backup = BackupService(
-      gateway: DriftBackupGateway(fixture.database),
+      baseCurrency: Currency.cny,
+      gateway: DriftBackupGateway(fixture.database, baseCurrency: Currency.cny),
       transactionRunner: DriftTransactionRunner(fixture.database),
     );
     final manifest = await writeBackup(backup, backupDirectory);
@@ -267,6 +275,7 @@ void main() {
 
     await fixture.service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
         total: _money(120000),
         fundingAllocations: singleAllocation(
@@ -398,6 +407,7 @@ void main() {
     await fixture.service.generateDue(DateTime(2026, 1, 31));
     await fixture.service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: singleAllocation(
           accountId: 'rent-expense',
@@ -465,6 +475,7 @@ void main() {
       final planId = await fixture.service.createPlan(_command());
       await fixture.service.terminate(
         TerminateAmortizationPlanCommand(
+          returnBookingRates: testBookingRates(),
           planId: planId,
           terminatedAt: DateTime(2026, 1, 31),
           categoryReturnAllocations: singleAllocation(
@@ -557,6 +568,7 @@ void main() {
     await fixture.service.generateDue(DateTime(2026, 1, 31));
     await fixture.service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: singleAllocation(
           accountId: 'rent-expense',
@@ -600,6 +612,7 @@ void main() {
 
     await fixture.service.updatePlan(
       UpdateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         total: _money(60000),
         fundingAllocations: singleAllocation(
@@ -646,6 +659,7 @@ void main() {
     final planId = await fixture.service.createPlan(_command());
     await fixture.service.terminate(
       TerminateAmortizationPlanCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminatedAt: DateTime(2026, 1, 31),
         categoryReturnAllocations: const [],
@@ -656,6 +670,7 @@ void main() {
     await expectLater(
       fixture.service.updatePlan(
         UpdateAmortizationPlanCommand(
+          bookingRates: testBookingRates(),
           planId: planId,
           total: _money(30000),
           fundingAllocations: singleAllocation(
@@ -717,6 +732,7 @@ void main() {
 
 CreateAmortizationPlanCommand _command() {
   return CreateAmortizationPlanCommand(
+    bookingRates: testBookingRates(),
     kind: AmortizationKind.prepaidExpense,
     total: _money(30000),
     fundingAllocations: singleAllocation(
@@ -876,11 +892,15 @@ class _Fixture {
       await accounts.create(account);
     }
 
-    final transactions = DriftPostingRepository(database);
+    final transactions = DriftPostingRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
     final runner = DriftTransactionRunner(database);
     final resolver = DriftSystemAccountResolver(database);
     final ids = SequentialIdGenerator(prefix: 'amortization');
     final writer = TransactionLedgerWriter(
+      baseCurrency: Currency.cny,
       bookRepository: FakeBookRepository(),
       transactionRunner: runner,
       transactionRepository: transactions,

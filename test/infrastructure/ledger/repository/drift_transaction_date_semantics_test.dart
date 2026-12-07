@@ -1,3 +1,5 @@
+import '../../../helper/seed_booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
@@ -53,7 +55,11 @@ void main() {
           ),
         ]);
       });
-      final transactions = DriftTransactionReadRepository(database);
+      await seedBookingRates(database);
+      final transactions = DriftTransactionReadRepository(
+        database,
+        baseCurrency: Currency.cny,
+      );
 
       final firstPage = await transactions
           .watchPage(const TransactionPageQuery(limit: 2))
@@ -87,7 +93,10 @@ void main() {
     await _insertAccounts(database);
     await _insertExpense(database);
 
-    final transactions = DriftTransactionReadRepository(database);
+    final transactions = DriftTransactionReadRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
     final page = await transactions
         .watchPage(
           TransactionPageQuery(
@@ -142,6 +151,7 @@ Future<void> _insertExpense(AppDatabase database) async {
           sourceKind: SourceKind.manual,
         ),
       );
+  await seedBookingRates(database);
   await database.batch((batch) {
     batch.insertAll(database.entries, [
       EntriesCompanion.insert(

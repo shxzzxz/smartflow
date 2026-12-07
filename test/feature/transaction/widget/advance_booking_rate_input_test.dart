@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookingQuotesProvider.overrideWith(
             (ref) => Stream.value((checkedAt: null, quotes: {})),
           ),

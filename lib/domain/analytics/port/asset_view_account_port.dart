@@ -4,9 +4,9 @@ import '../../../core/patch/patch.dart';
 import '../../../shared/account_profile/account_profile_kind.dart';
 
 class AssetViewAccountDraft {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const AssetViewAccountDraft({
-    this.bookingRates,
+    required this.bookingRates,
     required this.transactionBookId,
     required this.profile,
     required this.name,
@@ -31,9 +31,9 @@ class AssetViewAccountDraft {
 }
 
 class AssetViewAccountEdit {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const AssetViewAccountEdit({
-    this.bookingRates,
+    required this.bookingRates,
     required this.transactionBookId,
     required this.accountId,
     required this.profile,

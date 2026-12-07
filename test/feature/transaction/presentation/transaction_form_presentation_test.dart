@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -495,6 +496,7 @@ TransactionReadModel _detail({
     ...lines,
   ];
   final transaction = Transaction(
+    bookingRates: testBookingRates(),
     id: 'tx-1',
     businessPurpose: purpose,
     occurredAt: DateTime(2026, 1, 2, 8, 30),

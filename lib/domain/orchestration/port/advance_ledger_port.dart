@@ -8,7 +8,7 @@ import 'package:smartflow/domain/ledger/valobj/transaction_ownership.dart';
 
 abstract interface class AdvanceLedgerPort {
   Future<String> postExpense({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     String? bookId,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -24,7 +24,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> postAdvance({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     String? bookId,
     required Money amount,
     required Money advanceAmount,
@@ -44,7 +44,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> postAdvanceCollection({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     String? bookId,
     required Money amount,
     required String advanceTransactionId,
@@ -58,7 +58,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> postAdvanceSettlement({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     String? bookId,
     required Money actualReceivedAmount,
     required String advanceTransactionId,
@@ -110,7 +110,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> postRefund({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     String? bookId,
     required String parentTransactionId,
     required Money amount,

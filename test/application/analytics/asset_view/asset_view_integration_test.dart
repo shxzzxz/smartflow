@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/backup_workflow.dart';
 import 'package:rational/rational.dart';
 import 'package:smartflow/core/money/currency.dart';
@@ -47,7 +49,10 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     container = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: [
+        testLedgerConfigurationOverride(),
+        appDatabaseProvider.overrideWithValue(db),
+      ],
     );
     views = DriftAssetViewRepository(db);
     service = container.read(assetViewAppServiceProvider);
@@ -59,6 +64,7 @@ void main() {
       int balance,
     ) => ledger.createAccount(
       CreateAccountCommand(
+        bookingRates: testBookingRates(),
         transactionBookId: Book.dailyId,
         name: name,
         type: profile.accountType,
@@ -527,7 +533,10 @@ void main() {
       'account and view writes roll back together after a view save fails for ${profile.name}',
       () async {
         final view = await createView('日常', [cash.id]);
-        final before = await DriftBackupGateway(db).readSnapshot();
+        final before = await DriftBackupGateway(
+          db,
+          baseCurrency: Currency.cny,
+        ).readSnapshot();
         final failing = AssetViewAccountAppServiceImpl(
           views: _FailingViews(views),
           accounts: FinancialAssetViewAccounts(
@@ -546,7 +555,10 @@ void main() {
           ),
           throwsA(isA<StateError>()),
         );
-        final after = await DriftBackupGateway(db).readSnapshot();
+        final after = await DriftBackupGateway(
+          db,
+          baseCurrency: Currency.cny,
+        ).readSnapshot();
         for (final table in [
           'accounts',
           'transactions',
@@ -586,6 +598,7 @@ void main() {
               viewId: first.id,
               groupId: Patch.set(target),
               account: AssetViewAccountEdit(
+                bookingRates: testBookingRates(),
                 transactionBookId: Book.dailyId,
                 accountId: cash.id,
                 profile: AccountProfileKind.fund,
@@ -653,7 +666,8 @@ void main() {
       );
       addTearDown(() => directory.delete(recursive: true));
       final backup = BackupService(
-        gateway: DriftBackupGateway(db),
+        baseCurrency: Currency.cny,
+        gateway: DriftBackupGateway(db, baseCurrency: Currency.cny),
         transactionRunner: DriftTransactionRunner(db),
       );
       await writeBackup(backup, directory);
@@ -678,11 +692,15 @@ void main() {
         );
         addTearDown(() => directory.delete(recursive: true));
         final backup = BackupService(
-          gateway: DriftBackupGateway(db),
+          baseCurrency: Currency.cny,
+          gateway: DriftBackupGateway(db, baseCurrency: Currency.cny),
           transactionRunner: DriftTransactionRunner(db),
         );
         await writeBackup(backup, directory);
-        final snapshot = await DriftBackupGateway(db).readSnapshot();
+        final snapshot = await DriftBackupGateway(
+          db,
+          baseCurrency: Currency.cny,
+        ).readSnapshot();
         await _writeTable(directory, 'account_groups', [
           {
             'id': 'old-fund',
@@ -805,6 +823,7 @@ void main() {
 
 AssetViewAccountDraft _draft(String name, AccountProfileKind profile) =>
     AssetViewAccountDraft(
+      bookingRates: testBookingRates(),
       transactionBookId: Book.dailyId,
       profile: profile,
       name: name,

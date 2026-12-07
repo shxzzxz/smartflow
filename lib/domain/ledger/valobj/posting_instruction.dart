@@ -18,7 +18,7 @@ sealed class PostingInstruction {
 
 class ExpenseInstruction extends PostingInstruction {
   ExpenseInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -35,7 +35,7 @@ class ExpenseInstruction extends PostingInstruction {
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
   final Money amount;
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   final List<AccountAmountAllocation> categoryAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
   final DateTime occurredAt;
@@ -99,7 +99,7 @@ class ExpenseInstruction extends PostingInstruction {
 
 class IncomeInstruction extends PostingInstruction {
   IncomeInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -116,7 +116,7 @@ class IncomeInstruction extends PostingInstruction {
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
   final Money amount;
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   final List<AccountAmountAllocation> categoryAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
   final DateTime occurredAt;
@@ -179,9 +179,9 @@ class IncomeInstruction extends PostingInstruction {
 }
 
 class AdvanceInstruction extends PostingInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   AdvanceInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     Money? advanceAmount,
@@ -282,9 +282,9 @@ class AdvanceInstruction extends PostingInstruction {
 }
 
 class RefundInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   RefundInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.parentTransactionId,
     required this.amount,
@@ -312,9 +312,9 @@ class RefundInstruction {
 }
 
 class AdvanceSettlementInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   AdvanceSettlementInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.advanceTransactionId,
     required this.actualReceivedAmount,
@@ -355,7 +355,7 @@ class TransferInstruction extends PostingInstruction {
       bookingRates.book(incomingAmount).baseAmount -
       bookingRates.book(amount).baseAmount;
   TransferInstruction({
-    BookingRates? bookingRates,
+    required this.bookingRates,
     Money? incomingAmount,
     super.bookId,
     required this.amount,
@@ -371,12 +371,12 @@ class TransferInstruction extends PostingInstruction {
     this.isExcludedFromStats = false,
     this.isExcludedFromBudget = false,
     this.sourceKind = SourceKind.manual,
-  }) : bookingRates = bookingRates ?? BookingRates.baseOnly,
-       incomingAmount = incomingAmount ?? amount,
+  }) : incomingAmount = incomingAmount ?? amount,
        outgoingAllocations = List.unmodifiable(outgoingAllocations),
        incomingAllocations = List.unmodifiable(incomingAllocations);
 
   factory TransferInstruction.simple({
+    required BookingRates bookingRates,
     String? bookId,
     required Money amount,
     required String fromAccountId,
@@ -393,6 +393,7 @@ class TransferInstruction extends PostingInstruction {
     SourceKind sourceKind = SourceKind.manual,
   }) {
     return TransferInstruction(
+      bookingRates: bookingRates,
       bookId: bookId,
       amount: amount,
       outgoingAllocations: singleAllocation(
@@ -477,9 +478,9 @@ class TransferInstruction extends PostingInstruction {
 }
 
 class AdvanceCollectionInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   AdvanceCollectionInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.advanceTransactionId,
     required this.amount,
@@ -509,9 +510,9 @@ class AdvanceCollectionInstruction {
 }
 
 class RepaymentInstruction extends PostingInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const RepaymentInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     super.bookId,
     required this.principal,
     required this.liabilityAccountId,
@@ -580,9 +581,9 @@ class RepaymentInstruction extends PostingInstruction {
 }
 
 class BorrowingInstruction extends PostingInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const BorrowingInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required this.liabilityAccountId,
@@ -640,9 +641,9 @@ class BorrowingInstruction extends PostingInstruction {
 }
 
 class LendingInstruction extends PostingInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const LendingInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required this.receivableAccountId,
@@ -671,9 +672,9 @@ class LendingInstruction extends PostingInstruction {
 }
 
 class ReceivableCollectionInstruction extends PostingInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const ReceivableCollectionInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     super.bookId,
     required this.principal,
     required this.receivableAccountId,
@@ -704,9 +705,9 @@ class ReceivableCollectionInstruction extends PostingInstruction {
 }
 
 class BadDebtInstruction extends PostingInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const BadDebtInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required this.receivableAccountId,
@@ -737,9 +738,9 @@ class BadDebtInstruction extends PostingInstruction {
 }
 
 class DebtReliefInstruction extends PostingInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const DebtReliefInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required this.liabilityAccountId,
@@ -768,9 +769,9 @@ class DebtReliefInstruction extends PostingInstruction {
 }
 
 class OpeningBalanceInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const OpeningBalanceInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.accountId,
     required this.amount,
@@ -792,9 +793,9 @@ class OpeningBalanceInstruction {
 }
 
 class BalanceAdjustmentInstruction {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const BalanceAdjustmentInstruction({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.accountId,
     required this.targetBalance,

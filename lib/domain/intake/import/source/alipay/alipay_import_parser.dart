@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import '../../import_models.dart';
 import '../../port/import_file_reader.dart';
 import '../../port/import_source_parser.dart';
@@ -9,6 +10,7 @@ import 'alipay_file_type.dart';
 /// Deterministic, side-effect-free parser for an Alipay transaction CSV.
 class AlipayImportParser implements ImportSourceParser {
   const AlipayImportParser({
+    required this.bookingRates,
     required ImportFileReader reader,
     AlipayBillFileHandler fileHandler = const AlipayBillFileHandler(),
     ImportPlanAssembler assembler = const ImportPlanAssembler(),
@@ -17,6 +19,8 @@ class AlipayImportParser implements ImportSourceParser {
        _assembler = assembler;
 
   static const fingerprintVersion = alipayFingerprintVersion;
+
+  final BookingRates bookingRates;
 
   final ImportFileReader _reader;
   final AlipayBillFileHandler _fileHandler;
@@ -123,7 +127,7 @@ class AlipayImportParser implements ImportSourceParser {
       sheet: sheet,
     );
     final executions = ParseUnitPlan([
-      const AlipayBillParseUnit(),
+      AlipayBillParseUnit(bookingRates: bookingRates),
     ]).execute({AlipayFileType.bill.descriptor: fact});
     return _assembler.assemble(
       source: source,

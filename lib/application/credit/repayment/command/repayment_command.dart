@@ -6,7 +6,7 @@ import 'repayment_amount_dto.dart';
 
 class RepaymentTransactionInfo {
   const RepaymentTransactionInfo({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.paidFromAccountId,
     required this.occurredAt,
@@ -14,7 +14,7 @@ class RepaymentTransactionInfo {
     this.note,
   });
 
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   final String? bookId;
   final String paidFromAccountId;
   final DateTime occurredAt;

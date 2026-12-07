@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -49,6 +50,7 @@ void main() {
           await tester.pumpWidget(
             ProviderScope(
               overrides: [
+                testLedgerConfigurationOverride(),
                 testAppDatabaseOverride(),
                 builtinRecognitionRuleCatalogProvider.overrideWithValue(
                   RecognitionRuleCatalog(rules: const []),

@@ -1,3 +1,4 @@
+import '../../../../core/money/currency.dart';
 import '../../../../core/money/money.dart';
 import '../../../../core/time/month_key.dart';
 import 'budget_read_models.dart';
@@ -8,9 +9,10 @@ abstract interface class BudgetQueryService {
 }
 
 class BudgetQueryServiceImpl implements BudgetQueryService {
-  const BudgetQueryServiceImpl(this._source);
+  const BudgetQueryServiceImpl(this._source, {required this.baseCurrency});
 
   final BudgetQuerySource _source;
+  final Currency baseCurrency;
 
   @override
   Stream<MonthlyBudgetReport> watchMonthlyReport(MonthKey month) {
@@ -37,16 +39,15 @@ class BudgetQueryServiceImpl implements BudgetQueryService {
       snapshot.budgets,
       (item) => item.categoryId == null,
     );
-    final totalBudget =
-        totalSetting == null
-            ? null
-            : _toProgress(
-              setting: totalSetting,
-              name: '总预算',
-              dailyUsage: snapshot.dailyUsage,
-              previousMonthDailyUsage: snapshot.previousMonthDailyUsage,
-              previousYearDailyUsage: snapshot.previousYearDailyUsage,
-            );
+    final totalBudget = totalSetting == null
+        ? null
+        : _toProgress(
+            setting: totalSetting,
+            name: '总预算',
+            dailyUsage: snapshot.dailyUsage,
+            previousMonthDailyUsage: snapshot.previousMonthDailyUsage,
+            previousYearDailyUsage: snapshot.previousYearDailyUsage,
+          );
 
     final settingsByRoot = <String, List<BudgetSettingRow>>{};
     for (final setting in snapshot.budgets) {
@@ -78,19 +79,17 @@ class BudgetQueryServiceImpl implements BudgetQueryService {
           name: root.name,
           iconKey: root.iconKey,
           sortOrder: settings.first.sortOrder,
-          rootBudget:
-              rootSetting == null
-                  ? null
-                  : _toProgress(
-                    setting: rootSetting,
-                    name: root.name,
-                    iconKey: root.iconKey,
-                    categoryIds: rootScope,
-                    dailyUsage: snapshot.dailyUsage,
-                    previousMonthDailyUsage:
-                        snapshot.previousMonthDailyUsage,
-                    previousYearDailyUsage: snapshot.previousYearDailyUsage,
-                  ),
+          rootBudget: rootSetting == null
+              ? null
+              : _toProgress(
+                  setting: rootSetting,
+                  name: root.name,
+                  iconKey: root.iconKey,
+                  categoryIds: rootScope,
+                  dailyUsage: snapshot.dailyUsage,
+                  previousMonthDailyUsage: snapshot.previousMonthDailyUsage,
+                  previousYearDailyUsage: snapshot.previousYearDailyUsage,
+                ),
           childBudgets: [
             for (final setting in childSettings)
               if (categoriesById[setting.categoryId] case final child?)
@@ -108,10 +107,9 @@ class BudgetQueryServiceImpl implements BudgetQueryService {
       );
     }
     groups.sort(
-      (left, right) =>
-          left.sortOrder != right.sortOrder
-              ? left.sortOrder.compareTo(right.sortOrder)
-              : left.id.compareTo(right.id),
+      (left, right) => left.sortOrder != right.sortOrder
+          ? left.sortOrder.compareTo(right.sortOrder)
+          : left.id.compareTo(right.id),
     );
     return MonthlyBudgetReport(
       month: month,
@@ -140,8 +138,8 @@ class BudgetQueryServiceImpl implements BudgetQueryService {
       categoryId: setting.categoryId,
       name: name,
       iconKey: iconKey,
-      budget: Money(minorUnits: budgetMinor),
-      spent: trend.isEmpty ? Money.zero() : trend.last.spent,
+      budget: Money(minorUnits: budgetMinor, currency: baseCurrency),
+      spent: trend.isEmpty ? Money.zero(baseCurrency) : trend.last.spent,
       sortOrder: setting.sortOrder,
       trend: trend,
       previousMonthTrend: _buildTrend(
@@ -182,8 +180,11 @@ class BudgetQueryServiceImpl implements BudgetQueryService {
       trend.add(
         BudgetTrendPoint(
           date: date,
-          spent: Money(minorUnits: cumulative),
-          remaining: Money(minorUnits: budgetMinor - cumulative),
+          spent: Money(minorUnits: cumulative, currency: baseCurrency),
+          remaining: Money(
+            minorUnits: budgetMinor - cumulative,
+            currency: baseCurrency,
+          ),
         ),
       );
     }

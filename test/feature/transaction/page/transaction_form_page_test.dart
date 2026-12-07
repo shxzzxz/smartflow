@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'dart:async';
 
@@ -471,10 +473,10 @@ void main() {
       final command = service.commands.single;
       expect(command.amount, Money.parse('10', currency: Currency.eur));
       expect(
-        command.bookingRates!.rateFor(Currency.eur),
+        command.bookingRates.rateFor(Currency.eur),
         BookingRates.decodeRate('15/2'),
       );
-      expect(command.bookingRates!.rates.containsKey(Currency.usd), isFalse);
+      expect(command.bookingRates.rates.containsKey(Currency.usd), isFalse);
     },
   );
 
@@ -565,14 +567,14 @@ void main() {
         Money.parse('100', currency: Currency.gbp),
       );
       expect(
-        command.bookingRates!.rateFor(Currency.usd),
+        command.bookingRates.rateFor(Currency.usd),
         BookingRates.decodeRate('36/5'),
       );
       expect(
-        command.bookingRates!.rateFor(Currency.gbp),
+        command.bookingRates.rateFor(Currency.gbp),
         BookingRates.decodeRate('8'),
       );
-      expect(command.bookingRates!.rates.containsKey(Currency.eur), isFalse);
+      expect(command.bookingRates.rates.containsKey(Currency.eur), isFalse);
     },
   );
 
@@ -615,10 +617,10 @@ void main() {
     expect(command.amount, Money.parse('20', currency: Currency.usd));
     expect(command.incomingAmount, command.amount);
     expect(
-      command.bookingRates!.rateFor(Currency.usd),
+      command.bookingRates.rateFor(Currency.usd),
       BookingRates.decodeRate('36/5'),
     );
-    expect(command.bookingRates!.rates.keys.toSet(), {
+    expect(command.bookingRates.rates.keys.toSet(), {
       Currency.cny,
       Currency.usd,
     });
@@ -1835,6 +1837,7 @@ void main() {
   ) async {
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         transactionAccountOptionsProvider.overrideWithValue(
@@ -1873,6 +1876,7 @@ void main() {
       final accounts = {'cash': _account('cash'), 'food': _category('food')};
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           ..._editQueryOverrides(accounts),
@@ -1974,6 +1978,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           testAppDatabaseOverride(),
@@ -2011,6 +2016,7 @@ void main() {
     final accounts = {'cash': _account('cash'), 'food': _category('food')};
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         ..._editQueryOverrides(accounts),
@@ -2148,6 +2154,7 @@ Future<void> _pumpTransactionForm(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelection == null
             ? bookSelectionTestOverride
             : bookSelectionViewModelProvider.overrideWith(bookSelection),
@@ -2255,7 +2262,7 @@ Future<void> _setBookingRate(
   String rate,
 ) async {
   final original = tester.widget<BookingRateField>(field).original;
-  final baseAmount = BookingRates(ledgerBaseCurrency, {
+  final baseAmount = BookingRates(Currency.cny, {
     original.currency: Decimal.parse(rate).toRational(),
   }).book(original).baseAmount;
   final editRate = find.descendant(
@@ -2304,6 +2311,7 @@ TransactionReadModel _transactionDetail(
 }) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: id,
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 2, 8, 30),

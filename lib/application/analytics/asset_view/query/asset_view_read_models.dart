@@ -2,13 +2,13 @@ import '../../../../core/money/money.dart';
 import '../../../../core/money/currency.dart';
 
 sealed class AssetViewStatistics {
-  const AssetViewStatistics({this.baseCurrency = ledgerBaseCurrency});
+  const AssetViewStatistics({required this.baseCurrency});
   final Currency baseCurrency;
 }
 
 class AssetViewValuation extends AssetViewStatistics {
   const AssetViewValuation({
-    super.baseCurrency,
+    required super.baseCurrency,
     required this.assets,
     required this.liabilities,
   });

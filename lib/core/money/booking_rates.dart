@@ -23,7 +23,10 @@ class BookingRates {
   final Currency baseCurrency;
   final Map<Currency, Rational> rates;
 
-  static final baseOnly = BookingRates(ledgerBaseCurrency);
+  bool isBase(Currency currency) => currency == baseCurrency;
+
+  factory BookingRates.baseOnly(Currency baseCurrency) =>
+      BookingRates(baseCurrency);
 
   static Rational decodeRate(String text) {
     final match = RegExp(

@@ -1,3 +1,4 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +8,6 @@ import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/money/booking_rates.dart';
-import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_form_section.dart';
@@ -48,7 +48,9 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
   final _principalController = TextEditingController();
   final _nameController = TextEditingController();
   final _noteController = TextEditingController();
-  BookingRates? _bookingRates;
+  late BookingRates _bookingRates = BookingRates.baseOnly(
+    ref.read(ledgerBaseCurrencyProvider),
+  );
 
   InstallmentFormArgs get _args {
     return InstallmentFormArgs(
@@ -225,22 +227,13 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
     if (!_formKey.currentState!.validate()) return;
     _formKey.currentState!.save();
 
-    final state = ref
-        .read(installmentFormViewModelProvider(_args))
-        .asData
-        ?.value;
     final outcome = await ref
         .read(installmentFormViewModelProvider(_args).notifier)
         .submit(
           principalText: _principalController.text,
           nameText: _nameController.text,
           noteText: _noteController.text,
-          bookingRates:
-              state is InstallmentFormLoaded &&
-                  state.createDisbursementTransaction &&
-                  state.currency != ledgerBaseCurrency
-              ? _bookingRates
-              : null,
+          bookingRates: _bookingRates,
         );
     if (!mounted) return;
     switch (outcome) {

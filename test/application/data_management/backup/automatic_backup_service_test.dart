@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -344,6 +345,7 @@ class _Fixture {
     directory = AutomaticBackupDirectory(location: root.path, label: 'backups');
     gateway = MemoryBackupGateway(createBackupSnapshot());
     backup = BackupService(
+      baseCurrency: Currency.cny,
       gateway: gateway,
       transactionRunner: const DirectTransactionRunner(),
     );

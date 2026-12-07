@@ -20,6 +20,7 @@ import '../../../../domain/ledger/port/book_repository.dart';
 
 class TransactionLedgerWriter {
   const TransactionLedgerWriter({
+    required this.baseCurrency,
     required TransactionRunner transactionRunner,
     required TransactionRepository transactionRepository,
     required TransactionGroupRepository transactionGroupRepository,
@@ -34,6 +35,8 @@ class TransactionLedgerWriter {
        _transactionTagRepository = transactionTagRepository,
        _counterpartyRepository = counterpartyRepository,
        _bookRepository = bookRepository;
+
+  final Currency baseCurrency;
 
   final TransactionRunner _transactionRunner;
   final TransactionRepository _transactionRepository;
@@ -183,7 +186,7 @@ class TransactionLedgerWriter {
 
   void _assertBookingBase(Iterable<Transaction> transactions) {
     for (final tx in transactions) {
-      if (tx.bookingRates.baseCurrency != ledgerBaseCurrency) {
+      if (tx.bookingRates.baseCurrency != baseCurrency) {
         throw ArgumentError('Booking base currency differs from ledger.');
       }
     }

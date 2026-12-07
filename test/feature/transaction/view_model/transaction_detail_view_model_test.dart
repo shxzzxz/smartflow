@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -890,6 +892,7 @@ ProviderContainer _container({
   };
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       transactionDetailReadModelProvider('tx-1').overrideWith(
@@ -1124,6 +1127,7 @@ TransactionReadModel _detail({
         ];
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'tx-1',
       parentTransactionId: parentTransactionId,
       businessPurpose: purpose,
@@ -1150,6 +1154,7 @@ TransactionReadModel _detail({
     children: [
       if (refundedTotal != null)
         TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: 'refund',
           parentTransactionId: 'tx-1',
           businessPurpose: BusinessPurpose.refund,
@@ -1171,6 +1176,7 @@ TransactionReadModel _detail({
       if (advanceSummary != null &&
           advanceSummary.receivedAmount.minorUnits > 0)
         TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: advanceSummary.isClosed ? 'close' : 'receipt',
           parentTransactionId: 'tx-1',
           businessPurpose: advanceSummary.isClosed

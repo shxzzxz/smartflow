@@ -2,6 +2,7 @@ part of 'yimu_import_parser.dart';
 
 void _parseBillRows(
   Iterable<YimuBillRecord> records, {
+  required BookingRates bookingRates,
   required Map<String, ImportSourceEntity> entities,
   required List<ImportTransactionGroupDraft> groups,
   required List<ImportFilteredRecord> filtered,
@@ -62,6 +63,7 @@ void _parseBillRows(
     if (kind == '支出' && record.hasAdvanceFields) {
       groups.add(
         _parseAdvance(
+          bookingRates: bookingRates,
           record,
           rowNumber: rowNumber,
           amount: actualAmount,
@@ -108,6 +110,7 @@ void _parseBillRows(
         );
       }
       final top = ImportExpenseDraft(
+        bookingRates: bookingRates,
         amount: gross,
         paidFrom: account,
         category: category,
@@ -120,6 +123,7 @@ void _parseBillRows(
       final children = <ImportTransactionDraft>[
         if (refund != null && refund.minorUnits > 0)
           ImportRefundDraft(
+            bookingRates: bookingRates,
             amount: refund,
             refundTo: account,
             occurredAt: actualDate,
@@ -163,6 +167,7 @@ void _parseBillRows(
       groups.add(
         _group(
           ImportIncomeDraft(
+            bookingRates: bookingRates,
             amount: actualAmount.abs(),
             receiveAccount: account,
             category: category,
@@ -187,6 +192,7 @@ void _parseBillRows(
     groups.add(
       _group(
         ImportExpenseDraft(
+          bookingRates: bookingRates,
           amount: actualAmount.abs(),
           paidFrom: ImportAccountReference.unresolved(),
           category: _fallbackCategory(ImportCategoryKind.expense),
@@ -212,6 +218,7 @@ ImportTransactionGroupDraft _parseAdvance(
   required bool excludedFromStats,
   required bool excludedFromBudget,
   required List<ImportIssue> issues,
+  required BookingRates bookingRates,
   required Map<String, ImportSourceEntity> entities,
   required String? operationKey,
   required List<String> canonical,
@@ -287,6 +294,7 @@ ImportTransactionGroupDraft _parseAdvance(
   }
 
   final top = ImportAdvanceDraft(
+    bookingRates: bookingRates,
     amount: grossAdvance,
     receivableAccount: receivable,
     paidFrom: paidFrom,
@@ -300,6 +308,7 @@ ImportTransactionGroupDraft _parseAdvance(
   final children = <ImportTransactionDraft>[
     if (refund != null && refund.minorUnits > 0)
       ImportRefundDraft(
+        bookingRates: bookingRates,
         amount: refund,
         refundTo: paidFrom,
         occurredAt: occurredAt,
@@ -312,6 +321,7 @@ ImportTransactionGroupDraft _parseAdvance(
       final detail = details[index];
       children.add(
         ImportAdvanceCollectionDraft(
+          bookingRates: bookingRates,
           amount: detail.amount,
           receivableAccount: receivable,
           receiveAccount: detail.account,
@@ -323,6 +333,7 @@ ImportTransactionGroupDraft _parseAdvance(
     final last = details.last;
     children.add(
       ImportAdvanceSettlementDraft(
+        bookingRates: bookingRates,
         actualReceivedAmount: last.amount,
         receivableAccount: receivable,
         receiveAccount: last.account,
@@ -333,6 +344,7 @@ ImportTransactionGroupDraft _parseAdvance(
   } else {
     children.add(
       ImportAdvanceSettlementDraft(
+        bookingRates: bookingRates,
         actualReceivedAmount: Money.zero(),
         receivableAccount: receivable,
         receiveAccount: ImportAccountReference.unresolved(),

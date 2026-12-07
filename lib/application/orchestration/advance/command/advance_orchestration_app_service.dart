@@ -312,7 +312,7 @@ class AdvanceOrchestrationAppServiceImpl
           throw BusinessException(AdvanceErrorCode.conversionNotAllowed);
         }
         return _rewriteAdvanceScene(
-          bookingRates: command.bookingRates,
+          bookingRates: command.bookingRates ?? parent.bookingRates,
           group: group,
           parent: parent,
           currentCase: currentCase,
@@ -339,7 +339,7 @@ class AdvanceOrchestrationAppServiceImpl
           throw BusinessException(AdvanceErrorCode.conversionNotAllowed);
         }
         return _rewriteAdvanceScene(
-          bookingRates: command.bookingRates,
+          bookingRates: command.bookingRates ?? parent.bookingRates,
           group: group,
           parent: parent,
           currentCase: currentCase,
@@ -361,7 +361,7 @@ class AdvanceOrchestrationAppServiceImpl
   }
 
   Future<String> _rewriteAdvanceScene({
-    required BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required TransactionGroup group,
     required Transaction parent,
     required AdvanceCase? currentCase,

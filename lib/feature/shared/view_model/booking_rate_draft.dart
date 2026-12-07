@@ -19,15 +19,16 @@ class BookingRateDraft {
 
   BookingRateDraft withQuotes(
     Map<Currency, ExchangeQuote> observations,
-    DateTime asOf,
-  ) => BookingRateDraft(
+    DateTime asOf, {
+    required Currency baseCurrency,
+  }) => BookingRateDraft(
     confirmed: confirmed,
     historical: historical,
     quotes: Map.unmodifiable({
       for (final currency in Currency.values)
         currency: ?referenceRate(
           original: currency,
-          base: ledgerBaseCurrency,
+          base: baseCurrency,
           asOf: asOf,
           quotes: observations,
         ),
@@ -54,19 +55,25 @@ class BookingRateDraft {
     historical: Set.unmodifiable(historical.intersection(currencies)),
   );
 
-  Currency? missing(Iterable<Currency> currencies) => currencies
+  Currency? missing(
+    Iterable<Currency> currencies, {
+    required Currency baseCurrency,
+  }) => currencies
       .where(
         (currency) =>
-            currency != ledgerBaseCurrency &&
+            currency != baseCurrency &&
             confirmed[currency] == null &&
             quotes[currency] == null,
       )
       .firstOrNull;
 
-  BookingRates? resolve(Iterable<Currency> currencies) {
-    final units = currencies.toSet()..remove(ledgerBaseCurrency);
-    if (missing(units) != null) return null;
-    return BookingRates(ledgerBaseCurrency, {
+  BookingRates? resolve(
+    Iterable<Currency> currencies, {
+    required Currency baseCurrency,
+  }) {
+    final units = currencies.toSet()..remove(baseCurrency);
+    if (missing(units, baseCurrency: baseCurrency) != null) return null;
+    return BookingRates(baseCurrency, {
       for (final currency in units)
         currency: confirmed[currency] ?? quotes[currency]!.rate,
     });

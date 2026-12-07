@@ -2,7 +2,6 @@ import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/id/id_generator.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
-import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/credit/port/bill_repository.dart';
 import 'package:smartflow/domain/credit/port/credit_ledger_port.dart';
 import 'package:smartflow/domain/credit/port/installment_repository.dart';
@@ -209,7 +208,7 @@ class DisbursementInstallmentAppServiceImpl
   Future<void> _validateBorrowingAccounts({
     required String liabilityAccountId,
     required String receiveAccountId,
-    required BookingRates? bookingRates,
+    required BookingRates bookingRates,
   }) async {
     final liability = await _ledger.findAccount(liabilityAccountId);
     final receive = await _ledger.findAccount(receiveAccountId);
@@ -225,8 +224,7 @@ class DisbursementInstallmentAppServiceImpl
         message: '放款到账账户必须与贷款账户币种相同',
       );
     }
-    if (liability.balance.currency != ledgerBaseCurrency &&
-        bookingRates == null) {
+    if (!bookingRates.rates.containsKey(liability.balance.currency)) {
       throw BusinessException(
         CreditErrorCode.contractInvalidCommand,
         message: '缺少 ${liability.balance.currency.code} 入账汇率',

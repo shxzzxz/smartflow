@@ -366,6 +366,12 @@ END
           "INSERT INTO transaction_booking_rates (transaction_id, currency_code, rate) SELECT id, 'CNY', '1' FROM transactions",
         );
       },
+      from71To72: (migration, schema) async {
+        await migration.database.customStatement(
+          "INSERT INTO app_metadata (key, value) "
+          "VALUES ('ledger.base_currency', 'CNY')",
+        );
+      },
     )(migrator, from, to);
   });
 }

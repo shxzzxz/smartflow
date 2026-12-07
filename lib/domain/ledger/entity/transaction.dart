@@ -19,7 +19,7 @@ class Transaction {
     DateTime? postedAt,
     required Money primaryAmount,
     Money? baseAmount,
-    BookingRates? bookingRates,
+    required this.bookingRates,
     required this.isExcludedFromStats,
     required this.isExcludedFromBudget,
     required this.sourceKind,
@@ -29,8 +29,10 @@ class Transaction {
     this.parentTransactionId,
     this.lines = const [],
     this.entries = const [],
-  }) : ledgerAmount = LedgerAmount(primaryAmount, baseAmount ?? primaryAmount),
-       bookingRates = bookingRates ?? BookingRates.baseOnly,
+  }) : ledgerAmount = LedgerAmount(
+         primaryAmount,
+         baseAmount ?? bookingRates.book(primaryAmount).baseAmount,
+       ),
        bookId = bookId ?? Book.dailyId,
        postedAt = postedAt ?? occurredAt;
 

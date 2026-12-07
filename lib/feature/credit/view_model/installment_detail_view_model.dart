@@ -96,7 +96,7 @@ class InstallmentDetailViewModel extends _$InstallmentDetailViewModel {
   Future<UiActionOutcome<String>> createBorrowingTransaction({
     required String receiveAccountId,
     required DateTime occurredAt,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
   }) async {
     final loaded = _loadedOrNull();
     if (loaded == null) return _invalidAction('分期尚未加载');

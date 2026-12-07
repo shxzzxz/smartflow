@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import '../../../helper/backup_workflow.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -217,7 +218,7 @@ void main() {
             ),
           )
           .entries;
-      final gateway = DriftBackupGateway(db);
+      final gateway = DriftBackupGateway(db, baseCurrency: Currency.cny);
       final snapshot = await gateway.readSnapshot();
       await replaceBackupSnapshot(gateway, snapshot);
       final restored = (await contracts.findContract('loan'))!;

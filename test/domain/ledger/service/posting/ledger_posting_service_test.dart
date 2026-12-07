@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -208,6 +209,7 @@ void main() {
 
     await service.postLending(
       LendingInstruction(
+        bookingRates: testBookingRates(),
         amount: Money.parse('1000.00'),
         receivableAccountId: 'deposit',
         paidFromAccountId: 'fund',
@@ -224,6 +226,7 @@ void main() {
     );
     await service.postReceivableCollection(
       ReceivableCollectionInstruction(
+        bookingRates: testBookingRates(),
         principal: Money.parse('800.00'),
         receivableAccountId: 'deposit',
         receiveAccountId: 'fund',

@@ -1,3 +1,5 @@
+import '../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../helper/fake_book_repository.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,8 +33,12 @@ void main() {
 
     final ids = SequentialIdGenerator(prefix: 'posting');
     final accounts = DriftAccountRepository(database);
-    final postings = DriftPostingRepository(database);
+    final postings = DriftPostingRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
     final writer = TransactionLedgerWriter(
+      baseCurrency: Currency.cny,
       bookRepository: FakeBookRepository(),
       transactionRunner: DriftTransactionRunner(database),
       transactionRepository: postings,
@@ -51,6 +57,7 @@ void main() {
 
     final expense = await service.createExpense(
       CreateExpenseCommand(
+        bookingRates: testBookingRates(),
         amount: Money.parse('25.00'),
         categoryAllocations: singleAllocation(
           accountId: 'food',
@@ -68,6 +75,7 @@ void main() {
     );
     final opening = await service.createOpeningBalance(
       CreateOpeningBalanceCommand(
+        bookingRates: testBookingRates(),
         accountId: 'loan',
         amount: Money.parse('100.00'),
         occurredAt: DateTime(2026, 3, 1),

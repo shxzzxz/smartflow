@@ -21,7 +21,9 @@ import '../mapper/transaction_mapper.dart';
 
 class DriftPostingRepository
     implements TransactionRepository, TransactionGroupRepository {
-  const DriftPostingRepository(this._database);
+  const DriftPostingRepository(this._database, {required this.baseCurrency});
+
+  final Currency baseCurrency;
 
   final AppDatabase _database;
 
@@ -45,7 +47,9 @@ class DriftPostingRepository
       _database.transactions,
     )..where((row) => row.id.equals(transactionId))).getSingleOrNull();
     if (row == null) return null;
-    final rates = await loadBookingRates(_database, {transactionId});
+    final rates = await loadBookingRates(_database, {
+      transactionId,
+    }, baseCurrency: baseCurrency);
     return mapTransaction(row, bookingRates: rates[transactionId]!);
   }
 
@@ -465,18 +469,19 @@ class DriftPostingRepository
     final rates = await loadBookingRates(
       _database,
       rows.map((row) => row.id).toSet(),
+      baseCurrency: baseCurrency,
     );
     final entriesByTx = <String, List<Entry>>{};
     for (final row in entryRows) {
       entriesByTx
           .putIfAbsent(row.transactionId, () => <Entry>[])
-          .add(mapEntry(row));
+          .add(mapEntry(row, baseCurrency: baseCurrency));
     }
     final linesByTx = <String, List<TransactionLine>>{};
     for (final row in lineRows) {
       linesByTx
           .putIfAbsent(row.transactionId, () => <TransactionLine>[])
-          .add(mapTransactionLine(row));
+          .add(mapTransactionLine(row, baseCurrency: baseCurrency));
     }
     return [
       for (final row in rows)
@@ -489,13 +494,13 @@ class DriftPostingRepository
 
   Future<void> _replaceRates(Transaction tx) async {
     final rates = tx.bookingRates;
-    if (rates.baseCurrency != ledgerBaseCurrency) {
+    if (rates.baseCurrency != baseCurrency) {
       throw ArgumentError('Booking base currency differs from ledger.');
     }
-    final used = {ledgerBaseCurrency};
+    final used = {baseCurrency};
     void check(Money amount, Money base) {
       rates.rateFor(amount.currency);
-      if (base.currency != ledgerBaseCurrency) {
+      if (base.currency != baseCurrency) {
         throw ArgumentError('Invalid booked amount unit.');
       }
       used.add(amount.currency);

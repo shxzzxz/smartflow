@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -18,8 +20,14 @@ void main() {
 
   setUp(() async {
     database = createTestDatabase();
-    repository = DriftTransactionReadRepository(database);
-    final posting = DriftPostingRepository(database);
+    repository = DriftTransactionReadRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
+    final posting = DriftPostingRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
     await posting.saveAll([
       _transaction(
         id: 'food-cash',
@@ -267,6 +275,7 @@ Transaction _transaction({
 }) {
   const amount = Money(minorUnits: 1000);
   return Transaction(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: parentId == null
         ? BusinessPurpose.dailyExpense

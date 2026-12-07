@@ -7,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app.dart';
 import 'app/app_error_boundary.dart';
 import 'app/bootstrap.dart';
+import 'app/ledger_configuration_provider.dart';
+import 'infrastructure/database/app_database.dart';
+import 'infrastructure/ledger/query/drift_ledger_configuration_query.dart';
 import 'app/business_icon_provider.dart';
 import 'app/provider.dart';
 import 'app/provider_error_observer.dart';
@@ -24,9 +27,14 @@ Future<void> main() async {
     errorHandler.install();
     final builtinRecognitionRuleCatalog =
         await const RecognitionRuleCatalogLoader().load(rootBundle);
+    final database = AppDatabase();
+    final configuration = await DriftLedgerConfigurationQuery(
+      database,
+    ).read().whenComplete(database.close);
     final container = ProviderContainer(
       observers: [AppProviderErrorObserver()],
       overrides: [
+        ledgerConfigurationProvider.overrideWithValue(configuration),
         appLogFileSinkProvider.overrideWithValue(logFileSink),
         builtinRecognitionRuleCatalogProvider.overrideWithValue(
           builtinRecognitionRuleCatalog,

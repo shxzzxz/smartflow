@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_command_api.dart';
@@ -34,6 +35,7 @@ void main() {
 
         final result = await fixture.consumption.create(
           CreateConsumptionInstallmentCommand(
+            bookingRates: testBookingRates(),
             liabilityAccountId: 'credit-liability',
             amount: const Money(minorUnits: 140000),
             categoryAllocations: const [
@@ -129,6 +131,7 @@ void main() {
 
         final result = await fixture.consumption.createRefund(
           CreateConsumptionInstallmentRefundCommand(
+            bookingRates: testBookingRates(),
             contractId: 'purchase-contract',
             parentTransactionId: 'purchase-tx',
             amount: const Money(minorUnits: 100000),
@@ -315,6 +318,7 @@ void main() {
         await expectLater(
           () => fixture.consumption.createRefund(
             CreateConsumptionInstallmentRefundCommand(
+              bookingRates: testBookingRates(),
               contractId: 'purchase-contract',
               parentTransactionId: 'purchase-tx',
               amount: const Money(minorUnits: 130000),
@@ -442,6 +446,7 @@ void main() {
 
         final result = await fixture.disbursement.createBorrowingTransaction(
           CreateDisbursementTransactionCommand(
+            bookingRates: testBookingRates(),
             contractId: created.contractId,
             receiveAccountId: 'asset-cash',
             occurredAt: occurredAt,
@@ -470,6 +475,7 @@ void main() {
 
       await fixture.disbursement.createBorrowingTransaction(
         CreateDisbursementTransactionCommand(
+          bookingRates: testBookingRates(),
           contractId: created.contractId,
           receiveAccountId: 'asset-cash',
           occurredAt: DateTime(2026, 7, 15),
@@ -478,6 +484,7 @@ void main() {
       await expectLater(
         fixture.disbursement.createBorrowingTransaction(
           CreateDisbursementTransactionCommand(
+            bookingRates: testBookingRates(),
             contractId: created.contractId,
             receiveAccountId: 'asset-bank',
             occurredAt: DateTime(2026, 7, 16),
@@ -499,6 +506,7 @@ void main() {
         await expectLater(
           fixture.disbursement.createBorrowingTransaction(
             CreateDisbursementTransactionCommand(
+              bookingRates: testBookingRates(),
               contractId: 'purchase-contract',
               receiveAccountId: 'asset-cash',
               occurredAt: DateTime(2026, 6, 1),
@@ -745,6 +753,7 @@ void main() {
         final fixture = _Fixture();
         final result = await fixture.disbursement.create(
           CreateDisbursementInstallmentCommand(
+            bookingRates: testBookingRates(),
             liabilityAccountId: 'loan-liability',
             principal: const Money(minorUnits: 120000),
             borrowingAt: DateTime(2026, 6, 14),
@@ -984,6 +993,7 @@ CreateDisbursementInstallmentCommand _createDisbursementCommand({
   DateTime? lastRepaymentDate,
 }) {
   return CreateDisbursementInstallmentCommand(
+    bookingRates: testBookingRates(),
     liabilityAccountId: liabilityAccountId,
     disbursementAccountId: disbursementAccountId,
     principal: const Money(minorUnits: 120000),
@@ -1545,6 +1555,7 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _posting.createExpense(
       CreateExpenseCommand(
+        bookingRates: testBookingRates(),
         amount: command.amount,
         categoryAllocations: [
           for (final allocation in command.categoryAllocations)
@@ -1602,6 +1613,7 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _posting.createBorrowing(
       CreateBorrowingCommand(
+        bookingRates: testBookingRates(),
         amount: command.amount,
         liabilityAccountId: command.liabilityAccountId,
         receiveAccountId: command.receiveAccountId,

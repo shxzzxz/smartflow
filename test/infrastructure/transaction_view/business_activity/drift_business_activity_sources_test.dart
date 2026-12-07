@@ -1,3 +1,5 @@
+import '../../../helper/seed_booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 
 import 'package:drift/drift.dart';
@@ -1380,6 +1382,7 @@ LIMIT 21
           ),
       ]);
     });
+    await seedBookingRates(db);
     final service = BusinessActivityQueryServiceImpl(
       transactionRunner: DriftTransactionRunner(db),
       changes: DriftBusinessActivityChangeSource(db),
@@ -1471,8 +1474,14 @@ final class _TransactionBatchQuery implements TransactionBatchQueryService {
     Set<String> ids,
   ) async {
     if (ids.isEmpty) return const [];
-    final transactionRead = DriftTransactionReadRepository(_db);
-    final lineRead = DriftTransactionLineReadRepository(_db);
+    final transactionRead = DriftTransactionReadRepository(
+      _db,
+      baseCurrency: Currency.cny,
+    );
+    final lineRead = DriftTransactionLineReadRepository(
+      _db,
+      baseCurrency: Currency.cny,
+    );
     final transactions = await transactionRead.findByIds(ids);
     final parentIds = {
       for (final transaction in transactions)
@@ -1569,8 +1578,8 @@ Future<void> _insertTransaction(
   String? ownerType,
   String? ownerId,
   String? counterpartyId,
-}) {
-  return db
+}) async {
+  await db
       .into(db.transactions)
       .insert(
         TransactionsCompanion.insert(
@@ -1587,6 +1596,7 @@ Future<void> _insertTransaction(
           counterpartyId: Value(counterpartyId),
         ),
       );
+  await seedBookingRates(db);
 }
 
 Future<void> _insertRepaymentTransaction(

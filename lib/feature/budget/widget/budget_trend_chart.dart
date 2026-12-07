@@ -108,7 +108,7 @@ class _BudgetTrendChartState extends State<BudgetTrendChart> {
         _BudgetTrendMetric.spent,
         label: '支',
         color: financeColors.chart2,
-        originValue: Money.zero(),
+        originValue: Money.zero(widget.progress.budget.currency),
         value: (point) => point.spent,
       ),
     ];
@@ -361,13 +361,13 @@ AppChartSeries _budgetSeries({
     points: [
       AppChartPoint(
         x: -1,
-        value: originValue.minorUnits / 100,
+        value: originValue.minorUnits / originValue.currency.scale,
         formattedValue: originValue.format(),
       ),
       for (final point in points)
         AppChartPoint(
           x: (point.day - 1).toDouble(),
-          value: value(point).minorUnits / 100,
+          value: value(point).minorUnits / value(point).currency.scale,
           formattedValue: value(point).format(),
         ),
     ],
@@ -380,7 +380,7 @@ List<_BudgetDayPoint> _filledPoints(
   required Money initialRemaining,
 }) {
   final trendByDay = {for (final point in trend) point.date.day: point};
-  var spent = Money.zero();
+  var spent = Money.zero(initialRemaining.currency);
   var remaining = initialRemaining;
   final points = <_BudgetDayPoint>[];
   for (var day = 1; day <= targetDays; day++) {

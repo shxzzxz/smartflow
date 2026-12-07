@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,7 +40,11 @@ void main() {
 
       final outcome = await container
           .read(advanceEditFormViewModelProvider('receipt').notifier)
-          .submit(amountText: '45', noteText: '');
+          .submit(
+            bookingRates: testBookingRates(),
+            amountText: '45',
+            noteText: '',
+          );
 
       expect(outcome, isA<SubmitSuccess>());
       expect(editService.closeCommands, isEmpty);
@@ -97,7 +103,11 @@ void main() {
 
       final outcome = await container
           .read(advanceEditFormViewModelProvider('close').notifier)
-          .submit(amountText: '0', noteText: 'updated close');
+          .submit(
+            bookingRates: testBookingRates(),
+            amountText: '0',
+            noteText: 'updated close',
+          );
 
       expect(outcome, isA<SubmitSuccess>());
       expect(editService.receiptCommands, isEmpty);
@@ -130,7 +140,11 @@ void main() {
 
       final outcome = await container
           .read(advanceEditFormViewModelProvider('close').notifier)
-          .submit(amountText: '0', noteText: '');
+          .submit(
+            bookingRates: testBookingRates(),
+            amountText: '0',
+            noteText: '',
+          );
 
       expect(outcome, isA<SubmitSuccess>());
       final command = editService.closeCommands.single;
@@ -159,7 +173,11 @@ void main() {
 
       final outcome = await container
           .read(advanceEditFormViewModelProvider('close').notifier)
-          .submit(amountText: '0', noteText: '');
+          .submit(
+            bookingRates: testBookingRates(),
+            amountText: '0',
+            noteText: '',
+          );
 
       expect(outcome, isA<SubmitSuccess>());
       final command = editService.closeCommands.single;
@@ -181,7 +199,11 @@ void main() {
 
     final outcome = await container
         .read(provider.notifier)
-        .submit(amountText: '45', noteText: '');
+        .submit(
+          bookingRates: testBookingRates(),
+          amountText: '45',
+          noteText: '',
+        );
 
     expect(outcome, isA<SubmitFailure>());
     final failure = outcome as SubmitFailure;
@@ -200,7 +222,11 @@ void main() {
 
     final outcome = await container
         .read(provider.notifier)
-        .submit(amountText: '45', noteText: '');
+        .submit(
+          bookingRates: testBookingRates(),
+          amountText: '45',
+          noteText: '',
+        );
 
     expect(outcome, isA<SubmitFailure>());
     expect((outcome as SubmitFailure).error.code, 'unknown');
@@ -228,6 +254,7 @@ ProviderContainer _container({
   };
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider(
@@ -267,6 +294,7 @@ TransactionReadModel _parentDetail({
 }) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'parent',
       businessPurpose: BusinessPurpose.advance,
       occurredAt: DateTime(2026, 7, 1),
@@ -300,6 +328,7 @@ TransactionReadModel _parentDetail({
     children: [
       if (!closed)
         TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: 'receipt-child',
           parentTransactionId: 'parent',
           businessPurpose: BusinessPurpose.advanceCollection,
@@ -319,6 +348,7 @@ TransactionReadModel _parentDetail({
         ),
       if (includeRefund)
         TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: 'refund-child',
           parentTransactionId: 'parent',
           businessPurpose: BusinessPurpose.refund,
@@ -338,6 +368,7 @@ TransactionReadModel _parentDetail({
         ),
       if (closed)
         TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: 'close-child',
           parentTransactionId: 'parent',
           businessPurpose: BusinessPurpose.advanceSettlement,
@@ -356,6 +387,7 @@ TransactionReadModel _parentDetail({
 TransactionReadModel _receiptDetail() {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'receipt',
       parentTransactionId: 'parent',
       businessPurpose: BusinessPurpose.advanceCollection,
@@ -415,6 +447,7 @@ TransactionReadModel _closeDetail({
   ];
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'close',
       parentTransactionId: 'parent',
       businessPurpose: BusinessPurpose.advanceSettlement,

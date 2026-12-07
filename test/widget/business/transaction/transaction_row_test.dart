@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
@@ -756,6 +757,7 @@ TransactionReadModel _item({
   bool multipleCategories = false,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'tx-1',
     businessPurpose: purpose,
     occurredAt: DateTime(2026, 1, 1, 8, 30),

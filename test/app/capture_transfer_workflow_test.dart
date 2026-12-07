@@ -1,3 +1,4 @@
+import '../helper/ledger_configuration_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -91,6 +92,7 @@ void main() {
       final posting = _RecordingPostingService();
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           testAppDatabaseOverride(),
           builtinRecognitionRuleCatalogProvider.overrideWithValue(catalog),
           accountQueryServiceProvider.overrideWithValue(accounts),
@@ -212,6 +214,7 @@ void main() {
         final posting = _RecordingPostingService();
         final container = ProviderContainer(
           overrides: [
+            testLedgerConfigurationOverride(),
             testAppDatabaseOverride(),
             builtinRecognitionRuleCatalogProvider.overrideWithValue(
               RecognitionRuleCatalog(rules: const []),

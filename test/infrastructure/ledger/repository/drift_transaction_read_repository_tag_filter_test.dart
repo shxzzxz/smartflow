@@ -1,3 +1,5 @@
+import '../../../helper/seed_booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -16,11 +18,15 @@ void main() {
     await _link(database, 'tx-both', 'tag-travel');
     await _link(database, 'tx-both', 'tag-work');
 
-    final page = await DriftTransactionReadRepository(database)
-        .watchPage(
-          const TransactionPageQuery(tagIds: {'tag-travel', 'tag-work'}),
-        )
-        .first;
+    final page =
+        await DriftTransactionReadRepository(
+              database,
+              baseCurrency: Currency.cny,
+            )
+            .watchPage(
+              const TransactionPageQuery(tagIds: {'tag-travel', 'tag-work'}),
+            )
+            .first;
 
     expect(page.map((transaction) => transaction.id), ['tx-both', 'tx-travel']);
   });
@@ -33,14 +39,18 @@ void main() {
       await _seedTransactions(database);
       await _link(database, 'tx-travel', 'tag-travel');
 
-      final page = await DriftTransactionReadRepository(database)
-          .watchPage(
-            const TransactionPageQuery(
-              tagIds: {'tag-travel'},
-              topLevelOnly: false,
-            ),
-          )
-          .first;
+      final page =
+          await DriftTransactionReadRepository(
+                database,
+                baseCurrency: Currency.cny,
+              )
+              .watchPage(
+                const TransactionPageQuery(
+                  tagIds: {'tag-travel'},
+                  topLevelOnly: false,
+                ),
+              )
+              .first;
 
       expect(page.map((transaction) => transaction.id), [
         'refund-child',
@@ -57,6 +67,7 @@ void main() {
 
     final page = await DriftTransactionReadRepository(
       database,
+      baseCurrency: Currency.cny,
     ).watchPage(const TransactionPageQuery(untaggedOnly: true)).first;
 
     expect(page.map((transaction) => transaction.id), [
@@ -74,11 +85,18 @@ void main() {
       await _seedTransactions(database);
       await _link(database, 'tx-travel', 'tag-travel');
 
-      final page = await DriftTransactionReadRepository(database)
-          .watchPage(
-            const TransactionPageQuery(untaggedOnly: true, topLevelOnly: false),
-          )
-          .first;
+      final page =
+          await DriftTransactionReadRepository(
+                database,
+                baseCurrency: Currency.cny,
+              )
+              .watchPage(
+                const TransactionPageQuery(
+                  untaggedOnly: true,
+                  topLevelOnly: false,
+                ),
+              )
+              .first;
 
       expect(page.map((transaction) => transaction.id), [
         'tx-both',
@@ -95,14 +113,18 @@ void main() {
     await _link(database, 'tx-travel', 'tag-travel');
     await _link(database, 'tx-untagged-1', 'tag-travel');
 
-    final page = await DriftTransactionReadRepository(database)
-        .watchPage(
-          const TransactionPageQuery(
-            match: TransactionImpactMatch(categoryAccountIds: {'travel'}),
-            tagIds: {'tag-travel'},
-          ),
-        )
-        .first;
+    final page =
+        await DriftTransactionReadRepository(
+              database,
+              baseCurrency: Currency.cny,
+            )
+            .watchPage(
+              const TransactionPageQuery(
+                match: TransactionImpactMatch(categoryAccountIds: {'travel'}),
+                tagIds: {'tag-travel'},
+              ),
+            )
+            .first;
 
     expect(page.map((transaction) => transaction.id), [
       'tx-travel',
@@ -126,6 +148,7 @@ Future<void> _seedTransactions(AppDatabase database) async {
       _entryAt('untagged-2-1', 'tx-untagged-2', 'other'),
     ]);
   });
+  await seedBookingRates(database);
   await database
       .into(database.transactions)
       .insert(
@@ -136,6 +159,7 @@ Future<void> _seedTransactions(AppDatabase database) async {
           parentTransactionId: 'tx-travel',
         ),
       );
+  await seedBookingRates(database);
 }
 
 TransactionsCompanion _transactionAt(

@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,6 +53,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            testLedgerConfigurationOverride(),
             bookSelectionTestOverride,
             bookListTestOverride,
             billDetailProvider.overrideWith(
@@ -115,6 +117,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           billDetailProvider.overrideWith(
@@ -171,6 +174,7 @@ void main() {
     final service = _FailingRepaymentAppService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         billDetailProvider.overrideWith(
@@ -243,6 +247,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           billDetailProvider.overrideWith(

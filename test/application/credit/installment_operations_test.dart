@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/infrastructure/shared/financial_data/local/drift_reference_rate_repository.dart';
 import 'package:smartflow/application/shared/financial_data/reference_rate_app_service.dart';
 import '../../support/benchmark_sources.dart';
@@ -976,14 +977,20 @@ void main() {
       instance = _Fixture(database);
       expect((await instance.repricing.runDue(day(8, 20))).changed, isFalse);
       expect(await instance.records.list('loan'), isEmpty);
-      final snapshot = await DriftBackupGateway(database).readSnapshot();
+      final snapshot = await DriftBackupGateway(
+        database,
+        baseCurrency: Currency.cny,
+      ).readSnapshot();
       expect(
         snapshot
             .rows('installment_repricing_configs')
             .single['lastGeneratedDate'],
         DateTime.utc(2026, 8, 20).millisecondsSinceEpoch,
       );
-      await replaceBackupSnapshot(DriftBackupGateway(f.db), snapshot);
+      await replaceBackupSnapshot(
+        DriftBackupGateway(f.db, baseCurrency: Currency.cny),
+        snapshot,
+      );
       expect((await f.repricing.runDue(day(8, 20))).changed, isFalse);
       await instance.repricing.create(
         'loan',
@@ -1066,10 +1073,16 @@ void main() {
       'loan',
       InterestAdjustment(start: day(8, 15), end: day(8, 25), ratioPpm: 500000),
     );
-    final snapshot = await DriftBackupGateway(f.db).readSnapshot();
+    final snapshot = await DriftBackupGateway(
+      f.db,
+      baseCurrency: Currency.cny,
+    ).readSnapshot();
     final target = createTestDatabase();
     addTearDown(target.close);
-    await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
+    await replaceBackupSnapshot(
+      DriftBackupGateway(target, baseCurrency: Currency.cny),
+      snapshot,
+    );
     final restored = (await DriftInstallmentRepository(
       target,
     ).findContract('loan'))!;

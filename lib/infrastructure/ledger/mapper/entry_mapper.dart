@@ -3,7 +3,7 @@ import '../../../core/money/money.dart';
 import '../../../domain/ledger/entity/entry.dart';
 import '../../database/app_database.dart';
 
-Entry mapEntry(EntryRow row) => Entry(
+Entry mapEntry(EntryRow row, {required Currency baseCurrency}) => Entry(
   id: row.id,
   transactionId: row.transactionId,
   accountId: row.accountId,
@@ -12,8 +12,5 @@ Entry mapEntry(EntryRow row) => Entry(
     currency: Currency.parse(row.currencyCode),
     minorUnits: row.amountMinor,
   ),
-  baseAmount: Money(
-    currency: ledgerBaseCurrency,
-    minorUnits: row.baseAmountMinor,
-  ),
+  baseAmount: Money(currency: baseCurrency, minorUnits: row.baseAmountMinor),
 );

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../application/ledger/account/command/account_app_service.dart';
 import '../../../application/ledger/account/command/account_command.dart';
 import '../../../application/ledger/account/query/account_query_service.dart';
@@ -23,6 +24,7 @@ import '../../../shared/account_profile/account_profile_kind.dart';
 
 class LedgerImportPort implements ImportLedgerPort {
   const LedgerImportPort({
+    required this.baseCurrency,
     required TransactionPostingAppService posting,
     required TransactionEditAppService editing,
     required TransactionQueryService transactions,
@@ -41,6 +43,8 @@ class LedgerImportPort implements ImportLedgerPort {
        _systemAccounts = systemAccounts,
        _creditAccounts = creditAccounts,
        _advances = advances;
+
+  final Currency baseCurrency;
 
   final TransactionPostingAppService _posting;
   final TransactionEditAppService _editing;
@@ -79,6 +83,7 @@ class LedgerImportPort implements ImportLedgerPort {
       ImportTargetDescriptor.fundAccount =>
         (await _accountCommands.createAccount(
           CreateAccountCommand(
+            bookingRates: BookingRates.baseOnly(baseCurrency),
             name: creation.name,
             type: AccountType.asset,
             subtype: AccountSubtype.fund,
@@ -89,6 +94,7 @@ class LedgerImportPort implements ImportLedgerPort {
       ImportTargetDescriptor.advanceAccount =>
         (await _accountCommands.createAccount(
           CreateAccountCommand(
+            bookingRates: BookingRates.baseOnly(baseCurrency),
             name: creation.name,
             type: AccountType.asset,
             subtype: AccountSubtype.receivable,
@@ -99,6 +105,7 @@ class LedgerImportPort implements ImportLedgerPort {
       ImportTargetDescriptor.receivableAccount =>
         (await _accountCommands.createAccount(
           CreateAccountCommand(
+            bookingRates: BookingRates.baseOnly(baseCurrency),
             name: creation.name,
             type: AccountType.asset,
             subtype: AccountSubtype.receivable,
@@ -109,6 +116,7 @@ class LedgerImportPort implements ImportLedgerPort {
       ImportTargetDescriptor.prepaidExpenseAccount =>
         (await _accountCommands.createAccount(
           CreateAccountCommand(
+            bookingRates: BookingRates.baseOnly(baseCurrency),
             name: creation.name,
             type: AccountType.asset,
             subtype: AccountSubtype.prepaidExpense,
@@ -119,6 +127,7 @@ class LedgerImportPort implements ImportLedgerPort {
       ImportTargetDescriptor.payableAccount =>
         (await _accountCommands.createAccount(
           CreateAccountCommand(
+            bookingRates: BookingRates.baseOnly(baseCurrency),
             name: creation.name,
             type: AccountType.liability,
             subtype: AccountSubtype.payable,
@@ -129,6 +138,7 @@ class LedgerImportPort implements ImportLedgerPort {
       ImportTargetDescriptor.deferredIncomeAccount =>
         (await _accountCommands.createAccount(
           CreateAccountCommand(
+            bookingRates: BookingRates.baseOnly(baseCurrency),
             name: creation.name,
             type: AccountType.liability,
             subtype: AccountSubtype.deferredIncome,
@@ -176,7 +186,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createExpense({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money amount,
     required String paidFromAccountId,
     required String expenseCategoryId,
@@ -213,7 +223,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createIncome({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money amount,
     required String receiveAccountId,
     required String incomeCategoryId,
@@ -250,7 +260,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createTransfer({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money amount,
     required String fromAccountId,
     required String toAccountId,
@@ -279,7 +289,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createRefund({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required String topLevelTransactionId,
     required Money amount,
     required String refundToAccountId,
@@ -337,7 +347,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createAdvance({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money amount,
     required String receivableAccountId,
     required String paidFromAccountId,
@@ -382,7 +392,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createAdvanceCollection({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required String topLevelTransactionId,
     required Money amount,
     required String receivableAccountId,
@@ -416,7 +426,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> settleAdvance({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required String topLevelTransactionId,
     required Money actualReceivedAmount,
     required String receivableAccountId,
@@ -473,7 +483,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createRepayment({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money principal,
     required String liabilityAccountId,
     required String paidFromAccountId,
@@ -506,7 +516,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createInterestExpense({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money amount,
     required String paidFromAccountId,
     required DateTime occurredAt,
@@ -529,7 +539,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createBorrowing({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money amount,
     required String liabilityAccountId,
     required String receiveAccountId,
@@ -556,7 +566,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createLending({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money amount,
     required String receivableAccountId,
     required String paidFromAccountId,
@@ -583,7 +593,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createReceivableCollection({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money principal,
     required String receivableAccountId,
     required String receiveAccountId,
@@ -612,7 +622,7 @@ class LedgerImportPort implements ImportLedgerPort {
   @override
   Future<String> createOpeningBalance({
     String? bookId,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money amount,
     required String accountId,
     required DateTime occurredAt,
@@ -676,6 +686,7 @@ class LedgerImportPort implements ImportLedgerPort {
     }
     final snapshot = await creditAccounts.createAccount(
       CreateCreditLiabilityAccountCommand(
+        bookingRates: BookingRates.baseOnly(baseCurrency),
         name: creation.name,
         kind: kind,
         billingDay: kind == CreditLiabilityAccountKind.credit

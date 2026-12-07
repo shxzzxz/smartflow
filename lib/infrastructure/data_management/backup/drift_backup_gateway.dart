@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
@@ -8,7 +9,9 @@ import '../../database/app_database.dart';
 
 /// One storage binding per logical table, reused for reads, decoding and writes.
 class DriftBackupGateway implements BackupSnapshotGateway {
-  DriftBackupGateway(this.database);
+  DriftBackupGateway(this.database, {required this.baseCurrency});
+
+  final Currency baseCurrency;
 
   final AppDatabase database;
 
@@ -42,7 +45,7 @@ class DriftBackupGateway implements BackupSnapshotGateway {
       tables: {for (final table in prepared) table.name: table.rows},
       preferences: snapshot.preferences,
     );
-    validateBackupBookingFacts(normalized);
+    validateBackupBookingFacts(normalized, baseCurrency: baseCurrency);
     final temporaryDatabase = AppDatabase(
       DatabaseConnection(
         NativeDatabase.memory(),

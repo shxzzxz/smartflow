@@ -1,3 +1,5 @@
+import '../../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -175,6 +177,7 @@ TransactionQueryServiceImpl _service({
   List<Account> accounts = const [],
   List<CounterpartyView> counterparties = const [],
 }) => TransactionQueryServiceImpl(
+  baseCurrency: Currency.cny,
   transactionRead: _FakeTransactionReadRepository(transactions),
   lineRead: _FakeLineReadRepository(lines),
   entryRead: _FakeEntryReadRepository(entries),
@@ -190,6 +193,7 @@ Transaction _transaction(
   String? parentId,
   String? counterpartyId,
 }) => Transaction(
+  bookingRates: testBookingRates(),
   id: id,
   parentTransactionId: parentId,
   businessPurpose: purpose,

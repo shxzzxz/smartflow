@@ -1,3 +1,6 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/backup_workflow.dart';
 import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
 import 'dart:async';
@@ -224,6 +227,7 @@ void main() {
       groups: [
         ImportTransactionGroupDraft(
           topLevel: ImportInterestExpenseDraft(
+            bookingRates: testBookingRates(),
             amount: const Money(minorUnits: 200),
             paidFrom: const ImportAccountReference.source(
               sourceEntityKey: 'book-import-wallet',
@@ -421,7 +425,8 @@ void main() {
       final deferral = await fixture.container
           .read(accountAppServiceProvider)
           .createAccount(
-            const CreateAccountCommand(
+            CreateAccountCommand(
+              bookingRates: testBookingRates(),
               name: '预付',
               type: AccountType.asset,
               subtype: AccountSubtype.prepaidExpense,
@@ -433,6 +438,7 @@ void main() {
       );
       final planId = await service.createPlan(
         CreateAmortizationPlanCommand(
+          bookingRates: testBookingRates(),
           bookId: fixture.a.id,
           kind: AmortizationKind.prepaidExpense,
           total: const Money(minorUnits: 20000),
@@ -489,7 +495,8 @@ void main() {
     );
     addTearDown(() => directory.delete(recursive: true));
     final service = BackupService(
-      gateway: DriftBackupGateway(fixture.db),
+      baseCurrency: Currency.cny,
+      gateway: DriftBackupGateway(fixture.db, baseCurrency: Currency.cny),
       transactionRunner: DriftTransactionRunner(fixture.db),
       appVersion: 'test',
     );
@@ -543,10 +550,16 @@ void main() {
     'backup round trip retains books and stored transaction book identities',
     () async {
       final id = await fixture.expense(bookId: fixture.b.id);
-      final snapshot = await DriftBackupGateway(fixture.db).readSnapshot();
+      final snapshot = await DriftBackupGateway(
+        fixture.db,
+        baseCurrency: Currency.cny,
+      ).readSnapshot();
       final restored = createTestDatabase();
       addTearDown(restored.close);
-      await replaceBackupSnapshot(DriftBackupGateway(restored), snapshot);
+      await replaceBackupSnapshot(
+        DriftBackupGateway(restored, baseCurrency: Currency.cny),
+        snapshot,
+      );
       expect(
         (await restored.select(restored.books).get())
             .map((book) => book.id)
@@ -586,6 +599,7 @@ class _Fixture {
     final db = createTestDatabase();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         appDatabaseProvider.overrideWithValue(db),
         builtinRecognitionRuleCatalogProvider.overrideWithValue(
           RecognitionRuleCatalog(rules: const []),
@@ -608,7 +622,8 @@ class _Fixture {
     final cash = await container
         .read(accountAppServiceProvider)
         .createAccount(
-          const CreateAccountCommand(
+          CreateAccountCommand(
+            bookingRates: testBookingRates(),
             name: '现金测试',
             type: AccountType.asset,
             subtype: AccountSubtype.fund,
@@ -640,6 +655,7 @@ class _Fixture {
               .read(transactionPostingAppServiceProvider)
               .createExpense(
                 CreateExpenseCommand(
+                  bookingRates: testBookingRates(),
                   bookId: bookId,
                   amount: const Money(minorUnits: 10000),
                   categoryAllocations: [
@@ -664,6 +680,7 @@ class _Fixture {
               .read(transactionPostingAppServiceProvider)
               .createRefund(
                 CreateRefundCommand(
+                  bookingRates: testBookingRates(),
                   bookId: bookId,
                   parentTransactionId: parentId,
                   amount: const Money(minorUnits: 2000),

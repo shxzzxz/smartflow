@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/service/posting/posting_engine.dart';
@@ -19,6 +20,7 @@ void main() {
 
     final advance = engine.createAdvance(
       AdvanceInstruction(
+        bookingRates: testBookingRates(),
         amount: Money.parse('300.00'),
         advanceAmount: Money.parse('200.00'),
         receivableAccountId: 'receivable',
@@ -110,6 +112,7 @@ void main() {
 
     final advance = engine.createAdvance(
       AdvanceInstruction(
+        bookingRates: testBookingRates(),
         amount: Money.parse('300.00'),
         advanceAmount: Money.parse('300.00'),
         receivableAccountId: 'receivable',

@@ -1,3 +1,4 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/financial_data_providers.dart';
 import '../../../application/shared/financial_data/exchange_rate_app_service.dart';
@@ -9,8 +10,17 @@ final bookingQuotesProvider = StreamProvider.autoDispose<ExchangeQuoteSnapshot>(
 );
 
 final refundQuoteProvider = FutureProvider.autoDispose
-    .family<CrossRate?, Currency>(
-      (ref, unit) => ref
+    .family<CrossRate?, Currency>((ref, unit) {
+      final base = ref.watch(ledgerBaseCurrencyProvider);
+      if (unit == base) {
+        return referenceRate(
+          original: unit,
+          base: base,
+          asOf: DateTime.now(),
+          quotes: const {},
+        );
+      }
+      return ref
           .watch(exchangeRateAppServiceProvider)
-          .currentBookingQuote(unit, ledgerBaseCurrency),
-    );
+          .currentBookingQuote(unit, base);
+    });

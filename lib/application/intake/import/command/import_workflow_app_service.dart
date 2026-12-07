@@ -39,6 +39,7 @@ abstract interface class ImportWorkflowAppService {
 
 class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
   ImportWorkflowAppServiceImpl({
+    required this.baseCurrency,
     required ImportMappingRepository mappings,
     required ImportBatchRepository batches,
     required ImportLedgerPort ledger,
@@ -56,6 +57,8 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
        _loadRules = loadRules,
        _accountCreationDefaults = accountCreationDefaults,
        _now = now ?? DateTime.now;
+
+  final Currency baseCurrency;
 
   final ImportMappingRepository _mappings;
   final ImportBatchRepository _batches;
@@ -1600,17 +1603,17 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     }
     final currency = currencies.single;
     final rates = draft.bookingRates;
-    if (rates != null && rates.baseCurrency != ledgerBaseCurrency) {
+    if (rates.baseCurrency != baseCurrency) {
       throw ImportWorkflowException(
         ImportErrorCode.invalidDraftValue,
         message: '导入汇率的本位币与账务配置不一致。',
         groupIndex: groupIndex,
       );
     }
-    if (currency != ledgerBaseCurrency && rates?.rates[currency] == null) {
+    if (!rates.rates.containsKey(currency)) {
       throw ImportWorkflowException(
         ImportErrorCode.invalidDraftValue,
-        message: '缺少 ${currency.code}→${ledgerBaseCurrency.code} 入账汇率。',
+        message: '缺少 ${currency.code}→${baseCurrency.code} 入账汇率。',
         groupIndex: groupIndex,
       );
     }

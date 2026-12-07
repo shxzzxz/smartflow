@@ -31,7 +31,7 @@ class ConsumptionInstallmentConfiguration {
 }
 
 class TransactionFormState {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   final BookingRateDraft rateDraft;
   final Money? incomingPrincipal;
   final List<AccountAmountAllocation> transferOutgoing;
@@ -102,7 +102,7 @@ class TransactionFormState {
   }
 
   TransactionFormState({
-    this.bookingRates,
+    required this.bookingRates,
     BookingRateDraft? rateDraft,
     this.incomingPrincipal,
     List<AccountAmountAllocation> transferOutgoing = const [],
@@ -144,10 +144,8 @@ class TransactionFormState {
   }) : rateDraft =
            rateDraft ??
            BookingRateDraft(
-             confirmed: bookingRates?.rates ?? const {},
-             historical: Set.unmodifiable(
-               bookingRates?.rates.keys ?? const <Currency>[],
-             ),
+             confirmed: bookingRates.rates,
+             historical: Set.unmodifiable(bookingRates.rates.keys),
            ),
        transferOutgoing = List.unmodifiable(transferOutgoing),
        transferIncoming = List.unmodifiable(transferIncoming),
@@ -161,6 +159,7 @@ class TransactionFormState {
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
   factory TransactionFormState.initial({
+    required BookingRates bookingRates,
     String bookId = Book.dailyId,
     List<Book> bookOptions = const [],
     bool canSelectBook = true,
@@ -194,6 +193,7 @@ class TransactionFormState {
         ? accountOptions.deferredIncomeAccounts
         : const <Account>[];
     return TransactionFormState(
+      bookingRates: bookingRates,
       bookId: bookId,
       bookOptions: bookOptions,
       canSelectBook: canSelectBook,
@@ -271,7 +271,7 @@ class TransactionFormState {
   factory TransactionFormState.fromEditSnapshot({
     List<AccountAmountAllocation> transferOutgoing = const [],
     List<AccountAmountAllocation> transferIncoming = const [],
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     Money? incomingPrincipal,
     String bookId = Book.dailyId,
     required TransactionFormEditSnapshot snapshot,

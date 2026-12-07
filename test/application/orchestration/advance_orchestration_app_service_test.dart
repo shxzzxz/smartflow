@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
@@ -26,6 +27,7 @@ void main() {
 
       await service.createAdvance(
         CreateAdvanceWorkflowCommand(
+          bookingRates: testBookingRates(),
           amount: _money(7000),
           scenario: AdvanceScenario.aa,
           trackingMode: AdvanceTrackingMode.itemized,
@@ -64,6 +66,7 @@ void main() {
 
     await service.createExpenseScene(
       CreateExpenseSceneWorkflowCommand(
+        bookingRates: testBookingRates(),
         amount: _money(1200),
         target: const OrdinaryExpenseSceneTarget(),
         categoryAllocations: [_allocation('food', 1200)],
@@ -86,6 +89,7 @@ void main() {
       for (final peopleCount in [3, 4]) {
         await service.createAdvance(
           CreateAdvanceWorkflowCommand(
+            bookingRates: testBookingRates(),
             amount: _money(10000),
             scenario: AdvanceScenario.aa,
             trackingMode: AdvanceTrackingMode.account,
@@ -120,6 +124,7 @@ void main() {
 
     await service.createAdvance(
       CreateAdvanceWorkflowCommand(
+        bookingRates: testBookingRates(),
         amount: _money(1000),
         scenario: AdvanceScenario.onBehalf,
         trackingMode: AdvanceTrackingMode.account,
@@ -144,6 +149,7 @@ void main() {
     await expectLater(
       service.createAdvance(
         CreateAdvanceWorkflowCommand(
+          bookingRates: testBookingRates(),
           amount: _money(1000),
           scenario: AdvanceScenario.aa,
           trackingMode: AdvanceTrackingMode.account,
@@ -171,6 +177,7 @@ void main() {
       );
       final parent = engine.createAdvance(
         AdvanceInstruction(
+          bookingRates: testBookingRates(),
           amount: _money(7000),
           advanceAmount: _money(4668),
           receivableAccountId: 'receivable',
@@ -189,6 +196,7 @@ void main() {
       );
       final refund = engine.createRefund(
         instruction: RefundInstruction(
+          bookingRates: testBookingRates(),
           parentTransactionId: parent.id,
           amount: _money(2000),
           categoryAllocations: [
@@ -258,6 +266,7 @@ void main() {
       );
       final parent = engine.createAdvance(
         AdvanceInstruction(
+          bookingRates: testBookingRates(),
           amount: _money(7000),
           advanceAmount: _money(4668),
           receivableAccountId: 'receivable',
@@ -309,6 +318,7 @@ void main() {
       );
       final parent = engine.createExpense(
         ExpenseInstruction(
+          bookingRates: testBookingRates(),
           amount: _money(7000),
           categoryAllocations: [_allocation('food', 7000)],
           settlementAllocations: [_allocation('cash', 7000)],
@@ -358,6 +368,7 @@ void main() {
       );
       final parent = engine.createAdvance(
         AdvanceInstruction(
+          bookingRates: testBookingRates(),
           amount: _money(7000),
           advanceAmount: _money(4668),
           receivableAccountId: 'receivable',
@@ -370,6 +381,7 @@ void main() {
       );
       final refund = engine.createRefund(
         instruction: RefundInstruction(
+          bookingRates: testBookingRates(),
           parentTransactionId: parent.id,
           amount: _money(2000),
           categoryAllocations: [_allocation('food', 2000)],
@@ -424,6 +436,7 @@ void main() {
     );
     final parent = engine.createAdvance(
       AdvanceInstruction(
+        bookingRates: testBookingRates(),
         amount: _money(7000),
         advanceAmount: _money(7000),
         receivableAccountId: 'receivable',

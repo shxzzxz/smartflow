@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:test/test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/error/app_exception.dart';
@@ -87,6 +88,7 @@ void main() {
       );
       final current = engine.createAdvance(
         AdvanceInstruction(
+          bookingRates: testBookingRates(),
           amount: Money.parse('70'),
           advanceAmount: Money.parse('46.68'),
           receivableAccountId: 'receivable',
@@ -114,6 +116,7 @@ void main() {
       );
       final refund = engine.createRefund(
         instruction: RefundInstruction(
+          bookingRates: testBookingRates(),
           parentTransactionId: current.id,
           amount: Money.parse('20'),
           categoryAllocations: [
@@ -140,6 +143,7 @@ void main() {
       );
       final candidate = engine.createAdvance(
         AdvanceInstruction(
+          bookingRates: testBookingRates(),
           amount: Money.parse('70'),
           advanceAmount: Money.parse('70'),
           receivableAccountId: 'receivable',

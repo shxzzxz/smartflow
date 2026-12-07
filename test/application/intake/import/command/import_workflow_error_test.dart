@@ -1,3 +1,5 @@
+import '../../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/intake/intake_import_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
@@ -68,6 +70,7 @@ Future<void> _runFailure(
 ) async {
   void fail() => Error.throwWithStackTrace(error, stack);
   final service = ImportWorkflowAppServiceImpl(
+    baseCurrency: Currency.cny,
     mappings: _UnusedMappings(),
     batches: _Batches(stage, fail),
     ledger: _Ledger(stage, fail),
@@ -87,6 +90,7 @@ Future<void> _runFailure(
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
+              bookingRates: testBookingRates(),
               amount: const Money(minorUnits: 1000),
               fromAccount: const ImportAccountReference.source(
                 sourceEntityKey: 'from',

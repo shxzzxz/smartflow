@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/backup_workflow.dart';
 import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
 import 'package:smartflow/application/data_management/backup/backup_package_codec.dart';
@@ -23,8 +24,9 @@ void main() {
   setUp(() async {
     database = createTestDatabase();
     addTearDown(database.close);
-    gateway = DriftBackupGateway(database);
+    gateway = DriftBackupGateway(database, baseCurrency: Currency.cny);
     service = BackupService(
+      baseCurrency: Currency.cny,
       gateway: gateway,
       transactionRunner: DriftTransactionRunner(database),
     );
@@ -108,8 +110,12 @@ void main() {
 
       final target = createTestDatabase();
       addTearDown(target.close);
-      final targetGateway = DriftBackupGateway(target);
+      final targetGateway = DriftBackupGateway(
+        target,
+        baseCurrency: Currency.cny,
+      );
       final targetService = BackupService(
+        baseCurrency: Currency.cny,
         gateway: targetGateway,
         transactionRunner: DriftTransactionRunner(target),
       );

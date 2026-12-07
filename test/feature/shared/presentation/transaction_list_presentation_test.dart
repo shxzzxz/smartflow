@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
@@ -597,6 +598,7 @@ void main() {
     ]) {
       test('shows both account endpoints for ${scenario.$1.name}', () {
         final item = TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: 'flow',
           businessPurpose: scenario.$1,
           occurredAt: DateTime(2026, 10, 17),
@@ -665,6 +667,7 @@ void main() {
 
     test('shows the receivable account for bad debt', () {
       final item = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'bad-debt',
         businessPurpose: BusinessPurpose.badDebt,
         occurredAt: DateTime(2026, 10, 17),
@@ -697,6 +700,7 @@ void main() {
 
     test('shows the liability account for debt relief', () {
       final item = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'debt-relief',
         businessPurpose: BusinessPurpose.debtRelief,
         occurredAt: DateTime(2026, 10, 17),
@@ -734,6 +738,7 @@ void main() {
 
     test('keeps every combined payment account for icon-only rendering', () {
       final item = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'combined-payment',
         businessPurpose: BusinessPurpose.dailyExpense,
         occurredAt: DateTime(2026, 1, 1, 8, 30),
@@ -848,6 +853,7 @@ void main() {
           advanceCollectedTotal: Money.zero(),
           additionalChildren: [
             TransactionReadModel(
+              bookingRates: testBookingRates(),
               id: 'close',
               parentTransactionId: 'tx-1',
               businessPurpose: BusinessPurpose.advanceSettlement,
@@ -1269,6 +1275,7 @@ void main() {
         advanceCollectedTotal: const Money(minorUnits: 2000),
         additionalChildren: [
           TransactionReadModel(
+            bookingRates: testBookingRates(),
             id: 'self-borne',
             parentTransactionId: 'tx-1',
             businessPurpose: BusinessPurpose.advanceSettlement,
@@ -1547,6 +1554,7 @@ TransactionReadModel _item({
         )
       : null;
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: businessPurpose,
     occurredAt: occurredAt ?? DateTime(2026, 1, 1, 8, 30),
@@ -1625,6 +1633,7 @@ TransactionReadModel _item({
     children: [
       if (refundedTotal != null)
         TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: '$id-refund',
           parentTransactionId: id,
           businessPurpose: BusinessPurpose.refund,
@@ -1645,6 +1654,7 @@ TransactionReadModel _item({
         ),
       if (advanceCollectedTotal != null)
         TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: '$id-receipt',
           parentTransactionId: id,
           businessPurpose: BusinessPurpose.advanceCollection,

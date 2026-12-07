@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/intake/intake_import_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart'
@@ -15,6 +16,7 @@ void main() {
     );
     final group = ImportTransactionGroupDraft(
       topLevel: ImportTransferDraft(
+        bookingRates: testBookingRates(),
         amount: Money.parse('10.00'),
         fromAccount: const ImportAccountReference.source(
           sourceEntityKey: 'account:cash',
@@ -286,6 +288,7 @@ void main() {
     );
     final group = ImportTransactionGroupDraft(
       topLevel: ImportExpenseDraft(
+        bookingRates: testBookingRates(),
         amount: Money.parse('10.00'),
         paidFrom: const ImportAccountReference.source(
           sourceEntityKey: 'review:missing:account:bill:2:account',
@@ -387,6 +390,7 @@ ImportPlanReview _previewReview({
 }) {
   final group = ImportTransactionGroupDraft(
     topLevel: ImportTransferDraft(
+      bookingRates: testBookingRates(),
       amount: Money.parse('10.00'),
       fromAccount: const ImportAccountReference.source(
         sourceEntityKey: 'account:cash',

@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'dart:async';
 
@@ -20,6 +22,7 @@ void main() {
     final service = _RecordingBusinessActivityQueryService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         businessActivityQueryServiceProvider.overrideWithValue(service),
@@ -52,6 +55,7 @@ void main() {
     final service = _RecordingBusinessActivityQueryService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         businessActivityQueryServiceProvider.overrideWithValue(service),
@@ -83,6 +87,7 @@ void main() {
     final service = _RecordingBusinessActivityQueryService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         businessActivityQueryServiceProvider.overrideWithValue(service),
@@ -114,6 +119,7 @@ void main() {
     final service = _RecordingBusinessActivityQueryService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         businessActivityQueryServiceProvider.overrideWithValue(service),
@@ -303,6 +309,7 @@ Account _category(String id, String name, {String? parentId}) {
 
 BusinessActivityReadModel _businessActivity(String id) {
   final transaction = TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyExpense,
     occurredAt: DateTime(2026, 10, 1, 12),
@@ -370,6 +377,7 @@ class _BatchFixture {
     final service = _RecordingBatchService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         businessActivityQueryServiceProvider.overrideWithValue(query),

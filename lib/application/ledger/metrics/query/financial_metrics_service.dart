@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/time/month_key.dart';
 import 'package:smartflow/domain/ledger/entity/account.dart';
@@ -42,6 +43,7 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
     required LedgerMetricsSource metricsSource,
     required AccountQueryService accountQuery,
     required TransactionTagRepository tagRepository,
+    required this.baseCurrency,
   }) : _aggregate = metricsSource,
        _accountQuery = accountQuery,
        _tagRepository = tagRepository;
@@ -49,6 +51,7 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
   final LedgerMetricsSource _aggregate;
   final AccountQueryService _accountQuery;
   final TransactionTagRepository _tagRepository;
+  final Currency baseCurrency;
 
   static const Set<AccountType> _cashflowTypes = {
     AccountType.income,
@@ -142,8 +145,14 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
     final byDay = await byDayFuture;
     final opening = BalanceTrendPoint(
       date: query.from,
-      assets: Money(minorUnits: running[AccountType.asset] ?? 0),
-      liabilities: Money(minorUnits: running[AccountType.liability] ?? 0),
+      assets: Money(
+        minorUnits: running[AccountType.asset] ?? 0,
+        currency: baseCurrency,
+      ),
+      liabilities: Money(
+        minorUnits: running[AccountType.liability] ?? 0,
+        currency: baseCurrency,
+      ),
     );
     final dailyPoints = <BalanceTrendPoint>[];
     var date = DateTime(query.from.year, query.from.month, query.from.day);
@@ -161,8 +170,14 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
       dailyPoints.add(
         BalanceTrendPoint(
           date: date.add(const Duration(days: 1)),
-          assets: Money(minorUnits: running[AccountType.asset] ?? 0),
-          liabilities: Money(minorUnits: running[AccountType.liability] ?? 0),
+          assets: Money(
+            minorUnits: running[AccountType.asset] ?? 0,
+            currency: baseCurrency,
+          ),
+          liabilities: Money(
+            minorUnits: running[AccountType.liability] ?? 0,
+            currency: baseCurrency,
+          ),
         ),
       );
       date = date.add(const Duration(days: 1));
@@ -313,8 +328,14 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
       for (final date in dates)
         DailyCashflowSummary(
           date: date,
-          income: Money(minorUnits: byDay[date]![AccountType.income] ?? 0),
-          expense: Money(minorUnits: byDay[date]![AccountType.expense] ?? 0),
+          income: Money(
+            minorUnits: byDay[date]![AccountType.income] ?? 0,
+            currency: baseCurrency,
+          ),
+          expense: Money(
+            minorUnits: byDay[date]![AccountType.expense] ?? 0,
+            currency: baseCurrency,
+          ),
         ),
     ];
   }
@@ -480,7 +501,10 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
               name: child.name,
               iconKey: child.iconKey,
               isUnsubdivided: false,
-              amount: Money(minorUnits: amountByCategoryId[child.id]!),
+              amount: Money(
+                minorUnits: amountByCategoryId[child.id]!,
+                currency: baseCurrency,
+              ),
             ),
         if (amountByCategoryId.containsKey(root.id))
           CategoryMetricItem(
@@ -488,7 +512,7 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
             name: root.name,
             iconKey: root.iconKey,
             isUnsubdivided: true,
-            amount: Money(minorUnits: own),
+            amount: Money(minorUnits: own, currency: baseCurrency),
           ),
       ];
       if (items.isEmpty) continue;
@@ -504,7 +528,7 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
           iconKey: root.iconKey,
           accountType: root.type,
           total: items.fold(
-            const Money(minorUnits: 0),
+            Money.zero(baseCurrency),
             (sum, item) => sum + item.amount,
           ),
           items: items,
@@ -540,7 +564,10 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
               ? '未打标签'
               : nameByTagId[aggregate.tagId] ?? '已删除标签',
           accountType: aggregate.accountType,
-          amount: Money(minorUnits: aggregate.amountMinor),
+          amount: Money(
+            minorUnits: aggregate.amountMinor,
+            currency: baseCurrency,
+          ),
         ),
     ]..sort(
       (left, right) =>
@@ -555,6 +582,7 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
           accountId: item.accountId,
           accountType: item.accountType,
           amountMinor: item.amountMinor,
+          currency: baseCurrency,
         ),
     ]..sort(
       (left, right) =>
@@ -564,15 +592,27 @@ class FinancialMetricsServiceImpl implements FinancialMetricsService {
 
   CashflowSummary _toCashflowSummary(Map<AccountType, int> result) {
     return CashflowSummary(
-      income: Money(minorUnits: result[AccountType.income] ?? 0),
-      expense: Money(minorUnits: result[AccountType.expense] ?? 0),
+      income: Money(
+        minorUnits: result[AccountType.income] ?? 0,
+        currency: baseCurrency,
+      ),
+      expense: Money(
+        minorUnits: result[AccountType.expense] ?? 0,
+        currency: baseCurrency,
+      ),
     );
   }
 
   BalanceSheetSnapshot _toBalanceSnapshot(Map<AccountType, int> result) {
     return BalanceSheetSnapshot(
-      assets: Money(minorUnits: result[AccountType.asset] ?? 0),
-      liabilities: Money(minorUnits: result[AccountType.liability] ?? 0),
+      assets: Money(
+        minorUnits: result[AccountType.asset] ?? 0,
+        currency: baseCurrency,
+      ),
+      liabilities: Money(
+        minorUnits: result[AccountType.liability] ?? 0,
+        currency: baseCurrency,
+      ),
     );
   }
 

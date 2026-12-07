@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/fake_book_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
@@ -18,7 +19,8 @@ void main() {
 
       await expectLater(
         () => service.createAccount(
-          const CreateAccountCommand(
+          CreateAccountCommand(
+            bookingRates: testBookingRates(),
             name: 'cash',
             type: AccountType.asset,
             subtype: AccountSubtype.fund,
@@ -35,7 +37,8 @@ void main() {
 
         await expectLater(
           () => service.createAccount(
-            const CreateAccountCommand(
+            CreateAccountCommand(
+              bookingRates: testBookingRates(),
               name: 'receivable',
               type: AccountType.asset,
               subtype: AccountSubtype.receivable,

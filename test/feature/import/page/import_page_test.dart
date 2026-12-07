@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
@@ -336,6 +338,7 @@ void main() {
         groups: [
           base.groups.single.copyWith(
             topLevel: ImportExpenseDraft(
+              bookingRates: testBookingRates(),
               amount: expense.amount,
               paidFrom: expense.paidFrom,
               category: category,
@@ -957,6 +960,7 @@ Widget _app({
 }) {
   return ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       importPlanAppServiceProvider.overrideWithValue(
@@ -978,6 +982,7 @@ Widget _pushedApp({
 }) {
   return ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       importPlanAppServiceProvider.overrideWithValue(planService),
@@ -1166,6 +1171,7 @@ ImportParseResult _plan() {
     groups: [
       ImportTransactionGroupDraft(
         topLevel: ImportExpenseDraft(
+          bookingRates: testBookingRates(),
           amount: const Money(minorUnits: 1200),
           paidFrom: const ImportAccountReference.source(
             sourceEntityKey: 'account:cash',

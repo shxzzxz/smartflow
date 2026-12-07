@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -421,6 +422,7 @@ CreateDisbursementInstallmentCommand _command(
   FloatingRateRule? floatingRate,
   String? name,
 }) => CreateDisbursementInstallmentCommand(
+  bookingRates: testBookingRates(),
   name: name,
   liabilityAccountId: 'loan-account',
   principal: Money(minorUnits: principal),

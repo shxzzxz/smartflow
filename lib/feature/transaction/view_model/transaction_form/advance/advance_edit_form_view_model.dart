@@ -169,7 +169,7 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
   );
 
   Future<SubmitOutcome> submit({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required String amountText,
     required String noteText,
   }) async {

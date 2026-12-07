@@ -5,7 +5,10 @@ import '../../../core/money/currency.dart';
 import '../../../domain/ledger/entity/transaction_line.dart';
 import '../../database/app_database.dart';
 
-TransactionLine mapTransactionLine(TransactionLineRow row) {
+TransactionLine mapTransactionLine(
+  TransactionLineRow row, {
+  required Currency baseCurrency,
+}) {
   return TransactionLine(
     id: row.id,
     transactionId: row.transactionId,
@@ -16,10 +19,7 @@ TransactionLine mapTransactionLine(TransactionLineRow row) {
       minorUnits: row.amountMinor,
       currency: Currency.parse(row.currencyCode),
     ),
-    baseAmount: Money(
-      minorUnits: row.baseAmountMinor,
-      currency: ledgerBaseCurrency,
-    ),
+    baseAmount: Money(minorUnits: row.baseAmountMinor, currency: baseCurrency),
   );
 }
 

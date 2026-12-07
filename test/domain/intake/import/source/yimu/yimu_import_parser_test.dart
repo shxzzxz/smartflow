@@ -1,3 +1,4 @@
+import '../../../../../helper/booking_context_fixtures.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -803,14 +804,18 @@ void main() {
         ],
       ),
     });
-    final result = YimuImportParser(reader: reader).parse(
-      ImportBundle(
-        files: [
-          for (final name in ['账单.xls', '账单副本.xls', '转账.xls', '债务.xls'])
-            ImportFilePayload(name: name, bytes: Uint8List(0)),
-        ],
-      ),
-    );
+    final result =
+        YimuImportParser(
+          bookingRates: testBookingRates(),
+          reader: reader,
+        ).parse(
+          ImportBundle(
+            files: [
+              for (final name in ['账单.xls', '账单副本.xls', '转账.xls', '债务.xls'])
+                ImportFilePayload(name: name, bytes: Uint8List(0)),
+            ],
+          ),
+        );
 
     expect(
       result.fatalIssues.map((issue) => issue.code),
@@ -846,7 +851,10 @@ void main() {
       ),
     });
 
-    final result = YimuImportParser(reader: reader).parse(_bundle());
+    final result = YimuImportParser(
+      bookingRates: testBookingRates(),
+      reader: reader,
+    ).parse(_bundle());
 
     expect(result.fatalIssues, isEmpty);
     expect(
@@ -886,7 +894,10 @@ void main() {
       ),
     });
 
-    final result = YimuImportParser(reader: reader).parse(_bundle());
+    final result = YimuImportParser(
+      bookingRates: testBookingRates(),
+      reader: reader,
+    ).parse(_bundle());
 
     expect(
       result.fatalIssues.map((issue) => issue.code),
@@ -941,7 +952,10 @@ void main() {
       ),
     });
 
-    final result = YimuImportParser(reader: reader).parse(_bundle());
+    final result = YimuImportParser(
+      bookingRates: testBookingRates(),
+      reader: reader,
+    ).parse(_bundle());
 
     expect(result.fatalIssues, isEmpty);
     expect(
@@ -955,11 +969,15 @@ void main() {
   });
 
   test('does not expose workbook decoder details in fatal messages', () {
-    final result = YimuImportParser(reader: const _ThrowingReader()).parse(
-      ImportBundle(
-        files: [ImportFilePayload(name: '账单.xls', bytes: Uint8List(0))],
-      ),
-    );
+    final result =
+        YimuImportParser(
+          bookingRates: testBookingRates(),
+          reader: const _ThrowingReader(),
+        ).parse(
+          ImportBundle(
+            files: [ImportFilePayload(name: '账单.xls', bytes: Uint8List(0))],
+          ),
+        );
 
     expect(
       result.fatalIssues.map((issue) => issue.code),
@@ -980,6 +998,7 @@ YimuImportParser _parser({
   Iterable<ParseUnit> additionalParseUnits = const [],
 }) {
   return YimuImportParser(
+    bookingRates: testBookingRates(),
     reader: _FakeReader({
       '账单.xls': ImportTabularFile(
         sheets: [

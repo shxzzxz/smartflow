@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/backup_workflow.dart';
 import '../../../helper/backup_snapshot.dart';
 import 'dart:convert';
@@ -22,6 +23,7 @@ void main() {
       );
       gateway = MemoryBackupGateway(_emptySnapshot());
       service = BackupService(
+        baseCurrency: Currency.cny,
         gateway: gateway,
         transactionRunner: const DirectTransactionRunner(),
         appVersion: 'test',
@@ -69,6 +71,7 @@ void main() {
         final oldDirectory = Directory('${tempDirectory.path}/v60-backup')
           ..createSync();
         final v60Service = BackupService(
+          baseCurrency: Currency.cny,
           gateway: MemoryBackupGateway(_emptySnapshot(), schemaVersion: 60),
           transactionRunner: const DirectTransactionRunner(),
         );
@@ -78,6 +81,7 @@ void main() {
           schemaVersion: 61,
         );
         final v61Service = BackupService(
+          baseCurrency: Currency.cny,
           gateway: v61Gateway,
           transactionRunner: const DirectTransactionRunner(),
         );
@@ -758,6 +762,7 @@ void main() {
           ..createSync();
         addTearDown(() => incomingDirectory.delete(recursive: true));
         final incomingService = BackupService(
+          baseCurrency: Currency.cny,
           gateway: MemoryBackupGateway(incoming),
           transactionRunner: const DirectTransactionRunner(),
         );
@@ -786,6 +791,7 @@ void main() {
         ]),
       });
       final assetService = BackupService(
+        baseCurrency: Currency.cny,
         gateway: gateway,
         transactionRunner: const DirectTransactionRunner(),
         assets: assetStore,
@@ -825,6 +831,7 @@ void main() {
           ),
         });
         final assetService = BackupService(
+          baseCurrency: Currency.cny,
           gateway: gateway,
           transactionRunner: const DirectTransactionRunner(),
           assets: assetStore,

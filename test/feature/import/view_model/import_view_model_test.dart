@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'dart:typed_data';
 
@@ -1029,6 +1031,7 @@ ProviderContainer _container({
 }) {
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       importPlanAppServiceProvider.overrideWithValue(planService),
@@ -1074,6 +1077,7 @@ ImportParseResult _plan({int groupCount = 3}) {
       for (var index = 0; index < groupCount; index++)
         ImportTransactionGroupDraft(
           topLevel: ImportTransferDraft(
+            bookingRates: testBookingRates(),
             amount: const Money(minorUnits: 1000),
             fromAccount: const ImportAccountReference.source(
               sourceEntityKey: 'account:cash',

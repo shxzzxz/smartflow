@@ -1,3 +1,4 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,7 +34,9 @@ class AdvanceCollectionFormPage extends ConsumerStatefulWidget {
 class _AdvanceCollectionFormPageState
     extends ConsumerState<AdvanceCollectionFormPage> {
   final _formKey = GlobalKey<FormState>();
-  BookingRates? _bookingRates;
+  late BookingRates _bookingRates = BookingRates.baseOnly(
+    ref.read(ledgerBaseCurrencyProvider),
+  );
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
 
@@ -190,7 +193,6 @@ class _AdvanceCollectionFormPageState
 
   Future<void> _submit(AdvanceCollectionFormViewModelProvider provider) async {
     if (!_formKey.currentState!.validate()) return;
-    _bookingRates = null;
     _formKey.currentState!.save();
     final outcome = await ref
         .read(provider.notifier)

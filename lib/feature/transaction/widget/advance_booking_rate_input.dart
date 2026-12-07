@@ -1,3 +1,4 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rational/rational.dart';
@@ -28,21 +29,28 @@ class AdvanceBookingRateInput extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unit = outstanding.currency;
-    if (unit == ledgerBaseCurrency) return const SizedBox.shrink();
+    final Currency baseCurrency =
+        historicalRates?.baseCurrency ?? ref.watch(ledgerBaseCurrencyProvider);
+    if (unit == baseCurrency) {
+      return FormField<void>(
+        onSaved: (_) =>
+            onSaved(historicalRates ?? BookingRates.baseOnly(baseCurrency)),
+        builder: (_) => const SizedBox.shrink(),
+      );
+    }
     final quote = referenceRate(
       original: unit,
-      base: ledgerBaseCurrency,
+      base: baseCurrency,
       asOf: DateTime.now(),
       quotes: ref.watch(bookingQuotesProvider).value?.quotes ?? {},
     );
     return FormField<Rational>(
       initialValue: historicalRates?.rates[unit],
       validator: (pinned) => pinned == null && quote == null
-          ? '缺少 ${unit.code}→${ledgerBaseCurrency.code} 汇率'
+          ? '缺少 ${unit.code}→${baseCurrency.code} 汇率'
           : null,
-      onSaved: (pinned) => onSaved(
-        BookingRates(ledgerBaseCurrency, {unit: pinned ?? quote!.rate}),
-      ),
+      onSaved: (pinned) =>
+          onSaved(BookingRates(baseCurrency, {unit: pinned ?? quote!.rate})),
       builder: (field) => ValueListenableBuilder<TextEditingValue>(
         valueListenable: controller,
         builder: (context, text, _) {
@@ -54,7 +62,7 @@ class AdvanceBookingRateInput extends ConsumerWidget {
               if (writeOff) const Text('待核销金额折算'),
               BookingRateField(
                 original: writeOff ? outstanding : actual ?? Money.zero(unit),
-                base: ledgerBaseCurrency,
+                base: baseCurrency,
                 quote: quote,
                 pinned: field.value,
                 historical:

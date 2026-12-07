@@ -19,13 +19,14 @@ class AccountSectionPresentation {
   final List<AccountView> accounts;
 
   Money? valuationTotal({
+    required Currency baseCurrency,
     required Map<Currency, ExchangeQuote> quotes,
     required DateTime asOf,
   }) {
-    var total = Money.zero(ledgerBaseCurrency);
+    var total = Money.zero(baseCurrency);
     for (final account in accounts) {
       final balance = account.balance;
-      if (balance.currency == ledgerBaseCurrency) {
+      if (balance.currency == baseCurrency) {
         total = account.accountType == AccountType.liability
             ? total - balance
             : total + balance;
@@ -33,12 +34,12 @@ class AccountSectionPresentation {
       }
       final quote = referenceRate(
         original: balance.currency,
-        base: ledgerBaseCurrency,
+        base: baseCurrency,
         asOf: asOf,
         quotes: quotes,
       );
       if (quote == null) return null;
-      final value = BookingRates(ledgerBaseCurrency, {
+      final value = BookingRates(baseCurrency, {
         balance.currency: quote.rate,
       }).book(balance).baseAmount;
       total = account.accountType == AccountType.liability
@@ -57,7 +58,7 @@ class AccountSectionPresentation {
           ? old - balance
           : old + balance;
     }
-    return totals.isEmpty ? [Money.zero(ledgerBaseCurrency)] : totals.values;
+    return totals.values;
   }
 }
 

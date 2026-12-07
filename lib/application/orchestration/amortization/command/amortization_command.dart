@@ -7,7 +7,7 @@ import '../../../../domain/orchestration/valobj/amortization_enums.dart';
 class CreateAmortizationPlanCommand {
   CreateAmortizationPlanCommand({
     this.bookId,
-    this.bookingRates,
+    required this.bookingRates,
     required this.kind,
     required this.total,
     required List<AccountAmountAllocation> fundingAllocations,
@@ -29,7 +29,7 @@ class CreateAmortizationPlanCommand {
 
   final String? bookId;
   final AmortizationKind kind;
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   final Money total;
   final List<AccountAmountAllocation> fundingAllocations;
   final String deferralAccountId;
@@ -50,7 +50,7 @@ class CreateAmortizationPlanCommand {
 class CreateAmortizationRefundCommand {
   CreateAmortizationRefundCommand({
     this.bookId,
-    this.bookingRates,
+    required this.bookingRates,
     required this.planId,
     required List<AccountAmountAllocation> categoryAllocations,
     required List<AccountAmountAllocation> settlementAllocations,
@@ -66,7 +66,7 @@ class CreateAmortizationRefundCommand {
   final List<AccountAmountAllocation> settlementAllocations;
   final DateTime occurredAt;
   final DateTime? postedAt;
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   final String? note;
 }
 
@@ -104,9 +104,9 @@ class DeleteAmortizationRefundCommand {
 }
 
 class UpdateAmortizationPlanCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   UpdateAmortizationPlanCommand({
-    this.bookingRates,
+    required this.bookingRates,
     required this.planId,
     required this.total,
     required List<AccountAmountAllocation> fundingAllocations,
@@ -167,7 +167,7 @@ class UpdateAmortizationConfigurationCommand {
 class TerminateAmortizationPlanCommand {
   TerminateAmortizationPlanCommand({
     this.bookId,
-    this.returnBookingRates,
+    required this.returnBookingRates,
     required this.planId,
     required this.terminatedAt,
     required List<AccountAmountAllocation> categoryReturnAllocations,
@@ -178,7 +178,7 @@ class TerminateAmortizationPlanCommand {
   final String? bookId;
   final String planId;
   final DateTime terminatedAt;
-  final BookingRates? returnBookingRates;
+  final BookingRates returnBookingRates;
   final List<AccountAmountAllocation> categoryReturnAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
 }
@@ -186,7 +186,7 @@ class TerminateAmortizationPlanCommand {
 class EditAmortizationTerminationCommand {
   EditAmortizationTerminationCommand({
     this.bookId,
-    this.returnBookingRates,
+    required this.returnBookingRates,
     required this.planId,
     required this.terminationId,
     required this.terminatedAt,
@@ -198,7 +198,7 @@ class EditAmortizationTerminationCommand {
   final String? bookId;
   final String planId;
   final String terminationId;
-  final BookingRates? returnBookingRates;
+  final BookingRates returnBookingRates;
   final DateTime terminatedAt;
   final List<AccountAmountAllocation> categoryReturnAllocations;
   final List<AccountAmountAllocation> settlementAllocations;

@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -50,6 +52,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -71,6 +74,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -92,6 +96,7 @@ void main() {
   ) async {
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         ..._assetViewOverrides(),
         bookSelectionTestOverride,
         bookListTestOverride,
@@ -134,6 +139,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -158,6 +164,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -181,6 +188,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -235,6 +243,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -282,6 +291,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -320,6 +330,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -372,6 +383,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -405,6 +417,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -422,6 +435,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -438,6 +452,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -466,6 +481,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -496,6 +512,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -536,6 +553,7 @@ void main() {
     );
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         ..._assetViewOverrides(),
         bookSelectionTestOverride,
         bookListTestOverride,
@@ -587,6 +605,7 @@ void main() {
     );
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         ..._assetViewOverrides(),
         bookSelectionTestOverride,
         bookListTestOverride,

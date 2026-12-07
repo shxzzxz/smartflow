@@ -3,6 +3,7 @@ part of 'yimu_import_parser.dart';
 void _parseTransferRows(
   Iterable<YimuAccountMovementRecord> records, {
   required YimuFileType role,
+  required BookingRates bookingRates,
   required Map<String, ImportSourceEntity> entities,
   required List<ImportTransactionGroupDraft> groups,
 }) {
@@ -68,6 +69,7 @@ void _parseTransferRows(
       groups.add(
         _group(
           ImportTransferDraft(
+            bookingRates: bookingRates,
             amount: actualAmount.abs(),
             fromAccount: from,
             toAccount: to,
@@ -128,6 +130,7 @@ void _parseTransferRows(
         groups.add(
           _group(
             ImportInterestExpenseDraft(
+              bookingRates: bookingRates,
               amount: fee!,
               paidFrom: paidFrom,
               occurredAt: actualDate,
@@ -149,6 +152,7 @@ void _parseTransferRows(
         groups.add(
           _group(
             ImportRepaymentDraft(
+              bookingRates: bookingRates,
               principal: actualAmount.abs(),
               interest: interest,
               discount: discount,
@@ -194,6 +198,7 @@ void _parseTransferRows(
         groups.add(
           _group(
             ImportOpeningBalanceDraft(
+              bookingRates: bookingRates,
               amount: actualAmount.abs(),
               account: liability,
               occurredAt: actualDate,
@@ -227,6 +232,7 @@ void _parseTransferRows(
         groups.add(
           _group(
             ImportBorrowingDraft(
+              bookingRates: bookingRates,
               amount: actualAmount.abs(),
               liabilityAccount: liability,
               receiveAccount: receive,
@@ -273,6 +279,7 @@ void _parseTransferRows(
         groups.add(
           _group(
             ImportOpeningBalanceDraft(
+              bookingRates: bookingRates,
               amount: actualAmount.abs(),
               account: receivable,
               accountKind: ImportOpeningBalanceAccountKind.receivable,
@@ -302,6 +309,7 @@ void _parseTransferRows(
         groups.add(
           _group(
             ImportLendingDraft(
+              bookingRates: bookingRates,
               amount: actualAmount.abs(),
               receivableAccount: receivable,
               paidFrom: paidFrom,
@@ -354,6 +362,7 @@ void _parseTransferRows(
       groups.add(
         _group(
           ImportReceivableCollectionDraft(
+            bookingRates: bookingRates,
             principal: actualAmount.abs(),
             receivableAccount: receivable,
             receiveAccount: receive,
@@ -380,6 +389,7 @@ void _parseTransferRows(
     groups.add(
       _group(
         ImportTransferDraft(
+          bookingRates: bookingRates,
           amount: actualAmount.abs(),
           fromAccount: ImportAccountReference.unresolved(),
           toAccount: ImportAccountReference.unresolved(),

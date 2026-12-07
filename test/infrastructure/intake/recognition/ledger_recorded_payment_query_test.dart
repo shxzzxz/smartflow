@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -47,6 +48,7 @@ TransactionReadModel _transaction(
   String amount, {
   bool excluded = false,
 }) => TransactionReadModel(
+  bookingRates: testBookingRates(),
   id: purpose.name,
   businessPurpose: purpose,
   occurredAt: time,

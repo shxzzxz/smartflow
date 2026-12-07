@@ -12,6 +12,10 @@ Future<void> createCurrentSchema(
 ) async {
   await migrator.createAll();
   await database.customStatement(
+    "INSERT INTO app_metadata (key, value) "
+    "VALUES ('ledger.base_currency', 'CNY')",
+  );
+  await database.customStatement(
     'CREATE INDEX transactions_book_occurred_idx '
     'ON transactions (book_id, occurred_at DESC, id DESC)',
   );

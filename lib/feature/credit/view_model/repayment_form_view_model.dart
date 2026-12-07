@@ -167,7 +167,7 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
     required String feeText,
     required String discountText,
     required String noteText,
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded) {
@@ -207,8 +207,7 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
     if (paidFromAccountId == null) return _invalidCommand('请选择还款账户');
     final editTransactionId = args.editTransactionId;
     if (editTransactionId == null &&
-        currency != ledgerBaseCurrency &&
-        bookingRates == null) {
+        !bookingRates.rates.containsKey(currency)) {
       return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
 

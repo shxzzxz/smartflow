@@ -62,7 +62,7 @@ class AdvanceCollectionFormViewModel extends _$AdvanceCollectionFormViewModel {
       );
 
   Future<SubmitOutcome> submit({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required String amountText,
     required String noteText,
   }) async {
@@ -179,7 +179,7 @@ class AdvanceSettlementFormViewModel extends _$AdvanceSettlementFormViewModel {
   );
 
   Future<SubmitOutcome> submit({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required String amountText,
     required String noteText,
   }) async {
@@ -308,7 +308,7 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
   );
 
   Future<SubmitOutcome> submit({
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required String amountText,
     required String noteText,
   }) async {
@@ -384,7 +384,7 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
 
   Future<SubmitOutcome> _submitReceipt(
     AdvanceFormState current, {
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> settlementAllocations,
     required String noteText,
@@ -420,7 +420,7 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
 
   Future<SubmitOutcome> _submitClose(
     AdvanceFormState current, {
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> settlementAllocations,
     required List<AccountAmountAllocation> gapExpenseAllocations,

@@ -1,3 +1,5 @@
+import '../helper/booking_context_fixtures.dart';
+import '../helper/ledger_configuration_override.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -242,6 +244,7 @@ void main() {
             .read(advanceOrchestrationAppServiceProvider)
             .createAdvance(
               CreateAdvanceWorkflowCommand(
+                bookingRates: testBookingRates(),
                 amount: _amount,
                 scenario: AdvanceScenario.aa,
                 trackingMode: trackingMode,
@@ -311,6 +314,7 @@ Future<String> _createExpense(
       .read(transactionPostingAppServiceProvider)
       .createExpense(
         CreateExpenseCommand(
+          bookingRates: testBookingRates(),
           amount: _amount,
           categoryAllocations: [_allocation('food')],
           settlementAllocations: [_allocation('cash')],
@@ -325,6 +329,7 @@ Future<ProviderContainer> _fixture() async {
   final database = createTestDatabase();
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       appDatabaseProvider.overrideWithValue(database),
       currentDateTimeProvider.overrideWith((ref) => DateTime(2026, 11, 24)),
       idGeneratorProvider.overrideWithValue(

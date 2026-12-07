@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/application/credit/calculator/query/loan_calculator_query.dart';
 import 'package:smartflow/core/money/rounding_mode.dart';
 import 'package:smartflow/domain/credit/valobj/day_count_convention.dart';
@@ -75,7 +76,7 @@ void main() {
         );
 
         expect(
-          fixture.posting.repaymentCommand!.bookingRates!.rates[Currency.usd],
+          fixture.posting.repaymentCommand!.bookingRates.rates[Currency.usd],
           Rational.fromInt(7),
         );
 
@@ -231,6 +232,7 @@ void main() {
                   _allocation(billItemId: 'bill-item-1', principal: 1000),
                 ],
                 transactionInfo: credit.RepaymentTransactionInfo(
+                  bookingRates: testBookingRates(),
                   paidFromAccountId: 'cash-1',
                   occurredAt: original,
                 ),
@@ -289,6 +291,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
                       _allocation(billItemId: 'bill-item-1', principal: 800),
                     ],
                     transactionInfo: credit.RepaymentTransactionInfo(
+                      bookingRates: testBookingRates(),
                       paidFromAccountId: 'bank-1',
                       occurredAt: updated,
                     ),
@@ -588,6 +591,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
               ),
             ],
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2026, 6, 20),
               counterpartyId: 'Bank',
@@ -907,6 +911,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
               _allocation(billItemId: 'bill-item-1', principal: 4000),
             ],
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2026, 6, 20),
             ),
@@ -1124,6 +1129,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
             contractId: contractId,
             amount: _amount(principal: 30000),
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2026, 8, 1),
             ),
@@ -1187,6 +1193,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
             contractId: contractId,
             amount: _amount(principal: 30000),
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2027, 1, 1),
             ),
@@ -1650,6 +1657,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
               ),
             ],
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2026, 6, 20),
             ),
@@ -1726,6 +1734,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
               _allocation(billItemId: 'bill-item-1', principal: 1000),
             ],
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2026, 6, 20),
             ),
@@ -1914,7 +1923,7 @@ credit.RepaymentAmountDto _amount({
 
 credit.RepaymentTransactionInfo _transactionInfo({BookingRates? bookingRates}) {
   return credit.RepaymentTransactionInfo(
-    bookingRates: bookingRates,
+    bookingRates: bookingRates ?? testBookingRates(),
     paidFromAccountId: 'cash-1',
     occurredAt: DateTime(2026, 7, 1),
   );
@@ -1926,6 +1935,7 @@ ledger_query.TransactionReadModel _transactionDetail({
 }) {
   return ledger_query.TransactionReadModel.fromTransaction(
     transaction: ledger_query.Transaction(
+      bookingRates: testBookingRates(),
       id: transactionId,
       businessPurpose: ledger_query.BusinessPurpose.debtRepayment,
       occurredAt: occurredAt,

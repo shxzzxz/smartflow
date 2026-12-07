@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'dart:async';
 
@@ -78,7 +80,7 @@ void main() {
           isA<SubmitSuccess>(),
         );
         expect(
-          advance.createSceneCommands.last.bookingRates!.rateFor(Currency.usd),
+          advance.createSceneCommands.last.bookingRates.rateFor(Currency.usd),
           BookingRates.decodeRate('36/5'),
         );
         model.setBookingRate(Currency.usd, null);
@@ -87,7 +89,7 @@ void main() {
           isA<SubmitSuccess>(),
         );
         expect(
-          advance.createSceneCommands.last.bookingRates!.rateFor(Currency.usd),
+          advance.createSceneCommands.last.bookingRates.rateFor(Currency.usd),
           BookingRates.decodeRate('8'),
         );
         model.setFromAccountId('cny');
@@ -171,7 +173,7 @@ void main() {
             ),
           };
           expect(amount, Money.parse('10.25', currency: Currency.usd));
-          expect(rates!.rateFor(Currency.usd), BookingRates.decodeRate('7'));
+          expect(rates.rateFor(Currency.usd), BookingRates.decodeRate('7'));
         },
       );
     }
@@ -220,7 +222,7 @@ void main() {
                   posting.lendingCommands.single.bookingRates,
                 );
           expect(amount, Money.parse('12', currency: Currency.usd));
-          expect(rates!.rateFor(Currency.usd), BookingRates.decodeRate('7'));
+          expect(rates.rateFor(Currency.usd), BookingRates.decodeRate('7'));
         },
       );
     }
@@ -543,6 +545,7 @@ void main() {
 
       final loading = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           ...commonOverrides,
@@ -564,6 +567,7 @@ void main() {
 
       final loaded = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           ...commonOverrides,
@@ -591,6 +595,7 @@ void main() {
 
       final missing = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           ...commonOverrides,
@@ -618,6 +623,7 @@ void main() {
     test('rejects child transaction types in the generic edit form', () {
       final detail = TransactionReadModel.fromTransaction(
         transaction: Transaction(
+          bookingRates: testBookingRates(),
           id: 'refund',
           parentTransactionId: 'parent',
           businessPurpose: BusinessPurpose.refund,
@@ -646,6 +652,7 @@ void main() {
     test('loads multi-category and multi-account income in allocated mode', () {
       final detail = TransactionReadModel.fromTransaction(
         transaction: Transaction(
+          bookingRates: testBookingRates(),
           id: 'income-1',
           businessPurpose: BusinessPurpose.dailyIncome,
           occurredAt: DateTime(2026, 1, 2),
@@ -1115,8 +1122,8 @@ void main() {
       test(
         'loads and updates amortization through the transaction form: $currency',
         () async {
-          final rates = BookingRates(ledgerBaseCurrency, {
-            if (currency != ledgerBaseCurrency)
+          final rates = BookingRates(Currency.cny, {
+            if (currency != Currency.cny)
               currency: BookingRates.decodeRate('7'),
           });
           final amortizationService = _FakeAmortizationPlanAppService();
@@ -1164,6 +1171,7 @@ void main() {
           );
           final periodDetail = TransactionReadModel.fromTransaction(
             transaction: Transaction(
+              bookingRates: rates,
               id: 'period',
               businessPurpose: BusinessPurpose.dailyExpense,
               occurredAt: DateTime(2026, 2, 1),
@@ -1238,7 +1246,7 @@ void main() {
           expect(command.recognitionAllocations, hasLength(1));
           expect(command.recognitionAllocations.single.accountId, 'lunch');
           expect(
-            command.bookingRates!.rateFor(currency),
+            command.bookingRates.rateFor(currency),
             rates.rateFor(currency),
           );
           expect(command.note, isA<PatchSet<String?>>());
@@ -1929,11 +1937,11 @@ void main() {
         expect(state.originalCurrency, Currency.usd);
         expect(state.transferCurrency(incoming: true), Currency.eur);
         expect(
-          state.bookingRates!.rateFor(Currency.usd),
+          state.bookingRates.rateFor(Currency.usd),
           BookingRates.decodeRate('361/54'),
         );
         expect(
-          state.bookingRates!.rateFor(Currency.eur),
+          state.bookingRates.rateFor(Currency.eur),
           BookingRates.decodeRate('723/100'),
         );
       },
@@ -2538,6 +2546,7 @@ ProviderContainer _container({
 }) {
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       bookingQuotesProvider.overrideWith(
@@ -2661,6 +2670,7 @@ Account _receivableAccount(String id) {
 TransactionReadModel _transactionDetail({String? counterpartyId}) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'tx-1',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 2, 8, 30),
@@ -2696,6 +2706,7 @@ TransactionReadModel _transactionDetail({String? counterpartyId}) {
 TransactionReadModel _lendingTransactionDetail() {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'lending-1',
       businessPurpose: BusinessPurpose.lending,
       occurredAt: DateTime(2026, 8, 21),
@@ -2729,6 +2740,7 @@ TransactionReadModel _lendingTransactionDetail() {
 TransactionReadModel _aaAdvanceDetail() {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'aa-1',
       businessPurpose: BusinessPurpose.advance,
       occurredAt: DateTime(2026, 1, 2, 8, 30),
@@ -2830,7 +2842,7 @@ TransactionReadModel _transferTransactionDetail({
       occurredAt: DateTime(2026, 8, 22),
       primaryAmount: primaryAmount ?? amount,
       baseAmount: baseAmount,
-      bookingRates: bookingRates,
+      bookingRates: bookingRates ?? testBookingRates(),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,

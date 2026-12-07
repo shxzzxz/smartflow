@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import '../../../helper/fake_book_repository.dart';
 import 'dart:async';
@@ -23,6 +25,7 @@ void main() {
       final container = ProviderContainer(
         retry: (_, _) => null,
         overrides: [
+          testLedgerConfigurationOverride(),
           currentDateTimeProvider.overrideWith((ref) => DateTime(2026, 1, 15)),
           appSettingsStoreProvider.overrideWithValue(_MemorySettingsStore()),
           bookListProvider.overrideWith(
@@ -338,6 +341,7 @@ void main() {
       );
       final visibleMonth = DateTime(2026, 1);
       final transaction = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'amortization',
         businessPurpose: BusinessPurpose.transfer,
         occurredAt: DateTime(2026, 1, 1, 8),
@@ -711,7 +715,9 @@ void main() {
     test(
       'ignores exit calls on an auto-disposed batch mode notifier',
       () async {
-        final container = ProviderContainer();
+        final container = ProviderContainer(
+          overrides: [testLedgerConfigurationOverride()],
+        );
         addTearDown(container.dispose);
 
         final subscription = container.listen(homeBatchModeProvider, (_, _) {});
@@ -735,6 +741,7 @@ ProviderContainer _container(
 }) {
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       if (!useRealBookSelection) bookSelectionTestOverride,
       bookListTestOverride,
       currentDateTimeProvider.overrideWith((ref) => DateTime(2026, 1, 15, 9)),
@@ -789,6 +796,7 @@ Future<void> _flush() async {
 
 TransactionReadModel _item({String id = 'tx-1', DateTime? occurredAt}) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyIncome,
     occurredAt: occurredAt ?? DateTime(2026, 1, 1, 8),

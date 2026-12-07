@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/infrastructure/shared/financial_data/local/drift_reference_rate_repository.dart';
 import 'package:smartflow/application/shared/financial_data/reference_rate_app_service.dart';
 import '../../support/benchmark_sources.dart';
@@ -95,10 +96,16 @@ void main() {
       expect(changed, isNot(original));
 
       await f.service.confirm('loan', {record.id});
-      final snapshot = await DriftBackupGateway(f.db).readSnapshot();
+      final snapshot = await DriftBackupGateway(
+        f.db,
+        baseCurrency: Currency.cny,
+      ).readSnapshot();
       final target = createTestDatabase();
       addTearDown(target.close);
-      await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
+      await replaceBackupSnapshot(
+        DriftBackupGateway(target, baseCurrency: Currency.cny),
+        snapshot,
+      );
       final restored = (await DriftInstallmentRepository(
         target,
       ).findContract('loan'))!;
@@ -850,7 +857,10 @@ void main() {
       expect((await task.run(f.currentDate)).outcome, AppTaskOutcome.completed);
       f.currentDate = DateTime(2026, 9, 20);
       expect((await task.run(f.currentDate)).outcome, AppTaskOutcome.completed);
-      final before = await DriftBackupGateway(f.db).readSnapshot();
+      final before = await DriftBackupGateway(
+        f.db,
+        baseCurrency: Currency.cny,
+      ).readSnapshot();
       await f.service.confirm('loan', loaded);
       expect((await f.records.list('loan')).map((r) => r.status), [
         InstallmentRepricingStatus.userConfirmed,
@@ -866,6 +876,7 @@ void main() {
       expect(
         (await DriftBackupGateway(
           f.db,
+          baseCurrency: Currency.cny,
         ).readSnapshot()).rows('installment_schedules'),
         before.rows('installment_schedules'),
       );
@@ -949,7 +960,10 @@ void main() {
       rows.last.expectedInterest = const Money(minorUnits: 99);
       rows.last.manuallyAdjusted = true;
       await f.installments.saveAggregate(contract);
-      final before = await DriftBackupGateway(f.db).readSnapshot();
+      final before = await DriftBackupGateway(
+        f.db,
+        baseCurrency: Currency.cny,
+      ).readSnapshot();
 
       await f.service.confirm('loan', {first.id});
       await f.service.confirm('loan', {first.id});
@@ -957,7 +971,10 @@ void main() {
         changed: false,
         needsRetry: false,
       ));
-      final snapshot = await DriftBackupGateway(f.db).readSnapshot();
+      final snapshot = await DriftBackupGateway(
+        f.db,
+        baseCurrency: Currency.cny,
+      ).readSnapshot();
       expect(
         snapshot.rows('installment_schedules'),
         before.rows('installment_schedules'),
@@ -977,7 +994,10 @@ void main() {
       );
       final target = createTestDatabase();
       addTearDown(target.close);
-      await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
+      await replaceBackupSnapshot(
+        DriftBackupGateway(target, baseCurrency: Currency.cny),
+        snapshot,
+      );
       expect(
         (await DriftInstallmentRepricingRepository(
           target,
@@ -1377,10 +1397,16 @@ void main() {
         await fixture.seed(type: type);
         final outcome = await fixture.service.runDue(DateTime(2026, 1, 5));
         expect(outcome, (changed: true, needsRetry: false));
-        final snapshot = await DriftBackupGateway(fixture.db).readSnapshot();
+        final snapshot = await DriftBackupGateway(
+          fixture.db,
+          baseCurrency: Currency.cny,
+        ).readSnapshot();
         final target = createTestDatabase();
         addTearDown(target.close);
-        await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
+        await replaceBackupSnapshot(
+          DriftBackupGateway(target, baseCurrency: Currency.cny),
+          snapshot,
+        );
         final restored = (await DriftInstallmentRepository(
           target,
         ).findContract('loan'))!;
@@ -1538,14 +1564,20 @@ void main() {
   test(
     'unavailable reference rates leave plans and referenceRate history untouched',
     () async {
-      final before = await DriftBackupGateway(f.db).readSnapshot();
+      final before = await DriftBackupGateway(
+        f.db,
+        baseCurrency: Currency.cny,
+      ).readSnapshot();
       f.source.rates.clear();
       final outcome = await f.service.runDue(DateTime(2026, 1, 5));
       expect(outcome.needsRetry, isTrue);
       expect(outcome.changed, isFalse);
       expect(await f.records.list('loan'), isEmpty);
       expect(await f.db.select(f.db.referenceRates).get(), isEmpty);
-      final after = await DriftBackupGateway(f.db).readSnapshot();
+      final after = await DriftBackupGateway(
+        f.db,
+        baseCurrency: Currency.cny,
+      ).readSnapshot();
       expect(
         after.rows('installment_schedules'),
         before.rows('installment_schedules'),
@@ -1654,7 +1686,7 @@ void main() {
     'logical backup round trip retains floating terms and applied rate history',
     () async {
       await f.service.runDue(DateTime(2026, 1, 5));
-      final gateway = DriftBackupGateway(f.db);
+      final gateway = DriftBackupGateway(f.db, baseCurrency: Currency.cny);
       final snapshot = await gateway.readSnapshot();
       expect(BackupDiff.compare(snapshot, snapshot).changedCount, 0);
       await replaceBackupSnapshot(gateway, snapshot);

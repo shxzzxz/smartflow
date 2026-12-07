@@ -1,3 +1,5 @@
+import '../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../helper/fake_book_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_credit_bill_source_repository.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
@@ -36,7 +38,8 @@ void main() {
         addTearDown(fixture.close);
 
         final account = await fixture.service.createAccount(
-          const CreateCreditLiabilityAccountCommand(
+          CreateCreditLiabilityAccountCommand(
+            bookingRates: testBookingRates(),
             name: 'Huabei',
             kind: CreditLiabilityAccountKind.credit,
             creditLimit: Money(minorUnits: 100000),
@@ -69,7 +72,8 @@ void main() {
       addTearDown(fixture.close);
 
       final account = await fixture.service.createAccount(
-        const CreateCreditLiabilityAccountCommand(
+        CreateCreditLiabilityAccountCommand(
+          bookingRates: testBookingRates(),
           name: 'Jiebei',
           kind: CreditLiabilityAccountKind.loan,
           creditLimit: Money(minorUnits: 300000),
@@ -95,7 +99,8 @@ void main() {
         final fixture = _Fixture();
         addTearDown(fixture.close);
         final account = await fixture.service.createAccount(
-          const CreateCreditLiabilityAccountCommand(
+          CreateCreditLiabilityAccountCommand(
+            bookingRates: testBookingRates(),
             name: 'Card',
             kind: CreditLiabilityAccountKind.credit,
             creditLimit: Money(minorUnits: 100000),
@@ -131,7 +136,8 @@ void main() {
 
       await expectLater(
         () => fixture.service.createAccount(
-          const CreateCreditLiabilityAccountCommand(
+          CreateCreditLiabilityAccountCommand(
+            bookingRates: testBookingRates(),
             name: 'Invalid Card',
             kind: CreditLiabilityAccountKind.credit,
             billingDay: 29,
@@ -161,7 +167,8 @@ void main() {
 
         await expectLater(
           () => fixture.service.createAccount(
-            const CreateCreditLiabilityAccountCommand(
+            CreateCreditLiabilityAccountCommand(
+              bookingRates: testBookingRates(),
               name: '',
               kind: CreditLiabilityAccountKind.loan,
             ),
@@ -188,7 +195,8 @@ void main() {
 
         await expectLater(
           () => service.createAccount(
-            const CreateCreditLiabilityAccountCommand(
+            CreateCreditLiabilityAccountCommand(
+              bookingRates: testBookingRates(),
               name: 'Rollback Loan',
               kind: CreditLiabilityAccountKind.loan,
             ),
@@ -210,7 +218,8 @@ void main() {
         final fixture = _Fixture();
         addTearDown(fixture.close);
         final account = await fixture.service.createAccount(
-          const CreateCreditLiabilityAccountCommand(
+          CreateCreditLiabilityAccountCommand(
+            bookingRates: testBookingRates(),
             name: 'Mistaken card',
             kind: CreditLiabilityAccountKind.credit,
             billingDay: 5,
@@ -256,7 +265,8 @@ void main() {
       final fixture = _Fixture();
       addTearDown(fixture.close);
       final account = await fixture.service.createAccount(
-        const CreateCreditLiabilityAccountCommand(
+        CreateCreditLiabilityAccountCommand(
+          bookingRates: testBookingRates(),
           name: 'Used card',
           kind: CreditLiabilityAccountKind.credit,
           billingDay: 5,
@@ -312,7 +322,8 @@ void main() {
       final fixture = _Fixture();
       addTearDown(fixture.close);
       final account = await fixture.service.createAccount(
-        const CreateCreditLiabilityAccountCommand(
+        CreateCreditLiabilityAccountCommand(
+          bookingRates: testBookingRates(),
           name: 'Card with contract',
           kind: CreditLiabilityAccountKind.credit,
           billingDay: 5,
@@ -344,7 +355,8 @@ void main() {
       final fixture = _Fixture();
       addTearDown(fixture.close);
       final account = await fixture.service.createAccount(
-        const CreateCreditLiabilityAccountCommand(
+        CreateCreditLiabilityAccountCommand(
+          bookingRates: testBookingRates(),
           name: 'Card with repayment',
           kind: CreditLiabilityAccountKind.credit,
           billingDay: 5,
@@ -382,7 +394,8 @@ void main() {
       final fixture = _Fixture();
       addTearDown(fixture.close);
       final account = await fixture.service.createAccount(
-        const CreateCreditLiabilityAccountCommand(
+        CreateCreditLiabilityAccountCommand(
+          bookingRates: testBookingRates(),
           name: 'Card with bill repayment',
           kind: CreditLiabilityAccountKind.credit,
           billingDay: 5,
@@ -429,7 +442,8 @@ void main() {
       final fixture = _Fixture();
       addTearDown(fixture.close);
       final account = await fixture.service.createAccount(
-        const CreateCreditLiabilityAccountCommand(
+        CreateCreditLiabilityAccountCommand(
+          bookingRates: testBookingRates(),
           name: 'Active card',
           kind: CreditLiabilityAccountKind.credit,
           billingDay: 5,
@@ -545,7 +559,10 @@ class _Fixture {
       bookRepository: FakeBookRepository(),
       transactionRunner: runner,
       ledgerPostingService: postingService,
-      transactionRepository: DriftPostingRepository(database),
+      transactionRepository: DriftPostingRepository(
+        database,
+        baseCurrency: Currency.cny,
+      ),
       idGenerator: ids,
     );
     service = CreditAccountAppServiceImpl(

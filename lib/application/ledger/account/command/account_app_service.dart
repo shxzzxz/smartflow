@@ -139,7 +139,11 @@ class AccountAppServiceImpl
           .postBalanceAdjustmentForAccount(
             account: account,
             instruction: BalanceAdjustmentInstruction(
-              bookingRates: command.bookingRates,
+              bookingRates:
+                  command.bookingRates ??
+                  (throw ArgumentError(
+                    'Booking rates are required for a balance adjustment.',
+                  )),
               bookId: command.transactionBookId,
               accountId: command.id,
               targetBalance: targetBalance,

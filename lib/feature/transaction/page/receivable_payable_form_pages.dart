@@ -1,10 +1,10 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../design_system/token/spacing.dart';
 import '../../../core/money/booking_rates.dart';
-import '../../../core/money/currency.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
 import '../../../design_system/widget/app_form_section.dart';
 import '../../../design_system/widget/app_page_header.dart';
@@ -125,7 +125,9 @@ class _ReceivablePayableFormContentState
   late final TextEditingController _amountController;
   late final TextEditingController _interestController;
   late final TextEditingController _noteController;
-  BookingRates? _bookingRates;
+  late BookingRates _bookingRates = BookingRates.baseOnly(
+    ref.read(ledgerBaseCurrencyProvider),
+  );
 
   @override
   void initState() {
@@ -292,7 +294,6 @@ class _ReceivablePayableFormContentState
   Future<void> _submit(ReceivablePayableFormViewModelProvider provider) async {
     if (!_formKey.currentState!.validate()) return;
     _formKey.currentState!.save();
-    final state = ref.read(provider).requireValue;
     final viewModel = ref.read(provider.notifier);
     final confirmation = viewModel.balanceCrossingConfirmation(
       _amountController.text,
@@ -302,10 +303,7 @@ class _ReceivablePayableFormContentState
       amountText: _amountController.text,
       interestText: _interestController.text,
       noteText: _noteController.text,
-      bookingRates:
-          state.currency == ledgerBaseCurrency || state.transactionId != null
-          ? null
-          : _bookingRates,
+      bookingRates: _bookingRates,
     );
     if (!mounted) return;
     switch (outcome) {

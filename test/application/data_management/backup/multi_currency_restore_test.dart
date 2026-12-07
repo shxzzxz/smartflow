@@ -20,9 +20,10 @@ void main() {
     () async {
       final db = createTestDatabase();
       addTearDown(db.close);
-      final repo = DriftPostingRepository(db);
+      final repo = DriftPostingRepository(db, baseCurrency: Currency.cny);
       final backup = BackupService(
-        gateway: DriftBackupGateway(db),
+        baseCurrency: Currency.cny,
+        gateway: DriftBackupGateway(db, baseCurrency: Currency.cny),
         transactionRunner: DriftTransactionRunner(db),
       );
       final engine = PostingEngine(idGenerator: SequentialIdGenerator());
@@ -36,7 +37,7 @@ void main() {
       final original = engine.createExpense(
         ExpenseInstruction(
           amount: amount,
-          bookingRates: BookingRates(ledgerBaseCurrency, {Currency.usd: rate}),
+          bookingRates: BookingRates(Currency.cny, {Currency.usd: rate}),
           categoryAllocations: [
             split('food', '53.01'),
             split('travel', '54.99'),
@@ -65,7 +66,7 @@ void main() {
         ...exported.manifest.toJson(),
         'baseCurrency': 'USD',
       });
-      final gateway = DriftBackupGateway(db);
+      final gateway = DriftBackupGateway(db, baseCurrency: Currency.cny);
       final snapshot = await gateway.readSnapshot();
       for (final broken in [
         snapshot

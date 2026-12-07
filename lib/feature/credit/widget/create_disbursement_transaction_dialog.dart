@@ -1,3 +1,4 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
@@ -27,7 +28,7 @@ class CreateDisbursementTransactionDialog extends ConsumerStatefulWidget {
   final Future<UiActionOutcome<String>> Function({
     required String receiveAccountId,
     required DateTime occurredAt,
-    required BookingRates? bookingRates,
+    required BookingRates bookingRates,
   })
   submit;
 
@@ -39,7 +40,9 @@ class CreateDisbursementTransactionDialog extends ConsumerStatefulWidget {
 class _CreateDisbursementTransactionDialogState
     extends ConsumerState<CreateDisbursementTransactionDialog> {
   final _formKey = GlobalKey<FormState>();
-  BookingRates? _bookingRates;
+  late BookingRates _bookingRates = BookingRates.baseOnly(
+    ref.read(ledgerBaseCurrencyProvider),
+  );
   Account? _receiveAccount;
   late DateTime _occurredAt;
   bool _submitting = false;

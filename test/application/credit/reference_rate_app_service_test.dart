@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../support/benchmark_sources.dart';
 import '../../helper/backup_workflow.dart';
 import 'dart:async';
@@ -685,11 +686,17 @@ void main() {
       for (final type in InterestRateType.referenceTypes) {
         await f.seed([_rate('2026-01-20', 30000, type: type)]);
       }
-      final snapshot = await DriftBackupGateway(f.db).readSnapshot();
+      final snapshot = await DriftBackupGateway(
+        f.db,
+        baseCurrency: Currency.cny,
+      ).readSnapshot();
       expect(snapshot.rows('reference_rates'), hasLength(4));
       final target = createTestDatabase();
       addTearDown(target.close);
-      await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
+      await replaceBackupSnapshot(
+        DriftBackupGateway(target, baseCurrency: Currency.cny),
+        snapshot,
+      );
       expect(await target.select(target.referenceRates).get(), hasLength(4));
       expect(
         await target

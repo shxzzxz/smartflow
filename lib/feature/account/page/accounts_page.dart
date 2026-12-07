@@ -1,3 +1,4 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -263,6 +264,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
           child: AccountSectionCard(
             section: section,
             valuationTotal: section.valuationTotal(
+              baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
               quotes: ref.watch(bookingQuotesProvider).value?.quotes ?? {},
               asOf: ref.watch(currentDateTimeProvider),
             ),

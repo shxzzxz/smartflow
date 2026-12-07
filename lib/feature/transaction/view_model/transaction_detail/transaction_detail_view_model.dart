@@ -1,3 +1,6 @@
+import '../../../../core/money/currency.dart';
+import '../../../../core/money/booking_rates.dart';
+import '../../../../app/financial_data_providers.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -66,6 +69,23 @@ Object createTransactionDetailActionDispatcherForTesting({
 
 @riverpod
 class TransactionDetailViewModel extends _$TransactionDetailViewModel {
+  Future<BookingRates> _currentBookingRates(
+    Currency currency,
+    Currency base,
+  ) async {
+    if (currency == base) return BookingRates.baseOnly(base);
+    final quote = await ref
+        .read(exchangeRateAppServiceProvider)
+        .currentBookingQuote(currency, base);
+    if (quote == null) {
+      throw BusinessException(
+        LedgerErrorCode.transactionInvalidCommand,
+        message: '缺少 ${currency.code}→${base.code} 入账汇率',
+      );
+    }
+    return BookingRates(base, {currency: quote.rate});
+  }
+
   @override
   Future<TransactionDetailUiState> build(String transactionId) async {
     final detail = await ref.watch(
@@ -253,6 +273,10 @@ class TransactionDetailViewModel extends _$TransactionDetailViewModel {
             _defaultGapExpenseAllocations(loaded.detail, input.amount);
         await service.createSettlement(
           CreateAdvanceSettlementWorkflowCommand(
+            bookingRates: await _currentBookingRates(
+              input.amount.currency,
+              loaded.detail.bookingRates.baseCurrency,
+            ),
             bookId:
                 (await ref
                         .read(bookSelectionViewModelProvider.notifier)
@@ -274,6 +298,10 @@ class TransactionDetailViewModel extends _$TransactionDetailViewModel {
       } else {
         await service.createCollection(
           CreateAdvanceCollectionWorkflowCommand(
+            bookingRates: await _currentBookingRates(
+              input.amount.currency,
+              loaded.detail.bookingRates.baseCurrency,
+            ),
             bookId:
                 (await ref
                         .read(bookSelectionViewModelProvider.notifier)

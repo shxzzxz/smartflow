@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -11,7 +12,9 @@ import 'jd_file_type.dart';
 const jdFingerprintVersion = 1;
 
 class JdBillParseUnit implements ParseUnit {
-  const JdBillParseUnit();
+  const JdBillParseUnit({required this.bookingRates});
+
+  final BookingRates bookingRates;
 
   @override
   String get key => 'jd.bill';
@@ -65,6 +68,7 @@ class JdBillParseUnit implements ParseUnit {
       final amount = record.amount ?? Money.zero();
       final topLevel = kind == ImportCategoryKind.income
           ? ImportIncomeDraft(
+              bookingRates: bookingRates,
               amount: amount,
               receiveAccount: account,
               category: category,
@@ -72,6 +76,7 @@ class JdBillParseUnit implements ParseUnit {
               note: record.note,
             )
           : ImportExpenseDraft(
+              bookingRates: bookingRates,
               amount: amount,
               paidFrom: account,
               category: category,

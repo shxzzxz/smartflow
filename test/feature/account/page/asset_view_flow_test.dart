@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/ledger_configuration_override.dart';
 // The harness isolates each flow by overriding app-wide providers in its test scope.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 import 'dart:async';
@@ -521,6 +523,7 @@ class _Harness {
           }
         }
         return AssetViewValuation(
+          baseCurrency: Currency.cny,
           assets: Money(minorUnits: assets),
           liabilities: Money(minorUnits: liabilities),
         );
@@ -598,6 +601,7 @@ class _Harness {
   late final GoRouter router;
   Widget app({double textScale = 1}) => ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       assetViewQueryServiceProvider.overrideWithValue(queries),

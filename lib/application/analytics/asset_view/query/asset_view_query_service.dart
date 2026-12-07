@@ -18,7 +18,7 @@ class AssetViewQueryServiceImpl implements AssetViewQueryService {
   const AssetViewQueryServiceImpl({
     required AssetViewQuerySource views,
     required AssetViewMetricsSource metrics,
-    this.baseCurrency = ledgerBaseCurrency,
+    required this.baseCurrency,
   }) : _views = views,
        _metrics = metrics;
   final AssetViewQuerySource _views;

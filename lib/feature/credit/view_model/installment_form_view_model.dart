@@ -129,10 +129,9 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
         return ref
             .read(loanCalculatorQueryProvider)
             .calculate(
-              current.termsDraft.contractTerms(currency: current.currency).planTerms(
-                principal,
-                current.borrowingAt,
-              ),
+              current.termsDraft
+                  .contractTerms(currency: current.currency)
+                  .planTerms(principal, current.borrowingAt),
             );
       });
 
@@ -140,7 +139,7 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
     required String principalText,
     required String noteText,
     String nameText = '',
-    BookingRates? bookingRates,
+    required BookingRates bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current is! InstallmentFormLoaded) return _invalidAction('分期表单尚未加载');
@@ -151,8 +150,7 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
       return _invalidAction('请选择放款入账账户');
     }
     if (current.createDisbursementTransaction &&
-        current.currency != ledgerBaseCurrency &&
-        bookingRates == null) {
+        !bookingRates.rates.containsKey(current.currency)) {
       return _invalidAction('请补充 ${current.currency.code} 入账汇率');
     }
     state = AsyncData(current.copyWith(submitting: true));

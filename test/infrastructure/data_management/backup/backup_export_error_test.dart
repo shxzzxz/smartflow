@@ -1,3 +1,5 @@
+import '../../../helper/ledger_configuration_override.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/backup_workflow.dart';
 import '../../../helper/backup_snapshot.dart';
 import '../../../helper/test_app_database.dart';
@@ -34,9 +36,11 @@ void main() {
     });
     container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         testAppDatabaseOverride(),
         backupServiceProvider.overrideWithValue(
           BackupService(
+            baseCurrency: Currency.cny,
             gateway: gateway,
             transactionRunner: const DirectTransactionRunner(),
           ),

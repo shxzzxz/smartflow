@@ -7,6 +7,20 @@ import 'package:smartflow/core/money/money_formatter.dart';
 
 void main() {
   test(
+    'base-only contexts carry an identity rate and preserve minor units',
+    () {
+      for (final base in [Currency.cny, Currency.usd, Currency.jpy]) {
+        final rates = BookingRates.baseOnly(base);
+        final amount = Money(minorUnits: 123, currency: base);
+        expect(rates.rates, {base: Rational.one});
+        expect(rates.isBase(base), isTrue);
+        expect(rates.book(amount).baseAmount, amount);
+        expect(rates.book(Money.zero(base)).baseAmount, Money.zero(base));
+      }
+    },
+  );
+
+  test(
     'units are preserved, including zero, and precision is currency-specific',
     () {
       final yen = Money.parse('10001', currency: Currency.jpy);

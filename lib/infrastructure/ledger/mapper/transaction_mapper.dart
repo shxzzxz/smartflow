@@ -5,7 +5,10 @@ import '../../../domain/ledger/entity/transaction.dart';
 import '../../../domain/ledger/valobj/transaction_ownership.dart';
 import '../../database/app_database.dart';
 
-Transaction mapTransaction(TransactionRow row, {BookingRates? bookingRates}) {
+Transaction mapTransaction(
+  TransactionRow row, {
+  required BookingRates bookingRates,
+}) {
   return Transaction(
     id: row.id,
     bookId: row.bookId,
@@ -18,7 +21,7 @@ Transaction mapTransaction(TransactionRow row, {BookingRates? bookingRates}) {
     ),
     baseAmount: Money(
       minorUnits: row.baseAmountMinor,
-      currency: ledgerBaseCurrency,
+      currency: bookingRates.baseCurrency,
     ),
     bookingRates: bookingRates,
     counterpartyId: row.counterpartyId,

@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import '../../../helper/asset_view_dependencies.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
@@ -544,12 +546,14 @@ Widget _buildAccountsPageApp({
   final queries = FakeAssetViewQueryService(
     views: [view],
     statistics: (_) => const AssetViewValuation(
+      baseCurrency: Currency.cny,
       assets: Money(minorUnits: -1700),
       liabilities: Money(minorUnits: 32772),
     ),
   );
   return ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       assetViewQueryServiceProvider.overrideWithValue(queries),
       assetViewAppServiceProvider.overrideWithValue(
         groupService ?? FakeAssetViewAppService(queries),

@@ -280,7 +280,7 @@ sealed class ImportTransactionDraft {
   const ImportTransactionDraft({
     required this.amount,
     required this.occurredAt,
-    this.bookingRates,
+    required this.bookingRates,
     DateTime? postedAt,
     this.note,
     this.isExcludedFromStats = false,
@@ -288,7 +288,7 @@ sealed class ImportTransactionDraft {
   }) : postedAt = postedAt ?? occurredAt;
 
   final Money amount;
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   final DateTime occurredAt;
   final DateTime postedAt;
   final String? note;
@@ -314,7 +314,7 @@ class ImportExpenseDraft extends ImportTransactionDraft {
     required this.category,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
     super.isExcludedFromStats,
     super.isExcludedFromBudget,
@@ -340,7 +340,7 @@ class ImportIncomeDraft extends ImportTransactionDraft {
     required this.category,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
     super.isExcludedFromStats,
     super.isExcludedFromBudget,
@@ -365,7 +365,7 @@ class ImportRefundDraft extends ImportTransactionDraft {
     required this.refundTo,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
   });
 
@@ -388,7 +388,7 @@ class ImportAdvanceDraft extends ImportTransactionDraft {
     required this.category,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
     super.isExcludedFromStats,
     super.isExcludedFromBudget,
@@ -417,7 +417,7 @@ class ImportAdvanceCollectionDraft extends ImportTransactionDraft {
     required this.receiveAccount,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
   });
 
@@ -443,7 +443,7 @@ class ImportAdvanceSettlementDraft extends ImportTransactionDraft {
     required this.receiveAccount,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
   }) : super(amount: actualReceivedAmount);
 
@@ -471,7 +471,7 @@ class ImportTransferDraft extends ImportTransactionDraft {
     this.feeAmount,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
   });
 
@@ -499,7 +499,7 @@ class ImportRepaymentDraft extends ImportTransactionDraft {
     this.discount,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
   }) : super(
          amount:
@@ -533,7 +533,7 @@ class ImportInterestExpenseDraft extends ImportTransactionDraft {
     required this.paidFrom,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
   });
 
@@ -555,7 +555,7 @@ class ImportBorrowingDraft extends ImportTransactionDraft {
     required this.receiveAccount,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
   });
 
@@ -580,7 +580,7 @@ class ImportLendingDraft extends ImportTransactionDraft {
     required this.paidFrom,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
   });
 
@@ -606,7 +606,7 @@ class ImportReceivableCollectionDraft extends ImportTransactionDraft {
     this.interest,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
   }) : super(amount: principal + (interest ?? Money.zero()));
 
@@ -636,7 +636,7 @@ class ImportOpeningBalanceDraft extends ImportTransactionDraft {
     this.accountKind = ImportOpeningBalanceAccountKind.liability,
     required super.occurredAt,
     super.postedAt,
-    super.bookingRates,
+    required super.bookingRates,
     super.note,
   });
 

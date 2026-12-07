@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:test/test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
@@ -39,7 +40,7 @@ void main() {
         selfBorneAllocations: entry.selfBorneAllocations,
         settlementAllocations: payments,
         occurredAt: occurredAt,
-        bookingRates: BookingRates(ledgerBaseCurrency, {
+        bookingRates: BookingRates(Currency.cny, {
           Currency.usd: BookingRates.decodeRate('7'),
         }),
       ),
@@ -63,7 +64,7 @@ void main() {
         selfBorneAllocations: part.selfBorneAllocations,
         settlementAllocations: payments,
         occurredAt: occurredAt,
-        bookingRates: BookingRates(ledgerBaseCurrency, {
+        bookingRates: BookingRates(Currency.cny, {
           Currency.usd: BookingRates.decodeRate('36/5'),
         }),
       ),
@@ -135,6 +136,7 @@ void main() {
 
       final refund = engine.createRefund(
         instruction: RefundInstruction(
+          bookingRates: testBookingRates(),
           parentTransactionId: group.parentTransaction.id,
           amount: _money(2000),
           categoryAllocations: [
@@ -162,6 +164,7 @@ void main() {
   test('ordinary advance refund keeps the current self-borne ratio', () {
     final parent = engine.createAdvance(
       AdvanceInstruction(
+        bookingRates: testBookingRates(),
         amount: _money(7000),
         advanceAmount: _money(5000),
         receivableAccountId: 'receivable',
@@ -201,6 +204,7 @@ void main() {
     final parent = _aaAdvance(engine, occurredAt);
     final refund = engine.createRefund(
       instruction: RefundInstruction(
+        bookingRates: testBookingRates(),
         parentTransactionId: parent.id,
         amount: _money(2000),
         categoryAllocations: [
@@ -238,6 +242,7 @@ void main() {
 Transaction _aaAdvance(PostingEngine engine, DateTime occurredAt) {
   return engine.createAdvance(
     AdvanceInstruction(
+      bookingRates: testBookingRates(),
       amount: _money(7000),
       advanceAmount: _money(4668),
       receivableAccountId: 'receivable',

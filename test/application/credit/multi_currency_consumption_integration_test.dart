@@ -1,3 +1,5 @@
+import '../../helper/booking_context_fixtures.dart';
+import '../../helper/ledger_configuration_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
@@ -17,20 +19,24 @@ void main() {
     () async {
       final db = createTestDatabase();
       final container = ProviderContainer(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        overrides: [
+          testLedgerConfigurationOverride(),
+          appDatabaseProvider.overrideWithValue(db),
+        ],
       );
       addTearDown(() async {
         container.dispose();
         await db.close();
       });
       Money usd(String amount) => Money.parse(amount, currency: Currency.usd);
-      BookingRates rates(String rate) => BookingRates(ledgerBaseCurrency, {
+      BookingRates rates(String rate) => BookingRates(Currency.cny, {
         Currency.usd: BookingRates.decodeRate(rate),
       });
       final credit = await container
           .read(creditAccountAppServiceProvider)
           .createAccount(
             CreateCreditLiabilityAccountCommand(
+              bookingRates: testBookingRates(),
               name: 'USD credit',
               kind: CreditLiabilityAccountKind.credit,
               openingBalance: Money.zero(Currency.usd),

@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
@@ -87,6 +88,7 @@ void main() {
 TransactionFeedEntry _entry(String id, DateTime occurredAt, int deltaMinor) {
   return TransactionFeedEntry(
     transaction: TransactionReadModel(
+      bookingRates: testBookingRates(),
       id: id,
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: occurredAt,

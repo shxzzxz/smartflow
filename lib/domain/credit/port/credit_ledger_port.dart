@@ -21,9 +21,9 @@ class CreditLedgerExpenseAllocation {
 }
 
 class CreditLedgerPostExpenseCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   CreditLedgerPostExpenseCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.amount,
     required List<CreditLedgerExpenseAllocation> categoryAllocations,
@@ -54,9 +54,9 @@ class CreditLedgerPostExpenseCommand {
 }
 
 class CreditLedgerPostRefundCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   CreditLedgerPostRefundCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.parentTransactionId,
     required this.amount,
@@ -192,9 +192,9 @@ class CreditLedgerOwnership {
 }
 
 class CreditLedgerCreateLiabilityAccountCommand {
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   const CreditLedgerCreateLiabilityAccountCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.transactionBookId,
     required this.name,
     required this.kind,
@@ -235,7 +235,7 @@ class CreditLedgerEditLiabilityAccountCommand {
 
 class CreditLedgerPostRepaymentCommand {
   const CreditLedgerPostRepaymentCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.liabilityAccountId,
     required this.paidFromAccountId,
@@ -247,7 +247,7 @@ class CreditLedgerPostRepaymentCommand {
     this.tagIds = const {},
   });
 
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   final String? bookId;
   final String liabilityAccountId;
   final String paidFromAccountId;
@@ -261,7 +261,7 @@ class CreditLedgerPostRepaymentCommand {
 
 class CreditLedgerPostBorrowingCommand {
   const CreditLedgerPostBorrowingCommand({
-    this.bookingRates,
+    required this.bookingRates,
     this.bookId,
     required this.liabilityAccountId,
     required this.receiveAccountId,
@@ -272,7 +272,7 @@ class CreditLedgerPostBorrowingCommand {
     this.ownership,
   });
 
-  final BookingRates? bookingRates;
+  final BookingRates bookingRates;
   final String? bookId;
   final String liabilityAccountId;
   final String receiveAccountId;

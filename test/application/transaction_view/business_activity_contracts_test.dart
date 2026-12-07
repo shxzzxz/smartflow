@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -688,6 +689,7 @@ TransactionReadModel _transaction({
   TransactionOwnership? ownership,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     parentTransactionId: parentTransactionId,
     businessPurpose: BusinessPurpose.dailyExpense,

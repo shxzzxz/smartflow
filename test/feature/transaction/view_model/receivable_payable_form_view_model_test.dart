@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +39,12 @@ void main() {
 
     final outcome = await container
         .read(provider.notifier)
-        .submit(amountText: '100', interestText: '100', noteText: '');
+        .submit(
+          bookingRates: testBookingRates(),
+          amountText: '100',
+          interestText: '100',
+          noteText: '',
+        );
 
     expect(outcome, isA<SubmitSuccess>());
     expect(editing.collectionCommands.single.receivableAccountId, 'receivable');
@@ -57,6 +64,7 @@ void main() {
     final outcome = await container
         .read(provider.notifier)
         .submit(
+          bookingRates: testBookingRates(),
           amountText: '100',
           interestText: '2.50',
           noteText: 'collection',
@@ -108,7 +116,7 @@ void main() {
       const Money(minorUnits: 150, currency: Currency.usd),
     );
     expect(command.receiveAccountId, 'fund');
-    expect(command.bookingRates!.rateFor(Currency.usd), Rational.fromInt(7));
+    expect(command.bookingRates.rateFor(Currency.usd), Rational.fromInt(7));
   });
 
   test(
@@ -125,6 +133,7 @@ void main() {
       await container.read(provider.future);
 
       final outcome = await viewModel.submit(
+        bookingRates: testBookingRates(),
         amountText: '10',
         interestText: '0',
         noteText: '',
@@ -149,7 +158,12 @@ void main() {
 
     final outcome = await container
         .read(provider.notifier)
-        .submit(amountText: '10', interestText: '0', noteText: '');
+        .submit(
+          bookingRates: testBookingRates(),
+          amountText: '10',
+          interestText: '0',
+          noteText: '',
+        );
 
     expect(outcome, isA<SubmitFailure>());
     final error = (outcome as SubmitFailure).error;
@@ -171,7 +185,12 @@ void main() {
     await expectLater(
       container
           .read(provider.notifier)
-          .submit(amountText: '10', interestText: '0', noteText: ''),
+          .submit(
+            bookingRates: testBookingRates(),
+            amountText: '10',
+            interestText: '0',
+            noteText: '',
+          ),
       throwsA(isA<StateError>()),
     );
     expect(container.read(provider).requireValue.submitting, isFalse);
@@ -193,6 +212,7 @@ void main() {
       ..setExcludeBudget(true);
 
     await createViewModel.submit(
+      bookingRates: testBookingRates(),
       amountText: '10',
       interestText: '',
       noteText: 'write off',
@@ -221,6 +241,7 @@ void main() {
     expect(editState.excludeBudget, isTrue);
 
     await editViewModel.submit(
+      bookingRates: testBookingRates(),
       amountText: '10',
       interestText: '',
       noteText: 'updated write off',
@@ -247,7 +268,12 @@ void main() {
     await container.read(provider.future);
     viewModel.setExcludeStats(true);
 
-    await viewModel.submit(amountText: '10', interestText: '', noteText: '');
+    await viewModel.submit(
+      bookingRates: testBookingRates(),
+      amountText: '10',
+      interestText: '',
+      noteText: '',
+    );
 
     expect(posting.debtReliefCommands.single.isExcludedFromStats, isTrue);
   });
@@ -267,7 +293,12 @@ void main() {
 
     final outcome = await container
         .read(provider.notifier)
-        .submit(amountText: '10', interestText: '', noteText: 'relief');
+        .submit(
+          bookingRates: testBookingRates(),
+          amountText: '10',
+          interestText: '',
+          noteText: 'relief',
+        );
 
     expect(outcome, isA<SubmitSuccess>());
     final command = editing.debtReliefCommands.single;
@@ -320,6 +351,7 @@ ProviderContainer _container({
   );
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsByIdProvider.overrideWithValue(
@@ -358,6 +390,7 @@ ProviderContainer _container({
 
 TransactionReadModel _badDebtDetail() => TransactionReadModel.fromTransaction(
   transaction: Transaction(
+    bookingRates: testBookingRates(),
     id: 'collection',
     businessPurpose: BusinessPurpose.badDebt,
     occurredAt: DateTime(2026, 8, 20),
@@ -386,6 +419,7 @@ TransactionReadModel _badDebtDetail() => TransactionReadModel.fromTransaction(
 TransactionReadModel _debtReliefDetail() =>
     TransactionReadModel.fromTransaction(
       transaction: Transaction(
+        bookingRates: testBookingRates(),
         id: 'collection',
         businessPurpose: BusinessPurpose.debtRelief,
         occurredAt: DateTime(2026, 8, 20),
@@ -414,6 +448,7 @@ TransactionReadModel _debtReliefDetail() =>
 TransactionReadModel _collectionDetail() {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'collection',
       businessPurpose: BusinessPurpose.receivableCollection,
       occurredAt: DateTime(2026, 8, 20),

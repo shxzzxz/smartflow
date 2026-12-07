@@ -220,7 +220,9 @@ class _TransactionFormContentState
     final transfer = formState.mode == TransactionFormMode.transfer;
     final unit = formState.originalCurrency;
     final other = transfer ? formState.transferCurrency(incoming: true) : unit;
-    final foreign = unit != ledgerBaseCurrency || other != ledgerBaseCurrency;
+    final foreign =
+        unit != widget.formState.bookingRates.baseCurrency ||
+        other != widget.formState.bookingRates.baseCurrency;
     final settlementAccounts = formState.settlementAccounts;
     final expenseSettlementAccounts = formState.expenseSettlementAccounts;
     final fundAccounts = formState.fundAccounts;
@@ -863,7 +865,8 @@ class _TransactionFormContentState
             validator: (value) =>
                 validatePositiveMoneyText(value, currency: unit),
           ),
-        if ((!incoming || separateAmount) && unit != ledgerBaseCurrency)
+        if ((!incoming || separateAmount) &&
+            unit != widget.formState.bookingRates.baseCurrency)
           _rateField(unit, controller),
       ],
     );
@@ -876,7 +879,7 @@ class _TransactionFormContentState
           original:
               Money.tryParse(value.text, currency: currency) ??
               Money.zero(currency),
-          base: ledgerBaseCurrency,
+          base: widget.formState.bookingRates.baseCurrency,
           quote: widget.formState.rateDraft.quotes[currency],
           pinned: widget.formState.rateDraft.confirmed[currency],
           historical: widget.formState.rateDraft.historical.contains(currency),

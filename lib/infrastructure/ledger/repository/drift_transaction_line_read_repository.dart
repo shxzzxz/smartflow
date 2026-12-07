@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 
 import '../../../domain/ledger/entity/transaction_line.dart';
@@ -8,7 +9,12 @@ import '../mapper/transaction_line_mapper.dart';
 
 class DriftTransactionLineReadRepository
     implements TransactionLineReadRepository {
-  const DriftTransactionLineReadRepository(this._db);
+  const DriftTransactionLineReadRepository(
+    this._db, {
+    required this.baseCurrency,
+  });
+
+  final Currency baseCurrency;
 
   final AppDatabase _db;
 
@@ -28,7 +34,7 @@ class DriftTransactionLineReadRepository
     for (final row in rows) {
       result
           .putIfAbsent(row.transactionId, () => <TransactionLine>[])
-          .add(mapTransactionLine(row));
+          .add(mapTransactionLine(row, baseCurrency: baseCurrency));
     }
     return result;
   }
@@ -44,12 +50,11 @@ class DriftTransactionLineReadRepository
     final txCol = _db.transactionLines.transactionId;
     final roleCol = _db.transactionLines.role;
 
-    final select =
-        _db.selectOnly(_db.transactionLines)
-          ..addColumns([txCol, roleCol, sumExpr])
-          ..where(txCol.isIn(transactionIds))
-          ..where(roleCol.isInValues(roles))
-          ..groupBy([txCol, roleCol]);
+    final select = _db.selectOnly(_db.transactionLines)
+      ..addColumns([txCol, roleCol, sumExpr])
+      ..where(txCol.isIn(transactionIds))
+      ..where(roleCol.isInValues(roles))
+      ..groupBy([txCol, roleCol]);
 
     final rows = await select.get();
     final result = <String, Map<TransactionRole, int>>{};
@@ -57,9 +62,10 @@ class DriftTransactionLineReadRepository
       final txId = row.read(txCol);
       final roleName = row.read(roleCol);
       if (txId == null || roleName == null) continue;
-      result.putIfAbsent(txId, () => <TransactionRole, int>{})[TransactionRole
-          .values
-          .byName(roleName)] = row.read(sumExpr) ?? 0;
+      result.putIfAbsent(
+        txId,
+        () => <TransactionRole, int>{},
+      )[TransactionRole.values.byName(roleName)] = row.read(sumExpr) ?? 0;
     }
     return result;
   }

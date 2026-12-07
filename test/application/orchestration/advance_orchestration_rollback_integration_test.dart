@@ -1,3 +1,4 @@
+import '../../helper/booking_context_fixtures.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +35,7 @@ void main() {
     await expectLater(
       service.createAdvance(
         CreateAdvanceWorkflowCommand(
+          bookingRates: testBookingRates(),
           amount: Money.parse('100'),
           scenario: AdvanceScenario.reimbursement,
           trackingMode: AdvanceTrackingMode.account,

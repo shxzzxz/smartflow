@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import '../../../../helper/fake_book_repository.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
@@ -70,11 +71,12 @@ void main() {
             ),
           );
     }
-    transactions = DriftPostingRepository(db);
+    transactions = DriftPostingRepository(db, baseCurrency: Currency.cny);
     final accounts = DriftAccountRepository(db);
     tags = DriftTransactionTagRepository(db);
     await tags.insertTag(id: 'travel', name: '旅行');
     final writer = TransactionLedgerWriter(
+      baseCurrency: Currency.cny,
       bookRepository: FakeBookRepository(),
       transactionRunner: DriftTransactionRunner(db),
       transactionRepository: transactions,
@@ -189,7 +191,7 @@ void main() {
               ..where((a) => a.id.isIn(['cash', 'loan', 'receivable'])))
             .write(const AccountsCompanion(currencyCode: Value('USD')));
         Money usd(String n) => Money.parse(n, currency: Currency.usd);
-        BookingRates rates(String n) => BookingRates(ledgerBaseCurrency, {
+        BookingRates rates(String n) => BookingRates(Currency.cny, {
           Currency.usd: BookingRates.decodeRate(n),
         });
         final result = borrowing
@@ -260,7 +262,7 @@ void main() {
       await (db.update(db.accounts)..where((r) => r.id.equals('cash'))).write(
         const AccountsCompanion(currencyCode: Value('USD')),
       );
-      BookingRates rates(String rate) => BookingRates(ledgerBaseCurrency, {
+      BookingRates rates(String rate) => BookingRates(Currency.cny, {
         Currency.usd: BookingRates.decodeRate(rate),
       });
       final categories = singleAllocation(accountId: 'food', amount: original);
@@ -293,9 +295,16 @@ void main() {
       );
       await expectReporting(-2000, -2000);
       final query = TransactionQueryServiceImpl(
-        transactionRead: DriftTransactionReadRepository(db),
-        entryRead: DriftEntryReadRepository(db),
-        lineRead: DriftTransactionLineReadRepository(db),
+        baseCurrency: Currency.cny,
+        transactionRead: DriftTransactionReadRepository(
+          db,
+          baseCurrency: Currency.cny,
+        ),
+        entryRead: DriftEntryReadRepository(db, baseCurrency: Currency.cny),
+        lineRead: DriftTransactionLineReadRepository(
+          db,
+          baseCurrency: Currency.cny,
+        ),
         accountQuery: AccountQueryServiceImpl(
           accounts: DriftAccountQueryRepository(db),
         ),
@@ -331,7 +340,7 @@ void main() {
         );
         expect(
           contributions.values
-              .fold(Money.zero(ledgerBaseCurrency), (sum, m) => sum + m)
+              .fold(Money.zero(Currency.cny), (sum, m) => sum + m)
               .minorUnits,
           aggregate[AccountType.expense],
         );
@@ -386,7 +395,7 @@ void main() {
       final result = await posting.createExpense(
         CreateExpenseCommand(
           amount: amount,
-          bookingRates: BookingRates(ledgerBaseCurrency, {
+          bookingRates: BookingRates(Currency.cny, {
             Currency.usd: BookingRates.decodeRate('7'),
           }),
           categoryAllocations: [
@@ -421,7 +430,7 @@ void main() {
         saved.lines
             .where((line) => line.role == TransactionRole.category)
             .fold(
-              Money.zero(ledgerBaseCurrency),
+              Money.zero(Currency.cny),
               (sum, line) => sum + line.baseAmount,
             ),
         Money.parse('70.07'),
@@ -430,7 +439,7 @@ void main() {
         saved.lines
             .where((line) => line.role == TransactionRole.settlementOut)
             .fold(
-              Money.zero(ledgerBaseCurrency),
+              Money.zero(Currency.cny),
               (sum, line) => sum + line.baseAmount,
             ),
         Money.parse('70.07'),
@@ -445,7 +454,7 @@ void main() {
         posting.createExpense(
           CreateExpenseCommand(
             amount: Money.parse('1', currency: Currency.usd),
-            bookingRates: BookingRates(ledgerBaseCurrency, {
+            bookingRates: BookingRates(Currency.cny, {
               Currency.usd: BookingRates.decodeRate('7'),
             }),
             categoryAllocations: singleAllocation(
@@ -481,6 +490,7 @@ void main() {
         final result = repayment
             ? await posting.createRepayment(
                 CreateRepaymentCommand(
+                  bookingRates: testBookingRates(),
                   principal: Money.parse('100'),
                   interest: Money.parse('3'),
                   fee: Money.parse('2'),
@@ -495,6 +505,7 @@ void main() {
               )
             : await posting.createTransfer(
                 CreateTransferCommand.simple(
+                  bookingRates: testBookingRates(),
                   amount: Money.parse('100'),
                   feeAmount: Money.parse('5'),
                   fromAccountId: 'cash',
@@ -573,6 +584,7 @@ void main() {
     () async {
       final result = await posting.createRepayment(
         CreateRepaymentCommand(
+          bookingRates: testBookingRates(),
           principal: Money.parse('100'),
           interest: Money.parse('3'),
           fee: Money.parse('2'),
@@ -611,6 +623,7 @@ void main() {
     () async {
       final result = await posting.createTransfer(
         CreateTransferCommand.simple(
+          bookingRates: testBookingRates(),
           amount: Money.parse('100'),
           feeAmount: Money.parse('5'),
           discountAmount: Money.parse('2'),
@@ -661,6 +674,7 @@ void main() {
   test('pure transfer retains flags when a fee is later added', () async {
     final result = await posting.createTransfer(
       CreateTransferCommand.simple(
+        bookingRates: testBookingRates(),
         amount: Money.parse('100'),
         fromAccountId: 'cash',
         toAccountId: 'bank',
@@ -695,7 +709,7 @@ void main() {
     () async {
       final usd = Money.parse('108', currency: Currency.usd);
       final eur = Money.parse('100', currency: Currency.eur);
-      final rates = BookingRates(ledgerBaseCurrency, {
+      final rates = BookingRates(Currency.cny, {
         Currency.usd: BookingRates.decodeRate('361/54'),
         Currency.eur: BookingRates.decodeRate('723/100'),
       });
@@ -800,7 +814,7 @@ void main() {
           amount: Money.parse('40', currency: Currency.eur),
         ),
       ];
-      BookingRates rates(String eurRate) => BookingRates(ledgerBaseCurrency, {
+      BookingRates rates(String eurRate) => BookingRates(Currency.cny, {
         Currency.usd: BookingRates.decodeRate('361/54'),
         Currency.eur: BookingRates.decodeRate(eurRate),
       });
@@ -881,6 +895,7 @@ void main() {
     () async {
       final parent = await posting.createExpense(
         CreateExpenseCommand(
+          bookingRates: testBookingRates(),
           amount: Money.parse('100'),
           occurredAt: date,
           categoryAllocations: singleAllocation(
@@ -902,6 +917,7 @@ void main() {
       Future<PostedTransactionResult> refund(String amount) =>
           posting.createRefund(
             CreateRefundCommand(
+              bookingRates: testBookingRates(),
               parentTransactionId: parent.transactionId,
               amount: Money.parse(amount),
               occurredAt: date,
@@ -969,16 +985,19 @@ void main() {
         ),
       );
       await expectReporting(7000, 7000);
-      final rows = await DriftTransactionReadRepository(db)
-          .watchPage(
-            TransactionPageQuery(
-              match: const TransactionImpactMatch(categoryAccountIds: {'food'}),
-              scope: TransactionScopeFilter.stats,
-              topLevelOnly: false,
-              limit: null,
-            ),
-          )
-          .first;
+      final rows =
+          await DriftTransactionReadRepository(db, baseCurrency: Currency.cny)
+              .watchPage(
+                TransactionPageQuery(
+                  match: const TransactionImpactMatch(
+                    categoryAccountIds: {'food'},
+                  ),
+                  scope: TransactionScopeFilter.stats,
+                  topLevelOnly: false,
+                  limit: null,
+                ),
+              )
+              .first;
       expect(rows.map((row) => row.id).toSet(), {
         parent.transactionId,
         child.transactionId,
@@ -992,6 +1011,7 @@ void main() {
     () async {
       final parent = await posting.createAdvance(
         CreateAdvanceCommand(
+          bookingRates: testBookingRates(),
           amount: Money.parse('100'),
           receivableAccountId: 'receivable',
           occurredAt: date,
@@ -1012,6 +1032,7 @@ void main() {
       );
       final receipt = await posting.createAdvanceCollection(
         CreateAdvanceCollectionCommand(
+          bookingRates: testBookingRates(),
           advanceTransactionId: parent.transactionId,
           amount: Money.parse('60'),
           receivableAccountId: 'receivable',
@@ -1024,6 +1045,7 @@ void main() {
       );
       final refund = await posting.createRefund(
         CreateRefundCommand(
+          bookingRates: testBookingRates(),
           parentTransactionId: parent.transactionId,
           amount: Money.parse('20'),
           occurredAt: date,
@@ -1039,6 +1061,7 @@ void main() {
       );
       await posting.settleAdvance(
         CreateAdvanceSettlementCommand(
+          bookingRates: testBookingRates(),
           advanceTransactionId: parent.transactionId,
           actualReceivedAmount: Money.parse('20'),
           receivableAccountId: 'receivable',
@@ -1137,7 +1160,7 @@ void main() {
         );
         final principal = Money.parse('100', currency: Currency.usd),
             zero = Money.zero(Currency.usd);
-        BookingRates rates(String r) => BookingRates(ledgerBaseCurrency, {
+        BookingRates rates(String r) => BookingRates(Currency.cny, {
           Currency.usd: BookingRates.decodeRate(r),
         });
         final parentId = await service.createExpenseScene(
@@ -1160,7 +1183,7 @@ void main() {
             occurredAt: date,
           ),
         );
-        Future<String> postChild(BookingRates? pricing) => badDebt
+        Future<String> postChild(BookingRates pricing) => badDebt
             ? service.createSettlement(
                 CreateAdvanceSettlementWorkflowCommand(
                   advanceTransactionId: parentId,
@@ -1190,7 +1213,7 @@ void main() {
                 ),
               );
         await expectLater(
-          postChild(null),
+          postChild(BookingRates.baseOnly(Currency.cny)),
           throwsA(anyOf(isA<ArgumentError>(), isA<BusinessException>())),
         );
         expect(
@@ -1267,6 +1290,7 @@ void main() {
   test('advance conversion and amount edits preserve group flags', () async {
     final parent = await posting.createExpense(
       CreateExpenseCommand(
+        bookingRates: testBookingRates(),
         amount: Money.parse('100'),
         occurredAt: date,
         categoryAllocations: singleAllocation(

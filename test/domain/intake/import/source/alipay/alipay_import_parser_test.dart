@@ -1,3 +1,4 @@
+import '../../../../../helper/booking_context_fixtures.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -238,6 +239,7 @@ void main() {
 
 AlipayImportParser _parser(List<Map<String, Object?>> rows) {
   return AlipayImportParser(
+    bookingRates: testBookingRates(),
     reader: _FakeReader(
       ImportTabularFile(
         sheets: [
