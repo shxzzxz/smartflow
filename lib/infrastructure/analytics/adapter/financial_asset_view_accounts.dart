@@ -22,6 +22,7 @@ class FinancialAssetViewAccounts implements AssetViewAccountPort {
           type: draft.profile.accountType,
           subtype: draft.profile.accountSubtype,
           profileKey: draft.profile.key,
+          bookingRates: draft.bookingRates,
           openingBalance: draft.openingBalance,
           iconKey: draft.iconKey,
           note: draft.note,
@@ -35,6 +36,7 @@ class FinancialAssetViewAccounts implements AssetViewAccountPort {
         kind: draft.profile == AccountProfileKind.credit
             ? CreditLiabilityAccountKind.credit
             : CreditLiabilityAccountKind.loan,
+        bookingRates: draft.bookingRates,
         openingBalance: draft.openingBalance,
         iconKey: draft.iconKey,
         note: draft.note,
@@ -56,6 +58,7 @@ class FinancialAssetViewAccounts implements AssetViewAccountPort {
           name: edit.name,
           iconKey: edit.iconKey,
           note: edit.note,
+          bookingRates: edit.bookingRates,
           targetBalance: edit.targetBalance,
         ),
       );
@@ -67,6 +70,7 @@ class FinancialAssetViewAccounts implements AssetViewAccountPort {
         name: edit.name,
         iconKey: edit.iconKey,
         note: edit.note,
+        bookingRates: edit.bookingRates,
         targetBalance: edit.targetBalance,
         creditLimit: edit.creditLimit,
         billingDay: edit.billingDay,

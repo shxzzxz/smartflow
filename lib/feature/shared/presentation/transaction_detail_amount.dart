@@ -5,9 +5,5 @@ Money sumTransactionLineAmount(
   TransactionReadModel detail,
   TransactionRole role,
 ) {
-  var amountMinor = 0;
-  for (final line in detail.lines) {
-    if (line.role == role) amountMinor += line.amount.minorUnits;
-  }
-  return Money(minorUnits: amountMinor);
+  return detail.amountOf(role);
 }

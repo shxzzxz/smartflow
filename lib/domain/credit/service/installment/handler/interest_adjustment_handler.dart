@@ -3,6 +3,7 @@ import 'package:rational/rational.dart';
 
 import '../../../../../core/error/app_exception.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/money/currency.dart';
 import '../../../../../core/money/rounding_mode.dart';
 import '../../../valobj/credit_error_code.dart';
 import '../../../valobj/installment_enums.dart';
@@ -41,6 +42,7 @@ class InterestAdjustmentHandler {
     List<InterestAccrualSegment> segments,
     List<InterestAdjustment> adjustments,
     RoundingMode rounding,
+    Currency currency,
   ) {
     var interest = Rational.zero;
     for (final segment in segments) {
@@ -56,7 +58,7 @@ class InterestAdjustmentHandler {
             (adjustment.ratio - Rational.one);
       }
     }
-    return Money(minorUnits: interest.roundToInt(rounding));
+    return Money(minorUnits: interest.roundToInt(rounding), currency: currency);
   }
 
   Never _invalid(String message) => throw BusinessException(

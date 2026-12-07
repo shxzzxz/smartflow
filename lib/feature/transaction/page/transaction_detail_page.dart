@@ -428,11 +428,14 @@ class _HeroCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.space12),
-            MoneyText(
-              money: hero.amount,
-              showSign: hero.showSign,
-              semantic: hero.semantic,
-              style: textStyles.amountPrimary,
+            Expanded(
+              child: Text(
+                '${hero.amount.currency.code} ${hero.showSign && hero.amount.minorUnits > 0 ? '+' : ''}${hero.amount.format()}',
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                softWrap: false,
+                style: textStyles.amountPrimary,
+              ),
             ),
           ],
         ),

@@ -50,8 +50,11 @@ class Repayment {
   }
 
   RepaymentAmountBreakdown totalAllocated() {
+    final currency = _items.isEmpty
+        ? RepaymentAmountBreakdown.zero.principal.currency
+        : _items.first.allocated.principal.currency;
     return _items.fold(
-      RepaymentAmountBreakdown.zero,
+      RepaymentAmountBreakdown.zeroFor(currency),
       (sum, item) => sum + item.allocated,
     );
   }

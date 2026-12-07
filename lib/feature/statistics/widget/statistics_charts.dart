@@ -399,7 +399,9 @@ class StatisticsInstallmentCashflowChart extends StatelessWidget {
               for (var index = 0; index < months.length; index++)
                 AppChartPoint(
                   x: index.toDouble(),
-                  value: months[index].principal.minorUnits / 100,
+                  value:
+                      months[index].principal.minorUnits /
+                      months[index].principal.currency.scale,
                   formattedValue: months[index].principal.format(),
                 ),
             ],
@@ -411,7 +413,9 @@ class StatisticsInstallmentCashflowChart extends StatelessWidget {
               for (var index = 0; index < months.length; index++)
                 AppChartPoint(
                   x: index.toDouble(),
-                  value: months[index].interest.minorUnits / 100,
+                  value:
+                      months[index].interest.minorUnits /
+                      months[index].interest.currency.scale,
                   formattedValue: months[index].interest.format(),
                 ),
             ],

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/design_system/widget/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/app_plain_form_row.dart';
 import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
@@ -10,8 +12,9 @@ import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
+import '../presentation/repayment_booking_rate_input.dart';
 
-class CreateDisbursementTransactionDialog extends StatefulWidget {
+class CreateDisbursementTransactionDialog extends ConsumerStatefulWidget {
   const CreateDisbursementTransactionDialog({
     required this.installment,
     required this.fundAccounts,
@@ -24,17 +27,19 @@ class CreateDisbursementTransactionDialog extends StatefulWidget {
   final Future<UiActionOutcome<String>> Function({
     required String receiveAccountId,
     required DateTime occurredAt,
+    required BookingRates? bookingRates,
   })
   submit;
 
   @override
-  State<CreateDisbursementTransactionDialog> createState() =>
+  ConsumerState<CreateDisbursementTransactionDialog> createState() =>
       _CreateDisbursementTransactionDialogState();
 }
 
 class _CreateDisbursementTransactionDialogState
-    extends State<CreateDisbursementTransactionDialog> {
+    extends ConsumerState<CreateDisbursementTransactionDialog> {
   final _formKey = GlobalKey<FormState>();
+  BookingRates? _bookingRates;
   Account? _receiveAccount;
   late DateTime _occurredAt;
   bool _submitting = false;
@@ -104,6 +109,11 @@ class _CreateDisbursementTransactionDialogState
                       }
                     : null,
               ),
+              RepaymentBookingRateInput(
+                currency: widget.installment.principal.currency,
+                fixedAmount: widget.installment.principal,
+                onSaved: (rates) => _bookingRates = rates,
+              ),
               AppPlainValueRow(
                 label: '交易时间',
                 value: formatDateTimeLabel(_occurredAt),
@@ -156,6 +166,7 @@ class _CreateDisbursementTransactionDialogState
 
   Future<void> _submit() async {
     if (_submitting || !(_formKey.currentState?.validate() ?? false)) return;
+    _formKey.currentState!.save();
     final account = _receiveAccount;
     if (account == null) return;
     setState(() {
@@ -165,6 +176,7 @@ class _CreateDisbursementTransactionDialogState
     final outcome = await widget.submit(
       receiveAccountId: account.id,
       occurredAt: _occurredAt,
+      bookingRates: _bookingRates,
     );
     if (!mounted) return;
     switch (outcome) {

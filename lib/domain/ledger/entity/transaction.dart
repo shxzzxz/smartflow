@@ -100,6 +100,12 @@ class Transaction {
   bool hasSameAccountingExpressionAs(Transaction other) {
     return businessPurpose == other.businessPurpose &&
         primaryAmount == other.primaryAmount &&
+        baseAmount == other.baseAmount &&
+        bookingRates.baseCurrency == other.bookingRates.baseCurrency &&
+        bookingRates.rates.length == other.bookingRates.rates.length &&
+        bookingRates.rates.entries.every(
+          (e) => other.bookingRates.rates[e.key] == e.value,
+        ) &&
         parentTransactionId == other.parentTransactionId &&
         sameLines(lines, other.lines) &&
         sameEntries(entries, other.entries);
@@ -181,7 +187,12 @@ class Transaction {
         );
       }
     }
-    if (!entriesAreBalanced(entries)) {
+    final crossCurrency =
+        businessPurpose == BusinessPurpose.transfer &&
+        linesOf(
+          TransactionRole.settlementIn,
+        ).any((l) => l.amount.currency != primaryAmount.currency);
+    if (!entriesAreBalanced(entries, baseOnly: crossCurrency)) {
       LedgerViolationReason.entriesNotBalanced.throwException(
         message: 'Debit and credit entries must be balanced.',
       );

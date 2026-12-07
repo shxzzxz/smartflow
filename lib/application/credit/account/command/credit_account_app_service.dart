@@ -28,6 +28,7 @@ abstract interface class CreditAccountAppService {
 class CreditAccountAppServiceImpl implements CreditAccountAppService {
   CreditAccountAppServiceImpl({
     required CreditAccountLedgerPort ledger,
+    CreditLedgerPort? ledgerForCurrency,
     required CreditAccountRepository creditAccounts,
     required BillRepository bills,
     required InstallmentRepository installments,
@@ -53,6 +54,7 @@ class CreditAccountAppServiceImpl implements CreditAccountAppService {
          bills: bills,
          suppressions: suppressions,
          billSources: billSources,
+         ledger: ledgerForCurrency,
          idGenerator: idGenerator,
          now: now,
        );
@@ -78,6 +80,7 @@ class CreditAccountAppServiceImpl implements CreditAccountAppService {
           transactionBookId: command.transactionBookId,
           name: command.name,
           kind: command.kind,
+          bookingRates: command.bookingRates,
           openingBalance: command.openingBalance,
           iconKey: command.iconKey,
           note: command.note,
@@ -139,6 +142,7 @@ class CreditAccountAppServiceImpl implements CreditAccountAppService {
           name: command.name,
           iconKey: command.iconKey,
           note: command.note,
+          bookingRates: command.bookingRates,
           targetBalance: command.targetBalance,
         ),
       );

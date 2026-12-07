@@ -137,7 +137,8 @@ class BillQueryServiceImpl implements BillQueryService {
           contract: contracts[item.contractId],
           periodNo: schedule?.periodNo,
           allocated:
-              allocatedByItemId[item.id] ?? RepaymentAmountBreakdown.zero,
+              allocatedByItemId[item.id] ??
+              RepaymentAmountBreakdown.zeroFor(item.expectedPrincipal.currency),
         ),
       );
     }
@@ -250,7 +251,7 @@ class BillQueryServiceImpl implements BillQueryService {
             allocatedByItemId[item.id]?.principal.minorUnits ?? 0,
       );
     }
-    return Money(minorUnits: total);
+    return Money(minorUnits: total, currency: bill.currency);
   }
 
   Money _pendingTotalForBill(
@@ -261,10 +262,12 @@ class BillQueryServiceImpl implements BillQueryService {
     for (final item in bill.items) {
       total += _debtBuckets.remainingTotalForBillItem(
         item,
-        allocated: allocatedByItemId[item.id] ?? RepaymentAmountBreakdown.zero,
+        allocated:
+            allocatedByItemId[item.id] ??
+            RepaymentAmountBreakdown.zeroFor(item.expectedPrincipal.currency),
       );
     }
-    return Money(minorUnits: total);
+    return Money(minorUnits: total, currency: bill.currency);
   }
 
   bool _isOutstanding(BillItemStatus status) {

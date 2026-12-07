@@ -5,6 +5,8 @@ import '../../../../../app/provider.dart';
 import '../../../../../application/ledger/ledger_query_api.dart';
 import '../../../../../application/orchestration/orchestration_command_api.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/money/booking_rates.dart';
+import '../../../../../core/money/currency.dart';
 import '../../../../../core/money/money_formatter.dart';
 import '../../../../../core/patch/patch.dart';
 import '../../../../../core/text/text_normalizer.dart';
@@ -109,10 +111,13 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
         .linesOf(TransactionRole.advanceBadDebtExpense)
         .isNotEmpty;
     return AdvanceEditFormState.loaded(
+      historicalRates: detail.bookingRates,
       transactionId: transactionId,
       parentTransactionId: parentTransactionId,
       kind: kind,
-      accounts: accounts,
+      accounts: accounts
+          .where((a) => a.balance.currency == detail.primaryAmount.currency)
+          .toList(),
       categoryAccounts: _accountsForAllocations(parentCategories, accountsById),
       availableCategoryAllocations: availableCategories,
       settlementAllocations: _positiveAllocationsOf(
@@ -164,6 +169,7 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
   );
 
   Future<SubmitOutcome> submit({
+    BookingRates? bookingRates,
     required String amountText,
     required String noteText,
   }) async {
@@ -172,7 +178,7 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
       return _invalidCommand('垫付编辑表单尚未加载');
     }
     final kind = current.kind!;
-    final amount = Money.tryParse(amountText);
+    final amount = Money.tryParse(amountText, currency: current.currency);
     if (amount == null ||
         (kind == AdvanceEditKind.receipt
             ? amount.minorUnits <= 0
@@ -208,7 +214,8 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
       return _invalidCommand('请完成到账账户分配');
     }
     final shortfall =
-        (current.outstandingBeforeTransaction ?? Money.zero()) - amount;
+        (current.outstandingBeforeTransaction ?? Money.zero(current.currency)) -
+        amount;
     final requiresGap =
         kind == AdvanceEditKind.close &&
         shortfall.minorUnits > 0 &&
@@ -227,9 +234,9 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
             null => null,
           }
         : const <AccountAmountAllocation>[];
-    final requiredGap = requiresGap ? shortfall : Money.zero();
+    final requiredGap = requiresGap ? shortfall : Money.zero(current.currency);
     if (gaps == null ||
-        sumAllocations(gaps) != requiredGap ||
+        sumAllocations(gaps, currency: current.currency) != requiredGap ||
         !allocationsFitAvailable(
           requested: gaps,
           available: current.availableCategoryAllocations,
@@ -245,6 +252,7 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
           case AdvanceEditKind.receipt:
             await orchestration.editCollection(
               EditAdvanceCollectionWorkflowCommand(
+                bookingRates: bookingRates,
                 transactionId: current.transactionId,
                 amount: amount,
                 receivableAccountId: current.receivableAccountId,
@@ -256,6 +264,7 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
           case AdvanceEditKind.close:
             await orchestration.editSettlement(
               EditAdvanceSettlementWorkflowCommand(
+                bookingRates: bookingRates,
                 transactionId: current.transactionId,
                 actualReceivedAmount: amount,
                 receivableAccountId: current.receivableAccountId,
@@ -309,7 +318,11 @@ enum AdvanceEditKind { receipt, close }
 enum AdvanceEditFormStatus { loaded, notFound, notEditable }
 
 class AdvanceEditFormState {
+  final BookingRates? historicalRates;
+  Currency get currency =>
+      outstandingBeforeTransaction?.currency ?? defaultInputCurrency;
   AdvanceEditFormState({
+    this.historicalRates,
     required this.status,
     required this.transactionId,
     required this.parentTransactionId,
@@ -341,6 +354,7 @@ class AdvanceEditFormState {
            : List.unmodifiable(gapExpenseAllocations);
 
   factory AdvanceEditFormState.loaded({
+    BookingRates? historicalRates,
     required String transactionId,
     String? parentTransactionId,
     required AdvanceEditKind kind,
@@ -359,6 +373,7 @@ class AdvanceEditFormState {
   }) {
     return AdvanceEditFormState(
       status: AdvanceEditFormStatus.loaded,
+      historicalRates: historicalRates,
       transactionId: transactionId,
       parentTransactionId: parentTransactionId,
       kind: kind,
@@ -457,6 +472,7 @@ class AdvanceEditFormState {
   }) {
     return AdvanceEditFormState(
       status: status,
+      historicalRates: historicalRates,
       transactionId: transactionId,
       parentTransactionId: parentTransactionId,
       kind: kind,
@@ -485,7 +501,8 @@ class AdvanceEditFormState {
 }
 
 Money _closeOutstanding(TransactionReadModel detail) {
-  return _lineAmount(detail, TransactionRole.receivable) ?? Money.zero();
+  return _lineAmount(detail, TransactionRole.receivable) ??
+      Money.zero(detail.primaryAmount.currency);
 }
 
 Money _closeActualAmount(TransactionReadModel detail) {

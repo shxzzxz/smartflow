@@ -78,7 +78,11 @@ class CreateIncomeCommand {
 }
 
 class CreateTransferCommand {
+  final Money? incomingAmount;
+  final BookingRates? bookingRates;
   CreateTransferCommand({
+    this.incomingAmount,
+    this.bookingRates,
     this.bookId,
     required this.amount,
     required List<AccountAmountAllocation> outgoingAllocations,
@@ -98,6 +102,7 @@ class CreateTransferCommand {
        incomingAllocations = List.unmodifiable(incomingAllocations);
 
   factory CreateTransferCommand.simple({
+    BookingRates? bookingRates,
     String? bookId,
     required Money amount,
     required String fromAccountId,
@@ -115,6 +120,7 @@ class CreateTransferCommand {
     Set<String> tagIds = const {},
   }) {
     return CreateTransferCommand(
+      bookingRates: bookingRates,
       bookId: bookId,
       amount: amount,
       outgoingAllocations: singleAllocation(
@@ -157,7 +163,9 @@ class CreateTransferCommand {
 }
 
 class CreateRefundCommand {
+  final BookingRates? bookingRates;
   CreateRefundCommand({
+    this.bookingRates,
     this.bookId,
     required this.amount,
     required this.parentTransactionId,
@@ -185,7 +193,9 @@ class CreateRefundCommand {
 }
 
 class CreateAdvanceCommand {
+  final BookingRates? bookingRates;
   CreateAdvanceCommand({
+    this.bookingRates,
     this.bookId,
     required this.amount,
     Money? advanceAmount,
@@ -229,7 +239,9 @@ class CreateAdvanceCommand {
 }
 
 class CreateAdvanceCollectionCommand {
+  final BookingRates? bookingRates;
   CreateAdvanceCollectionCommand({
+    this.bookingRates,
     this.bookId,
     required this.amount,
     required this.advanceTransactionId,
@@ -259,7 +271,9 @@ class CreateAdvanceCollectionCommand {
 }
 
 class CreateAdvanceSettlementCommand {
+  final BookingRates? bookingRates;
   CreateAdvanceSettlementCommand({
+    this.bookingRates,
     this.bookId,
     required this.actualReceivedAmount,
     required this.advanceTransactionId,
@@ -294,7 +308,9 @@ class CreateAdvanceSettlementCommand {
 }
 
 class CreateRepaymentCommand {
+  final BookingRates? bookingRates;
   const CreateRepaymentCommand({
+    this.bookingRates,
     this.bookId,
     required this.principal,
     required this.liabilityAccountId,
@@ -330,7 +346,9 @@ class CreateRepaymentCommand {
 }
 
 class CreateBorrowingCommand {
+  final BookingRates? bookingRates;
   const CreateBorrowingCommand({
+    this.bookingRates,
     this.bookId,
     required this.amount,
     required this.liabilityAccountId,
@@ -358,7 +376,9 @@ class CreateBorrowingCommand {
 }
 
 class CreateLendingCommand {
+  final BookingRates? bookingRates;
   const CreateLendingCommand({
+    this.bookingRates,
     this.bookId,
     required this.amount,
     required this.receivableAccountId,
@@ -381,7 +401,9 @@ class CreateLendingCommand {
 }
 
 class CreateReceivableCollectionCommand {
+  final BookingRates? bookingRates;
   const CreateReceivableCollectionCommand({
+    this.bookingRates,
     this.bookId,
     required this.principal,
     required this.receivableAccountId,
@@ -406,7 +428,9 @@ class CreateReceivableCollectionCommand {
 }
 
 class CreateBadDebtCommand {
+  final BookingRates? bookingRates;
   const CreateBadDebtCommand({
+    this.bookingRates,
     this.bookId,
     required this.amount,
     required this.receivableAccountId,
@@ -431,7 +455,9 @@ class CreateBadDebtCommand {
 }
 
 class CreateDebtReliefCommand {
+  final BookingRates? bookingRates;
   const CreateDebtReliefCommand({
+    this.bookingRates,
     this.bookId,
     required this.amount,
     required this.liabilityAccountId,
@@ -498,7 +524,9 @@ class AdjustBalanceCommand {
 }
 
 class EditExpenseCommand {
+  final BookingRates? bookingRates;
   const EditExpenseCommand({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     this.categoryAllocations,
@@ -529,7 +557,9 @@ class EditExpenseCommand {
 }
 
 class EditIncomeCommand {
+  final BookingRates? bookingRates;
   const EditIncomeCommand({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     this.categoryAllocations,
@@ -555,7 +585,11 @@ class EditIncomeCommand {
 }
 
 class EditTransferCommand {
+  final Money? incomingAmount;
+  final BookingRates? bookingRates;
   const EditTransferCommand({
+    this.incomingAmount,
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     this.outgoingAllocations,
@@ -591,7 +625,9 @@ class EditTransferCommand {
 }
 
 class EditAdvanceCommand {
+  final BookingRates? bookingRates;
   const EditAdvanceCommand({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     this.advanceAmount,
@@ -665,7 +701,9 @@ class EditRefundCommand {
 }
 
 class EditAdvanceCollectionCommand {
+  final BookingRates? bookingRates;
   const EditAdvanceCollectionCommand({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     this.receivableAccountId,
@@ -687,7 +725,9 @@ class EditAdvanceCollectionCommand {
 }
 
 class EditAdvanceSettlementCommand {
+  final BookingRates? bookingRates;
   const EditAdvanceSettlementCommand({
+    this.bookingRates,
     required this.transactionId,
     this.actualReceivedAmount,
     this.receivableAccountId,

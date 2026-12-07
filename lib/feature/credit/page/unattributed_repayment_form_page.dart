@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../application/ledger/ledger_query_api.dart';
+import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
@@ -14,6 +16,7 @@ import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
 import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/unattributed_repayment_form_view_model.dart';
+import '../presentation/repayment_booking_rate_input.dart';
 import '../widget/repayment_form_fields.dart';
 import '../../../design_system/widget/app_scaffold.dart';
 
@@ -35,6 +38,7 @@ class _UnattributedRepaymentFormPageState
   final _feeController = TextEditingController();
   final _discountController = TextEditingController();
   final _noteController = TextEditingController();
+  BookingRates? _bookingRates;
   bool _controllersHydrated = false;
 
   @override
@@ -114,10 +118,21 @@ class _UnattributedRepaymentFormPageState
                 interestController: _interestController,
                 feeController: _feeController,
                 discountController: _discountController,
+                currency: state.currency,
                 principalValidator: (value) => _validatePrincipal(
                   value,
                   state.overview!.buckets.unattributedDebt,
                 ),
+              ),
+              RepaymentBookingRateInput(
+                currency: state.currency,
+                amountControllers: [
+                  _principalController,
+                  _interestController,
+                  _feeController,
+                ],
+                discountController: _discountController,
+                onSaved: (rates) => _bookingRates = rates,
               ),
               CreditRepaymentTransactionFields(
                 createTransaction: true,
@@ -150,7 +165,7 @@ class _UnattributedRepaymentFormPageState
           AppSubmitButton(
             label: '保存',
             loading: state.submitting,
-            onPressed: () => _submit(provider),
+            onPressed: () => _submit(provider, state),
           ),
         ],
       ),
@@ -186,8 +201,10 @@ class _UnattributedRepaymentFormPageState
 
   Future<void> _submit(
     UnattributedRepaymentFormViewModelProvider provider,
+    UnattributedRepaymentFormState state,
   ) async {
     if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
     final outcome = await ref
         .read(provider.notifier)
         .submit(
@@ -196,6 +213,9 @@ class _UnattributedRepaymentFormPageState
           feeText: _feeController.text,
           discountText: _discountController.text,
           noteText: _noteController.text,
+          bookingRates: state.currency == ledgerBaseCurrency
+              ? null
+              : _bookingRates,
         );
     if (!mounted) return;
     switch (outcome) {
@@ -224,9 +244,9 @@ class _UnattributedRepaymentFormPageState
 }
 
 String? _validatePrincipal(String? value, Money max) {
-  final error = validatePositiveMoneyText(value);
+  final error = validatePositiveMoneyText(value, currency: max.currency);
   if (error != null) return error;
-  final amount = Money.tryParse(value!);
+  final amount = Money.tryParse(value!, currency: max.currency);
   return amount != null && amount.minorUnits > max.minorUnits
       ? '还款本金不能超过未归属欠款'
       : null;

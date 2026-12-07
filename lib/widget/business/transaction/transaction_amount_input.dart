@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/money/currency.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
@@ -11,7 +12,9 @@ import 'package:smartflow/widget/business/finance/money_input.dart';
 import 'package:smartflow/widget/business/finance/money_text.dart';
 
 class TransactionAmountInput extends StatelessWidget {
+  final Currency currency;
   const TransactionAmountInput({
+    this.currency = defaultInputCurrency,
     required this.amountController,
     required this.noteController,
     required this.semantic,
@@ -62,6 +65,7 @@ class TransactionAmountInput extends StatelessWidget {
                     text: value.text,
                     amountStyle: amountStyle,
                     currencyStyle: currencyStyle,
+                    currencyLabel: currency.prefix,
                     maxWidth: constraints.maxWidth,
                   );
                   return Row(
@@ -85,7 +89,7 @@ class TransactionAmountInput extends StatelessWidget {
                         const SizedBox(width: AppSpacing.space12),
                       ] else
                         const Spacer(),
-                      Text('¥', style: currencyStyle),
+                      Text(currency.prefix, style: currencyStyle),
                       const SizedBox(width: AppSpacing.space4),
                       SizedBox(
                         width: layout.amountWidth,
@@ -95,20 +99,21 @@ class TransactionAmountInput extends StatelessWidget {
                           readOnly: true,
                           showCursor: false,
                           textAlign: TextAlign.end,
-                          inputFormatters: [moneyInputFormatter],
+                          inputFormatters: [moneyInputFormatterFor(currency)],
                           validator: amountValidator,
                           scrollPhysics: const NeverScrollableScrollPhysics(),
                           style: amountStyle,
-                          decoration: appPlainInputDecoration(
-                            context,
-                            hintText: '0.00',
-                          ).copyWith(
-                            hintStyle: amountStyle.copyWith(
-                              color: amountColor.withValues(
-                                alpha: AppFormTokens.subduedOpacity,
+                          decoration:
+                              appPlainInputDecoration(
+                                context,
+                                hintText: currency.digits == 0 ? '0' : '0.00',
+                              ).copyWith(
+                                hintStyle: amountStyle.copyWith(
+                                  color: amountColor.withValues(
+                                    alpha: AppFormTokens.subduedOpacity,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
                         ),
                       ),
                     ],
@@ -128,11 +133,12 @@ class TransactionAmountInput extends StatelessWidget {
   required String text,
   required TextStyle amountStyle,
   required TextStyle currencyStyle,
+  required String currencyLabel,
   required double maxWidth,
 }) {
   final desiredWidth =
       _textWidth(context, text, amountStyle) + AppSpacing.space4;
-  final currencyWidth = _textWidth(context, '¥', currencyStyle);
+  final currencyWidth = _textWidth(context, currencyLabel, currencyStyle);
   final maxAmountWidthWithNote =
       maxWidth -
       AppSpacing.space20 -
@@ -142,12 +148,12 @@ class TransactionAmountInput extends StatelessWidget {
       currencyWidth -
       AppSpacing.space4;
   final showNote = desiredWidth <= maxAmountWidthWithNote;
-  final maxAmountWidth =
-      (maxWidth - currencyWidth - AppSpacing.space4)
-          .clamp(0, maxWidth)
-          .toDouble();
-  final minAmountWidth =
-      AppFormTokens.amountInputWidth.clamp(0, maxAmountWidth).toDouble();
+  final maxAmountWidth = (maxWidth - currencyWidth - AppSpacing.space4)
+      .clamp(0, maxWidth)
+      .toDouble();
+  final minAmountWidth = AppFormTokens.amountInputWidth
+      .clamp(0, maxAmountWidth)
+      .toDouble();
 
   return (
     amountWidth: desiredWidth.clamp(minAmountWidth, maxAmountWidth).toDouble(),

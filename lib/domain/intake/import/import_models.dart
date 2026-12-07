@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/patch/patch.dart';
 
@@ -131,10 +133,12 @@ class ImportSourceEntity {
     required this.sourceEntityKey,
     required this.displayName,
     this.categoryKind,
+    this.currency,
     this.isReviewPlaceholder = false,
     this.allowedTargetDescriptors = const {},
     this.preferredTargetDescriptor,
     this.hasTargetDescriptorConflict = false,
+    this.hasCurrencyConflict = false,
   });
 
   final ImportSource source;
@@ -142,6 +146,7 @@ class ImportSourceEntity {
   final String sourceEntityKey;
   final String displayName;
   final ImportCategoryKind? categoryKind;
+  final Currency? currency;
 
   final bool isReviewPlaceholder;
   final Set<ImportTargetDescriptor> allowedTargetDescriptors;
@@ -155,6 +160,7 @@ class ImportSourceEntity {
   /// intersection, which must block the affected mapping until the source
   /// conflict is resolved.
   final bool hasTargetDescriptorConflict;
+  final bool hasCurrencyConflict;
 
   bool get isMissingAccountPlaceholder =>
       kind == ImportEntityKind.account && isReviewPlaceholder;
@@ -165,10 +171,12 @@ class ImportSourceEntity {
     String? sourceEntityKey,
     String? displayName,
     Object? categoryKind = _entitySentinel,
+    Object? currency = _entitySentinel,
     bool? isReviewPlaceholder,
     Set<ImportTargetDescriptor>? allowedTargetDescriptors,
     Object? preferredTargetDescriptor = _entitySentinel,
     bool? hasTargetDescriptorConflict,
+    bool? hasCurrencyConflict,
   }) {
     return ImportSourceEntity(
       source: source ?? this.source,
@@ -178,6 +186,9 @@ class ImportSourceEntity {
       categoryKind: categoryKind == _entitySentinel
           ? this.categoryKind
           : categoryKind as ImportCategoryKind?,
+      currency: currency == _entitySentinel
+          ? this.currency
+          : currency as Currency?,
       isReviewPlaceholder: isReviewPlaceholder ?? this.isReviewPlaceholder,
       allowedTargetDescriptors:
           allowedTargetDescriptors ?? this.allowedTargetDescriptors,
@@ -186,6 +197,7 @@ class ImportSourceEntity {
           : preferredTargetDescriptor as ImportTargetDescriptor?,
       hasTargetDescriptorConflict:
           hasTargetDescriptorConflict ?? this.hasTargetDescriptorConflict,
+      hasCurrencyConflict: hasCurrencyConflict ?? this.hasCurrencyConflict,
     );
   }
 }
@@ -268,6 +280,7 @@ sealed class ImportTransactionDraft {
   const ImportTransactionDraft({
     required this.amount,
     required this.occurredAt,
+    this.bookingRates,
     DateTime? postedAt,
     this.note,
     this.isExcludedFromStats = false,
@@ -275,6 +288,7 @@ sealed class ImportTransactionDraft {
   }) : postedAt = postedAt ?? occurredAt;
 
   final Money amount;
+  final BookingRates? bookingRates;
   final DateTime occurredAt;
   final DateTime postedAt;
   final String? note;
@@ -300,6 +314,7 @@ class ImportExpenseDraft extends ImportTransactionDraft {
     required this.category,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
     super.isExcludedFromStats,
     super.isExcludedFromBudget,
@@ -325,6 +340,7 @@ class ImportIncomeDraft extends ImportTransactionDraft {
     required this.category,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
     super.isExcludedFromStats,
     super.isExcludedFromBudget,
@@ -349,6 +365,7 @@ class ImportRefundDraft extends ImportTransactionDraft {
     required this.refundTo,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
   });
 
@@ -371,6 +388,7 @@ class ImportAdvanceDraft extends ImportTransactionDraft {
     required this.category,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
     super.isExcludedFromStats,
     super.isExcludedFromBudget,
@@ -399,6 +417,7 @@ class ImportAdvanceCollectionDraft extends ImportTransactionDraft {
     required this.receiveAccount,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
   });
 
@@ -424,6 +443,7 @@ class ImportAdvanceSettlementDraft extends ImportTransactionDraft {
     required this.receiveAccount,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
   }) : super(amount: actualReceivedAmount);
 
@@ -451,6 +471,7 @@ class ImportTransferDraft extends ImportTransactionDraft {
     this.feeAmount,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
   });
 
@@ -478,6 +499,7 @@ class ImportRepaymentDraft extends ImportTransactionDraft {
     this.discount,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
   }) : super(
          amount:
@@ -511,6 +533,7 @@ class ImportInterestExpenseDraft extends ImportTransactionDraft {
     required this.paidFrom,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
   });
 
@@ -532,6 +555,7 @@ class ImportBorrowingDraft extends ImportTransactionDraft {
     required this.receiveAccount,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
   });
 
@@ -556,6 +580,7 @@ class ImportLendingDraft extends ImportTransactionDraft {
     required this.paidFrom,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
   });
 
@@ -581,6 +606,7 @@ class ImportReceivableCollectionDraft extends ImportTransactionDraft {
     this.interest,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
   }) : super(amount: principal + (interest ?? Money.zero()));
 
@@ -610,6 +636,7 @@ class ImportOpeningBalanceDraft extends ImportTransactionDraft {
     this.accountKind = ImportOpeningBalanceAccountKind.liability,
     required super.occurredAt,
     super.postedAt,
+    super.bookingRates,
     super.note,
   });
 
@@ -764,6 +791,7 @@ class ImportParseResult {
 class ImportDraftEdit {
   const ImportDraftEdit({
     this.amount,
+    this.bookingRates,
     this.occurredAt,
     this.postedAt,
     this.note,
@@ -774,6 +802,7 @@ class ImportDraftEdit {
   });
 
   final Money? amount;
+  final BookingRates? bookingRates;
   final DateTime? occurredAt;
   final DateTime? postedAt;
   final Patch<String?>? note;
@@ -801,6 +830,7 @@ ImportTransactionDraft applyImportDraftEdit(
         category: draft.category,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
         isExcludedFromStats: draft.isExcludedFromStats,
         isExcludedFromBudget: draft.isExcludedFromBudget,
@@ -812,6 +842,7 @@ ImportTransactionDraft applyImportDraftEdit(
         category: draft.category,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
         isExcludedFromStats: draft.isExcludedFromStats,
         isExcludedFromBudget: draft.isExcludedFromBudget,
@@ -822,6 +853,7 @@ ImportTransactionDraft applyImportDraftEdit(
         refundTo: draft.refundTo,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
       );
     case ImportAdvanceDraft draft:
@@ -832,6 +864,7 @@ ImportTransactionDraft applyImportDraftEdit(
         category: draft.category,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
         isExcludedFromStats: draft.isExcludedFromStats,
         isExcludedFromBudget: draft.isExcludedFromBudget,
@@ -843,6 +876,7 @@ ImportTransactionDraft applyImportDraftEdit(
         receiveAccount: draft.receiveAccount,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
       );
     case ImportAdvanceSettlementDraft draft:
@@ -853,6 +887,7 @@ ImportTransactionDraft applyImportDraftEdit(
         receiveAccount: draft.receiveAccount,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
       );
     case ImportTransferDraft draft:
@@ -864,6 +899,7 @@ ImportTransactionDraft applyImportDraftEdit(
             edit.transferFee?.applyTo(draft.feeAmount) ?? draft.feeAmount,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
       );
     case ImportRepaymentDraft draft:
@@ -876,6 +912,7 @@ ImportTransactionDraft applyImportDraftEdit(
         discount: edit.discount?.applyTo(draft.discount) ?? draft.discount,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
       );
     case ImportInterestExpenseDraft draft:
@@ -884,6 +921,7 @@ ImportTransactionDraft applyImportDraftEdit(
         paidFrom: draft.paidFrom,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
       );
     case ImportBorrowingDraft draft:
@@ -893,6 +931,7 @@ ImportTransactionDraft applyImportDraftEdit(
         receiveAccount: draft.receiveAccount,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
       );
     case ImportLendingDraft draft:
@@ -902,6 +941,7 @@ ImportTransactionDraft applyImportDraftEdit(
         paidFrom: draft.paidFrom,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
       );
     case ImportReceivableCollectionDraft draft:
@@ -912,6 +952,7 @@ ImportTransactionDraft applyImportDraftEdit(
         interest: edit.interest?.applyTo(draft.interest) ?? draft.interest,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
       );
     case ImportOpeningBalanceDraft draft:
@@ -921,6 +962,7 @@ ImportTransactionDraft applyImportDraftEdit(
         accountKind: draft.accountKind,
         occurredAt: occurredAt,
         postedAt: postedAt,
+        bookingRates: edit.bookingRates ?? draft.bookingRates,
         note: note,
       );
   }

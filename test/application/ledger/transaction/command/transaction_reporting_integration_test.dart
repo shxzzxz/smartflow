@@ -1,10 +1,19 @@
 import '../../../../helper/fake_book_repository.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
+import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/infrastructure/ledger/repository/drift_account_query_repository.dart';
+import 'package:smartflow/infrastructure/ledger/repository/drift_entry_read_repository.dart';
+import 'package:smartflow/infrastructure/ledger/repository/drift_transaction_line_read_repository.dart';
+import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
+import 'package:smartflow/infrastructure/orchestration/advance_ledger_port.dart';
+import 'package:smartflow/infrastructure/orchestration/repository/drift_advance_case_repository.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/time/month_key.dart';
 import 'package:smartflow/infrastructure/database/app_database.dart';
 import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
@@ -172,6 +181,227 @@ void main() {
     );
   }
 
+  test(
+    'full USD refund clears original limit but leaves signed base budget contribution',
+    () async {
+      final original = Money.parse('100', currency: Currency.usd);
+      await (db.update(db.accounts)..where((r) => r.id.equals('cash'))).write(
+        const AccountsCompanion(currencyCode: Value('USD')),
+      );
+      BookingRates rates(String rate) => BookingRates(ledgerBaseCurrency, {
+        Currency.usd: BookingRates.decodeRate(rate),
+      });
+      final categories = singleAllocation(accountId: 'food', amount: original);
+      final payments = singleAllocation(accountId: 'cash', amount: original);
+      final parent = await posting.createExpense(
+        CreateExpenseCommand(
+          amount: original,
+          bookingRates: rates('7'),
+          categoryAllocations: categories,
+          settlementAllocations: payments,
+          occurredAt: date,
+        ),
+      );
+      final refund = await posting.createRefund(
+        CreateRefundCommand(
+          parentTransactionId: parent.transactionId,
+          amount: original,
+          bookingRates: rates('36/5'),
+          categoryAllocations: categories,
+          settlementAllocations: payments,
+          occurredAt: date,
+        ),
+      );
+      final group = (await transactions.findByParentId(parent.transactionId))!;
+      expect(group.refundedTotal(), original);
+      expect(group.remainingRefundableCategoryAllocations(), isEmpty);
+      expect(
+        (await transactions.findCompleteById(refund.transactionId))!.baseAmount,
+        Money.parse('720'),
+      );
+      await expectReporting(-2000, -2000);
+      final query = TransactionQueryServiceImpl(
+        transactionRead: DriftTransactionReadRepository(db),
+        entryRead: DriftEntryReadRepository(db),
+        lineRead: DriftTransactionLineReadRepository(db),
+        accountQuery: AccountQueryServiceImpl(
+          accounts: DriftAccountQueryRepository(db),
+        ),
+        counterpartyRepository: FakeCounterpartyRepository(),
+        metricsSource: metrics,
+      );
+      for (final scope in [
+        TransactionScopeFilter.stats,
+        TransactionScopeFilter.budget,
+      ]) {
+        final rows = await query.findTransactions(
+          TransactionListQuery(
+            match: const TransactionImpactMatch(categoryAccountIds: {'food'}),
+            occurredFrom: window.from,
+            occurredUntil: window.until,
+            scope: scope,
+            topLevelOnly: false,
+            limit: null,
+          ),
+        );
+        final contributions = {
+          for (final row in rows)
+            row.id: row.impactsByAccountId['food']!.netChange,
+        };
+        expect(contributions, {
+          parent.transactionId: Money.parse('700'),
+          refund.transactionId: Money.parse('-720'),
+        });
+        final aggregate = await metrics.aggregateByAccountType(
+          accountTypes: {AccountType.expense},
+          scope: scope,
+          window: window,
+        );
+        expect(
+          contributions.values
+              .fold(Money.zero(ledgerBaseCurrency), (sum, m) => sum + m)
+              .minorUnits,
+          aggregate[AccountType.expense],
+        );
+        expect(
+          rows
+              .map((row) => row.impactsByAccountId['cash']!.netChange)
+              .fold(Money.zero(Currency.usd), (sum, m) => sum + m),
+          Money.zero(Currency.usd),
+        );
+      }
+    },
+  );
+
+  test(
+    'USD expense balances different category and settlement splits and rejects mixed-currency settlement atomically',
+    () async {
+      for (final (id, type, subtype, profile, currency) in [
+        (
+          'cash-usd',
+          AccountType.asset,
+          AccountSubtype.fund,
+          'ledger.fund',
+          'USD',
+        ),
+        (
+          'cash-usd-2',
+          AccountType.asset,
+          AccountSubtype.fund,
+          'ledger.fund',
+          'USD',
+        ),
+        ('transport', AccountType.expense, null, null, 'CNY'),
+      ]) {
+        await db
+            .into(db.accounts)
+            .insert(
+              AccountsCompanion.insert(
+                id: id,
+                name: id,
+                accountType: type,
+                accountSubtype: Value(subtype),
+                accountProfileKey: Value(profile),
+                currencyCode: Value(currency),
+              ),
+            );
+      }
+      await (db.update(db.accounts)..where((a) => a.id.equals('cash'))).write(
+        const AccountsCompanion(currencyCode: Value('USD')),
+      );
+
+      final amount = Money.parse('10.01', currency: Currency.usd);
+      final result = await posting.createExpense(
+        CreateExpenseCommand(
+          amount: amount,
+          bookingRates: BookingRates(ledgerBaseCurrency, {
+            Currency.usd: BookingRates.decodeRate('7'),
+          }),
+          categoryAllocations: [
+            AccountAmountAllocation(
+              accountId: 'food',
+              amount: Money.parse('6.01', currency: Currency.usd),
+            ),
+            AccountAmountAllocation(
+              accountId: 'transport',
+              amount: Money.parse('4', currency: Currency.usd),
+            ),
+          ],
+          settlementAllocations: [
+            AccountAmountAllocation(
+              accountId: 'cash',
+              amount: Money.parse('5', currency: Currency.usd),
+            ),
+            AccountAmountAllocation(
+              accountId: 'cash-usd',
+              amount: Money.parse('5.01', currency: Currency.usd),
+            ),
+          ],
+          occurredAt: date,
+        ),
+      );
+
+      final saved = (await transactions.findCompleteById(
+        result.transactionId,
+      ))!;
+      expect(saved.primaryAmount, amount);
+      expect(
+        saved.lines
+            .where((line) => line.role == TransactionRole.category)
+            .fold(
+              Money.zero(ledgerBaseCurrency),
+              (sum, line) => sum + line.baseAmount,
+            ),
+        Money.parse('70.07'),
+      );
+      expect(
+        saved.lines
+            .where((line) => line.role == TransactionRole.settlementOut)
+            .fold(
+              Money.zero(ledgerBaseCurrency),
+              (sum, line) => sum + line.baseAmount,
+            ),
+        Money.parse('70.07'),
+      );
+      final before = await db.select(db.transactions).get();
+      final balancesBefore = await transactions.findAccountsByIds({
+        'cash',
+        'cash-usd',
+      });
+
+      await expectLater(
+        posting.createExpense(
+          CreateExpenseCommand(
+            amount: Money.parse('1', currency: Currency.usd),
+            bookingRates: BookingRates(ledgerBaseCurrency, {
+              Currency.usd: BookingRates.decodeRate('7'),
+            }),
+            categoryAllocations: singleAllocation(
+              accountId: 'food',
+              amount: Money.parse('1', currency: Currency.usd),
+            ),
+            settlementAllocations: singleAllocation(
+              accountId: 'bank',
+              amount: Money.parse('1', currency: Currency.usd),
+            ),
+            occurredAt: date,
+          ),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      expect(await db.select(db.transactions).get(), hasLength(before.length));
+      final balancesAfter = await transactions.findAccountsByIds({
+        'cash',
+        'cash-usd',
+      });
+      expect(
+        {for (final account in balancesAfter) account.id: account.balance},
+        {for (final account in balancesBefore) account.id: account.balance},
+      );
+    },
+  );
+
   for (final repayment in [false, true]) {
     test(
       '${repayment ? "owned repayment" : "transfer"} counts only fees and interest',
@@ -321,8 +551,9 @@ void main() {
         result.transactionId,
       );
 
+      expect(original!.primaryAmount, Money.parse('100'));
       expect(
-        original!.entries
+        original.entries
             .singleWhere((entry) => entry.accountId == 'cash')
             .amount,
         Money.parse('103'),
@@ -386,6 +617,192 @@ void main() {
     );
     await expectReporting(500, 500);
   });
+
+  test(
+    'cross-currency transfer stores both principals, rebooks only the difference and reverses original balances',
+    () async {
+      final usd = Money.parse('108', currency: Currency.usd);
+      final eur = Money.parse('100', currency: Currency.eur);
+      final rates = BookingRates(ledgerBaseCurrency, {
+        Currency.usd: BookingRates.decodeRate('361/54'),
+        Currency.eur: BookingRates.decodeRate('723/100'),
+      });
+      for (final (id, currency) in [
+        ('cash', Currency.usd),
+        ('bank', Currency.eur),
+      ]) {
+        await (db.update(db.accounts)..where((r) => r.id.equals(id))).write(
+          AccountsCompanion(currencyCode: Value(currency.code)),
+        );
+      }
+      final id = (await posting.createTransfer(
+        CreateTransferCommand(
+          amount: usd,
+          incomingAmount: eur,
+          bookingRates: rates,
+          occurredAt: date,
+          outgoingAllocations: singleAllocation(accountId: 'cash', amount: usd),
+          incomingAllocations: singleAllocation(accountId: 'bank', amount: eur),
+        ),
+      )).transactionId;
+      final initial = (await transactions.findCompleteById(id))!;
+      expect(initial.primaryAmount, usd);
+      expect(initial.baseAmount, Money.parse('722'));
+      expect(initial.amountOf(TransactionRole.settlementIn), eur);
+      expect(initial.amountOf(TransactionRole.exchangeGain), Money.parse('1'));
+      await expectReporting(0, 0, income: 100);
+      await editing.editTransfer(
+        EditTransferCommand(
+          transactionId: id,
+          incomingAmount: Money.parse('99', currency: Currency.eur),
+        ),
+      );
+      final edited = (await transactions.findCompleteById(id))!;
+      expect(edited.primaryAmount, usd);
+      expect(edited.amountOf(TransactionRole.exchangeGain), isNull);
+      expect(
+        edited.amountOf(TransactionRole.exchangeLoss),
+        Money.parse('6.23'),
+      );
+      await expectReporting(623, 623);
+      await editing.deleteTransaction(
+        DeleteTransactionCommand(transactionId: id),
+      );
+      for (final account in await transactions.findAccountsByIds({
+        'cash',
+        'bank',
+      })) {
+        expect(account.balance.minorUnits, 0);
+      }
+      await expectReporting(0, 0);
+    },
+  );
+
+  test(
+    'cross-currency transfer allocates both currencies, supports gain zero and loss edits, and reverses all balances on delete',
+    () async {
+      for (final (id, currency) in [
+        ('cash', Currency.usd),
+        ('cash-usd-2', Currency.usd),
+        ('bank', Currency.eur),
+        ('bank-eur-2', Currency.eur),
+      ]) {
+        if (id == 'cash' || id == 'bank') {
+          await (db.update(db.accounts)..where((a) => a.id.equals(id))).write(
+            AccountsCompanion(currencyCode: Value(currency.code)),
+          );
+        } else {
+          await db
+              .into(db.accounts)
+              .insert(
+                AccountsCompanion.insert(
+                  id: id,
+                  name: id,
+                  accountType: AccountType.asset,
+                  accountSubtype: const Value(AccountSubtype.fund),
+                  accountProfileKey: const Value('ledger.fund'),
+                  currencyCode: Value(currency.code),
+                ),
+              );
+        }
+      }
+      final usd = Money.parse('108', currency: Currency.usd);
+      final eur = Money.parse('100', currency: Currency.eur);
+      final usdAllocation = [
+        AccountAmountAllocation(
+          accountId: 'cash',
+          amount: Money.parse('50', currency: Currency.usd),
+        ),
+        AccountAmountAllocation(
+          accountId: 'cash-usd-2',
+          amount: Money.parse('58', currency: Currency.usd),
+        ),
+      ];
+      final eurAllocation = [
+        AccountAmountAllocation(
+          accountId: 'bank',
+          amount: Money.parse('60', currency: Currency.eur),
+        ),
+        AccountAmountAllocation(
+          accountId: 'bank-eur-2',
+          amount: Money.parse('40', currency: Currency.eur),
+        ),
+      ];
+      BookingRates rates(String eurRate) => BookingRates(ledgerBaseCurrency, {
+        Currency.usd: BookingRates.decodeRate('361/54'),
+        Currency.eur: BookingRates.decodeRate(eurRate),
+      });
+
+      final id = (await posting.createTransfer(
+        CreateTransferCommand(
+          amount: usd,
+          incomingAmount: eur,
+          bookingRates: rates('723/100'),
+          occurredAt: date,
+          outgoingAllocations: usdAllocation,
+          incomingAllocations: eurAllocation,
+        ),
+      )).transactionId;
+      var saved = (await transactions.findCompleteById(id))!;
+      expect(saved.primaryAmount, usd);
+      expect(saved.baseAmount, Money.parse('722'));
+      expect(saved.amountOf(TransactionRole.settlementIn), eur);
+      expect(saved.amountOf(TransactionRole.exchangeGain), Money.parse('1'));
+      expect(
+        saved.lines
+            .where((line) => line.role == TransactionRole.settlementOut)
+            .map((line) => line.baseAmount.minorUnits)
+            .reduce((a, b) => a + b),
+        72200,
+      );
+      expect(
+        saved.lines
+            .where((line) => line.role == TransactionRole.settlementIn)
+            .map((line) => line.baseAmount.minorUnits)
+            .reduce((a, b) => a + b),
+        72300,
+      );
+
+      await editing.editTransfer(
+        EditTransferCommand(transactionId: id, bookingRates: rates('361/50')),
+      );
+      saved = (await transactions.findCompleteById(id))!;
+      expect(saved.amountOf(TransactionRole.exchangeGain), isNull);
+      expect(saved.amountOf(TransactionRole.exchangeLoss), isNull);
+
+      await editing.editTransfer(
+        EditTransferCommand(
+          transactionId: id,
+          incomingAmount: Money.parse('99', currency: Currency.eur),
+          incomingAllocations: [
+            AccountAmountAllocation(
+              accountId: 'bank',
+              amount: Money.parse('59', currency: Currency.eur),
+            ),
+            AccountAmountAllocation(
+              accountId: 'bank-eur-2',
+              amount: Money.parse('40', currency: Currency.eur),
+            ),
+          ],
+        ),
+      );
+      saved = (await transactions.findCompleteById(id))!;
+      expect(saved.amountOf(TransactionRole.exchangeGain), isNull);
+      expect(saved.amountOf(TransactionRole.exchangeLoss), Money.parse('7.22'));
+
+      await editing.deleteTransaction(
+        DeleteTransactionCommand(transactionId: id),
+      );
+      for (final account in await transactions.findAccountsByIds({
+        'cash',
+        'cash-usd-2',
+        'bank',
+        'bank-eur-2',
+      })) {
+        expect(account.balance.minorUnits, 0);
+      }
+    },
+  );
 
   test(
     'refund follows group flags and cannot update flags or tags independently',
@@ -627,6 +1044,153 @@ void main() {
       );
     },
   );
+
+  for (final badDebt in [false, true]) {
+    test(
+      'USD itemized advance ${badDebt ? 'write-off' : 'collection'} settles original balance at its own rate',
+      () async {
+        await (db.update(db.accounts)
+              ..where((a) => a.id.isIn(['cash', 'receivable'])))
+            .write(const AccountsCompanion(currencyCode: Value('USD')));
+        final accountRepo = DriftAccountRepository(db);
+        final service = AdvanceOrchestrationAppServiceImpl(
+          cases: DriftAdvanceCaseRepository(db),
+          ledger: LedgerAdvancePort(
+            posting: posting,
+            editing: editing,
+            groups: transactions,
+          ),
+          transactionRunner: DriftTransactionRunner(db),
+          idGenerator: SequentialIdGenerator(prefix: 'fx-case'),
+        );
+        final principal = Money.parse('100', currency: Currency.usd),
+            zero = Money.zero(Currency.usd);
+        BookingRates rates(String r) => BookingRates(ledgerBaseCurrency, {
+          Currency.usd: BookingRates.decodeRate(r),
+        });
+        final parentId = await service.createExpenseScene(
+          CreateExpenseSceneWorkflowCommand(
+            amount: principal,
+            bookingRates: rates('7'),
+            target: const ItemizedAdvanceSceneTarget(
+              scenario: AdvanceScenario.reimbursement,
+              aaPeopleCount: 2,
+              receivableAccountId: 'receivable',
+            ),
+            categoryAllocations: singleAllocation(
+              accountId: 'food',
+              amount: principal,
+            ),
+            settlementAllocations: singleAllocation(
+              accountId: 'cash',
+              amount: principal,
+            ),
+            occurredAt: date,
+          ),
+        );
+        Future<String> postChild(BookingRates? pricing) => badDebt
+            ? service.createSettlement(
+                CreateAdvanceSettlementWorkflowCommand(
+                  advanceTransactionId: parentId,
+                  receivableAccountId: 'receivable',
+                  actualReceivedAmount: zero,
+                  settlementAllocations: singleAllocation(
+                    accountId: 'cash',
+                    amount: zero,
+                  ),
+                  gapExpenseAllocations: const [],
+                  shortfallKind: AdvanceShortfallKind.badDebt,
+                  bookingRates: pricing,
+                  occurredAt: date,
+                ),
+              )
+            : service.createCollection(
+                CreateAdvanceCollectionWorkflowCommand(
+                  advanceTransactionId: parentId,
+                  receivableAccountId: 'receivable',
+                  amount: principal,
+                  settlementAllocations: singleAllocation(
+                    accountId: 'cash',
+                    amount: principal,
+                  ),
+                  bookingRates: pricing,
+                  occurredAt: date,
+                ),
+              );
+        await expectLater(
+          postChild(null),
+          throwsA(anyOf(isA<ArgumentError>(), isA<BusinessException>())),
+        );
+        expect(
+          (await transactions.findByTransactionId(parentId))!.childTransactions,
+          isEmpty,
+        );
+        expect((await accountRepo.findById('receivable'))!.balance, principal);
+        final childId = await postChild(rates('36/5'));
+        final group = (await transactions.findByTransactionId(parentId))!;
+        final child = group.childTransactions.single;
+        expect(child.id, childId);
+        expect(child.primaryAmount, badDebt ? zero : principal);
+        expect(
+          child.linesOf(TransactionRole.receivable).single.baseAmount,
+          Money.parse('720'),
+        );
+        expect(group.advanceSummary!.outstanding, zero);
+        expect(group.advanceSummary!.gapAmount, badDebt ? -principal : zero);
+        expect((await accountRepo.findById('receivable'))!.balance, zero);
+        expect(
+          (await accountRepo.findById('cash'))!.balance,
+          badDebt ? -principal : zero,
+        );
+        if (badDebt) {
+          expect(
+            child
+                .linesOf(TransactionRole.advanceBadDebtExpense)
+                .single
+                .baseAmount,
+            Money.parse('720'),
+          );
+        }
+        Future<void> editChild(BookingRates? repriced) async {
+          if (badDebt) {
+            await service.editSettlement(
+              EditAdvanceSettlementWorkflowCommand(
+                transactionId: childId,
+                bookingRates: repriced,
+              ),
+            );
+          } else {
+            await service.editCollection(
+              EditAdvanceCollectionWorkflowCommand(
+                transactionId: childId,
+                bookingRates: repriced,
+              ),
+            );
+          }
+        }
+
+        await editChild(null);
+        expect(
+          (await transactions.findById(
+            childId,
+          ))!.bookingRates.rateFor(Currency.usd),
+          BookingRates.decodeRate('36/5'),
+        );
+        await editChild(rates('37/5'));
+        expect(
+          (await transactions.findCompleteById(
+            childId,
+          ))!.linesOf(TransactionRole.receivable).single.baseAmount,
+          Money.parse('740'),
+        );
+        expect((await accountRepo.findById('receivable'))!.balance, zero);
+        await editing.deleteTransaction(
+          DeleteTransactionCommand(transactionId: childId),
+        );
+        expect((await accountRepo.findById('receivable'))!.balance, principal);
+      },
+    );
+  }
 
   test('advance conversion and amount edits preserve group flags', () async {
     final parent = await posting.createExpense(

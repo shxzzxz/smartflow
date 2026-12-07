@@ -161,12 +161,18 @@ class InstallmentDetailPage extends ConsumerWidget {
       builder: (dialogContext) => CreateDisbursementTransactionDialog(
         installment: loaded.installment,
         fundAccounts: loaded.fundAccounts,
-        submit: ({required receiveAccountId, required occurredAt}) => ref
-            .read(installmentDetailViewModelProvider(contractId).notifier)
-            .createBorrowingTransaction(
-              receiveAccountId: receiveAccountId,
-              occurredAt: occurredAt,
-            ),
+        submit:
+            ({
+              required receiveAccountId,
+              required occurredAt,
+              required bookingRates,
+            }) => ref
+                .read(installmentDetailViewModelProvider(contractId).notifier)
+                .createBorrowingTransaction(
+                  receiveAccountId: receiveAccountId,
+                  occurredAt: occurredAt,
+                  bookingRates: bookingRates,
+                ),
       ),
     );
     if (created != true || !context.mounted) return;

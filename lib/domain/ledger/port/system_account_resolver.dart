@@ -22,6 +22,11 @@ abstract interface class ReceivableSystemAccountResolver
   Future<String> resolveDebtReliefIncome();
 }
 
+abstract interface class ExchangeSystemAccountResolver
+    implements SystemAccountResolver {
+  Future<String> resolveExchangeDifference({required bool gain});
+}
+
 /// 过账规则以 [SystemKey] 表达规则账户;这里把它翻译成具体解析调用。
 extension SystemAccountResolution on SystemAccountResolver {
   Future<Map<SystemKey, String>> resolveAll(Set<SystemKey> keys) async {
@@ -34,6 +39,10 @@ extension SystemAccountResolution on SystemAccountResolver {
 
   Future<String> resolveByKey(SystemKey key) {
     return switch (key) {
+      SystemKey.exchangeGain || SystemKey.exchangeLoss =>
+        (this as ExchangeSystemAccountResolver).resolveExchangeDifference(
+          gain: key == SystemKey.exchangeGain,
+        ),
       SystemKey.openingBalance => resolveOpeningBalance(),
       SystemKey.advanceCompensationIncome => resolveAdvanceCompensationIncome(),
       SystemKey.interestExpense => resolveInterestExpense(),

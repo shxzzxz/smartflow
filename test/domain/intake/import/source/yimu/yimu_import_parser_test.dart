@@ -689,7 +689,7 @@ void main() {
     },
   );
 
-  test('blocks rows that explicitly carry unsupported multi-currency data', () {
+  test('imports the RMB amount and ignores the multi-currency column', () {
     final result = _parser(
       billRows: [
         {
@@ -701,15 +701,18 @@ void main() {
           '账户': '现金',
           '多币种': 'USD 3.50',
         },
+        {'多币种': 'USD 8.00'},
       ],
     ).parse(_bundle());
 
     final group = _groups(result).single;
-    expect(group.hasBlockingIssues, isTrue);
+    expect(group.hasBlockingIssues, isFalse);
+    expect((group.topLevel as ImportExpenseDraft).amount, Money.parse('25'));
     expect(
       group.issues.map((issue) => issue.code),
-      contains('multi_currency_unsupported'),
+      isNot(contains('multi_currency_unsupported')),
     );
+    expect(_groups(result), hasLength(1));
   });
 
   test(

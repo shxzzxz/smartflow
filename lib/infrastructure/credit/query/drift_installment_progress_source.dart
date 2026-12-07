@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../application/credit/installment/query/port/installment_progress_source.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/credit/valobj/repayment_enums.dart';
 import '../../../domain/credit/valobj/repayment_amount_breakdown.dart';
@@ -72,22 +73,60 @@ ORDER BY contract_id, schedule_id
           readsFrom: {_db.repayments, _db.repaymentItems, _db.billItems},
         )
         .get();
+    final currencyByContractId = await _currencyByContractIds(ids.toSet());
     final result = <String, List<InstallmentRepaymentAllocationFact>>{};
     for (final row in rows) {
       final contractId = row.read<String>('contract_id');
+      final currency = currencyByContractId[contractId] ?? defaultInputCurrency;
       (result[contractId] ??= []).add(
         InstallmentRepaymentAllocationFact(
           contractId: contractId,
           scheduleId: row.read<String?>('schedule_id'),
           allocated: RepaymentAmountBreakdown(
-            principal: Money(minorUnits: row.read<int>('principal_minor')),
-            interest: Money(minorUnits: row.read<int>('interest_minor')),
-            fee: Money(minorUnits: row.read<int>('fee_minor')),
-            discount: Money(minorUnits: row.read<int>('discount_minor')),
+            principal: Money(
+              minorUnits: row.read<int>('principal_minor'),
+              currency: currency,
+            ),
+            interest: Money(
+              minorUnits: row.read<int>('interest_minor'),
+              currency: currency,
+            ),
+            fee: Money(
+              minorUnits: row.read<int>('fee_minor'),
+              currency: currency,
+            ),
+            discount: Money(
+              minorUnits: row.read<int>('discount_minor'),
+              currency: currency,
+            ),
           ),
         ),
       );
     }
     return result;
+  }
+
+  Future<Map<String, Currency>> _currencyByContractIds(
+    Set<String> contractIds,
+  ) async {
+    final contracts = await (_db.select(
+      _db.installmentContracts,
+    )..where((contract) => contract.id.isIn(contractIds))).get();
+    final accountIds = {
+      for (final contract in contracts) contract.liabilityAccountId,
+    };
+    final accounts = await (_db.select(
+      _db.accounts,
+    )..where((account) => account.id.isIn(accountIds))).get();
+    final currencyByAccountId = {
+      for (final account in accounts)
+        account.id: Currency.parse(account.currencyCode),
+    };
+    return {
+      for (final contract in contracts)
+        contract.id:
+            currencyByAccountId[contract.liabilityAccountId] ??
+            defaultInputCurrency,
+    };
   }
 }

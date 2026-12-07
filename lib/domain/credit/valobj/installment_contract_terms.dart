@@ -53,7 +53,55 @@ class InstallmentContractTerms {
       InstallmentPlanTerms(
         principal: principal,
         borrowingDate: borrowingDate,
-        stages: [for (final stage in stages) stage.terms],
+        stages: [
+          for (final stage in stages)
+            switch (stage.terms) {
+              DefermentStage() => stage.terms,
+              AmortizingStage(
+                :final dates,
+                :final method,
+                :final accrualStartDate,
+                :final rate,
+                :final floatingRate,
+                :final inPeriodRepricingPolicy,
+                :final tailDifference,
+                :final accrual,
+                :final endPrincipal,
+                :final fee,
+                :final installmentAmount,
+              ) =>
+                AmortizingStage(
+                  dates: dates,
+                  method: method,
+                  accrualStartDate: accrualStartDate,
+                  rate: rate,
+                  floatingRate: floatingRate,
+                  inPeriodRepricingPolicy: inPeriodRepricingPolicy,
+                  tailDifference: tailDifference,
+                  accrual: accrual,
+                  endPrincipal: endPrincipal == null
+                      ? null
+                      : Money(
+                          minorUnits: endPrincipal.minorUnits,
+                          currency: principal.currency,
+                        ),
+                  fee: Money(
+                    minorUnits: fee.minorUnits,
+                    currency: principal.currency,
+                  ),
+                  installmentAmount: switch (installmentAmount) {
+                    FixedInstallmentAmount(:final amount) =>
+                      EqualInstallmentAmount.fixed(
+                        Money(
+                          minorUnits: amount.minorUnits,
+                          currency: principal.currency,
+                        ),
+                      ),
+                    _ => installmentAmount,
+                  },
+                ),
+            },
+        ],
         dayCount: dayCount,
         rounding: rounding,
       );

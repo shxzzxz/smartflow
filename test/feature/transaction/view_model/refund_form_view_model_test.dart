@@ -8,6 +8,9 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_error_code.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
@@ -21,6 +24,38 @@ import 'package:smartflow/feature/transaction/view_model/transaction_form/advanc
 import 'package:smartflow/shared/account_profile/account_selection_purpose.dart';
 
 void main() {
+  for (final available in [false, true]) {
+    test(
+      'USD refund submits only with a current quote (available=$available)',
+      () async {
+        final plan = _amortizationPlan(currency: Currency.usd);
+        final service = _FakeAmortizationPlanService();
+        final container = _amortizationContainer(
+          plan: plan,
+          service: service,
+          quoteAvailable: available,
+        );
+        final provider = refundFormViewModelProvider('amortization-tx');
+        final sub = container.listen(provider, (_, _) {});
+        addTearDown(sub.close);
+        final form = await container.read(provider.future);
+        expect(form.accounts.map((a) => a.id), ['cash']);
+        final outcome = await container
+            .read(provider.notifier)
+            .submit(amountText: '10', noteText: '');
+        if (!available) {
+          expect(outcome, isA<SubmitFailure>());
+          expect(service.refundCommands, isEmpty);
+          return;
+        }
+        expect(outcome, isA<SubmitSuccess>());
+        final command = service.refundCommands.single;
+        final amount = command.categoryAllocations.single.amount;
+        expect(amount, const Money(minorUnits: 1000, currency: Currency.usd));
+        expect(command.bookingRates!.book(amount).baseAmount, _money(7200));
+      },
+    );
+  }
   test('loads refund edit values and submits refund edit command', () async {
     final orchestration = _FakeAdvanceOrchestrationService();
     final container = _container(orchestration: orchestration);
@@ -977,8 +1012,10 @@ ProviderContainer _amortizationContainer({
   required AmortizationPlanAppService service,
   String transactionId = 'amortization-tx',
   TransactionReadModel? transactionDetail,
+  bool quoteAvailable = false,
 }) {
-  final cash = _account('cash');
+  final cash = _account('cash')
+    ..balance = Money.zero(plan.originalAmount.currency);
   final bank = _account('bank');
   final prepaid = _account('prepaid');
   final expense = _account('expense', type: AccountType.expense);
@@ -990,6 +1027,15 @@ ProviderContainer _amortizationContainer({
   };
   final container = ProviderContainer(
     overrides: [
+      refundQuoteProvider(Currency.usd).overrideWith(
+        (ref) async => quoteAvailable
+            ? (
+                rate: BookingRates.decodeRate('36/5'),
+                originalDate: DateTime(2026, 1, 1),
+                baseDate: null,
+              )
+            : null,
+      ),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider(
@@ -1058,20 +1104,15 @@ TransactionReadModel _amortizationDetail({
   );
 }
 
-AmortizationPlan _amortizationPlan() {
+AmortizationPlan _amortizationPlan({Currency currency = Currency.cny}) {
+  final total = Money(minorUnits: 30000, currency: currency);
   return AmortizationPlan.create(
     id: 'plan',
     kind: AmortizationKind.prepaidExpense,
     deferralAccountId: 'prepaid',
-    fundingAllocations: singleAllocation(
-      accountId: 'cash',
-      amount: _money(30000),
-    ),
-    categoryAllocations: singleAllocation(
-      accountId: 'expense',
-      amount: _money(30000),
-    ),
-    originalAmount: _money(30000),
+    fundingAllocations: singleAllocation(accountId: 'cash', amount: total),
+    categoryAllocations: singleAllocation(accountId: 'expense', amount: total),
+    originalAmount: total,
     cadenceUnit: AmortizationCadenceUnit.monthly,
     cadenceInterval: 1,
     firstRecognitionAt: DateTime(2026, 1, 31),

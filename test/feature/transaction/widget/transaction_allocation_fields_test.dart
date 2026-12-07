@@ -1,10 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/widget/business/transaction/transaction_allocation_fields.dart';
 
 void main() {
+  testWidgets('infers inline allocation currency when total is not provided', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TransactionInlineAllocationColumn(
+            title: '支出分类',
+            allocations: [
+              AccountAmountAllocation(
+                accountId: 'food',
+                amount: Money.parse('30', currency: Currency.usd),
+              ),
+            ],
+            options: const [
+              TransactionAllocationOption(accountId: 'food', label: '餐饮'),
+            ],
+            addLabel: '添加分类',
+            onSelectOption: (_, _, _) async => null,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('支出分类'), findsOneWidget);
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const ValueKey('allocation-amount-food')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .keyboardType
+          .decimal,
+      isTrue,
+    );
+  });
+
   testWidgets('shows every name and edits allocation amounts in place', (
     tester,
   ) async {

@@ -18,6 +18,7 @@ import '../../../domain/credit/entity/installment_repricing.dart';
 import '../../../domain/credit/entity/installment_interest_adjustment.dart';
 import '../../../domain/credit/valobj/installment_plan_operation.dart';
 import '../../../domain/credit/valobj/tail_difference_policy.dart';
+import '../../../core/money/currency.dart';
 
 String encodeDayCount(DayCountConvention value) =>
     value == DayCountConvention.thirty365 ? 'thirty365' : 'thirty360';
@@ -31,6 +32,7 @@ InstallmentContractTerms decodeContractTerms(
   List<InstallmentStageConfigRow> rows, {
   required String dayCount,
   required String rounding,
+  Currency currency = defaultInputCurrency,
 }) => InstallmentContractTerms(
   dayCount: decodeDayCount(dayCount),
   rounding: RoundingMode.values.byName(rounding),
@@ -72,11 +74,17 @@ InstallmentContractTerms decodeContractTerms(
                 accrualStartDate: row.accrualStartDate,
                 endPrincipal: row.endPrincipalMinor == null
                     ? null
-                    : Money(minorUnits: row.endPrincipalMinor!),
-                fee: Money(minorUnits: row.feeMinor ?? 0),
+                    : Money(
+                        minorUnits: row.endPrincipalMinor!,
+                        currency: currency,
+                      ),
+                fee: Money(minorUnits: row.feeMinor ?? 0, currency: currency),
                 installmentAmount: switch (row.amountAlgorithm) {
                   'fixed' => EqualInstallmentAmount.fixed(
-                    Money(minorUnits: row.fixedAmountMinor!),
+                    Money(
+                      minorUnits: row.fixedAmountMinor!,
+                      currency: currency,
+                    ),
                   ),
                   'actualRate' => const EqualInstallmentAmount.actualRate(),
                   _ => const EqualInstallmentAmount.nominalRate(),

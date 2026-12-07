@@ -175,8 +175,8 @@ class InstallmentPlanEngine {
               periodNo: entries.length + 1,
               stageIndex: index,
               expectedRepaymentDate: dates[i],
-              expectedPrincipal: Money.zero(),
-              expectedInterest: Money.zero(),
+              expectedPrincipal: Money.zero(terms.principal.currency),
+              expectedInterest: Money.zero(terms.principal.currency),
               expectedFee: fees[i],
             ),
           );
@@ -302,6 +302,7 @@ class InstallmentPlanEngine {
               entry.interestSegments,
               operations.interestAdjustments,
               terms.rounding,
+              terms.principal.currency,
             ),
           );
         }

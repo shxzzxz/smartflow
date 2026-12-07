@@ -103,6 +103,12 @@
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "computedHash": "a45163cba56f72f5f224c46557c047d51547147a29e383e5a769ec39eecd1188"
     },
+    "show-me": {
+      "source": "humanlayer/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/show-me/skills/show-me/SKILL.md",
+      "computedHash": "ef43caa4a21ab71b4440141d0da19c1ce67f2205d2452486bc9f8d26703e69d7"
+    },
     "tdd": {
       "source": "mattpocock/skills",
       "sourceType": "github",

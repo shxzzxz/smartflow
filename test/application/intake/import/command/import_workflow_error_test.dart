@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/intake/intake_import_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/error/app_exception.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/intake/import/port/import_batch_repository.dart';
 import 'package:smartflow/domain/intake/import/port/import_ledger_port.dart';
@@ -190,6 +191,7 @@ class _Ledger implements ImportLedgerPort {
   @override
   Future<String> createTransfer({
     String? bookId,
+    BookingRates? bookingRates,
     required Money amount,
     required String fromAccountId,
     required String toAccountId,

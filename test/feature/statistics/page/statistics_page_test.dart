@@ -8,6 +8,7 @@ import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/app/router.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/typography.dart';
@@ -628,6 +629,81 @@ void main() {
     expect(find.byType(StatisticsPeriodView), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'renders installment composition and cashflow in separate currency groups',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await _pumpStatisticsPage(
+        tester,
+        installmentsPresentation: _installmentsPresentation(withUsd: true),
+      );
+      await tester.tap(find.text('当前状态'));
+      await tester.pumpAndSettle();
+
+      final compositionCard = find.byKey(
+        const ValueKey('statistics-installment-composition-card'),
+      );
+      final usdAmountFinder = find.byKey(
+        const ValueKey('statistics-installment-value-usd-contract'),
+      );
+      await tester.scrollUntilVisible(
+        usdAmountFinder,
+        240,
+        scrollable: _verticalScrollable().last,
+      );
+      expect(
+        find.descendant(of: compositionCard, matching: find.text('CNY')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: compositionCard, matching: find.text('USD')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<AnalyticsAmountColumn>(
+              find.byKey(
+                const ValueKey('statistics-installment-value-vehicle'),
+              ),
+            )
+            .money
+            .currency,
+        Currency.cny,
+      );
+      expect(
+        tester.widget<AnalyticsAmountColumn>(usdAmountFinder).money.currency,
+        Currency.usd,
+      );
+
+      final cashflowCard = find.byKey(
+        const ValueKey('statistics-installment-cashflow-card'),
+      );
+      await tester.scrollUntilVisible(
+        cashflowCard,
+        240,
+        scrollable: _verticalScrollable().last,
+      );
+      final cashflowCharts = tester
+          .widgetList<StatisticsInstallmentCashflowChart>(
+            find.descendant(
+              of: cashflowCard,
+              matching: find.byType(StatisticsInstallmentCashflowChart),
+            ),
+          )
+          .toList();
+      expect(cashflowCharts, hasLength(2));
+      expect(
+        cashflowCharts.map((chart) => chart.months.first.principal.currency),
+        [Currency.cny, Currency.usd],
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'uses fixed amount columns for current-state asset and liability rows',
@@ -1723,6 +1799,7 @@ StatisticsStatePresentation _longStatePresentation() {
 
 StatisticsInstallmentsPresentation _installmentsPresentation({
   bool withOverflow = false,
+  bool withUsd = false,
 }) {
   final compositionItems = [
     StatisticsInstallmentCompositionItem(
@@ -1784,62 +1861,98 @@ StatisticsInstallmentsPresentation _installmentsPresentation({
   ];
   return StatisticsInstallmentsPresentation(
     asOf: DateTime(2026, 1, 15),
-    compositionItems: compositionItems,
-    remainingPrincipal: Money(
-      minorUnits: compositionItems.fold(
-        0,
-        (sum, item) => sum + item.remainingPrincipal.minorUnits,
+    currencyGroups: [
+      StatisticsInstallmentCurrencyPresentation(
+        currency: Currency.cny,
+        compositionItems: compositionItems,
+        remainingPrincipal: Money(
+          minorUnits: compositionItems.fold(
+            0,
+            (sum, item) => sum + item.remainingPrincipal.minorUnits,
+          ),
+        ),
+        remainingInterest: Money(
+          minorUnits: compositionItems.fold(
+            0,
+            (sum, item) => sum + item.remainingInterest.minorUnits,
+          ),
+        ),
+        remainingTotal: Money(
+          minorUnits: compositionItems.fold(
+            0,
+            (sum, item) => sum + item.remainingTotal.minorUnits,
+          ),
+        ),
+        cashflowMonths: [
+          StatisticsInstallmentCashflowMonth(
+            month: DateTime(2026, 1),
+            principal: const Money(minorUnits: 500000),
+            interest: const Money(minorUnits: 60000),
+            fee: const Money(minorUnits: 0),
+            total: const Money(minorUnits: 560000),
+          ),
+          StatisticsInstallmentCashflowMonth(
+            month: DateTime(2026, 2),
+            principal: const Money(minorUnits: 520000),
+            interest: const Money(minorUnits: 58000),
+            fee: const Money(minorUnits: 2000),
+            total: const Money(minorUnits: 580000),
+          ),
+          StatisticsInstallmentCashflowMonth(
+            month: DateTime(2026, 3),
+            principal: const Money(minorUnits: 540000),
+            interest: const Money(minorUnits: 56000),
+            fee: const Money(minorUnits: 0),
+            total: const Money(minorUnits: 596000),
+          ),
+          StatisticsInstallmentCashflowMonth(
+            month: DateTime(2026, 4),
+            principal: const Money(minorUnits: 560000),
+            interest: const Money(minorUnits: 54000),
+            fee: const Money(minorUnits: 0),
+            total: const Money(minorUnits: 614000),
+          ),
+          StatisticsInstallmentCashflowMonth(
+            month: DateTime(2026, 5),
+            principal: const Money(minorUnits: 580000),
+            interest: const Money(minorUnits: 52000),
+            fee: const Money(minorUnits: 0),
+            total: const Money(minorUnits: 632000),
+          ),
+        ],
+        overdueTotal: const Money(minorUnits: 30000),
       ),
-    ),
-    remainingInterest: Money(
-      minorUnits: compositionItems.fold(
-        0,
-        (sum, item) => sum + item.remainingInterest.minorUnits,
-      ),
-    ),
-    remainingTotal: Money(
-      minorUnits: compositionItems.fold(
-        0,
-        (sum, item) => sum + item.remainingTotal.minorUnits,
-      ),
-    ),
-    cashflowMonths: [
-      StatisticsInstallmentCashflowMonth(
-        month: DateTime(2026, 1),
-        principal: const Money(minorUnits: 500000),
-        interest: const Money(minorUnits: 60000),
-        fee: const Money(minorUnits: 0),
-        total: const Money(minorUnits: 560000),
-      ),
-      StatisticsInstallmentCashflowMonth(
-        month: DateTime(2026, 2),
-        principal: const Money(minorUnits: 520000),
-        interest: const Money(minorUnits: 58000),
-        fee: const Money(minorUnits: 2000),
-        total: const Money(minorUnits: 580000),
-      ),
-      StatisticsInstallmentCashflowMonth(
-        month: DateTime(2026, 3),
-        principal: const Money(minorUnits: 540000),
-        interest: const Money(minorUnits: 56000),
-        fee: const Money(minorUnits: 0),
-        total: const Money(minorUnits: 596000),
-      ),
-      StatisticsInstallmentCashflowMonth(
-        month: DateTime(2026, 4),
-        principal: const Money(minorUnits: 560000),
-        interest: const Money(minorUnits: 54000),
-        fee: const Money(minorUnits: 0),
-        total: const Money(minorUnits: 614000),
-      ),
-      StatisticsInstallmentCashflowMonth(
-        month: DateTime(2026, 5),
-        principal: const Money(minorUnits: 580000),
-        interest: const Money(minorUnits: 52000),
-        fee: const Money(minorUnits: 0),
-        total: const Money(minorUnits: 632000),
-      ),
+      if (withUsd)
+        StatisticsInstallmentCurrencyPresentation(
+          currency: Currency.usd,
+          compositionItems: [
+            StatisticsInstallmentCompositionItem(
+              contractId: 'usd-contract',
+              contractName: '美元分期',
+              accountName: '美元账户',
+              remainingPrincipal: Money(
+                minorUnits: 12500,
+                currency: Currency.usd,
+              ),
+              remainingInterest: Money(minorUnits: 250, currency: Currency.usd),
+              remainingTotal: Money(minorUnits: 12750, currency: Currency.usd),
+              xirr: .05,
+            ),
+          ],
+          remainingPrincipal: Money(minorUnits: 12500, currency: Currency.usd),
+          remainingInterest: Money(minorUnits: 250, currency: Currency.usd),
+          remainingTotal: Money(minorUnits: 12750, currency: Currency.usd),
+          cashflowMonths: [
+            StatisticsInstallmentCashflowMonth(
+              month: DateTime(2026, 1),
+              principal: Money(minorUnits: 10000, currency: Currency.usd),
+              interest: Money(minorUnits: 100, currency: Currency.usd),
+              fee: Money.zero(Currency.usd),
+              total: Money(minorUnits: 10100, currency: Currency.usd),
+            ),
+          ],
+          overdueTotal: Money.zero(Currency.usd),
+        ),
     ],
-    overdueTotal: const Money(minorUnits: 30000),
   );
 }

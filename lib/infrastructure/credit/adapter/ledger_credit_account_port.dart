@@ -22,6 +22,7 @@ class LedgerCreditAccountPort implements CreditAccountLedgerPort {
         transactionBookId: command.transactionBookId,
         name: command.name,
         type: ledger_command.AccountType.liability,
+        bookingRates: command.bookingRates,
         openingBalance: command.openingBalance,
         subtype: switch (command.kind) {
           CreditLiabilityAccountKind.credit =>
@@ -55,6 +56,7 @@ class LedgerCreditAccountPort implements CreditAccountLedgerPort {
         name: command.name,
         iconKey: command.iconKey,
         note: command.note,
+        bookingRates: command.bookingRates,
         targetBalance: command.targetBalance,
       ),
     );

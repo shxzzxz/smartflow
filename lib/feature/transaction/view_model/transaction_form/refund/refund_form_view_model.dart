@@ -9,6 +9,10 @@ import '../../../../../application/ledger/ledger_command_api.dart';
 import '../../../../../application/ledger/ledger_query_api.dart';
 import '../../../../../application/orchestration/orchestration_command_api.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/money/currency.dart';
+import '../../../../../core/money/booking_rates.dart';
+import '../../../../../core/error/app_exception.dart';
+import '../../../../shared/provider/booking_quote_provider.dart';
 import '../../../../../core/money/money_formatter.dart';
 import '../../../../../core/patch/patch.dart';
 import '../../../../../core/text/text_normalizer.dart';
@@ -31,6 +35,13 @@ class RefundFormViewModel extends _$RefundFormViewModel {
   int _refundLimitRevision = 0;
   AmortizationPlan? _amortizationPlan;
 
+  String? historicalRefundId(RefundFormState form) {
+    if (!form.editing) return null;
+    return form.amortizationTermination
+        ? _amortizationPlan?.termination?.returnTransactionId
+        : form.transactionId;
+  }
+
   @override
   Future<RefundFormState> build(
     String transactionId, {
@@ -38,7 +49,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
     bool amortizationTermination = false,
   }) async {
     _amortizationPlan = null;
-    final accounts = await ref.watch(
+    final allAccounts = await ref.watch(
       accountsForSelectionPurposeProvider(
         AccountSelectionPurpose.settlement,
       ).future,
@@ -49,13 +60,16 @@ class RefundFormViewModel extends _$RefundFormViewModel {
     );
     if (detail == null) {
       return RefundFormState.notFound(
-        accounts: accounts,
+        accounts: allAccounts,
         transactionId: transactionId,
         editing: editing,
         amortizationTermination: amortizationTermination,
       );
     }
     final ownership = detail.ownership;
+    final accounts = allAccounts
+        .where((a) => a.balance.currency == detail.primaryAmount.currency)
+        .toList();
     if (ownership?.ownerType == orchestrationAmortizationOwnerType) {
       final plan = await ref.watch(
         amortizationPlanProvider(ownership!.ownerId).future,
@@ -109,7 +123,9 @@ class RefundFormViewModel extends _$RefundFormViewModel {
       accounts: accounts,
     );
     final refundSummary = detail.refundSummary;
-    final refunded = refundSummary?.refundedTotal ?? Money.zero();
+    final refunded =
+        refundSummary?.refundedTotal ??
+        Money.zero(detail.primaryAmount.currency);
     final purchaseContract = await _purchaseContract(detail);
     final occurredAt = DateTime.now();
     final refundablePrincipal = purchaseContract == null
@@ -212,7 +228,10 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         refund?.categoryAllocations;
     final settlementAllocations =
         terminationFact?.settlementAllocations ?? refund?.settlementAllocations;
-    final remaining = sumAllocations(availableCategories);
+    final remaining = sumAllocations(
+      availableCategories,
+      currency: plan.originalAmount.currency,
+    );
     final categoryAccountIds = {
       for (final allocation in plan.categoryAllocations) allocation.accountId,
       for (final allocation in availableCategories) allocation.accountId,
@@ -356,7 +375,10 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         (state) => state.copyWith(
           occurredAt: value,
           availableCategoryAllocations: availableCategories,
-          remaining: sumAllocations(availableCategories),
+          remaining: sumAllocations(
+            availableCategories,
+            currency: plan.originalAmount.currency,
+          ),
           categoryAllocations: null,
         ),
       );
@@ -413,8 +435,10 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         noteText: noteText,
       );
     }
-    final amount = _parsePositiveMoney(amountText);
-    if (amount == null) return _invalidCommand('请输入有效退款金额');
+    final amount = Money.tryParse(amountText, currency: current.currency);
+    if (amount == null || amount.minorUnits <= 0) {
+      return _invalidCommand('请输入有效退款金额');
+    }
     final refundToAccountId = _selectedId(
       current.refundToAccountId,
       current.accounts,
@@ -458,7 +482,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
       final liabilityRefund = settlementAllocations
           .where((allocation) => allocation.accountId == liabilityAccountId)
           .fold<Money>(
-            Money.zero(),
+            Money.zero(current.currency),
             (total, allocation) => total + allocation.amount,
           );
       if (liabilityRefund.minorUnits > refundablePrincipal.minorUnits) {
@@ -537,6 +561,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
           } else {
             await orchestration.createRefund(
               CreateAdvanceRefundWorkflowCommand(
+                bookingRates: await _refundRates(amount.currency),
                 bookId:
                     (await ref
                             .read(bookSelectionViewModelProvider.notifier)
@@ -570,6 +595,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
               .read(transactionPostingAppServiceProvider)
               .createRefund(
                 CreateRefundCommand(
+                  bookingRates: await _refundRates(amount.currency),
                   bookId:
                       (await ref
                               .read(bookSelectionViewModelProvider.notifier)
@@ -606,8 +632,8 @@ class RefundFormViewModel extends _$RefundFormViewModel {
   }) async {
     final trimmedAmount = amountText.trim();
     final amount = current.amortizationTermination && trimmedAmount.isEmpty
-        ? Money.zero()
-        : Money.tryParse(trimmedAmount);
+        ? Money.zero(current.currency)
+        : Money.tryParse(trimmedAmount, currency: current.currency);
     if (amount == null ||
         amount.minorUnits < 0 ||
         (!current.amortizationTermination && amount.minorUnits == 0)) {
@@ -626,7 +652,8 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         [current.availableCategoryAllocations.single.copyWith(amount: amount)],
       null => const <AccountAmountAllocation>[],
     };
-    if (sumAllocations(categoryAllocations) != amount ||
+    if (sumAllocations(categoryAllocations, currency: current.currency) !=
+            amount ||
         !allocationsFitAvailable(
           requested: categoryAllocations,
           available: current.availableCategoryAllocations,
@@ -650,7 +677,8 @@ class RefundFormViewModel extends _$RefundFormViewModel {
             current: current.settlementAllocations!,
             total: amount,
           );
-    if (sumAllocations(settlementAllocations) != amount) {
+    if (sumAllocations(settlementAllocations, currency: current.currency) !=
+        amount) {
       return _invalidCommand(
         current.amortizationTermination ? '请完成到账账户分配' : '请完成退款到账分配',
       );
@@ -666,10 +694,15 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         () async {
           final service = ref.read(amortizationPlanAppServiceProvider);
           final planId = current.amortizationPlanId!;
+          final newReturn = historicalRefundId(current) == null;
+          final returnRates = newReturn && amount.minorUnits > 0
+              ? await _refundRates(current.currency)
+              : null;
           if (current.amortizationTermination) {
             if (current.editing) {
               await service.editTermination(
                 EditAmortizationTerminationCommand(
+                  returnBookingRates: returnRates,
                   bookId:
                       (await ref
                               .read(bookSelectionViewModelProvider.notifier)
@@ -686,6 +719,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
             } else {
               await service.terminate(
                 TerminateAmortizationPlanCommand(
+                  returnBookingRates: returnRates,
                   bookId:
                       (await ref
                               .read(bookSelectionViewModelProvider.notifier)
@@ -714,6 +748,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
           } else {
             await service.refund(
               CreateAmortizationRefundCommand(
+                bookingRates: returnRates,
                 bookId:
                     (await ref
                             .read(bookSelectionViewModelProvider.notifier)
@@ -833,6 +868,18 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         message: message,
       ),
     );
+  }
+
+  Future<BookingRates> _refundRates(Currency unit) async {
+    if (unit == ledgerBaseCurrency) return BookingRates.baseOnly;
+    final quote = await ref.read(refundQuoteProvider(unit).future);
+    if (quote == null) {
+      throw BusinessException(
+        LedgerErrorCode.transactionInvalidCommand,
+        message: '缺少 ${unit.code}→${ledgerBaseCurrency.code} 退款汇率',
+      );
+    }
+    return BookingRates(ledgerBaseCurrency, {unit: quote.rate});
   }
 }
 
@@ -990,6 +1037,7 @@ class RefundFormState {
   final List<Account> categoryAccounts;
   final List<AccountAmountAllocation> availableCategoryAllocations;
   final Money? remaining;
+  Currency get currency => remaining?.currency ?? defaultInputCurrency;
   final DateTime occurredAt;
   final String? refundToAccountId;
   final List<AccountAmountAllocation>? categoryAllocations;
@@ -1060,7 +1108,8 @@ Money _remainingForEditedRefund(
 ) {
   final refundAmount = refund.amountOf(TransactionRole.settlementIn);
   return parentDetail.primaryAmount -
-      (parentDetail.refundSummary?.refundedTotal ?? Money.zero()) +
+      (parentDetail.refundSummary?.refundedTotal ??
+          Money.zero(parentDetail.primaryAmount.currency)) +
       refundAmount;
 }
 
@@ -1073,11 +1122,6 @@ Patch<String?> _stringPatch(String? value) {
 String? _selectedId(String? id, List<Account> accounts) {
   if (id != null && accounts.any((account) => account.id == id)) return id;
   return accounts.isEmpty ? null : accounts.first.id;
-}
-
-Money? _parsePositiveMoney(String value) {
-  final money = Money.tryParse(value);
-  return money != null && money.minorUnits > 0 ? money : null;
 }
 
 List<AccountAmountAllocation> _allocationsOf(
@@ -1109,21 +1153,23 @@ List<AccountAmountAllocation> _addAllocations(
   Iterable<AccountAmountAllocation> first,
   Iterable<AccountAmountAllocation> second,
 ) {
-  final amounts = <String, int>{};
+  final amounts = <String, Money>{};
   final order = <String>[];
   for (final allocation in [...first, ...second]) {
     if (!amounts.containsKey(allocation.accountId)) {
       order.add(allocation.accountId);
     }
     amounts[allocation.accountId] =
-        (amounts[allocation.accountId] ?? 0) + allocation.amount.minorUnits;
+        (amounts[allocation.accountId] ??
+            Money.zero(allocation.amount.currency)) +
+        allocation.amount;
   }
   return [
     for (final accountId in order)
-      if ((amounts[accountId] ?? 0) > 0)
+      if (amounts[accountId]!.minorUnits > 0)
         AccountAmountAllocation(
           accountId: accountId,
-          amount: Money(minorUnits: amounts[accountId]!),
+          amount: amounts[accountId]!,
         ),
   ];
 }

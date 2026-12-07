@@ -6,6 +6,8 @@ import '../../../app/provider.dart';
 import '../../../application/credit/credit_command_api.dart' as credit;
 import '../../../application/credit/credit_query_api.dart' as credit_query;
 import '../../../application/ledger/ledger_query_api.dart';
+import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/text/text_normalizer.dart';
 import '../../../domain/ledger/valobj/ledger_error_code.dart';
@@ -68,11 +70,12 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
     }
 
     final pending = editView == null
-        ? _pendingBreakdown(lines)
+        ? _pendingBreakdown(lines, detail.summary.expectedPrincipal.currency)
         : _totalAllocations(editView.allocations);
     final repaymentAccounts = _repaymentAccounts(
       repaymentSourceAccounts,
       detail.summary.accountId,
+      detail.summary.expectedPrincipal.currency,
     );
     final defaultManualAllocations = editView == null
         ? _manualAmountsFromDrafts(
@@ -140,6 +143,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
       interestText: interestText,
       feeText: feeText,
       discountText: discountText,
+      currency: state.currency,
     );
     if (amount == null) return state;
     final review = _allocationReview(
@@ -162,7 +166,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
     _update((state) {
       final current =
           state.manualAllocations[billItemId] ??
-          credit.RepaymentAmountBreakdown.zero;
+          credit.RepaymentAmountBreakdown.zeroFor(state.currency);
       return state.copyWith(
         manualAllocations: {
           ...state.manualAllocations,
@@ -183,6 +187,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
     required String feeText,
     required String discountText,
     required String noteText,
+    BookingRates? bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded) {
@@ -191,13 +196,14 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
     if (current.missingAllocations.isNotEmpty) {
       return _invalidCommand('存在无明细分项，请先移除并纠正还款分摊');
     }
-    final principal = _parseOptionalNonNegativeMoney(principalText);
+    final currency = current.currency;
+    final principal = _parseOptionalNonNegativeMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
-    final interest = _parseOptionalNonNegativeMoney(interestText);
+    final interest = _parseOptionalNonNegativeMoney(interestText, currency);
     if (interest == null) return _invalidCommand('请输入有效利息');
-    final fee = _parseOptionalNonNegativeMoney(feeText);
+    final fee = _parseOptionalNonNegativeMoney(feeText, currency);
     if (fee == null) return _invalidCommand('请输入有效手续费');
-    final discount = _parseOptionalNonNegativeMoney(discountText);
+    final discount = _parseOptionalNonNegativeMoney(discountText, currency);
     if (discount == null) return _invalidCommand('请输入有效优惠');
     final cashPaid = principal + interest + fee - discount;
     if (cashPaid.minorUnits <= 0) {
@@ -208,6 +214,12 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
         : null;
     if (current.createTransaction && paidFromAccountId == null) {
       return _invalidCommand('请选择还款账户');
+    }
+    if (current.editingRepaymentId == null &&
+        current.createTransaction &&
+        currency != ledgerBaseCurrency &&
+        bookingRates == null) {
+      return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
 
     final amount = credit.RepaymentAmountBreakdown(
@@ -250,6 +262,9 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
                                   .snapshot())
                               .currentBook
                               .id,
+                      bookingRates: current.editingRepaymentId == null
+                          ? bookingRates
+                          : null,
                       paidFromAccountId: paidFromAccountId,
                       occurredAt: current.occurredAt,
                     ),
@@ -451,15 +466,24 @@ class BillRepaymentFormState {
 
   List<Account> get repaymentAccounts {
     final accountId = summary?.accountId;
-    return _repaymentAccounts(repaymentSourceAccounts, accountId);
+    return _repaymentAccounts(repaymentSourceAccounts, accountId, currency);
   }
 
+  Currency get currency =>
+      summary?.expectedPrincipal.currency ?? defaultInputCurrency;
+
   credit.RepaymentAmountBreakdown get pendingBreakdown =>
-      _pendingBreakdown(lines);
+      _pendingBreakdown(lines, currency);
 
   credit.RepaymentAmountBreakdown manualAllocation(String billItemId) {
+    final currency = lines
+        .where((line) => line.billItemId == billItemId)
+        .firstOrNull
+        ?.expected
+        .principal
+        .currency;
     return manualAllocations[billItemId] ??
-        credit.RepaymentAmountBreakdown.zero;
+        credit.RepaymentAmountBreakdown.zeroFor(currency ?? this.currency);
   }
 
   BillRepaymentFormState copyWith({
@@ -523,11 +547,14 @@ List<BillRepaymentAllocationLine> _allocationLines(
             principal: item.expectedPrincipal,
             interest: item.expectedInterest,
             fee: item.expectedFee,
-            discount: Money.zero(),
+            discount: Money.zero(item.expectedPrincipal.currency),
           ),
           alreadyAllocated: _remainingAllocatedAmount(
             item.allocated,
-            editingByItem[item.id] ?? credit.RepaymentAmountDto.zero,
+            editingByItem[item.id] ??
+                credit.RepaymentAmountDto.zeroFor(
+                  item.expectedPrincipal.currency,
+                ),
           ),
         ),
   ];
@@ -591,16 +618,26 @@ Map<String, credit.RepaymentAmountBreakdown> _manualAmountsFromDrafts(
 
 credit.RepaymentAmountBreakdown _pendingBreakdown(
   List<BillRepaymentAllocationLine> lines,
+  Currency fallbackCurrency,
 ) {
+  final currency = lines.isNotEmpty
+      ? lines.first.expected.principal.currency
+      : fallbackCurrency;
   return lines.fold(
-    credit.RepaymentAmountBreakdown.zero,
+    credit.RepaymentAmountBreakdown.zeroFor(currency),
     (sum, line) =>
         sum +
         credit.RepaymentAmountBreakdown(
-          principal: Money(minorUnits: line.remainingPrincipal),
-          interest: Money(minorUnits: line.remainingInterest),
-          fee: Money(minorUnits: line.remainingFee),
-          discount: Money.zero(),
+          principal: Money(
+            minorUnits: line.remainingPrincipal,
+            currency: currency,
+          ),
+          interest: Money(
+            minorUnits: line.remainingInterest,
+            currency: currency,
+          ),
+          fee: Money(minorUnits: line.remainingFee, currency: currency),
+          discount: Money.zero(currency),
         ),
   );
 }
@@ -609,7 +646,9 @@ credit.RepaymentAmountBreakdown _add(
   credit.RepaymentAmountBreakdown? current,
   credit.RepaymentAmountBreakdown addition,
 ) {
-  final value = current ?? credit.RepaymentAmountBreakdown.zero;
+  final value =
+      current ??
+      credit.RepaymentAmountBreakdown.zeroFor(addition.principal.currency);
   return credit.RepaymentAmountBreakdown(
     principal: value.principal + addition.principal,
     interest: value.interest + addition.interest,
@@ -632,8 +671,17 @@ bool _hasNonZeroPart(credit.RepaymentAmountBreakdown value) {
       value.discount.minorUnits != 0;
 }
 
-List<Account> _repaymentAccounts(List<Account> accounts, String? liabilityId) {
-  return accounts.where((account) => account.id != liabilityId).toList();
+List<Account> _repaymentAccounts(
+  List<Account> accounts,
+  String? liabilityId,
+  Currency currency,
+) {
+  return accounts
+      .where(
+        (account) =>
+            account.id != liabilityId && account.balance.currency == currency,
+      )
+      .toList();
 }
 
 String? _selectedId(String? id, List<Account> accounts) {
@@ -644,8 +692,12 @@ String? _selectedId(String? id, List<Account> accounts) {
 credit.RepaymentAmountBreakdown _totalAllocations(
   Iterable<credit.BillRepaymentEditAllocation> allocations,
 ) {
-  return allocations.fold(
-    credit.RepaymentAmountBreakdown.zero,
+  final values = allocations.toList();
+  final currency = values.isNotEmpty
+      ? values.first.allocated.principal.currency
+      : defaultInputCurrency;
+  return values.fold(
+    credit.RepaymentAmountBreakdown.zeroFor(currency),
     (sum, allocation) =>
         sum +
         credit.RepaymentAmountBreakdown(
@@ -692,11 +744,12 @@ credit.RepaymentAmountBreakdown? _amountFromText({
   required String interestText,
   required String feeText,
   required String discountText,
+  required Currency currency,
 }) {
-  final principal = _parseOptionalNonNegativeMoney(principalText);
-  final interest = _parseOptionalNonNegativeMoney(interestText);
-  final fee = _parseOptionalNonNegativeMoney(feeText);
-  final discount = _parseOptionalNonNegativeMoney(discountText);
+  final principal = _parseOptionalNonNegativeMoney(principalText, currency);
+  final interest = _parseOptionalNonNegativeMoney(interestText, currency);
+  final fee = _parseOptionalNonNegativeMoney(feeText, currency);
+  final discount = _parseOptionalNonNegativeMoney(discountText, currency);
   if (principal == null ||
       interest == null ||
       fee == null ||
@@ -711,10 +764,10 @@ credit.RepaymentAmountBreakdown? _amountFromText({
   );
 }
 
-Money? _parseOptionalNonNegativeMoney(String value) {
+Money? _parseOptionalNonNegativeMoney(String value, Currency currency) {
   final trimmed = value.trim();
-  if (trimmed.isEmpty) return Money.zero();
-  final money = Money.tryParse(trimmed);
+  if (trimmed.isEmpty) return Money.zero(currency);
+  final money = Money.tryParse(trimmed, currency: currency);
   return money != null && money.minorUnits >= 0 ? money : null;
 }
 

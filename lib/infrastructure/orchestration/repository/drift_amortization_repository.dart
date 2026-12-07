@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import '../../../core/money/currency.dart';
 
 import '../../../core/money/money.dart';
 import '../../../domain/ledger/valobj/account_amount_allocation.dart';
@@ -122,6 +123,7 @@ class DriftAmortizationRepository implements AmortizationRepository {
             kind: plan.kind,
             deferralAccountId: plan.deferralAccountId,
             totalAmountMinor: plan.originalAmount.minorUnits,
+            currencyCode: Value(plan.originalAmount.currency.code),
             cadenceUnit: plan.cadenceUnit,
             cadenceInterval: plan.cadenceInterval,
             firstRecognitionAt: plan.firstRecognitionAt,
@@ -292,7 +294,16 @@ class DriftAmortizationRepository implements AmortizationRepository {
                   (table) => OrderingTerm.asc(table.lineNo),
                 ]))
               .get();
-    final allocations = _groupAllocations(allocationRows);
+    final units = {for (final p in rows) p.id: Currency.parse(p.currencyCode)};
+    final allocations = _groupAllocations(allocationRows, {
+      for (final p in rows) (AmortizationSubjectType.plan, p.id): units[p.id]!,
+      for (final p in periodRows)
+        (AmortizationSubjectType.period, p.id): units[p.planId]!,
+      for (final p in refundRows)
+        (AmortizationSubjectType.refund, p.id): units[p.planId]!,
+      for (final p in terminationRows)
+        (AmortizationSubjectType.termination, p.id): units[p.planId]!,
+    });
     return [
       for (final row in rows)
         _mapPlan(
@@ -338,7 +349,10 @@ class DriftAmortizationRepository implements AmortizationRepository {
           planId: period.planId,
           sequenceNo: period.sequenceNo,
           dueAt: period.dueAt,
-          amount: Money(minorUnits: period.amountMinor),
+          amount: Money(
+            currency: Currency.parse(row.currencyCode),
+            minorUnits: period.amountMinor,
+          ),
           categoryAllocations:
               allocations[(
                 AmortizationSubjectType.period,
@@ -375,6 +389,7 @@ class DriftAmortizationRepository implements AmortizationRepository {
     final termination = terminationRows.isEmpty
         ? null
         : AmortizationTermination(
+            currency: Currency.parse(row.currencyCode),
             id: terminationRows.single.id,
             planId: terminationRows.single.planId,
             terminatedAt: terminationRows.single.terminatedAt,
@@ -400,7 +415,10 @@ class DriftAmortizationRepository implements AmortizationRepository {
       id: row.id,
       kind: row.kind,
       deferralAccountId: row.deferralAccountId,
-      originalAmount: Money(minorUnits: row.totalAmountMinor),
+      originalAmount: Money(
+        currency: Currency.parse(row.currencyCode),
+        minorUnits: row.totalAmountMinor,
+      ),
       fundingAllocations: planFunding,
       categoryAllocations: planCategories,
       cadenceUnit: row.cadenceUnit,
@@ -472,13 +490,18 @@ class DriftAmortizationRepository implements AmortizationRepository {
     (AmortizationSubjectType, String, AmortizationAllocationDimension),
     List<AccountAmountAllocation>
   >
-  _groupAllocations(List<AmortizationAllocationRow> rows) {
+  _groupAllocations(
+    List<AmortizationAllocationRow> rows,
+    Map<(AmortizationSubjectType, String), Currency> units,
+  ) {
     final result =
         <
           (AmortizationSubjectType, String, AmortizationAllocationDimension),
           List<AccountAmountAllocation>
         >{};
     for (final row in rows) {
+      final unit = units[(row.subjectType, row.subjectId)];
+      if (unit == null) continue; // A different subject type can share this ID.
       result
           .putIfAbsent((
             row.subjectType,
@@ -488,7 +511,7 @@ class DriftAmortizationRepository implements AmortizationRepository {
           .add(
             AccountAmountAllocation(
               accountId: row.accountId,
-              amount: Money(minorUnits: row.amountMinor),
+              amount: Money(currency: unit, minorUnits: row.amountMinor),
             ),
           );
     }

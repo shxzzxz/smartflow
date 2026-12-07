@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/credit/page/repayment_form_page.dart';
 import 'package:smartflow/feature/credit/view_model/repayment_form_view_model.dart';
@@ -101,6 +102,7 @@ class _FixedRepaymentFormViewModel extends RepaymentFormViewModel {
 
   @override
   Future<SubmitOutcome> submit({
+    BookingRates? bookingRates,
     required String principalText,
     required String interestText,
     required String feeText,

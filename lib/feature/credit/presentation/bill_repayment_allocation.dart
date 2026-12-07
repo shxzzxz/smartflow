@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/credit/valobj/bill_enums.dart';
 import '../../../domain/credit/valobj/repayment_amount_breakdown.dart';
@@ -79,7 +80,7 @@ class BillRepaymentAllocator {
   }
 
   BillRepaymentAllocationReview _fifo(RepaymentAmountBreakdown amount) {
-    final draft = _MutableAllocationDraft(lines);
+    final draft = _MutableAllocationDraft(lines, amount.principal.currency);
     final ordered = _orderedLines();
     _allocateCapped(
       lines: ordered,
@@ -108,7 +109,7 @@ class BillRepaymentAllocator {
   }
 
   BillRepaymentAllocationReview _equal(RepaymentAmountBreakdown amount) {
-    final draft = _MutableAllocationDraft(lines);
+    final draft = _MutableAllocationDraft(lines, amount.principal.currency);
     final ordered = _orderedLines();
     _allocateEqualCapped(
       lines: ordered,
@@ -187,7 +188,7 @@ class BillRepaymentAllocator {
           allocated.fee.minorUnits > line.remainingFee;
     }
 
-    final totalAllocated = _total(allocations);
+    final totalAllocated = _total(allocations, requested.principal.currency);
     return BillRepaymentAllocationReview(
       allocations: List.unmodifiable(allocations),
       requested: requested,
@@ -218,10 +219,15 @@ class BillRepaymentAllocationReview {
 }
 
 class _MutableAllocationDraft {
-  _MutableAllocationDraft(List<BillRepaymentAllocationLine> lines)
-    : _items = {for (final line in lines) line.billItemId: _MutableBreakdown()},
+  _MutableAllocationDraft(
+    List<BillRepaymentAllocationLine> lines,
+    this.currency,
+  ) : _items = {
+        for (final line in lines) line.billItemId: _MutableBreakdown(currency),
+      },
       _order = [for (final line in lines) line.billItemId];
 
+  final Currency currency;
   final Map<String, _MutableBreakdown> _items;
   final List<String> _order;
 
@@ -254,6 +260,9 @@ class _MutableAllocationDraft {
 }
 
 class _MutableBreakdown {
+  _MutableBreakdown(this.currency);
+
+  final Currency currency;
   int principal = 0;
   int interest = 0;
   int fee = 0;
@@ -264,10 +273,10 @@ class _MutableBreakdown {
 
   RepaymentAmountBreakdown toBreakdown() {
     return RepaymentAmountBreakdown(
-      principal: Money(minorUnits: principal),
-      interest: Money(minorUnits: interest),
-      fee: Money(minorUnits: fee),
-      discount: Money(minorUnits: discount),
+      principal: Money(minorUnits: principal, currency: currency),
+      interest: Money(minorUnits: interest, currency: currency),
+      fee: Money(minorUnits: fee, currency: currency),
+      discount: Money(minorUnits: discount, currency: currency),
     );
   }
 }
@@ -345,9 +354,10 @@ void _allocateEqualUncapped({
 
 RepaymentAmountBreakdown _total(
   List<BillRepaymentAllocationDraft> allocations,
+  Currency currency,
 ) {
   return allocations.fold(
-    RepaymentAmountBreakdown.zero,
+    RepaymentAmountBreakdown.zeroFor(currency),
     (sum, allocation) =>
         sum +
         RepaymentAmountBreakdown(

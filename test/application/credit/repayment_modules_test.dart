@@ -13,6 +13,8 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart'
     as ledger_query;
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/error/app_exception.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
@@ -26,9 +28,104 @@ import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart'
 import '../../helper/sequential_id_generator.dart';
 import '../../helper/test_app_database.dart';
 import 'package:smartflow/infrastructure/credit/adapter/installment_plan_change_adapter.dart';
+import 'package:rational/rational.dart';
 
 void main() {
   group('Repayment modules', () {
+    test(
+      'posts foreign bill repayment with supplied rates and rejects mismatches',
+      () async {
+        final fixture = _Fixture();
+        addTearDown(fixture.close);
+        fixture.accountQuery.accounts['credit-1'] = ledger.Account(
+          id: 'credit-1',
+          name: 'Credit',
+          type: ledger.AccountType.liability,
+          balance: Money.zero(Currency.usd),
+        );
+        fixture.accountQuery.accounts['cash-1'] = ledger.Account(
+          id: 'cash-1',
+          name: 'Cash',
+          type: ledger.AccountType.asset,
+          balance: Money.zero(Currency.usd),
+        );
+        await fixture.seedBill(
+          status: credit.BillStatus.billed,
+          itemType: credit.BillItemType.consumption,
+          expectedPrincipal: 1000,
+          currency: Currency.usd,
+        );
+
+        await fixture.service.createBillRepayment(
+          credit.CreateBillRepaymentCommand(
+            billId: 'bill-1',
+            allocations: [
+              _allocation(
+                billItemId: 'bill-item-1',
+                principal: 1000,
+                currency: Currency.usd,
+              ),
+            ],
+            transactionInfo: _transactionInfo(
+              bookingRates: BookingRates(Currency.cny, {
+                Currency.usd: Rational.fromInt(7),
+              }),
+            ),
+          ),
+        );
+
+        expect(
+          fixture.posting.repaymentCommand!.bookingRates!.rates[Currency.usd],
+          Rational.fromInt(7),
+        );
+
+        final mismatch = _Fixture();
+        addTearDown(mismatch.close);
+        mismatch.accountQuery.accounts['credit-1'] = ledger.Account(
+          id: 'credit-1',
+          name: 'Credit',
+          type: ledger.AccountType.liability,
+          balance: Money.zero(Currency.usd),
+        );
+        mismatch.accountQuery.accounts['cash-1'] = ledger.Account(
+          id: 'cash-1',
+          name: 'Cash',
+          type: ledger.AccountType.asset,
+          balance: Money.zero(Currency.cny),
+        );
+        await mismatch.seedBill(
+          status: credit.BillStatus.billed,
+          itemType: credit.BillItemType.consumption,
+          expectedPrincipal: 1000,
+          currency: Currency.usd,
+        );
+
+        await expectLater(
+          mismatch.service.createBillRepayment(
+            credit.CreateBillRepaymentCommand(
+              billId: 'bill-1',
+              allocations: [
+                _allocation(
+                  billItemId: 'bill-item-1',
+                  principal: 1000,
+                  currency: Currency.usd,
+                ),
+              ],
+              transactionInfo: _transactionInfo(),
+            ),
+          ),
+          throwsA(
+            isA<BusinessException>().having(
+              (error) => error.code,
+              'code',
+              CreditErrorCode.repaymentInvalidCommand.code,
+            ),
+          ),
+        );
+        expect(mismatch.posting.repaymentCommand, isNull);
+      },
+    );
+
     test(
       'detached historical items can be read but metadata edits require corrected allocations',
       () async {
@@ -1788,14 +1885,15 @@ credit.BillRepaymentAllocation _allocation({
   int interest = 0,
   int fee = 0,
   int discount = 0,
+  Currency currency = Currency.cny,
 }) {
   return credit.BillRepaymentAllocation(
     billItemId: billItemId,
     allocated: credit.RepaymentAmountDto(
-      principal: Money(minorUnits: principal),
-      interest: Money(minorUnits: interest),
-      fee: Money(minorUnits: fee),
-      discount: Money(minorUnits: discount),
+      principal: Money(minorUnits: principal, currency: currency),
+      interest: Money(minorUnits: interest, currency: currency),
+      fee: Money(minorUnits: fee, currency: currency),
+      discount: Money(minorUnits: discount, currency: currency),
     ),
   );
 }
@@ -1814,8 +1912,9 @@ credit.RepaymentAmountDto _amount({
   );
 }
 
-credit.RepaymentTransactionInfo _transactionInfo() {
+credit.RepaymentTransactionInfo _transactionInfo({BookingRates? bookingRates}) {
   return credit.RepaymentTransactionInfo(
+    bookingRates: bookingRates,
     paidFromAccountId: 'cash-1',
     occurredAt: DateTime(2026, 7, 1),
   );
@@ -1933,12 +2032,14 @@ class _Fixture {
     required credit.BillStatus status,
     required credit.BillItemType itemType,
     required int expectedPrincipal,
+    Currency currency = Currency.cny,
   }) async {
     final installment = itemType == credit.BillItemType.installment
         ? await seedInstallmentContract(expectedPrincipal: expectedPrincipal)
         : null;
     await seedBillItems(
       status: status,
+      currency: currency,
       items: [
         _BillItemSeed(
           id: 'bill-item-1',
@@ -1954,6 +2055,7 @@ class _Fixture {
   Future<void> seedBillItems({
     required credit.BillStatus status,
     required List<_BillItemSeed> items,
+    Currency currency = Currency.cny,
   }) async {
     final bill = Bill(
       id: 'bill-1',
@@ -1972,9 +2074,15 @@ class _Fixture {
           contractId: item.contractId,
           scheduleId: item.scheduleId,
           repaymentDate: DateTime(2026, 6, 25),
-          expectedPrincipal: Money(minorUnits: item.expectedPrincipal),
-          expectedInterest: Money(minorUnits: item.expectedInterest),
-          expectedFee: Money.zero(),
+          expectedPrincipal: Money(
+            minorUnits: item.expectedPrincipal,
+            currency: currency,
+          ),
+          expectedInterest: Money(
+            minorUnits: item.expectedInterest,
+            currency: currency,
+          ),
+          expectedFee: Money.zero(currency),
           status: credit.BillItemStatus.pending,
         ),
     ]);
@@ -2210,7 +2318,13 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
   @override
   Future<CreditLedgerAccountSnapshot?> findAccount(String accountId) async {
     final account = await _accountQuery.findAccountById(accountId);
-    if (account == null) return null;
+    if (account == null) {
+      return CreditLedgerAccountSnapshot(
+        id: accountId,
+        balance: Money.zero(),
+        isArchived: false,
+      );
+    }
     return CreditLedgerAccountSnapshot(
       id: account.id,
       balance: account.balance,
@@ -2224,6 +2338,7 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _posting.createRepayment(
       ledger.CreateRepaymentCommand(
+        bookingRates: command.bookingRates,
         principal: command.amount.principal,
         interest: _positiveOrNull(command.amount.interest),
         fee: _positiveOrNull(command.amount.fee),

@@ -305,8 +305,14 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
 
   switch (transaction.businessPurpose) {
     case BusinessPurpose.dailyExpense:
-      final categories = _allocationsOf(detail, TransactionRole.category);
-      final settlements = _allocationsOf(detail, TransactionRole.settlementOut);
+      final categories = transactionAllocationsOf(
+        detail,
+        TransactionRole.category,
+      );
+      final settlements = transactionAllocationsOf(
+        detail,
+        TransactionRole.settlementOut,
+      );
       final categoryId = _firstAccountId(
         detail,
         accountsById,
@@ -333,11 +339,14 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
         settlementAllocations: settlements,
       );
     case BusinessPurpose.advance:
-      final categories = _allocationsOf(
+      final categories = transactionAllocationsOf(
         detail,
         TransactionRole.advanceExpenseCategory,
       );
-      final settlements = _allocationsOf(detail, TransactionRole.settlementOut);
+      final settlements = transactionAllocationsOf(
+        detail,
+        TransactionRole.settlementOut,
+      );
       final categoryId = transaction.accountOf(
         TransactionRole.advanceExpenseCategory,
       );
@@ -368,8 +377,14 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
         settlementAllocations: settlements,
       );
     case BusinessPurpose.dailyIncome:
-      final categories = _allocationsOf(detail, TransactionRole.category);
-      final settlements = _allocationsOf(detail, TransactionRole.settlementIn);
+      final categories = transactionAllocationsOf(
+        detail,
+        TransactionRole.category,
+      );
+      final settlements = transactionAllocationsOf(
+        detail,
+        TransactionRole.settlementIn,
+      );
       final categoryId = _firstAccountId(
         detail,
         accountsById,
@@ -536,7 +551,10 @@ List<AccountAmountAllocation>? defaultSettlementAllocationsForRefund({
   }
   final sourceAllocations = [
     for (final accountId in sourceAccountIds)
-      AccountAmountAllocation(accountId: accountId, amount: Money.zero()),
+      AccountAmountAllocation(
+        accountId: accountId,
+        amount: Money.zero(detail.primaryAmount.currency),
+      ),
   ];
   return sourceAllocations.length > 1 ? sourceAllocations : null;
 }
@@ -580,7 +598,7 @@ String? settlementAccountId(
   return detail.accountOf(role);
 }
 
-List<AccountAmountAllocation> _allocationsOf(
+List<AccountAmountAllocation> transactionAllocationsOf(
   TransactionReadModel detail,
   TransactionRole role,
 ) {

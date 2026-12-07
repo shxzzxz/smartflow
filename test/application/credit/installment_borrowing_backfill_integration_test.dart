@@ -136,6 +136,19 @@ class _DatabaseWritingLedger implements CreditLedgerPort {
   final AppDatabase database;
 
   @override
+  Future<CreditLedgerAccountSnapshot?> findAccount(String accountId) async {
+    if (accountId != 'loan' && accountId != 'cash') return null;
+    return CreditLedgerAccountSnapshot(
+      id: accountId,
+      balance: Money.zero(),
+      isArchived: false,
+      kind: accountId == 'loan'
+          ? CreditLedgerAccountKind.liability
+          : CreditLedgerAccountKind.asset,
+    );
+  }
+
+  @override
   Future<CreditLedgerPostedTransaction> postBorrowing(
     CreditLedgerPostBorrowingCommand command,
   ) async {

@@ -6,6 +6,7 @@ import '../../../app/provider.dart';
 import '../../../application/credit/credit_command_api.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
+import '../../../core/money/booking_rates.dart';
 import '../../../shared/account_profile/account_selection_purpose.dart';
 import '../../shared/provider/ledger_query_providers.dart';
 import '../../shared/view_model/action_guard.dart';
@@ -32,13 +33,19 @@ class InstallmentDetailViewModel extends _$InstallmentDetailViewModel {
     final needsBorrowingTransaction =
         detail.installment.installmentType == InstallmentType.disbursement &&
         detail.installment.sourceRefId == null;
-    final fundAccounts = needsBorrowingTransaction
+    final eligibleFundAccounts = needsBorrowingTransaction
         ? await ref.watch(
             accountsForSelectionPurposeProvider(
               AccountSelectionPurpose.fund,
             ).future,
           )
         : const <Account>[];
+    final fundAccounts = eligibleFundAccounts
+        .where(
+          (account) =>
+              account.balance.currency == detail.installment.principal.currency,
+        )
+        .toList();
     final activities = await ref.watch(
       installmentActivitiesProvider(contractId).future,
     );
@@ -89,6 +96,7 @@ class InstallmentDetailViewModel extends _$InstallmentDetailViewModel {
   Future<UiActionOutcome<String>> createBorrowingTransaction({
     required String receiveAccountId,
     required DateTime occurredAt,
+    BookingRates? bookingRates,
   }) async {
     final loaded = _loadedOrNull();
     if (loaded == null) return _invalidAction('分期尚未加载');
@@ -113,6 +121,7 @@ class InstallmentDetailViewModel extends _$InstallmentDetailViewModel {
               contractId: loaded.installment.id,
               receiveAccountId: receiveAccountId,
               occurredAt: occurredAt,
+              bookingRates: bookingRates,
             ),
           );
       _invalidateInstallment(loaded.installment);

@@ -1,6 +1,7 @@
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/id/id_generator.dart';
 import '../../../../core/money/money.dart';
+import '../../../../core/money/booking_rates.dart';
 import '../../../../domain/ledger/valobj/account_amount_allocation.dart';
 import '../../../../domain/ledger/valobj/ledger_enum.dart';
 import '../../../../domain/ledger/valobj/transaction_ownership.dart';
@@ -124,6 +125,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
       );
       final initialTransactionId = await _ledger.postTransfer(
         bookId: command.bookId,
+        bookingRates: command.bookingRates ?? BookingRates.baseOnly,
         amount: command.total,
         outgoingAllocations: initialTransfer.outgoing,
         incomingAllocations: initialTransfer.incoming,
@@ -203,7 +205,8 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
         outgoingAllocations: initialTransfer.outgoing,
         incomingAllocations: initialTransfer.incoming,
         occurredAt: command.occurredAt,
-        feeAmount: command.feeAmount ?? Money.zero(),
+        feeAmount:
+            command.feeAmount ?? Money.zero(updated.originalAmount.currency),
         note: command.note,
         counterpartyId: command.counterpartyId,
         tagIds: command.tagIds,
@@ -316,6 +319,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
       );
       final transferTransactionId = await _postReturnTransfer(
         bookId: command.bookId,
+        bookingRates: command.bookingRates ?? BookingRates.baseOnly,
         plan: plan,
         amount: refundAmount,
         settlementAllocations: command.settlementAllocations,
@@ -477,16 +481,12 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
           'Amortization termination not found.',
         );
       }
-      final recognitionBookId = termination.recognitionTransactionId == null
+      final recognition = termination.recognitionTransactionId == null
           ? null
-          : await _ledger.findTransactionBookId(
-              termination.recognitionTransactionId!,
-            );
-      final returnBookId = termination.returnTransactionId == null
+          : await _ledger.postingContext(termination.recognitionTransactionId!);
+      final returned = termination.returnTransactionId == null
           ? null
-          : await _ledger.findTransactionBookId(
-              termination.returnTransactionId!,
-            );
+          : await _ledger.postingContext(termination.returnTransactionId!);
       for (final transactionId in {
         ?termination.recognitionTransactionId,
         ?termination.returnTransactionId,
@@ -503,11 +503,13 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
           bookId: command.bookId,
           planId: command.planId,
           terminatedAt: command.terminatedAt,
+          returnBookingRates: returned?.rates ?? command.returnBookingRates,
           categoryReturnAllocations: command.categoryReturnAllocations,
           settlementAllocations: command.settlementAllocations,
         ),
-        recognitionBookId: recognitionBookId,
-        returnBookId: returnBookId,
+        recognitionBookId: recognition?.bookId,
+        recognitionRates: recognition?.rates,
+        returnBookId: returned?.bookId,
       );
     });
   }
@@ -535,11 +537,11 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
         for (final period in plan.periods)
           if (period.isCanceled) period.reopened() else period,
       ]);
-      final duePeriods = reopened.duePeriods(command.now);
-      final generated = await _postPeriods(reopened, duePeriods);
-      await _repository.save(reopened.withPeriods(generated.periods));
+      final generated = await _recalculator.generateDue(reopened, command.now);
+      await _repository.save(generated);
       return AmortizationGenerationResult(
-        generatedCount: generated.generatedCount,
+        generatedCount:
+            generated.postedPeriodCount - reopened.postedPeriodCount,
       );
     });
   }
@@ -548,6 +550,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
     AmortizationPlan plan,
     TerminateAmortizationPlanCommand command, {
     String? recognitionBookId,
+    BookingRates? recognitionRates,
     String? returnBookId,
   }) async {
     _validateDimension(
@@ -558,8 +561,13 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
       command.settlementAllocations,
       'termination settlements',
     );
-    final returnAmount = sumAllocations(command.categoryReturnAllocations);
-    if (returnAmount != sumAllocations(command.settlementAllocations)) {
+    final unit = plan.originalAmount.currency;
+    final returnAmount = sumAllocations(
+      command.categoryReturnAllocations,
+      currency: unit,
+    );
+    if (returnAmount !=
+        sumAllocations(command.settlementAllocations, currency: unit)) {
       throw _error(
         AmortizationErrorCode.invalidCommand,
         'Termination category and settlement totals must match.',
@@ -576,15 +584,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
     );
 
     final cutoff = _dateOnly(command.terminatedAt);
-    final dueBeforeTermination = [
-      for (final period in plan.periods)
-        if (period.isPending &&
-            period.amount.minorUnits > 0 &&
-            !_dateOnly(period.dueAt).isAfter(cutoff))
-          period,
-    ];
-    final generated = await _postPeriods(plan, dueBeforeTermination);
-    var normalized = plan.withPeriods(generated.periods);
+    var normalized = await _recalculator.generateDue(plan, cutoff);
 
     for (final period in normalized.periods) {
       if (!period.isPosted || !_dateOnly(period.dueAt).isAfter(cutoff)) {
@@ -622,7 +622,10 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
       base: remainingCategories,
       reductions: command.categoryReturnAllocations,
     );
-    final recognitionAmount = sumAllocations(recognitionAllocations);
+    final recognitionAmount = sumAllocations(
+      recognitionAllocations,
+      currency: unit,
+    );
     if (recognitionAmount.minorUnits == 0 && returnAmount.minorUnits == 0) {
       throw _error(
         AmortizationErrorCode.invalidCommand,
@@ -631,8 +634,11 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
     }
 
     final recognitionTransactionId = recognitionAmount.minorUnits > 0
-        ? await _postRecognition(
+        ? await _recalculator.postRecognition(
             bookId: recognitionBookId ?? command.bookId,
+            bookingRates:
+                recognitionRates ??
+                (await _ledger.postingContext(plan.initialTransactionId)).rates,
             plan: normalized,
             amount: recognitionAmount,
             categoryAllocations: recognitionAllocations,
@@ -642,6 +648,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
     final returnTransactionId = returnAmount.minorUnits > 0
         ? await _postReturnTransfer(
             bookId: returnBookId ?? command.bookId,
+            bookingRates: command.returnBookingRates ?? BookingRates.baseOnly,
             plan: normalized,
             amount: returnAmount,
             settlementAllocations: command.settlementAllocations,
@@ -649,6 +656,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
           )
         : null;
     final termination = AmortizationTermination(
+      currency: unit,
       id: _idGenerator.newId(),
       planId: normalized.id,
       terminatedAt: command.terminatedAt,
@@ -702,77 +710,9 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
     });
   }
 
-  Future<({List<AmortizationPeriod> periods, int generatedCount})> _postPeriods(
-    AmortizationPlan plan,
-    Iterable<AmortizationPeriod> periods,
-  ) async {
-    final bookId = await _ledger.findTransactionBookId(
-      plan.initialTransactionId,
-    );
-    final generatedBySequence = <int, String>{};
-    for (final period in periods) {
-      if (period.amount.minorUnits <= 0) continue;
-      generatedBySequence[period.sequenceNo] = await _postRecognition(
-        bookId: bookId,
-        plan: plan,
-        amount: period.amount,
-        categoryAllocations: period.categoryAllocations,
-        occurredAt: period.dueAt,
-      );
-    }
-    return (
-      periods: [
-        for (final period in plan.periods)
-          if (generatedBySequence[period.sequenceNo] case final transactionId?)
-            period.posted(transactionId)
-          else
-            period,
-      ],
-      generatedCount: generatedBySequence.length,
-    );
-  }
-
-  Future<String> _postRecognition({
-    String? bookId,
-    required AmortizationPlan plan,
-    required Money amount,
-    required List<AccountAmountAllocation> categoryAllocations,
-    required DateTime occurredAt,
-  }) {
-    final ownership = TransactionOwnership(
-      ownerType: orchestrationAmortizationOwnerType,
-      ownerId: plan.id,
-    );
-    final settlement = singleAllocation(
-      accountId: plan.deferralAccountId,
-      amount: amount,
-    );
-    return switch (plan.kind) {
-      AmortizationKind.prepaidExpense => _ledger.postExpense(
-        bookId: bookId,
-        amount: amount,
-        categoryAllocations: categoryAllocations,
-        settlementAllocations: settlement,
-        occurredAt: occurredAt,
-        ownership: ownership,
-        isExcludedFromStats: false,
-        isExcludedFromBudget: false,
-      ),
-      AmortizationKind.deferredIncome => _ledger.postIncome(
-        bookId: bookId,
-        amount: amount,
-        categoryAllocations: categoryAllocations,
-        settlementAllocations: settlement,
-        occurredAt: occurredAt,
-        ownership: ownership,
-        isExcludedFromStats: false,
-        isExcludedFromBudget: false,
-      ),
-    };
-  }
-
   Future<String> _postReturnTransfer({
     String? bookId,
+    required BookingRates bookingRates,
     required AmortizationPlan plan,
     required Money amount,
     required List<AccountAmountAllocation> settlementAllocations,
@@ -787,6 +727,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
     );
     return _ledger.postTransfer(
       bookId: bookId,
+      bookingRates: bookingRates,
       amount: amount,
       outgoingAllocations: transfer.outgoing,
       incomingAllocations: transfer.incoming,

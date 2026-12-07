@@ -1,10 +1,9 @@
 import 'package:drift/drift.dart';
-import 'package:rational/rational.dart';
+import '../mapper/booking_rate_mapper.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/money/money.dart';
 import '../../../core/money/currency.dart';
-import '../../../core/money/booking_rates.dart';
 import '../../../domain/ledger/entity/account.dart';
 import '../../../domain/ledger/entity/entry.dart';
 import '../../../domain/ledger/entity/transaction_group.dart';
@@ -46,7 +45,7 @@ class DriftPostingRepository
       _database.transactions,
     )..where((row) => row.id.equals(transactionId))).getSingleOrNull();
     if (row == null) return null;
-    final rates = await _loadRates({transactionId});
+    final rates = await loadBookingRates(_database, {transactionId});
     return mapTransaction(row, bookingRates: rates[transactionId]!);
   }
 
@@ -463,7 +462,10 @@ class DriftPostingRepository
               ..orderBy([(row) => OrderingTerm.asc(row.lineNo)]))
             .get();
 
-    final rates = await _loadRates(rows.map((row) => row.id).toSet());
+    final rates = await loadBookingRates(
+      _database,
+      rows.map((row) => row.id).toSet(),
+    );
     final entriesByTx = <String, List<Entry>>{};
     for (final row in entryRows) {
       entriesByTx
@@ -519,23 +521,5 @@ class DriftPostingRepository
           ),
       ]),
     );
-  }
-
-  Future<Map<String, BookingRates>> _loadRates(Set<String> ids) async {
-    final rows = await (_database.select(
-      _database.transactionBookingRates,
-    )..where((r) => r.transactionId.isIn(ids))).get();
-    final grouped = <String, Map<Currency, Rational>>{};
-    for (final row in rows) {
-      (grouped[row.transactionId] ??= {})[Currency.parse(row.currencyCode)] =
-          BookingRates.decodeRate(row.rate);
-    }
-    return {
-      for (final id in ids)
-        id: BookingRates(
-          ledgerBaseCurrency,
-          grouped[id] ?? (throw StateError('Missing booking rates for $id')),
-        ),
-    };
   }
 }

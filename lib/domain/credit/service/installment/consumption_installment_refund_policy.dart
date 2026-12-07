@@ -1,4 +1,5 @@
 import '../../../../core/money/money.dart';
+import '../../../../core/money/currency.dart';
 import '../../valobj/installment_enums.dart';
 import '../../valobj/installment_plan_change.dart';
 
@@ -13,6 +14,7 @@ class ConsumptionInstallmentRefundPolicy {
     required DateTime refundDate,
     required Iterable<InstallmentPlanRow> rows,
     required Map<String, Money> paidPrincipalByScheduleId,
+    Currency currency = defaultInputCurrency,
   }) {
     final cutoff = _dateOnly(refundDate);
     var totalMinor = 0;
@@ -23,12 +25,12 @@ class ConsumptionInstallmentRefundPolicy {
       }
       final scheduleId = row.id;
       final paid = scheduleId == null
-          ? Money.zero()
-          : paidPrincipalByScheduleId[scheduleId] ?? Money.zero();
+          ? Money.zero(currency)
+          : paidPrincipalByScheduleId[scheduleId] ?? Money.zero(currency);
       final remainingMinor = row.principal.minorUnits - paid.minorUnits;
       if (remainingMinor > 0) totalMinor += remainingMinor;
     }
-    return Money(minorUnits: totalMinor);
+    return Money(minorUnits: totalMinor, currency: currency);
   }
 
   DateTime _dateOnly(DateTime value) =>

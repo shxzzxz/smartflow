@@ -2,6 +2,7 @@ import 'package:rational/rational.dart';
 
 import '../../../../../core/error/app_exception.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/money/currency.dart';
 import '../../../../../core/money/rounding_mode.dart';
 import '../../../valobj/credit_error_code.dart';
 import '../../../valobj/equal_installment_amount.dart';
@@ -110,17 +111,26 @@ class EqualInstallmentCalculator implements RepaymentMethodCalculator {
         principal = balance - end;
       }
       allocations.add(
-        _allocation(
+        _allocationCurrency(
           principal,
           interest,
-          input.rates[i].interestSegments(Money(minorUnits: balance)),
+          segments: input.rates[i].interestSegments(
+            Money(
+              minorUnits: balance,
+              currency: input.openingPrincipal.currency,
+            ),
+          ),
+          currency: input.openingPrincipal.currency,
         ),
       );
       balance -= principal;
     }
     return RepaymentMethodCalculation(
       allocations: allocations,
-      installmentAmount: Money(minorUnits: installmentMinor),
+      installmentAmount: Money(
+        minorUnits: installmentMinor,
+        currency: input.openingPrincipal.currency,
+      ),
     );
   }
 
@@ -170,10 +180,16 @@ class EqualPrincipalCalculator implements RepaymentMethodCalculator {
     for (var i = 0; i < n; i++) {
       final interest = _interestFor(balance, input.rates[i], input.rounding);
       allocations.add(
-        _allocation(
+        _allocationCurrency(
           principals[i],
           interest,
-          input.rates[i].interestSegments(Money(minorUnits: balance)),
+          segments: input.rates[i].interestSegments(
+            Money(
+              minorUnits: balance,
+              currency: input.openingPrincipal.currency,
+            ),
+          ),
+          currency: input.openingPrincipal.currency,
         ),
       );
       balance -= principals[i];
@@ -192,10 +208,11 @@ class InterestFirstCalculator implements RepaymentMethodCalculator {
     return RepaymentMethodCalculation(
       allocations: [
         for (var i = 0; i < n; i++)
-          _allocation(
+          _allocationCurrency(
             i == n - 1 ? opening - input.endPrincipal.minorUnits : 0,
             _interestFor(opening, input.rates[i], input.rounding),
-            input.rates[i].interestSegments(input.openingPrincipal),
+            segments: input.rates[i].interestSegments(input.openingPrincipal),
+            currency: input.openingPrincipal.currency,
           ),
       ],
     );
@@ -233,14 +250,15 @@ int _interestFor(int balanceMinor, PeriodRate rate, RoundingMode rounding) {
   return (Rational.fromInt(balanceMinor) * rate.actual).roundToInt(rounding);
 }
 
-InstallmentAmountAllocation _allocation(
+InstallmentAmountAllocation _allocationCurrency(
   int principal,
-  int interest, [
+  int interest, {
   List<InterestAccrualSegment> segments = const [],
-]) {
+  required Currency currency,
+}) {
   return InstallmentAmountAllocation(
-    principal: Money(minorUnits: principal),
-    interest: Money(minorUnits: interest),
+    principal: Money(minorUnits: principal, currency: currency),
+    interest: Money(minorUnits: interest, currency: currency),
     interestSegments: List.unmodifiable(segments),
   );
 }

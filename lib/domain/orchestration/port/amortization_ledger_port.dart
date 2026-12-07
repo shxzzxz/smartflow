@@ -1,4 +1,5 @@
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
@@ -6,7 +7,9 @@ import 'package:smartflow/domain/ledger/valobj/transaction_ownership.dart';
 import '../valobj/amortization_enums.dart';
 
 abstract interface class AmortizationLedgerPort {
-  Future<String?> findTransactionBookId(String transactionId);
+  Future<({String? bookId, BookingRates rates})> postingContext(
+    String transactionId,
+  );
 
   Future<void> validatePlanAccounts({
     required AmortizationKind kind,
@@ -22,6 +25,7 @@ abstract interface class AmortizationLedgerPort {
 
   Future<String> postTransfer({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> outgoingAllocations,
     required List<AccountAmountAllocation> incomingAllocations,
@@ -39,6 +43,7 @@ abstract interface class AmortizationLedgerPort {
 
   Future<String> postExpense({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
     required List<AccountAmountAllocation> settlementAllocations,
@@ -54,6 +59,7 @@ abstract interface class AmortizationLedgerPort {
 
   Future<String> postIncome({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
     required List<AccountAmountAllocation> settlementAllocations,

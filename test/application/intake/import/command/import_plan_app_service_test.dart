@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rational/rational.dart';
 import 'package:smartflow/application/intake/import/command/import_parser_registry.dart';
 import 'package:smartflow/application/intake/import/command/import_plan_app_service.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/intake/import/import_models.dart';
 import 'package:smartflow/domain/intake/import/port/import_file_reader.dart';
@@ -43,9 +46,13 @@ void main() {
 
   test('draft edit clears only parser issues repaired by edited fields', () {
     final service = _service();
+    final rates = BookingRates(ledgerBaseCurrency, {
+      Currency.usd: Rational.fromInt(7),
+    });
     final group = ImportTransactionGroupDraft(
       topLevel: ImportTransferDraft(
         amount: Money.zero(),
+        bookingRates: rates,
         fromAccount: const ImportAccountReference.source(
           sourceEntityKey: 'account:cash',
           displayName: '现金',
@@ -93,6 +100,9 @@ void main() {
       groupIndex: 0,
       edit: ImportDraftEdit(
         amount: Money.parse('25.00'),
+        bookingRates: BookingRates(ledgerBaseCurrency, {
+          Currency.usd: Rational.fromInt(8),
+        }),
         occurredAt: DateTime(2026, 7, 22, 9),
         transferFee: Patch.set(Money.parse('1.00')),
       ),
@@ -102,6 +112,7 @@ void main() {
     final draft = editedGroup.topLevel as ImportTransferDraft;
     expect(draft.amount, Money.parse('25.00'));
     expect(draft.feeAmount, Money.parse('1.00'));
+    expect(draft.bookingRates?.rates[Currency.usd], Rational.fromInt(8));
     expect(draft.occurredAt, DateTime(2026, 7, 22, 9));
     expect(editedGroup.issues.map((issue) => issue.code), [
       'multi_currency_unsupported',

@@ -170,6 +170,8 @@ class LedgerPostingService {
   Set<SystemKey> _systemKeysFor(PostingInstruction instruction) {
     return switch (instruction) {
       TransferInstruction i => {
+        if (i.exchangeDifference.minorUnits > 0) SystemKey.exchangeGain,
+        if (i.exchangeDifference.minorUnits < 0) SystemKey.exchangeLoss,
         if (_isPositive(i.feeAmount)) SystemKey.feeExpense,
         if (_isPositive(i.discountAmount)) SystemKey.discountIncome,
       },

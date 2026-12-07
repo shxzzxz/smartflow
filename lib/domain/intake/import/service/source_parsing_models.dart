@@ -1,4 +1,5 @@
 import '../import_models.dart';
+import '../../../../core/money/currency.dart';
 
 abstract interface class SourceRecord {
   int get rowNumber;
@@ -167,6 +168,50 @@ class ImportPlanAssembler {
       }
       filteredRecords.addAll(execution.result.filteredRecords);
     }
+    final currenciesByAccount = <String, Set<Currency>>{};
+    for (final group in groups) {
+      for (final draft in group.transactions) {
+        final currencies = _currenciesForDraft(draft);
+        for (final key in draft.sourceEntityKeys) {
+          final entity = entities[key];
+          if (entity?.kind != ImportEntityKind.account) continue;
+          currenciesByAccount.putIfAbsent(key, () => {}).addAll(currencies);
+        }
+      }
+    }
+    final conflictingAccountKeys = <String>{};
+    for (final entry in currenciesByAccount.entries) {
+      final entity = entities[entry.key]!;
+      final currencies = {
+        ...entry.value,
+        if (entity.currency != null) entity.currency!,
+      };
+      if (currencies.length > 1) {
+        conflictingAccountKeys.add(entry.key);
+        entities[entry.key] = entity.copyWith(
+          currency: null,
+          hasCurrencyConflict: true,
+        );
+      } else if (currencies.isNotEmpty) {
+        entities[entry.key] = entity.copyWith(currency: currencies.single);
+      }
+    }
+    if (conflictingAccountKeys.isNotEmpty) {
+      for (var index = 0; index < groups.length; index++) {
+        final usesConflict = groups[index].transactions.any(
+          (draft) =>
+              draft.sourceEntityKeys.any(conflictingAccountKeys.contains),
+        );
+        if (!usesConflict) continue;
+        final issue = ImportIssue(
+          code: 'import_account_currency_conflict',
+          message: '同一来源账户关联了不同币种的交易，无法确定账户币种。',
+          severity: ImportIssueSeverity.blocking,
+        );
+        groups[index] = _appendGroupIssue(groups[index], issue);
+        _addIssues(issues, [issue]);
+      }
+    }
     _markDuplicateOperationKeys(groups);
 
     return ImportParseResult(
@@ -178,6 +223,20 @@ class ImportPlanAssembler {
       issues: issues,
       fatalIssues: fatalIssues,
     );
+  }
+
+  Set<Currency> _currenciesForDraft(ImportTransactionDraft draft) {
+    final additional = switch (draft) {
+      ImportTransferDraft(:final feeAmount?) => {feeAmount.currency},
+      ImportRepaymentDraft(:final interest, :final fee, :final discount) => {
+        if (interest != null) interest.currency,
+        if (fee != null) fee.currency,
+        if (discount != null) discount.currency,
+      },
+      ImportReceivableCollectionDraft(:final interest?) => {interest.currency},
+      _ => <Currency>{},
+    };
+    return {draft.amount.currency, ...additional};
   }
 
   void _mergeEntity(
@@ -214,6 +273,12 @@ class ImportPlanAssembler {
         (current.allowedTargetDescriptors.isNotEmpty &&
             incoming.allowedTargetDescriptors.isNotEmpty &&
             allowed.isEmpty);
+    final currencyConflict =
+        current.hasCurrencyConflict ||
+        incoming.hasCurrencyConflict ||
+        (current.currency != null &&
+            incoming.currency != null &&
+            current.currency != incoming.currency);
     final preferred =
         current.preferredTargetDescriptor ?? incoming.preferredTargetDescriptor;
     entities[incoming.sourceEntityKey] = current.copyWith(
@@ -222,6 +287,8 @@ class ImportPlanAssembler {
       allowedTargetDescriptors: allowed,
       preferredTargetDescriptor: preferred,
       hasTargetDescriptorConflict: constraintConflict,
+      currency: current.currency ?? incoming.currency,
+      hasCurrencyConflict: currencyConflict,
     );
   }
 

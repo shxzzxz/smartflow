@@ -37,6 +37,8 @@ String transactionRoleLabel(TransactionRole role) {
     TransactionRole.interest => '利息',
     TransactionRole.fee => '手续费',
     TransactionRole.discount => '优惠',
+    TransactionRole.exchangeGain => '汇兑收益',
+    TransactionRole.exchangeLoss => '汇兑损失',
     TransactionRole.refundOffset => '退款冲销',
     TransactionRole.advanceExpenseCategory => '垫付分类总额',
     TransactionRole.advanceSelfBorne => '自承担支出',

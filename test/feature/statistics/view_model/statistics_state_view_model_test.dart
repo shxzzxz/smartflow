@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/feature/statistics/view_model/statistics_state_view_model.dart';
@@ -39,11 +40,16 @@ void main() {
                     xirr: .08,
                   ),
                 ],
-                remainingPrincipal: const Money(minorUnits: 90000),
-                remainingInterest: const Money(minorUnits: 900),
-                remainingTotal: const Money(minorUnits: 91000),
-                overdueTotal: const Money(minorUnits: 0),
-                monthlyCashflow: const [],
+                currencySummaries: const [
+                  InstallmentCurrencyStatisticsReadModel(
+                    currency: Currency.cny,
+                    remainingPrincipal: Money(minorUnits: 90000),
+                    remainingInterest: Money(minorUnits: 900),
+                    remainingTotal: Money(minorUnits: 91000),
+                    overdueTotal: Money(minorUnits: 0),
+                    monthlyCashflow: [],
+                  ),
+                ],
               ),
             ),
           ),
@@ -56,9 +62,10 @@ void main() {
 
       final presentation = await container.read(provider.future);
 
-      expect(presentation.compositionItems.single.accountName, '消费贷账户');
-      expect(presentation.remainingPrincipal, const Money(minorUnits: 90000));
-      expect(presentation.remainingTotal, const Money(minorUnits: 91000));
+      final group = presentation.currencyGroups.single;
+      expect(group.compositionItems.single.accountName, '消费贷账户');
+      expect(group.remainingPrincipal, const Money(minorUnits: 90000));
+      expect(group.remainingTotal, const Money(minorUnits: 91000));
     },
   );
 }

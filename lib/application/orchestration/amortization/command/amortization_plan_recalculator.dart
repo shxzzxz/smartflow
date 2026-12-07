@@ -1,4 +1,5 @@
 import '../../../../core/money/money.dart';
+import '../../../../core/money/booking_rates.dart';
 import '../../../../domain/ledger/valobj/account_amount_allocation.dart';
 import '../../../../domain/ledger/valobj/transaction_ownership.dart';
 import '../../../../domain/orchestration/entity/amortization_plan.dart';
@@ -52,13 +53,12 @@ final class AmortizationPlanRecalculator {
     final duePeriods = plan.duePeriods(now);
     if (duePeriods.isEmpty) return plan;
 
-    final bookId = await _ledger.findTransactionBookId(
-      plan.initialTransactionId,
-    );
+    final initial = await _ledger.postingContext(plan.initialTransactionId);
     final generatedBySequence = <int, String>{};
     for (final period in duePeriods) {
-      generatedBySequence[period.sequenceNo] = await _postRecognition(
-        bookId: bookId,
+      generatedBySequence[period.sequenceNo] = await postRecognition(
+        bookId: initial.bookId,
+        bookingRates: initial.rates,
         plan: plan,
         amount: period.amount,
         categoryAllocations: period.categoryAllocations,
@@ -167,8 +167,9 @@ final class AmortizationPlanRecalculator {
     }
   }
 
-  Future<String> _postRecognition({
+  Future<String> postRecognition({
     String? bookId,
+    required BookingRates bookingRates,
     required AmortizationPlan plan,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -185,6 +186,7 @@ final class AmortizationPlanRecalculator {
     return switch (plan.kind) {
       AmortizationKind.prepaidExpense => _ledger.postExpense(
         bookId: bookId,
+        bookingRates: bookingRates,
         amount: amount,
         categoryAllocations: categoryAllocations,
         settlementAllocations: settlement,
@@ -195,6 +197,7 @@ final class AmortizationPlanRecalculator {
       ),
       AmortizationKind.deferredIncome => _ledger.postIncome(
         bookId: bookId,
+        bookingRates: bookingRates,
         amount: amount,
         categoryAllocations: categoryAllocations,
         settlementAllocations: settlement,

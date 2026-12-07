@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart' show Value;
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/repayment.dart';
 import 'package:smartflow/domain/credit/valobj/repayment_amount_breakdown.dart';
 import 'package:smartflow/domain/credit/valobj/repayment_enums.dart';
 import 'package:smartflow/domain/credit/valobj/bill_enums.dart';
+import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_repayment_repository.dart';
 import 'package:smartflow/infrastructure/database/app_database.dart';
 
@@ -97,6 +99,93 @@ void main() {
         ),
       );
     });
+
+    test(
+      'restores repayment allocations in the bill account currency',
+      () async {
+        final database = createTestDatabase();
+        addTearDown(database.close);
+        await database
+            .into(database.accounts)
+            .insert(
+              AccountsCompanion.insert(
+                id: 'usd-credit',
+                name: 'USD credit',
+                accountType: AccountType.liability,
+                currencyCode: const Value('USD'),
+              ),
+            );
+        await database
+            .into(database.bills)
+            .insert(
+              BillsCompanion.insert(
+                id: 'usd-bill',
+                accountId: 'usd-credit',
+                period: 202601,
+                status: BillStatus.open,
+              ),
+            );
+        await database
+            .into(database.billItems)
+            .insert(
+              BillItemsCompanion.insert(
+                id: 'usd-bill-item',
+                billId: 'usd-bill',
+                itemType: BillItemType.consumption,
+                repaymentDate: DateTime(2026, 2, 1),
+                expectedPrincipalMinor: 10000,
+                expectedInterestMinor: 0,
+                expectedFeeMinor: 0,
+                status: BillItemStatus.pending,
+              ),
+            );
+        final repository = DriftRepaymentRepository(database);
+        await repository.saveRepayment(
+          Repayment(
+            id: 'usd-repayment',
+            repaymentType: RepaymentType.bill,
+            targetType: RepaymentTargetType.bill,
+            targetId: 'usd-bill',
+            repaymentDate: DateTime(2026, 2, 1),
+            items: [
+              _item(
+                id: 'usd-repayment-item',
+                repaymentId: 'usd-repayment',
+                billItemId: 'usd-bill-item',
+                principal: 10000,
+                interest: 250,
+                currency: Currency.usd,
+              ),
+            ],
+          ),
+        );
+
+        final byId = (await repository.findRepayment('usd-repayment'))!;
+        final listedItem = (await repository.listItems('usd-repayment')).single;
+        final itemAllocations = (await repository.listItemsByBillItem(
+          'usd-bill-item',
+        )).single;
+        final aggregate = (await repository.aggregateItemsByBillItemIds([
+          'usd-bill-item',
+        ]))['usd-bill-item']!;
+
+        expect(
+          byId.totalAllocated().principal,
+          const Money(minorUnits: 10000, currency: Currency.usd),
+        );
+        expect(listedItem.allocated.interest.currency, Currency.usd);
+        expect(itemAllocations.allocated.principal.currency, Currency.usd);
+        expect(
+          aggregate,
+          const RepaymentAmountBreakdown(
+            principal: Money(minorUnits: 10000, currency: Currency.usd),
+            interest: Money(minorUnits: 250, currency: Currency.usd),
+            fee: Money(minorUnits: 0, currency: Currency.usd),
+            discount: Money(minorUnits: 0, currency: Currency.usd),
+          ),
+        );
+      },
+    );
 
     test('replaces and deletes repayment items with the aggregate', () async {
       final database = createTestDatabase();
@@ -256,16 +345,17 @@ RepaymentItem _item({
   int interest = 0,
   int fee = 0,
   int discount = 0,
+  Currency currency = Currency.cny,
 }) {
   return RepaymentItem(
     id: id,
     repaymentId: repaymentId,
     billItemId: billItemId,
     allocated: RepaymentAmountBreakdown(
-      principal: Money(minorUnits: principal),
-      interest: Money(minorUnits: interest),
-      fee: Money(minorUnits: fee),
-      discount: Money(minorUnits: discount),
+      principal: Money(minorUnits: principal, currency: currency),
+      interest: Money(minorUnits: interest, currency: currency),
+      fee: Money(minorUnits: fee, currency: currency),
+      discount: Money(minorUnits: discount, currency: currency),
     ),
   );
 }

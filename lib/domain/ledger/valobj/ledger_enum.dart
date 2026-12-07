@@ -36,6 +36,8 @@ enum BusinessPurpose {
 /// 角色按语义收敛，不按 [BusinessPurpose] 划分——用途已在交易行上。
 /// 合法的用途 × 角色组合、过账方向与账户来源由 `posting_rule.dart` 约束。
 enum TransactionRole {
+  exchangeGain,
+  exchangeLoss,
   category,
   settlementIn,
   settlementOut,
@@ -59,6 +61,8 @@ enum SourceKind { manual, import, auto }
 enum AdvanceShortfallKind { selfBorne, badDebt }
 
 enum SystemKey {
+  exchangeGain,
+  exchangeLoss,
   openingBalance,
   advanceCompensationIncome,
   interestExpense,

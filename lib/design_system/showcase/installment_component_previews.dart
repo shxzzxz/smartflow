@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../application/credit/credit_query_api.dart';
 import '../../core/money/money.dart';
+import '../../core/money/currency.dart';
 import '../../feature/credit/presentation/installment_schedule_presentation.dart';
 import '../../feature/credit/view_model/installment_schedule_draft.dart';
 import '../../feature/credit/view_model/installment_terms_draft.dart';
@@ -43,6 +44,7 @@ class _LoanBasicInfoPreviewState extends State<LoanBasicInfoPreview> {
         LoanBasicInfoFields.readOnly(
           principal: const Money(minorUnits: 1200000),
           borrowingDate: date,
+          currency: Currency.cny,
         ),
       ],
     ),

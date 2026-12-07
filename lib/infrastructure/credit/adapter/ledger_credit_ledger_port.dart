@@ -158,6 +158,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _postingService.createRepayment(
       ledger_command.CreateRepaymentCommand(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         principal: command.amount.principal,
         interest: _positiveOrNull(command.amount.interest),
@@ -181,6 +182,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _postingService.createBorrowing(
       ledger_command.CreateBorrowingCommand(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         amount: command.amount,
         liabilityAccountId: command.liabilityAccountId,

@@ -1,4 +1,5 @@
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 
 class RepaymentAmountBreakdown {
   const RepaymentAmountBreakdown({
@@ -14,6 +15,14 @@ class RepaymentAmountBreakdown {
     fee: Money(minorUnits: 0),
     discount: Money(minorUnits: 0),
   );
+
+  static RepaymentAmountBreakdown zeroFor(Currency currency) =>
+      RepaymentAmountBreakdown(
+        principal: Money.zero(currency),
+        interest: Money.zero(currency),
+        fee: Money.zero(currency),
+        discount: Money.zero(currency),
+      );
 
   final Money principal;
   final Money interest;

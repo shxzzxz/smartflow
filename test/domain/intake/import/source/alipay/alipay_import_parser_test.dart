@@ -1,12 +1,21 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/intake/import/import_models.dart';
 import 'package:smartflow/domain/intake/import/port/import_file_reader.dart';
 import 'package:smartflow/domain/intake/import/source/alipay/alipay_import_parser.dart';
 
 void main() {
+  test('imports the source amount as CNY when no currency is supplied', () {
+    final result = _parser([_expenseRow()]).parse(_bundle());
+
+    final draft = result.groups.single.topLevel as ImportExpenseDraft;
+    expect(draft.amount, Money.parse('25.00'));
+    expect(result.sourceAccounts.single.currency, Currency.cny);
+  });
+
   test('maps successful expenses and income while filtering other rows', () {
     final result = _parser([
       _expenseRow(),

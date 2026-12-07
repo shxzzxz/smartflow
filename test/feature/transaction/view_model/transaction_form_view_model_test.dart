@@ -9,6 +9,8 @@ import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
 import 'package:smartflow/core/error/app_exception.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
@@ -1665,6 +1667,126 @@ void main() {
       expect(command.counterpartyId, 'cp-ziroom');
     });
 
+    test(
+      'editing a cross-currency transfer restores both principals and historical rates',
+      () {
+        final usd = Money.parse('108', currency: Currency.usd);
+        final eur = Money.parse('100', currency: Currency.eur);
+        final rates = BookingRates(Currency.cny, {
+          Currency.usd: BookingRates.decodeRate('361/54'),
+          Currency.eur: BookingRates.decodeRate('723/100'),
+        });
+        final accounts = [
+          _account('cash', currency: Currency.usd),
+          _account('bank', currency: Currency.eur),
+        ];
+        final lines = [
+          TransactionLine(
+            id: 'transfer-out',
+            transactionId: 'transfer-1',
+            lineNo: 1,
+            role: TransactionRole.settlementOut,
+            accountId: 'cash',
+            amount: usd,
+            baseAmount: Money.parse('722'),
+          ),
+          TransactionLine(
+            id: 'transfer-in',
+            transactionId: 'transfer-1',
+            lineNo: 2,
+            role: TransactionRole.settlementIn,
+            accountId: 'bank',
+            amount: eur,
+            baseAmount: Money.parse('723'),
+          ),
+        ];
+        final container = _container(
+          editTransactionId: 'transfer-1',
+          editDetail: _transferTransactionDetail(
+            overrideLines: lines,
+            primaryAmount: usd,
+            baseAmount: Money.parse('722'),
+            bookingRates: rates,
+          ),
+          accountsById: {for (final account in accounts) account.id: account},
+          settlementAccounts: accounts,
+        );
+        addTearDown(container.dispose);
+
+        final state = container
+            .read(_provider(editTransactionId: 'transfer-1'))
+            .requireValue!;
+        expect(state.initialValues.amount, '108');
+        expect(state.incomingPrincipal, eur);
+        expect(state.originalCurrency, Currency.usd);
+        expect(state.transferCurrency(incoming: true), Currency.eur);
+        expect(
+          state.bookingRates!.rateFor(Currency.usd),
+          BookingRates.decodeRate('361/54'),
+        );
+        expect(
+          state.bookingRates!.rateFor(Currency.eur),
+          BookingRates.decodeRate('723/100'),
+        );
+      },
+    );
+
+    test(
+      'editing a split transfer keeps both sides and rejects a mismatched principal',
+      () async {
+        final editing = _FakeTransactionEditAppService();
+        final accounts = [
+          for (final id in ['cash', 'cash2', 'bank', 'bank2']) _account(id),
+        ];
+        final lines = [
+          for (final (i, id) in accounts.indexed)
+            TransactionLine(
+              id: 'line-$i',
+              transactionId: 'transfer-1',
+              lineNo: i + 1,
+              role: i < 2
+                  ? TransactionRole.settlementOut
+                  : TransactionRole.settlementIn,
+              accountId: id.id,
+              amount: Money(minorUnits: [700, 1300, 1500, 500][i]),
+            ),
+        ];
+        final detail = _transferTransactionDetail(overrideLines: lines);
+        final container = _container(
+          editService: editing,
+          editTransactionId: 'transfer-1',
+          editDetail: detail,
+          accountsById: {for (final a in accounts) a.id: a},
+          settlementAccounts: accounts,
+        );
+        final notifier = container.read(
+          _provider(editTransactionId: 'transfer-1').notifier,
+        );
+        expect(
+          await notifier.submit(amountText: '21', noteText: ''),
+          isA<SubmitFailure>(),
+        );
+        expect(editing.transferCommands, isEmpty);
+        expect(
+          await notifier.submit(amountText: '20', noteText: '备注'),
+          isA<SubmitSuccess>(),
+        );
+        final cmd = editing.transferCommands.single;
+        expect(
+          cmd.outgoingAllocations!.map(
+            (a) => (a.accountId, a.amount.minorUnits),
+          ),
+          [('cash', 700), ('cash2', 1300)],
+        );
+        expect(
+          cmd.incomingAllocations!.map(
+            (a) => (a.accountId, a.amount.minorUnits),
+          ),
+          [('bank', 1500), ('bank2', 500)],
+        );
+      },
+    );
+
     test('loads and clears a transfer fee while editing', () async {
       final editService = _FakeTransactionEditAppService();
       final container = _container(
@@ -2300,6 +2422,7 @@ Account _account(
   String id, {
   AccountType type = AccountType.asset,
   String? profileKey,
+  Currency currency = Currency.cny,
 }) {
   final profile = AccountProfileKind.fromKey(profileKey);
   return Account(
@@ -2308,7 +2431,7 @@ Account _account(
     type: type,
     subtype: profile?.accountSubtype,
     profileKey: profileKey,
-    balance: const Money(minorUnits: 0),
+    balance: Money.zero(currency),
   );
 }
 
@@ -2445,48 +2568,57 @@ TransactionReadModel _aaAdvanceDetail() {
   );
 }
 
-TransactionReadModel _transferTransactionDetail() {
+TransactionReadModel _transferTransactionDetail({
+  List<TransactionLine>? overrideLines,
+  Money? primaryAmount,
+  Money? baseAmount,
+  BookingRates? bookingRates,
+}) {
   const amount = Money(minorUnits: 2000);
   const fee = Money(minorUnits: 300);
   const discount = Money(minorUnits: 200);
-  const lines = [
-    TransactionLine(
-      id: 'transfer-out',
-      transactionId: 'transfer-1',
-      lineNo: 1,
-      role: TransactionRole.settlementOut,
-      accountId: 'cash',
-      amount: amount,
-    ),
-    TransactionLine(
-      id: 'transfer-in',
-      transactionId: 'transfer-1',
-      lineNo: 2,
-      role: TransactionRole.settlementIn,
-      accountId: 'bank',
-      amount: amount,
-    ),
-    TransactionLine(
-      id: 'transfer-fee',
-      transactionId: 'transfer-1',
-      lineNo: 3,
-      role: TransactionRole.fee,
-      amount: fee,
-    ),
-    TransactionLine(
-      id: 'transfer-discount',
-      transactionId: 'transfer-1',
-      lineNo: 4,
-      role: TransactionRole.discount,
-      amount: discount,
-    ),
-  ];
+  final lines =
+      overrideLines ??
+      const [
+        TransactionLine(
+          id: 'transfer-out',
+          transactionId: 'transfer-1',
+          lineNo: 1,
+          role: TransactionRole.settlementOut,
+          accountId: 'cash',
+          amount: amount,
+        ),
+        TransactionLine(
+          id: 'transfer-in',
+          transactionId: 'transfer-1',
+          lineNo: 2,
+          role: TransactionRole.settlementIn,
+          accountId: 'bank',
+          amount: amount,
+        ),
+        TransactionLine(
+          id: 'transfer-fee',
+          transactionId: 'transfer-1',
+          lineNo: 3,
+          role: TransactionRole.fee,
+          amount: fee,
+        ),
+        TransactionLine(
+          id: 'transfer-discount',
+          transactionId: 'transfer-1',
+          lineNo: 4,
+          role: TransactionRole.discount,
+          amount: discount,
+        ),
+      ];
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
       id: 'transfer-1',
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 8, 22),
-      primaryAmount: amount,
+      primaryAmount: primaryAmount ?? amount,
+      baseAmount: baseAmount,
+      bookingRates: bookingRates,
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,

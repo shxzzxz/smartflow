@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import '../../application/ledger/transaction/command/transaction_command.dart';
 import '../../application/ledger/transaction/command/transaction_edit_app_service.dart';
 import '../../application/ledger/transaction/command/transaction_posting_app_service.dart';
@@ -22,6 +23,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> postExpense({
+    BookingRates? bookingRates,
     String? bookId,
     required amount,
     required categoryAllocations,
@@ -37,6 +39,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
   }) async {
     final result = await _posting.createExpense(
       CreateExpenseCommand(
+        bookingRates: bookingRates,
         bookId: bookId,
         amount: amount,
         categoryAllocations: categoryAllocations,
@@ -56,6 +59,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> postAdvance({
+    BookingRates? bookingRates,
     String? bookId,
     required amount,
     required advanceAmount,
@@ -75,6 +79,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
   }) async {
     final result = await _posting.createAdvance(
       CreateAdvanceCommand(
+        bookingRates: bookingRates,
         bookId: bookId,
         amount: amount,
         advanceAmount: advanceAmount,
@@ -98,6 +103,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> postAdvanceCollection({
+    BookingRates? bookingRates,
     String? bookId,
     required amount,
     required advanceTransactionId,
@@ -110,6 +116,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
     note,
   }) async {
     final command = CreateAdvanceCollectionCommand(
+      bookingRates: bookingRates,
       bookId: bookId,
       amount: amount,
       advanceTransactionId: advanceTransactionId,
@@ -126,6 +133,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> postAdvanceSettlement({
+    BookingRates? bookingRates,
     String? bookId,
     required actualReceivedAmount,
     required advanceTransactionId,
@@ -140,6 +148,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
     note,
   }) async {
     final command = CreateAdvanceSettlementCommand(
+      bookingRates: bookingRates,
       bookId: bookId,
       actualReceivedAmount: actualReceivedAmount,
       advanceTransactionId: advanceTransactionId,
@@ -158,6 +167,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> rewriteAdvance({
+    BookingRates? bookingRates,
     required transactionId,
     required amount,
     required advanceAmount,
@@ -176,6 +186,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
   }) async {
     final result = await _editing.editAdvance(
       EditAdvanceCommand(
+        bookingRates: bookingRates,
         transactionId: transactionId,
         amount: amount,
         advanceAmount: advanceAmount,
@@ -198,6 +209,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> rewriteExpense({
+    BookingRates? bookingRates,
     required transactionId,
     required amount,
     required categoryAllocations,
@@ -212,6 +224,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
   }) async {
     final result = await _editing.editExpense(
       EditExpenseCommand(
+        bookingRates: bookingRates,
         transactionId: transactionId,
         amount: amount,
         categoryAllocations: categoryAllocations,
@@ -230,6 +243,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> postRefund({
+    BookingRates? bookingRates,
     String? bookId,
     required parentTransactionId,
     required amount,
@@ -243,6 +257,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
   }) async {
     final result = await _posting.createRefund(
       CreateRefundCommand(
+        bookingRates: bookingRates,
         bookId: bookId,
         amount: amount,
         parentTransactionId: parentTransactionId,
@@ -286,6 +301,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> rewriteAdvanceCollection({
+    BookingRates? bookingRates,
     required transactionId,
     required amount,
     required receivableAccountId,
@@ -297,6 +313,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
   }) async {
     final result = await _editing.editAdvanceCollection(
       EditAdvanceCollectionCommand(
+        bookingRates: bookingRates,
         transactionId: transactionId,
         amount: amount,
         receivableAccountId: receivableAccountId,
@@ -312,6 +329,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> rewriteAdvanceSettlement({
+    BookingRates? bookingRates,
     required transactionId,
     required actualReceivedAmount,
     required receivableAccountId,
@@ -325,6 +343,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
   }) async {
     final result = await _editing.editAdvanceSettlement(
       EditAdvanceSettlementCommand(
+        bookingRates: bookingRates,
         transactionId: transactionId,
         actualReceivedAmount: actualReceivedAmount,
         receivableAccountId: receivableAccountId,

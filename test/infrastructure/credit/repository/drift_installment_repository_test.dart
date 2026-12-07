@@ -1,14 +1,19 @@
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/installment_contract.dart';
 import 'package:smartflow/domain/credit/entity/installment_refund_reduction.dart';
 import 'package:smartflow/domain/credit/entity/installment_schedule.dart';
+import 'package:smartflow/domain/credit/valobj/equal_installment_amount.dart';
 import 'package:smartflow/domain/credit/valobj/credit_error_code.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
 import 'package:smartflow/domain/credit/valobj/installment_plan_change.dart';
+import 'package:smartflow/domain/credit/valobj/installment_plan_terms.dart';
+import 'package:smartflow/domain/credit/valobj/repayment_dates_strategy.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:smartflow/infrastructure/database/app_database.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_installment_repository.dart';
 
@@ -65,6 +70,126 @@ void main() {
       expect(loaded.schedules, hasLength(1));
       expect(loaded.schedules.single.id, 'schedule-1');
       expect(loaded.schedules.single.contractId, loaded.id);
+    });
+
+    test('restores foreign currency across the contract aggregate', () async {
+      final database = createTestDatabase();
+      addTearDown(database.close);
+      await database
+          .into(database.accounts)
+          .insert(
+            AccountsCompanion.insert(
+              id: 'usd-liability',
+              name: 'USD loan',
+              accountType: AccountType.liability,
+              accountSubtype: const Value(AccountSubtype.loan),
+              currencyCode: const Value('USD'),
+            ),
+          );
+      final repository = DriftInstallmentRepository(database);
+      final contract = InstallmentContract(
+        id: 'usd-contract',
+        liabilityAccountId: 'usd-liability',
+        installmentType: InstallmentType.disbursement,
+        principal: const Money(minorUnits: 120000, currency: Currency.usd),
+        borrowingDate: DateTime(2026, 1, 1),
+        status: InstallmentContractStatus.active,
+        createdAt: DateTime(2026, 1, 1),
+        stageTerms: InstallmentContractTerms(
+          stages: [
+            InstallmentContractStage(
+              id: 'usd-contract:stage:1',
+              terms: AmortizingStage(
+                dates: IntervalRepaymentDates(
+                  firstDate: DateTime(2026, 2, 1),
+                  count: 2,
+                  lastDate: DateTime(2026, 3, 1),
+                ),
+                method: InstallmentRepaymentMethod.equalInstallment,
+                fee: const Money(minorUnits: 300, currency: Currency.usd),
+                endPrincipal: const Money(
+                  minorUnits: 100,
+                  currency: Currency.usd,
+                ),
+                installmentAmount: const EqualInstallmentAmount.fixed(
+                  Money(minorUnits: 500, currency: Currency.usd),
+                ),
+              ),
+            ),
+          ],
+        ),
+        schedules: [
+          _schedule('usd-contract', 'usd-schedule', currency: Currency.usd),
+        ],
+      );
+
+      await repository.insertAggregate(contract);
+      final loaded = (await repository.findContract(contract.id))!;
+      final loadedTerms =
+          loaded.stageTerms.stages.single.terms as AmortizingStage;
+
+      expect(
+        loaded.principal,
+        const Money(minorUnits: 120000, currency: Currency.usd),
+      );
+      expect(
+        loadedTerms.fee,
+        const Money(minorUnits: 300, currency: Currency.usd),
+      );
+      expect(
+        loadedTerms.endPrincipal,
+        const Money(minorUnits: 100, currency: Currency.usd),
+      );
+      expect(
+        (loadedTerms.installmentAmount as FixedInstallmentAmount).amount,
+        const Money(minorUnits: 500, currency: Currency.usd),
+      );
+      expect(
+        loaded.schedules.single.expectedPrincipal,
+        const Money(minorUnits: 1000, currency: Currency.usd),
+      );
+      expect(
+        (await repository.listSchedules(
+          contract.id,
+        )).single.expectedFee.currency,
+        Currency.usd,
+      );
+
+      final occurredAt = DateTime(2026, 3, 8, 10);
+      await database
+          .into(database.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              id: 'usd-refund',
+              businessPurpose: BusinessPurpose.refund,
+              occurredAt: occurredAt,
+              postedAt: DateTime(2026, 3, 9),
+              primaryAmountMinor: 60000,
+              baseAmountMinor: 60000,
+              sourceKind: SourceKind.manual,
+            ),
+          );
+      await repository.save(
+        InstallmentRefundReduction(
+          id: 'usd-reduction',
+          contractId: contract.id,
+          refundTransactionId: 'usd-refund',
+          principal: const Money(minorUnits: 60000, currency: Currency.usd),
+          occurredAt: occurredAt,
+          createdAt: occurredAt,
+        ),
+      );
+
+      final reduction = (await repository.listByContract(contract.id)).single;
+      final byTransaction = (await repository.findByRefundTransaction(
+        'usd-refund',
+      ))!;
+      expect(
+        reduction.principal,
+        const Money(minorUnits: 60000, currency: Currency.usd),
+      );
+      expect(byTransaction.principal.currency, Currency.usd);
+      expect(byTransaction.occurredAt, occurredAt);
     });
 
     test(
@@ -280,15 +405,19 @@ InstallmentContract _contract({
   );
 }
 
-InstallmentSchedule _schedule(String contractId, String id) {
+InstallmentSchedule _schedule(
+  String contractId,
+  String id, {
+  Currency currency = Currency.cny,
+}) {
   return InstallmentSchedule(
     id: id,
     contractId: contractId,
     periodNo: 1,
     expectedRepaymentDate: DateTime(2026, 2, 1),
-    expectedPrincipal: const Money(minorUnits: 1000),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
+    expectedPrincipal: Money(minorUnits: 1000, currency: currency),
+    expectedInterest: Money.zero(currency),
+    expectedFee: Money.zero(currency),
     status: InstallmentScheduleStatus.pending,
     createdAt: DateTime(2026, 1, 1),
   );

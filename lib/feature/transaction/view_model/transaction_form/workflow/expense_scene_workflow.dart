@@ -17,6 +17,7 @@ final class _ExpenseSceneFormWorkflow {
     );
     await _service.createExpenseScene(
       CreateExpenseSceneWorkflowCommand(
+        bookingRates: state.bookingRates,
         bookId: state.bookId,
         amount: amount,
         target: expenseSceneTarget(state, advanceReceivableAccountId),
@@ -45,6 +46,7 @@ final class _ExpenseSceneFormWorkflow {
     );
     await _service.editExpenseScene(
       EditExpenseSceneWorkflowCommand(
+        bookingRates: state.bookingRates,
         transactionId: transactionId,
         target: expenseSceneTarget(state, advanceReceivableAccountId),
         amount: amount,

@@ -100,6 +100,7 @@ class TransactionEditAppServiceImpl
           isExcludedFromStats: cmd.isExcludedFromStats,
           isExcludedFromBudget: cmd.isExcludedFromBudget,
           editPatch: ExpenseEditPatch(
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             categoryAllocations: cmd.categoryAllocations,
             settlementAllocations: cmd.settlementAllocations,
@@ -121,6 +122,7 @@ class TransactionEditAppServiceImpl
           note: cmd.note,
           isExcludedFromStats: cmd.isExcludedFromStats,
           editPatch: IncomeEditPatch(
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             categoryAllocations: cmd.categoryAllocations,
             settlementAllocations: cmd.settlementAllocations,
@@ -143,6 +145,8 @@ class TransactionEditAppServiceImpl
           isExcludedFromStats: cmd.isExcludedFromStats,
           isExcludedFromBudget: cmd.isExcludedFromBudget,
           editPatch: TransferEditPatch(
+            incomingAmount: cmd.incomingAmount,
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             outgoingAllocations: cmd.outgoingAllocations,
             incomingAllocations: cmd.incomingAllocations,
@@ -168,6 +172,7 @@ class TransactionEditAppServiceImpl
           isExcludedFromStats: cmd.isExcludedFromStats,
           isExcludedFromBudget: cmd.isExcludedFromBudget,
           editPatch: AdvanceEditPatch(
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             advanceAmount: cmd.advanceAmount,
             receivableAccountId: cmd.receivableAccountId,
@@ -227,6 +232,7 @@ class TransactionEditAppServiceImpl
     return _ledgerWriter.planAndPersistRewrite(
       () => _transactionGroupRewriteService.rewriteAdvanceCollection(
         EditAdvanceCollectionTransactionInstruction(
+          bookingRates: cmd.bookingRates,
           transactionId: cmd.transactionId,
           amount: cmd.amount,
           receivableAccountId: cmd.receivableAccountId,
@@ -247,6 +253,7 @@ class TransactionEditAppServiceImpl
     return _ledgerWriter.planAndPersistRewrite(
       () => _transactionGroupRewriteService.rewriteAdvanceSettlement(
         EditAdvanceSettlementTransactionInstruction(
+          bookingRates: cmd.bookingRates,
           transactionId: cmd.transactionId,
           actualReceivedAmount: cmd.actualReceivedAmount,
           receivableAccountId: cmd.receivableAccountId,

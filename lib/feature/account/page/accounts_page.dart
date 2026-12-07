@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
+import '../../shared/provider/booking_quote_provider.dart';
+import '../../shared/provider/current_date_time_provider.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_bottom_navigation_layout_scope.dart';
@@ -260,6 +262,10 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
           ),
           child: AccountSectionCard(
             section: section,
+            valuationTotal: section.valuationTotal(
+              quotes: ref.watch(bookingQuotesProvider).value?.quotes ?? {},
+              asOf: ref.watch(currentDateTimeProvider),
+            ),
             reorderIndex: index,
             collapsed: collapsed.contains(key),
             hideBalances: _hideBalances,

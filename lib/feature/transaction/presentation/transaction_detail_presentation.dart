@@ -227,8 +227,12 @@ Money? transactionTransferActualOutflow(TransactionReadModel detail) {
   if (detail.businessPurpose != BusinessPurpose.transfer) {
     return null;
   }
-  final fee = transactionTransferFee(detail) ?? Money.zero();
-  final discount = transactionTransferDiscount(detail) ?? Money.zero();
+  final fee =
+      transactionTransferFee(detail) ??
+      Money.zero(detail.primaryAmount.currency);
+  final discount =
+      transactionTransferDiscount(detail) ??
+      Money.zero(detail.primaryAmount.currency);
   if (fee.minorUnits == 0 && discount.minorUnits == 0) return null;
   return detail.primaryAmount + fee - discount;
 }
@@ -255,7 +259,7 @@ MoneySemantic semanticForTransactionPurpose(BusinessPurpose purpose) {
 
 Money signedAmountForSemantic(Money money, MoneySemantic semantic) {
   if (semantic == MoneySemantic.expense) {
-    return Money(minorUnits: -money.minorUnits);
+    return -money;
   }
   return money;
 }

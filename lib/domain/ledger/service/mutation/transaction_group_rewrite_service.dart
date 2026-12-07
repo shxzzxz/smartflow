@@ -201,6 +201,7 @@ class TransactionGroupRewriteService {
     if (roleViolation != null) roleViolation.throwException();
     final candidate = _postingEngine.createRefund(
       instruction: RefundInstruction(
+        bookingRates: editedInstruction.bookingRates,
         parentTransactionId: editedInstruction.parentTransactionId,
         amount: editedInstruction.amount,
         categoryAllocations: editedInstruction.categoryAllocations,
@@ -276,6 +277,7 @@ class TransactionGroupRewriteService {
     if (roleViolation != null) roleViolation.throwException();
     final candidate = _postingEngine.createAdvanceCollection(
       instruction: AdvanceCollectionInstruction(
+        bookingRates: instruction.bookingRates ?? currentReceipt.bookingRates,
         advanceTransactionId: group.parentTransaction.id,
         amount: amount,
         receivableAccountId: receivableAccountId,
@@ -374,6 +376,7 @@ class TransactionGroupRewriteService {
     if (roleViolation != null) roleViolation.throwException();
     final candidate = _postingEngine.createAdvanceSettlement(
       instruction: AdvanceSettlementInstruction(
+        bookingRates: instruction.bookingRates ?? currentClose.bookingRates,
         advanceTransactionId: group.parentTransaction.id,
         actualReceivedAmount: actual,
         receivableAccountId: receivableAccountId,

@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/domain/ledger/entity/transaction_group.dart';
 import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
@@ -63,6 +64,7 @@ void main() {
 class _FailingLedgerPort implements AdvanceLedgerPort {
   @override
   Future<String> postAdvance({
+    BookingRates? bookingRates,
     String? bookId,
     required Money amount,
     required Money advanceAmount,

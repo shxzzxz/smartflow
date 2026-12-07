@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/money/money.dart';
+import '../../../core/money/booking_rates.dart';
+import '../presentation/advance_booking_rate_input.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
 import '../../../design_system/widget/app_form_section.dart';
@@ -31,6 +33,7 @@ class AdvanceCollectionFormPage extends ConsumerStatefulWidget {
 class _AdvanceCollectionFormPageState
     extends ConsumerState<AdvanceCollectionFormPage> {
   final _formKey = GlobalKey<FormState>();
+  BookingRates? _bookingRates;
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
 
@@ -94,9 +97,20 @@ class _AdvanceCollectionFormPageState
                     MoneyPlainFormRow(
                       label: '到账金额',
                       controller: _amountController,
+                      currency: state.currency,
                       hintText: '请输入到账金额',
-                      validator: validatePositiveMoneyText,
+                      validator: (value) => validatePositiveMoneyText(
+                        value,
+                        currency: state.currency,
+                      ),
                     ),
+                    if (state.outstanding case final outstanding?)
+                      AdvanceBookingRateInput(
+                        outstanding: outstanding,
+                        controller: _amountController,
+                        closing: false,
+                        onSaved: (rates) => _bookingRates = rates,
+                      ),
                     DateTimePlainFormRow(
                       label: '到账时间',
                       dateTime: state.occurredAt,
@@ -116,7 +130,9 @@ class _AdvanceCollectionFormPageState
                 ValueListenableBuilder<TextEditingValue>(
                   valueListenable: _amountController,
                   builder: (context, value, _) {
-                    final amount = Money.tryParse(value.text);
+                    final amount =
+                        (Money.tryParse(value.text, currency: state.currency) ??
+                        Money.zero(state.currency));
                     return TransactionInlineAllocationColumn(
                       key: const ValueKey(
                         'advance-receipt-settlement-allocations',
@@ -174,9 +190,12 @@ class _AdvanceCollectionFormPageState
 
   Future<void> _submit(AdvanceCollectionFormViewModelProvider provider) async {
     if (!_formKey.currentState!.validate()) return;
+    _bookingRates = null;
+    _formKey.currentState!.save();
     final outcome = await ref
         .read(provider.notifier)
         .submit(
+          bookingRates: _bookingRates,
           amountText: _amountController.text,
           noteText: _noteController.text,
         );

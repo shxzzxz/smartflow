@@ -357,6 +357,7 @@ class _AaPeopleCountSheetState extends State<_AaPeopleCountSheet> {
 
 class _AdvanceSplitSummary extends StatelessWidget {
   const _AdvanceSplitSummary({
+    required this.currency,
     required this.scene,
     required this.aaPeopleCount,
     required this.amountController,
@@ -365,13 +366,14 @@ class _AdvanceSplitSummary extends StatelessWidget {
   final TransactionExpenseScene scene;
   final int aaPeopleCount;
   final TextEditingController amountController;
+  final Currency currency;
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: amountController,
       builder: (context, value, _) {
-        final total = Money.tryParse(value.text);
+        final total = Money.tryParse(value.text, currency: currency);
         if (total == null || total.minorUnits <= 0) {
           return const SizedBox.shrink();
         }

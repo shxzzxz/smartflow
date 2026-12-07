@@ -355,6 +355,41 @@ class _InstallmentCompositionContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final groups = presentation.currencyGroups;
+    if (groups.isEmpty) {
+      return Text('暂无进行中的分期合同', style: context.appTextStyles.listSupporting);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < groups.length; index++) ...[
+          if (index > 0) const SizedBox(height: AppSpacing.space24),
+          Text(
+            groups[index].currency.code,
+            style: context.appTextStyles.listSupporting,
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          _InstallmentCompositionCurrencyContent(
+            presentation: groups[index],
+            metric: metric,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _InstallmentCompositionCurrencyContent extends StatelessWidget {
+  const _InstallmentCompositionCurrencyContent({
+    required this.presentation,
+    required this.metric,
+  });
+
+  final StatisticsInstallmentCurrencyPresentation presentation;
+  final StatisticsInstallmentCompositionMetric metric;
+
+  @override
+  Widget build(BuildContext context) {
     final items = sortStatisticsInstallmentCompositionItems(
       presentation.compositionItems,
       metric,
@@ -502,6 +537,41 @@ class _InstallmentCashflowContent extends StatelessWidget {
   });
 
   final StatisticsInstallmentsPresentation presentation;
+  final StatisticsInstallmentCashflowHorizon horizon;
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = presentation.currencyGroups;
+    if (groups.isEmpty) {
+      return Text('暂无进行中的分期合同', style: context.appTextStyles.listSupporting);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < groups.length; index++) ...[
+          if (index > 0) const SizedBox(height: AppSpacing.space24),
+          Text(
+            groups[index].currency.code,
+            style: context.appTextStyles.listSupporting,
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          _InstallmentCashflowCurrencyContent(
+            presentation: groups[index],
+            horizon: horizon,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _InstallmentCashflowCurrencyContent extends StatelessWidget {
+  const _InstallmentCashflowCurrencyContent({
+    required this.presentation,
+    required this.horizon,
+  });
+
+  final StatisticsInstallmentCurrencyPresentation presentation;
   final StatisticsInstallmentCashflowHorizon horizon;
 
   @override

@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/rounding_mode.dart';
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:smartflow/domain/credit/service/installment/installment_plan_engine.dart';
 import 'package:smartflow/domain/credit/valobj/day_count_convention.dart';
 import 'package:smartflow/domain/credit/valobj/equal_installment_amount.dart';
@@ -16,6 +18,50 @@ void main() {
     ppm: 10000,
     period: InterestRatePeriod.monthly,
   );
+
+  test('contract plan normalizes stage amounts to the principal currency', () {
+    final borrowingDate = DateTime(2026, 1, 1);
+    final terms = InstallmentContractTerms.singleStage(
+      id: 'usd-stage',
+      totalPeriods: 2,
+      firstDate: DateTime(2026, 2, 1),
+      method: InstallmentRepaymentMethod.equalInstallment,
+      accrual: InterestAccrualMethod.monthly,
+      ratePeriod: InterestRatePeriod.monthly,
+      ratePpm: 10000,
+      feeMinor: 500,
+      fixedAmountMinor: 6000,
+    );
+
+    final plan = engine.generate(
+      terms.planTerms(
+        Money(minorUnits: 10000, currency: Currency.usd),
+        borrowingDate,
+      ),
+    );
+
+    expect(plan.entries, hasLength(2));
+    expect(
+      plan.entries.every(
+        (entry) =>
+            entry.expectedPrincipal.currency == Currency.usd &&
+            entry.expectedInterest.currency == Currency.usd &&
+            entry.expectedFee.currency == Currency.usd &&
+            entry.interestSegments.every(
+              (segment) => segment.principal.currency == Currency.usd,
+            ),
+      ),
+      isTrue,
+    );
+    expect(plan.stages.single.installmentAmount!.currency, Currency.usd);
+    expect(
+      plan.entries.fold<int>(
+        0,
+        (sum, entry) => sum + entry.expectedFee.minorUnits,
+      ),
+      500,
+    );
+  });
 
   group('golden', () {
     test(

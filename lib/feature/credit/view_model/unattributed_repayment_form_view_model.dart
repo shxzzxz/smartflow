@@ -6,6 +6,8 @@ import '../../../app/provider.dart';
 import '../../../application/credit/credit_command_api.dart' as credit;
 import '../../../application/credit/credit_query_api.dart' as credit_query;
 import '../../../application/ledger/ledger_query_api.dart';
+import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/text/text_normalizer.dart';
 import '../../../domain/ledger/valobj/ledger_error_code.dart';
@@ -48,6 +50,7 @@ class UnattributedRepaymentFormViewModel
     final repaymentAccounts = _repaymentAccounts(
       repaymentSourceAccounts,
       accountId,
+      overview.liabilityBalance.currency,
     );
     return UnattributedRepaymentFormState.loaded(
       overview: overview,
@@ -70,18 +73,20 @@ class UnattributedRepaymentFormViewModel
     required String feeText,
     required String discountText,
     required String noteText,
+    BookingRates? bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded || current.overview == null) {
       return _invalidCommand('未归属还款表单尚未加载');
     }
-    final principal = _parsePositiveMoney(principalText);
+    final currency = current.currency;
+    final principal = _parsePositiveMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
-    final interest = _parseOptionalNonNegativeMoney(interestText);
+    final interest = _parseOptionalNonNegativeMoney(interestText, currency);
     if (interest == null) return _invalidCommand('请输入有效利息');
-    final fee = _parseOptionalNonNegativeMoney(feeText);
+    final fee = _parseOptionalNonNegativeMoney(feeText, currency);
     if (fee == null) return _invalidCommand('请输入有效手续费');
-    final discount = _parseOptionalNonNegativeMoney(discountText);
+    final discount = _parseOptionalNonNegativeMoney(discountText, currency);
     if (discount == null) return _invalidCommand('请输入有效优惠');
     final cashPaid = principal + interest + fee - discount;
     if (cashPaid.minorUnits <= 0) {
@@ -98,6 +103,9 @@ class UnattributedRepaymentFormViewModel
     );
     if (paidFromAccountId == null) {
       return _invalidCommand('请选择还款账户');
+    }
+    if (currency != ledgerBaseCurrency && bookingRates == null) {
+      return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
 
     _update((state) => state.copyWith(submitting: true));
@@ -118,6 +126,7 @@ class UnattributedRepaymentFormViewModel
                     discount: discount,
                   ),
                   transactionInfo: credit.RepaymentTransactionInfo(
+                    bookingRates: bookingRates,
                     bookId:
                         (await ref
                                 .read(bookSelectionViewModelProvider.notifier)
@@ -263,8 +272,12 @@ class UnattributedRepaymentFormState {
     return _repaymentAccounts(
       repaymentSourceAccounts,
       overview?.creditAccount.accountId,
+      currency,
     );
   }
+
+  Currency get currency =>
+      overview?.liabilityBalance.currency ?? defaultInputCurrency;
 
   UnattributedRepaymentFormState copyWith({
     String? principalText,
@@ -294,8 +307,17 @@ class UnattributedRepaymentFormState {
   }
 }
 
-List<Account> _repaymentAccounts(List<Account> accounts, String? liabilityId) {
-  return accounts.where((account) => account.id != liabilityId).toList();
+List<Account> _repaymentAccounts(
+  List<Account> accounts,
+  String? liabilityId,
+  Currency currency,
+) {
+  return accounts
+      .where(
+        (account) =>
+            account.id != liabilityId && account.balance.currency == currency,
+      )
+      .toList();
 }
 
 String? _selectedId(String? id, List<Account> accounts) {
@@ -303,15 +325,15 @@ String? _selectedId(String? id, List<Account> accounts) {
   return accounts.isEmpty ? null : accounts.first.id;
 }
 
-Money? _parsePositiveMoney(String value) {
-  final money = Money.tryParse(value);
+Money? _parsePositiveMoney(String value, Currency currency) {
+  final money = Money.tryParse(value, currency: currency);
   return money != null && money.minorUnits > 0 ? money : null;
 }
 
-Money? _parseOptionalNonNegativeMoney(String value) {
+Money? _parseOptionalNonNegativeMoney(String value, Currency currency) {
   final trimmed = value.trim();
-  if (trimmed.isEmpty) return Money.zero();
-  final money = Money.tryParse(trimmed);
+  if (trimmed.isEmpty) return Money.zero(currency);
+  final money = Money.tryParse(trimmed, currency: currency);
   return money != null && money.minorUnits >= 0 ? money : null;
 }
 

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/error/app_exception.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/credit/entity/credit_liability_account.dart';
 import '../../../domain/credit/port/credit_account_repository.dart';
@@ -15,27 +16,32 @@ class DriftCreditAccountRepository implements CreditAccountRepository {
 
   @override
   Future<CreditLiabilityAccount?> findByAccountId(String accountId) async {
-    final row =
-        await (_database.select(_database.creditLiabilityAccounts)..where(
-          (table) => table.accountId.equals(accountId),
-        )).getSingleOrNull();
-    return row == null ? null : _map(row);
+    final row = await (_database.select(
+      _database.creditLiabilityAccounts,
+    )..where((table) => table.accountId.equals(accountId))).getSingleOrNull();
+    if (row == null) return null;
+    return (await _mapRows([row])).single;
   }
 
   @override
   Future<List<CreditLiabilityAccount>> listAll() async {
-    final rows =
-        await _database.select(_database.creditLiabilityAccounts).get();
-    return rows.map(_map).toList();
+    final rows = await _database
+        .select(_database.creditLiabilityAccounts)
+        .get();
+    return _mapRows(rows);
   }
 
   @override
   Stream<Map<String, CreditLiabilityAccount>> watchByAccountId() {
-    return _database.select(_database.creditLiabilityAccounts).watch().map((
-      rows,
-    ) {
-      return {for (final row in rows) row.accountId: _map(row)};
-    });
+    return _database
+        .select(_database.creditLiabilityAccounts)
+        .watch()
+        .asyncMap(
+          (rows) async => {
+            for (final account in await _mapRows(rows))
+              account.accountId: account,
+          },
+        );
   }
 
   @override
@@ -72,21 +78,22 @@ class DriftCreditAccountRepository implements CreditAccountRepository {
     String accountId,
     CreditLiabilityAccountPersistencePatch patch,
   ) async {
-    final updated = await (_database.update(_database.creditLiabilityAccounts)
-      ..where((table) => table.accountId.equals(accountId))).write(
-      CreditLiabilityAccountsCompanion(
-        creditLimitMinor: patch.creditLimit.toMappedValue(
-          (money) => money.minorUnits,
-        ),
-        billingDay: patch.billingDay.toValue(),
-        repaymentDay: patch.repaymentDay.toValue(),
-        billingDayToNext:
-            patch.billingDayToNext == null
+    final updated =
+        await (_database.update(
+          _database.creditLiabilityAccounts,
+        )..where((table) => table.accountId.equals(accountId))).write(
+          CreditLiabilityAccountsCompanion(
+            creditLimitMinor: patch.creditLimit.toMappedValue(
+              (money) => money.minorUnits,
+            ),
+            billingDay: patch.billingDay.toValue(),
+            repaymentDay: patch.repaymentDay.toValue(),
+            billingDayToNext: patch.billingDayToNext == null
                 ? const Value.absent()
                 : Value(patch.billingDayToNext!),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
     if (updated != 1) {
       throw BusinessException(CreditErrorCode.accountPersistenceConflict);
     }
@@ -94,22 +101,41 @@ class DriftCreditAccountRepository implements CreditAccountRepository {
 
   @override
   Future<void> delete(String accountId) async {
-    await (_database.delete(_database.creditLiabilityAccounts)
-      ..where((table) => table.accountId.equals(accountId))).go();
+    await (_database.delete(
+      _database.creditLiabilityAccounts,
+    )..where((table) => table.accountId.equals(accountId))).go();
   }
 
-  CreditLiabilityAccount _map(CreditLiabilityAccountRow row) {
-    return CreditLiabilityAccount(
-      id: row.id,
-      accountId: row.accountId,
-      kind: row.kind,
-      creditLimit:
-          row.creditLimitMinor == null
+  Future<List<CreditLiabilityAccount>> _mapRows(
+    List<CreditLiabilityAccountRow> rows,
+  ) async {
+    if (rows.isEmpty) return const [];
+    final accountIds = {for (final row in rows) row.accountId};
+    final accounts = await (_database.select(
+      _database.accounts,
+    )..where((account) => account.id.isIn(accountIds))).get();
+    final currencyByAccountId = {
+      for (final account in accounts)
+        account.id: Currency.parse(account.currencyCode),
+    };
+    return [
+      for (final row in rows)
+        CreditLiabilityAccount(
+          id: row.id,
+          accountId: row.accountId,
+          kind: row.kind,
+          creditLimit: row.creditLimitMinor == null
               ? null
-              : Money(minorUnits: row.creditLimitMinor!),
-      billingDay: row.billingDay,
-      repaymentDay: row.repaymentDay,
-      billingDayToNext: row.billingDayToNext,
-    );
+              : Money(
+                  minorUnits: row.creditLimitMinor!,
+                  currency:
+                      currencyByAccountId[row.accountId] ??
+                      defaultInputCurrency,
+                ),
+          billingDay: row.billingDay,
+          repaymentDay: row.repaymentDay,
+          billingDayToNext: row.billingDayToNext,
+        ),
+    ];
   }
 }

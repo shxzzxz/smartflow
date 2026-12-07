@@ -77,6 +77,7 @@ class CreditBillGenerationAppServiceImpl
              bills: bills,
              suppressions: suppressions,
              billSources: billSources,
+             ledger: ledger,
              idGenerator: idGenerator,
              judgement: judgement,
              now: now,

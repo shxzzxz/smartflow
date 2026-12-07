@@ -5,6 +5,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../app/provider.dart';
 import '../../../application/ledger/ledger_command_api.dart';
 import '../../../application/ledger/ledger_query_api.dart' as ledger_query;
+import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/patch/patch.dart';
 import '../../../core/text/text_normalizer.dart';
@@ -62,6 +64,7 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
       final repaymentAccounts = _repaymentAccounts(
         repaymentSourceAccounts,
         liabilityAccountId,
+        liabilityAccounts,
       );
       return RepaymentFormState.loaded(
         liabilityAccounts: liabilityAccounts,
@@ -115,6 +118,7 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
     final repaymentAccounts = _repaymentAccounts(
       current.repaymentSourceAccounts,
       value,
+      current.liabilityAccounts,
     );
     return current.copyWith(
       liabilityAccountId: value,
@@ -137,17 +141,19 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
   ) {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded) return null;
-    final principal = Money.tryParse(principalText.trim());
-    if (principal == null) return null;
     final liabilityAccount = _accountById(
       current.liabilityAccounts,
       current.liabilityAccountId,
     );
+    final currency = liabilityAccount?.balance.currency ?? defaultInputCurrency;
+    final principal = Money.tryParse(principalText.trim(), currency: currency);
+    if (principal == null) return null;
     final originalPrincipal = args.editTransactionId == null
-        ? Money.zero()
-        : Money.tryParse(current.principalText) ?? Money.zero();
+        ? Money.zero(currency)
+        : Money.tryParse(current.principalText, currency: currency) ??
+              Money.zero(currency);
     final reducibleBalance =
-        (liabilityAccount?.balance ?? Money.zero()) + originalPrincipal;
+        (liabilityAccount?.balance ?? Money.zero(currency)) + originalPrincipal;
     if (principal.minorUnits <= reducibleBalance.minorUnits) return null;
     return const RepaymentBalanceConfirmation(
       title: '还款将超过当前欠款',
@@ -161,18 +167,24 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
     required String feeText,
     required String discountText,
     required String noteText,
+    BookingRates? bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded) {
       return _invalidCommand('还款表单尚未加载');
     }
-    final principal = _parseNonNegativeMoney(principalText);
+    final liabilityAccount = _accountById(
+      current.liabilityAccounts,
+      current.liabilityAccountId,
+    );
+    final currency = liabilityAccount?.balance.currency ?? defaultInputCurrency;
+    final principal = _parseNonNegativeMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
-    final interest = _parseOptionalNonNegativeMoney(interestText);
+    final interest = _parseOptionalNonNegativeMoney(interestText, currency);
     if (interest == null) return _invalidCommand('请输入有效利息');
-    final fee = _parseOptionalNonNegativeMoney(feeText);
+    final fee = _parseOptionalNonNegativeMoney(feeText, currency);
     if (fee == null) return _invalidCommand('请输入有效手续费');
-    final discount = _parseOptionalNonNegativeMoney(discountText);
+    final discount = _parseOptionalNonNegativeMoney(discountText, currency);
     if (discount == null) return _invalidCommand('请输入有效优惠');
     final cashPaid = principal + interest + fee - discount;
     if (cashPaid.minorUnits <= 0) {
@@ -186,12 +198,19 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
     final repaymentAccounts = _repaymentAccounts(
       current.repaymentSourceAccounts,
       liabilityAccountId,
+      current.liabilityAccounts,
     );
     final paidFromAccountId = _selectedId(
       current.paidFromAccountId,
       repaymentAccounts,
     );
     if (paidFromAccountId == null) return _invalidCommand('请选择还款账户');
+    final editTransactionId = args.editTransactionId;
+    if (editTransactionId == null &&
+        currency != ledgerBaseCurrency &&
+        bookingRates == null) {
+      return _invalidCommand('请补充 ${currency.code} 入账汇率');
+    }
 
     _update((state) => state.copyWith(submitting: true));
     try {
@@ -199,13 +218,13 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
         _logger,
         'Liability repayment form submit',
         () async {
-          final editTransactionId = args.editTransactionId;
           final note = trimToNull(noteText);
           final resultTransactionId = editTransactionId == null
               ? (await ref
                         .read(transactionPostingAppServiceProvider)
                         .createRepayment(
                           CreateRepaymentCommand(
+                            bookingRates: bookingRates,
                             bookId:
                                 (await ref
                                         .read(
@@ -417,8 +436,16 @@ class RepaymentFormState {
   bool get isLoaded => status == RepaymentFormLoadStatus.loaded;
 
   List<Account> get repaymentAccounts {
-    return _repaymentAccounts(repaymentSourceAccounts, liabilityAccountId);
+    return _repaymentAccounts(
+      repaymentSourceAccounts,
+      liabilityAccountId,
+      liabilityAccounts,
+    );
   }
+
+  Currency get currency =>
+      _accountById(liabilityAccounts, liabilityAccountId)?.balance.currency ??
+      defaultInputCurrency;
 
   RepaymentFormState copyWith({
     RepaymentFormLoadStatus? status,
@@ -457,8 +484,22 @@ class RepaymentFormState {
   }
 }
 
-List<Account> _repaymentAccounts(List<Account> accounts, String? liabilityId) {
-  return accounts.where((account) => account.id != liabilityId).toList();
+List<Account> _repaymentAccounts(
+  List<Account> accounts,
+  String? liabilityId,
+  List<Account> liabilityAccounts,
+) {
+  final currency = _accountById(
+    liabilityAccounts,
+    liabilityId,
+  )?.balance.currency;
+  if (currency == null) return const [];
+  return accounts
+      .where(
+        (account) =>
+            account.id != liabilityId && account.balance.currency == currency,
+      )
+      .toList();
 }
 
 List<Account> _payableAccounts(List<Account> accounts) {
@@ -489,10 +530,11 @@ _RepaymentEditView? _repaymentEditView(
   final liabilityAccountId = liabilityLines.single.accountId;
   final paidFromAccountId = settlementLines.single.accountId;
   if (liabilityAccountId == null || paidFromAccountId == null) return null;
-  if (!liabilityAccounts.any((account) => account.id == liabilityAccountId) ||
-      !repaymentSourceAccounts.any(
-        (account) => account.id == paidFromAccountId,
-      )) {
+  final liability = _accountById(liabilityAccounts, liabilityAccountId);
+  final source = _accountById(repaymentSourceAccounts, paidFromAccountId);
+  if (liability == null ||
+      source == null ||
+      liability.balance.currency != source.balance.currency) {
     return null;
   }
 
@@ -521,15 +563,15 @@ Account? _accountById(List<Account> accounts, String? id) {
   return null;
 }
 
-Money? _parseNonNegativeMoney(String value) {
-  final money = Money.tryParse(value);
+Money? _parseNonNegativeMoney(String value, Currency currency) {
+  final money = Money.tryParse(value, currency: currency);
   return money != null && money.minorUnits >= 0 ? money : null;
 }
 
-Money? _parseOptionalNonNegativeMoney(String value) {
+Money? _parseOptionalNonNegativeMoney(String value, Currency currency) {
   final trimmed = value.trim();
-  if (trimmed.isEmpty) return Money.zero();
-  final money = Money.tryParse(trimmed);
+  if (trimmed.isEmpty) return Money.zero(currency);
+  final money = Money.tryParse(trimmed, currency: currency);
   return money != null && money.minorUnits >= 0 ? money : null;
 }
 

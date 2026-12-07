@@ -4,12 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_form/receivable_payable/receivable_payable_form_view_model.dart';
 import 'package:smartflow/shared/account_profile/account_selection_purpose.dart';
+import 'package:rational/rational.dart';
 
 void main() {
   test('loads collection edit roles when principal equals interest', () async {
@@ -67,6 +70,70 @@ void main() {
     expect(command.receiveAccountId, 'fund');
     expect(command.note, 'collection');
   });
+
+  test('keeps USD collection amounts and filters mismatched funds', () async {
+    final posting = _FakePostingService();
+    final container = _container(
+      posting: posting,
+      currency: Currency.usd,
+      includeMismatchedFund: true,
+    );
+    const args = ReceivablePayableFormArgs(
+      kind: ReceivablePayableFormKind.collection,
+      accountId: 'receivable',
+    );
+    final provider = receivablePayableFormViewModelProvider(args);
+    final viewModel = container.read(provider.notifier);
+    final state = await container.read(provider.future);
+
+    expect(state.currency, Currency.usd);
+    expect(state.receiveAccounts.map((account) => account.id), ['fund']);
+
+    await viewModel.submit(
+      amountText: '10.25',
+      interestText: '1.50',
+      noteText: 'USD collection',
+      bookingRates: BookingRates(Currency.cny, {
+        Currency.usd: Rational.fromInt(7),
+      }),
+    );
+
+    final command = posting.collectionCommands.single;
+    expect(
+      command.principal,
+      const Money(minorUnits: 1025, currency: Currency.usd),
+    );
+    expect(
+      command.interest,
+      const Money(minorUnits: 150, currency: Currency.usd),
+    );
+    expect(command.receiveAccountId, 'fund');
+    expect(command.bookingRates!.rateFor(Currency.usd), Rational.fromInt(7));
+  });
+
+  test(
+    'requires an exchange rate for a new foreign-currency collection',
+    () async {
+      final posting = _FakePostingService();
+      final container = _container(posting: posting, currency: Currency.usd);
+      const args = ReceivablePayableFormArgs(
+        kind: ReceivablePayableFormKind.collection,
+        accountId: 'receivable',
+      );
+      final provider = receivablePayableFormViewModelProvider(args);
+      final viewModel = container.read(provider.notifier);
+      await container.read(provider.future);
+
+      final outcome = await viewModel.submit(
+        amountText: '10',
+        interestText: '0',
+        noteText: '',
+      );
+
+      expect(outcome, isA<SubmitFailure>());
+      expect(posting.collectionCommands, isEmpty);
+    },
+  );
 
   test('maps regular submit exceptions without exposing details', () async {
     final posting = _FakePostingService(
@@ -217,21 +284,34 @@ ProviderContainer _container({
   _FakePostingService? posting,
   _FakeEditService? editing,
   TransactionReadModel? detail,
+  Currency currency = Currency.cny,
+  bool includeMismatchedFund = false,
 }) {
   final receivable = Account(
     id: 'receivable',
     name: '应收',
     type: AccountType.asset,
     subtype: AccountSubtype.receivable,
-    balance: const Money(minorUnits: 2000),
+    balance: Money(minorUnits: 2000, currency: currency),
   );
   final fund = Account(
     id: 'fund',
     name: '资金',
     type: AccountType.asset,
     subtype: AccountSubtype.fund,
-    balance: const Money(minorUnits: 100000),
+    balance: Money(minorUnits: 100000, currency: currency),
   );
+  final funds = [
+    if (includeMismatchedFund)
+      Account(
+        id: 'cny-fund',
+        name: 'CNY fund',
+        type: AccountType.asset,
+        subtype: AccountSubtype.fund,
+        balance: const Money(minorUnits: 100000),
+      ),
+    fund,
+  ];
   final interest = Account(
     id: 'interest',
     name: '利息收入',
@@ -246,6 +326,7 @@ ProviderContainer _container({
         AsyncData({
           receivable.id: receivable,
           fund.id: fund,
+          for (final account in funds) account.id: account,
           interest.id: interest,
           'payable': Account(
             id: 'payable',
@@ -258,7 +339,7 @@ ProviderContainer _container({
       ),
       accountsForSelectionPurposeProvider(
         AccountSelectionPurpose.fund,
-      ).overrideWithValue(AsyncData([fund])),
+      ).overrideWithValue(AsyncData(funds)),
       transactionPostingAppServiceProvider.overrideWithValue(
         posting ?? _FakePostingService(),
       ),

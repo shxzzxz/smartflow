@@ -297,10 +297,10 @@ class _EditableMoneyCellState extends State<_EditableMoneyCell> {
     final text = _controller.text.trim();
     Money? next;
     if (text.isEmpty) {
-      if (widget.allowZero) next = Money.zero();
+      if (widget.allowZero) next = Money.zero(widget.value.currency);
     } else {
       try {
-        final m = Money.parse(text);
+        final m = Money.parse(text, currency: widget.value.currency);
         if (m.minorUnits >= 0 && (widget.allowZero || m.minorUnits > 0)) {
           next = m;
         }

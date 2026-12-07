@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/error/app_exception.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/credit/entity/repayment.dart';
 import '../../../domain/credit/port/repayment_repository.dart';
@@ -52,7 +53,11 @@ class DriftRepaymentRepository implements RepaymentRepository {
                 (repayment) => OrderingTerm.desc(repayment.id),
               ]))
             .get();
-    final items = await _listItemsByRepaymentIds(rows.map((row) => row.id));
+    final currency = await _currencyForTarget(targetType, targetId);
+    final items = await _listItemsByRepaymentIds(
+      rows.map((row) => row.id),
+      currencyByRepaymentId: {for (final row in rows) row.id: currency},
+    );
     return [
       for (final row in rows) _mapRepayment(row, items[row.id] ?? const []),
     ];
@@ -108,7 +113,17 @@ class DriftRepaymentRepository implements RepaymentRepository {
                 (repayment) => OrderingTerm.desc(repayment.id),
               ]))
             .get();
-    final items = await _listItemsByRepaymentIds(rows.map((row) => row.id));
+    final currencyByRepaymentId = <String, Currency>{};
+    for (final row in rows) {
+      currencyByRepaymentId[row.id] = await _currencyForTarget(
+        RepaymentTargetType.fromCode(row.targetType),
+        row.targetId,
+      );
+    }
+    final items = await _listItemsByRepaymentIds(
+      rows.map((row) => row.id),
+      currencyByRepaymentId: currencyByRepaymentId,
+    );
     final billRepayments = [
       for (final row in rows)
         _mapRepayment(
@@ -134,7 +149,17 @@ class DriftRepaymentRepository implements RepaymentRepository {
                 (item) => OrderingTerm.asc(item.id),
               ]))
             .get();
-    return rows.map(_mapItem).toList();
+    if (rows.isEmpty) return const [];
+    final repayment = await (_database.select(
+      _database.repayments,
+    )..where((row) => row.id.equals(repaymentId))).getSingleOrNull();
+    final currency = repayment == null
+        ? defaultInputCurrency
+        : await _currencyForTarget(
+            RepaymentTargetType.fromCode(repayment.targetType),
+            repayment.targetId,
+          );
+    return rows.map((row) => _mapItem(row, currency)).toList();
   }
 
   @override
@@ -147,7 +172,9 @@ class DriftRepaymentRepository implements RepaymentRepository {
                 (item) => OrderingTerm.asc(item.id),
               ]))
             .get();
-    return rows.map(_mapItem).toList();
+    final currencyByBillItemId = await _currencyForBillItems({billItemId});
+    final currency = currencyByBillItemId[billItemId] ?? defaultInputCurrency;
+    return rows.map((row) => _mapItem(row, currency)).toList();
   }
 
   @override
@@ -167,14 +194,34 @@ class DriftRepaymentRepository implements RepaymentRepository {
       ..where(item.billItemId.isIn(ids))
       ..groupBy([item.billItemId]);
     final rows = await query.get();
+    final currencyByBillItemId = await _currencyForBillItems({
+      for (final row in rows)
+        if (row.read(item.billItemId) case final String billItemId) billItemId,
+    });
     return {
       for (final row in rows)
         if (row.read(item.billItemId) case final String billItemId)
           billItemId: RepaymentAmountBreakdown(
-            principal: Money(minorUnits: row.read(principal) ?? 0),
-            interest: Money(minorUnits: row.read(interest) ?? 0),
-            fee: Money(minorUnits: row.read(fee) ?? 0),
-            discount: Money(minorUnits: row.read(discount) ?? 0),
+            principal: Money(
+              minorUnits: row.read(principal) ?? 0,
+              currency:
+                  currencyByBillItemId[billItemId] ?? defaultInputCurrency,
+            ),
+            interest: Money(
+              minorUnits: row.read(interest) ?? 0,
+              currency:
+                  currencyByBillItemId[billItemId] ?? defaultInputCurrency,
+            ),
+            fee: Money(
+              minorUnits: row.read(fee) ?? 0,
+              currency:
+                  currencyByBillItemId[billItemId] ?? defaultInputCurrency,
+            ),
+            discount: Money(
+              minorUnits: row.read(discount) ?? 0,
+              currency:
+                  currencyByBillItemId[billItemId] ?? defaultInputCurrency,
+            ),
           ),
     };
   }
@@ -231,8 +278,9 @@ class DriftRepaymentRepository implements RepaymentRepository {
   }
 
   Future<Map<String, List<RepaymentItem>>> _listItemsByRepaymentIds(
-    Iterable<String> repaymentIds,
-  ) async {
+    Iterable<String> repaymentIds, {
+    required Map<String, Currency> currencyByRepaymentId,
+  }) async {
     final ids = repaymentIds.toSet();
     if (ids.isEmpty) return const {};
     final rows =
@@ -247,7 +295,12 @@ class DriftRepaymentRepository implements RepaymentRepository {
     for (final row in rows) {
       result
           .putIfAbsent(row.repaymentId, () => <RepaymentItem>[])
-          .add(_mapItem(row));
+          .add(
+            _mapItem(
+              row,
+              currencyByRepaymentId[row.repaymentId] ?? defaultInputCurrency,
+            ),
+          );
     }
     return result;
   }
@@ -294,18 +347,81 @@ class DriftRepaymentRepository implements RepaymentRepository {
     );
   }
 
-  RepaymentItem _mapItem(RepaymentItemRow row) {
+  RepaymentItem _mapItem(RepaymentItemRow row, Currency currency) {
     return RepaymentItem(
       id: row.id,
       repaymentId: row.repaymentId,
       billItemId: row.billItemId,
       allocated: RepaymentAmountBreakdown(
-        principal: Money(minorUnits: row.allocatedPrincipalMinor),
-        interest: Money(minorUnits: row.allocatedInterestMinor),
-        fee: Money(minorUnits: row.allocatedFeeMinor),
-        discount: Money(minorUnits: row.allocatedDiscountMinor),
+        principal: Money(
+          minorUnits: row.allocatedPrincipalMinor,
+          currency: currency,
+        ),
+        interest: Money(
+          minorUnits: row.allocatedInterestMinor,
+          currency: currency,
+        ),
+        fee: Money(minorUnits: row.allocatedFeeMinor, currency: currency),
+        discount: Money(
+          minorUnits: row.allocatedDiscountMinor,
+          currency: currency,
+        ),
       ),
       createdAt: row.createdAt,
     );
+  }
+
+  Future<Currency> _currencyForTarget(
+    RepaymentTargetType targetType,
+    String targetId,
+  ) async {
+    String? accountId;
+    switch (targetType) {
+      case RepaymentTargetType.bill:
+        accountId =
+            (await (_database.select(
+                  _database.bills,
+                )..where((row) => row.id.equals(targetId))).getSingleOrNull())
+                ?.accountId;
+      case RepaymentTargetType.contract:
+        accountId =
+            (await (_database.select(
+                  _database.installmentContracts,
+                )..where((row) => row.id.equals(targetId))).getSingleOrNull())
+                ?.liabilityAccountId;
+      case RepaymentTargetType.account:
+        accountId = targetId;
+    }
+    return accountId == null
+        ? defaultInputCurrency
+        : _currencyForAccount(accountId);
+  }
+
+  Future<Map<String, Currency>> _currencyForBillItems(
+    Set<String> billItemIds,
+  ) async {
+    if (billItemIds.isEmpty) return const {};
+    final rows = await (_database.select(_database.billItems).join([
+      innerJoin(
+        _database.bills,
+        _database.bills.id.equalsExp(_database.billItems.billId),
+      ),
+    ])..where(_database.billItems.id.isIn(billItemIds))).get();
+    final result = <String, Currency>{};
+    for (final row in rows) {
+      final item = row.readTable(_database.billItems);
+      final bill = row.readTable(_database.bills);
+      result[item.id] = await _currencyForAccount(bill.accountId);
+    }
+    return result;
+  }
+
+  Future<Currency> _currencyForAccount(String accountId) async {
+    final row = await (_database.select(
+      _database.accounts,
+    )..where((account) => account.id.equals(accountId))).getSingleOrNull();
+    return row == null
+        ? defaultInputCurrency
+        : Currency.parse(row.currencyCode);
   }
 }

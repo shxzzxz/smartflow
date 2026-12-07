@@ -23,6 +23,7 @@ final class _AmortizationFormWorkflow {
     await _service.createPlan(
       CreateAmortizationPlanCommand(
         bookId: state.bookId,
+        bookingRates: state.bookingRates,
         kind: kind,
         total: amount,
         fundingAllocations: resolved.funding,

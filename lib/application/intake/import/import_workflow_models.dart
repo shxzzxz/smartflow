@@ -1,5 +1,6 @@
 import '../../../domain/intake/import/import_models.dart';
 import '../../../domain/intake/import/import_persistence_models.dart';
+import '../../../core/money/currency.dart';
 
 enum ImportMappingAction { map, create, unresolved }
 
@@ -225,12 +226,14 @@ class ImportMappingCreation {
   const ImportMappingCreation({
     required this.name,
     required this.descriptor,
+    this.currency = defaultInputCurrency,
     this.pathSegments = const [],
     this.defaultParametersHint,
   });
 
   final String name;
   final ImportTargetDescriptor descriptor;
+  final Currency currency;
   final List<String> pathSegments;
   final String? defaultParametersHint;
 }

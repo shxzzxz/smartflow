@@ -1,6 +1,7 @@
 import '../../../../domain/ledger/entity/book.dart';
 
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/domain/ledger/entity/transaction_group.dart'
     show RefundSummary, AdvanceSummary;
 import 'package:smartflow/domain/ledger/entity/transaction_line.dart';
@@ -66,6 +67,8 @@ class TransactionReadModel {
     required this.occurredAt,
     DateTime? postedAt,
     required this.primaryAmount,
+    Money? baseAmount,
+    BookingRates? bookingRates,
     this.counterpartyId,
     this.counterpartyName,
     this.note,
@@ -79,7 +82,9 @@ class TransactionReadModel {
     List<TransactionReadModel> children = const [],
     RefundSummary? refundSummary,
     AdvanceSummary? advanceSummary,
-  }) : postedAt = postedAt ?? occurredAt,
+  }) : baseAmount = baseAmount ?? primaryAmount,
+       bookingRates = bookingRates ?? BookingRates.baseOnly,
+       postedAt = postedAt ?? occurredAt,
        lines = List.unmodifiable(lines),
        impactsByAccountId = Map.unmodifiable(impactsByAccountId),
        children = List.unmodifiable(children),
@@ -104,6 +109,8 @@ class TransactionReadModel {
       occurredAt: transaction.occurredAt,
       postedAt: transaction.postedAt,
       primaryAmount: transaction.primaryAmount,
+      baseAmount: transaction.baseAmount,
+      bookingRates: transaction.bookingRates,
       counterpartyId: transaction.counterpartyId,
       counterpartyName: counterpartyName,
       note: transaction.note,
@@ -127,6 +134,8 @@ class TransactionReadModel {
   final DateTime occurredAt;
   final DateTime postedAt;
   final Money primaryAmount;
+  final Money baseAmount;
+  final BookingRates bookingRates;
   final String? counterpartyId;
   final String? counterpartyName;
   final String? note;
@@ -156,6 +165,8 @@ class TransactionReadModel {
       occurredAt: occurredAt,
       postedAt: postedAt,
       primaryAmount: primaryAmount,
+      baseAmount: baseAmount,
+      bookingRates: bookingRates,
       counterpartyId: counterpartyId,
       counterpartyName: counterpartyName,
       note: note,
@@ -187,8 +198,15 @@ class TransactionReadModel {
         line.role == TransactionRole.advanceExpenseCategory,
   );
 
-  Money amountOf(TransactionRole role) =>
-      linesOf(role).fold(Money.zero(), (total, line) => total + line.amount);
+  Money amountOf(TransactionRole role) {
+    final matches = linesOf(role);
+    return matches.fold(
+      Money.zero(
+        matches.firstOrNull?.amount.currency ?? primaryAmount.currency,
+      ),
+      (total, line) => total + line.amount,
+    );
+  }
 
   String? accountOf(TransactionRole role) =>
       linesOf(role).firstOrNull?.accountId;

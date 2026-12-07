@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/service/installment/calculator/installment_metrics.dart';
 import 'package:smartflow/domain/credit/service/installment/installment_plan_engine.dart';
@@ -48,6 +49,35 @@ void main() {
     expect(result.xirr, closeTo(0, 1e-9));
     expect(result.totalRepayment, const Money(minorUnits: 100000));
   });
+
+  test('returns metric amounts in the principal currency', () {
+    final result = calculator.compute(
+      principal: const Money(minorUnits: 100000, currency: Currency.usd),
+      borrowingDate: DateTime(2026, 1, 1),
+      plan: [
+        InstallmentSchedulePlanEntry(
+          periodNo: 1,
+          expectedRepaymentDate: DateTime(2027, 1, 1),
+          expectedPrincipal: const Money(
+            minorUnits: 100000,
+            currency: Currency.usd,
+          ),
+          expectedInterest: Money.zero(Currency.usd),
+          expectedFee: const Money(minorUnits: 500, currency: Currency.usd),
+        ),
+      ],
+    );
+
+    expect(
+      result.totalRepayment,
+      const Money(minorUnits: 100500, currency: Currency.usd),
+    );
+    expect(
+      result.totalFee,
+      const Money(minorUnits: 500, currency: Currency.usd),
+    );
+  });
+
   final principal = const Money(minorUnits: 10000);
   final borrowingDate = DateTime(2026, 1, 1);
 

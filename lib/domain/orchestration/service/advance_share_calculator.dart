@@ -68,9 +68,13 @@ class AdvanceShareCalculator implements AdvanceSharePolicy {
     String? excludingRefundTransactionId,
   }) {
     final parent = group.parentTransaction;
+    final zero = Money.zero(parent.primaryAmount.currency);
+    if (refundAmount.currency != zero.currency) {
+      throw ArgumentError('Refund and advance currencies must match.');
+    }
     if (parent.businessPurpose != BusinessPurpose.advance) {
       return AdvanceRefundSplit(
-        selfBorneAmount: Money.zero(),
+        selfBorneAmount: zero,
         advanceAmount: refundAmount,
         selfBorneAllocations: const [],
       );
@@ -86,11 +90,10 @@ class AdvanceShareCalculator implements AdvanceSharePolicy {
               child.id != excludingRefundTransactionId,
         )
         .fold(
-          Money.zero(),
+          zero,
           (total, child) =>
               total +
-              (child.amountOf(TransactionRole.advanceSelfBorne) ??
-                  Money.zero()),
+              (child.amountOf(TransactionRole.advanceSelfBorne) ?? zero),
         );
     final total = parentTotal ?? parent.primaryAmount;
     final remainingTotal = total - previouslyRefundedTotal;
@@ -119,16 +122,18 @@ class AdvanceShareCalculator implements AdvanceSharePolicy {
           );
     final aaSelfBorneRefund = _nonNegative(currentSelfBorne - nextSelfBorne);
     final proportionalSelfBorneRefund = remainingTotal.minorUnits <= 0
-        ? Money.zero()
+        ? zero
         : Money(
+            currency: total.currency,
             minorUnits:
-                refundAmount.minorUnits *
-                currentSelfBorne.minorUnits ~/
-                remainingTotal.minorUnits,
+                (BigInt.from(refundAmount.minorUnits) *
+                        BigInt.from(currentSelfBorne.minorUnits) ~/
+                        BigInt.from(remainingTotal.minorUnits))
+                    .toInt(),
           );
     final selfBorneAmount = _clampMoney(
       participants == null ? proportionalSelfBorneRefund : aaSelfBorneRefund,
-      min: Money.zero(),
+      min: zero,
       max: refundAmount,
     );
     return AdvanceRefundSplit(
@@ -161,7 +166,10 @@ class AdvanceShareCalculator implements AdvanceSharePolicy {
   Money _aaAdvanceAmount({required Money total, required int peopleCount}) {
     final people = peopleCount.clamp(2, 99).toInt();
     final perPersonMinorUnits = (total.minorUnits + people - 1) ~/ people;
-    return Money(minorUnits: perPersonMinorUnits * (people - 1));
+    return Money(
+      currency: total.currency,
+      minorUnits: perPersonMinorUnits * (people - 1),
+    );
   }
 
   Money _aaSelfBorneAmount({required Money total, required int peopleCount}) {
@@ -175,7 +183,7 @@ class AdvanceShareCalculator implements AdvanceSharePolicy {
     required List<AccountAmountAllocation> allocations,
   }) {
     if (amount.minorUnits <= 0 || allocations.isEmpty) return const [];
-    final baseTotal = sumAllocations(allocations);
+    final baseTotal = sumAllocations(allocations, currency: amount.currency);
     if (baseTotal.minorUnits <= 0) return const [];
 
     final result = <AccountAmountAllocation>[];
@@ -185,15 +193,16 @@ class AdvanceShareCalculator implements AdvanceSharePolicy {
       final isLast = index == allocations.length - 1;
       final allocated = isLast
           ? remaining
-          : (amount.minorUnits *
-                    allocation.amount.minorUnits ~/
-                    baseTotal.minorUnits)
+          : (BigInt.from(amount.minorUnits) *
+                    BigInt.from(allocation.amount.minorUnits) ~/
+                    BigInt.from(baseTotal.minorUnits))
+                .toInt()
                 .clamp(0, remaining);
       if (allocated > 0) {
         result.add(
           AccountAmountAllocation(
             accountId: allocation.accountId,
-            amount: Money(minorUnits: allocated),
+            amount: Money(currency: amount.currency, minorUnits: allocated),
           ),
         );
       }
@@ -203,7 +212,7 @@ class AdvanceShareCalculator implements AdvanceSharePolicy {
   }
 
   Money _nonNegative(Money value) {
-    return value.minorUnits < 0 ? Money.zero() : value;
+    return value.minorUnits < 0 ? Money.zero(value.currency) : value;
   }
 
   Money _clampMoney(Money value, {required Money min, required Money max}) {

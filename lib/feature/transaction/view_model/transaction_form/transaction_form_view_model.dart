@@ -8,6 +8,8 @@ import '../../../../application/ledger/ledger_query_api.dart';
 import '../../../../application/orchestration/orchestration_command_api.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/money/money.dart';
+import '../../../../core/money/booking_rates.dart';
+import '../../../../core/money/currency.dart';
 import '../../../../core/patch/patch.dart';
 import '../../../../core/text/text_normalizer.dart';
 import '../../../../domain/ledger/valobj/ledger_error_code.dart';
@@ -241,6 +243,16 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
     );
     return AsyncValue.data(
       _initializedState ??= TransactionFormState.fromEditSnapshot(
+        transferOutgoing: detail.businessPurpose == BusinessPurpose.transfer
+            ? transactionAllocationsOf(detail, TransactionRole.settlementOut)
+            : const [],
+        transferIncoming: detail.businessPurpose == BusinessPurpose.transfer
+            ? transactionAllocationsOf(detail, TransactionRole.settlementIn)
+            : const [],
+        bookingRates: detail.bookingRates,
+        incomingPrincipal: detail.businessPurpose == BusinessPurpose.transfer
+            ? detail.amountOf(TransactionRole.settlementIn)
+            : null,
         bookId: detail.bookId,
         snapshot: snapshot,
         accountOptions: accountOptions,
@@ -257,6 +269,8 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
       _update((current) => current.copyWith(bookId: bookId));
 
   Future<SubmitOutcome> submit({
+    BookingRates? bookingRates,
+    String? incomingText,
     required String amountText,
     required String noteText,
     String? feeText,
@@ -264,7 +278,7 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
     ConsumptionInstallmentConfiguration? consumptionInstallment,
     AmortizationConfigurationDraft? amortizationConfiguration,
   }) async {
-    final current = state.asData?.value;
+    var current = state.asData?.value;
     if (current == null) return _invalidCommand('交易表单尚未加载');
     if (_fromRecognition && current.entryMode == TransactionEntryMode.normal) {
       final settlementId = current.mode == TransactionFormMode.expense
@@ -295,9 +309,54 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
         return _invalidCommand('请选择转出和转入账户');
       }
     }
-    final amount = _parsePositiveAmount(amountText);
-    if (amount == null) {
+    final unit = current.originalCurrency;
+    final amount = Money.tryParse(amountText, currency: unit);
+    if (amount == null || amount.minorUnits <= 0) {
       return _invalidCommand('请输入有效金额');
+    }
+    if (current.mode != TransactionFormMode.transfer &&
+        unit != ledgerBaseCurrency) {
+      final rates = bookingRates ?? current.bookingRates;
+      if (rates?.rates[unit] == null) {
+        return _invalidCommand('缺少 ${unit.code}→${ledgerBaseCurrency.code} 汇率');
+      }
+      current = current.copyWith(bookingRates: rates);
+    }
+    if (current.mode == TransactionFormMode.transfer) {
+      final other = current.transferCurrency(incoming: true);
+      final incoming = other == unit
+          ? amount
+          : Money.tryParse(incomingText, currency: other);
+      if (incoming == null || incoming.minorUnits <= 0) {
+        return _invalidCommand('请输入实际到账金额（${other.code}）');
+      }
+      final rates =
+          bookingRates ?? current.bookingRates ?? BookingRates.baseOnly;
+      for (final (rows, total, label) in [
+        (current.transferOutgoing, amount, '转出'),
+        (current.transferIncoming, incoming, '转入'),
+      ]) {
+        if (rows.isNotEmpty &&
+            (rows.any(
+                  (r) =>
+                      r.amount.currency != total.currency ||
+                      r.amount.minorUnits <= 0,
+                ) ||
+                sumAllocations(rows) != total)) {
+          return _invalidCommand(
+            '$label 分配合计必须等于 ${total.format()} ${total.currency.code}',
+          );
+        }
+      }
+      for (final c in {unit, other}) {
+        if (rates.rates[c] == null) {
+          return _invalidCommand('缺少 ${c.code}→${ledgerBaseCurrency.code} 汇率');
+        }
+      }
+      current = current.copyWith(
+        bookingRates: rates,
+        incomingPrincipal: incoming,
+      );
     }
     final effectiveAmortizationConfiguration = current.isAmortization
         ? amortizationConfiguration ??
@@ -310,9 +369,9 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
         feeText != null) {
       final trimmedFee = feeText.trim();
       if (trimmedFee.isEmpty) {
-        feeAmount = Money.zero();
+        feeAmount = Money.zero(unit);
       } else {
-        final parsedFee = Money.tryParse(trimmedFee);
+        final parsedFee = Money.tryParse(trimmedFee, currency: unit);
         if (parsedFee == null || parsedFee.minorUnits < 0) {
           return _invalidCommand('请输入有效手续费');
         }
@@ -323,9 +382,9 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
     if (current.mode == TransactionFormMode.transfer && discountText != null) {
       final trimmedDiscount = discountText.trim();
       if (trimmedDiscount.isEmpty) {
-        discountAmount = Money.zero();
+        discountAmount = Money.zero(unit);
       } else {
-        final parsedDiscount = Money.tryParse(trimmedDiscount);
+        final parsedDiscount = Money.tryParse(trimmedDiscount, currency: unit);
         if (parsedDiscount == null || parsedDiscount.minorUnits < 0) {
           return _invalidCommand('请输入有效优惠');
         }
@@ -336,12 +395,15 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
       }
     }
     final actualOutflow =
-        amount + (feeAmount ?? Money.zero()) - (discountAmount ?? Money.zero());
+        amount +
+        (feeAmount ?? Money.zero(unit)) -
+        (discountAmount ?? Money.zero(unit));
     if (current.mode == TransactionFormMode.transfer &&
         actualOutflow.minorUnits <= 0) {
       return _invalidCommand('实际扣款必须大于 0');
     }
 
+    final submitted = current;
     _update((current) => current.copyWith(submitting: true));
     try {
       return await guardSubmit(_logger, 'Transaction form submit', () async {
@@ -357,7 +419,7 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
         final editTransactionId = _editTransactionId;
         if (editTransactionId == null) {
           await workflow.create(
-            state: current,
+            state: submitted,
             amount: amount,
             feeAmount: feeAmount,
             discountAmount: discountAmount,
@@ -367,7 +429,7 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
           );
         } else {
           await workflow.edit(
-            state: current,
+            state: submitted,
             transactionId: editTransactionId,
             amortizationPlanId: _editAmortizationPlanId,
             amount: amount,
@@ -481,10 +543,5 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
       LedgerErrorCode.transactionInvalidCommand,
       message: message,
     );
-  }
-
-  Money? _parsePositiveAmount(String value) {
-    final money = Money.tryParse(value);
-    return money != null && money.minorUnits > 0 ? money : null;
   }
 }

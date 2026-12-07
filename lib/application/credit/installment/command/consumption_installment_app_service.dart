@@ -115,11 +115,11 @@ class ConsumptionInstallmentAppServiceImpl
         );
       }
       final categoryTotal = command.categoryAllocations.fold<Money>(
-        Money.zero(),
+        Money.zero(command.amount.currency),
         (sum, allocation) => sum + allocation.amount,
       );
       final settlementTotal = command.settlementAllocations.fold<Money>(
-        Money.zero(),
+        Money.zero(command.amount.currency),
         (sum, allocation) => sum + allocation.amount,
       );
       if (categoryTotal != command.amount) {
@@ -324,7 +324,8 @@ class ConsumptionInstallmentAppServiceImpl
         );
         return ConsumptionInstallmentRefundResult(
           refundTransactionId: command.transactionId,
-          principalReduction: existing?.principal ?? Money.zero(),
+          principalReduction:
+              existing?.principal ?? Money.zero(contract.principal.currency),
         );
       }
 
@@ -368,7 +369,8 @@ class ConsumptionInstallmentAppServiceImpl
           note: command.note == null ? null : Patch<String?>.set(command.note),
         ),
       );
-      final previousPrincipal = existing?.principal ?? Money.zero();
+      final previousPrincipal =
+          existing?.principal ?? Money.zero(contract.principal.currency);
       final changesPlan =
           previousPrincipal != principal ||
           existing?.occurredAt != null && existing!.occurredAt != occurredAt;
@@ -453,6 +455,7 @@ class ConsumptionInstallmentAppServiceImpl
       refundDate: refundDate,
       rows: rows,
       paidPrincipalByScheduleId: paidBySchedule,
+      currency: contract.principal.currency,
     );
   }
 
@@ -512,6 +515,7 @@ class ConsumptionInstallmentAppServiceImpl
             0,
             (sum, allocation) => sum + allocation.amount.minorUnits,
           ),
+      currency: contract.principal.currency,
     );
   }
 

@@ -121,8 +121,14 @@ class CreditDebtBucketService {
                   schedule.expectedPrincipal.minorUnits),
         );
     return CreditDebtBuckets(
-      billDebt: Money(minorUnits: billDebt),
-      futureContractDebt: Money(minorUnits: futureContractDebt),
+      billDebt: Money(
+        minorUnits: billDebt,
+        currency: liabilityBalance.currency,
+      ),
+      futureContractDebt: Money(
+        minorUnits: futureContractDebt,
+        currency: liabilityBalance.currency,
+      ),
       unattributedDebt: unattributedDebt(
         liabilityBalance: liabilityBalance,
         pendingContractPrincipalMinor: pendingContractPrincipal,
@@ -147,7 +153,10 @@ class CreditDebtBucketService {
             allocatedByItemId[item.id]?.principal.minorUnits ?? 0,
       );
     }
-    return Money(minorUnits: total);
+    final currency =
+        outstandingItems.firstOrNull?.expectedPrincipal.currency ??
+        bill.currency;
+    return Money(minorUnits: total, currency: currency);
   }
 
   int remainingPrincipalForBillItem(
@@ -229,6 +238,7 @@ class CreditDebtBucketService {
           liabilityBalance.minorUnits -
           pendingContractPrincipalMinor -
           pendingBillConsumptionPrincipalMinor,
+      currency: liabilityBalance.currency,
     );
   }
 }

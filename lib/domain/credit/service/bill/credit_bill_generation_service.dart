@@ -1,5 +1,6 @@
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/id/id_generator.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
 import 'package:smartflow/domain/credit/entity/credit_liability_account.dart';
@@ -9,6 +10,7 @@ import 'package:smartflow/domain/credit/port/bill_repository.dart';
 import 'package:smartflow/domain/credit/port/bill_generation_suppression_repository.dart';
 import 'package:smartflow/domain/credit/port/credit_account_repository.dart';
 import 'package:smartflow/domain/credit/port/credit_bill_source_repository.dart';
+import 'package:smartflow/domain/credit/port/credit_ledger_port.dart';
 import 'package:smartflow/domain/credit/port/installment_repository.dart';
 import 'package:smartflow/domain/credit/port/repayment_repository.dart';
 import 'package:smartflow/domain/credit/service/settlement/settlement_judgement_service.dart';
@@ -46,6 +48,7 @@ class CreditBillGenerationService {
     required BillRepository bills,
     required BillGenerationSuppressionRepository suppressions,
     required CreditBillSourceRepository billSources,
+    this.ledger,
     required IdGenerator idGenerator,
     SettlementJudgementService judgement = const SettlementJudgementService(),
     DateTime Function()? now,
@@ -65,6 +68,7 @@ class CreditBillGenerationService {
   final BillRepository _bills;
   final BillGenerationSuppressionRepository _suppressions;
   final CreditBillSourceRepository _billSources;
+  final CreditLedgerPort? ledger;
   final IdGenerator _idGenerator;
   final SettlementJudgementService _judgement;
   final DateTime Function()? _now;
@@ -413,6 +417,12 @@ class CreditBillGenerationService {
     final allocated = await _repayments.aggregateItemsByBillItemIds(
       bill.items.map((item) => item.id),
     );
+    final ledgerAccount = await ledger?.findAccount(bill.accountId);
+    final currency =
+        ledgerAccount?.balance.currency ??
+        contracts.firstOrNull?.principal.currency ??
+        account.creditLimit?.currency ??
+        defaultInputCurrency;
     final existingByScheduleId = {
       for (final item in bill.items)
         if (item.scheduleId != null) item.scheduleId!: item,
@@ -437,9 +447,9 @@ class CreditBillGenerationService {
           startInclusive: source.window.startInclusive,
           endInclusive: source.window.endInclusive,
           repaymentDate: source.repaymentDate,
-          expectedPrincipal: Money(minorUnits: principal),
-          expectedInterest: Money.zero(),
-          expectedFee: Money.zero(),
+          expectedPrincipal: Money(minorUnits: principal, currency: currency),
+          expectedInterest: Money.zero(currency),
+          expectedFee: Money.zero(currency),
           status: _statusFor(
             itemId: itemId,
             expectedPrincipalMinor: principal,

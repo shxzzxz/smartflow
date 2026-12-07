@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../app/provider.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../core/error/app_exception.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/credit/valobj/credit_error_code.dart';
 import '../../shared/view_model/action_guard.dart';
@@ -60,6 +61,7 @@ class LoanConfigurationState {
     this.productName,
     this.productId,
     this.installment,
+    this.currency = defaultInputCurrency,
   });
 
   final DateTime borrowingDate;
@@ -68,6 +70,7 @@ class LoanConfigurationState {
   final String? productName;
   final String? productId;
   final InstallmentConfigurationDraft? installment;
+  final Currency currency;
 
   bool get canSelectProduct => installment?.basicInfoReadOnly != true;
   bool get canUseCalculatorActions => !selection && installment == null;
@@ -81,6 +84,7 @@ class LoanConfigurationState {
     bool? advanced,
     String? productName,
     String? productId,
+    Currency? currency,
   }) => LoanConfigurationState(
     borrowingDate: borrowingDate ?? this.borrowingDate,
     terms: terms ?? this.terms,
@@ -89,6 +93,7 @@ class LoanConfigurationState {
     productName: productName ?? this.productName,
     productId: productId ?? this.productId,
     installment: installment,
+    currency: currency ?? this.currency,
   );
 }
 
@@ -116,6 +121,10 @@ class LoanConfigurationViewModel extends _$LoanConfigurationViewModel {
       productName: installment?.productName ?? initial?.productName,
       productId: installment?.productId,
       installment: installment,
+      currency:
+          installment?.principal?.currency ??
+          initial?.principal.currency ??
+          defaultInputCurrency,
     );
   }
 
@@ -176,14 +185,17 @@ class LoanConfigurationViewModel extends _$LoanConfigurationViewModel {
   ) => guardUiAction(_logger, 'Confirm installment configuration', () async {
     final current = state;
     final initial = current.installment!;
-    final principal = Money.tryParse(principalText.trim());
+    final principal = Money.tryParse(
+      principalText.trim(),
+      currency: state.currency,
+    );
     if (principal == null || principal.minorUnits <= 0) {
       throw BusinessException(
         CreditErrorCode.contractInvalidCommand,
         message: '请输入有效本金',
       );
     }
-    current.terms.contractTerms();
+    current.terms.contractTerms(currency: current.currency);
     return InstallmentConfigurationDraft(
       principal: principal,
       borrowingDate: current.borrowingDate,
@@ -196,7 +208,10 @@ class LoanConfigurationViewModel extends _$LoanConfigurationViewModel {
 
   Future<UiActionOutcome<LoanConfiguration>> submit(String principalText) =>
       guardUiAction(_logger, 'Calculate loan configuration', () async {
-        final principal = Money.tryParse(principalText.trim());
+        final principal = Money.tryParse(
+          principalText.trim(),
+          currency: state.currency,
+        );
         if (principal == null || principal.minorUnits <= 0) {
           throw BusinessException(
             CreditErrorCode.contractInvalidCommand,
@@ -204,7 +219,9 @@ class LoanConfigurationViewModel extends _$LoanConfigurationViewModel {
           );
         }
         final current = state;
-        final terms = current.terms.contractTerms().planTerms(
+        final terms = current.terms
+            .contractTerms(currency: current.currency)
+            .planTerms(
           principal,
           current.borrowingDate,
         );

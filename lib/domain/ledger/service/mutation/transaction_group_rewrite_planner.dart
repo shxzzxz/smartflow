@@ -162,6 +162,7 @@ class TransactionGroupRewritePlanner {
     );
     final candidate = _postingEngine.createRefund(
       instruction: RefundInstruction(
+        bookingRates: instruction.bookingRates,
         parentTransactionId: parent.id,
         amount: instruction.amount,
         categoryAllocations: categories,
@@ -194,6 +195,7 @@ class TransactionGroupRewritePlanner {
     }
     final candidate = _postingEngine.createAdvanceCollection(
       instruction: AdvanceCollectionInstruction(
+        bookingRates: child.bookingRates,
         advanceTransactionId: parent.id,
         amount: child.primaryAmount,
         receivableAccountId: parentInstruction.receivableAccountId,
@@ -247,6 +249,7 @@ class TransactionGroupRewritePlanner {
         : null;
     final candidate = _postingEngine.createAdvanceSettlement(
       instruction: AdvanceSettlementInstruction(
+        bookingRates: child.bookingRates,
         advanceTransactionId: parent.id,
         actualReceivedAmount: actual,
         receivableAccountId: parentInstruction.receivableAccountId,

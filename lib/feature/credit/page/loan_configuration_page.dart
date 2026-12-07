@@ -153,11 +153,13 @@ class _LoanConfigurationPageState extends ConsumerState<LoanConfigurationPage>
                             if (state.installment?.basicInfoReadOnly == true)
                               LoanBasicInfoFields.readOnly(
                                 principal: state.installment!.principal!,
+                                currency: state.currency,
                                 borrowingDate: state.borrowingDate,
                               )
                             else
                               LoanBasicInfoFields(
                                 principalController: _principalController,
+                                currency: state.currency,
                                 borrowingDate: state.borrowingDate,
                                 onBorrowingDateChanged:
                                     notifier.setBorrowingDate,
@@ -166,6 +168,7 @@ class _LoanConfigurationPageState extends ConsumerState<LoanConfigurationPage>
                         ),
                       ),
                       InstallmentTermsEditor(
+                        currency: state.currency,
                         mode: state.installment == null
                             ? InstallmentTermsEditorMode.calculator
                             : InstallmentTermsEditorMode.contract,

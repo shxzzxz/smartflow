@@ -28,7 +28,7 @@ class FeeAllocationHandler {
         rounding,
         tailDifference: tailDifference,
       ))
-        Money(minorUnits: minor),
+        Money(minorUnits: minor, currency: fee.currency),
     ];
   }
 }

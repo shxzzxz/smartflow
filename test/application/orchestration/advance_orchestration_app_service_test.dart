@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
@@ -527,6 +528,7 @@ class _FakeLedgerPort implements AdvanceLedgerPort {
 
   @override
   Future<String> postExpense({
+    BookingRates? bookingRates,
     String? bookId,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -546,6 +548,7 @@ class _FakeLedgerPort implements AdvanceLedgerPort {
 
   @override
   Future<String> postAdvance({
+    BookingRates? bookingRates,
     String? bookId,
     required Money amount,
     required Money advanceAmount,
@@ -578,6 +581,7 @@ class _FakeLedgerPort implements AdvanceLedgerPort {
 
   @override
   Future<String> postAdvanceCollection({
+    BookingRates? bookingRates,
     String? bookId,
     required Money amount,
     required String? advanceTransactionId,
@@ -595,6 +599,7 @@ class _FakeLedgerPort implements AdvanceLedgerPort {
 
   @override
   Future<String> postAdvanceSettlement({
+    BookingRates? bookingRates,
     String? bookId,
     required Money actualReceivedAmount,
     required String? advanceTransactionId,
@@ -614,6 +619,7 @@ class _FakeLedgerPort implements AdvanceLedgerPort {
 
   @override
   Future<String> rewriteAdvance({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required Money advanceAmount,
@@ -641,6 +647,7 @@ class _FakeLedgerPort implements AdvanceLedgerPort {
 
   @override
   Future<String> rewriteExpense({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,

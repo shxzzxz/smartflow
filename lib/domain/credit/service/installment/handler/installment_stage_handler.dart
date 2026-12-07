@@ -130,7 +130,11 @@ class InstallmentStageHandler {
         );
         allocation = reduction.allocation;
         balance -=
-            allocation.principal + Money(minorUnits: reduction.reductionMinor);
+            allocation.principal +
+            Money(
+              minorUnits: reduction.reductionMinor,
+              currency: allocation.principal.currency,
+            );
         if (target.minorUnits > balance.minorUnits) target = balance;
         projection = null;
         changed = true;

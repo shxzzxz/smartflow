@@ -1,6 +1,7 @@
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/id/id_generator.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/entity/transaction.dart';
@@ -78,6 +79,7 @@ class AdvanceOrchestrationAppServiceImpl
       switch (command.target) {
         case OrdinaryExpenseSceneTarget():
           return _ledger.postExpense(
+            bookingRates: command.bookingRates,
             bookId: command.bookId,
             amount: command.amount,
             categoryAllocations: command.categoryAllocations,
@@ -98,6 +100,7 @@ class AdvanceOrchestrationAppServiceImpl
         ):
           return _createAdvance(
             CreateAdvanceWorkflowCommand(
+              bookingRates: command.bookingRates,
               bookId: command.bookId,
               amount: command.amount,
               scenario: scenario,
@@ -123,6 +126,7 @@ class AdvanceOrchestrationAppServiceImpl
         ):
           return _createAdvance(
             CreateAdvanceWorkflowCommand(
+              bookingRates: command.bookingRates,
               bookId: command.bookId,
               amount: command.amount,
               scenario: scenario,
@@ -159,6 +163,7 @@ class AdvanceOrchestrationAppServiceImpl
       categoryAllocations: command.categoryAllocations,
     );
     return _ledger.postAdvance(
+      bookingRates: command.bookingRates,
       bookId: command.bookId,
       amount: command.amount,
       advanceAmount: split.advanceAmount,
@@ -225,6 +230,7 @@ class AdvanceOrchestrationAppServiceImpl
       return _editLoadedExpenseScene(
         group: group,
         command: EditExpenseSceneWorkflowCommand(
+          bookingRates: command.bookingRates,
           transactionId: command.transactionId,
           target: target,
           amount: amount,
@@ -276,6 +282,7 @@ class AdvanceOrchestrationAppServiceImpl
           throw BusinessException(AdvanceErrorCode.conversionNotAllowed);
         }
         final transactionId = await _ledger.rewriteExpense(
+          bookingRates: command.bookingRates,
           transactionId: command.transactionId,
           amount: amount,
           categoryAllocations: categoryAllocations,
@@ -305,6 +312,7 @@ class AdvanceOrchestrationAppServiceImpl
           throw BusinessException(AdvanceErrorCode.conversionNotAllowed);
         }
         return _rewriteAdvanceScene(
+          bookingRates: command.bookingRates,
           group: group,
           parent: parent,
           currentCase: currentCase,
@@ -331,6 +339,7 @@ class AdvanceOrchestrationAppServiceImpl
           throw BusinessException(AdvanceErrorCode.conversionNotAllowed);
         }
         return _rewriteAdvanceScene(
+          bookingRates: command.bookingRates,
           group: group,
           parent: parent,
           currentCase: currentCase,
@@ -352,6 +361,7 @@ class AdvanceOrchestrationAppServiceImpl
   }
 
   Future<String> _rewriteAdvanceScene({
+    required BookingRates? bookingRates,
     required TransactionGroup group,
     required Transaction parent,
     required AdvanceCase? currentCase,
@@ -413,6 +423,7 @@ class AdvanceOrchestrationAppServiceImpl
               .selfBorneAllocations,
     };
     return _ledger.rewriteAdvance(
+      bookingRates: bookingRates,
       transactionId: parent.id,
       amount: amount,
       advanceAmount: split.advanceAmount,
@@ -440,6 +451,7 @@ class AdvanceOrchestrationAppServiceImpl
         command.advanceTransactionId,
       );
       return _ledger.postAdvanceCollection(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         amount: command.amount,
         advanceTransactionId: command.advanceTransactionId,
@@ -463,6 +475,7 @@ class AdvanceOrchestrationAppServiceImpl
         command.advanceTransactionId,
       );
       return _ledger.postAdvanceSettlement(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         actualReceivedAmount: command.actualReceivedAmount,
         advanceTransactionId: command.advanceTransactionId,
@@ -492,6 +505,7 @@ class AdvanceOrchestrationAppServiceImpl
       }
       final ownership = _ownership(await _requireCaseForGroup(group));
       return _ledger.rewriteAdvanceCollection(
+        bookingRates: command.bookingRates,
         transactionId: command.transactionId,
         amount: command.amount ?? transaction.primaryAmount,
         receivableAccountId: receivableAccountId,
@@ -528,6 +542,7 @@ class AdvanceOrchestrationAppServiceImpl
               0) >
           0;
       return _ledger.rewriteAdvanceSettlement(
+        bookingRates: command.bookingRates,
         transactionId: command.transactionId,
         actualReceivedAmount:
             command.actualReceivedAmount ?? transaction.primaryAmount,
@@ -564,6 +579,7 @@ class AdvanceOrchestrationAppServiceImpl
         aaPeopleCount: advanceCase.aaPeopleCount,
       );
       return _ledger.postRefund(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         parentTransactionId: command.parentTransactionId,
         amount: command.amount,

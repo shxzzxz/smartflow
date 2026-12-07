@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../application/credit/credit_command_api.dart' as credit;
 import '../../../application/ledger/ledger_query_api.dart';
+import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/radius.dart';
@@ -18,6 +20,7 @@ import 'package:smartflow/widget/business/finance/money_input.dart';
 import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/bill_repayment_allocation.dart';
+import '../presentation/repayment_booking_rate_input.dart';
 import '../presentation/bill_repayment_presentation.dart';
 import '../view_model/bill_repayment_form_view_model.dart';
 import '../widget/repayment_form_fields.dart';
@@ -50,6 +53,7 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
   final _feeController = TextEditingController();
   final _discountController = TextEditingController();
   final _noteController = TextEditingController();
+  BookingRates? _bookingRates;
   late final Listenable _amountControllers;
   bool _controllersHydrated = false;
 
@@ -139,6 +143,7 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
       interestText: _interestController.text,
       feeText: _feeController.text,
       discountText: _discountController.text,
+      currency: state.currency,
     );
     final warning = review?.warningMessage;
 
@@ -160,8 +165,24 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
                 interestController: _interestController,
                 feeController: _feeController,
                 discountController: _discountController,
-                principalValidator: validateOptionalNonNegativeMoneyText,
+                currency: state.currency,
+                principalValidator: (value) =>
+                    validateOptionalNonNegativeMoneyText(
+                      value,
+                      currency: state.currency,
+                    ),
               ),
+              if (state.createTransaction && state.editingRepaymentId == null)
+                RepaymentBookingRateInput(
+                  currency: state.currency,
+                  amountControllers: [
+                    _principalController,
+                    _interestController,
+                    _feeController,
+                  ],
+                  discountController: _discountController,
+                  onSaved: (rates) => _bookingRates = rates,
+                ),
               DropdownPlainFormRow<BillRepaymentAllocationMode>(
                 label: '分摊方式',
                 value: state.allocationMode,
@@ -255,7 +276,7 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
           AppSubmitButton(
             label: '保存',
             loading: state.submitting,
-            onPressed: () => _submit(provider),
+            onPressed: () => _submit(provider, state),
           ),
         ],
       ),
@@ -289,7 +310,10 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
     onSelected(selected);
   }
 
-  Future<void> _submit(BillRepaymentFormViewModelProvider provider) async {
+  Future<void> _submit(
+    BillRepaymentFormViewModelProvider provider,
+    BillRepaymentFormState state,
+  ) async {
     final form = _formKey.currentState!;
     if (!form.validate()) return;
     form.save();
@@ -301,6 +325,12 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
           feeText: _feeController.text,
           discountText: _discountController.text,
           noteText: _noteController.text,
+          bookingRates:
+              state.createTransaction &&
+                  state.editingRepaymentId == null &&
+                  state.currency != ledgerBaseCurrency
+              ? _bookingRates
+              : null,
         );
     if (!mounted) return;
     switch (outcome) {
@@ -375,7 +405,8 @@ class _AllocationResultSection extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final missing = state.missingAllocationTotal;
     final totalAllocated =
-        (review?.totalAllocated ?? credit.RepaymentAmountBreakdown.zero) +
+        (review?.totalAllocated ??
+            credit.RepaymentAmountBreakdown.zeroFor(state.currency)) +
         missing;
     final unallocated = review == null
         ? null
@@ -765,9 +796,9 @@ class _EditableAllocationMoneyCellState
     final text = _controller.text.trim();
     Money? next;
     if (text.isEmpty) {
-      next = Money.zero();
+      next = Money.zero(widget.value.currency);
     } else {
-      final parsed = Money.tryParse(text);
+      final parsed = Money.tryParse(text, currency: widget.value.currency);
       if (parsed != null && parsed.minorUnits >= 0) {
         next = parsed;
       }
@@ -795,8 +826,11 @@ class _EditableAllocationMoneyCellState
           style: widget.style,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textInputAction: TextInputAction.done,
-          inputFormatters: [moneyInputFormatter],
-          validator: validateOptionalNonNegativeMoneyText,
+          inputFormatters: [moneyInputFormatterFor(widget.value.currency)],
+          validator: (value) => validateOptionalNonNegativeMoneyText(
+            value,
+            currency: widget.value.currency,
+          ),
           onFieldSubmitted: (_) => _commit(),
           onSaved: (_) => _commit(),
         ),

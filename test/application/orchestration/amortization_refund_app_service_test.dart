@@ -4,6 +4,7 @@ import 'package:smartflow/application/orchestration/amortization/command/amortiz
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
@@ -937,7 +938,9 @@ class _RecognitionRequest {
 
 class _FakeLedger implements AmortizationLedgerPort {
   @override
-  Future<String?> findTransactionBookId(String id) async => null;
+  Future<({String? bookId, BookingRates rates})> postingContext(
+    String id,
+  ) async => (bookId: null, rates: BookingRates.baseOnly);
   int _nextTransaction = 1;
   final transfers = <_TransferRequest>[];
   final transferRewrites = <_TransferRequest>[];
@@ -963,6 +966,7 @@ class _FakeLedger implements AmortizationLedgerPort {
   @override
   Future<String> postTransfer({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> outgoingAllocations,
     required List<AccountAmountAllocation> incomingAllocations,
@@ -991,6 +995,7 @@ class _FakeLedger implements AmortizationLedgerPort {
   @override
   Future<String> postExpense({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
     required List<AccountAmountAllocation> settlementAllocations,
@@ -1017,6 +1022,7 @@ class _FakeLedger implements AmortizationLedgerPort {
   @override
   Future<String> postIncome({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
     required List<AccountAmountAllocation> settlementAllocations,

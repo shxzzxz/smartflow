@@ -213,9 +213,11 @@ class TransactionPostingAppServiceImpl
   Future<PostedTransactionResult> createTransfer(
     CreateTransferCommand command,
   ) async {
-    return _ledgerWriter.persistPosting(
-      await _ledgerPostingService.postTransfer(
+    return _ledgerWriter.planAndPersistPosting(
+      () => _ledgerPostingService.postTransfer(
         TransferInstruction(
+          incomingAmount: command.incomingAmount,
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           amount: command.amount,
           outgoingAllocations: command.outgoingAllocations,
@@ -240,9 +242,10 @@ class TransactionPostingAppServiceImpl
   Future<PostedTransactionResult> createRefund(
     CreateRefundCommand command,
   ) async {
-    return _ledgerWriter.persistPosting(
-      await _refundPostingService.postRefund(
+    return _ledgerWriter.planAndPersistPosting(
+      () => _refundPostingService.postRefund(
         RefundInstruction(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           parentTransactionId: command.parentTransactionId,
           amount: command.amount,
@@ -265,6 +268,7 @@ class TransactionPostingAppServiceImpl
     return _ledgerWriter.persistPosting(
       await _advancePostingService.postAdvance(
         AdvanceInstruction(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           amount: command.amount,
           advanceAmount: command.advanceAmount,
@@ -291,6 +295,7 @@ class TransactionPostingAppServiceImpl
     CreateAdvanceCollectionCommand command,
   ) async {
     final instruction = AdvanceCollectionInstruction(
+      bookingRates: command.bookingRates,
       bookId: command.bookId,
       advanceTransactionId: command.advanceTransactionId,
       amount: command.amount,
@@ -311,6 +316,7 @@ class TransactionPostingAppServiceImpl
     CreateAdvanceSettlementCommand command,
   ) async {
     final instruction = AdvanceSettlementInstruction(
+      bookingRates: command.bookingRates,
       bookId: command.bookId,
       advanceTransactionId: command.advanceTransactionId,
       actualReceivedAmount: command.actualReceivedAmount,
@@ -335,6 +341,7 @@ class TransactionPostingAppServiceImpl
     return _ledgerWriter.persistPosting(
       await _ledgerPostingService.postRepayment(
         RepaymentInstruction(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           principal: command.principal,
           liabilityAccountId: command.liabilityAccountId,
@@ -361,6 +368,7 @@ class TransactionPostingAppServiceImpl
     return _ledgerWriter.persistPosting(
       await _ledgerPostingService.postBorrowing(
         BorrowingInstruction(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           amount: command.amount,
           liabilityAccountId: command.liabilityAccountId,
@@ -383,6 +391,7 @@ class TransactionPostingAppServiceImpl
   ) async => _ledgerWriter.persistPosting(
     await _ledgerPostingService.postLending(
       LendingInstruction(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         amount: command.amount,
         receivableAccountId: command.receivableAccountId,
@@ -402,6 +411,7 @@ class TransactionPostingAppServiceImpl
   ) async => _ledgerWriter.persistPosting(
     await _ledgerPostingService.postReceivableCollection(
       ReceivableCollectionInstruction(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         principal: command.principal,
         interest: command.interest,
@@ -422,6 +432,7 @@ class TransactionPostingAppServiceImpl
   ) async => _ledgerWriter.persistPosting(
     await _ledgerPostingService.postBadDebt(
       BadDebtInstruction(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         amount: command.amount,
         receivableAccountId: command.receivableAccountId,
@@ -442,6 +453,7 @@ class TransactionPostingAppServiceImpl
   ) async => _ledgerWriter.persistPosting(
     await _ledgerPostingService.postDebtRelief(
       DebtReliefInstruction(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         amount: command.amount,
         liabilityAccountId: command.liabilityAccountId,

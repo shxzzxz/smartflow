@@ -8,6 +8,8 @@ import '../../../application/analytics/analytics_command_api.dart';
 import '../../../application/ledger/ledger_query_api.dart' show AccountType;
 import '../../../core/error/app_exception.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/patch/patch.dart';
 import '../../../core/text/text_normalizer.dart';
 import '../../../domain/ledger/valobj/ledger_error_code.dart';
@@ -140,6 +142,8 @@ class AccountFormViewModel extends _$AccountFormViewModel {
       _update((current) => current.copyWith(billingDayToNext: value));
 
   Future<SubmitOutcome> submit({
+    Currency? currency,
+    BookingRates? bookingRates,
     required String nameText,
     required String openingBalanceText,
     required String creditLimitText,
@@ -152,9 +156,25 @@ class AccountFormViewModel extends _$AccountFormViewModel {
 
     final name = trimToNull(nameText);
     if (name == null) return _invalidCommand('请输入账户名称');
-    final openingBalance = _openingBalanceForText(openingBalanceText, current);
+    final unit = currency ?? current.initialValues.currency;
+    if (accountId != null && unit != current.initialValues.currency) {
+      return _invalidCommand('不可更改已有账户币种');
+    }
+    final openingBalance = _openingBalanceForText(
+      openingBalanceText,
+      current,
+      unit,
+    );
     if (openingBalance == null) return _invalidCommand('请输入有效金额');
-    final creditLimit = _creditLimitForText(creditLimitText, current);
+    final initial =
+        Money.tryParse(current.initialValues.openingBalance, currency: unit) ??
+        Money.zero(unit);
+    if (openingBalance != initial &&
+        unit != ledgerBaseCurrency &&
+        bookingRates?.rates[unit] == null) {
+      return _invalidCommand('缺少 ${unit.code}→${ledgerBaseCurrency.code} 汇率');
+    }
+    final creditLimit = _creditLimitForText(creditLimitText, current, unit);
     if (creditLimit == _invalidMoney) return _invalidCommand('请输入有效金额');
     final note = trimToNull(noteText);
     final cycleError = _validateCreditCycle(current);
@@ -166,6 +186,7 @@ class AccountFormViewModel extends _$AccountFormViewModel {
         final targetAccountId = accountId;
         if (targetAccountId == null) {
           await _createAccount(
+            bookingRates: bookingRates,
             formState: current,
             iconRef: iconRef ?? _canonicalIconRef(current.iconKey),
             name: name,
@@ -175,6 +196,7 @@ class AccountFormViewModel extends _$AccountFormViewModel {
           );
         } else {
           await _editAccount(
+            bookingRates: bookingRates,
             formState: current,
             iconRef: iconRef ?? _canonicalIconRef(current.iconKey),
             id: targetAccountId,
@@ -201,9 +223,10 @@ class AccountFormViewModel extends _$AccountFormViewModel {
   Money? _openingBalanceForText(
     String openingBalanceText,
     AccountFormState formState,
+    Currency unit,
   ) {
-    if (!showsManualBalanceField(formState.kind)) return Money.zero();
-    final money = Money.tryParse(openingBalanceText);
+    if (!showsManualBalanceField(formState.kind)) return Money.zero(unit);
+    final money = Money.tryParse(openingBalanceText, currency: unit);
     if (money == null || money.minorUnits < 0) return null;
     return money;
   }
@@ -211,16 +234,18 @@ class AccountFormViewModel extends _$AccountFormViewModel {
   Money? _creditLimitForText(
     String creditLimitText,
     AccountFormState formState,
+    Currency unit,
   ) {
     if (!isCreditManagedAccountKind(formState.kind)) return null;
     final text = creditLimitText.trim();
     if (text.isEmpty) return null;
-    final money = Money.tryParse(text);
+    final money = Money.tryParse(text, currency: unit);
     if (money == null || money.minorUnits < 0) return _invalidMoney;
     return money;
   }
 
   Future<void> _createAccount({
+    BookingRates? bookingRates,
     required AccountFormState formState,
     required String iconRef,
     required String name,
@@ -235,6 +260,7 @@ class AccountFormViewModel extends _$AccountFormViewModel {
             viewId: formState.viewId,
             groupId: formState.groupId,
             account: AssetViewAccountDraft(
+              bookingRates: bookingRates,
               transactionBookId:
                   (await ref
                           .read(bookSelectionViewModelProvider.notifier)
@@ -260,6 +286,7 @@ class AccountFormViewModel extends _$AccountFormViewModel {
   }
 
   Future<void> _editAccount({
+    BookingRates? bookingRates,
     required AccountFormState formState,
     required String iconRef,
     required String id,
@@ -279,6 +306,7 @@ class AccountFormViewModel extends _$AccountFormViewModel {
                 ? const Patch<String>.clear()
                 : Patch.set(formState.groupId!),
             account: AssetViewAccountEdit(
+              bookingRates: bookingRates,
               transactionBookId:
                   (await ref
                           .read(bookSelectionViewModelProvider.notifier)
@@ -442,7 +470,9 @@ class AccountFormState {
 /// Text values captured once from the loaded account snapshot for controller
 /// construction. These are not the live text state of the form.
 class AccountFormInitialValues {
+  final Currency currency;
   const AccountFormInitialValues({
+    this.currency = defaultInputCurrency,
     this.name = '',
     this.openingBalance = '0',
     this.creditLimit = '',
@@ -451,6 +481,7 @@ class AccountFormInitialValues {
 
   factory AccountFormInitialValues.fromAccount(AccountView account) {
     return AccountFormInitialValues(
+      currency: account.balance.currency,
       name: account.name,
       openingBalance: account.balance.format(),
       creditLimit: account.creditLimit?.format() ?? '',

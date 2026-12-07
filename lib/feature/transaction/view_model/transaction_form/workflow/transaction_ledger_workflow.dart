@@ -22,6 +22,7 @@ final class _LedgerTransactionFormWorkflow {
         final allocations = incomeAllocations(state, amount);
         await _postingService.createIncome(
           CreateIncomeCommand(
+            bookingRates: state.bookingRates,
             bookId: state.bookId,
             amount: amount,
             categoryAllocations: allocations.categories,
@@ -46,11 +47,20 @@ final class _LedgerTransactionFormWorkflow {
           throw invalidCommandException('请选择转出和转入账户');
         }
         await _postingService.createTransfer(
-          CreateTransferCommand.simple(
+          CreateTransferCommand(
             bookId: state.bookId,
             amount: amount,
-            fromAccountId: fromAccountId,
-            toAccountId: toAccountId,
+            incomingAmount: state.incomingPrincipal,
+            bookingRates: state.bookingRates,
+            outgoingAllocations: state.transferOutgoing.isNotEmpty
+                ? state.transferOutgoing
+                : singleAllocation(accountId: fromAccountId, amount: amount),
+            incomingAllocations: state.transferIncoming.isNotEmpty
+                ? state.transferIncoming
+                : singleAllocation(
+                    accountId: toAccountId,
+                    amount: state.incomingPrincipal ?? amount,
+                  ),
             feeAmount: feeAmount,
             discountAmount: discountAmount,
             occurredAt: state.occurredAt,
@@ -139,6 +149,7 @@ final class _LedgerTransactionFormWorkflow {
         final allocations = incomeAllocations(state, amount);
         await _editService.editIncome(
           EditIncomeCommand(
+            bookingRates: state.bookingRates,
             transactionId: transactionId,
             amount: amount,
             categoryAllocations: allocations.categories,
@@ -164,16 +175,19 @@ final class _LedgerTransactionFormWorkflow {
         }
         await _editService.editTransfer(
           EditTransferCommand(
+            bookingRates: state.bookingRates,
+            incomingAmount: state.incomingPrincipal,
             transactionId: transactionId,
             amount: amount,
-            outgoingAllocations: singleAllocation(
-              accountId: fromAccountId,
-              amount: amount,
-            ),
-            incomingAllocations: singleAllocation(
-              accountId: toAccountId,
-              amount: amount,
-            ),
+            outgoingAllocations: state.transferOutgoing.isNotEmpty
+                ? state.transferOutgoing
+                : singleAllocation(accountId: fromAccountId, amount: amount),
+            incomingAllocations: state.transferIncoming.isNotEmpty
+                ? state.transferIncoming
+                : singleAllocation(
+                    accountId: toAccountId,
+                    amount: state.incomingPrincipal ?? amount,
+                  ),
             feeAmount: feeAmount,
             discountAmount: discountAmount,
             occurredAt: state.occurredAt,

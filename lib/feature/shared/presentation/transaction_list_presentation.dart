@@ -2,6 +2,7 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money_formatter.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
 import 'package:smartflow/domain/credit/valobj/repayment_enums.dart';
@@ -397,6 +398,7 @@ TransactionRowPresentation buildTransactionRowPresentation({
 }) {
   final cashflowDelta = amountSource is TransactionCashflowImpactAmountSource
       ? Money(
+          currency: ledgerBaseCurrency,
           minorUnits: amountSource.accountIds.fold<int>(0, (sum, id) {
             final type = accountLookup.find(id)?.type;
             final change =
@@ -417,6 +419,7 @@ TransactionRowPresentation buildTransactionRowPresentation({
   };
   final categoryAmount = switch (amountSource) {
     TransactionCategoryImpactAmountSource(:final accountIds) => Money(
+      currency: ledgerBaseCurrency,
       minorUnits: accountIds.fold(
         0,
         (sum, id) =>
@@ -916,7 +919,8 @@ String formatTransactionAmount(
     (amount ?? item.primaryAmount).abs(),
     style: style,
   );
-  return '$prefix$formatted';
+  final currency = (amount ?? item.primaryAmount).currency;
+  return '$prefix$formatted${currency == item.bookingRates.baseCurrency ? '' : ' ${currency.code}'}';
 }
 
 ({Money original, Money actual})? transactionAmountComparison(
@@ -928,7 +932,7 @@ String formatTransactionAmount(
     if (actualMinor >= 0) {
       return (
         original: item.primaryAmount,
-        actual: Money(minorUnits: actualMinor),
+        actual: item.primaryAmount - refunded,
       );
     }
   }
@@ -939,9 +943,7 @@ String formatTransactionAmount(
   );
   if (discount != null) {
     return (
-      original: Money(
-        minorUnits: item.primaryAmount.minorUnits + discount.minorUnits,
-      ),
+      original: item.primaryAmount + discount,
       actual: item.primaryAmount,
     );
   }

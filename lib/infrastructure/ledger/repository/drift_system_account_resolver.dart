@@ -4,11 +4,39 @@ import '../../../domain/ledger/valobj/ledger_enum.dart';
 import '../../../domain/ledger/port/system_account_resolver.dart';
 import '../../database/app_database.dart';
 
-class DriftSystemAccountResolver implements ReceivableSystemAccountResolver {
+class DriftSystemAccountResolver
+    implements ReceivableSystemAccountResolver, ExchangeSystemAccountResolver {
   DriftSystemAccountResolver(this._database);
 
   final AppDatabase _database;
   final _cache = <SystemKey, Future<String>>{};
+
+  @override
+  Future<String> resolveExchangeDifference({required bool gain}) async {
+    final key = gain ? SystemKey.exchangeGain : SystemKey.exchangeLoss;
+    final type = gain ? AccountType.income : AccountType.expense;
+    final id = 'builtin-${key.name}';
+    // Older restored books need not contain an FX category until the first exchange.
+    await _database
+        .into(_database.accounts)
+        .insert(
+          AccountsCompanion.insert(
+            id: id,
+            name: gain ? '汇兑收益' : '汇兑损失',
+            accountType: type,
+            systemKey: Value(key),
+            source: const Value(AccountSource.builtin),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+    return (await (_database.select(_database.accounts)..where(
+              (r) =>
+                  r.systemKey.equalsValue(key) &
+                  r.accountType.equalsValue(type),
+            ))
+            .getSingle())
+        .id;
+  }
 
   @override
   Future<String> resolveOpeningBalance() {

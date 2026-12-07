@@ -17,6 +17,9 @@ import 'package:smartflow/application/ledger/transaction/command/transaction_led
 import 'package:smartflow/application/ledger/transaction/command/transaction_posting_app_service.dart';
 import 'package:smartflow/application/ledger/transaction/query/transaction_query_service.dart';
 import 'package:smartflow/application/orchestration/advance/command/advance_orchestration_app_service.dart';
+import 'package:rational/rational.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/patch/patch.dart';
@@ -61,6 +64,110 @@ import '../../../../helper/fake_counterparty_repository.dart';
 import '../../../../helper/fake_transaction_tag_repository.dart';
 
 void main() {
+  test(
+    'imports explicit USD with its rate and blocks the same draft without it',
+    () async {
+      final fixture = await _Fixture.create();
+      addTearDown(fixture.database.close);
+      await _insertAccount(
+        fixture.database,
+        'cash-usd',
+        '美元账户',
+        AccountType.asset,
+        currencyCode: Currency.usd.code,
+      );
+
+      const sourceAccount = ImportSourceEntity(
+        source: ImportSource.alipay,
+        kind: ImportEntityKind.account,
+        sourceEntityKey: 'account:cash-usd',
+        displayName: '美元账户',
+        currency: Currency.usd,
+      );
+      const sourceCategory = ImportSourceEntity(
+        source: ImportSource.alipay,
+        kind: ImportEntityKind.category,
+        sourceEntityKey: 'category:expense:food',
+        displayName: '餐饮',
+        categoryKind: ImportCategoryKind.expense,
+      );
+      const category = ImportCategoryReference(
+        sourceEntityKey: 'category:expense:food',
+        path: '餐饮',
+        kind: ImportCategoryKind.expense,
+      );
+      final plan = ImportParseResult(
+        source: ImportSource.alipay,
+        sourceEntities: const [sourceAccount, sourceCategory],
+        groups: [
+          ImportTransactionGroupDraft(
+            topLevel: ImportExpenseDraft(
+              amount: Money.parse('10.00', currency: Currency.usd),
+              paidFrom: const ImportAccountReference.source(
+                sourceEntityKey: 'account:cash-usd',
+                displayName: '美元账户',
+              ),
+              category: category,
+              occurredAt: DateTime(2026, 4, 5),
+            ),
+            sourceOperationFingerprint: 'usd-expense',
+            fingerprintVersion: 1,
+          ),
+        ],
+      );
+      await fixture.seedMapping(
+        entity: sourceAccount,
+        targetAccountId: 'cash-usd',
+      );
+      await fixture.seedMapping(
+        entity: sourceCategory,
+        targetAccountId: 'food',
+      );
+
+      final missingRateReview = await fixture.service.review(plan);
+      expect(missingRateReview.groups.single.isBlocked, isTrue);
+      expect(
+        missingRateReview.groups.single.issues.any(
+          (issue) => issue.message.contains('USD→CNY'),
+        ),
+        isTrue,
+      );
+
+      final rates = BookingRates(ledgerBaseCurrency, {
+        Currency.usd: Rational.fromInt(7),
+      });
+      final editedDraft = applyImportDraftEdit(
+        plan.groups.single.topLevel,
+        ImportDraftEdit(bookingRates: rates),
+      );
+      final pricedPlan = plan.copyWith(
+        groups: [plan.groups.single.copyWith(topLevel: editedDraft)],
+      );
+      final pricedReview = await fixture.service.review(pricedPlan);
+      expect(pricedReview.groups.single.isBlocked, isFalse);
+      await fixture.service.commit(
+        ImportCommitCommand(
+          plan: pricedPlan,
+          mappings: pricedReview.effectiveMappings,
+          selectedGroupIndexes: const {0},
+        ),
+      );
+
+      final transaction =
+          (await fixture.database.select(fixture.database.transactions).get())
+              .single;
+      expect(transaction.currencyCode, Currency.usd.code);
+      expect(transaction.primaryAmountMinor, 1000);
+      expect(transaction.baseAmountMinor, 7000);
+      final storedRate = (await fixture.database
+              .select(fixture.database.transactionBookingRates)
+              .get())
+          .singleWhere((rate) => rate.currencyCode == Currency.usd.code);
+      expect(storedRate.currencyCode, Currency.usd.code);
+      expect(storedRate.rate, '7');
+    },
+  );
+
   test(
     'source account mappings precede shared exact-name, keyword and alias parsing',
     () async {
@@ -2159,6 +2266,7 @@ Future<void> _insertAccount(
   String name,
   AccountType type, {
   String? profileKey,
+  String currencyCode = 'CNY',
 }) {
   final effectiveProfileKey =
       profileKey ??
@@ -2179,6 +2287,7 @@ Future<void> _insertAccount(
       .insert(
         AccountsCompanion.insert(
           id: id,
+          currencyCode: Value(currencyCode),
           name: name,
           accountType: type,
           accountSubtype: Value(subtype),

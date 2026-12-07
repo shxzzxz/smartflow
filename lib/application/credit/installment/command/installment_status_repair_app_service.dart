@@ -142,7 +142,9 @@ class InstallmentStatusRepairAppService {
     final repaymentsById = <String, Repayment?>{};
     var repairedScheduleCount = 0;
     for (final schedule in schedules) {
-      var allocated = RepaymentAmountBreakdown.zero;
+      var allocated = RepaymentAmountBreakdown.zeroFor(
+        schedule.expectedPrincipal.currency,
+      );
       var hasAllocation = false;
       for (final entry
           in itemsBySchedule[schedule.id] ??

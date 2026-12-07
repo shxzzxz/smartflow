@@ -28,7 +28,7 @@ class TransactionGroup {
     return _refundSummary(
           excludingTransactionId: excludingTransactionId,
         )?.refundedTotal ??
-        Money.zero();
+        Money.zero(parentTransaction.primaryAmount.currency);
   }
 
   /// 退款只减少垫付应收中属于“垫付”的部分；自承担退款冲减支出。
@@ -42,10 +42,11 @@ class TransactionGroup {
               child.id != excludingTransactionId,
         )
         .fold(
-          Money.zero(),
+          Money.zero(parentTransaction.primaryAmount.currency),
           (total, child) =>
               total +
-              (child.amountOf(TransactionRole.receivable) ?? Money.zero()),
+              (child.amountOf(TransactionRole.receivable) ??
+                  Money.zero(parentTransaction.primaryAmount.currency)),
         );
   }
 
@@ -53,7 +54,7 @@ class TransactionGroup {
     return _advanceSummary(
           excludingTransactionId: excludingTransactionId,
         )?.receivedAmount ??
-        Money.zero();
+        Money.zero(parentTransaction.primaryAmount.currency);
   }
 
   /// The only calculation source for refund facts in a transaction group.
@@ -63,7 +64,8 @@ class TransactionGroup {
   AdvanceSummary? get advanceSummary => _advanceSummary();
 
   Money advanceOutstanding() {
-    return advanceSummary?.outstanding ?? Money.zero();
+    return advanceSummary?.outstanding ??
+        Money.zero(parentTransaction.primaryAmount.currency);
   }
 
   /// 排除某笔子交易后的待核销额。
@@ -74,7 +76,7 @@ class TransactionGroup {
     return _advanceSummary(
           excludingTransactionId: childTransactionId,
         )?.outstanding ??
-        Money.zero();
+        Money.zero(parentTransaction.primaryAmount.currency);
   }
 
   List<AccountAmountAllocation> get categoryAllocations {
@@ -159,14 +161,17 @@ class TransactionGroup {
               child.businessPurpose == BusinessPurpose.advanceSettlement &&
               child.id != excludingTransactionId,
         )
-        .fold(Money.zero(), (total, child) {
+        .fold(Money.zero(parentTransaction.primaryAmount.currency), (
+          total,
+          child,
+        ) {
           return total +
               (child.amountOf(TransactionRole.advanceCompensationIncome) ??
-                  Money.zero()) -
+                  Money.zero(parentTransaction.primaryAmount.currency)) -
               (child.amountOf(TransactionRole.advanceSelfBorne) ??
-                  Money.zero()) -
+                  Money.zero(parentTransaction.primaryAmount.currency)) -
               (child.amountOf(TransactionRole.advanceBadDebtExpense) ??
-                  Money.zero());
+                  Money.zero(parentTransaction.primaryAmount.currency));
         });
     final closed = childTransactions.any(
       (child) =>
@@ -204,11 +209,11 @@ class TransactionGroup {
               transaction.id != excludingTransactionId,
         )
         .fold(
-          Money.zero(),
+          Money.zero(parentTransaction.primaryAmount.currency),
           (sum, transaction) =>
               sum +
               (transaction.amountOf(TransactionRole.settlementIn) ??
-                  Money.zero()),
+                  Money.zero(parentTransaction.primaryAmount.currency)),
         );
   }
 
@@ -266,8 +271,14 @@ class RefundSummary {
       for (final accountId in order)
         RefundCategorySummary(
           accountId: accountId,
-          originalAmount: Money(minorUnits: originalByAccount[accountId] ?? 0),
-          refundedAmount: Money(minorUnits: refundedByAccount[accountId] ?? 0),
+          originalAmount: Money(
+            currency: refundedTotal.currency,
+            minorUnits: originalByAccount[accountId] ?? 0,
+          ),
+          refundedAmount: Money(
+            currency: refundedTotal.currency,
+            minorUnits: refundedByAccount[accountId] ?? 0,
+          ),
         ),
     ];
   }
@@ -316,6 +327,6 @@ Money calculateAdvanceOutstanding({
   required Money receivedTotal,
   required bool isClosed,
 }) {
-  if (isClosed) return Money.zero();
+  if (isClosed) return Money.zero(advanceAmount.currency);
   return advanceAmount - refundedAdvanceAmount - receivedTotal;
 }

@@ -90,7 +90,10 @@ class AmortizationPlan {
     );
     final nextNetAmount =
         originalAmount -
-        refunds.fold(Money.zero(), (total, refund) => total + refund.amount);
+        refunds.fold(
+          Money.zero(originalAmount.currency),
+          (total, refund) => total + refund.amount,
+        );
     final draftPeriods = buildAmortizationSchedule(
       planId: id,
       total: nextNetAmount,
@@ -195,8 +198,10 @@ class AmortizationPlan {
   final List<AmortizationRefund> refunds;
   final AmortizationTermination? termination;
 
-  Money get refundedAmount =>
-      refunds.fold(Money.zero(), (total, refund) => total + refund.amount);
+  Money get refundedAmount => refunds.fold(
+    Money.zero(originalAmount.currency),
+    (total, refund) => total + refund.amount,
+  );
 
   Money get netAmount => originalAmount - refundedAmount;
 
@@ -216,7 +221,9 @@ class AmortizationPlan {
     if (periods.every((period) => period.isPosted || period.isZero)) {
       return AmortizationStatus.completed;
     }
-    if (netAmount == Money.zero()) return AmortizationStatus.completed;
+    if (netAmount == Money.zero(originalAmount.currency)) {
+      return AmortizationStatus.completed;
+    }
     return AmortizationStatus.active;
   }
 
@@ -259,10 +266,13 @@ class AmortizationPlan {
 
   Money get recognizedAmount => periods
       .where((period) => period.isPosted)
-      .fold(Money.zero(), (total, period) => total + period.amount);
+      .fold(
+        Money.zero(originalAmount.currency),
+        (total, period) => total + period.amount,
+      );
 
   Money get remainingAmount => status == AmortizationStatus.terminated
-      ? Money.zero()
+      ? Money.zero(originalAmount.currency)
       : netAmount - recognizedAmount;
 
   List<AmortizationPeriod> duePeriods(DateTime now) => [
@@ -290,7 +300,10 @@ class AmortizationPlan {
         if ((totals[accountId] ?? 0) > 0)
           AccountAmountAllocation(
             accountId: accountId,
-            amount: Money(minorUnits: totals[accountId]!),
+            amount: Money(
+              currency: originalAmount.currency,
+              minorUnits: totals[accountId]!,
+            ),
           ),
     ];
   }
@@ -332,7 +345,10 @@ class AmortizationPlan {
         for (final accountId in order)
           AccountAmountAllocation(
             accountId: accountId,
-            amount: Money(minorUnits: recognized[accountId]!),
+            amount: Money(
+              currency: originalAmount.currency,
+              minorUnits: recognized[accountId]!,
+            ),
           ),
       ],
     );
@@ -423,10 +439,13 @@ class AmortizationPlan {
     final nextNetAmount =
         originalAmount -
         nextRefunds.fold(
-          Money.zero(),
+          Money.zero(originalAmount.currency),
           (total, refund) => total + refund.amount,
         );
-    if (sumAllocations(nextCategoryAllocations) != nextNetAmount) {
+    if ((nextCategoryAllocations.isEmpty
+            ? Money.zero(originalAmount.currency)
+            : sumAllocations(nextCategoryAllocations)) !=
+        nextNetAmount) {
       throw _invalid(
         'refunds',
         'Refund allocations must preserve the net amount.',
@@ -545,7 +564,10 @@ class AmortizationPlan {
       }
     }
     final currentCategories = currentCategoryAllocations;
-    if (sumAllocations(currentCategories) != netAmount) {
+    if ((currentCategories.isEmpty
+            ? Money.zero(originalAmount.currency)
+            : sumAllocations(currentCategories)) !=
+        netAmount) {
       throw _invalid(
         'refunds',
         'Refund allocations must preserve the net amount.',

@@ -147,8 +147,12 @@ class RepaymentPolicyService {
   RepaymentAmountBreakdown total(
     Iterable<BillRepaymentAllocationDraft> allocations,
   ) {
-    return allocations.fold(
-      RepaymentAmountBreakdown.zero,
+    final values = allocations.toList();
+    final currency = values.isEmpty
+        ? RepaymentAmountBreakdown.zero.principal.currency
+        : values.first.allocated.principal.currency;
+    return values.fold(
+      RepaymentAmountBreakdown.zeroFor(currency),
       (sum, allocation) => sum + allocation.allocated,
     );
   }

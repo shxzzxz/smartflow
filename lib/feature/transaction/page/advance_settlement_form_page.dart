@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/money/money.dart';
+import '../../../core/money/booking_rates.dart';
+import '../presentation/advance_booking_rate_input.dart';
 import '../../../core/money/money_formatter.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
@@ -35,6 +37,7 @@ class AdvanceSettlementFormPage extends ConsumerStatefulWidget {
 class _AdvanceSettlementFormPageState
     extends ConsumerState<AdvanceSettlementFormPage> {
   final _formKey = GlobalKey<FormState>();
+  BookingRates? _bookingRates;
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
   String? _hydratedAdvanceTransactionId;
@@ -105,7 +108,10 @@ class _AdvanceSettlementFormPageState
                 ValueListenableBuilder<TextEditingValue>(
                   valueListenable: _amountController,
                   builder: (context, value, _) {
-                    final actual = Money.tryParse(value.text);
+                    final actual = Money.tryParse(
+                      value.text,
+                      currency: state.currency,
+                    );
                     final outstanding = state.outstanding;
                     if (actual == null || outstanding == null) {
                       return const SizedBox.shrink();
@@ -131,9 +137,20 @@ class _AdvanceSettlementFormPageState
                       key: const ValueKey('advance-close-amount'),
                       label: '实收金额',
                       controller: _amountController,
+                      currency: state.currency,
                       hintText: '请输入实收金额',
-                      validator: validateNonNegativeMoneyText,
+                      validator: (value) => validateNonNegativeMoneyText(
+                        value,
+                        currency: state.currency,
+                      ),
                     ),
+                    if (state.outstanding case final outstanding?)
+                      AdvanceBookingRateInput(
+                        outstanding: outstanding,
+                        controller: _amountController,
+                        closing: true,
+                        onSaved: (rates) => _bookingRates = rates,
+                      ),
                     DateTimePlainFormRow(
                       label: '结清时间',
                       dateTime: state.occurredAt,
@@ -173,7 +190,9 @@ class _AdvanceSettlementFormPageState
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _amountController,
       builder: (context, value, _) {
-        final amount = Money.tryParse(value.text);
+        final amount =
+            (Money.tryParse(value.text, currency: state.currency) ??
+            Money.zero(state.currency));
         return TransactionInlineAllocationColumn(
           key: const ValueKey('advance-close-settlement-allocations'),
           title: '到账账户',
@@ -205,7 +224,7 @@ class _AdvanceSettlementFormPageState
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _amountController,
       builder: (context, value, _) {
-        final actual = Money.tryParse(value.text);
+        final actual = Money.tryParse(value.text, currency: state.currency);
         final outstanding = state.outstanding;
         if (actual == null ||
             outstanding == null ||
@@ -283,9 +302,12 @@ class _AdvanceSettlementFormPageState
 
   Future<void> _submit(AdvanceSettlementFormViewModelProvider provider) async {
     if (!_formKey.currentState!.validate()) return;
+    _bookingRates = null;
+    _formKey.currentState!.save();
     final outcome = await ref
         .read(provider.notifier)
         .submit(
+          bookingRates: _bookingRates,
           amountText: _amountController.text,
           noteText: _noteController.text,
         );

@@ -1,10 +1,14 @@
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 
 String? validateAdvanceCollectionAmount({
   required String amountText,
   required Money? outstanding,
 }) {
-  final amount = Money.tryParse(amountText);
+  final amount = Money.tryParse(
+    amountText,
+    currency: outstanding?.currency ?? defaultInputCurrency,
+  );
   if (amount == null || amount.minorUnits <= 0) {
     return '请输入有效到账金额';
   }
@@ -18,7 +22,10 @@ String? advanceSettlementGapMessage({
   required String amountText,
   required Money? outstandingBeforeTransaction,
 }) {
-  final actual = Money.tryParse(amountText);
+  final actual = Money.tryParse(
+    amountText,
+    currency: outstandingBeforeTransaction?.currency ?? defaultInputCurrency,
+  );
   if (actual == null || outstandingBeforeTransaction == null) return null;
 
   final gap = actual - outstandingBeforeTransaction;

@@ -1,12 +1,13 @@
 import '../../../application/credit/credit_query_api.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/time/date_label.dart';
 import 'bill_repayment_allocation.dart';
 
-Money? _parseOptionalBillRepaymentMoneyText(String value) {
+Money? _parseOptionalBillRepaymentMoneyText(String value, Currency currency) {
   final trimmed = value.trim();
-  if (trimmed.isEmpty) return Money.zero();
-  final money = Money.tryParse(trimmed);
+  if (trimmed.isEmpty) return Money.zero(currency);
+  final money = Money.tryParse(trimmed, currency: currency);
   return money != null && money.minorUnits >= 0 ? money : null;
 }
 
@@ -15,11 +16,15 @@ RepaymentAmountBreakdown? _billRepaymentAmountFromText({
   required String interestText,
   required String feeText,
   required String discountText,
+  required Currency currency,
 }) {
-  final principal = _parseOptionalBillRepaymentMoneyText(principalText);
-  final interest = _parseOptionalBillRepaymentMoneyText(interestText);
-  final fee = _parseOptionalBillRepaymentMoneyText(feeText);
-  final discount = _parseOptionalBillRepaymentMoneyText(discountText);
+  final principal = _parseOptionalBillRepaymentMoneyText(
+    principalText,
+    currency,
+  );
+  final interest = _parseOptionalBillRepaymentMoneyText(interestText, currency);
+  final fee = _parseOptionalBillRepaymentMoneyText(feeText, currency);
+  final discount = _parseOptionalBillRepaymentMoneyText(discountText, currency);
   if (principal == null ||
       interest == null ||
       fee == null ||
@@ -41,12 +46,18 @@ BillRepaymentAllocationReview? billRepaymentManualAllocationReviewFromText({
   required String interestText,
   required String feeText,
   required String discountText,
+  Currency? currency,
 }) {
+  final unit =
+      currency ??
+      lines.firstOrNull?.expected.principal.currency ??
+      defaultInputCurrency;
   final amount = _billRepaymentAmountFromText(
     principalText: principalText,
     interestText: interestText,
     feeText: feeText,
     discountText: discountText,
+    currency: unit,
   );
   if (amount == null) return null;
   return billRepaymentManualAllocationReview(
@@ -64,7 +75,8 @@ BillRepaymentAllocationReview billRepaymentManualAllocationReview({
   final allocations = <BillRepaymentAllocationDraft>[];
   for (final line in lines) {
     final manual =
-        manualAllocations[line.billItemId] ?? RepaymentAmountBreakdown.zero;
+        manualAllocations[line.billItemId] ??
+        RepaymentAmountBreakdown.zeroFor(line.expected.principal.currency);
     if (!_hasPositiveAmount(manual)) continue;
     allocations.add(
       BillRepaymentAllocationDraft(

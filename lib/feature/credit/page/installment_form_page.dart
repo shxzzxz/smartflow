@@ -6,6 +6,8 @@ import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 
 import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
+import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_form_section.dart';
@@ -15,6 +17,7 @@ import '../../../design_system/widget/app_plain_form_field.dart';
 import '../../../design_system/widget/app_submit_button.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/installment_form_view_model.dart';
+import '../presentation/repayment_booking_rate_input.dart';
 import '../view_model/loan_configuration_view_model.dart';
 import 'loan_configuration_page.dart';
 import '../widget/loan_basic_info_fields.dart';
@@ -45,6 +48,7 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
   final _principalController = TextEditingController();
   final _nameController = TextEditingController();
   final _noteController = TextEditingController();
+  BookingRates? _bookingRates;
 
   InstallmentFormArgs get _args {
     return InstallmentFormArgs(
@@ -112,6 +116,7 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
               ),
               LoanBasicInfoFields(
                 principalController: _principalController,
+                currency: state.currency,
                 borrowingDate: state.borrowingAt,
                 onBorrowingDateChanged: notifier.setBorrowingAt,
                 selectTime: true,
@@ -139,6 +144,12 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
                           onSelected: onSelected,
                         ),
                   onChanged: notifier.setDisbursementAccountId,
+                ),
+              if (state.createDisbursementTransaction)
+                RepaymentBookingRateInput(
+                  currency: state.currency,
+                  amountControllers: [_principalController],
+                  onSaved: (rates) => _bookingRates = rates,
                 ),
               NotePlainFormRow(controller: _noteController),
             ],
@@ -174,7 +185,10 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
   Future<void> _configure(InstallmentFormLoaded state) async {
     FocusScope.of(context).unfocus();
     final initial = InstallmentConfigurationDraft(
-      principal: Money.tryParse(_principalController.text.trim()),
+      principal: Money.tryParse(
+        _principalController.text.trim(),
+        currency: state.currency,
+      ),
       borrowingDate: state.borrowingAt,
       terms: state.termsDraft,
       productId: state.productId,
@@ -209,13 +223,24 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
 
+    final state = ref
+        .read(installmentFormViewModelProvider(_args))
+        .asData
+        ?.value;
     final outcome = await ref
         .read(installmentFormViewModelProvider(_args).notifier)
         .submit(
           principalText: _principalController.text,
           nameText: _nameController.text,
           noteText: _noteController.text,
+          bookingRates:
+              state is InstallmentFormLoaded &&
+                  state.createDisbursementTransaction &&
+                  state.currency != ledgerBaseCurrency
+              ? _bookingRates
+              : null,
         );
     if (!mounted) return;
     switch (outcome) {

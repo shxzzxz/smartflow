@@ -4,6 +4,8 @@ import '../../../../application/orchestration/advance/command/advance_share.dart
 import '../../../../application/orchestration/orchestration_command_api.dart'
     show AmortizationPlan;
 import '../../../../core/money/money.dart';
+import '../../../../core/money/booking_rates.dart';
+import '../../../../core/money/currency.dart';
 import '../../../../core/money/money_formatter.dart';
 import '../../../../domain/credit/valobj/installment_contract_terms.dart';
 import '../../../../domain/orchestration/valobj/advance_enums.dart';
@@ -13,6 +15,7 @@ import '../../../amortization/presentation/amortization_configuration_draft.dart
 import '../../presentation/transaction_form_presentation.dart';
 import '../../presentation/transaction_form_prefill.dart';
 import 'transaction_account_options.dart';
+import 'transaction_form_helpers.dart';
 
 enum TransactionEntryMode { normal, allocated }
 
@@ -27,7 +30,61 @@ class ConsumptionInstallmentConfiguration {
 }
 
 class TransactionFormState {
+  final BookingRates? bookingRates;
+  final Money? incomingPrincipal;
+  final List<AccountAmountAllocation> transferOutgoing;
+  final List<AccountAmountAllocation> transferIncoming;
+  Currency get originalCurrency {
+    if (mode == TransactionFormMode.transfer) {
+      return transferCurrency(incoming: false);
+    }
+    if (mode == TransactionFormMode.expense &&
+            (expenseScene == TransactionExpenseScene.ordinary ||
+                expenseScene.advanceTrackingMode ==
+                    AdvanceTrackingMode.itemized) ||
+        mode == TransactionFormMode.income &&
+            incomeScene == TransactionIncomeScene.ordinary) {
+      if (entryMode == TransactionEntryMode.allocated &&
+          settlementAllocations.isNotEmpty) {
+        return settlementAllocations.first.amount.currency;
+      }
+      final id = mode == TransactionFormMode.expense
+          ? fromAccountId
+          : toAccountId;
+      final options = mode == TransactionFormMode.expense
+          ? expenseSettlementAccounts
+          : settlementAccounts;
+      final selected = effectiveAccountId(id, options);
+      return options
+              .where((a) => a.id == selected)
+              .firstOrNull
+              ?.balance
+              .currency ??
+          defaultInputCurrency;
+    }
+    return defaultInputCurrency;
+  }
+
+  Currency transferCurrency({required bool incoming}) {
+    final splits = incoming ? transferIncoming : transferOutgoing;
+    if (splits.isNotEmpty) return splits.first.amount.currency;
+    final id = effectiveAccountId(
+      incoming ? toAccountId : fromAccountId,
+      settlementAccounts,
+    );
+    return settlementAccounts
+            .where((a) => a.id == id)
+            .firstOrNull
+            ?.balance
+            .currency ??
+        defaultInputCurrency;
+  }
+
   TransactionFormState({
+    this.bookingRates,
+    this.incomingPrincipal,
+    List<AccountAmountAllocation> transferOutgoing = const [],
+    List<AccountAmountAllocation> transferIncoming = const [],
     this.bookId = Book.dailyId,
     List<Book> bookOptions = const [],
     this.canSelectBook = true,
@@ -62,7 +119,9 @@ class TransactionFormState {
     this.liabilityAccountId,
     List<AccountAmountAllocation> categoryAllocations = const [],
     List<AccountAmountAllocation> settlementAllocations = const [],
-  }) : bookOptions = List.unmodifiable(bookOptions),
+  }) : transferOutgoing = List.unmodifiable(transferOutgoing),
+       transferIncoming = List.unmodifiable(transferIncoming),
+       bookOptions = List.unmodifiable(bookOptions),
        expenseTree = List.unmodifiable(expenseTree),
        incomeTree = List.unmodifiable(incomeTree),
        tags = List.unmodifiable(tags),
@@ -180,6 +239,10 @@ class TransactionFormState {
   }
 
   factory TransactionFormState.fromEditSnapshot({
+    List<AccountAmountAllocation> transferOutgoing = const [],
+    List<AccountAmountAllocation> transferIncoming = const [],
+    BookingRates? bookingRates,
+    Money? incomingPrincipal,
     String bookId = Book.dailyId,
     required TransactionFormEditSnapshot snapshot,
     required TransactionAccountOptions accountOptions,
@@ -198,6 +261,14 @@ class TransactionFormState {
     return TransactionFormState(
       bookId: bookId,
       initialValues: TransactionFormInitialValues.fromSnapshot(snapshot),
+      bookingRates: bookingRates,
+      incomingPrincipal: incomingPrincipal,
+      transferOutgoing: transferOutgoing.length > 1
+          ? transferOutgoing
+          : const [],
+      transferIncoming: transferIncoming.length > 1
+          ? transferIncoming
+          : const [],
       mode: snapshot.mode,
       relationScene: snapshot.relationScene,
       entryMode: usesAllocatedEntry
@@ -397,6 +468,10 @@ class TransactionFormState {
       : prepaidExpenseAccounts;
 
   TransactionFormState copyWith({
+    List<AccountAmountAllocation>? transferOutgoing,
+    List<AccountAmountAllocation>? transferIncoming,
+    BookingRates? bookingRates,
+    Money? incomingPrincipal,
     String? bookId,
     List<Book>? bookOptions,
     bool? canSelectBook,
@@ -434,6 +509,10 @@ class TransactionFormState {
   }) {
     return TransactionFormState(
       bookId: bookId ?? this.bookId,
+      bookingRates: bookingRates ?? this.bookingRates,
+      incomingPrincipal: incomingPrincipal ?? this.incomingPrincipal,
+      transferOutgoing: transferOutgoing ?? this.transferOutgoing,
+      transferIncoming: transferIncoming ?? this.transferIncoming,
       bookOptions: bookOptions ?? this.bookOptions,
       canSelectBook: canSelectBook ?? this.canSelectBook,
       initialValues: initialValues ?? this.initialValues,

@@ -936,6 +936,7 @@ CreditBillSourceRepository creditBillSourceRepository(Ref ref) {
 CreditAccountAppService creditAccountAppService(Ref ref) {
   return CreditAccountAppServiceImpl(
     ledger: ref.watch(creditAccountLedgerPortProvider),
+    ledgerForCurrency: ref.watch(creditLedgerPortProvider),
     creditAccounts: ref.watch(creditAccountRepositoryProvider),
     bills: ref.watch(billRepositoryProvider),
     installments: ref.watch(installmentRepositoryProvider),

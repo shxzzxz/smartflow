@@ -11,6 +11,8 @@ import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
@@ -311,6 +313,91 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'cross-currency transfer detail shows code-prefixed amount without conversion card',
+    (tester) async {
+      tester.view.physicalSize = const Size(480, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final detail = TransactionReadModel.fromTransaction(
+        transaction: Transaction(
+          id: 'cross-transfer',
+          businessPurpose: BusinessPurpose.transfer,
+          occurredAt: DateTime(2026, 1, 1, 8),
+          primaryAmount: Money.parse('108', currency: Currency.usd),
+          baseAmount: Money.parse('722'),
+          bookingRates: BookingRates(Currency.cny, {
+            Currency.usd: BookingRates.decodeRate('361/54'),
+            Currency.eur: BookingRates.decodeRate('723/100'),
+          }),
+          isExcludedFromStats: false,
+          isExcludedFromBudget: false,
+          sourceKind: SourceKind.manual,
+        ),
+        createdAt: DateTime(2026, 1, 1, 8, 1),
+        lines: [
+          TransactionLine(
+            id: 'cross-out',
+            transactionId: 'cross-transfer',
+            lineNo: 1,
+            role: TransactionRole.settlementOut,
+            accountId: 'cash',
+            amount: Money.parse('108', currency: Currency.usd),
+            baseAmount: Money.parse('722'),
+          ),
+          TransactionLine(
+            id: 'cross-in',
+            transactionId: 'cross-transfer',
+            lineNo: 2,
+            role: TransactionRole.settlementIn,
+            accountId: 'bank',
+            amount: Money.parse('100', currency: Currency.eur),
+            baseAmount: Money.parse('723'),
+          ),
+          TransactionLine(
+            id: 'cross-gain',
+            transactionId: 'cross-transfer',
+            lineNo: 3,
+            role: TransactionRole.exchangeGain,
+            amount: Money.parse('1'),
+            baseAmount: Money.parse('1'),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            bookSelectionTestOverride,
+            bookListTestOverride,
+            _detailContextOverride('cross-transfer', detail),
+            accountLookupProvider.overrideWith(
+              (ref) => Stream.value(AccountLookup(_accounts)),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const TransactionDetailPage(transactionId: 'cross-transfer'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('detail-category-card')),
+          matching: find.text('USD 108.00'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('100.00 EUR ≈ 723.00 CNY'), findsNothing);
+      expect(find.text('108.00 USD ≈ 722.00 CNY'), findsNothing);
+      expect(find.text('1 USD = 361/54 CNY'), findsNothing);
+      expect(find.text('1 EUR = 723/100 CNY'), findsNothing);
+    },
+  );
 
   testWidgets('amortization module opens plan and confirms plan deletion', (
     tester,

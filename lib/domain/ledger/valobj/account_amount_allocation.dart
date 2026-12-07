@@ -1,4 +1,5 @@
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 
 /// One ordered account allocation within an independent transaction dimension.
 class AccountAmountAllocation {
@@ -18,11 +19,16 @@ class AccountAmountAllocation {
   }
 }
 
-Money sumAllocations(Iterable<AccountAmountAllocation> allocations) {
+Money sumAllocations(
+  Iterable<AccountAmountAllocation> allocations, {
+  Currency? currency,
+}) {
   return allocations.fold(
-    allocations.isEmpty
-        ? Money.zero()
-        : Money.zero(allocations.first.amount.currency),
+    Money.zero(
+      currency ??
+          allocations.firstOrNull?.amount.currency ??
+          defaultInputCurrency,
+    ),
     (total, allocation) => total + allocation.amount,
   );
 }
@@ -70,7 +76,10 @@ List<AccountAmountAllocation> subtractAllocations({
       if ((remainingByAccount[accountId] ?? 0) > 0)
         AccountAmountAllocation(
           accountId: accountId,
-          amount: Money(minorUnits: remainingByAccount[accountId]!),
+          amount: Money(
+            currency: base.first.amount.currency,
+            minorUnits: remainingByAccount[accountId]!,
+          ),
         ),
   ];
 }
@@ -109,7 +118,8 @@ List<AccountAmountAllocation> replaceAllocationAccount({
         : allocation.accountId;
     if (!amountByAccount.containsKey(accountId)) order.add(accountId);
     amountByAccount[accountId] =
-        (amountByAccount[accountId] ?? Money.zero()) + allocation.amount;
+        (amountByAccount[accountId] ?? Money.zero(allocation.amount.currency)) +
+        allocation.amount;
   }
   return [
     for (final accountId in order)

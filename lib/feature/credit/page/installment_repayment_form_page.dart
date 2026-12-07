@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../application/ledger/ledger_command_api.dart';
+import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
 import '../../../design_system/widget/app_form_field.dart';
@@ -12,6 +14,7 @@ import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
 import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/installment_repayment_form_view_model.dart';
+import '../presentation/repayment_booking_rate_input.dart';
 import '../widget/repayment_form_fields.dart';
 import '../../../design_system/widget/app_scaffold.dart';
 
@@ -33,6 +36,7 @@ class _InstallmentRepaymentFormPageState
   final _feeController = TextEditingController();
   final _discountController = TextEditingController();
   final _noteController = TextEditingController();
+  BookingRates? _bookingRates;
   bool _controllersHydrated = false;
 
   @override
@@ -98,7 +102,19 @@ class _InstallmentRepaymentFormPageState
                 interestController: _interestController,
                 feeController: _feeController,
                 discountController: _discountController,
+                currency: state.currency,
               ),
+              if (state.createTransaction)
+                RepaymentBookingRateInput(
+                  currency: state.currency,
+                  amountControllers: [
+                    _principalController,
+                    _interestController,
+                    _feeController,
+                  ],
+                  discountController: _discountController,
+                  onSaved: (rates) => _bookingRates = rates,
+                ),
               CreditRepaymentTransactionFields(
                 createTransaction: state.createTransaction,
                 onCreateTransactionChanged: (value) =>
@@ -137,7 +153,7 @@ class _InstallmentRepaymentFormPageState
           AppSubmitButton(
             label: '提交并重算',
             loading: state.submitting,
-            onPressed: () => _submit(provider),
+            onPressed: () => _submit(provider, state),
           ),
         ],
       ),
@@ -173,8 +189,10 @@ class _InstallmentRepaymentFormPageState
 
   Future<void> _submit(
     InstallmentRepaymentFormViewModelProvider provider,
+    InstallmentRepaymentFormState state,
   ) async {
     if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
     final outcome = await ref
         .read(provider.notifier)
         .submit(
@@ -183,6 +201,10 @@ class _InstallmentRepaymentFormPageState
           feeText: _feeController.text,
           discountText: _discountController.text,
           noteText: _noteController.text,
+          bookingRates:
+              state.createTransaction && state.currency != ledgerBaseCurrency
+              ? _bookingRates
+              : null,
         );
     if (!mounted) return;
     switch (outcome) {

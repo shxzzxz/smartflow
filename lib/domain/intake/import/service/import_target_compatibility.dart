@@ -1,4 +1,5 @@
 import '../import_models.dart';
+import '../../../../core/money/currency.dart';
 
 /// The ledger role required by one import draft endpoint.
 ///
@@ -71,9 +72,17 @@ class ImportTargetCompatibilityPolicy {
   /// Checks the source-side constraint in addition to its entity kind.
   static bool supportsEntity(
     ImportSourceEntity entity,
-    ImportTargetDescriptor descriptor,
-  ) {
-    if (entity.hasTargetDescriptorConflict) return false;
+    ImportTargetDescriptor descriptor, {
+    Currency? targetCurrency,
+  }) {
+    if (entity.hasTargetDescriptorConflict || entity.hasCurrencyConflict) {
+      return false;
+    }
+    if (entity.kind == ImportEntityKind.account &&
+        entity.currency != null &&
+        targetCurrency != entity.currency) {
+      return false;
+    }
     if (entity.allowedTargetDescriptors.isNotEmpty &&
         !entity.allowedTargetDescriptors.contains(descriptor)) {
       return false;

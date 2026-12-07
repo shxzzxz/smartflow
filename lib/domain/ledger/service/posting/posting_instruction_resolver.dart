@@ -70,6 +70,7 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
       );
     }
     return RefundInstruction(
+      bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       parentTransactionId: transaction.parentTransactionId!,
       amount: transaction.primaryAmount,
@@ -161,6 +162,7 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
           .throwException(message: 'Advance accounts cannot be resolved.');
     }
     return AdvanceInstruction(
+      bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       amount: transaction.primaryAmount,
       advanceAmount: advanceAmount,
@@ -191,6 +193,8 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
           .throwException(message: 'Transfer accounts cannot be resolved.');
     }
     return TransferInstruction(
+      bookingRates: transaction.bookingRates,
+      incomingAmount: transaction.amountOf(TransactionRole.settlementIn),
       bookId: transaction.bookId,
       amount: transaction.primaryAmount,
       outgoingAllocations: outgoingAllocations,
@@ -218,6 +222,7 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
           .throwException(message: 'Borrowing accounts cannot be resolved.');
     }
     return BorrowingInstruction(
+      bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       amount: transaction.primaryAmount,
       liabilityAccountId: liabilityAccountId,
@@ -244,6 +249,7 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
           .throwException(message: 'Repayment accounts cannot be resolved.');
     }
     return RepaymentInstruction(
+      bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       principal: principal,
       interest: transaction.amountOf(TransactionRole.interest),
@@ -272,6 +278,7 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
           .throwException(message: 'Lending accounts cannot be resolved.');
     }
     return LendingInstruction(
+      bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       amount: transaction.primaryAmount,
       receivableAccountId: receivableAccountId,
@@ -301,6 +308,7 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
           );
     }
     return ReceivableCollectionInstruction(
+      bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       principal: principal,
       interest: transaction.amountOf(TransactionRole.interest) ?? Money.zero(),
@@ -323,6 +331,7 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
           .throwException(message: 'Bad debt accounts cannot be resolved.');
     }
     return BadDebtInstruction(
+      bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       amount: transaction.primaryAmount,
       receivableAccountId: receivableAccountId,
@@ -343,6 +352,7 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
           .throwException(message: 'Debt relief accounts cannot be resolved.');
     }
     return DebtReliefInstruction(
+      bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       amount: transaction.primaryAmount,
       liabilityAccountId: liabilityAccountId,

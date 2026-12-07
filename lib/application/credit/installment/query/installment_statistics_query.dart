@@ -1,3 +1,4 @@
+import '../../../../core/money/currency.dart';
 import '../../../../core/money/money.dart';
 import '../../../../domain/credit/entity/installment_contract.dart';
 import '../../../../domain/credit/entity/installment_schedule.dart';
@@ -95,7 +96,9 @@ class InstallmentStatisticsQueryImpl implements InstallmentStatisticsQuery {
     for (final item in outstandingBillItems) {
       final remaining = _debtBuckets.remainingAmountsForBillItem(
         item,
-        allocated: allocatedByItemId[item.id] ?? RepaymentAmountBreakdown.zero,
+        allocated:
+            allocatedByItemId[item.id] ??
+            RepaymentAmountBreakdown.zeroFor(item.expectedPrincipal.currency),
       );
       final scheduleId = item.scheduleId!;
       (remainingByScheduleId[scheduleId] ??= _ScheduleRemaining.zero()).add(
@@ -109,16 +112,20 @@ class InstallmentStatisticsQueryImpl implements InstallmentStatisticsQuery {
     }
 
     final contracts = <InstallmentContractStatisticsReadModel>[];
-    final monthlyCashflow = <DateTime, _ScheduleRemaining>{};
-    var remainingPrincipalMinor = 0;
-    var remainingInterestMinor = 0;
-    var remainingTotalMinor = 0;
-    var overdueTotalMinor = 0;
+    final remainingByCurrency = <Currency, _CurrencyRemaining>{};
+    final monthlyCashflowByCurrency =
+        <Currency, Map<DateTime, _ScheduleRemaining>>{};
     for (final contract in activeContracts) {
+      final currency = contract.principal.currency;
       final schedules = schedulesByContract[contract.id] ?? const [];
       var contractPrincipalMinor = 0;
       var contractInterestMinor = 0;
       var contractTotalMinor = 0;
+      var contractOverdueMinor = 0;
+      final monthlyCashflow = monthlyCashflowByCurrency.putIfAbsent(
+        currency,
+        () => <DateTime, _ScheduleRemaining>{},
+      );
       for (final schedule in schedules) {
         if (!_isOutstandingSchedule(schedule.status)) continue;
         final remaining =
@@ -129,7 +136,7 @@ class InstallmentStatisticsQueryImpl implements InstallmentStatisticsQuery {
         contractInterestMinor += remaining.interestMinor;
         contractTotalMinor += remaining.totalMinor;
         if (schedule.expectedRepaymentDate.isBefore(asOf)) {
-          overdueTotalMinor += remaining.totalMinor;
+          contractOverdueMinor += remaining.totalMinor;
           continue;
         }
         final month = DateTime(
@@ -139,17 +146,32 @@ class InstallmentStatisticsQueryImpl implements InstallmentStatisticsQuery {
         (monthlyCashflow[month] ??= _ScheduleRemaining.zero()).add(remaining);
       }
       if (contractTotalMinor <= 0) continue;
-      remainingPrincipalMinor += contractPrincipalMinor;
-      remainingInterestMinor += contractInterestMinor;
-      remainingTotalMinor += contractTotalMinor;
+      final totals = remainingByCurrency.putIfAbsent(
+        currency,
+        _CurrencyRemaining.new,
+      );
+      totals
+        ..principalMinor += contractPrincipalMinor
+        ..interestMinor += contractInterestMinor
+        ..totalMinor += contractTotalMinor
+        ..overdueMinor += contractOverdueMinor;
       contracts.add(
         InstallmentContractStatisticsReadModel(
           contractId: contract.id,
           contractName: contract.name,
           liabilityAccountId: contract.liabilityAccountId,
-          remainingPrincipal: Money(minorUnits: contractPrincipalMinor),
-          remainingInterest: Money(minorUnits: contractInterestMinor),
-          remainingTotal: Money(minorUnits: contractTotalMinor),
+          remainingPrincipal: Money(
+            minorUnits: contractPrincipalMinor,
+            currency: currency,
+          ),
+          remainingInterest: Money(
+            minorUnits: contractInterestMinor,
+            currency: currency,
+          ),
+          remainingTotal: Money(
+            minorUnits: contractTotalMinor,
+            currency: currency,
+          ),
           xirr: _xirr(contract, schedules),
         ),
       );
@@ -158,11 +180,35 @@ class InstallmentStatisticsQueryImpl implements InstallmentStatisticsQuery {
     return InstallmentStatisticsReadModel(
       asOf: asOf,
       contracts: List.unmodifiable(contracts),
-      remainingPrincipal: Money(minorUnits: remainingPrincipalMinor),
-      remainingInterest: Money(minorUnits: remainingInterestMinor),
-      remainingTotal: Money(minorUnits: remainingTotalMinor),
-      overdueTotal: Money(minorUnits: overdueTotalMinor),
-      monthlyCashflow: _continuousMonths(asOf, monthlyCashflow),
+      currencySummaries: [
+        for (final currency
+            in remainingByCurrency.keys.toList()
+              ..sort((left, right) => left.code.compareTo(right.code)))
+          InstallmentCurrencyStatisticsReadModel(
+            currency: currency,
+            remainingPrincipal: Money(
+              minorUnits: remainingByCurrency[currency]!.principalMinor,
+              currency: currency,
+            ),
+            remainingInterest: Money(
+              minorUnits: remainingByCurrency[currency]!.interestMinor,
+              currency: currency,
+            ),
+            remainingTotal: Money(
+              minorUnits: remainingByCurrency[currency]!.totalMinor,
+              currency: currency,
+            ),
+            overdueTotal: Money(
+              minorUnits: remainingByCurrency[currency]!.overdueMinor,
+              currency: currency,
+            ),
+            monthlyCashflow: _continuousMonths(
+              asOf,
+              monthlyCashflowByCurrency[currency] ?? const {},
+              currency,
+            ),
+          ),
+      ],
     );
   }
 
@@ -190,6 +236,7 @@ class InstallmentStatisticsQueryImpl implements InstallmentStatisticsQuery {
   List<InstallmentMonthlyStatisticsReadModel> _continuousMonths(
     DateTime asOf,
     Map<DateTime, _ScheduleRemaining> monthlyCashflow,
+    Currency currency,
   ) {
     if (monthlyCashflow.isEmpty) return const [];
     final start = DateTime(asOf.year, asOf.month);
@@ -204,6 +251,7 @@ class InstallmentStatisticsQueryImpl implements InstallmentStatisticsQuery {
       )
         (monthlyCashflow[month] ?? _ScheduleRemaining.zero()).toReadModel(
           month,
+          currency,
         ),
     ]);
   }
@@ -256,13 +304,23 @@ class _ScheduleRemaining {
     totalMinor += other.totalMinor;
   }
 
-  InstallmentMonthlyStatisticsReadModel toReadModel(DateTime month) {
+  InstallmentMonthlyStatisticsReadModel toReadModel(
+    DateTime month,
+    Currency currency,
+  ) {
     return InstallmentMonthlyStatisticsReadModel(
       month: month,
-      principal: Money(minorUnits: principalMinor),
-      interest: Money(minorUnits: interestMinor),
-      fee: Money(minorUnits: feeMinor),
-      total: Money(minorUnits: totalMinor),
+      principal: Money(minorUnits: principalMinor, currency: currency),
+      interest: Money(minorUnits: interestMinor, currency: currency),
+      fee: Money(minorUnits: feeMinor, currency: currency),
+      total: Money(minorUnits: totalMinor, currency: currency),
     );
   }
+}
+
+class _CurrencyRemaining {
+  int principalMinor = 0;
+  int interestMinor = 0;
+  int totalMinor = 0;
+  int overdueMinor = 0;
 }

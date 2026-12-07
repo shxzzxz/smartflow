@@ -99,10 +99,9 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
   void _selectStage(String id) {
     _stageId = id;
     final configuration = widget.state.configuration!;
-    final range = configuration.terms.contractTerms().repaymentRange(
-      id,
-      configuration.borrowingDate,
-    );
+    final range = configuration.terms
+        .contractTerms(currency: configuration.principal.currency)
+        .repaymentRange(id, configuration.borrowingDate);
     _start = range.start;
     _end = range.start;
     final stage = widget.state.repricingStages.firstWhere(

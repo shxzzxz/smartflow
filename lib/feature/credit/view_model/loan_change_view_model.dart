@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../app/provider.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../core/error/app_exception.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/credit/valobj/credit_error_code.dart';
 import '../../../domain/credit/valobj/installment_plan_operation.dart';
@@ -44,7 +45,9 @@ class LoanChangeViewModel extends _$LoanChangeViewModel {
     required DateTime date,
     required String principalText,
   }) => guardUiAction(_logger, 'Set simulated prepayment', () async {
-    final principal = Money.tryParse(principalText.trim());
+    final currency =
+        state.configuration?.principal.currency ?? defaultInputCurrency;
+    final principal = Money.tryParse(principalText.trim(), currency: currency);
     if (principal == null || principal.minorUnits <= 0) {
       _invalid('请输入有效提前还本金');
     }
@@ -181,10 +184,12 @@ class LoanChangeViewModel extends _$LoanChangeViewModel {
         .read(loanCalculatorQueryProvider)
         .simulateChanges(
           LoanChangeSimulationRequest(
-            terms: configuration.terms.contractTerms().planTerms(
-              configuration.principal,
-              configuration.borrowingDate,
-            ),
+            terms: configuration.terms
+                .contractTerms(currency: configuration.principal.currency)
+                .planTerms(
+                  configuration.principal,
+                  configuration.borrowingDate,
+                ),
             operations: InstallmentPlanOperations(
               principalReductions: reductions,
               rateChangesByStage: changes,

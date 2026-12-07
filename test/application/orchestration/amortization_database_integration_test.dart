@@ -12,6 +12,8 @@ import 'package:smartflow/application/orchestration/amortization/command/amortiz
 import 'package:smartflow/application/orchestration/amortization/command/amortization_plan_app_service.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/entity/account.dart';
 import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
@@ -35,6 +37,116 @@ import '../../helper/sequential_id_generator.dart';
 import '../../helper/test_app_database.dart';
 
 void main() {
+  for (final kind in AmortizationKind.values) {
+    test(
+      '$kind uses original recognition and independent refund rates',
+      () async {
+        final fixture = await _Fixture.create();
+        addTearDown(fixture.close);
+        final prepaid = kind == AmortizationKind.prepaidExpense;
+        final category = prepaid ? 'rent-expense' : 'rent-income';
+        final unit = Currency.usd;
+        Money usd(int minor) => Money(minorUnits: minor, currency: unit);
+        List<AccountAmountAllocation> split(String id, int minor) =>
+            singleAllocation(accountId: id, amount: usd(minor));
+        BookingRates rates(String rate) => BookingRates(ledgerBaseCurrency, {
+          unit: BookingRates.decodeRate(rate),
+        });
+        final transactions = DriftPostingRepository(fixture.database);
+        Future<void> verify(String id, int minor, int baseMinor) async {
+          final transaction = (await transactions.findCompleteById(id))!;
+          expect(transaction.primaryAmount, usd(minor));
+          expect(transaction.baseAmount, _money(baseMinor));
+        }
+
+        for (final account in [
+          _account(
+            'fund-usd',
+            AccountType.asset,
+            AccountSubtype.fund,
+            'ledger.fund',
+          ),
+          _account(
+            'def-usd',
+            prepaid ? AccountType.asset : AccountType.liability,
+            prepaid
+                ? AccountSubtype.prepaidExpense
+                : AccountSubtype.deferredIncome,
+            prepaid ? 'ledger.prepaidExpense' : 'ledger.deferredIncome',
+          ),
+        ]) {
+          account.balance = usd(0);
+          await fixture.accounts.create(account);
+        }
+        final id = await fixture.service.createPlan(
+          CreateAmortizationPlanCommand(
+            kind: kind,
+            total: usd(3000),
+            bookingRates: rates('7'),
+            fundingAllocations: split('fund-usd', 3000),
+            deferralAccountId: 'def-usd',
+            recognitionAllocations: split(category, 3000),
+            firstRecognitionAt: DateTime(2026, 2, 1),
+            cadenceUnit: AmortizationCadenceUnit.monthly,
+            cadenceInterval: 1,
+            recognitionCount: 3,
+            occurredAt: DateTime(2026, 1, 1),
+          ),
+        );
+        await fixture.service.generateDue(DateTime(2026, 2, 1));
+        final first = (await fixture.repository.findById(
+          id,
+        ))!.periods.first.transactionId!;
+        await verify(first, 1000, 7000);
+        CreateAmortizationRefundCommand refund(BookingRates? quote) =>
+            CreateAmortizationRefundCommand(
+              planId: id,
+              bookingRates: quote,
+              categoryAllocations: split(category, 1000),
+              settlementAllocations: split('fund-usd', 1000),
+              occurredAt: DateTime(2026, 2, 2),
+            );
+        final count = await _ownerTransactionCount(fixture.database, id);
+        await expectLater(
+          fixture.service.refund(refund(null)),
+          throwsA(anyOf(isA<ArgumentError>(), isA<BusinessException>())),
+        );
+        expect(await _ownerTransactionCount(fixture.database, id), count);
+        final result = await fixture.service.refund(refund(rates('36/5')));
+        await verify(result.refundTransactionId, 1000, 7200);
+        final plan = (await fixture.repository.findById(id))!;
+        expect(plan.netAmount, usd(2000));
+        expect(plan.periods.first.transactionId, first);
+        await verify(first, 666, 4662);
+        final returned = split(category, 500),
+            settlement = split('fund-usd', 500);
+        final end = await fixture.service.terminate(
+          TerminateAmortizationPlanCommand(
+            planId: id,
+            terminatedAt: DateTime(2026, 2, 3),
+            categoryReturnAllocations: returned,
+            settlementAllocations: settlement,
+            returnBookingRates: rates('37/5'),
+          ),
+        );
+        await verify(end.returnTransactionId!, 500, 3700);
+        await verify(end.recognitionTransactionId!, 834, 5838);
+        final closed = (await fixture.repository.findById(id))!;
+        final edited = await fixture.service.editTermination(
+          EditAmortizationTerminationCommand(
+            planId: id,
+            terminationId: closed.termination!.id,
+            terminatedAt: DateTime(2026, 2, 4),
+            categoryReturnAllocations: split(category, 400),
+            settlementAllocations: split('fund-usd', 400),
+          ),
+        );
+        await verify(edited.returnTransactionId!, 400, 2960);
+        await verify(edited.recognitionTransactionId!, 934, 6538);
+        expect(await fixture.balance('def-usd'), usd(0));
+      },
+    );
+  }
   test('prepaid and deferred plans post real balanced ledger facts', () async {
     final fixture = await _Fixture.create();
     addTearDown(fixture.close);
@@ -633,7 +745,8 @@ Future<int> _ownerTransactionCount(AppDatabase database, String planId) async {
 
 final class _FailingAfterTransferLedger implements AmortizationLedgerPort {
   @override
-  Future<String?> findTransactionBookId(String id) async => null;
+  Future<({String? bookId, BookingRates rates})> postingContext(String id) =>
+      delegate.postingContext(id);
   _FailingAfterTransferLedger(this.delegate);
 
   final AmortizationLedgerPort delegate;
@@ -654,6 +767,7 @@ final class _FailingAfterTransferLedger implements AmortizationLedgerPort {
   @override
   Future<String> postTransfer({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> outgoingAllocations,
     required List<AccountAmountAllocation> incomingAllocations,
@@ -669,6 +783,7 @@ final class _FailingAfterTransferLedger implements AmortizationLedgerPort {
     Set<String> tagIds = const {},
   }) async {
     await delegate.postTransfer(
+      bookingRates: bookingRates,
       amount: amount,
       outgoingAllocations: outgoingAllocations,
       incomingAllocations: incomingAllocations,

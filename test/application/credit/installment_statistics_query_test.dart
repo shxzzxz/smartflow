@@ -1,13 +1,16 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
 import 'package:smartflow/domain/credit/entity/installment_contract.dart';
 import 'package:smartflow/domain/credit/entity/installment_schedule.dart';
 import 'package:smartflow/domain/credit/entity/repayment.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
+import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_bill_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_installment_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_repayment_repository.dart';
@@ -29,25 +32,27 @@ void main() {
       expect(contract.remainingPrincipal, const Money(minorUnits: 160000));
       expect(contract.remainingInterest, const Money(minorUnits: 2600));
       expect(contract.remainingTotal, const Money(minorUnits: 162750));
-      expect(report.remainingPrincipal, const Money(minorUnits: 160000));
-      expect(report.remainingInterest, const Money(minorUnits: 2600));
-      expect(report.remainingTotal, const Money(minorUnits: 162750));
-      expect(report.overdueTotal, const Money(minorUnits: 60550));
+      final summary = report.currencySummaries.single;
+      expect(summary.currency, Currency.cny);
+      expect(summary.remainingPrincipal, const Money(minorUnits: 160000));
+      expect(summary.remainingInterest, const Money(minorUnits: 2600));
+      expect(summary.remainingTotal, const Money(minorUnits: 162750));
+      expect(summary.overdueTotal, const Money(minorUnits: 60550));
 
-      expect(report.monthlyCashflow.map((month) => month.month), [
+      expect(summary.monthlyCashflow.map((month) => month.month), [
         DateTime(2026, 10),
         DateTime(2026, 11),
       ]);
       expect(
-        report.monthlyCashflow.first.principal,
+        summary.monthlyCashflow.first.principal,
         const Money(minorUnits: 0),
       );
       expect(
-        report.monthlyCashflow.last.principal,
+        summary.monthlyCashflow.last.principal,
         const Money(minorUnits: 100000),
       );
       expect(
-        report.monthlyCashflow.last.interestAndFee,
+        summary.monthlyCashflow.last.interestAndFee,
         const Money(minorUnits: 2200),
       );
     },
@@ -58,7 +63,10 @@ void main() {
     addTearDown(fixture.close);
 
     final initial = await fixture.nextReport();
-    expect(initial.remainingTotal, const Money(minorUnits: 162750));
+    expect(
+      initial.currencySummaries.single.remainingTotal,
+      const Money(minorUnits: 162750),
+    );
 
     await fixture.repayments.saveRepayment(
       _repayment(
@@ -70,15 +78,46 @@ void main() {
     );
 
     final refreshed = await fixture.nextReport();
-    expect(refreshed.remainingPrincipal, const Money(minorUnits: 150000));
-    expect(refreshed.remainingInterest, const Money(minorUnits: 2500));
-    expect(refreshed.remainingTotal, const Money(minorUnits: 152650));
-    expect(refreshed.overdueTotal, const Money(minorUnits: 50450));
+    final summary = refreshed.currencySummaries.single;
+    expect(summary.remainingPrincipal, const Money(minorUnits: 150000));
+    expect(summary.remainingInterest, const Money(minorUnits: 2500));
+    expect(summary.remainingTotal, const Money(minorUnits: 152650));
+    expect(summary.overdueTotal, const Money(minorUnits: 50450));
   });
+
+  test(
+    'keeps installment totals and cashflows separated by currency',
+    () async {
+      final fixture = await _StatisticsFixture.create(includeUsd: true);
+      addTearDown(fixture.close);
+
+      final report = await fixture.nextReport();
+
+      expect(report.currencySummaries.map((summary) => summary.currency), [
+        Currency.cny,
+        Currency.usd,
+      ]);
+      final usd = report.currencySummaries.firstWhere(
+        (summary) => summary.currency == Currency.usd,
+      );
+      expect(
+        usd.remainingPrincipal,
+        const Money(minorUnits: 50000, currency: Currency.usd),
+      );
+      expect(
+        usd.remainingTotal,
+        const Money(minorUnits: 50250, currency: Currency.usd),
+      );
+      expect(
+        usd.monthlyCashflow.last.principal,
+        const Money(minorUnits: 50000, currency: Currency.usd),
+      );
+    },
+  );
 }
 
 class _StatisticsFixture {
-  _StatisticsFixture._(this.database)
+  _StatisticsFixture._(this.database, {required this.includeUsd})
     : installments = DriftInstallmentRepository(database),
       bills = DriftBillRepository(database),
       repayments = DriftRepaymentRepository(database);
@@ -95,15 +134,20 @@ class _StatisticsFixture {
         changes: DriftInstallmentStatisticsChangeSource(database),
       ).watchStatistics(
         asOf: DateTime(2026, 10, 18),
-        liabilityAccountIds: const {'loan-account'},
+        liabilityAccountIds: {
+          'loan-account',
+          if (includeUsd) 'usd-loan-account',
+        },
       );
   late final StreamIterator<InstallmentStatisticsReadModel> _iterator =
       StreamIterator(_reports);
 
-  static Future<_StatisticsFixture> create() async {
+  final bool includeUsd;
+
+  static Future<_StatisticsFixture> create({bool includeUsd = false}) async {
     final database = createTestDatabase();
-    final fixture = _StatisticsFixture._(database);
-    await fixture._seed();
+    final fixture = _StatisticsFixture._(database, includeUsd: includeUsd);
+    await fixture._seed(includeUsd: includeUsd);
     return fixture;
   }
 
@@ -120,7 +164,7 @@ class _StatisticsFixture {
     await database.close();
   }
 
-  Future<void> _seed() async {
+  Future<void> _seed({required bool includeUsd}) async {
     await installments.insertAggregate(
       InstallmentContract(
         id: 'contract',
@@ -214,6 +258,62 @@ class _StatisticsFixture {
         interestMinor: 400,
         feeMinor: 100,
         discountMinor: 50,
+      ),
+    );
+    if (!includeUsd) return;
+    await database
+        .into(database.accounts)
+        .insert(
+          AccountsCompanion.insert(
+            id: 'usd-loan-account',
+            name: 'USD loan',
+            accountType: AccountType.liability,
+            currencyCode: const Value('USD'),
+          ),
+        );
+    await installments.insertAggregate(
+      InstallmentContract(
+        id: 'usd-contract',
+        name: 'USD loan',
+        liabilityAccountId: 'usd-loan-account',
+        installmentType: InstallmentType.disbursement,
+        principal: const Money(minorUnits: 50000, currency: Currency.usd),
+        borrowingDate: DateTime(2026, 1, 1),
+        status: InstallmentContractStatus.active,
+        createdAt: DateTime(2026, 1, 1),
+        stageTerms: InstallmentContractTerms(
+          stages: [
+            InstallmentContractStage(
+              id: 'usd-stage',
+              terms: AmortizingStage(
+                dates: IntervalRepaymentDates(
+                  firstDate: DateTime(2026, 11, 10),
+                  count: 1,
+                ),
+                method: InstallmentRepaymentMethod.equalPrincipal,
+              ),
+            ),
+          ],
+        ),
+        schedules: [
+          InstallmentSchedule(
+            id: 'usd-schedule',
+            contractId: 'usd-contract',
+            periodNo: 1,
+            expectedRepaymentDate: DateTime(2026, 11, 10),
+            expectedPrincipal: const Money(
+              minorUnits: 50000,
+              currency: Currency.usd,
+            ),
+            expectedInterest: const Money(
+              minorUnits: 250,
+              currency: Currency.usd,
+            ),
+            expectedFee: Money.zero(Currency.usd),
+            status: InstallmentScheduleStatus.pending,
+            createdAt: DateTime(2026, 1, 1),
+          ),
+        ],
       ),
     );
   }

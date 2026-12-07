@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/credit/valobj/credit_account_enums.dart';
@@ -187,7 +188,9 @@ class CreditLedgerOwnership {
 }
 
 class CreditLedgerCreateLiabilityAccountCommand {
+  final BookingRates? bookingRates;
   const CreditLedgerCreateLiabilityAccountCommand({
+    this.bookingRates,
     this.transactionBookId,
     required this.name,
     required this.kind,
@@ -207,7 +210,9 @@ class CreditLedgerCreateLiabilityAccountCommand {
 }
 
 class CreditLedgerEditLiabilityAccountCommand {
+  final BookingRates? bookingRates;
   const CreditLedgerEditLiabilityAccountCommand({
+    this.bookingRates,
     this.transactionBookId,
     required this.accountId,
     this.name,
@@ -226,6 +231,7 @@ class CreditLedgerEditLiabilityAccountCommand {
 
 class CreditLedgerPostRepaymentCommand {
   const CreditLedgerPostRepaymentCommand({
+    this.bookingRates,
     this.bookId,
     required this.liabilityAccountId,
     required this.paidFromAccountId,
@@ -237,6 +243,7 @@ class CreditLedgerPostRepaymentCommand {
     this.tagIds = const {},
   });
 
+  final BookingRates? bookingRates;
   final String? bookId;
   final String liabilityAccountId;
   final String paidFromAccountId;
@@ -250,6 +257,7 @@ class CreditLedgerPostRepaymentCommand {
 
 class CreditLedgerPostBorrowingCommand {
   const CreditLedgerPostBorrowingCommand({
+    this.bookingRates,
     this.bookId,
     required this.liabilityAccountId,
     required this.receiveAccountId,
@@ -260,6 +268,7 @@ class CreditLedgerPostBorrowingCommand {
     this.ownership,
   });
 
+  final BookingRates? bookingRates;
   final String? bookId;
   final String liabilityAccountId;
   final String receiveAccountId;

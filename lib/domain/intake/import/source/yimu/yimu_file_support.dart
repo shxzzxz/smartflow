@@ -115,10 +115,11 @@ List<ImportIssue> _validateSheet({
   required String fileName,
   required ImportTabularSheet sheet,
   required Set<String> requiredHeaders,
+  bool Function(Map<String, Object?>) isBlankRow = _isBlankRow,
 }) {
   if (sheet.headers.isEmpty ||
       sheet.rows.isEmpty ||
-      sheet.rows.every(_isBlankRow)) {
+      sheet.rows.every(isBlankRow)) {
     return [
       ImportIssue(
         code: 'empty_sheet',
