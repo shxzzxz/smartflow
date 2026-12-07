@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/domain/intake/import/import_models.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule_target.dart';
@@ -253,6 +254,7 @@ void main() {
           .withTargets([
             RecognitionRuleTarget(
               id: 'drinks',
+              currency: Currency.cny,
               kind: RecognitionRuleKind.category,
               direction: ImportCategoryKind.expense,
               path: ['重命名餐食', '重命名饮料'],
@@ -287,6 +289,7 @@ void main() {
         targets: [
           RecognitionRuleTarget(
             id: id,
+            currency: Currency.cny,
             kind: RecognitionRuleKind.category,
             direction: direction,
             path: path,

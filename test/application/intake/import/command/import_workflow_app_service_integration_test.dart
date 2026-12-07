@@ -67,6 +67,94 @@ import '../../../../helper/fake_counterparty_repository.dart';
 import '../../../../helper/fake_transaction_tag_repository.dart';
 
 void main() {
+  for (final repayment in [true, false]) {
+    test(
+      'imports USD ${repayment ? 'repayment' : 'receivable collection'} with omitted optional amounts',
+      () async {
+        final fixture = await _Fixture.create();
+        addTearDown(fixture.database.close);
+        for (final (id, type, profile) in [
+          ('usd-cash', AccountType.asset, 'ledger.fund'),
+          (
+            'usd-debt',
+            repayment ? AccountType.liability : AccountType.asset,
+            repayment ? 'ledger.payable' : 'ledger.receivable',
+          ),
+        ]) {
+          await _insertAccount(
+            fixture.database,
+            id,
+            id,
+            type,
+            profileKey: profile,
+            currencyCode: Currency.usd.code,
+          );
+        }
+        final rates = BookingRates(Currency.cny, {
+          Currency.usd: Rational.fromInt(7),
+        });
+        final principal = Money.parse('10', currency: Currency.usd);
+        final occurredAt = DateTime(2026, 12, 7);
+        final draft = repayment
+            ? ImportRepaymentDraft(
+                bookingRates: rates,
+                principal: principal,
+                liabilityAccount: _accountReference('usd-debt'),
+                paidFrom: _accountReference('usd-cash'),
+                occurredAt: occurredAt,
+              )
+            : ImportReceivableCollectionDraft(
+                bookingRates: rates,
+                principal: principal,
+                receivableAccount: _accountReference('usd-debt'),
+                receiveAccount: _accountReference('usd-cash'),
+                occurredAt: occurredAt,
+              );
+        final entities = [
+          for (final id in ['usd-cash', 'usd-debt'])
+            ImportSourceEntity(
+              source: ImportSource.yimu,
+              kind: ImportEntityKind.account,
+              sourceEntityKey: 'account:$id',
+              displayName: id,
+              currency: Currency.usd,
+            ),
+        ];
+        final plan = ImportParseResult(
+          source: ImportSource.yimu,
+          sourceEntities: entities,
+          groups: [
+            ImportTransactionGroupDraft(
+              topLevel: draft,
+              sourceOperationFingerprint: 'usd-$repayment',
+              fingerprintVersion: 1,
+            ),
+          ],
+        );
+        final review = await fixture.service.review(plan);
+        expect(review.groups.single.isBlocked, isFalse);
+        await fixture.service.commit(
+          ImportCommitCommand(
+            plan: plan,
+            mappings: review.effectiveMappings,
+            selectedGroupIndexes: const {0},
+          ),
+        );
+        final transaction =
+            (await fixture.database.select(fixture.database.transactions).get())
+                .single;
+        expect(transaction.currencyCode, Currency.usd.code);
+        expect(transaction.primaryAmountMinor, 1000);
+        expect(transaction.baseAmountMinor, 7000);
+        final cash = await fixture.accounts.findById('usd-cash');
+        expect(
+          cash!.balance,
+          Money.parse(repayment ? '-10' : '10', currency: Currency.usd),
+        );
+      },
+    );
+  }
+
   test(
     'imports explicit USD with its rate and blocks the same draft without it',
     () async {

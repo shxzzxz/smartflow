@@ -608,7 +608,7 @@ class LedgerImportPort implements ImportLedgerPort {
             bookingRates: bookingRates,
             bookId: bookId,
             principal: principal,
-            interest: interest ?? Money.zero(),
+            interest: interest ?? Money.zero(principal.currency),
             receivableAccountId: receivableAccountId,
             receiveAccountId: receiveAccountId,
             occurredAt: occurredAt,

@@ -63,6 +63,64 @@ void main() {
       );
 
   test(
+    'screenshot account matching skips foreign names and keyword rules',
+    () async {
+      targets.items.insert(0, _account('usd', '日常付款', currency: Currency.usd));
+      expect(
+        (await service.resolvePayment(
+          _payment(method: '日常付款'),
+        )).settlementAccountId,
+        'wallet',
+      );
+      await service.save(
+        service
+            .newRule(RecognitionRuleKind.account)
+            .copyWith(keywords: ['外币付款'], targetAccountId: 'usd'),
+      );
+      expect(
+        (await service.resolvePayment(
+          _payment(method: '外币付款'),
+        )).settlementAccountId,
+        isNull,
+      );
+      expect(
+        (await service.loadData()).targets.any((target) => target.id == 'usd'),
+        isTrue,
+      );
+    },
+  );
+
+  test('screenshot ownership inference uses only CNY fund accounts', () async {
+    targets.items.insertAll(0, [
+      _account('usd', '日常付款', currency: Currency.usd),
+      _account('usd-destination', '外币银行卡', currency: Currency.usd),
+    ]);
+    targets.items.add(_account('destination', '我的银行卡'));
+    final payment = RecognizedPayment(
+      direction: RecognizedPaymentDirection.expense,
+      amount: Money.parse('30'),
+      transferFromAccount: '日常付款',
+      transferToAccount: '我的银行卡',
+    );
+    final resolved = await service.resolveScreenshotScene(payment);
+    expect(resolved.scene, PaymentScreenshotScene.transfer);
+    final mapping = await service.resolveTransfer(resolved);
+    expect(mapping.fromAccountId, 'wallet');
+    expect(mapping.toAccountId, 'destination');
+    final foreign = RecognizedPayment(
+      direction: RecognizedPaymentDirection.expense,
+      amount: Money.parse('30'),
+      transferFromAccount: '日常付款',
+      transferToAccount: '外币银行卡',
+    );
+    expect(await service.resolveScreenshotScene(foreign), same(foreign));
+    expect(
+      (await service.resolveTransfer(foreign.asTransfer())).toAccountId,
+      isNull,
+    );
+  });
+
+  test(
     'two distinct uniquely identified own accounts establish a transfer',
     () async {
       targets.items.add(_account('destination', '我的银行卡'));
@@ -778,9 +836,11 @@ RecognitionRuleTarget _account(
   String id,
   String name, {
   bool isFundAccount = true,
+  Currency currency = Currency.cny,
 }) => RecognitionRuleTarget(
   id: id,
   kind: RecognitionRuleKind.account,
+  currency: currency,
   path: [name],
   isFundAccount: isFundAccount,
 );
@@ -791,6 +851,7 @@ RecognitionRuleTarget _category(
 }) => RecognitionRuleTarget(
   id: id,
   kind: RecognitionRuleKind.category,
+  currency: Currency.cny,
   direction: direction,
   path: path,
 );

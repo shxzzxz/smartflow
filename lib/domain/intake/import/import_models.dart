@@ -504,9 +504,9 @@ class ImportRepaymentDraft extends ImportTransactionDraft {
   }) : super(
          amount:
              principal +
-             (interest ?? Money.zero()) +
-             (fee ?? Money.zero()) -
-             (discount ?? Money.zero()),
+             (interest ?? Money.zero(principal.currency)) +
+             (fee ?? Money.zero(principal.currency)) -
+             (discount ?? Money.zero(principal.currency)),
        );
 
   final Money principal;
@@ -608,7 +608,7 @@ class ImportReceivableCollectionDraft extends ImportTransactionDraft {
     super.postedAt,
     required super.bookingRates,
     super.note,
-  }) : super(amount: principal + (interest ?? Money.zero()));
+  }) : super(amount: principal + (interest ?? Money.zero(principal.currency)));
 
   final Money principal;
   final Money? interest;

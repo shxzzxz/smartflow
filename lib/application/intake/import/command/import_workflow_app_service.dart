@@ -707,6 +707,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     };
     return RecognitionRuleTarget(
       id: target.id,
+      currency: target.currency,
       kind: direction == null
           ? RecognitionRuleKind.account
           : RecognitionRuleKind.category,

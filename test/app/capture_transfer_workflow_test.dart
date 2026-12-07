@@ -13,6 +13,7 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/id/id_generator.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/widget/app_status_banner.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule_catalog.dart';
@@ -73,7 +74,10 @@ void main() {
         type: AccountType.expense,
         balance: Money.zero(),
       );
-      final accounts = _AccountQuery([fund]);
+      final accounts = _AccountQuery([
+        _account('usd-fund', fund.name, currency: Currency.usd),
+        fund,
+      ]);
       final categories = _CategoryQuery([CategoryNode(account: category)]);
       final catalog = RecognitionRuleCatalog(
         rules: [
@@ -203,6 +207,8 @@ void main() {
         final source = _account('fund', '零钱通');
         final destination = _account('bank', '建设银行储蓄卡');
         final accounts = _AccountQuery([
+          _account('usd-source', source.name, currency: Currency.usd),
+          _account('usd-bank', destination.name, currency: Currency.usd),
           // The bank's credit account must not win a fund-account suggestion.
           _account('credit', '建设银行信用卡', profile: AccountProfileKind.credit),
           _account('change', '零钱'),
@@ -383,13 +389,14 @@ Account _account(
   String id,
   String name, {
   AccountProfileKind profile = AccountProfileKind.fund,
+  Currency currency = Currency.cny,
 }) => Account(
   id: id,
   name: name,
   type: profile.accountType,
   subtype: profile.accountSubtype,
   profileKey: profile.key,
-  balance: Money.zero(),
+  balance: Money.zero(currency),
 );
 
 class _AccountQuery implements AccountQueryService {

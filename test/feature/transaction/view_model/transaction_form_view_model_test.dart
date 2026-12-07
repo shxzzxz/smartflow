@@ -39,6 +39,139 @@ import '../../../helper/fake_advance_case_repository.dart';
 
 void main() {
   group('TransactionFormViewModel', () {
+    for (final (mode, hasAmount) in [
+      for (final mode in [
+        TransactionFormMode.expense,
+        TransactionFormMode.income,
+        TransactionFormMode.transfer,
+      ])
+        for (final hasAmount in [true, false]) (mode, hasAmount),
+    ]) {
+      test(
+        'screenshot $mode keeps CNY account options and rejects a USD selection hasAmount=$hasAmount',
+        () async {
+          final service = _FakeAdvanceOrchestrationAppService();
+          final posting = _FakeTransactionPostingAppService();
+          final container = _container(
+            advanceOrchestrationService: service,
+            postingService: posting,
+            settlementAccounts: [
+              _account('usd', currency: Currency.usd),
+              _account('cash'),
+              _account('bank'),
+            ],
+            expenseTree: [
+              CategoryNode(
+                account: _account('food', type: AccountType.expense),
+              ),
+            ],
+            incomeTree: [
+              CategoryNode(
+                account: _account('salary', type: AccountType.income),
+              ),
+            ],
+          );
+          final prefill = TransactionFormPrefill(
+            amount: hasAmount ? Money.parse('10') : null,
+            occurredAt: DateTime(2026, 12, 7),
+            note: '',
+            reviewMessage: '',
+            settlementAccountId: 'cash',
+            fromAccountId: 'cash',
+            toAccountId: 'bank',
+            categoryId: mode == TransactionFormMode.income ? 'salary' : 'food',
+          );
+          final provider = transactionFormViewModelProvider(
+            prefill: prefill,
+            initialMode: mode,
+          );
+          final subscription = container.listen(provider, (_, _) {});
+          addTearDown(subscription.close);
+          final model = container.read(provider.notifier);
+          expect(
+            container
+                .read(provider)
+                .requireValue!
+                .settlementAccounts
+                .map((account) => account.id),
+            ['cash', 'bank'],
+          );
+          if (mode == TransactionFormMode.expense) {
+            model.setFromAccountId('usd');
+          } else {
+            model.setToAccountId('usd');
+          }
+          model.setBookingRate(Currency.usd, BookingRates.decodeRate('7'));
+          expect(
+            await model.submit(amountText: '10.00', noteText: ''),
+            isA<SubmitFailure>(),
+          );
+          expect(service.createSceneCommands, isEmpty);
+          expect(posting.incomeCommands, isEmpty);
+          expect(posting.transferCommands, isEmpty);
+          if (mode == TransactionFormMode.expense) {
+            model.setFromAccountId('cash');
+          } else {
+            model.setToAccountId(
+              mode == TransactionFormMode.transfer ? 'bank' : 'cash',
+            );
+          }
+          container.invalidate(transactionAccountOptionsProvider);
+          await container.pump();
+          expect(
+            container
+                .read(provider)
+                .requireValue!
+                .settlementAccounts
+                .map((account) => account.balance.currency),
+            everyElement(Currency.cny),
+          );
+          expect(
+            await model.submit(amountText: '10.00', noteText: ''),
+            isA<SubmitSuccess>(),
+          );
+          final amount = switch (mode) {
+            TransactionFormMode.expense =>
+              service.createSceneCommands.single.amount,
+            TransactionFormMode.income => posting.incomeCommands.single.amount,
+            _ => posting.transferCommands.single.amount,
+          };
+          expect(amount, Money.parse('10'));
+        },
+      );
+    }
+
+    test('screenshot allocated entry rejects foreign amounts', () async {
+      final service = _FakeAdvanceOrchestrationAppService();
+      final container = _container(
+        advanceOrchestrationService: service,
+        settlementAccounts: [_account('cash')],
+        expenseTree: [
+          CategoryNode(account: _account('food', type: AccountType.expense)),
+        ],
+      );
+      final provider = transactionFormViewModelProvider(
+        prefill: TransactionFormPrefill(
+          amount: Money.parse('10'),
+          occurredAt: DateTime(2026, 12, 7),
+          note: '',
+          reviewMessage: '',
+          settlementAccountId: 'cash',
+          categoryId: 'food',
+        ),
+      );
+      final subscription = container.listen(provider, (_, _) {});
+      addTearDown(subscription.close);
+      final model = container.read(provider.notifier);
+      model.useAllocatedEntry(Money.parse('10', currency: Currency.usd));
+      model.setBookingRate(Currency.usd, BookingRates.decodeRate('7'));
+      expect(
+        await model.submit(amountText: '10', noteText: ''),
+        isA<SubmitFailure>(),
+      );
+      expect(service.createSceneCommands, isEmpty);
+    });
+
     test(
       'quote refresh preserves confirmation until the user adopts the reference',
       () async {

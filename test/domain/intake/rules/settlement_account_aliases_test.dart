@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule_target.dart';
 import 'package:smartflow/domain/intake/rules/recognition_target_resolution.dart';
@@ -9,6 +10,7 @@ void main() {
       RecognitionRuleTarget(
         id: id,
         kind: RecognitionRuleKind.account,
+        currency: Currency.cny,
         path: [name],
       );
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartflow/app/recognition_rules_provider.dart';
 import 'package:smartflow/application/intake/intake_rules_api.dart';
@@ -482,24 +483,28 @@ class _Targets implements RecognitionRuleTargetQuery {
   Future<List<RecognitionRuleTarget>> findAvailableTargets() async => [
     RecognitionRuleTarget(
       id: 'wallet',
+      currency: Currency.cny,
       kind: RecognitionRuleKind.account,
       path: ['日常付款'],
       profileKey: 'ledger.fund',
     ),
     RecognitionRuleTarget(
       id: 'food',
+      currency: Currency.cny,
       kind: RecognitionRuleKind.category,
       path: ['食品餐饮'],
       direction: ImportCategoryKind.expense,
     ),
     RecognitionRuleTarget(
       id: 'drinks',
+      currency: Currency.cny,
       kind: RecognitionRuleKind.category,
       path: ['食品餐饮', '茶饮'],
       direction: ImportCategoryKind.expense,
     ),
     RecognitionRuleTarget(
       id: 'salary',
+      currency: Currency.cny,
       kind: RecognitionRuleKind.category,
       path: ['工作', '工资'],
       direction: ImportCategoryKind.income,

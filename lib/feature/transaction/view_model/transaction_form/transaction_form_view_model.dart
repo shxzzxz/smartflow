@@ -81,6 +81,9 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
     _fromRecognition = prefill != null;
     _editTransactionId = editTransactionId;
     final accountOptionsAsync = ref.watch(transactionAccountOptionsProvider);
+    final inputAccountOptions = _fromRecognition
+        ? accountOptionsAsync.value?.inCurrency(Currency.cny)
+        : accountOptionsAsync.value;
     final expenseTreeAsync = ref.watch(
       categoryTreeProvider(AccountType.expense),
     );
@@ -108,7 +111,7 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
           initializedState,
           bookOptions: bookSelectionAsync.value?.books,
           canSelectBook: canSelectBook,
-          accountOptions: accountOptionsAsync.value,
+          accountOptions: inputAccountOptions,
           expenseTree: expenseTreeAsync.value,
           incomeTree: incomeTreeAsync.value,
           tags: tagsAsync.value,
@@ -144,7 +147,7 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
             initialAmortizationDeferralAccountId:
                 initialAmortizationDeferralAccountId,
             accountOptions:
-                accountOptionsAsync.value ?? TransactionAccountOptions.empty(),
+                inputAccountOptions ?? TransactionAccountOptions.empty(),
             expenseTree: expenseTreeAsync.value ?? const <CategoryNode>[],
             incomeTree: incomeTreeAsync.value ?? const <CategoryNode>[],
             tags: tagsAsync.value ?? const <TagView>[],
@@ -313,6 +316,10 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
   }) async {
     var current = state.asData?.value;
     if (current == null) return _invalidCommand('交易表单尚未加载');
+    if (_fromRecognition &&
+        current.bookingCurrencies.any((currency) => currency != Currency.cny)) {
+      return _invalidCommand('截图记账使用人民币，请选择人民币账户');
+    }
     if (_fromRecognition && current.entryMode == TransactionEntryMode.normal) {
       final settlementId = current.mode == TransactionFormMode.expense
           ? current.fromAccountId

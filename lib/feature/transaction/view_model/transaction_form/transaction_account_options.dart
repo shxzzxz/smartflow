@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/money/currency.dart';
 import '../../../../domain/ledger/entity/account.dart';
 import '../../../../shared/account_profile/account_selection_policy.dart';
 import '../../../../shared/account_profile/account_selection_purpose.dart';
@@ -66,6 +67,21 @@ class TransactionAccountOptions {
 
   factory TransactionAccountOptions.empty() {
     return TransactionAccountOptions();
+  }
+
+  TransactionAccountOptions inCurrency(Currency currency) {
+    Iterable<Account> matching(Iterable<Account> accounts) =>
+        accounts.where((account) => account.balance.currency == currency);
+    return TransactionAccountOptions(
+      settlementAccounts: matching(settlementAccounts),
+      fundAccounts: matching(fundAccounts),
+      liabilityAccounts: matching(liabilityAccounts),
+      advanceReceivableAccounts: matching(advanceReceivableAccounts),
+      ordinaryReceivableAccounts: matching(ordinaryReceivableAccounts),
+      expenseSettlementAccounts: matching(expenseSettlementAccounts),
+      prepaidExpenseAccounts: matching(prepaidExpenseAccounts),
+      deferredIncomeAccounts: matching(deferredIncomeAccounts),
+    );
   }
 
   final List<Account> settlementAccounts;
