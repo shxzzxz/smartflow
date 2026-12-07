@@ -77,7 +77,9 @@ ORDER BY contract_id, schedule_id
     final result = <String, List<InstallmentRepaymentAllocationFact>>{};
     for (final row in rows) {
       final contractId = row.read<String>('contract_id');
-      final currency = currencyByContractId[contractId] ?? defaultInputCurrency;
+      final currency =
+          currencyByContractId[contractId] ??
+          (throw StateError('Missing currency source contract: $contractId'));
       (result[contractId] ??= []).add(
         InstallmentRepaymentAllocationFact(
           contractId: contractId,
@@ -126,7 +128,9 @@ ORDER BY contract_id, schedule_id
       for (final contract in contracts)
         contract.id:
             currencyByAccountId[contract.liabilityAccountId] ??
-            defaultInputCurrency,
+            (throw StateError(
+              'Missing currency source account: ${contract.liabilityAccountId}',
+            )),
     };
   }
 }

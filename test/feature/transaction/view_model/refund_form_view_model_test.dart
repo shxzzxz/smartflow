@@ -74,9 +74,10 @@ void main() {
     expect(state.refundToAccountId, 'bank');
     expect(state.occurredAt, DateTime(2026, 7, 2, 9));
 
+    final rates = testBookingRates();
     final outcome = await container
         .read(provider.notifier)
-        .submit(amountText: '35', noteText: '');
+        .submit(amountText: '35', noteText: '', bookingRates: rates);
 
     expect(
       outcome,
@@ -84,6 +85,7 @@ void main() {
       reason: outcome is SubmitFailure ? outcome.error.message : null,
     );
     final command = orchestration.refundCommands.single;
+    expect(command.bookingRates, same(rates));
     expect(command.transactionId, 'refund');
     expect(command.amount, const Money(minorUnits: 3500));
     expect(command.settlementAllocations.single.accountId, 'bank');

@@ -37,16 +37,18 @@ void main() {
       isNotNull,
     );
 
+    final rates = testBookingRates();
     final outcome = await container
         .read(provider.notifier)
         .submit(
-          bookingRates: testBookingRates(),
+          bookingRates: rates,
           amountText: '100',
           interestText: '100',
           noteText: '',
         );
 
     expect(outcome, isA<SubmitSuccess>());
+    expect(editing.collectionCommands.single.bookingRates, same(rates));
     expect(editing.collectionCommands.single.receivableAccountId, 'receivable');
     expect(editing.collectionCommands.single.receiveAccountId, 'fund');
   });

@@ -206,8 +206,7 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
     );
     if (paidFromAccountId == null) return _invalidCommand('请选择还款账户');
     final editTransactionId = args.editTransactionId;
-    if (editTransactionId == null &&
-        !bookingRates.rates.containsKey(currency)) {
+    if (!bookingRates.rates.containsKey(currency)) {
       return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
 
@@ -249,6 +248,7 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
                         .read(transactionEditAppServiceProvider)
                         .editRepayment(
                           EditRepaymentCommand(
+                            bookingRates: bookingRates,
                             transactionId: editTransactionId,
                             principal: principal,
                             interest: Patch<Money?>.set(

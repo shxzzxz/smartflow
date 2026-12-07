@@ -1,3 +1,5 @@
+import '../../../core/money/booking_rates.dart';
+import '../../credit/widget/repayment_booking_rate_input.dart';
 import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -150,6 +152,7 @@ class _RefundFormContent extends ConsumerStatefulWidget {
 
 class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
   final _formKey = GlobalKey<FormState>();
+  BookingRates? _bookingRates;
   late final TextEditingController _amountController;
   late final TextEditingController _noteController;
 
@@ -224,7 +227,19 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                         }
                       },
                     ),
-                    if (state.currency !=
+                    if (state.editing && state.amortizationPlanId == null)
+                      RepaymentBookingRateInput(
+                        currency: state.currency,
+                        amountControllers: [_amountController],
+                        initialRates: ref
+                            .watch(
+                              transactionDetailProvider(state.transactionId),
+                            )
+                            .value!
+                            .bookingRates,
+                        onSaved: (rates) => _bookingRates = rates,
+                      )
+                    else if (state.currency !=
                             ref.read(ledgerBaseCurrencyProvider) &&
                         state.installmentContractId == null)
                       ValueListenableBuilder<TextEditingValue>(
@@ -410,9 +425,11 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
 
   Future<void> _submit(RefundFormViewModelProvider provider) async {
     if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
     final outcome = await ref
         .read(provider.notifier)
         .submit(
+          bookingRates: _bookingRates,
           amountText: _amountController.text,
           noteText: _noteController.text,
         );

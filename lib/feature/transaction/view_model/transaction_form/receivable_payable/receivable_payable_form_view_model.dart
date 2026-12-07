@@ -147,8 +147,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
     if (accountId == null) {
       return _invalidCommand(current.accountMissingMessage);
     }
-    if (current.transactionId == null &&
-        !bookingRates.rates.containsKey(current.currency)) {
+    if (!bookingRates.rates.containsKey(current.currency)) {
       return _invalidCommand('请补充 ${current.currency.code} 入账汇率');
     }
 
@@ -298,6 +297,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         } else {
           await editing.editReceivableCollection(
             EditReceivableCollectionCommand(
+              bookingRates: bookingRates,
               transactionId: transactionId,
               principal: amount,
               interest: interest,
@@ -330,6 +330,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         } else {
           await editing.editBadDebt(
             EditBadDebtCommand(
+              bookingRates: bookingRates,
               transactionId: transactionId,
               amount: amount,
               receivableAccountId: accountId,
@@ -361,6 +362,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         } else {
           await editing.editDebtRelief(
             EditDebtReliefCommand(
+              bookingRates: bookingRates,
               transactionId: transactionId,
               amount: amount,
               liabilityAccountId: accountId,

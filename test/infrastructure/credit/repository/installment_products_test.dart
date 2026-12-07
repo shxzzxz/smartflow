@@ -1,3 +1,4 @@
+import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import '../../../helper/backup_workflow.dart';
@@ -32,8 +33,17 @@ void main() {
   late AppDatabase db;
   late DriftInstallmentProductRepository products;
   late DriftInstallmentRepository contracts;
-  setUp(() {
+  setUp(() async {
     db = createTestDatabase();
+    await db
+        .into(db.accounts)
+        .insert(
+          AccountsCompanion.insert(
+            id: 'liability',
+            name: 'Loan',
+            accountType: AccountType.liability,
+          ),
+        );
     products = DriftInstallmentProductRepository(db);
     contracts = DriftInstallmentRepository(db);
   });

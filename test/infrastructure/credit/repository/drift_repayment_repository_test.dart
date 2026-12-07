@@ -17,6 +17,15 @@ void main() {
     test('persists repayment aggregate with stable enum codes', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await database
+          .into(database.accounts)
+          .insert(
+            AccountsCompanion.insert(
+              id: 'account-1',
+              name: 'Credit',
+              accountType: AccountType.liability,
+            ),
+          );
       final repository = DriftRepaymentRepository(database);
       final repayment = Repayment(
         id: 'repayment-1',
@@ -44,6 +53,35 @@ void main() {
         ],
       );
 
+      await database
+          .into(database.bills)
+          .insert(
+            BillsCompanion.insert(
+              id: 'bill-1',
+              accountId: 'account-1',
+              period: 202601,
+              status: BillStatus.open,
+            ),
+          );
+      await database.batch((batch) {
+        for (final id in ['bill-item-1', 'bill-item-2']) {
+          batch.insert(
+            database.billItems,
+            BillItemsCompanion.insert(
+              id: id,
+              billId: 'bill-1',
+              itemType: BillItemType.installment,
+              contractId: Value('contract-$id'),
+              scheduleId: Value('schedule-$id'),
+              repaymentDate: DateTime(2026, 2),
+              expectedPrincipalMinor: 1000,
+              expectedInterestMinor: 0,
+              expectedFeeMinor: 0,
+              status: BillItemStatus.pending,
+            ),
+          );
+        }
+      });
       await repository.saveRepayment(repayment);
 
       final row = await database.select(database.repayments).getSingle();
@@ -139,6 +177,15 @@ void main() {
                 status: BillItemStatus.pending,
               ),
             );
+        await database
+            .into(database.accounts)
+            .insert(
+              AccountsCompanion.insert(
+                id: 'account-1',
+                name: 'Credit',
+                accountType: AccountType.liability,
+              ),
+            );
         final repository = DriftRepaymentRepository(database);
         await repository.saveRepayment(
           Repayment(
@@ -184,12 +231,56 @@ void main() {
             discount: Money(minorUnits: 0, currency: Currency.usd),
           ),
         );
+
+        await (database.delete(
+          database.accounts,
+        )..where((a) => a.id.equals('usd-credit'))).go();
+        await expectLater(
+          repository.findRepayment('usd-repayment'),
+          throwsStateError,
+        );
+        await expectLater(
+          repository.listByTarget(RepaymentTargetType.bill, 'usd-bill'),
+          throwsStateError,
+        );
+        await expectLater(
+          repository.aggregateItemsByBillItemIds(['usd-bill-item']),
+          throwsStateError,
+        );
+        await database.delete(database.bills).go();
+        await expectLater(
+          repository.listItemsByBillItem('usd-bill-item'),
+          throwsStateError,
+        );
+        await expectLater(
+          repository.findRepayment('usd-repayment'),
+          throwsStateError,
+        );
+        await database.delete(database.repayments).go();
+        await expectLater(
+          repository.listItems('usd-repayment'),
+          throwsStateError,
+        );
+        expect(
+          await repository.listByTarget(RepaymentTargetType.account, 'missing'),
+          isEmpty,
+        );
+        expect(await repository.listItemsByBillItem('missing'), isEmpty);
       },
     );
 
     test('replaces and deletes repayment items with the aggregate', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await database
+          .into(database.accounts)
+          .insert(
+            AccountsCompanion.insert(
+              id: 'account-1',
+              name: 'Credit',
+              accountType: AccountType.liability,
+            ),
+          );
       final repository = DriftRepaymentRepository(database);
       await repository.saveRepayment(
         Repayment(
@@ -224,6 +315,15 @@ void main() {
     test('lists bill repayments allocated to a contract', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await database
+          .into(database.accounts)
+          .insert(
+            AccountsCompanion.insert(
+              id: 'account-1',
+              name: 'Credit',
+              accountType: AccountType.liability,
+            ),
+          );
       final repository = DriftRepaymentRepository(database);
 
       await database

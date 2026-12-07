@@ -16,11 +16,13 @@ class RepaymentBookingRateInput extends ConsumerWidget {
     required this.currency,
     this.amountControllers = const [],
     this.fixedAmount,
+    this.initialRates,
     this.discountController,
     required this.onSaved,
     super.key,
   });
 
+  final BookingRates? initialRates;
   final Currency currency;
   final List<TextEditingController> amountControllers;
   final Money? fixedAmount;
@@ -43,6 +45,8 @@ class RepaymentBookingRateInput extends ConsumerWidget {
       quotes: ref.watch(bookingQuotesProvider).value?.quotes ?? {},
     );
     return FormField<Rational>(
+      key: ValueKey(currency),
+      initialValue: initialRates?.rateFor(currency),
       validator: (pinned) => pinned == null && quote == null
           ? '缺少 ${currency.code}→${baseCurrency.code} 汇率'
           : null,
@@ -78,6 +82,7 @@ class RepaymentBookingRateInput extends ConsumerWidget {
             base: baseCurrency,
             quote: quote,
             pinned: field.value,
+            historical: initialRates != null,
             onChanged: field.didChange,
           );
         },

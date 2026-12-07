@@ -82,6 +82,7 @@ class CreditLedgerPostRefundCommand {
 
 class CreditLedgerEditRefundCommand {
   CreditLedgerEditRefundCommand({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     List<CreditLedgerExpenseAllocation>? categoryAllocations,
@@ -97,6 +98,7 @@ class CreditLedgerEditRefundCommand {
            ? null
            : List.unmodifiable(settlementAllocations);
 
+  final BookingRates? bookingRates;
   final String transactionId;
   final Money? amount;
   final List<CreditLedgerExpenseAllocation>? categoryAllocations;
@@ -285,6 +287,7 @@ class CreditLedgerPostBorrowingCommand {
 
 class CreditLedgerEditRepaymentCommand {
   const CreditLedgerEditRepaymentCommand({
+    this.bookingRates,
     required this.transactionId,
     this.liabilityAccountId,
     this.paidFromAccountId,
@@ -294,6 +297,7 @@ class CreditLedgerEditRepaymentCommand {
     this.tagIds,
   });
 
+  final BookingRates? bookingRates;
   final String transactionId;
   final String? liabilityAccountId;
   final String? paidFromAccountId;

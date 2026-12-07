@@ -93,6 +93,7 @@ class CreateConsumptionInstallmentRefundCommand {
 
 class EditConsumptionInstallmentRefundCommand {
   EditConsumptionInstallmentRefundCommand({
+    this.bookingRates,
     required this.transactionId,
     required this.contractId,
     required this.parentTransactionId,
@@ -110,6 +111,7 @@ class EditConsumptionInstallmentRefundCommand {
            ? null
            : List.unmodifiable(settlementAllocations);
 
+  final BookingRates? bookingRates;
   final String transactionId;
   final String contractId;
   final String parentTransactionId;

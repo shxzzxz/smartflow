@@ -44,5 +44,14 @@ void main() {
       (await repository.listAll()).single.creditLimit,
       const Money(minorUnits: 250000, currency: Currency.usd),
     );
+
+    await (database.delete(
+      database.accounts,
+    )..where((a) => a.id.equals('usd-credit'))).go();
+    await expectLater(
+      repository.findByAccountId('usd-credit'),
+      throwsStateError,
+    );
+    await expectLater(repository.listAll(), throwsStateError);
   });
 }

@@ -32,7 +32,7 @@ InstallmentContractTerms decodeContractTerms(
   List<InstallmentStageConfigRow> rows, {
   required String dayCount,
   required String rounding,
-  Currency currency = defaultInputCurrency,
+  required Currency currency,
 }) => InstallmentContractTerms(
   dayCount: decodeDayCount(dayCount),
   rounding: RoundingMode.values.byName(rounding),

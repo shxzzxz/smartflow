@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/credit/entity/repayment.dart';
@@ -66,7 +67,7 @@ class RepaymentTransactionSupport {
     }
     final detail = await _currentParentTransaction(transactionId);
 
-    if (command.paidFromAccountId == null) {
+    if (command.paidFromAccountId == null && command.bookingRates == null) {
       await _ledger.updateBasicInfo(
         CreditLedgerUpdateBasicInfoCommand(
           transactionId: detail.transactionId,
@@ -80,6 +81,7 @@ class RepaymentTransactionSupport {
       );
       await _ledger.editRepayment(
         CreditLedgerEditRepaymentCommand(
+          bookingRates: command.bookingRates,
           transactionId: detail.transactionId,
           amount: repayment.totalAllocated(),
           liabilityAccountId: liabilityAccountId,
@@ -173,6 +175,7 @@ class RepaymentTransactionSupport {
   }
 
   Future<CreditLedgerPostedTransaction> editRepayment({
+    BookingRates? bookingRates,
     required String transactionId,
     required RepaymentAmountBreakdown amount,
     required String liabilityAccountId,
@@ -182,6 +185,7 @@ class RepaymentTransactionSupport {
   }) {
     return _ledger.editRepayment(
       CreditLedgerEditRepaymentCommand(
+        bookingRates: bookingRates,
         transactionId: transactionId,
         amount: amount,
         liabilityAccountId: liabilityAccountId,

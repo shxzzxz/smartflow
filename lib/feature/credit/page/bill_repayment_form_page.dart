@@ -174,8 +174,9 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
                       currency: state.currency,
                     ),
               ),
-              if (state.createTransaction && state.editingRepaymentId == null)
+              if (state.createTransaction)
                 RepaymentBookingRateInput(
+                  initialRates: state.historicalRates,
                   currency: state.currency,
                   amountControllers: [
                     _principalController,

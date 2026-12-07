@@ -1,3 +1,4 @@
+import '../../helper/seed_currency_account.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_command_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
@@ -21,6 +22,7 @@ void main() {
             : 'standalone repair commits schedule and contract statuses together',
         () async {
           final db = createTestDatabase();
+          await seedCurrencyAccount(db, 'loan-liability');
           addTearDown(db.close);
           final installments = DriftInstallmentRepository(db);
           final schedules = [

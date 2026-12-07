@@ -53,6 +53,7 @@ class DriftRepaymentRepository implements RepaymentRepository {
                 (repayment) => OrderingTerm.desc(repayment.id),
               ]))
             .get();
+    if (rows.isEmpty) return [];
     final currency = await _currencyForTarget(targetType, targetId);
     final items = await _listItemsByRepaymentIds(
       rows.map((row) => row.id),
@@ -149,16 +150,17 @@ class DriftRepaymentRepository implements RepaymentRepository {
                 (item) => OrderingTerm.asc(item.id),
               ]))
             .get();
-    if (rows.isEmpty) return const [];
+    if (rows.isEmpty) return [];
     final repayment = await (_database.select(
       _database.repayments,
     )..where((row) => row.id.equals(repaymentId))).getSingleOrNull();
-    final currency = repayment == null
-        ? defaultInputCurrency
-        : await _currencyForTarget(
-            RepaymentTargetType.fromCode(repayment.targetType),
-            repayment.targetId,
-          );
+    if (repayment == null) {
+      throw StateError('Missing repayment for allocation: $repaymentId');
+    }
+    final currency = await _currencyForTarget(
+      RepaymentTargetType.fromCode(repayment.targetType),
+      repayment.targetId,
+    );
     return rows.map((row) => _mapItem(row, currency)).toList();
   }
 
@@ -172,8 +174,13 @@ class DriftRepaymentRepository implements RepaymentRepository {
                 (item) => OrderingTerm.asc(item.id),
               ]))
             .get();
+    if (rows.isEmpty) return [];
     final currencyByBillItemId = await _currencyForBillItems({billItemId});
-    final currency = currencyByBillItemId[billItemId] ?? defaultInputCurrency;
+    final currency =
+        currencyByBillItemId[billItemId] ??
+        (throw StateError(
+          'Missing currency source for bill item: $billItemId',
+        ));
     return rows.map((row) => _mapItem(row, currency)).toList();
   }
 
@@ -198,32 +205,32 @@ class DriftRepaymentRepository implements RepaymentRepository {
       for (final row in rows)
         if (row.read(item.billItemId) case final String billItemId) billItemId,
     });
-    return {
-      for (final row in rows)
-        if (row.read(item.billItemId) case final String billItemId)
-          billItemId: RepaymentAmountBreakdown(
-            principal: Money(
-              minorUnits: row.read(principal) ?? 0,
-              currency:
-                  currencyByBillItemId[billItemId] ?? defaultInputCurrency,
-            ),
-            interest: Money(
-              minorUnits: row.read(interest) ?? 0,
-              currency:
-                  currencyByBillItemId[billItemId] ?? defaultInputCurrency,
-            ),
-            fee: Money(
-              minorUnits: row.read(fee) ?? 0,
-              currency:
-                  currencyByBillItemId[billItemId] ?? defaultInputCurrency,
-            ),
-            discount: Money(
-              minorUnits: row.read(discount) ?? 0,
-              currency:
-                  currencyByBillItemId[billItemId] ?? defaultInputCurrency,
-            ),
-          ),
-    };
+    final result = <String, RepaymentAmountBreakdown>{};
+    for (final row in rows) {
+      final billItemId = row.read(item.billItemId);
+      if (billItemId == null) continue;
+      final currency =
+          currencyByBillItemId[billItemId] ??
+          (throw StateError(
+            'Missing currency source for bill item: $billItemId',
+          ));
+      result[billItemId] = RepaymentAmountBreakdown(
+        principal: Money(
+          minorUnits: row.read(principal) ?? 0,
+          currency: currency,
+        ),
+        interest: Money(
+          minorUnits: row.read(interest) ?? 0,
+          currency: currency,
+        ),
+        fee: Money(minorUnits: row.read(fee) ?? 0, currency: currency),
+        discount: Money(
+          minorUnits: row.read(discount) ?? 0,
+          currency: currency,
+        ),
+      );
+    }
+    return result;
   }
 
   @override
@@ -298,7 +305,10 @@ class DriftRepaymentRepository implements RepaymentRepository {
           .add(
             _mapItem(
               row,
-              currencyByRepaymentId[row.repaymentId] ?? defaultInputCurrency,
+              currencyByRepaymentId[row.repaymentId] ??
+                  (throw StateError(
+                    'Missing currency source for repayment: ${row.repaymentId}',
+                  )),
             ),
           );
     }
@@ -392,9 +402,12 @@ class DriftRepaymentRepository implements RepaymentRepository {
       case RepaymentTargetType.account:
         accountId = targetId;
     }
-    return accountId == null
-        ? defaultInputCurrency
-        : _currencyForAccount(accountId);
+    if (accountId == null) {
+      throw StateError(
+        'Missing repayment target: ${targetType.code} $targetId',
+      );
+    }
+    return _currencyForAccount(accountId);
   }
 
   Future<Map<String, Currency>> _currencyForBillItems(
@@ -420,8 +433,9 @@ class DriftRepaymentRepository implements RepaymentRepository {
     final row = await (_database.select(
       _database.accounts,
     )..where((account) => account.id.equals(accountId))).getSingleOrNull();
-    return row == null
-        ? defaultInputCurrency
-        : Currency.parse(row.currencyCode);
+    if (row == null) {
+      throw StateError('Missing currency source account: $accountId');
+    }
+    return Currency.parse(row.currencyCode);
   }
 }

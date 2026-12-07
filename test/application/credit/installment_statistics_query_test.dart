@@ -1,3 +1,4 @@
+import '../../helper/seed_currency_account.dart';
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
@@ -165,6 +166,7 @@ class _StatisticsFixture {
   }
 
   Future<void> _seed({required bool includeUsd}) async {
+    await seedCurrencyAccount(database, 'loan-account');
     await installments.insertAggregate(
       InstallmentContract(
         id: 'contract',

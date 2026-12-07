@@ -124,6 +124,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> rewriteRefund({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,

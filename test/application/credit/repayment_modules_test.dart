@@ -1,3 +1,4 @@
+import '../../helper/seed_currency_account.dart';
 import '../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/application/credit/calculator/query/loan_calculator_query.dart';
 import 'package:smartflow/core/money/rounding_mode.dart';
@@ -57,7 +58,7 @@ void main() {
           currency: Currency.usd,
         );
 
-        await fixture.service.createBillRepayment(
+        final result = await fixture.service.createBillRepayment(
           credit.CreateBillRepaymentCommand(
             billId: 'bill-1',
             allocations: [
@@ -78,6 +79,27 @@ void main() {
         expect(
           fixture.posting.repaymentCommand!.bookingRates.rates[Currency.usd],
           Rational.fromInt(7),
+        );
+
+        final correctedRates = BookingRates(Currency.cny, {
+          Currency.usd: Rational.fromInt(8),
+        });
+        await fixture.service.editBillRepayment(
+          credit.EditBillRepaymentCommand(
+            repaymentId: result.repaymentId,
+            allocations: [
+              _allocation(
+                billItemId: 'bill-item-1',
+                principal: 1000,
+                currency: Currency.usd,
+              ),
+            ],
+            transactionInfo: _transactionInfo(bookingRates: correctedRates),
+          ),
+        );
+        expect(
+          fixture.edit.repaymentCommands.single.bookingRates,
+          same(correctedRates),
         );
 
         final mismatch = _Fixture();
@@ -1744,9 +1766,12 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
           transactionId: 'tx-current',
           occurredAt: DateTime(2026, 6, 20),
         );
-        await fixture.database.customStatement(
-          "DELETE FROM bills WHERE id = 'bill-1'",
-        );
+        fixture.edit.onDeleteTransaction = (id) async {
+          await fixture._recordDeletedTransactionInDatabase(id);
+          await fixture.database.customStatement(
+            "DELETE FROM bills WHERE id = 'bill-1'",
+          );
+        };
 
         await expectLater(
           () => fixture.service.deleteRepayment(
@@ -2067,6 +2092,7 @@ class _Fixture {
     required List<_BillItemSeed> items,
     Currency currency = Currency.cny,
   }) async {
+    await seedCurrencyAccount(database, 'credit-1', currency: currency);
     final bill = Bill(
       id: 'bill-1',
       accountId: 'credit-1',
@@ -2101,6 +2127,7 @@ class _Fixture {
   Future<({String contractId, String scheduleId})> seedInstallmentContract({
     required int expectedPrincipal,
   }) async {
+    await seedCurrencyAccount(database, 'credit-1');
     final contractId = ids.newId();
     final schedule = credit.InstallmentSchedule(
       id: ids.newId(),
@@ -2142,6 +2169,7 @@ class _Fixture {
     required int principal,
     required List<int> schedulePrincipals,
   }) async {
+    await seedCurrencyAccount(database, 'credit-1');
     final firstDate = DateTime(2026, 7, 25);
     final contractId = ids.newId();
     final schedules = [
@@ -2376,6 +2404,7 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
     final amount = command.amount;
     final result = await _edit.editRepayment(
       ledger.EditRepaymentCommand(
+        bookingRates: command.bookingRates,
         transactionId: command.transactionId,
         principal: amount?.principal,
         interest: amount == null

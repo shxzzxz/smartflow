@@ -311,7 +311,9 @@ class DefaultPostingInstructionResolver implements PostingInstructionResolver {
       bookingRates: transaction.bookingRates,
       bookId: transaction.bookId,
       principal: principal,
-      interest: transaction.amountOf(TransactionRole.interest) ?? Money.zero(),
+      interest:
+          transaction.amountOf(TransactionRole.interest) ??
+          Money.zero(transaction.primaryAmount.currency),
       receivableAccountId: receivableAccountId,
       receiveAccountId: receiveAccountId,
       occurredAt: transaction.occurredAt,

@@ -55,6 +55,12 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
       );
     }
 
+    final transactionId = editView?.transactionId;
+    final historicalRates = transactionId == null
+        ? null
+        : (await ref.watch(
+            transactionDetailProvider(transactionId).future,
+          ))!.bookingRates;
     final lines = _allocationLines(detail, editing: editView?.allocations);
     final missingAllocations = [
       for (final allocation
@@ -101,6 +107,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
       occurredAt: editView?.occurredAt ?? DateTime.now(),
       noteText: editView?.note ?? '',
       createTransaction: editView?.hasTransaction ?? true,
+      historicalRates: historicalRates,
       editingRepaymentId: editView?.repaymentId,
       manualAllocations: defaultManualAllocations,
       missingAllocations: missingAllocations,
@@ -216,7 +223,6 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
       return _invalidCommand('请选择还款账户');
     }
     if (current.createTransaction &&
-        current.editingRepaymentId == null &&
         !bookingRates.rates.containsKey(currency)) {
       return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
@@ -355,6 +361,7 @@ class BillRepaymentFormState {
     this.summary,
     this.paidFromAccountId,
     this.editingRepaymentId,
+    this.historicalRates,
     this.missingAllocations = const [],
   });
 
@@ -372,6 +379,7 @@ class BillRepaymentFormState {
     Map<String, credit.RepaymentAmountBreakdown> manualAllocations = const {},
     bool createTransaction = true,
     String? editingRepaymentId,
+    BookingRates? historicalRates,
     List<credit.BillRepaymentEditAllocation> missingAllocations = const [],
   }) {
     return BillRepaymentFormState(
@@ -387,6 +395,7 @@ class BillRepaymentFormState {
       occurredAt: occurredAt,
       paidFromAccountId: paidFromAccountId,
       createTransaction: createTransaction,
+      historicalRates: historicalRates,
       editingRepaymentId: editingRepaymentId,
       missingAllocations: List.unmodifiable(missingAllocations),
       allocationMode: BillRepaymentAllocationMode.fifo,
@@ -450,6 +459,7 @@ class BillRepaymentFormState {
   final String noteText;
   final DateTime occurredAt;
   final String? paidFromAccountId;
+  final BookingRates? historicalRates;
   final String? editingRepaymentId;
   final bool createTransaction;
   final BillRepaymentAllocationMode allocationMode;
@@ -507,6 +517,7 @@ class BillRepaymentFormState {
       paidFromAccountId: paidFromAccountId == _sentinel
           ? this.paidFromAccountId
           : paidFromAccountId as String?,
+      historicalRates: historicalRates,
       editingRepaymentId: editingRepaymentId,
       createTransaction: createTransaction ?? this.createTransaction,
       allocationMode: allocationMode ?? this.allocationMode,

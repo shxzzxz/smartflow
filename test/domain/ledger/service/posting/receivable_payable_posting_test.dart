@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -42,6 +44,34 @@ void main() {
       ]),
     );
   });
+
+  test(
+    'foreign collection defaults zero interest to its principal currency across a rewrite',
+    () {
+      final rates = BookingRates(Currency.cny, {
+        Currency.usd: BookingRates.decodeRate('7'),
+      });
+      final tx = engine.createReceivableCollection(
+        ReceivableCollectionInstruction(
+          bookingRates: rates,
+          principal: Money.parse('10', currency: Currency.usd),
+          receivableAccountId: 'receivable',
+          receiveAccountId: 'fund',
+          occurredAt: DateTime(2026),
+        ),
+      );
+      final resolved = const DefaultPostingInstructionResolver().resolve(tx);
+      final rewritten = engine.createReceivableCollection(
+        const ReceivableCollectionEditPatch().applyTo(resolved),
+      );
+      expect(
+        rewritten.primaryAmount,
+        Money.parse('10', currency: Currency.usd),
+      );
+      expect(rewritten.baseAmount, Money.parse('70'));
+      expect(entriesAreBalanced(rewritten.entries), isTrue);
+    },
+  );
 
   test('collection records principal and interest without empty lines', () {
     final transaction = engine.createReceivableCollection(

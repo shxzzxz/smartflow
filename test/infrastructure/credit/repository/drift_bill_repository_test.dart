@@ -73,5 +73,15 @@ void main() {
       listedBill.pendingPrincipal,
       const Money(minorUnits: 10000, currency: Currency.usd),
     );
+
+    await (database.delete(
+      database.accounts,
+    )..where((a) => a.id.equals('usd-credit'))).go();
+    await expectLater(repository.findBill('usd-bill'), throwsStateError);
+    await expectLater(
+      repository.listBillsByAccount('usd-credit'),
+      throwsStateError,
+    );
+    expect(await repository.listBillsByAccount('missing'), isEmpty);
   });
 }

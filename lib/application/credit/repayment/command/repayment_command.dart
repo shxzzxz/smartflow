@@ -173,6 +173,7 @@ class DeleteCreditRepaymentCommand {
 
 class EditCreditRepaymentTransactionCommand {
   const EditCreditRepaymentTransactionCommand({
+    this.bookingRates,
     this.repaymentId,
     this.transactionId,
     this.paidFromAccountId,
@@ -180,6 +181,7 @@ class EditCreditRepaymentTransactionCommand {
     this.note,
   });
 
+  final BookingRates? bookingRates;
   final String? repaymentId;
   final String? transactionId;
   final String? paidFromAccountId;

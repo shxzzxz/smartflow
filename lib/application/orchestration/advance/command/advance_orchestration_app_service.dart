@@ -613,6 +613,7 @@ class AdvanceOrchestrationAppServiceImpl
         excludingRefundTransactionId: command.transactionId,
       );
       return _ledger.rewriteRefund(
+        bookingRates: command.bookingRates,
         transactionId: command.transactionId,
         amount: command.amount,
         categoryAllocations: command.categoryAllocations,

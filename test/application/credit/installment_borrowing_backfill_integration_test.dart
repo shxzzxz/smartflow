@@ -1,3 +1,4 @@
+import '../../helper/seed_currency_account.dart';
 import '../../helper/booking_context_fixtures.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, Variable;
 import 'package:drift/native.dart';
@@ -21,7 +22,7 @@ void main() {
   test(
     'links the borrowing transaction and contract in one transaction',
     () async {
-      final database = _database();
+      final database = await _database();
       addTearDown(database.close);
       final repository = DriftInstallmentRepository(database);
       await _insertRecordedContract(repository);
@@ -51,7 +52,7 @@ void main() {
   );
 
   test('contract save failure rolls back the borrowing transaction', () async {
-    final database = _database();
+    final database = await _database();
     addTearDown(database.close);
     final repository = DriftInstallmentRepository(database);
     await _insertRecordedContract(repository);
@@ -79,9 +80,16 @@ void main() {
   });
 }
 
-AppDatabase _database() => AppDatabase(
-  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
-);
+Future<AppDatabase> _database() async {
+  final database = AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+  );
+  await seedCurrencyAccount(database, 'loan');
+  return database;
+}
 
 Future<void> _insertRecordedContract(InstallmentRepository repository) {
   var scheduleId = 1;

@@ -275,6 +275,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
 
   @override
   Future<String> rewriteRefund({
+    BookingRates? bookingRates,
     required transactionId,
     required amount,
     required categoryAllocations,
@@ -286,6 +287,7 @@ class LedgerAdvancePort implements AdvanceLedgerPort {
   }) async {
     final result = await _editing.editRefund(
       EditRefundCommand(
+        bookingRates: bookingRates,
         transactionId: transactionId,
         amount: amount,
         categoryAllocations: categoryAllocations,

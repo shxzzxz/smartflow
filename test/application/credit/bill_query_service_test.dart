@@ -1,3 +1,4 @@
+import '../../helper/seed_currency_account.dart';
 import '../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_command_api.dart' as credit;
@@ -215,6 +216,7 @@ class _Fixture {
         credit.CreditLiabilityAccountKind.credit,
     Set<int> settledPeriods = const {},
   }) async {
+    await seedCurrencyAccount(database, 'credit-1');
     final isCredit = kind == credit.CreditLiabilityAccountKind.credit;
     await creditAccounts.insert(
       CreditLiabilityAccountDraft(
@@ -270,6 +272,7 @@ class _Fixture {
   }
 
   Future<void> seedBill() async {
+    await seedCurrencyAccount(database, 'credit-1');
     await bills.saveBill(
       Bill(
         id: 'bill-1',
@@ -320,6 +323,7 @@ class _Fixture {
   }
 
   Future<void> seedInstallmentBill() async {
+    await seedCurrencyAccount(database, 'credit-1');
     final schedule = InstallmentSchedule(
       id: 'schedule-1',
       contractId: 'contract-1',

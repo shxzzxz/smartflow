@@ -1,3 +1,6 @@
+import 'package:smartflow/core/patch/patch.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
 import '../../../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/core/money/currency.dart';
 import '../../../../helper/fake_book_repository.dart';
@@ -22,6 +25,252 @@ import '../../../../helper/sequential_id_generator.dart';
 import '../../../../helper/test_app_database.dart';
 
 void main() {
+  for (final currency in [Currency.usd, Currency.jpy]) {
+    test(
+      '${currency.code} interest-free collection creates and edits without CNY zero',
+      () async {
+        final f = await _Fixture.create(currency: currency);
+        addTearDown(f.close);
+        final rates = BookingRates(Currency.cny, {
+          currency: BookingRates.decodeRate('7'),
+        });
+        final amount = Money.parse('10', currency: currency);
+        final created = await f.posting.createReceivableCollection(
+          CreateReceivableCollectionCommand(
+            bookingRates: rates,
+            principal: amount,
+            receivableAccountId: 'receivable',
+            receiveAccountId: 'fund',
+            occurredAt: DateTime(2026),
+          ),
+        );
+        await f.editing.editReceivableCollection(
+          EditReceivableCollectionCommand(
+            transactionId: created.transactionId,
+            principal: amount + amount,
+          ),
+        );
+        final loaded = (await f.transactions.findById(created.transactionId))!;
+        expect(loaded.primaryAmount, amount + amount);
+        expect(loaded.baseAmount, Money.parse('140'));
+        expect(await f.balance('fund'), amount + amount);
+        expect(await f.balance('receivable'), -(amount + amount));
+      },
+    );
+  }
+
+  test(
+    'collection, bad debt, debt relief and repayment retain or correct booking rates',
+    () async {
+      final f = await _Fixture.create(currency: Currency.usd);
+      addTearDown(f.close);
+      Money usd(String value) => Money.parse(value, currency: Currency.usd);
+      final rates = BookingRates(Currency.cny, {
+        Currency.usd: BookingRates.decodeRate('7'),
+      });
+      final corrected = BookingRates(Currency.cny, {
+        Currency.usd: BookingRates.decodeRate('8'),
+      });
+      await f.posting.createLending(
+        CreateLendingCommand(
+          bookingRates: rates,
+          amount: usd('100'),
+          receivableAccountId: 'receivable',
+          paidFromAccountId: 'fund',
+          occurredAt: DateTime(2026),
+        ),
+      );
+      await f.posting.createBorrowing(
+        CreateBorrowingCommand(
+          bookingRates: rates,
+          amount: usd('100'),
+          liabilityAccountId: 'payable',
+          receiveAccountId: 'fund',
+          occurredAt: DateTime(2026),
+        ),
+      );
+      final collection = await f.posting.createReceivableCollection(
+        CreateReceivableCollectionCommand(
+          bookingRates: rates,
+          principal: usd('10'),
+          receivableAccountId: 'receivable',
+          receiveAccountId: 'fund',
+          occurredAt: DateTime(2026),
+        ),
+      );
+      final badDebt = await f.posting.createBadDebt(
+        CreateBadDebtCommand(
+          bookingRates: rates,
+          amount: usd('10'),
+          receivableAccountId: 'receivable',
+          occurredAt: DateTime(2026),
+          isExcludedFromStats: false,
+          isExcludedFromBudget: false,
+        ),
+      );
+      final relief = await f.posting.createDebtRelief(
+        CreateDebtReliefCommand(
+          bookingRates: rates,
+          amount: usd('10'),
+          liabilityAccountId: 'payable',
+          occurredAt: DateTime(2026),
+          isExcludedFromStats: false,
+        ),
+      );
+      final repayment = await f.posting.createRepayment(
+        CreateRepaymentCommand(
+          bookingRates: rates,
+          principal: usd('10'),
+          liabilityAccountId: 'payable',
+          paidFromAccountId: 'fund',
+          occurredAt: DateTime(2026),
+        ),
+      );
+      final edits =
+          <String, Future<PostedTransactionResult> Function(BookingRates?)>{
+            collection.transactionId: (value) =>
+                f.editing.editReceivableCollection(
+                  EditReceivableCollectionCommand(
+                    transactionId: collection.transactionId,
+                    bookingRates: value,
+                  ),
+                ),
+            badDebt.transactionId: (value) => f.editing.editBadDebt(
+              EditBadDebtCommand(
+                transactionId: badDebt.transactionId,
+                bookingRates: value,
+                isExcludedFromStats: false,
+                isExcludedFromBudget: false,
+              ),
+            ),
+            relief.transactionId: (value) => f.editing.editDebtRelief(
+              EditDebtReliefCommand(
+                transactionId: relief.transactionId,
+                bookingRates: value,
+                isExcludedFromStats: false,
+              ),
+            ),
+            repayment.transactionId: (value) => f.editing.editRepayment(
+              EditRepaymentCommand(
+                transactionId: repayment.transactionId,
+                bookingRates: value,
+              ),
+            ),
+          };
+      for (final edit in edits.entries) {
+        await edit.value(null);
+        expect(
+          (await f.transactions.findById(edit.key))!.baseAmount,
+          Money.parse('70'),
+        );
+        await edit.value(corrected);
+        final loaded = (await f.transactions.findById(edit.key))!;
+        expect(loaded.primaryAmount, usd('10'));
+        expect(loaded.baseAmount, Money.parse('80'));
+        expect(
+          loaded.bookingRates.rateFor(Currency.usd),
+          BookingRates.decodeRate('8'),
+        );
+        expect(
+          loaded.entries
+              .where((e) => e.direction == EntryDirection.debit)
+              .fold<int>(0, (v, e) => v + e.baseAmount.minorUnits),
+          loaded.entries
+              .where((e) => e.direction == EntryDirection.credit)
+              .fold<int>(0, (v, e) => v + e.baseAmount.minorUnits),
+        );
+        await edit.value(null);
+        expect(
+          (await f.transactions.findById(edit.key))!.baseAmount,
+          Money.parse('80'),
+        );
+      }
+      expect(await f.balance('receivable'), usd('80'));
+      expect(await f.balance('payable'), usd('80'));
+      expect(await f.balance('fund'), usd('0'));
+    },
+  );
+
+  test(
+    'refund rate correction reposts only the refund and keeps original balances',
+    () async {
+      final f = await _Fixture.create(currency: Currency.usd);
+      addTearDown(f.close);
+      await f.accounts.create(
+        Account(
+          id: 'food',
+          name: 'Food',
+          type: AccountType.expense,
+          balance: Money.zero(),
+        ),
+      );
+      final amount = Money.parse('10', currency: Currency.usd);
+      final rates = BookingRates(Currency.cny, {
+        Currency.usd: BookingRates.decodeRate('7'),
+      });
+      final corrected = BookingRates(Currency.cny, {
+        Currency.usd: BookingRates.decodeRate('8'),
+      });
+      final expense = await f.posting.createExpense(
+        CreateExpenseCommand(
+          bookingRates: rates,
+          amount: amount + amount,
+          categoryAllocations: singleAllocation(
+            accountId: 'food',
+            amount: amount + amount,
+          ),
+          settlementAllocations: singleAllocation(
+            accountId: 'fund',
+            amount: amount + amount,
+          ),
+          occurredAt: DateTime(2026),
+        ),
+      );
+      final refund = await f.posting.createRefund(
+        CreateRefundCommand(
+          bookingRates: rates,
+          amount: amount,
+          parentTransactionId: expense.transactionId,
+          categoryAllocations: singleAllocation(
+            accountId: 'food',
+            amount: amount,
+          ),
+          settlementAllocations: singleAllocation(
+            accountId: 'fund',
+            amount: amount,
+          ),
+          occurredAt: DateTime(2026),
+        ),
+      );
+      await f.editing.editRefund(
+        EditRefundCommand(
+          transactionId: refund.transactionId,
+          note: const Patch<String?>.set('unchanged rates'),
+        ),
+      );
+      expect(
+        (await f.transactions.findById(refund.transactionId))!.baseAmount,
+        Money.parse('70'),
+      );
+      await f.editing.editRefund(
+        EditRefundCommand(
+          transactionId: refund.transactionId,
+          bookingRates: corrected,
+        ),
+      );
+      expect(
+        (await f.transactions.findById(refund.transactionId))!.baseAmount,
+        Money.parse('80'),
+      );
+      expect(
+        (await f.transactions.findById(expense.transactionId))!.baseAmount,
+        Money.parse('140'),
+      );
+      expect(await f.balance('fund'), -amount);
+      expect(await f.balance('food'), Money.parse('60'));
+    },
+  );
+
   test('lending and collection create, edit, and delete atomically', () async {
     final fixture = await _Fixture.create();
     addTearDown(fixture.close);
@@ -234,7 +483,7 @@ class _Fixture {
   final TransactionPostingAppServiceImpl posting;
   final TransactionEditAppServiceImpl editing;
 
-  static Future<_Fixture> create() async {
+  static Future<_Fixture> create({Currency currency = Currency.cny}) async {
     final database = createTestDatabase();
     final accounts = DriftAccountRepository(database);
     await accounts.create(
@@ -244,7 +493,7 @@ class _Fixture {
         type: AccountType.asset,
         subtype: AccountSubtype.fund,
         profileKey: 'ledger.fund',
-        balance: Money.zero(),
+        balance: Money.zero(currency),
       ),
     );
     await accounts.create(
@@ -254,7 +503,7 @@ class _Fixture {
         type: AccountType.asset,
         subtype: AccountSubtype.receivable,
         profileKey: 'ledger.receivable',
-        balance: Money.zero(),
+        balance: Money.zero(currency),
       ),
     );
     await accounts.create(
@@ -264,7 +513,7 @@ class _Fixture {
         type: AccountType.liability,
         subtype: AccountSubtype.payable,
         profileKey: 'ledger.payable',
-        balance: Money.zero(),
+        balance: Money.zero(currency),
       ),
     );
     await accounts.create(
@@ -274,7 +523,7 @@ class _Fixture {
         type: AccountType.liability,
         subtype: AccountSubtype.loan,
         profileKey: 'credit.loan',
-        balance: Money.zero(),
+        balance: Money.zero(currency),
       ),
     );
 

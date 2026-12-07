@@ -1,3 +1,4 @@
+import '../../../helper/seed_currency_account.dart';
 import '../../../helper/seed_booking_rates.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
@@ -41,8 +42,9 @@ import '../../../helper/test_app_database.dart';
 void main() {
   late AppDatabase db;
 
-  setUp(() {
+  setUp(() async {
     db = createTestDatabase();
+    await seedCurrencyAccount(db, 'credit-account');
   });
 
   tearDown(() => db.close());

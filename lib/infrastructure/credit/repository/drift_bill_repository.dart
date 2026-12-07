@@ -58,10 +58,12 @@ class DriftBillRepository implements BillRepository {
                 (bill) => OrderingTerm.desc(bill.createdAt),
               ]))
             .get();
+    if (rows.isEmpty) return [];
     final items = await _listItems(rows.map((row) => row.id).toSet());
     final currency = await _currencyForAccount(accountId);
     return [
-      for (final row in rows) _mapBill(row, items[row.id] ?? const [], currency),
+      for (final row in rows)
+        _mapBill(row, items[row.id] ?? const [], currency),
     ];
   }
 
@@ -144,9 +146,9 @@ class DriftBillRepository implements BillRepository {
                 (item) => OrderingTerm.asc(item.id),
               ]))
             .get();
-    final bills = await (_database.select(_database.bills)
-          ..where((bill) => bill.id.isIn(billIds)))
-        .get();
+    final bills = await (_database.select(
+      _database.bills,
+    )..where((bill) => bill.id.isIn(billIds))).get();
     final currencyByBillId = <String, Currency>{};
     for (final bill in bills) {
       currencyByBillId[bill.id] = await _currencyForAccount(bill.accountId);
@@ -155,7 +157,15 @@ class DriftBillRepository implements BillRepository {
     for (final row in rows) {
       result
           .putIfAbsent(row.billId, () => <BillItem>[])
-          .add(_mapItem(row, currencyByBillId[row.billId] ?? defaultInputCurrency));
+          .add(
+            _mapItem(
+              row,
+              currencyByBillId[row.billId] ??
+                  (throw StateError(
+                    'Missing currency source bill: ${row.billId}',
+                  )),
+            ),
+          );
     }
     return result;
   }
@@ -230,9 +240,12 @@ class DriftBillRepository implements BillRepository {
   }
 
   Future<Currency> _currencyForAccount(String accountId) async {
-    final row = await (_database.select(_database.accounts)
-          ..where((account) => account.id.equals(accountId)))
-        .getSingleOrNull();
-    return row == null ? defaultInputCurrency : Currency.parse(row.currencyCode);
+    final row = await (_database.select(
+      _database.accounts,
+    )..where((account) => account.id.equals(accountId))).getSingleOrNull();
+    if (row == null) {
+      throw StateError('Missing currency source account: $accountId');
+    }
+    return Currency.parse(row.currencyCode);
   }
 }

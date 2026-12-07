@@ -46,12 +46,13 @@ class DriftInstallmentRepository
 
   @override
   Future<List<InstallmentSchedule>> listSchedules(String contractId) async {
-    final currency = await _currencyForContract(contractId);
     final rows =
         await (_database.select(_database.installmentSchedules)
               ..where((s) => s.contractId.equals(contractId))
               ..orderBy([(s) => OrderingTerm.asc(s.periodNo)]))
             .get();
+    if (rows.isEmpty) return [];
+    final currency = await _currencyForContract(contractId);
     return rows.map((row) => _mapSchedule(row, currency)).toList();
   }
 
@@ -59,7 +60,6 @@ class DriftInstallmentRepository
   Future<List<InstallmentSchedule>> listSchedulesByLiabilityAccount(
     String liabilityAccountId,
   ) async {
-    final currency = await _currencyForLiabilityAccount(liabilityAccountId);
     final rows =
         await (_database.select(_database.installmentSchedules).join([
                 innerJoin(
@@ -81,6 +81,8 @@ class DriftInstallmentRepository
                 OrderingTerm.asc(_database.installmentSchedules.periodNo),
               ]))
             .get();
+    if (rows.isEmpty) return [];
+    final currency = await _currencyForLiabilityAccount(liabilityAccountId);
     return [
       for (final row in rows)
         _mapSchedule(row.readTable(_database.installmentSchedules), currency),
@@ -270,7 +272,6 @@ class DriftInstallmentRepository
   Future<List<InstallmentRefundReduction>> listByContract(
     String contractId,
   ) async {
-    final currency = await _currencyForContract(contractId);
     final rows =
         await (_database.select(_database.installmentRefundReductions).join([
                 innerJoin(
@@ -290,6 +291,8 @@ class DriftInstallmentRepository
                 OrderingTerm.asc(_database.installmentRefundReductions.id),
               ]))
             .get();
+    if (rows.isEmpty) return [];
+    final currency = await _currencyForContract(contractId);
     return [
       for (final row in rows)
         _mapRefundReduction(
@@ -497,17 +500,19 @@ class DriftInstallmentRepository
     final row = await (_database.select(
       _database.installmentContracts,
     )..where((contract) => contract.id.equals(contractId))).getSingleOrNull();
-    return row == null
-        ? defaultInputCurrency
-        : _currencyForLiabilityAccount(row.liabilityAccountId);
+    if (row == null) {
+      throw StateError('Missing currency source contract: $contractId');
+    }
+    return _currencyForLiabilityAccount(row.liabilityAccountId);
   }
 
   Future<Currency> _currencyForLiabilityAccount(String accountId) async {
     final row = await (_database.select(
       _database.accounts,
     )..where((account) => account.id.equals(accountId))).getSingleOrNull();
-    return row == null
-        ? defaultInputCurrency
-        : Currency.parse(row.currencyCode);
+    if (row == null) {
+      throw StateError('Missing currency source account: $accountId');
+    }
+    return Currency.parse(row.currencyCode);
   }
 }

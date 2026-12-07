@@ -118,6 +118,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _editService.editRefund(
       ledger_command.EditRefundCommand(
+        bookingRates: command.bookingRates,
         transactionId: command.transactionId,
         amount: command.amount,
         categoryAllocations: command.categoryAllocations == null
@@ -205,6 +206,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
     final amount = command.amount;
     final result = await _editService.editRepayment(
       ledger_command.EditRepaymentCommand(
+        bookingRates: command.bookingRates,
         transactionId: command.transactionId,
         principal: amount?.principal,
         interest: amount == null

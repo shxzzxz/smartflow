@@ -680,15 +680,16 @@ class ReceivableCollectionInstruction extends PostingInstruction {
     required this.receivableAccountId,
     required this.receiveAccountId,
     required this.occurredAt,
-    this.interest = const Money(minorUnits: 0),
+    Money? interest,
     this.postedAt,
     this.counterpartyId,
     this.note,
     this.sourceKind = SourceKind.manual,
-  });
+  }) : _interest = interest;
 
   final Money principal;
-  final Money interest;
+  final Money? _interest;
+  Money get interest => _interest ?? Money.zero(principal.currency);
   final String receivableAccountId;
   final String receiveAccountId;
   final DateTime occurredAt;
@@ -1296,6 +1297,7 @@ class BorrowingEditPatch extends PostingEditPatch {
 
 class RepaymentEditPatch extends PostingEditPatch {
   const RepaymentEditPatch({
+    this.bookingRates,
     this.principal,
     this.interest,
     this.fee,
@@ -1304,6 +1306,7 @@ class RepaymentEditPatch extends PostingEditPatch {
     this.paidFromAccountId,
   });
 
+  final BookingRates? bookingRates;
   final Money? principal;
   final Patch<Money?>? interest;
   final Patch<Money?>? fee;
@@ -1318,7 +1321,7 @@ class RepaymentEditPatch extends PostingEditPatch {
   RepaymentInstruction applyTo(PostingInstruction current) {
     if (current is RepaymentInstruction) {
       return RepaymentInstruction(
-        bookingRates: current.bookingRates,
+        bookingRates: bookingRates ?? current.bookingRates,
         principal: principal ?? current.principal,
         interest: _applyPatch(interest, current.interest),
         fee: _applyPatch(fee, current.fee),
@@ -1373,11 +1376,13 @@ class LendingEditPatch extends PostingEditPatch {
 
 class ReceivableCollectionEditPatch extends PostingEditPatch {
   const ReceivableCollectionEditPatch({
+    this.bookingRates,
     this.principal,
     this.interest,
     this.receivableAccountId,
     this.receiveAccountId,
   });
+  final BookingRates? bookingRates;
   final Money? principal;
   final Money? interest;
   final String? receivableAccountId;
@@ -1390,7 +1395,7 @@ class ReceivableCollectionEditPatch extends PostingEditPatch {
       return LedgerViolationReason.unsupportedEditSource.throwException();
     }
     return ReceivableCollectionInstruction(
-      bookingRates: current.bookingRates,
+      bookingRates: bookingRates ?? current.bookingRates,
       principal: principal ?? current.principal,
       interest: interest ?? current.interest,
       receivableAccountId: receivableAccountId ?? current.receivableAccountId,
@@ -1405,7 +1410,12 @@ class ReceivableCollectionEditPatch extends PostingEditPatch {
 }
 
 class BadDebtEditPatch extends PostingEditPatch {
-  const BadDebtEditPatch({this.amount, this.receivableAccountId});
+  const BadDebtEditPatch({
+    this.bookingRates,
+    this.amount,
+    this.receivableAccountId,
+  });
+  final BookingRates? bookingRates;
   final Money? amount;
   final String? receivableAccountId;
   @override
@@ -1416,7 +1426,7 @@ class BadDebtEditPatch extends PostingEditPatch {
       return LedgerViolationReason.unsupportedEditSource.throwException();
     }
     return BadDebtInstruction(
-      bookingRates: current.bookingRates,
+      bookingRates: bookingRates ?? current.bookingRates,
       amount: amount ?? current.amount,
       receivableAccountId: receivableAccountId ?? current.receivableAccountId,
       occurredAt: current.occurredAt,
@@ -1431,7 +1441,12 @@ class BadDebtEditPatch extends PostingEditPatch {
 }
 
 class DebtReliefEditPatch extends PostingEditPatch {
-  const DebtReliefEditPatch({this.amount, this.liabilityAccountId});
+  const DebtReliefEditPatch({
+    this.bookingRates,
+    this.amount,
+    this.liabilityAccountId,
+  });
+  final BookingRates? bookingRates;
   final Money? amount;
   final String? liabilityAccountId;
   @override
@@ -1442,7 +1457,7 @@ class DebtReliefEditPatch extends PostingEditPatch {
       return LedgerViolationReason.unsupportedEditSource.throwException();
     }
     return DebtReliefInstruction(
-      bookingRates: current.bookingRates,
+      bookingRates: bookingRates ?? current.bookingRates,
       amount: amount ?? current.amount,
       liabilityAccountId: liabilityAccountId ?? current.liabilityAccountId,
       occurredAt: current.occurredAt,
@@ -1457,12 +1472,14 @@ class DebtReliefEditPatch extends PostingEditPatch {
 
 class RefundEditPatch {
   const RefundEditPatch({
+    this.bookingRates,
     this.amount,
     this.categoryAllocations,
     this.selfBorneAllocations,
     this.settlementAllocations,
   });
 
+  final BookingRates? bookingRates;
   final Money? amount;
   final List<AccountAmountAllocation>? categoryAllocations;
   final List<AccountAmountAllocation>? selfBorneAllocations;
@@ -1472,7 +1489,7 @@ class RefundEditPatch {
     final nextAmount = amount ?? current.amount;
     return RefundInstruction(
       parentTransactionId: current.parentTransactionId,
-      bookingRates: current.bookingRates,
+      bookingRates: bookingRates ?? current.bookingRates,
       amount: nextAmount,
       categoryAllocations: patchAllocations(
         current: current.categoryAllocations,

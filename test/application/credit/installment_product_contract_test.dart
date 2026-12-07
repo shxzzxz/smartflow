@@ -1,3 +1,4 @@
+import '../../helper/seed_currency_account.dart';
 import '../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,7 @@ void main() {
   late SequentialIdGenerator ids;
   setUp(() async {
     db = createTestDatabase();
+    await seedCurrencyAccount(db, 'loan-account');
     ids = SequentialIdGenerator();
     repository = DriftInstallmentRepository(db);
     products = DriftInstallmentProductRepository(db);

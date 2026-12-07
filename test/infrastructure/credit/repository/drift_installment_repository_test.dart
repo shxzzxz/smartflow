@@ -1,3 +1,4 @@
+import '../../../helper/seed_currency_account.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
@@ -26,6 +27,8 @@ void main() {
       () async {
         final database = createTestDatabase();
         addTearDown(database.close);
+        await seedCurrencyAccount(database, 'liability');
+        await seedCurrencyAccount(database, 'credit-card');
         final repository = DriftInstallmentRepository(database);
         final contract = _contract();
         await repository.insertAggregate(contract);
@@ -41,6 +44,8 @@ void main() {
     test('maps missing aggregate save to persistence conflict', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
 
       await expectLater(
@@ -58,6 +63,8 @@ void main() {
     test('loads schedules with the contract aggregate', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
       final contract = _contract(
         id: 'aggregate-contract',
@@ -86,6 +93,8 @@ void main() {
               currencyCode: const Value('USD'),
             ),
           );
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
       final contract = InstallmentContract(
         id: 'usd-contract',
@@ -189,6 +198,25 @@ void main() {
         const Money(minorUnits: 60000, currency: Currency.usd),
       );
       expect(byTransaction.principal.currency, Currency.usd);
+      await (database.delete(
+        database.accounts,
+      )..where((a) => a.id.equals('usd-liability'))).go();
+      await expectLater(repository.findContract(contract.id), throwsStateError);
+      await expectLater(
+        repository.listSchedules(contract.id),
+        throwsStateError,
+      );
+      await expectLater(
+        repository.listByContract(contract.id),
+        throwsStateError,
+      );
+      await database.delete(database.installmentContracts).go();
+      await expectLater(
+        repository.listSchedules(contract.id),
+        throwsStateError,
+      );
+      expect(await repository.listSchedules('missing'), isEmpty);
+
       expect(byTransaction.occurredAt, occurredAt);
     });
 
@@ -197,6 +225,8 @@ void main() {
       () async {
         final database = createTestDatabase();
         addTearDown(database.close);
+        await seedCurrencyAccount(database, 'liability');
+        await seedCurrencyAccount(database, 'credit-card');
         final repository = DriftInstallmentRepository(database);
         final target = _contract(
           id: 'target',
@@ -259,6 +289,8 @@ void main() {
     test('persists purchase source and transaction reference', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
       final contract = InstallmentContract(
         id: 'purchase-contract',
@@ -289,6 +321,8 @@ void main() {
     test('persists a borrowing transaction linked after creation', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
       final contract = _contract(id: 'recorded-contract');
 
@@ -312,6 +346,8 @@ void main() {
     test('rejects a second contract for the same typed source fact', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
 
       await repository.insertAggregate(
@@ -328,6 +364,8 @@ void main() {
     test('reads refund reductions with the refund business time', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
       final contract = InstallmentContract(
         id: 'purchase-contract',

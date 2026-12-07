@@ -215,6 +215,7 @@ class TransactionEditAppServiceImpl
           counterpartyId: cmd.counterpartyId,
           note: cmd.note,
           editPatch: RefundEditPatch(
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             categoryAllocations: cmd.categoryAllocations,
             selfBorneAllocations: cmd.selfBorneAllocations,
@@ -304,6 +305,7 @@ class TransactionEditAppServiceImpl
           counterpartyId: cmd.counterpartyId,
           note: cmd.note,
           editPatch: RepaymentEditPatch(
+            bookingRates: cmd.bookingRates,
             principal: cmd.principal,
             interest: cmd.interest,
             fee: cmd.fee,
@@ -342,6 +344,7 @@ class TransactionEditAppServiceImpl
     counterpartyId: cmd.counterpartyId,
     note: cmd.note,
     patch: ReceivableCollectionEditPatch(
+      bookingRates: cmd.bookingRates,
       principal: cmd.principal,
       interest: cmd.interest,
       receivableAccountId: cmd.receivableAccountId,
@@ -358,6 +361,7 @@ class TransactionEditAppServiceImpl
         counterpartyId: cmd.counterpartyId,
         note: cmd.note,
         patch: BadDebtEditPatch(
+          bookingRates: cmd.bookingRates,
           amount: cmd.amount,
           receivableAccountId: cmd.receivableAccountId,
         ),
@@ -374,6 +378,7 @@ class TransactionEditAppServiceImpl
         counterpartyId: cmd.counterpartyId,
         note: cmd.note,
         patch: DebtReliefEditPatch(
+          bookingRates: cmd.bookingRates,
           amount: cmd.amount,
           liabilityAccountId: cmd.liabilityAccountId,
         ),

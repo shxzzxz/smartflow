@@ -72,5 +72,20 @@ void main() {
       result['usd-contract']!.single.allocated.interest.currency,
       Currency.usd,
     );
+
+    await (database.delete(
+      database.accounts,
+    )..where((a) => a.id.equals('usd-loan'))).go();
+    final source = DriftInstallmentProgressSource(database);
+    await expectLater(
+      source.findRepaymentFacts({'usd-contract'}),
+      throwsStateError,
+    );
+    await database.delete(database.installmentContracts).go();
+    await expectLater(
+      source.findRepaymentFacts({'usd-contract'}),
+      throwsStateError,
+    );
+    expect(await source.findRepaymentFacts({'missing'}), isEmpty);
   });
 }

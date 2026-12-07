@@ -1,3 +1,4 @@
+import '../../helper/seed_currency_account.dart';
 import '../../helper/booking_context_fixtures.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, Variable;
 import 'package:drift/native.dart';
@@ -22,7 +23,7 @@ import '../../helper/sequential_id_generator.dart';
 
 void main() {
   test('ledger failure leaves no purchase contract', () async {
-    final database = _database();
+    final database = await _database();
     addTearDown(database.close);
     final service = _service(
       database,
@@ -42,7 +43,7 @@ void main() {
   test(
     'credit failure rolls back a ledger write from the outer transaction',
     () async {
-      final database = _database();
+      final database = await _database();
       addTearDown(database.close);
       final service = _service(database, _DatabaseWritingLedger(database));
       final invalidTerms = InstallmentContractTerms.singleStage(
@@ -73,7 +74,7 @@ void main() {
   test(
     'refund failure rolls back the refund transaction and principal reduction',
     () async {
-      final database = _database();
+      final database = await _database();
       addTearDown(database.close);
       final installments = DriftInstallmentRepository(database);
       final bills = DriftBillRepository(database);
@@ -158,9 +159,16 @@ void main() {
   );
 }
 
-AppDatabase _database() => AppDatabase(
-  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
-);
+Future<AppDatabase> _database() async {
+  final database = AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+  );
+  await seedCurrencyAccount(database, 'credit');
+  return database;
+}
 
 ConsumptionInstallmentAppService _service(
   AppDatabase database,

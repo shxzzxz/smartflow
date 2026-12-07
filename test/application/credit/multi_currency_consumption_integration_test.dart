@@ -115,6 +115,26 @@ void main() {
         ))!.baseAmount,
         Money.parse('160'),
       );
+      await service.editRefund(
+        EditConsumptionInstallmentRefundCommand(
+          transactionId: refund.refundTransactionId,
+          contractId: result.contractId,
+          parentTransactionId: result.purchaseTransactionId,
+          bookingRates: rates('9'),
+        ),
+      );
+      expect(
+        (await transactions.findTransactionDetail(
+          refund.refundTransactionId,
+        ))!.baseAmount,
+        Money.parse('180'),
+      );
+      expect(
+        (await transactions.findTransactionDetail(
+          result.purchaseTransactionId,
+        ))!.baseAmount,
+        Money.parse('700'),
+      );
       final accounts = container.read(accountQueryServiceProvider);
       expect((await accounts.findAccountById(credit.id))!.balance, usd('80'));
       await service.deleteRefund(

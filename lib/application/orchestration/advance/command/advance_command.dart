@@ -311,6 +311,7 @@ class CreateAdvanceRefundWorkflowCommand {
 
 class EditAdvanceRefundWorkflowCommand {
   EditAdvanceRefundWorkflowCommand({
+    this.bookingRates,
     required this.transactionId,
     required this.amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -321,6 +322,7 @@ class EditAdvanceRefundWorkflowCommand {
   }) : categoryAllocations = List.unmodifiable(categoryAllocations),
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
+  final BookingRates? bookingRates;
   final String transactionId;
   final Money amount;
   final List<AccountAmountAllocation> categoryAllocations;

@@ -1,3 +1,4 @@
+import '../../helper/seed_currency_account.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart' as credit;
@@ -193,6 +194,7 @@ class _Fixture {
     required int balance,
     Money? creditLimit,
   }) async {
+    await seedCurrencyAccount(database, 'credit-1');
     ledgerPort.accounts['credit-1'] = CreditLedgerAccountSnapshot(
       id: 'credit-1',
       balance: Money(minorUnits: balance),

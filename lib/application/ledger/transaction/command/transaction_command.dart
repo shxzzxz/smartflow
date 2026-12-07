@@ -409,15 +409,16 @@ class CreateReceivableCollectionCommand {
     required this.receivableAccountId,
     required this.receiveAccountId,
     required this.occurredAt,
-    this.interest = const Money(minorUnits: 0),
+    Money? interest,
     this.postedAt,
     this.counterpartyId,
     this.note,
     this.tagIds = const {},
-  });
+  }) : _interest = interest;
   final String? bookId;
   final Money principal;
-  final Money interest;
+  final Money? _interest;
+  Money get interest => _interest ?? Money.zero(principal.currency);
   final String receivableAccountId;
   final String receiveAccountId;
   final DateTime occurredAt;
@@ -680,6 +681,7 @@ class ReplaceTransactionCategoryCommand {
 
 class EditRefundCommand {
   const EditRefundCommand({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     this.categoryAllocations,
@@ -690,6 +692,7 @@ class EditRefundCommand {
     this.note,
   });
 
+  final BookingRates? bookingRates;
   final String transactionId;
   final Money? amount;
   final List<AccountAmountAllocation>? categoryAllocations;
@@ -780,6 +783,7 @@ class EditBorrowingCommand {
 
 class EditRepaymentCommand {
   const EditRepaymentCommand({
+    this.bookingRates,
     required this.transactionId,
     this.principal,
     this.liabilityAccountId,
@@ -793,6 +797,7 @@ class EditRepaymentCommand {
     this.tagIds,
   });
 
+  final BookingRates? bookingRates;
   final String transactionId;
   final Money? principal;
   final Patch<Money?>? interest;
@@ -839,6 +844,7 @@ class EditLendingCommand {
 
 class EditReceivableCollectionCommand {
   const EditReceivableCollectionCommand({
+    this.bookingRates,
     required this.transactionId,
     this.principal,
     this.interest,
@@ -849,6 +855,7 @@ class EditReceivableCollectionCommand {
     this.note,
     this.tagIds,
   });
+  final BookingRates? bookingRates;
   final String transactionId;
   final Money? principal;
   final Money? interest;
@@ -862,6 +869,7 @@ class EditReceivableCollectionCommand {
 
 class EditBadDebtCommand {
   const EditBadDebtCommand({
+    this.bookingRates,
     required this.transactionId,
     required this.isExcludedFromStats,
     required this.isExcludedFromBudget,
@@ -872,6 +880,7 @@ class EditBadDebtCommand {
     this.note,
     this.tagIds,
   });
+  final BookingRates? bookingRates;
   final String transactionId;
   final bool isExcludedFromStats;
   final bool isExcludedFromBudget;
@@ -885,6 +894,7 @@ class EditBadDebtCommand {
 
 class EditDebtReliefCommand {
   const EditDebtReliefCommand({
+    this.bookingRates,
     required this.transactionId,
     required this.isExcludedFromStats,
     this.amount,
@@ -894,6 +904,7 @@ class EditDebtReliefCommand {
     this.note,
     this.tagIds,
   });
+  final BookingRates? bookingRates;
   final String transactionId;
   final bool isExcludedFromStats;
   final Money? amount;

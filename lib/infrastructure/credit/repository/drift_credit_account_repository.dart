@@ -118,6 +118,11 @@ class DriftCreditAccountRepository implements CreditAccountRepository {
       for (final account in accounts)
         account.id: Currency.parse(account.currencyCode),
     };
+    for (final row in rows) {
+      if (!currencyByAccountId.containsKey(row.accountId)) {
+        throw StateError('Missing currency source account: ${row.accountId}');
+      }
+    }
     return [
       for (final row in rows)
         CreditLiabilityAccount(
@@ -128,9 +133,7 @@ class DriftCreditAccountRepository implements CreditAccountRepository {
               ? null
               : Money(
                   minorUnits: row.creditLimitMinor!,
-                  currency:
-                      currencyByAccountId[row.accountId] ??
-                      defaultInputCurrency,
+                  currency: currencyByAccountId[row.accountId]!,
                 ),
           billingDay: row.billingDay,
           repaymentDay: row.repaymentDay,

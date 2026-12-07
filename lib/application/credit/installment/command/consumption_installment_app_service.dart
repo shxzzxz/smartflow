@@ -304,7 +304,8 @@ class ConsumptionInstallmentAppServiceImpl
       }
 
       if (!command.hasFinancialEdit) {
-        if (command.postedAt == null &&
+        if (command.bookingRates == null &&
+            command.postedAt == null &&
             command.counterpartyId == null &&
             command.note == null) {
           throw BusinessException(
@@ -314,6 +315,7 @@ class ConsumptionInstallmentAppServiceImpl
         }
         await _ledger.editRefund(
           CreditLedgerEditRefundCommand(
+            bookingRates: command.bookingRates,
             transactionId: command.transactionId,
             postedAt: command.postedAt,
             counterpartyId: command.counterpartyId == null
@@ -359,6 +361,7 @@ class ConsumptionInstallmentAppServiceImpl
       _validateRefundablePrincipal(principal, refundable);
       await _ledger.editRefund(
         CreditLedgerEditRefundCommand(
+          bookingRates: command.bookingRates,
           transactionId: command.transactionId,
           amount: amount,
           categoryAllocations: _toLedger(categoryAllocations),

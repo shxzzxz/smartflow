@@ -1,3 +1,4 @@
+import '../../shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -210,17 +211,25 @@ class _ReceivablePayableFormContentState
                         validator: (value) => value == null ? '请选择到账账户' : null,
                       ),
                     ],
-                    if (state.transactionId == null)
-                      RepaymentBookingRateInput(
-                        currency: state.currency,
-                        amountControllers: [
-                          _amountController,
-                          if (state.kind ==
-                              ReceivablePayableFormKind.collection)
-                            _interestController,
-                        ],
-                        onSaved: (rates) => _bookingRates = rates,
-                      ),
+                    RepaymentBookingRateInput(
+                      initialRates: state.transactionId == null
+                          ? null
+                          : ref
+                                .watch(
+                                  transactionDetailProvider(
+                                    state.transactionId!,
+                                  ),
+                                )
+                                .value!
+                                .bookingRates,
+                      currency: state.currency,
+                      amountControllers: [
+                        _amountController,
+                        if (state.kind == ReceivablePayableFormKind.collection)
+                          _interestController,
+                      ],
+                      onSaved: (rates) => _bookingRates = rates,
+                    ),
                     DateTimePlainFormRow(
                       label: '交易日期',
                       dateTime: state.occurredAt,

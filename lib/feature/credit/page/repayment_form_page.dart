@@ -1,3 +1,4 @@
+import '../../shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -173,17 +174,26 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
                   currency: state.currency,
                 ),
               ),
-              if (!isEdit)
-                RepaymentBookingRateInput(
-                  currency: state.currency,
-                  amountControllers: [
-                    _principalController,
-                    _interestController,
-                    _feeController,
-                  ],
-                  discountController: _discountController,
-                  onSaved: (rates) => _bookingRates = rates,
-                ),
+              RepaymentBookingRateInput(
+                initialRates: widget.editTransactionId == null
+                    ? null
+                    : ref
+                          .watch(
+                            transactionDetailProvider(
+                              widget.editTransactionId!,
+                            ),
+                          )
+                          .value!
+                          .bookingRates,
+                currency: state.currency,
+                amountControllers: [
+                  _principalController,
+                  _interestController,
+                  _feeController,
+                ],
+                discountController: _discountController,
+                onSaved: (rates) => _bookingRates = rates,
+              ),
               DateTimePlainFormRow(
                 label: '还款日期',
                 dateTime: state.occurredAt,

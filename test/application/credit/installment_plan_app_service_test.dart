@@ -1,3 +1,4 @@
+import '../../helper/seed_currency_account.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/installment/command/installment_plan_app_service.dart';
 import 'package:smartflow/core/error/app_exception.dart';
@@ -25,6 +26,8 @@ void main() {
   final date = DateTime(2026, 1, 15);
   setUp(() async {
     db = createTestDatabase();
+    await seedCurrencyAccount(db, 'account');
+    await seedCurrencyAccount(db, 'interest-account');
     installments = DriftInstallmentRepository(db);
     repayments = DriftRepaymentRepository(db);
     final ids = SequentialIdGenerator();

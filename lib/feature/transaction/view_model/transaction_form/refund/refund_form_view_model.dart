@@ -422,6 +422,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
       );
 
   Future<SubmitOutcome> submit({
+    BookingRates? bookingRates,
     required String amountText,
     required String noteText,
   }) async {
@@ -514,6 +515,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
           if (current.editing) {
             await service.editRefund(
               EditConsumptionInstallmentRefundCommand(
+                bookingRates: bookingRates,
                 transactionId: current.transactionId,
                 contractId: installmentContractId,
                 parentTransactionId: current.parentTransactionId,
@@ -552,6 +554,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
           if (current.editing) {
             await orchestration.editRefund(
               EditAdvanceRefundWorkflowCommand(
+                bookingRates: bookingRates,
                 transactionId: current.transactionId,
                 amount: amount,
                 categoryAllocations: categoryAllocations,
@@ -584,6 +587,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
               .read(transactionEditAppServiceProvider)
               .editRefund(
                 EditRefundCommand(
+                  bookingRates: bookingRates,
                   transactionId: current.transactionId,
                   amount: amount,
                   categoryAllocations: categoryAllocations,
