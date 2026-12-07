@@ -107,13 +107,26 @@ class TransactionDetailViewModel extends _$TransactionDetailViewModel {
     );
   }
 
-  Future<List<Account>> accountOptions(AccountSelectionPurpose purpose) async {
+  Future<List<Account>> accountOptions(
+    AccountSelectionPurpose purpose, {
+    required String currentAccountId,
+  }) async {
     final accounts = await ref.read(accountQueryServiceProvider).findAccounts({
       AccountType.asset,
       AccountType.liability,
     });
+    final loaded = state.asData?.value;
+    final expectedCurrency = _accountLineCurrency(
+      loaded is TransactionDetailLoaded ? loaded : null,
+      currentAccountId,
+    );
     return accounts
-        .where((account) => accountMatchesSelectionPurpose(account, purpose))
+        .where(
+          (account) =>
+              accountMatchesSelectionPurpose(account, purpose) &&
+              (expectedCurrency == null ||
+                  account.balance.currency == expectedCurrency),
+        )
         .toList();
   }
 
@@ -179,9 +192,19 @@ class TransactionDetailViewModel extends _$TransactionDetailViewModel {
   Future<UiActionOutcome<void>> changeAccount(
     AccountSelectionPurpose purpose,
     String accountId, {
-    String? currentAccountId,
+    required String currentAccountId,
   }) {
     return _runAction((loaded) async {
+      final expectedCurrency = _accountLineCurrency(loaded, currentAccountId);
+      if (expectedCurrency != null) {
+        final accounts = await ref
+            .read(accountQueryServiceProvider)
+            .findAccountsById();
+        final target = accounts[accountId];
+        if (target == null || target.balance.currency != expectedCurrency) {
+          return detailInvalidCommand('账户币种必须为 ${expectedCurrency.code}');
+        }
+      }
       switch (purpose) {
         case AccountSelectionPurpose.settlement:
         case AccountSelectionPurpose.expenseSettlement:
@@ -216,6 +239,19 @@ class TransactionDetailViewModel extends _$TransactionDetailViewModel {
           return detailInvalidCommand('当前账户用途不能在交易详情页编辑');
       }
     });
+  }
+
+  Currency? _accountLineCurrency(
+    TransactionDetailLoaded? detailState,
+    String? accountId,
+  ) {
+    if (accountId == null || detailState == null) {
+      return null;
+    }
+    for (final line in detailState.detail.lines) {
+      if (line.accountId == accountId) return line.amount.currency;
+    }
+    return null;
   }
 
   Future<UiActionOutcome<void>> toggleExcludeStats(bool value) {

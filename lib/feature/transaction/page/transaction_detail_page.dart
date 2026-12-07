@@ -364,7 +364,10 @@ class _DetailBody extends ConsumerWidget {
     final viewModel = ref.read(
       transactionDetailViewModelProvider(state.transactionId).notifier,
     );
-    final accounts = await viewModel.accountOptions(editPurpose);
+    final accounts = await viewModel.accountOptions(
+      editPurpose,
+      currentAccountId: row.accountId,
+    );
     if (!context.mounted) return;
     final selectedId = await showAccountPickerSheet(
       context: context,

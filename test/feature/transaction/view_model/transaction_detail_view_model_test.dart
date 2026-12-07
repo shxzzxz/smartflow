@@ -12,6 +12,7 @@ import 'package:smartflow/application/orchestration/orchestration_command_api.da
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
@@ -66,7 +67,11 @@ void main() {
 
         final outcome = await container
             .read(transactionDetailViewModelProvider('tx-1').notifier)
-            .changeAccount(AccountSelectionPurpose.expenseSettlement, 'bank');
+            .changeAccount(
+              AccountSelectionPurpose.expenseSettlement,
+              'bank',
+              currentAccountId: 'cash',
+            );
 
         expect(outcome, isA<UiActionSuccess<void>>());
         final command = editService.expenseCommands.single;
@@ -78,6 +83,35 @@ void main() {
         );
       },
     );
+
+    test('filters detail account choices to the current account currency', () async {
+      final editService = _FakeTransactionEditAppService();
+      final container = _container(
+        detail: _detail(purpose: BusinessPurpose.dailyExpense),
+        editService: editService,
+        additionalAccounts: {
+          'usd-bank': _account('usd-bank', '美元账户', currency: Currency.usd),
+        },
+      );
+      await _readState(container);
+      final notifier = container.read(
+        transactionDetailViewModelProvider('tx-1').notifier,
+      );
+
+      final options = await notifier.accountOptions(
+        AccountSelectionPurpose.expenseSettlement,
+        currentAccountId: 'cash',
+      );
+      expect(options.map((account) => account.id), isNot(contains('usd-bank')));
+
+      final outcome = await notifier.changeAccount(
+        AccountSelectionPurpose.expenseSettlement,
+        'usd-bank',
+        currentAccountId: 'cash',
+      );
+      expect(outcome, isA<UiActionFailure<void>>());
+      expect(editService.expenseCommands, isEmpty);
+    });
 
     test('updates tags through the common transaction capability', () async {
       final update = _FakeTransactionUpdateAppService();
@@ -115,7 +149,11 @@ void main() {
 
         final outcome = await container
             .read(transactionDetailViewModelProvider('tx-1').notifier)
-            .changeAccount(AccountSelectionPurpose.settlement, 'bank');
+            .changeAccount(
+              AccountSelectionPurpose.settlement,
+              'bank',
+              currentAccountId: 'cash',
+            );
 
         expect(outcome, isA<UiActionSuccess<void>>());
         final command = editService.incomeCommands.single;
@@ -148,7 +186,11 @@ void main() {
 
         final outcome = await container
             .read(transactionDetailViewModelProvider('tx-1').notifier)
-            .changeAccount(AccountSelectionPurpose.repaymentSource, 'bank');
+            .changeAccount(
+              AccountSelectionPurpose.repaymentSource,
+              'bank',
+              currentAccountId: 'cash',
+            );
 
         expect(outcome, isA<UiActionSuccess<void>>());
         final command = installment.updateContractCommands.single;
@@ -235,6 +277,7 @@ void main() {
           await notifier.changeAccount(
             AccountSelectionPurpose.repaymentSource,
             'bank',
+            currentAccountId: 'cash',
           ),
           isA<UiActionSuccess<void>>(),
         );
@@ -405,6 +448,7 @@ void main() {
           await notifier.changeAccount(
             AccountSelectionPurpose.settlement,
             'bank',
+            currentAccountId: 'unknown-account',
           ),
           isA<UiActionFailure<void>>(),
         );
@@ -435,6 +479,7 @@ void main() {
           await notifier.changeAccount(
             AccountSelectionPurpose.settlement,
             'bank',
+            currentAccountId: 'food',
           ),
           isA<UiActionSuccess<void>>(),
         );
@@ -848,7 +893,11 @@ void main() {
 
       final accountOutcome = await container
           .read(transactionDetailViewModelProvider('tx-1').notifier)
-          .changeAccount(AccountSelectionPurpose.settlement, 'bank');
+          .changeAccount(
+            AccountSelectionPurpose.settlement,
+            'bank',
+            currentAccountId: 'cash',
+          );
       expect(accountOutcome, isA<UiActionFailure<void>>());
 
       final noteOutcome = await container
@@ -876,6 +925,7 @@ ProviderContainer _container({
   _FakeBillRepaymentAppService? repayment,
   _FakeConsumptionInstallmentAppService? consumption,
   Future<List<ContractActivity>> Function(String contractId)? activityLoader,
+  Map<String, Account> additionalAccounts = const {},
 }) {
   final accounts = <String, Account>{
     'cash': _account('cash', '现金', iconKey: 'cash'),
@@ -889,6 +939,7 @@ ProviderContainer _container({
     'loan': _account('loan', '贷款', type: AccountType.liability),
     'food': _account('food', '午餐', type: AccountType.expense, iconKey: 'meal'),
     'salary': _account('salary', '工资', type: AccountType.income),
+    ...additionalAccounts,
   };
   final container = ProviderContainer(
     overrides: [
@@ -1217,6 +1268,7 @@ Account _account(
   AccountType type = AccountType.asset,
   AccountSubtype? subtype,
   String? iconKey,
+  Currency currency = Currency.cny,
 }) {
   return Account(
     id: id,
@@ -1224,7 +1276,7 @@ Account _account(
     type: type,
     subtype: subtype,
     iconKey: iconKey,
-    balance: const Money(minorUnits: 0),
+    balance: Money.zero(currency),
   );
 }
 
