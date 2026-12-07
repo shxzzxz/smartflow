@@ -273,12 +273,13 @@ const statisticsSeriesSlotCount = 8;
 class StatisticsDonutSlice {
   const StatisticsDonutSlice({
     required this.title,
-    required this.valueMinor,
+    required this.amount,
     this.isOther = false,
   });
 
   final String title;
-  final int valueMinor;
+  final Money amount;
+  int get valueMinor => amount.minorUnits;
   final bool isOther;
 }
 
@@ -290,14 +291,20 @@ List<StatisticsDonutSlice> buildStatisticsDonutSlices(
       for (final item in items)
         StatisticsDonutSlice(
           title: item.title,
-          valueMinor: statisticsCategoryMagnitude(item),
+          amount: Money(
+            minorUnits: statisticsCategoryMagnitude(item),
+            currency: item.amount.currency,
+          ),
         ),
     ],
     maxItems: statisticsSeriesSlotCount,
     compare: (left, right) => right.valueMinor.compareTo(left.valueMinor),
     buildOther: (tail) => StatisticsDonutSlice(
       title: '其他',
-      valueMinor: tail.fold(0, (sum, slice) => sum + slice.valueMinor),
+      amount: tail.fold(
+        Money.zero(tail.first.amount.currency),
+        (sum, slice) => sum + slice.amount,
+      ),
       isOther: true,
     ),
   );

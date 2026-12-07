@@ -1,10 +1,43 @@
 import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/account/presentation/account_transaction_balance.dart';
 
 void main() {
+  for (final currency in [Currency.jpy, Currency.usd]) {
+    test('preserves ${currency.code} in daily closing balances', () {
+      final balances = accountDailyClosingBalances(
+        transactions: [
+          _transaction(
+            'newest',
+            DateTime(2026, 7, 14),
+            netChangeMinor: -100,
+            currency: currency,
+          ),
+          _transaction(
+            'older',
+            DateTime(2026, 7, 13),
+            netChangeMinor: 200,
+            currency: currency,
+          ),
+        ],
+        accountId: 'cash',
+        currentBalance: Money(minorUnits: 1000, currency: currency),
+      );
+      expect(
+        balances[DateTime(2026, 7, 14)],
+        Money(minorUnits: 1000, currency: currency),
+      );
+      expect(
+        balances[DateTime(2026, 7, 13)],
+        Money(minorUnits: 1100, currency: currency),
+      );
+    });
+  }
+
   test('derives closing balances from the newest transaction prefix', () {
     final balances = accountDailyClosingBalances(
       transactions: [
@@ -88,22 +121,34 @@ TransactionReadModel _transaction(
   DateTime occurredAt, {
   required int netChangeMinor,
   String accountId = 'cash',
+  Currency currency = Currency.cny,
 }) {
   return TransactionReadModel(
-    bookingRates: testBookingRates(),
+    bookingRates: currency == Currency.cny
+        ? testBookingRates()
+        : BookingRates(Currency.cny, {
+            currency: BookingRates.confirmedRate(
+              Money(minorUnits: 100, currency: currency),
+              const Money(minorUnits: 500),
+            ),
+          }),
     id: id,
     businessPurpose: BusinessPurpose.dailyExpense,
     occurredAt: occurredAt,
-    primaryAmount: Money(minorUnits: netChangeMinor.abs()),
+    primaryAmount: Money(minorUnits: netChangeMinor.abs(), currency: currency),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
     impactsByAccountId: {
       accountId: TransactionAccountImpact(
-        debitAmount: Money(minorUnits: netChangeMinor > 0 ? netChangeMinor : 0),
+        debitAmount: Money(
+          minorUnits: netChangeMinor > 0 ? netChangeMinor : 0,
+          currency: currency,
+        ),
         creditAmount: Money(
           minorUnits: netChangeMinor < 0 ? -netChangeMinor : 0,
+          currency: currency,
         ),
-        netChange: Money(minorUnits: netChangeMinor),
+        netChange: Money(minorUnits: netChangeMinor, currency: currency),
       ),
     },
   );

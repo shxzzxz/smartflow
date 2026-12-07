@@ -27,7 +27,10 @@ Map<DateTime, Money> accountDailyClosingBalances({
   var runningMinor = currentBalance.minorUnits;
   final result = <DateTime, Money>{};
   for (final date in dates) {
-    result[date] = Money(minorUnits: runningMinor);
+    result[date] = Money(
+      minorUnits: runningMinor,
+      currency: currentBalance.currency,
+    );
     runningMinor -= netChangeByDate[date]!;
   }
   return Map.unmodifiable(result);

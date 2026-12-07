@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/feature/statistics/presentation/statistics_period_presentation.dart';
 import 'package:smartflow/feature/statistics/presentation/statistics_presentation.dart';
 
@@ -387,7 +388,7 @@ void main() {
           id: 'c$i',
           title: '分类$i',
           accountType: AccountType.expense,
-          amount: Money(minorUnits: 1000 - i * 10),
+          amount: Money(minorUnits: 1000 - i * 10, currency: Currency.jpy),
           progress: 0,
         ),
     ];
@@ -399,6 +400,11 @@ void main() {
     expect(slices.last.isOther, isTrue);
     expect(slices.last.title, '其他');
     expect(slices.last.valueMinor, 930 + 920 + 910);
+    expect(
+      slices.map((slice) => slice.amount.currency),
+      everyElement(Currency.jpy),
+    );
+    expect(slices.last.amount.format(), '2760');
   });
 
   test('keeps donut slices unfolded at or below the slot cap', () {

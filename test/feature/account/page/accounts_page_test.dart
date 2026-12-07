@@ -24,11 +24,45 @@ import 'package:smartflow/feature/account/page/accounts_page.dart';
 import 'package:smartflow/feature/account/presentation/account_creation_presets.dart';
 import 'package:smartflow/feature/account/view_model/account_view.dart';
 import 'package:smartflow/feature/account/view_model/account_views_provider.dart';
+import 'package:smartflow/feature/account/widget/asset_account_sections.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 import 'package:smartflow/widget/business/icon/business_icon_bubble.dart';
 
 void main() {
+  testWidgets('renders application group values with a zero foreign account', (
+    tester,
+  ) async {
+    const zeroJpy = AccountView(
+      id: 'jpy',
+      name: '日元',
+      kind: AccountProfileKind.fund,
+      balance: Money(minorUnits: 0, currency: Currency.jpy),
+      iconKey: null,
+      isArchived: false,
+    );
+    await tester.pumpWidget(
+      _buildAccountsPageApp(
+        accounts: [_fundAccount(), zeroJpy],
+        statistics: const AssetViewValuation(
+          baseCurrency: Currency.cny,
+          assets: Money(minorUnits: 12345),
+          liabilities: Money(minorUnits: 0),
+          accountNetValues: {
+            'fund-1': Money(minorUnits: 12345),
+            'jpy': Money(minorUnits: 0),
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final section = tester.widget<AccountSectionCard>(
+      find.byType(AccountSectionCard),
+    );
+    expect(section.valuationTotal, const Money(minorUnits: 12345));
+    expect(find.text('+123.45'), findsOneWidget);
+  });
+
   testWidgets('shows a signed neutral net amount for each account group', (
     tester,
   ) async {
@@ -522,6 +556,7 @@ Widget _buildAccountsPageApp({
   AssetSectionCollapseStore? collapseStore,
   AssetViewAppService? groupService,
   GoRouter? router,
+  AssetViewStatistics? statistics,
 }) {
   final viewGroups =
       groups ??
@@ -545,11 +580,19 @@ Widget _buildAccountsPageApp({
   );
   final queries = FakeAssetViewQueryService(
     views: [view],
-    statistics: (_) => const AssetViewValuation(
-      baseCurrency: Currency.cny,
-      assets: Money(minorUnits: -1700),
-      liabilities: Money(minorUnits: 32772),
-    ),
+    statistics: (_) =>
+        statistics ??
+        AssetViewValuation(
+          baseCurrency: Currency.cny,
+          assets: Money(minorUnits: -1700),
+          liabilities: Money(minorUnits: 32772),
+          accountNetValues: {
+            for (final account in accounts)
+              account.id: account.isLiability
+                  ? -account.balance
+                  : account.balance,
+          },
+        ),
   );
   return ProviderScope(
     overrides: [

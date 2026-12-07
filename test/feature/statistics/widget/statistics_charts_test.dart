@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/chart.dart';
@@ -10,8 +11,39 @@ import 'package:smartflow/feature/statistics/view_model/statistics_view_model.da
 import 'package:smartflow/feature/statistics/widget/statistics_charts.dart';
 import 'package:smartflow/widget/business/analytics/chart/app_cartesian_chart.dart';
 import 'package:smartflow/widget/business/analytics/chart/app_chart_scale.dart';
+import 'package:smartflow/widget/business/analytics/chart/app_donut_chart.dart';
 
 void main() {
+  for (final currency in [Currency.jpy, Currency.krw, Currency.usd]) {
+    testWidgets('preserves ${currency.code} precision in donut tooltips', (
+      tester,
+    ) async {
+      final amount = Money(minorUnits: 1000, currency: currency);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: StatisticsDonutChart(
+              items: [
+                StatisticsBreakdownItem(
+                  id: 'contract',
+                  title: '分期',
+                  accountType: AccountType.liability,
+                  amount: amount,
+                  progress: 1,
+                ),
+              ],
+              centerLabel: '待还本金',
+              centerValue: amount.format(),
+            ),
+          ),
+        ),
+      );
+      final chart = tester.widget<AppDonutChart>(find.byType(AppDonutChart));
+      expect(chart.slices.single.formattedValue, amount.format());
+    });
+  }
+
   test('snaps chart range to clean tick multiples', () {
     final scale = AppChartScale.fromValues([120, 840, 1160], includeZero: true);
 

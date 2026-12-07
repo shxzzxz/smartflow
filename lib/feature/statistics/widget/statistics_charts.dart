@@ -618,9 +618,7 @@ class StatisticsDonutChart extends StatelessWidget {
           AppDonutSlice(
             label: slices[index].title,
             value: slices[index].valueMinor.toDouble(),
-            formattedValue: Money(
-              minorUnits: slices[index].valueMinor,
-            ).format(),
+            formattedValue: slices[index].amount.format(),
             color: slices[index].isOther
                 ? statisticsChartOtherColor(context)
                 : statisticsChartSeriesColor(context, index),

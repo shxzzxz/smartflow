@@ -96,6 +96,79 @@ void main() {
   Future<AssetView> createView(String name, Iterable<String> ids) =>
       service.saveView(SaveAssetViewCommand(name: name, accountIds: ids));
 
+  test(
+    'zero foreign balances keep current view and group values available',
+    () async {
+      final view = await createView('零余额外币', [cash.id, other.id, debt.id]);
+      await (db.update(db.accounts)..where((r) => r.id.equals(other.id))).write(
+        const AccountsCompanion(
+          currencyCode: Value('JPY'),
+          balanceMinor: Value(0),
+        ),
+      );
+      final result =
+          await query
+                  .watchCurrentStatistics(view, quoteDate: DateTime(2000, 1, 1))
+                  .first
+              as AssetViewValuation;
+      expect(result.assets, const Money(minorUnits: 10000));
+      expect(
+        result.netValueForAccounts([cash.id, other.id]),
+        const Money(minorUnits: 10000),
+      );
+      expect(result.netValueForAccounts(view.accountIds), result.netAssets);
+      expect(result.accountNetValues[other.id], Money.zero(Currency.cny));
+    },
+  );
+
+  test(
+    'group values reuse rounded account values and count each account once',
+    () async {
+      final view = await createView('舍入', [cash.id, other.id, debt.id]);
+      for (final id in [cash.id, other.id]) {
+        await (db.update(db.accounts)..where((r) => r.id.equals(id))).write(
+          const AccountsCompanion(
+            currencyCode: Value('JPY'),
+            balanceMinor: Value(1),
+          ),
+        );
+      }
+      final day = DateTime(2026, 1, 4);
+      await DriftExchangeQuoteStore(db).merge([
+        (
+          currency: Currency.jpy,
+          date: day,
+          source: DataProvider.safe,
+          cnyPerUnit: Rational(BigInt.one, BigInt.from(200)),
+        ),
+      ], day);
+      final result =
+          await query.watchCurrentStatistics(view, quoteDate: day).first
+              as AssetViewValuation;
+      expect(result.assets, const Money(minorUnits: 2));
+      expect(
+        result.netValueForAccounts([cash.id, other.id, cash.id]),
+        const Money(minorUnits: 2),
+      );
+      expect(
+        result.netValueForAccounts([debt.id]),
+        const Money(minorUnits: -5000),
+      );
+      expect(result.netValueForAccounts(view.accountIds), result.netAssets);
+    },
+  );
+
+  test('unknown persisted account currency fails current valuation', () async {
+    final view = await createView('未知币种', [cash.id]);
+    await (db.update(db.accounts)..where((r) => r.id.equals(cash.id))).write(
+      const AccountsCompanion(currencyCode: Value('UNKNOWN')),
+    );
+    await expectLater(
+      query.watchCurrentStatistics(view, quoteDate: DateTime(2026, 1, 4)).first,
+      throwsFormatException,
+    );
+  });
+
   test('cross rate uses two dated legs without intermediate rounding', () {
     final day = DateTime(2026, 1, 4);
     final quotes = {
@@ -145,8 +218,14 @@ void main() {
       );
       final day = DateTime(2026, 1, 4);
       Future<AssetViewStatistics> read() =>
-          query.watchStatistics(view, day).first;
-      expect(((await read()) as MissingAssetQuotes).currencies, {Currency.eur});
+          query.watchCurrentStatistics(view, quoteDate: day).first;
+      final missing = (await read()) as MissingAssetQuotes;
+      expect(missing.currencies, {Currency.eur});
+      expect(missing.netValueForAccounts([cash.id]), isNull);
+      expect(
+        missing.netValueForAccounts([debt.id]),
+        const Money(minorUnits: -5000),
+      );
       final store = DriftExchangeQuoteStore(db);
       for (final price in [7, 8]) {
         await store.merge([
@@ -293,7 +372,9 @@ void main() {
         archived.id,
       ]);
       expect(
-        ((await query.watchStatistics(changed, DateTime(2099)).first)
+        ((await query
+                    .watchCurrentStatistics(changed, quoteDate: DateTime(2099))
+                    .first)
                 as AssetViewValuation)
             .assets
             .minorUnits,
@@ -301,7 +382,9 @@ void main() {
       );
       await ledger.restoreAccount(RestoreAccountCommand(id: archived.id));
       expect(
-        ((await query.watchStatistics(changed, DateTime(2099)).first)
+        ((await query
+                    .watchCurrentStatistics(changed, quoteDate: DateTime(2099))
+                    .first)
                 as AssetViewValuation)
             .assets
             .minorUnits,
@@ -445,7 +528,9 @@ void main() {
         ),
       );
       final statistics =
-          (await query.watchStatistics(edited, DateTime(2099)).first)
+          (await query
+                  .watchCurrentStatistics(edited, quoteDate: DateTime(2099))
+                  .first)
               as AssetViewValuation;
       expect(statistics.assets.minorUnits, 0);
       expect(statistics.liabilities.minorUnits, 0);
@@ -636,14 +721,24 @@ void main() {
       }
       final view = await createView('局部资产', [cash.id, debt.id]);
       final statistics =
-          (await query.watchStatistics(view, DateTime(2026, 1, 10)).first)
+          (await query
+                  .watchCurrentStatistics(
+                    view,
+                    quoteDate: DateTime(2026, 1, 10),
+                  )
+                  .first)
               as AssetViewValuation;
       expect(statistics.assets.minorUnits, 10000);
       expect(statistics.liabilities.minorUnits, 5000);
       expect(statistics.netAssets.minorUnits, 5000);
       await ledger.archiveAccount(ArchiveAccountCommand(id: cash.id));
       final withoutArchived =
-          (await query.watchStatistics(view, DateTime(2026, 1, 12)).first)
+          (await query
+                  .watchCurrentStatistics(
+                    view,
+                    quoteDate: DateTime(2026, 1, 12),
+                  )
+                  .first)
               as AssetViewValuation;
       expect(withoutArchived.assets.minorUnits, 0);
       expect(withoutArchived.liabilities.minorUnits, 5000);

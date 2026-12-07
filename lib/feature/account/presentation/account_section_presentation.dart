@@ -2,9 +2,6 @@ import '../../../application/analytics/analytics_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/currency.dart';
-import '../../../core/money/booking_rates.dart';
-import '../../../application/shared/financial_data/cross_rate.dart';
-import '../../../application/shared/financial_data/parities.dart';
 import '../view_model/account_view.dart';
 
 class AccountSectionPresentation {
@@ -17,37 +14,6 @@ class AccountSectionPresentation {
   final String id;
   final String title;
   final List<AccountView> accounts;
-
-  Money? valuationTotal({
-    required Currency baseCurrency,
-    required Map<Currency, ExchangeQuote> quotes,
-    required DateTime asOf,
-  }) {
-    var total = Money.zero(baseCurrency);
-    for (final account in accounts) {
-      final balance = account.balance;
-      if (balance.currency == baseCurrency) {
-        total = account.accountType == AccountType.liability
-            ? total - balance
-            : total + balance;
-        continue;
-      }
-      final quote = referenceRate(
-        original: balance.currency,
-        base: baseCurrency,
-        asOf: asOf,
-        quotes: quotes,
-      );
-      if (quote == null) return null;
-      final value = BookingRates(baseCurrency, {
-        balance.currency: quote.rate,
-      }).book(balance).baseAmount;
-      total = account.accountType == AccountType.liability
-          ? total - value
-          : total + value;
-    }
-    return total;
-  }
 
   Iterable<Money> get netTotals {
     final totals = <Currency, Money>{};

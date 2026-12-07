@@ -526,6 +526,13 @@ class _Harness {
           baseCurrency: Currency.cny,
           assets: Money(minorUnits: assets),
           liabilities: Money(minorUnits: liabilities),
+          accountNetValues: {
+            for (final account in accounts)
+              if (view.includesAccount(account.id))
+                account.id: account.isLiability
+                    ? -account.balance
+                    : account.balance,
+          },
         );
       },
     );

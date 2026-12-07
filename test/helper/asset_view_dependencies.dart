@@ -47,15 +47,17 @@ class FakeAssetViewQueryService implements AssetViewQueryService {
   }
 
   @override
-  Stream<AssetViewStatistics> watchStatistics(AssetView view, DateTime asOf) =>
-      Stream.value(
-        statistics?.call(view) ??
-            const AssetViewValuation(
-              baseCurrency: Currency.cny,
-              assets: Money(minorUnits: 0),
-              liabilities: Money(minorUnits: 0),
-            ),
-      );
+  Stream<AssetViewStatistics> watchCurrentStatistics(
+    AssetView view, {
+    required DateTime quoteDate,
+  }) => Stream.value(
+    statistics?.call(view) ??
+        const AssetViewValuation(
+          baseCurrency: Currency.cny,
+          assets: Money(minorUnits: 0),
+          liabilities: Money(minorUnits: 0),
+        ),
+  );
 }
 
 class MemoryAssetViewPreferences implements AssetViewPreferencesStore {

@@ -11,7 +11,12 @@ abstract interface class AssetViewQueryService {
   Future<AssetView?> findView(String id);
   Future<List<AssetView>> findViews();
   Stream<List<AssetView>> watchViews();
-  Stream<AssetViewStatistics> watchStatistics(AssetView view, DateTime asOf);
+
+  /// Values current account balances using quotes valid on [quoteDate].
+  Stream<AssetViewStatistics> watchCurrentStatistics(
+    AssetView view, {
+    required DateTime quoteDate,
+  });
 }
 
 class AssetViewQueryServiceImpl implements AssetViewQueryService {
@@ -31,39 +36,49 @@ class AssetViewQueryServiceImpl implements AssetViewQueryService {
   @override
   Stream<List<AssetView>> watchViews() => _views.watchViews();
   @override
-  Stream<AssetViewStatistics> watchStatistics(AssetView view, DateTime asOf) =>
-      _metrics.watchValuationFacts().map((facts) => _value(view, asOf, facts));
+  Stream<AssetViewStatistics> watchCurrentStatistics(
+    AssetView view, {
+    required DateTime quoteDate,
+  }) => _metrics.watchValuationFacts().map(
+    (facts) => _value(view, quoteDate, facts),
+  );
 
   AssetViewStatistics _value(
     AssetView view,
-    DateTime asOf,
+    DateTime quoteDate,
     AssetViewValuationFacts facts,
   ) {
     var assets = Money.zero(baseCurrency),
         liabilities = Money.zero(baseCurrency);
     final missing = <Currency>{}, seen = <String>{};
+    final accountNetValues = <String, Money?>{};
     final accountIds = view.accountIds.toSet();
     for (final account in facts.accounts) {
       if (account.isArchived ||
           !accountIds.contains(account.id) ||
-          !seen.add(account.id) ||
-          account.balance.minorUnits == 0) {
+          !seen.add(account.id)) {
+        continue;
+      }
+      if (account.balance.minorUnits == 0) {
+        accountNetValues[account.id] = Money.zero(baseCurrency);
         continue;
       }
       final currency = account.balance.currency;
       final quote = referenceRate(
         original: currency,
         base: baseCurrency,
-        asOf: asOf,
+        asOf: quoteDate,
         quotes: facts.quotes,
       );
       if (quote == null) {
         missing.add(currency);
+        accountNetValues[account.id] = null;
         continue;
       }
       final value = BookingRates(baseCurrency, {
         currency: quote.rate,
       }).book(account.balance).baseAmount;
+      accountNetValues[account.id] = account.isLiability ? -value : value;
       if (account.isLiability) {
         liabilities += value;
       } else {
@@ -75,7 +90,12 @@ class AssetViewQueryServiceImpl implements AssetViewQueryService {
             baseCurrency: baseCurrency,
             assets: assets,
             liabilities: liabilities,
+            accountNetValues: Map.unmodifiable(accountNetValues),
           )
-        : MissingAssetQuotes(missing, baseCurrency: baseCurrency);
+        : MissingAssetQuotes(
+            missing,
+            baseCurrency: baseCurrency,
+            accountNetValues: Map.unmodifiable(accountNetValues),
+          );
   }
 }
