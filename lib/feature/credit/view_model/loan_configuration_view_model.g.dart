@@ -66,7 +66,7 @@ final class LoanConfigurationViewModelProvider
 }
 
 String _$loanConfigurationViewModelHash() =>
-    r'2017aa76dcfc16565c22021ad24029f1f1a57b03';
+    r'4c5011b1e302e9a27be4f3078dfee8b896d1ff83';
 
 final class LoanConfigurationViewModelFamily extends $Family
     with

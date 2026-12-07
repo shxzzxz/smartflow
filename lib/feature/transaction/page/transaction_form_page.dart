@@ -938,6 +938,7 @@ class _TransactionFormContentState
           MaterialPageRoute(
             builder: (_) => LoanConfigurationPage(
               installment: InstallmentConfigurationDraft(
+                currency: loanAmount.currency,
                 principal: loanAmount,
                 borrowingDate: borrowingDate,
                 terms:

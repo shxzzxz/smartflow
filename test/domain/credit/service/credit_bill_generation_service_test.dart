@@ -1,6 +1,8 @@
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/domain/credit/port/credit_ledger_port.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
 import 'package:smartflow/domain/credit/entity/credit_liability_account.dart';
 import 'package:smartflow/domain/credit/entity/installment_contract.dart';
@@ -26,6 +28,52 @@ import '../../../helper/sequential_id_generator.dart';
 
 void main() {
   group('CreditBillGenerationService', () {
+    test('missing currency source cannot fall back to a contract', () async {
+      final fixture = _Fixture();
+      final account = fixture.creditAccount();
+      fixture.creditAccounts.put(account);
+      fixture.ledger.accounts.clear();
+      fixture.installments.putContract(
+        fixture.contract(accountId: account.accountId),
+      );
+      await expectLater(
+        fixture.service.generateBillForPeriod(
+          account: account,
+          period: BillPeriod.fromInt(202606),
+          now: fixture.today,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(fixture.bills.byAccount(account.accountId), isEmpty);
+    });
+
+    test(
+      'consumption bill uses its ledger account currency without a limit',
+      () async {
+        final fixture = _Fixture();
+        final account = fixture.creditAccount();
+        fixture.creditAccounts.put(account);
+        fixture.ledger.accounts[account.accountId] =
+            CreditLedgerAccountSnapshot(
+              id: account.accountId,
+              balance: Money.zero(Currency.jpy),
+              isArchived: false,
+            );
+        await fixture.service.generateBillForPeriod(
+          account: account,
+          period: BillPeriod.fromInt(202606),
+          now: fixture.today,
+        );
+        final item = fixture.bills
+            .byAccount(account.accountId)
+            .single
+            .items
+            .single;
+        expect(item.expectedPrincipal.currency, Currency.jpy);
+        expect(item.expectedInterest, Money.zero(Currency.jpy));
+        expect(item.expectedFee, Money.zero(Currency.jpy));
+      },
+    );
     test(
       'manually extended previous windows close only after their effective end',
       () async {
@@ -822,6 +870,7 @@ class _Fixture {
       bills: bills,
       suppressions: suppressions,
       billSources: billSources,
+      ledger: ledger,
       now: () => today,
       idGenerator: ids,
     );
@@ -835,6 +884,7 @@ class _Fixture {
   final bills = _FakeBillRepository();
   final suppressions = _FakeBillGenerationSuppressionRepository();
   final billSources = _FakeCreditBillSourceRepository();
+  final ledger = _CurrencyLedger();
 
   late final CreditBillGenerationService service;
 
@@ -899,6 +949,24 @@ class _Fixture {
       createdAt: DateTime(2026, 6, 1),
     );
   }
+}
+
+class _CurrencyLedger implements CreditLedgerPort {
+  final accounts = <String, CreditLedgerAccountSnapshot>{
+    for (final id in ['credit-account', 'loan-account'])
+      id: CreditLedgerAccountSnapshot(
+        id: id,
+        balance: Money.zero(Currency.cny),
+        isArchived: false,
+      ),
+  };
+
+  @override
+  Future<CreditLedgerAccountSnapshot?> findAccount(String accountId) async =>
+      accounts[accountId];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeBillGenerationSuppressionRepository

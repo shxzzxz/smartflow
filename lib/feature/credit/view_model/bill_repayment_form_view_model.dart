@@ -22,6 +22,7 @@ import '../presentation/bill_item_presentation.dart';
 import '../presentation/bill_repayment_allocation.dart';
 import '../presentation/bill_repayment_presentation.dart';
 import 'bill_repayment_command_mapping.dart';
+import '../../shared/view_model/booking_rate_view_model.dart';
 
 part 'bill_repayment_form_view_model.g.dart';
 
@@ -29,6 +30,20 @@ final _logger = Logger('feature.credit.bill_repayment_form');
 
 @riverpod
 class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
+  BookingRateViewModelProvider _ratesFor(
+    Currency currency,
+    BookingRates? historicalRates,
+  ) => bookingRateViewModelProvider(
+    scope: ('bill-repayment', args),
+    currency: currency,
+    historicalRates: historicalRates,
+  );
+
+  BookingRateViewModelProvider get bookingRateProvider => _ratesFor(
+    state.requireValue.currency,
+    state.requireValue.historicalRates,
+  );
+
   @override
   Future<BillRepaymentFormState> build(BillRepaymentFormArgs args) async {
     final editView = args.repaymentId == null
@@ -61,6 +76,12 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
         : (await ref.watch(
             transactionDetailProvider(transactionId).future,
           ))!.bookingRates;
+    ref.watch(
+      _ratesFor(
+        detail.summary.expectedPrincipal.currency,
+        historicalRates,
+      ).notifier,
+    );
     final lines = _allocationLines(detail, editing: editView?.allocations);
     final missingAllocations = [
       for (final allocation
@@ -77,7 +98,10 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
 
     final pending = editView == null
         ? _pendingBreakdown(lines, detail.summary.expectedPrincipal.currency)
-        : _totalAllocations(editView.allocations);
+        : _totalAllocations(
+            editView.allocations,
+            detail.summary.expectedPrincipal.currency,
+          );
     final repaymentAccounts = _repaymentAccounts(
       repaymentSourceAccounts,
       detail.summary.accountId,
@@ -194,7 +218,6 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
     required String feeText,
     required String discountText,
     required String noteText,
-    required BookingRates bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded) {
@@ -204,6 +227,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
       return _invalidCommand('存在无明细分项，请先移除并纠正还款分摊');
     }
     final currency = current.currency;
+    final bookingRates = ref.read(bookingRateProvider).bookingRates;
     final principal = _parseOptionalNonNegativeMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
     final interest = _parseOptionalNonNegativeMoney(interestText, currency);
@@ -222,8 +246,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
     if (current.createTransaction && paidFromAccountId == null) {
       return _invalidCommand('请选择还款账户');
     }
-    if (current.createTransaction &&
-        !bookingRates.rates.containsKey(currency)) {
+    if (current.createTransaction && bookingRates == null) {
       return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
 
@@ -267,7 +290,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
                                   .snapshot())
                               .currentBook
                               .id,
-                      bookingRates: bookingRates,
+                      bookingRates: bookingRates!,
                       paidFromAccountId: paidFromAccountId,
                       occurredAt: current.occurredAt,
                     ),
@@ -285,7 +308,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
               transactionInfo: paidFromAccountId == null
                   ? null
                   : credit.RepaymentTransactionInfo(
-                      bookingRates: bookingRates,
+                      bookingRates: bookingRates!,
                       bookId:
                           (await ref
                                   .read(bookSelectionViewModelProvider.notifier)
@@ -470,7 +493,7 @@ class BillRepaymentFormState {
   bool get isLoaded => status == BillRepaymentFormLoadStatus.loaded;
 
   credit.RepaymentAmountBreakdown get missingAllocationTotal =>
-      _totalAllocations(missingAllocations);
+      _totalAllocations(missingAllocations, currency);
 
   List<Account> get repaymentAccounts {
     final accountId = summary?.accountId;
@@ -700,12 +723,9 @@ String? _selectedId(String? id, List<Account> accounts) {
 
 credit.RepaymentAmountBreakdown _totalAllocations(
   Iterable<credit.BillRepaymentEditAllocation> allocations,
+  Currency currency,
 ) {
-  final values = allocations.toList();
-  final currency = values.isNotEmpty
-      ? values.first.allocated.principal.currency
-      : defaultInputCurrency;
-  return values.fold(
+  return allocations.fold(
     credit.RepaymentAmountBreakdown.zeroFor(currency),
     (sum, allocation) =>
         sum +

@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
-import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
+import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_form/receivable_payable/receivable_payable_form_view_model.dart';
@@ -99,13 +99,13 @@ void main() {
     expect(state.currency, Currency.usd);
     expect(state.receiveAccounts.map((account) => account.id), ['fund']);
 
+    container
+        .read(viewModel.bookingRateProvider.notifier)
+        .confirm(Rational.fromInt(7));
     await viewModel.submit(
       amountText: '10.25',
       interestText: '1.50',
       noteText: 'USD collection',
-      bookingRates: BookingRates(Currency.cny, {
-        Currency.usd: Rational.fromInt(7),
-      }),
     );
 
     final command = posting.collectionCommands.single;
@@ -135,7 +135,6 @@ void main() {
       await container.read(provider.future);
 
       final outcome = await viewModel.submit(
-        bookingRates: testBookingRates(),
         amountText: '10',
         interestText: '0',
         noteText: '',
@@ -354,6 +353,9 @@ ProviderContainer _container({
   final container = ProviderContainer(
     overrides: [
       testLedgerConfigurationOverride(),
+      bookingQuotesProvider.overrideWith(
+        (ref) => Stream.value((checkedAt: null, quotes: const {})),
+      ),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsByIdProvider.overrideWithValue(

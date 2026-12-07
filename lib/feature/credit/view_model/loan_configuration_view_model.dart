@@ -18,6 +18,7 @@ final _logger = Logger('feature.credit.loan_configuration');
 /// 合同表单的配置草稿；返回配置不计算或替换合同还款计划。
 class InstallmentConfigurationDraft {
   const InstallmentConfigurationDraft({
+    required this.currency,
     required this.borrowingDate,
     required this.terms,
     this.principal,
@@ -27,6 +28,7 @@ class InstallmentConfigurationDraft {
   });
 
   final Money? principal;
+  final Currency currency;
   final DateTime borrowingDate;
   final InstallmentTermsDraft terms;
   final String? productId, productName;
@@ -122,7 +124,7 @@ class LoanConfigurationViewModel extends _$LoanConfigurationViewModel {
       productId: installment?.productId,
       installment: installment,
       currency:
-          installment?.principal?.currency ??
+          installment?.currency ??
           initial?.principal.currency ??
           defaultInputCurrency,
     );
@@ -197,6 +199,7 @@ class LoanConfigurationViewModel extends _$LoanConfigurationViewModel {
     }
     current.terms.contractTerms(currency: current.currency);
     return InstallmentConfigurationDraft(
+      currency: current.currency,
       principal: principal,
       borrowingDate: current.borrowingDate,
       terms: current.terms,
@@ -221,10 +224,7 @@ class LoanConfigurationViewModel extends _$LoanConfigurationViewModel {
         final current = state;
         final terms = current.terms
             .contractTerms(currency: current.currency)
-            .planTerms(
-          principal,
-          current.borrowingDate,
-        );
+            .planTerms(principal, current.borrowingDate);
         final calculation = ref
             .read(loanCalculatorQueryProvider)
             .calculate(terms);

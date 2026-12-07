@@ -17,6 +17,7 @@ import '../../shared/provider/ledger_query_providers.dart';
 import '../../shared/provider/tag_providers.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
+import '../../shared/view_model/booking_rate_view_model.dart';
 
 part 'repayment_form_view_model.g.dart';
 
@@ -24,6 +25,20 @@ final _logger = Logger('feature.credit.repayment_form');
 
 @riverpod
 class RepaymentFormViewModel extends _$RepaymentFormViewModel {
+  BookingRateViewModelProvider _ratesFor(
+    Currency currency, [
+    BookingRates? historicalRates,
+  ]) => bookingRateViewModelProvider(
+    scope: ('liability-repayment', args),
+    currency: currency,
+    historicalRates: historicalRates,
+  );
+
+  BookingRateViewModelProvider get bookingRateProvider => _ratesFor(
+    state.requireValue.currency,
+    state.requireValue.historicalRates,
+  );
+
   @override
   Future<RepaymentFormState> build(RepaymentFormArgs args) async {
     final liabilityAccounts = _payableAccounts(
@@ -66,6 +81,16 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
         liabilityAccountId,
         liabilityAccounts,
       );
+      if (liabilityAccountId != null) {
+        ref.watch(
+          _ratesFor(
+            _accountById(
+              liabilityAccounts,
+              liabilityAccountId,
+            )!.balance.currency,
+          ).notifier,
+        );
+      }
       return RepaymentFormState.loaded(
         liabilityAccounts: liabilityAccounts,
         repaymentSourceAccounts: repaymentSourceAccounts,
@@ -95,7 +120,9 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
         repaymentSourceAccounts: repaymentSourceAccounts,
       );
     }
+    ref.watch(_ratesFor(view.principal.currency, detail.bookingRates).notifier);
     return RepaymentFormState.loaded(
+      historicalRates: detail.bookingRates,
       liabilityAccounts: liabilityAccounts,
       repaymentSourceAccounts: repaymentSourceAccounts,
       principalText: view.principal.format(),
@@ -167,7 +194,6 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
     required String feeText,
     required String discountText,
     required String noteText,
-    required BookingRates bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded) {
@@ -178,6 +204,7 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
       current.liabilityAccountId,
     );
     final currency = liabilityAccount?.balance.currency ?? defaultInputCurrency;
+    final bookingRates = ref.read(bookingRateProvider).bookingRates;
     final principal = _parseNonNegativeMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
     final interest = _parseOptionalNonNegativeMoney(interestText, currency);
@@ -206,7 +233,7 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
     );
     if (paidFromAccountId == null) return _invalidCommand('请选择还款账户');
     final editTransactionId = args.editTransactionId;
-    if (!bookingRates.rates.containsKey(currency)) {
+    if (bookingRates == null) {
       return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
 
@@ -361,6 +388,7 @@ class RepaymentFormState {
     this.paidFromAccountId,
     this.tags = const [],
     this.selectedTagIds = const {},
+    this.historicalRates,
   });
 
   factory RepaymentFormState.loaded({
@@ -376,6 +404,7 @@ class RepaymentFormState {
     String? paidFromAccountId,
     List<TagView> tags = const [],
     Set<String> selectedTagIds = const {},
+    BookingRates? historicalRates,
   }) {
     return RepaymentFormState(
       status: RepaymentFormLoadStatus.loaded,
@@ -392,6 +421,7 @@ class RepaymentFormState {
       paidFromAccountId: paidFromAccountId,
       tags: tags,
       selectedTagIds: selectedTagIds,
+      historicalRates: historicalRates,
     );
   }
 
@@ -431,6 +461,7 @@ class RepaymentFormState {
   final bool submitting;
   final List<TagView> tags;
   final Set<String> selectedTagIds;
+  final BookingRates? historicalRates;
 
   bool get isLoaded => status == RepaymentFormLoadStatus.loaded;
 
@@ -479,6 +510,7 @@ class RepaymentFormState {
       submitting: submitting ?? this.submitting,
       tags: tags ?? this.tags,
       selectedTagIds: selectedTagIds ?? this.selectedTagIds,
+      historicalRates: historicalRates,
     );
   }
 }

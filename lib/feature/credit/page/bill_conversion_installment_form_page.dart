@@ -120,6 +120,7 @@ class _BillConversionInstallmentFormPageState
               ),
               LoanBasicInfoFields(
                 principalController: _principalController,
+                currency: state.convertiblePrincipal.currency,
                 borrowingDate: state.borrowingDate,
                 onBorrowingDateChanged: notifier.setBorrowingDate,
               ),
@@ -156,7 +157,11 @@ class _BillConversionInstallmentFormPageState
   Future<void> _configure(BillConversionInstallmentLoaded state) async {
     FocusScope.of(context).unfocus();
     final initial = InstallmentConfigurationDraft(
-      principal: Money.tryParse(_principalController.text.trim()),
+      currency: state.convertiblePrincipal.currency,
+      principal: Money.tryParse(
+        _principalController.text.trim(),
+        currency: state.convertiblePrincipal.currency,
+      ),
       borrowingDate: state.borrowingDate,
       terms: state.termsDraft,
       productId: state.productId,

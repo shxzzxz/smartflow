@@ -6,13 +6,14 @@ import '../../../app/provider.dart';
 import '../../../application/credit/credit_command_api.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
-import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../shared/account_profile/account_selection_purpose.dart';
 import '../../shared/provider/ledger_query_providers.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../provider/installment_query_providers.dart';
 import '../provider/credit_account_query_providers.dart';
+import '../../shared/view_model/booking_rate_view_model.dart';
 
 part 'installment_detail_view_model.g.dart';
 
@@ -20,6 +21,19 @@ final _logger = Logger('feature.credit.installment_detail');
 
 @riverpod
 class InstallmentDetailViewModel extends _$InstallmentDetailViewModel {
+  BookingRateViewModelProvider _ratesFor(Currency currency) =>
+      bookingRateViewModelProvider(
+        scope: ('disbursement-backfill', contractId),
+        currency: currency,
+      );
+
+  BookingRateViewModelProvider get bookingRateProvider => _ratesFor(
+    (state.requireValue as InstallmentDetailLoaded)
+        .installment
+        .principal
+        .currency,
+  );
+
   @override
   Future<InstallmentDetailState> build(String contractId) async {
     final detail = await ref.watch(
@@ -33,6 +47,9 @@ class InstallmentDetailViewModel extends _$InstallmentDetailViewModel {
     final needsBorrowingTransaction =
         detail.installment.installmentType == InstallmentType.disbursement &&
         detail.installment.sourceRefId == null;
+    if (needsBorrowingTransaction) {
+      ref.watch(_ratesFor(detail.installment.principal.currency).notifier);
+    }
     final eligibleFundAccounts = needsBorrowingTransaction
         ? await ref.watch(
             accountsForSelectionPurposeProvider(
@@ -96,7 +113,6 @@ class InstallmentDetailViewModel extends _$InstallmentDetailViewModel {
   Future<UiActionOutcome<String>> createBorrowingTransaction({
     required String receiveAccountId,
     required DateTime occurredAt,
-    required BookingRates bookingRates,
   }) async {
     final loaded = _loadedOrNull();
     if (loaded == null) return _invalidAction('分期尚未加载');
@@ -107,6 +123,8 @@ class InstallmentDetailViewModel extends _$InstallmentDetailViewModel {
     if (!loaded.fundAccounts.any((account) => account.id == receiveAccountId)) {
       return _invalidAction('请选择有效的到账账户');
     }
+    final bookingRates = ref.read(bookingRateProvider).bookingRates;
+    if (bookingRates == null) return _invalidAction('请补充入账汇率');
     return guardUiAction(_logger, 'Create disbursement transaction', () async {
       final result = await ref
           .read(disbursementInstallmentAppServiceProvider)

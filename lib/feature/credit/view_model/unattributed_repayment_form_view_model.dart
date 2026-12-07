@@ -6,7 +6,6 @@ import '../../../app/provider.dart';
 import '../../../application/credit/credit_command_api.dart' as credit;
 import '../../../application/credit/credit_query_api.dart' as credit_query;
 import '../../../application/ledger/ledger_query_api.dart';
-import '../../../core/money/booking_rates.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/text/text_normalizer.dart';
@@ -16,6 +15,7 @@ import '../../shared/provider/ledger_query_providers.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../provider/credit_account_query_providers.dart';
+import '../../shared/view_model/booking_rate_view_model.dart';
 
 part 'unattributed_repayment_form_view_model.g.dart';
 
@@ -24,6 +24,15 @@ final _logger = Logger('feature.credit.unattributed_repayment_form');
 @riverpod
 class UnattributedRepaymentFormViewModel
     extends _$UnattributedRepaymentFormViewModel {
+  BookingRateViewModelProvider _ratesFor(Currency currency) =>
+      bookingRateViewModelProvider(
+        scope: ('unattributed-repayment', accountId),
+        currency: currency,
+      );
+
+  BookingRateViewModelProvider get bookingRateProvider =>
+      _ratesFor(state.requireValue.currency);
+
   @override
   Future<UnattributedRepaymentFormState> build(String accountId) async {
     final overview = await ref.watch(
@@ -46,6 +55,7 @@ class UnattributedRepaymentFormViewModel
         repaymentSourceAccounts: repaymentSourceAccounts,
       );
     }
+    ref.watch(_ratesFor(overview.liabilityBalance.currency).notifier);
 
     final repaymentAccounts = _repaymentAccounts(
       repaymentSourceAccounts,
@@ -73,13 +83,13 @@ class UnattributedRepaymentFormViewModel
     required String feeText,
     required String discountText,
     required String noteText,
-    required BookingRates bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded || current.overview == null) {
       return _invalidCommand('未归属还款表单尚未加载');
     }
     final currency = current.currency;
+    final bookingRates = ref.read(bookingRateProvider).bookingRates;
     final principal = _parsePositiveMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
     final interest = _parseOptionalNonNegativeMoney(interestText, currency);
@@ -104,7 +114,7 @@ class UnattributedRepaymentFormViewModel
     if (paidFromAccountId == null) {
       return _invalidCommand('请选择还款账户');
     }
-    if (!bookingRates.rates.containsKey(currency)) {
+    if (bookingRates == null) {
       return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
 

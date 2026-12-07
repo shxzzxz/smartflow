@@ -1,4 +1,5 @@
 import '../../helper/booking_context_fixtures.dart';
+import '../../helper/credit_ledger_account_lookup.dart';
 import 'package:smartflow/core/money/currency.dart';
 import '../../helper/fake_book_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_credit_bill_source_repository.dart';
@@ -567,6 +568,7 @@ class _Fixture {
     );
     service = CreditAccountAppServiceImpl(
       ledger: ledger,
+      ledgerForCurrency: CreditLedgerAccountLookup(accountRepository.findById),
       creditAccounts: creditRepository,
       bills: billRepository,
       installments: installmentRepository,
@@ -605,6 +607,7 @@ class _Fixture {
   ) {
     return CreditAccountAppServiceImpl(
       ledger: ledger,
+      ledgerForCurrency: CreditLedgerAccountLookup(accountRepository.findById),
       creditAccounts: repository,
       bills: billRepository,
       installments: installmentRepository,

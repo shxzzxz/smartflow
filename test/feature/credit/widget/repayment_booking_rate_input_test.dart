@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/feature/credit/widget/repayment_booking_rate_input.dart';
+import 'package:smartflow/feature/shared/view_model/booking_rate_view_model.dart';
 import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
 
 import '../../../helper/ledger_configuration_override.dart';
@@ -15,26 +16,32 @@ void main() {
       final amount = TextEditingController(text: '10');
       addTearDown(amount.dispose);
       final form = GlobalKey<FormState>();
-      BookingRates? saved;
+      final provider = bookingRateViewModelProvider(
+        scope: 'editing-test',
+        currency: Currency.usd,
+        historicalRates: BookingRates(Currency.cny, {
+          Currency.usd: BookingRates.decodeRate('7'),
+        }),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          testLedgerConfigurationOverride(),
+          bookingQuotesProvider.overrideWith(
+            (ref) => Stream.value((checkedAt: null, quotes: const {})),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            testLedgerConfigurationOverride(),
-            bookingQuotesProvider.overrideWith(
-              (ref) => Stream.value((checkedAt: null, quotes: const {})),
-            ),
-          ],
+        UncontrolledProviderScope(
+          container: container,
           child: MaterialApp(
             home: Scaffold(
               body: Form(
                 key: form,
                 child: RepaymentBookingRateInput(
-                  currency: Currency.usd,
+                  provider: provider,
                   amountControllers: [amount],
-                  initialRates: BookingRates(Currency.cny, {
-                    Currency.usd: BookingRates.decodeRate('7'),
-                  }),
-                  onSaved: (rates) => saved = rates,
                 ),
               ),
             ),
@@ -45,7 +52,10 @@ void main() {
       expect(find.text('70.00 CNY'), findsOneWidget);
       expect(form.currentState!.validate(), isTrue);
       form.currentState!.save();
-      expect(saved!.rateFor(Currency.usd), BookingRates.decodeRate('7'));
+      expect(
+        container.read(provider).bookingRates!.rateFor(Currency.usd),
+        BookingRates.decodeRate('7'),
+      );
 
       await tester.tap(find.byKey(const ValueKey('booking-base-amount')));
       await tester.pumpAndSettle();
@@ -53,7 +63,10 @@ void main() {
       await tester.tap(find.text('确认'));
       await tester.pumpAndSettle();
       form.currentState!.save();
-      expect(saved!.rateFor(Currency.usd), BookingRates.decodeRate('8'));
+      expect(
+        container.read(provider).bookingRates!.rateFor(Currency.usd),
+        BookingRates.decodeRate('8'),
+      );
 
       amount.text = '20';
       await tester.pump();

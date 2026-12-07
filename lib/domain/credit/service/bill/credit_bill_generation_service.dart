@@ -1,7 +1,7 @@
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/id/id_generator.dart';
-import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
 import 'package:smartflow/domain/credit/entity/credit_liability_account.dart';
 import 'package:smartflow/domain/credit/entity/installment_contract.dart';
@@ -48,7 +48,7 @@ class CreditBillGenerationService {
     required BillRepository bills,
     required BillGenerationSuppressionRepository suppressions,
     required CreditBillSourceRepository billSources,
-    this.ledger,
+    required this.ledger,
     required IdGenerator idGenerator,
     SettlementJudgementService judgement = const SettlementJudgementService(),
     DateTime Function()? now,
@@ -68,7 +68,7 @@ class CreditBillGenerationService {
   final BillRepository _bills;
   final BillGenerationSuppressionRepository _suppressions;
   final CreditBillSourceRepository _billSources;
-  final CreditLedgerPort? ledger;
+  final CreditLedgerPort ledger;
   final IdGenerator _idGenerator;
   final SettlementJudgementService _judgement;
   final DateTime Function()? _now;
@@ -162,6 +162,7 @@ class CreditBillGenerationService {
         period: period,
         status: BillStatus.billed,
         items: const [],
+        currency: await _currencyForAccount(account.accountId),
       ),
     );
     bills.add(bill);
@@ -417,12 +418,7 @@ class CreditBillGenerationService {
     final allocated = await _repayments.aggregateItemsByBillItemIds(
       bill.items.map((item) => item.id),
     );
-    final ledgerAccount = await ledger?.findAccount(bill.accountId);
-    final currency =
-        ledgerAccount?.balance.currency ??
-        contracts.firstOrNull?.principal.currency ??
-        account.creditLimit?.currency ??
-        defaultInputCurrency;
+    final currency = await _currencyForAccount(bill.accountId);
     final existingByScheduleId = {
       for (final item in bill.items)
         if (item.scheduleId != null) item.scheduleId!: item,
@@ -500,6 +496,14 @@ class CreditBillGenerationService {
   Future<void> _persistBill(Bill bill) async {
     await _bills.replaceBillItems(bill.id, bill.items);
     await _bills.updateBill(bill);
+  }
+
+  Future<Currency> _currencyForAccount(String accountId) async {
+    final account = await ledger.findAccount(accountId);
+    if (account == null) {
+      throw StateError('Missing currency source account: $accountId');
+    }
+    return account.balance.currency;
   }
 
   BillGenerationStrategy _strategy(CreditLiabilityAccount account) =>

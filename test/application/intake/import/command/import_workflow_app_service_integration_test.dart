@@ -1,4 +1,5 @@
 import '../../../../helper/booking_context_fixtures.dart';
+import '../../../../helper/credit_ledger_account_lookup.dart';
 import '../../../../helper/ledger_configuration_override.dart';
 import '../../../../helper/book_selection_override.dart';
 import '../../../../helper/fake_book_repository.dart';
@@ -2109,6 +2110,7 @@ class _Fixture {
       systemAccounts: systemAccounts,
       advances: advances,
       creditAccounts: CreditAccountAppServiceImpl(
+        ledgerForCurrency: CreditLedgerAccountLookup(accounts.findById),
         ledger: LedgerCreditAccountPort(
           accountCommands,
           accountDeletion: accountCommands,

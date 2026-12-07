@@ -52,7 +52,7 @@ final class RefundFormViewModelProvider
 }
 
 String _$refundFormViewModelHash() =>
-    r'ab5b58838410ea42ed26fcda7bdcd9258b6496c0';
+    r'217063c15621f8189be68026c911f9dc227bd3ce';
 
 final class RefundFormViewModelFamily extends $Family
     with

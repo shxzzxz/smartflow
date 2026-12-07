@@ -19,6 +19,7 @@ import '../provider/credit_account_query_providers.dart';
 import '../provider/installment_query_providers.dart';
 import 'installment_terms_draft.dart';
 import 'loan_configuration_view_model.dart';
+import '../../shared/view_model/booking_rate_view_model.dart';
 
 part 'installment_form_view_model.g.dart';
 
@@ -26,6 +27,15 @@ final _logger = Logger('feature.credit.installment_form');
 
 @riverpod
 class InstallmentFormViewModel extends _$InstallmentFormViewModel {
+  BookingRateViewModelProvider _ratesFor(Currency currency) =>
+      bookingRateViewModelProvider(
+        scope: ('disbursement-installment', args),
+        currency: currency,
+      );
+
+  BookingRateViewModelProvider get bookingRateProvider =>
+      _ratesFor((state.requireValue as InstallmentFormLoaded).currency);
+
   @override
   Future<InstallmentFormState> build(InstallmentFormArgs args) async {
     final liabilityAccounts = await ref.watch(
@@ -38,6 +48,7 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
     );
     final liability = _findAccount(liabilityAccounts, args.liabilityAccountId);
     if (liability == null) return const InstallmentFormNotFound();
+    ref.watch(_ratesFor(liability.balance.currency).notifier);
     final fundAccounts = selectedFundAccounts
         .where(
           (account) => account.balance.currency == liability.balance.currency,
@@ -139,18 +150,18 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
     required String principalText,
     required String noteText,
     String nameText = '',
-    required BookingRates bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current is! InstallmentFormLoaded) return _invalidAction('分期表单尚未加载');
+    final rateState = ref.read(bookingRateProvider);
+    final bookingRates = rateState.bookingRates;
     final principal = _parsePositiveMoney(principalText, current.currency);
     if (principal == null) return _invalidAction('请输入有效本金');
     if (current.createDisbursementTransaction &&
         current.disbursementAccountId == null) {
       return _invalidAction('请选择放款入账账户');
     }
-    if (current.createDisbursementTransaction &&
-        !bookingRates.rates.containsKey(current.currency)) {
+    if (current.createDisbursementTransaction && bookingRates == null) {
       return _invalidAction('请补充 ${current.currency.code} 入账汇率');
     }
     state = AsyncData(current.copyWith(submitting: true));
@@ -163,7 +174,9 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
               .read(disbursementInstallmentAppServiceProvider)
               .create(
                 CreateDisbursementInstallmentCommand(
-                  bookingRates: bookingRates,
+                  bookingRates:
+                      bookingRates ??
+                      BookingRates.baseOnly(rateState.baseCurrency),
                   bookId:
                       (await ref
                               .read(bookSelectionViewModelProvider.notifier)

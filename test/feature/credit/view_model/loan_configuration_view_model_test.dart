@@ -6,6 +6,7 @@ import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/credit/product/installment_product_app_service.dart';
 import 'package:smartflow/core/money/rounding_mode.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/credit/valobj/installment_stage_rule.dart';
 import 'package:smartflow/feature/credit/view_model/installment_terms_draft.dart';
 import 'package:smartflow/feature/credit/view_model/loan_configuration_view_model.dart';
@@ -30,6 +31,33 @@ void main() {
 
   Future<LoanConfiguration> submit([String principal = '12000']) async =>
       (await vm.submit(principal) as UiActionSuccess<LoanConfiguration>).value;
+
+  test(
+    'empty principal preserves the installment currency and precision',
+    () async {
+      final date = DateTime(2026, 1, 10);
+      final draft = InstallmentConfigurationDraft(
+        currency: Currency.jpy,
+        borrowingDate: date,
+        terms: InstallmentTermsDraft.loan(date),
+      );
+      final provider = loanConfigurationViewModelProvider(installment: draft);
+      scope.listen(provider, (_, _) {});
+      expect(scope.read(provider).currency, Currency.jpy);
+      final editor = scope.read(provider.notifier);
+      expect(
+        await editor.submitInstallment('100.5'),
+        isA<UiActionFailure<InstallmentConfigurationDraft>>(),
+      );
+      final result =
+          await editor.submitInstallment('100')
+              as UiActionSuccess<InstallmentConfigurationDraft>;
+      expect(
+        result.value.principal,
+        const Money(minorUnits: 100, currency: Currency.jpy),
+      );
+    },
+  );
 
   test(
     'defaults to regular mode, allows zero rate and preserves draft when toggled',
@@ -70,6 +98,7 @@ void main() {
       addTearDown(container.dispose);
       final date = DateTime(2026, 1, 10);
       final installment = InstallmentConfigurationDraft(
+        currency: Currency.cny,
         principal: const Money(minorUnits: 100000),
         borrowingDate: date,
         terms: InstallmentTermsDraft.loan(date),

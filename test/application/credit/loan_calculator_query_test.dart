@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/credit/service/installment/installment_contract_origination_service.dart';
 import 'package:smartflow/domain/credit/service/installment/installment_plan_engine.dart';
 import 'package:smartflow/domain/credit/valobj/installment_plan_operation.dart';
@@ -9,6 +10,53 @@ import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 
 void main() {
   const query = LoanCalculatorQueryImpl();
+  for (final currency in [Currency.usd, Currency.jpy]) {
+    test(
+      '${currency.code} calculation and prepayment retain original currency',
+      () {
+        final principal = Money(
+          minorUnits: 1200 * currency.scale,
+          currency: currency,
+        );
+        final prepaid = Money(
+          minorUnits: 100 * currency.scale,
+          currency: currency,
+        );
+        final terms = InstallmentContractTerms.singleStage(
+          totalPeriods: 2,
+          firstDate: DateTime(2026, 2, 1),
+          method: InstallmentRepaymentMethod.equalPrincipal,
+          accrual: InterestAccrualMethod.monthly,
+        ).planTerms(principal, DateTime(2026, 1, 1));
+        final result = query.calculate(terms);
+        expect(result.totalPrincipal, principal);
+        expect(result.totalInterest, Money.zero(currency));
+        expect(result.totalFee, Money.zero(currency));
+        final unchanged = query.simulateChanges(
+          LoanChangeSimulationRequest(
+            terms: terms,
+            operations: const InstallmentPlanOperations(),
+          ),
+        );
+        expect(unchanged.prepaymentPrincipal, Money.zero(currency));
+        final changed = query.simulateChanges(
+          LoanChangeSimulationRequest(
+            terms: terms,
+            operations: InstallmentPlanOperations(
+              principalReductions: [
+                PrincipalReduction(
+                  date: DateTime(2026, 2, 2),
+                  principal: prepaid,
+                ),
+              ],
+            ),
+          ),
+        );
+        expect(changed.prepaymentPrincipal, prepaid);
+        expect(changed.totalRepayment, principal);
+      },
+    );
+  }
   const onePercentMonthly = InterestRate(
     ppm: 10000,
     period: InterestRatePeriod.monthly,

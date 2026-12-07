@@ -1,11 +1,8 @@
-import '../../shared/provider/ledger_query_providers.dart';
-import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../application/ledger/ledger_command_api.dart';
-import '../../../core/money/booking_rates.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
 import '../../../design_system/widget/app_form_field.dart';
@@ -45,9 +42,6 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
   final _feeController = TextEditingController();
   final _discountController = TextEditingController();
   final _noteController = TextEditingController();
-  late BookingRates _bookingRates = BookingRates.baseOnly(
-    ref.read(ledgerBaseCurrencyProvider),
-  );
   bool _controllersHydrated = false;
 
   @override
@@ -175,24 +169,13 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
                 ),
               ),
               RepaymentBookingRateInput(
-                initialRates: widget.editTransactionId == null
-                    ? null
-                    : ref
-                          .watch(
-                            transactionDetailProvider(
-                              widget.editTransactionId!,
-                            ),
-                          )
-                          .value!
-                          .bookingRates,
-                currency: state.currency,
+                provider: ref.read(provider.notifier).bookingRateProvider,
                 amountControllers: [
                   _principalController,
                   _interestController,
                   _feeController,
                 ],
                 discountController: _discountController,
-                onSaved: (rates) => _bookingRates = rates,
               ),
               DateTimePlainFormRow(
                 label: '还款日期',
@@ -309,7 +292,6 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
       feeText: _feeController.text,
       discountText: _discountController.text,
       noteText: _noteController.text,
-      bookingRates: _bookingRates,
     );
     if (!mounted) return;
     switch (outcome) {

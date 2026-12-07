@@ -1,4 +1,3 @@
-import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
@@ -108,7 +107,6 @@ void main() {
       final outcome = await container
           .read(installmentDetailViewModelProvider('contract-1').notifier)
           .createBorrowingTransaction(
-            bookingRates: testBookingRates(),
             receiveAccountId: 'cash',
             occurredAt: DateTime(2026, 1, 1, 14, 30),
           );

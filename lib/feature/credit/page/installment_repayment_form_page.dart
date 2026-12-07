@@ -1,10 +1,8 @@
-import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../application/ledger/ledger_command_api.dart';
-import '../../../core/money/booking_rates.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
 import '../../../design_system/widget/app_form_field.dart';
@@ -36,9 +34,6 @@ class _InstallmentRepaymentFormPageState
   final _feeController = TextEditingController();
   final _discountController = TextEditingController();
   final _noteController = TextEditingController();
-  late BookingRates _bookingRates = BookingRates.baseOnly(
-    ref.read(ledgerBaseCurrencyProvider),
-  );
   bool _controllersHydrated = false;
 
   @override
@@ -108,14 +103,13 @@ class _InstallmentRepaymentFormPageState
               ),
               if (state.createTransaction)
                 RepaymentBookingRateInput(
-                  currency: state.currency,
+                  provider: ref.read(provider.notifier).bookingRateProvider,
                   amountControllers: [
                     _principalController,
                     _interestController,
                     _feeController,
                   ],
                   discountController: _discountController,
-                  onSaved: (rates) => _bookingRates = rates,
                 ),
               CreditRepaymentTransactionFields(
                 createTransaction: state.createTransaction,
@@ -203,7 +197,6 @@ class _InstallmentRepaymentFormPageState
           feeText: _feeController.text,
           discountText: _discountController.text,
           noteText: _noteController.text,
-          bookingRates: _bookingRates,
         );
     if (!mounted) return;
     switch (outcome) {

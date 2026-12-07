@@ -23,6 +23,7 @@ import 'package:smartflow/feature/amortization/provider/amortization_providers.d
 import '../../../../shared/provider/ledger_query_providers.dart';
 import '../../../../shared/view_model/action_guard.dart';
 import '../../../../shared/view_model/ui_action_outcome.dart';
+import '../../../../shared/view_model/booking_rate_view_model.dart';
 import '../../../../credit/provider/credit_account_query_providers.dart';
 import '../../../../credit/provider/installment_query_providers.dart';
 import '../../../presentation/transaction_form_presentation.dart';
@@ -33,6 +34,23 @@ final _logger = Logger('feature.transaction.refund_form');
 
 @riverpod
 class RefundFormViewModel extends _$RefundFormViewModel {
+  BookingRateViewModelProvider _ratesFor(
+    Currency currency,
+    BookingRates historicalRates,
+  ) => bookingRateViewModelProvider(
+    scope: ('refund-edit', transactionId),
+    currency: currency,
+    historicalRates: historicalRates,
+  );
+
+  BookingRateViewModelProvider get bookingRateProvider => _ratesFor(
+    state.requireValue.currency,
+    ref
+        .read(transactionDetailProvider(transactionId))
+        .requireValue!
+        .bookingRates,
+  );
+
   int _refundLimitRevision = 0;
   AmortizationPlan? _amortizationPlan;
 
@@ -96,6 +114,9 @@ class RefundFormViewModel extends _$RefundFormViewModel {
       );
     }
     if (editing) {
+      ref.watch(
+        _ratesFor(detail.primaryAmount.currency, detail.bookingRates).notifier,
+      );
       return _buildEditState(
         transactionId: transactionId,
         detail: detail,
@@ -436,6 +457,10 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         amountText: amountText,
         noteText: noteText,
       );
+    }
+    if (current.editing) {
+      bookingRates ??= ref.read(bookingRateProvider).bookingRates;
+      if (bookingRates == null) return _invalidCommand('请补充入账汇率');
     }
     final amount = Money.tryParse(amountText, currency: current.currency);
     if (amount == null || amount.minorUnits <= 0) {

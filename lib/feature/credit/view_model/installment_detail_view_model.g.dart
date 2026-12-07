@@ -56,7 +56,7 @@ final class InstallmentDetailViewModelProvider
 }
 
 String _$installmentDetailViewModelHash() =>
-    r'4922fbdb937b2df0112818ed6bde39fc8a5d3d4b';
+    r'e64092909e6724c5ba994e2764f78537679e22b1';
 
 final class InstallmentDetailViewModelFamily extends $Family
     with

@@ -1,11 +1,8 @@
-import '../../shared/provider/ledger_query_providers.dart';
-import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../design_system/token/spacing.dart';
-import '../../../core/money/booking_rates.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
 import '../../../design_system/widget/app_form_section.dart';
 import '../../../design_system/widget/app_page_header.dart';
@@ -126,9 +123,6 @@ class _ReceivablePayableFormContentState
   late final TextEditingController _amountController;
   late final TextEditingController _interestController;
   late final TextEditingController _noteController;
-  late BookingRates _bookingRates = BookingRates.baseOnly(
-    ref.read(ledgerBaseCurrencyProvider),
-  );
 
   @override
   void initState() {
@@ -212,23 +206,12 @@ class _ReceivablePayableFormContentState
                       ),
                     ],
                     RepaymentBookingRateInput(
-                      initialRates: state.transactionId == null
-                          ? null
-                          : ref
-                                .watch(
-                                  transactionDetailProvider(
-                                    state.transactionId!,
-                                  ),
-                                )
-                                .value!
-                                .bookingRates,
-                      currency: state.currency,
+                      provider: ref.read(provider.notifier).bookingRateProvider,
                       amountControllers: [
                         _amountController,
                         if (state.kind == ReceivablePayableFormKind.collection)
                           _interestController,
                       ],
-                      onSaved: (rates) => _bookingRates = rates,
                     ),
                     DateTimePlainFormRow(
                       label: '交易日期',
@@ -312,7 +295,6 @@ class _ReceivablePayableFormContentState
       amountText: _amountController.text,
       interestText: _interestController.text,
       noteText: _noteController.text,
-      bookingRates: _bookingRates,
     );
     if (!mounted) return;
     switch (outcome) {

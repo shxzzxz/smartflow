@@ -156,6 +156,7 @@ class _InstallmentContractEditPageState
     FocusScope.of(context).unfocus();
     final installment = loaded.installment;
     final initial = InstallmentConfigurationDraft(
+      currency: installment.principal.currency,
       principal: installment.principal,
       borrowingDate: installment.borrowingDate,
       terms: loaded.stageDraft,

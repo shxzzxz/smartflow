@@ -16,6 +16,7 @@ import '../../../../../shared/account_profile/account_selection_purpose.dart';
 import '../../../../shared/provider/ledger_query_providers.dart';
 import '../../../../shared/view_model/action_guard.dart';
 import '../../../../shared/view_model/ui_action_outcome.dart';
+import '../../../../shared/view_model/booking_rate_view_model.dart';
 
 part 'receivable_payable_form_view_model.g.dart';
 
@@ -47,6 +48,26 @@ class ReceivablePayableFormArgs {
 
 @riverpod
 class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
+  BookingRateViewModelProvider _ratesFor(
+    Currency currency, [
+    BookingRates? historicalRates,
+  ]) => bookingRateViewModelProvider(
+    scope: ('receivable-payable', args),
+    currency: currency,
+    historicalRates: historicalRates,
+  );
+
+  BookingRateViewModelProvider get bookingRateProvider {
+    final current = state.requireValue;
+    final id = current.transactionId;
+    return _ratesFor(
+      current.currency,
+      id == null
+          ? null
+          : ref.read(transactionDetailProvider(id)).requireValue!.bookingRates,
+    );
+  }
+
   @override
   Future<ReceivablePayableFormState> build(
     ReceivablePayableFormArgs args,
@@ -69,6 +90,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         receiveAccountCandidates,
         currency,
       );
+      ref.watch(_ratesFor(currency).notifier);
       return ReceivablePayableFormState.loaded(
         kind: args.kind,
         receiveAccounts: receiveAccounts,
@@ -93,6 +115,9 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         receiveAccounts: receiveAccountCandidates,
       );
     }
+    ref.watch(
+      _ratesFor(detail.primaryAmount.currency, detail.bookingRates).notifier,
+    );
     return _editState(detail, accountsById, receiveAccountCandidates);
   }
 
@@ -133,7 +158,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
     required String amountText,
     required String interestText,
     required String noteText,
-    required BookingRates bookingRates,
+    BookingRates? bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded) {
@@ -147,7 +172,9 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
     if (accountId == null) {
       return _invalidCommand(current.accountMissingMessage);
     }
-    if (!bookingRates.rates.containsKey(current.currency)) {
+    bookingRates ??= ref.read(bookingRateProvider).bookingRates;
+    if (bookingRates == null ||
+        !bookingRates.rates.containsKey(current.currency)) {
       return _invalidCommand('请补充 ${current.currency.code} 入账汇率');
     }
 
@@ -181,7 +208,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
           accountId: accountId,
           receiveAccountId: receiveAccountId,
           note: trimToNull(noteText),
-          bookingRates: bookingRates,
+          bookingRates: bookingRates!,
         ),
       );
     } finally {

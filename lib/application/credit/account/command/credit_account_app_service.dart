@@ -28,7 +28,7 @@ abstract interface class CreditAccountAppService {
 class CreditAccountAppServiceImpl implements CreditAccountAppService {
   CreditAccountAppServiceImpl({
     required CreditAccountLedgerPort ledger,
-    CreditLedgerPort? ledgerForCurrency,
+    required CreditLedgerPort ledgerForCurrency,
     required CreditAccountRepository creditAccounts,
     required BillRepository bills,
     required InstallmentRepository installments,

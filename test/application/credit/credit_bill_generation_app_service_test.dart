@@ -1320,7 +1320,15 @@ class _Fixture {
       transactionRepository: postingRepository,
       idGenerator: ids,
     );
+    postingAppService = TransactionPostingAppServiceImpl(
+      accountRepository: accountRepository,
+      transactionGroupRepository: postingRepository,
+      systemAccountResolver: DriftSystemAccountResolver(database),
+      ledgerWriter: ledgerWriter,
+      idGenerator: ids,
+    );
     creditAccountAppService = CreditAccountAppServiceImpl(
+      ledgerForCurrency: creditLedgerPort,
       ledger: LedgerCreditAccountPort(
         accountAppService,
         accountDeletion: accountAppService,
@@ -1333,13 +1341,6 @@ class _Fixture {
       billSources: DriftCreditBillSourceRepository(database),
       now: () => today,
       transactionRunner: runner,
-      idGenerator: ids,
-    );
-    postingAppService = TransactionPostingAppServiceImpl(
-      accountRepository: accountRepository,
-      transactionGroupRepository: postingRepository,
-      systemAccountResolver: DriftSystemAccountResolver(database),
-      ledgerWriter: ledgerWriter,
       idGenerator: ids,
     );
     generation = CreditBillGenerationAppServiceImpl(

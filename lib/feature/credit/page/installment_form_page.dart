@@ -1,4 +1,3 @@
-import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +6,6 @@ import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 
 import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
-import '../../../core/money/booking_rates.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_form_section.dart';
@@ -48,9 +46,6 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
   final _principalController = TextEditingController();
   final _nameController = TextEditingController();
   final _noteController = TextEditingController();
-  late BookingRates _bookingRates = BookingRates.baseOnly(
-    ref.read(ledgerBaseCurrencyProvider),
-  );
 
   InstallmentFormArgs get _args {
     return InstallmentFormArgs(
@@ -149,9 +144,10 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
                 ),
               if (state.createDisbursementTransaction)
                 RepaymentBookingRateInput(
-                  currency: state.currency,
+                  provider: ref
+                      .read(installmentFormViewModelProvider(_args).notifier)
+                      .bookingRateProvider,
                   amountControllers: [_principalController],
-                  onSaved: (rates) => _bookingRates = rates,
                 ),
               NotePlainFormRow(controller: _noteController),
             ],
@@ -187,6 +183,7 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
   Future<void> _configure(InstallmentFormLoaded state) async {
     FocusScope.of(context).unfocus();
     final initial = InstallmentConfigurationDraft(
+      currency: state.currency,
       principal: Money.tryParse(
         _principalController.text.trim(),
         currency: state.currency,
@@ -233,7 +230,6 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
           principalText: _principalController.text,
           nameText: _nameController.text,
           noteText: _noteController.text,
-          bookingRates: _bookingRates,
         );
     if (!mounted) return;
     switch (outcome) {
