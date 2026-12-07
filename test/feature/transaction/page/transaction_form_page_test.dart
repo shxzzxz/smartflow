@@ -2,6 +2,7 @@ import '../../../helper/book_selection_override.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -2253,7 +2254,14 @@ Future<void> _setBookingRate(
   Finder field,
   String rate,
 ) async {
-  final editRate = find.descendant(of: field, matching: find.text('填汇率'));
+  final original = tester.widget<BookingRateField>(field).original;
+  final baseAmount = BookingRates(ledgerBaseCurrency, {
+    original.currency: Decimal.parse(rate).toRational(),
+  }).book(original).baseAmount;
+  final editRate = find.descendant(
+    of: field,
+    matching: find.byKey(const ValueKey('booking-base-amount')),
+  );
   await tester.ensureVisible(editRate);
   await tester.pumpAndSettle();
   await tester.tap(editRate);
@@ -2261,7 +2269,7 @@ Future<void> _setBookingRate(
   final dialog = find.byType(AlertDialog);
   await tester.enterText(
     find.descendant(of: dialog, matching: find.byType(TextFormField)),
-    rate,
+    baseAmount.format(),
   );
   await tester.tap(find.descendant(of: dialog, matching: find.text('确认')));
   await tester.pumpAndSettle();

@@ -2,6 +2,7 @@ import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../application/shared/app_settings_store.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money_formatter.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/widget/business/finance/finance_tone.dart';
@@ -138,10 +139,13 @@ CalendarMonthlySummaryPresentation buildCalendarMonthlySummaryPresentation(
   CashflowSummary summary, {
   List<MonthlyBillSummaryReadModel> monthlyBillSummaries = const [],
 }) {
-  final billPendingMinor = monthlyBillSummaries.fold<int>(
-    0,
-    (sum, bill) => sum + bill.pendingTotal.minorUnits,
-  );
+  final pendingByCurrency = <Currency, Money>{};
+  for (final bill in monthlyBillSummaries) {
+    final currency = bill.pendingTotal.currency;
+    pendingByCurrency[currency] =
+        (pendingByCurrency[currency] ?? Money.zero(currency)) +
+        bill.pendingTotal;
+  }
   final metrics = [
     CalendarMonthlySummaryMetricPresentation(
       label: '收入',
@@ -154,11 +158,18 @@ CalendarMonthlySummaryPresentation buildCalendarMonthlySummaryPresentation(
       tone: FinanceTone.expense,
     ),
   ];
-  if (monthlyBillSummaries.isNotEmpty) {
+  for (final currency
+      in pendingByCurrency.keys.toList()
+        ..sort((a, b) => a.code.compareTo(b.code))) {
     metrics.add(
       CalendarMonthlySummaryMetricPresentation(
-        label: '待还',
-        amountText: _formatCompactMinorAmount(billPendingMinor),
+        label: pendingByCurrency.length == 1 && currency == ledgerBaseCurrency
+            ? '待还'
+            : '待还 ${currency.code}',
+        amountText: formatMoney(
+          pendingByCurrency[currency]!,
+          style: MoneyFormatStyle.compact,
+        ),
         tone: FinanceTone.expense,
       ),
     );
@@ -181,8 +192,9 @@ List<CalendarDayPresentation> buildCalendarDayPresentations({
   final normalizedToday = normalizeDate(today ?? DateTime.now());
   final totalsByDate = _totalsByDate(dailySummaries);
   final duesByDate = _dueCountsByDate(creditDueItems);
-  final heatScale =
-      heatMetric == null ? null : _HeatScale(heatMetric, totalsByDate.values);
+  final heatScale = heatMetric == null
+      ? null
+      : _HeatScale(heatMetric, totalsByDate.values);
 
   return [
     for (final date in calendarGridDates(month))

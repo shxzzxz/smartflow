@@ -182,6 +182,7 @@ class ConsumptionInstallmentAppServiceImpl
       );
       final purchase = await _ledger.postExpense(
         CreditLedgerPostExpenseCommand(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           amount: command.amount,
           categoryAllocations: _toLedger(command.categoryAllocations),
@@ -251,6 +252,7 @@ class ConsumptionInstallmentAppServiceImpl
       _validateRefundablePrincipal(principal, refundable);
       final refund = await _ledger.postRefund(
         CreditLedgerPostRefundCommand(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           parentTransactionId: command.parentTransactionId,
           amount: command.amount,

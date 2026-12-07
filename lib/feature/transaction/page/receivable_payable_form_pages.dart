@@ -13,7 +13,7 @@ import '../../../widget/business/account/account_picker_sheet.dart';
 import '../../../widget/business/finance/money_input.dart';
 import '../../../widget/business/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
-import '../../credit/presentation/repayment_booking_rate_input.dart';
+import '../../credit/widget/repayment_booking_rate_input.dart';
 import '../view_model/transaction_form/receivable_payable/receivable_payable_form_view_model.dart';
 import '../../../design_system/widget/app_scaffold.dart';
 

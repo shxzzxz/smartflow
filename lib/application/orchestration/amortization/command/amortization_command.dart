@@ -104,7 +104,9 @@ class DeleteAmortizationRefundCommand {
 }
 
 class UpdateAmortizationPlanCommand {
+  final BookingRates? bookingRates;
   UpdateAmortizationPlanCommand({
+    this.bookingRates,
     required this.planId,
     required this.total,
     required List<AccountAmountAllocation> fundingAllocations,

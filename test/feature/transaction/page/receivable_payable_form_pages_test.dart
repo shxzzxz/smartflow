@@ -145,9 +145,9 @@ void main() {
 
     await tester.enterText(find.byType(TextField).first, '10.00');
     await tester.enterText(find.byType(TextField).at(1), '1.00');
-    await tester.tap(find.text('填汇率'));
+    await tester.tap(find.byKey(const ValueKey('booking-base-amount')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, '7');
+    await tester.enterText(find.byType(TextField).last, '70');
     await tester.tap(find.widgetWithText(TextButton, '确认'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, '保存'));

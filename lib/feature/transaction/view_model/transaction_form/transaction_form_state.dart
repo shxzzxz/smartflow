@@ -12,6 +12,7 @@ import '../../../../domain/orchestration/valobj/advance_enums.dart';
 import '../../../../domain/orchestration/valobj/amortization_enums.dart';
 import '../../../../shared/account_profile/account_profile_kind.dart';
 import '../../../amortization/presentation/amortization_configuration_draft.dart';
+import '../../../shared/view_model/booking_rate_draft.dart';
 import '../../presentation/transaction_form_presentation.dart';
 import '../../presentation/transaction_form_prefill.dart';
 import 'transaction_account_options.dart';
@@ -31,6 +32,7 @@ class ConsumptionInstallmentConfiguration {
 
 class TransactionFormState {
   final BookingRates? bookingRates;
+  final BookingRateDraft rateDraft;
   final Money? incomingPrincipal;
   final List<AccountAmountAllocation> transferOutgoing;
   final List<AccountAmountAllocation> transferIncoming;
@@ -38,12 +40,8 @@ class TransactionFormState {
     if (mode == TransactionFormMode.transfer) {
       return transferCurrency(incoming: false);
     }
-    if (mode == TransactionFormMode.expense &&
-            (expenseScene == TransactionExpenseScene.ordinary ||
-                expenseScene.advanceTrackingMode ==
-                    AdvanceTrackingMode.itemized) ||
-        mode == TransactionFormMode.income &&
-            incomeScene == TransactionIncomeScene.ordinary) {
+    if (mode == TransactionFormMode.expense ||
+        mode == TransactionFormMode.income) {
       if (entryMode == TransactionEntryMode.allocated &&
           settlementAllocations.isNotEmpty) {
         return settlementAllocations.first.amount.currency;
@@ -51,7 +49,11 @@ class TransactionFormState {
       final id = mode == TransactionFormMode.expense
           ? fromAccountId
           : toAccountId;
-      final options = mode == TransactionFormMode.expense
+      final options =
+          mode == TransactionFormMode.expense &&
+              expenseScene == TransactionExpenseScene.consumptionInstallment
+          ? creditAccounts
+          : mode == TransactionFormMode.expense
           ? expenseSettlementAccounts
           : settlementAccounts;
       final selected = effectiveAccountId(id, options);
@@ -62,8 +64,27 @@ class TransactionFormState {
               .currency ??
           defaultInputCurrency;
     }
-    return defaultInputCurrency;
+    final options = mode == TransactionFormMode.borrowing
+        ? liabilityAccounts
+        : ordinaryReceivableAccounts;
+    final selected = effectiveAccountId(
+      mode == TransactionFormMode.borrowing
+          ? liabilityAccountId
+          : ordinaryReceivableAccountId,
+      options,
+    );
+    return options
+            .where((a) => a.id == selected)
+            .firstOrNull
+            ?.balance
+            .currency ??
+        defaultInputCurrency;
   }
+
+  Set<Currency> get bookingCurrencies => {
+    originalCurrency,
+    if (mode == TransactionFormMode.transfer) transferCurrency(incoming: true),
+  };
 
   Currency transferCurrency({required bool incoming}) {
     final splits = incoming ? transferIncoming : transferOutgoing;
@@ -82,6 +103,7 @@ class TransactionFormState {
 
   TransactionFormState({
     this.bookingRates,
+    BookingRateDraft? rateDraft,
     this.incomingPrincipal,
     List<AccountAmountAllocation> transferOutgoing = const [],
     List<AccountAmountAllocation> transferIncoming = const [],
@@ -119,7 +141,15 @@ class TransactionFormState {
     this.liabilityAccountId,
     List<AccountAmountAllocation> categoryAllocations = const [],
     List<AccountAmountAllocation> settlementAllocations = const [],
-  }) : transferOutgoing = List.unmodifiable(transferOutgoing),
+  }) : rateDraft =
+           rateDraft ??
+           BookingRateDraft(
+             confirmed: bookingRates?.rates ?? const {},
+             historical: Set.unmodifiable(
+               bookingRates?.rates.keys ?? const <Currency>[],
+             ),
+           ),
+       transferOutgoing = List.unmodifiable(transferOutgoing),
        transferIncoming = List.unmodifiable(transferIncoming),
        bookOptions = List.unmodifiable(bookOptions),
        expenseTree = List.unmodifiable(expenseTree),
@@ -341,6 +371,7 @@ class TransactionFormState {
     );
     return TransactionFormState(
       bookId: initialTransaction.bookId,
+      bookingRates: initialTransaction.bookingRates,
       initialValues: TransactionFormInitialValues(
         amount: formatMoney(plan.originalAmount, style: MoneyFormatStyle.plain),
         fee: fee.minorUnits == 0
@@ -471,6 +502,7 @@ class TransactionFormState {
     List<AccountAmountAllocation>? transferOutgoing,
     List<AccountAmountAllocation>? transferIncoming,
     BookingRates? bookingRates,
+    BookingRateDraft? rateDraft,
     Money? incomingPrincipal,
     String? bookId,
     List<Book>? bookOptions,
@@ -510,6 +542,7 @@ class TransactionFormState {
     return TransactionFormState(
       bookId: bookId ?? this.bookId,
       bookingRates: bookingRates ?? this.bookingRates,
+      rateDraft: rateDraft ?? this.rateDraft,
       incomingPrincipal: incomingPrincipal ?? this.incomingPrincipal,
       transferOutgoing: transferOutgoing ?? this.transferOutgoing,
       transferIncoming: transferIncoming ?? this.transferIncoming,

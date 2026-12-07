@@ -201,6 +201,7 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
       );
       await _ledger.rewriteTransfer(
         transactionId: updated.initialTransactionId,
+        bookingRates: command.bookingRates,
         amount: updated.originalAmount,
         outgoingAllocations: initialTransfer.outgoing,
         incomingAllocations: initialTransfer.incoming,

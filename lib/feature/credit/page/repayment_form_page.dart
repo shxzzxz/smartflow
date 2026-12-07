@@ -18,7 +18,7 @@ import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 import 'package:smartflow/widget/business/tag/tag_multi_select_sheet.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/repayment_form_view_model.dart';
-import '../presentation/repayment_booking_rate_input.dart';
+import '../widget/repayment_booking_rate_input.dart';
 import '../../../design_system/widget/app_scaffold.dart';
 
 class RepaymentFormPage extends ConsumerStatefulWidget {

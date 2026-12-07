@@ -34,7 +34,7 @@ final class _ConsumptionInstallmentFormWorkflow {
       throw invalidCommandException('请至少添加一个支出分类');
     }
     final categoryTotal = categoryAllocations.fold<Money>(
-      Money.zero(),
+      Money.zero(amount.currency),
       (total, allocation) => total + allocation.amount,
     );
     if (categoryTotal != amount) {
@@ -71,6 +71,7 @@ final class _ConsumptionInstallmentFormWorkflow {
 
     await _service.create(
       CreateConsumptionInstallmentCommand(
+        bookingRates: state.bookingRates,
         bookId: state.bookId,
         liabilityAccountId: liabilityAccountId,
         amount: amount,

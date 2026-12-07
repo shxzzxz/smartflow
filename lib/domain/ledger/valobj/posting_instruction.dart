@@ -612,6 +612,7 @@ class BorrowingInstruction extends PostingInstruction {
   Set<String> get accountIds => {liabilityAccountId, receiveAccountId};
 
   BorrowingInstruction copyWith({
+    BookingRates? bookingRates,
     Money? amount,
     String? liabilityAccountId,
     String? receiveAccountId,
@@ -623,7 +624,7 @@ class BorrowingInstruction extends PostingInstruction {
     SourceKind? sourceKind,
   }) {
     return BorrowingInstruction(
-      bookingRates: bookingRates,
+      bookingRates: bookingRates ?? this.bookingRates,
       bookId: bookId,
       amount: amount ?? this.amount,
       liabilityAccountId: liabilityAccountId ?? this.liabilityAccountId,
@@ -1262,11 +1263,13 @@ class AdvanceEditPatch extends PostingEditPatch {
 
 class BorrowingEditPatch extends PostingEditPatch {
   const BorrowingEditPatch({
+    this.bookingRates,
     this.amount,
     this.liabilityAccountId,
     this.receiveAccountId,
   });
 
+  final BookingRates? bookingRates;
   final Money? amount;
   final String? liabilityAccountId;
   final String? receiveAccountId;
@@ -1278,6 +1281,7 @@ class BorrowingEditPatch extends PostingEditPatch {
   BorrowingInstruction applyTo(PostingInstruction current) {
     if (current is BorrowingInstruction) {
       return current.copyWith(
+        bookingRates: bookingRates,
         amount: amount,
         liabilityAccountId: liabilityAccountId,
         receiveAccountId: receiveAccountId,
@@ -1336,10 +1340,12 @@ class RepaymentEditPatch extends PostingEditPatch {
 
 class LendingEditPatch extends PostingEditPatch {
   const LendingEditPatch({
+    this.bookingRates,
     this.amount,
     this.receivableAccountId,
     this.paidFromAccountId,
   });
+  final BookingRates? bookingRates;
   final Money? amount;
   final String? receivableAccountId;
   final String? paidFromAccountId;
@@ -1351,7 +1357,7 @@ class LendingEditPatch extends PostingEditPatch {
       return LedgerViolationReason.unsupportedEditSource.throwException();
     }
     return LendingInstruction(
-      bookingRates: current.bookingRates,
+      bookingRates: bookingRates ?? current.bookingRates,
       amount: amount ?? current.amount,
       receivableAccountId: receivableAccountId ?? current.receivableAccountId,
       paidFromAccountId: paidFromAccountId ?? current.paidFromAccountId,

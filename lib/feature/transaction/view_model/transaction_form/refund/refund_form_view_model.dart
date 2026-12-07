@@ -526,6 +526,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
           } else {
             await service.createRefund(
               CreateConsumptionInstallmentRefundCommand(
+                bookingRates: await _refundRates(amount.currency),
                 bookId:
                     (await ref
                             .read(bookSelectionViewModelProvider.notifier)

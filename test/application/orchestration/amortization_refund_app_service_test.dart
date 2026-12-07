@@ -1048,6 +1048,7 @@ class _FakeLedger implements AmortizationLedgerPort {
 
   @override
   Future<void> rewriteTransfer({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required List<AccountAmountAllocation> outgoingAllocations,

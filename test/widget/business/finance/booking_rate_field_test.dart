@@ -31,8 +31,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('缺少 USD→CNY 汇率'), findsOneWidget);
-      await tester.tap(find.text('确认CNY金额'));
+      expect(find.text('设置 CNY 本位币金额'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('booking-base-amount')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), '722');
       await tester.tap(find.text('确认'));
@@ -46,10 +46,10 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('108.00 USD ≈ 722.00 CNY'), findsOneWidget);
+      expect(find.text('722.00 CNY'), findsOneWidget);
       await tester.tap(find.text('采用参考汇率'));
       await tester.pump();
-      expect(find.text('108.00 USD ≈ 756.00 CNY'), findsOneWidget);
+      expect(find.text('756.00 CNY'), findsOneWidget);
     },
   );
 }

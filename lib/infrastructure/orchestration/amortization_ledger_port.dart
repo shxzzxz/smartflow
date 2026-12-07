@@ -241,6 +241,7 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
 
   @override
   Future<void> rewriteTransfer({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required List<AccountAmountAllocation> outgoingAllocations,
@@ -255,6 +256,7 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
   }) async {
     await _editing.editTransfer(
       EditTransferCommand(
+        bookingRates: bookingRates,
         transactionId: transactionId,
         amount: amount,
         outgoingAllocations: outgoingAllocations,

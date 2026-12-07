@@ -1,5 +1,6 @@
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:rational/rational.dart';
 
 import '../../../../app/provider.dart';
 import '../../../../application/credit/credit_command_api.dart';
@@ -19,6 +20,7 @@ import '../../../shared/provider/counterparty_providers.dart';
 import '../../../shared/provider/ledger_query_providers.dart';
 import '../../../shared/provider/tag_providers.dart';
 import '../../../shared/provider/book_providers.dart';
+import '../../../shared/provider/booking_quote_provider.dart';
 import '../../../shared/view_model/action_guard.dart';
 import '../../../shared/view_model/ui_action_outcome.dart';
 import '../../presentation/transaction_form_presentation.dart';
@@ -100,15 +102,17 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
 
     final initializedState = _initializedState;
     if (initializedState != null) {
-      final next = _refreshReferenceData(
-        initializedState,
-        bookOptions: bookSelectionAsync.value?.books,
-        canSelectBook: canSelectBook,
-        accountOptions: accountOptionsAsync.value,
-        expenseTree: expenseTreeAsync.value,
-        incomeTree: incomeTreeAsync.value,
-        tags: tagsAsync.value,
-        counterparties: counterpartiesAsync.value,
+      final next = _withBookingQuotes(
+        _refreshReferenceData(
+          initializedState,
+          bookOptions: bookSelectionAsync.value?.books,
+          canSelectBook: canSelectBook,
+          accountOptions: accountOptionsAsync.value,
+          expenseTree: expenseTreeAsync.value,
+          incomeTree: incomeTreeAsync.value,
+          tags: tagsAsync.value,
+          counterparties: counterpartiesAsync.value,
+        ),
       );
       _initializedState = next;
       return AsyncValue.data(next);
@@ -122,25 +126,27 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
         return const AsyncValue.loading();
       }
       return AsyncValue.data(
-        _initializedState ??= TransactionFormState.initial(
-          bookId: bookSelectionAsync.requireValue.currentBook.id,
-          bookOptions: bookSelectionAsync.requireValue.books,
-          canSelectBook: canSelectBook,
-          prefill: prefill,
-          mode: initialMode,
-          fromAccountId: initialFromAccountId,
-          toAccountId: initialToAccountId,
-          liabilityAccountId: initialLiabilityAccountId,
-          initialAmortizationKind: initialAmortizationKind,
-          initialAmortizationDeferralAccountId:
-              initialAmortizationDeferralAccountId,
-          accountOptions:
-              accountOptionsAsync.value ?? TransactionAccountOptions.empty(),
-          expenseTree: expenseTreeAsync.value ?? const <CategoryNode>[],
-          incomeTree: incomeTreeAsync.value ?? const <CategoryNode>[],
-          tags: tagsAsync.value ?? const <TagView>[],
-          counterparties:
-              counterpartiesAsync.value ?? const <CounterpartyView>[],
+        _initializedState ??= _withBookingQuotes(
+          TransactionFormState.initial(
+            bookId: bookSelectionAsync.requireValue.currentBook.id,
+            bookOptions: bookSelectionAsync.requireValue.books,
+            canSelectBook: canSelectBook,
+            prefill: prefill,
+            mode: initialMode,
+            fromAccountId: initialFromAccountId,
+            toAccountId: initialToAccountId,
+            liabilityAccountId: initialLiabilityAccountId,
+            initialAmortizationKind: initialAmortizationKind,
+            initialAmortizationDeferralAccountId:
+                initialAmortizationDeferralAccountId,
+            accountOptions:
+                accountOptionsAsync.value ?? TransactionAccountOptions.empty(),
+            expenseTree: expenseTreeAsync.value ?? const <CategoryNode>[],
+            incomeTree: incomeTreeAsync.value ?? const <CategoryNode>[],
+            tags: tagsAsync.value ?? const <TagView>[],
+            counterparties:
+                counterpartiesAsync.value ?? const <CounterpartyView>[],
+          ),
         ),
       );
     }
@@ -207,15 +213,17 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
       if (initialDetail == null) return const AsyncValue.data(null);
       _editAmortizationPlanId = plan.id;
       return AsyncValue.data(
-        _initializedState ??= TransactionFormState.fromAmortizationPlan(
-          plan: plan,
-          initialTransaction: initialDetail,
-          accountOptions: accountOptions,
-          expenseTree: expenseTree,
-          incomeTree: incomeTree,
-          tags: tagsAsync.requireValue,
-          counterparties: counterpartiesAsync.requireValue,
-          initialTagIds: initialTagIdsAsync.requireValue,
+        _initializedState ??= _withBookingQuotes(
+          TransactionFormState.fromAmortizationPlan(
+            plan: plan,
+            initialTransaction: initialDetail,
+            accountOptions: accountOptions,
+            expenseTree: expenseTree,
+            incomeTree: incomeTree,
+            tags: tagsAsync.requireValue,
+            counterparties: counterpartiesAsync.requireValue,
+            initialTagIds: initialTagIdsAsync.requireValue,
+          ),
         ),
       );
     }
@@ -242,31 +250,49 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
       advanceCase: advanceCase,
     );
     return AsyncValue.data(
-      _initializedState ??= TransactionFormState.fromEditSnapshot(
-        transferOutgoing: detail.businessPurpose == BusinessPurpose.transfer
-            ? transactionAllocationsOf(detail, TransactionRole.settlementOut)
-            : const [],
-        transferIncoming: detail.businessPurpose == BusinessPurpose.transfer
-            ? transactionAllocationsOf(detail, TransactionRole.settlementIn)
-            : const [],
-        bookingRates: detail.bookingRates,
-        incomingPrincipal: detail.businessPurpose == BusinessPurpose.transfer
-            ? detail.amountOf(TransactionRole.settlementIn)
-            : null,
-        bookId: detail.bookId,
-        snapshot: snapshot,
-        accountOptions: accountOptions,
-        expenseTree: expenseTree,
-        incomeTree: incomeTree,
-        tags: tagsAsync.value ?? const <TagView>[],
-        counterparties: counterpartiesAsync.value ?? const <CounterpartyView>[],
-        initialTagIds: editTagIdsAsync!.requireValue,
+      _initializedState ??= _withBookingQuotes(
+        TransactionFormState.fromEditSnapshot(
+          transferOutgoing: detail.businessPurpose == BusinessPurpose.transfer
+              ? transactionAllocationsOf(detail, TransactionRole.settlementOut)
+              : const [],
+          transferIncoming: detail.businessPurpose == BusinessPurpose.transfer
+              ? transactionAllocationsOf(detail, TransactionRole.settlementIn)
+              : const [],
+          bookingRates: detail.bookingRates,
+          incomingPrincipal: detail.businessPurpose == BusinessPurpose.transfer
+              ? detail.amountOf(TransactionRole.settlementIn)
+              : null,
+          bookId: detail.bookId,
+          snapshot: snapshot,
+          accountOptions: accountOptions,
+          expenseTree: expenseTree,
+          incomeTree: incomeTree,
+          tags: tagsAsync.value ?? const <TagView>[],
+          counterparties:
+              counterpartiesAsync.value ?? const <CounterpartyView>[],
+          initialTagIds: editTagIdsAsync!.requireValue,
+        ),
       ),
     );
   }
 
   void selectBook(String bookId) =>
       _update((current) => current.copyWith(bookId: bookId));
+
+  TransactionFormState _withBookingQuotes(TransactionFormState current) {
+    if (current.bookingCurrencies.every((c) => c == ledgerBaseCurrency)) {
+      return current;
+    }
+    final quotes = ref.watch(bookingQuotesProvider).value?.quotes ?? {};
+    return current.copyWith(
+      rateDraft: current.rateDraft.withQuotes(quotes, DateTime.now()),
+    );
+  }
+
+  void setBookingRate(Currency currency, Rational? rate) => _update(
+    (current) =>
+        current.copyWith(rateDraft: current.rateDraft.confirm(currency, rate)),
+  );
 
   Future<SubmitOutcome> submit({
     BookingRates? bookingRates,
@@ -314,14 +340,19 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
     if (amount == null || amount.minorUnits <= 0) {
       return _invalidCommand('请输入有效金额');
     }
-    if (current.mode != TransactionFormMode.transfer &&
-        unit != ledgerBaseCurrency) {
-      final rates = bookingRates ?? current.bookingRates;
-      if (rates?.rates[unit] == null) {
-        return _invalidCommand('缺少 ${unit.code}→${ledgerBaseCurrency.code} 汇率');
-      }
-      current = current.copyWith(bookingRates: rates);
+    final currencyError = _accountCurrencyError(current);
+    if (currencyError != null) return _invalidCommand(currencyError);
+    final rates =
+        bookingRates ?? current.rateDraft.resolve(current.bookingCurrencies);
+    final missing = current.bookingCurrencies
+        .where((c) => rates?.rates[c] == null)
+        .firstOrNull;
+    if (missing != null) {
+      return _invalidCommand(
+        '缺少 ${missing.code}→${ledgerBaseCurrency.code} 汇率',
+      );
     }
+    current = current.copyWith(bookingRates: rates);
     if (current.mode == TransactionFormMode.transfer) {
       final other = current.transferCurrency(incoming: true);
       final incoming = other == unit
@@ -330,8 +361,6 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
       if (incoming == null || incoming.minorUnits <= 0) {
         return _invalidCommand('请输入实际到账金额（${other.code}）');
       }
-      final rates =
-          bookingRates ?? current.bookingRates ?? BookingRates.baseOnly;
       for (final (rows, total, label) in [
         (current.transferOutgoing, amount, '转出'),
         (current.transferIncoming, incoming, '转入'),
@@ -349,7 +378,7 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
         }
       }
       for (final c in {unit, other}) {
-        if (rates.rates[c] == null) {
+        if (rates!.rates[c] == null) {
           return _invalidCommand('缺少 ${c.code}→${ledgerBaseCurrency.code} 汇率');
         }
       }
@@ -477,12 +506,83 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
     }
   }
 
+  String? _accountCurrencyError(TransactionFormState current) {
+    final unit = current.originalCurrency;
+    final ids = <String?>{};
+    switch (current.mode) {
+      case TransactionFormMode.transfer:
+        return null;
+      case TransactionFormMode.expense:
+      case TransactionFormMode.income:
+        if (current.entryMode == TransactionEntryMode.allocated) {
+          ids.addAll(current.settlementAllocations.map((a) => a.accountId));
+        } else {
+          ids.add(
+            effectiveAccountId(
+              current.mode == TransactionFormMode.expense
+                  ? current.fromAccountId
+                  : current.toAccountId,
+              current.mode == TransactionFormMode.expense &&
+                      current.expenseScene ==
+                          TransactionExpenseScene.consumptionInstallment
+                  ? current.creditAccounts
+                  : current.mode == TransactionFormMode.expense
+                  ? current.expenseSettlementAccounts
+                  : current.settlementAccounts,
+            ),
+          );
+        }
+        if (current.isAmortization) {
+          ids.add(current.amortizationDeferralAccountId);
+        }
+        if (current.mode == TransactionFormMode.expense &&
+            current.expenseScene.isAdvance) {
+          ids.add(current.advanceReceivableAccountId);
+        }
+      case TransactionFormMode.borrowing:
+        ids.addAll([
+          effectiveAccountId(
+            current.liabilityAccountId,
+            current.liabilityAccounts,
+          ),
+          effectiveAccountId(current.toAccountId, current.fundAccounts),
+        ]);
+      case TransactionFormMode.lending:
+        ids.addAll([
+          effectiveAccountId(
+            current.ordinaryReceivableAccountId,
+            current.ordinaryReceivableAccounts,
+          ),
+          effectiveAccountId(current.fromAccountId, current.fundAccounts),
+        ]);
+    }
+    final accounts = [
+      ...current.settlementAccounts,
+      ...current.fundAccounts,
+      ...current.liabilityAccounts,
+      ...current.ordinaryReceivableAccounts,
+      ...current.advanceReceivableAccounts,
+      ...current.prepaidExpenseAccounts,
+      ...current.deferredIncomeAccounts,
+    ];
+    return accounts.any((a) => ids.contains(a.id) && a.balance.currency != unit)
+        ? '参与账户必须使用 ${unit.code}；跨币收付请使用转账'
+        : null;
+  }
+
   void _update(TransactionFormState Function(TransactionFormState) update) {
     final current = state.asData?.value;
     if (current == null) return;
-    final next = update(current);
+    var next = update(current);
+    next = next.copyWith(
+      rateDraft: next.rateDraft.retain(next.bookingCurrencies),
+    );
     _initializedState = next;
     state = AsyncValue.data(next);
+    if (current.bookingCurrencies.any((c) => c != ledgerBaseCurrency) !=
+        next.bookingCurrencies.any((c) => c != ledgerBaseCurrency)) {
+      ref.invalidateSelf();
+    }
   }
 
   TransactionFormState _refreshReferenceData(

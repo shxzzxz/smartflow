@@ -249,20 +249,25 @@ class _TransferActualOutflowSummary extends StatelessWidget {
 
 String? _validateTransferDiscountValue(
   String? value, {
+  required Currency currency,
   required String amountText,
   required String feeText,
 }) {
-  final amountError = validateOptionalNonNegativeMoneyText(value);
+  final amountError = validateOptionalNonNegativeMoneyText(
+    value,
+    currency: currency,
+  );
   if (amountError != null) return amountError;
-  final amount = Money.tryParse(amountText);
-  final discount = Money.tryParse(value);
+  final amount = Money.tryParse(amountText, currency: currency);
+  final discount = Money.tryParse(value, currency: currency);
   if (amount != null &&
       discount != null &&
       discount.minorUnits > amount.minorUnits) {
     return '不能超过转账金额';
   }
   if (amount != null && discount != null) {
-    final fee = Money.tryParse(feeText) ?? Money.zero();
+    final fee =
+        Money.tryParse(feeText, currency: currency) ?? Money.zero(currency);
     if ((amount + fee - discount).minorUnits <= 0) {
       return '实际扣款必须大于 0';
     }

@@ -8,6 +8,8 @@ import 'package:smartflow/application/credit/credit_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
+import 'package:smartflow/application/shared/financial_data/exchange_rate_app_service.dart';
+import 'package:smartflow/domain/shared/financial_data/data_provider.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/currency.dart';
@@ -21,6 +23,7 @@ import 'package:smartflow/feature/amortization/presentation/amortization_configu
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/feature/shared/provider/counterparty_providers.dart';
 import 'package:smartflow/feature/shared/provider/tag_providers.dart';
+import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/transaction/presentation/transaction_form_presentation.dart';
 import 'package:smartflow/feature/transaction/presentation/transaction_form_prefill.dart';
@@ -34,6 +37,194 @@ import '../../../helper/fake_advance_case_repository.dart';
 
 void main() {
   group('TransactionFormViewModel', () {
+    test(
+      'quote refresh preserves confirmation until the user adopts the reference',
+      () async {
+        final quotes = StreamController<ExchangeQuoteSnapshot>();
+        addTearDown(quotes.close);
+        final advance = _FakeAdvanceOrchestrationAppService();
+        final container = _container(
+          bookingQuotes: quotes.stream,
+          settlementAccounts: [
+            _account('usd', currency: Currency.usd),
+            _account('cny'),
+          ],
+          advanceOrchestrationService: advance,
+        );
+        final subscription = container.listen(_provider(), (_, _) {});
+        addTearDown(subscription.close);
+        final model = container.read(_provider().notifier);
+        model.setFromAccountId('usd');
+        await model.setExpenseCategory(rootId: 'food', categoryId: 'food');
+        await container.pump();
+        void quote(int rate) => quotes.add((
+          checkedAt: DateTime(2026),
+          quotes: {
+            Currency.usd: (
+              currency: Currency.usd,
+              date: DateTime(2026),
+              source: DataProvider.safe,
+              cnyPerUnit: BookingRates.decodeRate('$rate'),
+            ),
+          },
+        ));
+        quote(7);
+        await container.pump();
+        model.setBookingRate(Currency.usd, BookingRates.decodeRate('36/5'));
+        quote(8);
+        await container.pump();
+        expect(
+          await model.submit(amountText: '100', noteText: ''),
+          isA<SubmitSuccess>(),
+        );
+        expect(
+          advance.createSceneCommands.last.bookingRates!.rateFor(Currency.usd),
+          BookingRates.decodeRate('36/5'),
+        );
+        model.setBookingRate(Currency.usd, null);
+        expect(
+          await model.submit(amountText: '100', noteText: ''),
+          isA<SubmitSuccess>(),
+        );
+        expect(
+          advance.createSceneCommands.last.bookingRates!.rateFor(Currency.usd),
+          BookingRates.decodeRate('8'),
+        );
+        model.setFromAccountId('cny');
+        expect(model.state.requireValue!.rateDraft.confirmed, isEmpty);
+      },
+    );
+    for (final scene in [
+      TransactionExpenseScene.amortization,
+      TransactionExpenseScene.consumptionInstallment,
+      TransactionExpenseScene.reimbursementAccount,
+    ]) {
+      test(
+        'submits $scene in the account currency with a confirmed rate',
+        () async {
+          final installments = _FakeConsumptionInstallmentAppService();
+          final amortization = _FakeAmortizationPlanAppService();
+          final advance = _FakeAdvanceOrchestrationAppService();
+          final cash = _account('cash', currency: Currency.usd);
+          final container = _container(
+            settlementAccounts: [cash],
+            fundAccounts: [cash],
+            liabilityAccounts: [
+              _account(
+                'credit',
+                currency: Currency.usd,
+                type: AccountType.liability,
+                profileKey: AccountProfileKind.credit.key,
+              ),
+            ],
+            advanceReceivableAccounts: [
+              _account(
+                'advance',
+                currency: Currency.usd,
+                profileKey: AccountProfileKind.reimbursement.key,
+              ),
+            ],
+            prepaidExpenseAccounts: [
+              _account(
+                'prepaid',
+                currency: Currency.usd,
+                profileKey: AccountProfileKind.prepaidExpense.key,
+              ),
+            ],
+            installmentService: installments,
+            amortizationService: amortization,
+            advanceOrchestrationService: advance,
+          );
+          final model = container.read(_provider().notifier);
+          model.setExpenseScene(scene);
+          await model.setExpenseCategory(rootId: 'food', categoryId: 'food');
+          model.setAdvanceAccountId('advance');
+          expect(model.state.requireValue!.originalCurrency, Currency.usd);
+          model.setBookingRate(Currency.usd, BookingRates.decodeRate('7'));
+          final outcome = await model.submit(
+            amountText: '10.25',
+            noteText: '',
+            consumptionInstallment: ConsumptionInstallmentConfiguration(
+              borrowingDate: DateTime(2026, 1, 1),
+              stageTerms: InstallmentContractTerms.singleStage(
+                totalPeriods: 2,
+                firstDate: DateTime(2026, 2, 1),
+                lastDate: DateTime(2026, 3, 1),
+                method: InstallmentRepaymentMethod.equalPrincipal,
+                accrual: InterestAccrualMethod.monthly,
+              ),
+            ),
+          );
+          expect(outcome, isA<SubmitSuccess>());
+          final (amount, rates) = switch (scene) {
+            TransactionExpenseScene.amortization => (
+              amortization.commands.single.total,
+              amortization.commands.single.bookingRates,
+            ),
+            TransactionExpenseScene.consumptionInstallment => (
+              installments.consumptionCommands.single.amount,
+              installments.consumptionCommands.single.bookingRates,
+            ),
+            _ => (
+              advance.createSceneCommands.single.amount,
+              advance.createSceneCommands.single.bookingRates,
+            ),
+          };
+          expect(amount, Money.parse('10.25', currency: Currency.usd));
+          expect(rates!.rateFor(Currency.usd), BookingRates.decodeRate('7'));
+        },
+      );
+    }
+
+    for (final scene in [
+      TransactionRelationScene.borrowing,
+      TransactionRelationScene.lending,
+    ]) {
+      test(
+        'submits $scene with original amount and its booking rate',
+        () async {
+          final posting = _FakeTransactionPostingAppService();
+          final container = _container(
+            postingService: posting,
+            fundAccounts: [_account('cash', currency: Currency.usd)],
+            ordinaryReceivableAccounts: [
+              _account('receivable', currency: Currency.usd),
+            ],
+            liabilityAccounts: [
+              _account(
+                'debt',
+                currency: Currency.usd,
+                type: AccountType.liability,
+              ),
+            ],
+          );
+          final model = container.read(_provider().notifier);
+          model
+            ..setRelationScene(scene)
+            ..setFromAccountId('cash')
+            ..setToAccountId('cash')
+            ..setLiabilityAccountId('debt')
+            ..setOrdinaryReceivableAccountId('receivable')
+            ..setBookingRate(Currency.usd, BookingRates.decodeRate('7'));
+          expect(
+            await model.submit(amountText: '12', noteText: ''),
+            isA<SubmitSuccess>(),
+          );
+          final (amount, rates) = scene == TransactionRelationScene.borrowing
+              ? (
+                  posting.borrowingCommands.single.amount,
+                  posting.borrowingCommands.single.bookingRates,
+                )
+              : (
+                  posting.lendingCommands.single.amount,
+                  posting.lendingCommands.single.bookingRates,
+                );
+          expect(amount, Money.parse('12', currency: Currency.usd));
+          expect(rates!.rateFor(Currency.usd), BookingRates.decodeRate('7'));
+        },
+      );
+    }
+
     test(
       'missing screenshot amount stays empty until the user completes it',
       () async {
@@ -920,124 +1111,141 @@ void main() {
       expect(command.initialIsExcludedFromStats, isTrue);
     });
 
-    test(
-      'loads and updates amortization through the transaction form',
-      () async {
-        final amortizationService = _FakeAmortizationPlanAppService();
-        final plan = AmortizationPlan.create(
-          id: 'plan',
-          kind: AmortizationKind.prepaidExpense,
-          deferralAccountId: 'prepaid',
-          fundingAllocations: const [
-            AccountAmountAllocation(
-              accountId: 'cash',
-              amount: Money(minorUnits: 30000),
+    for (final currency in [Currency.cny, Currency.usd]) {
+      test(
+        'loads and updates amortization through the transaction form: $currency',
+        () async {
+          final rates = BookingRates(ledgerBaseCurrency, {
+            if (currency != ledgerBaseCurrency)
+              currency: BookingRates.decodeRate('7'),
+          });
+          final amortizationService = _FakeAmortizationPlanAppService();
+          final plan = AmortizationPlan.create(
+            id: 'plan',
+            kind: AmortizationKind.prepaidExpense,
+            deferralAccountId: 'prepaid',
+            fundingAllocations: [
+              AccountAmountAllocation(
+                accountId: 'cash',
+                amount: Money(minorUnits: 30000, currency: currency),
+              ),
+            ],
+            categoryAllocations: [
+              AccountAmountAllocation(
+                accountId: 'lunch',
+                amount: Money(minorUnits: 30000, currency: currency),
+              ),
+            ],
+            originalAmount: Money(minorUnits: 30000, currency: currency),
+            cadenceUnit: AmortizationCadenceUnit.monthly,
+            cadenceInterval: 1,
+            firstRecognitionAt: DateTime(2026, 2, 1),
+            recognitionCount: 3,
+            initialTransactionId: 'initial',
+          );
+          final ownership = TransactionOwnership(
+            ownerType: orchestrationAmortizationOwnerType,
+            ownerId: plan.id,
+          );
+          final initialDetail = TransactionReadModel.fromTransaction(
+            transaction: Transaction(
+              id: 'initial',
+              businessPurpose: BusinessPurpose.transfer,
+              occurredAt: DateTime(2026, 1, 1),
+              primaryAmount: plan.originalAmount,
+              bookingRates: rates,
+              baseAmount: rates.book(plan.originalAmount).baseAmount,
+              note: '旧备注',
+              ownership: ownership,
+              sourceKind: SourceKind.manual,
+              isExcludedFromStats: false,
+              isExcludedFromBudget: false,
             ),
-          ],
-          categoryAllocations: const [
-            AccountAmountAllocation(
-              accountId: 'lunch',
-              amount: Money(minorUnits: 30000),
+          );
+          final periodDetail = TransactionReadModel.fromTransaction(
+            transaction: Transaction(
+              id: 'period',
+              businessPurpose: BusinessPurpose.dailyExpense,
+              occurredAt: DateTime(2026, 2, 1),
+              primaryAmount: Money(minorUnits: 10000, currency: currency),
+              ownership: ownership,
+              sourceKind: SourceKind.auto,
+              isExcludedFromStats: false,
+              isExcludedFromBudget: false,
             ),
-          ],
-          originalAmount: const Money(minorUnits: 30000),
-          cadenceUnit: AmortizationCadenceUnit.monthly,
-          cadenceInterval: 1,
-          firstRecognitionAt: DateTime(2026, 2, 1),
-          recognitionCount: 3,
-          initialTransactionId: 'initial',
-        );
-        final ownership = TransactionOwnership(
-          ownerType: orchestrationAmortizationOwnerType,
-          ownerId: plan.id,
-        );
-        final initialDetail = TransactionReadModel.fromTransaction(
-          transaction: Transaction(
-            id: 'initial',
-            businessPurpose: BusinessPurpose.transfer,
-            occurredAt: DateTime(2026, 1, 1),
-            primaryAmount: plan.originalAmount,
-            note: '旧备注',
-            ownership: ownership,
-            sourceKind: SourceKind.manual,
-            isExcludedFromStats: false,
-            isExcludedFromBudget: false,
-          ),
-        );
-        final periodDetail = TransactionReadModel.fromTransaction(
-          transaction: Transaction(
-            id: 'period',
-            businessPurpose: BusinessPurpose.dailyExpense,
-            occurredAt: DateTime(2026, 2, 1),
-            primaryAmount: const Money(minorUnits: 10000),
-            ownership: ownership,
-            sourceKind: SourceKind.auto,
-            isExcludedFromStats: false,
-            isExcludedFromBudget: false,
-          ),
-        );
-        final cash = _account('cash', profileKey: AccountProfileKind.fund.key);
-        final prepaid = _account(
-          'prepaid',
-          profileKey: AccountProfileKind.prepaidExpense.key,
-        );
-        final lunch = _account('lunch', type: AccountType.expense);
-        final container = _container(
-          editTransactionId: 'period',
-          editDetail: periodDetail,
-          amortizationPlan: plan,
-          amortizationInitialDetail: initialDetail,
-          amortizationService: amortizationService,
-          accountsById: {cash.id: cash, prepaid.id: prepaid, lunch.id: lunch},
-          settlementAccounts: [cash],
-          fundAccounts: [cash],
-          prepaidExpenseAccounts: [prepaid],
-          expenseTree: [
-            CategoryNode(
-              account: _account('food', type: AccountType.expense),
-              children: [lunch],
-            ),
-          ],
-        );
-        final provider = _provider(editTransactionId: 'period');
-        final subscription = container.listen(provider, (_, _) {});
-        addTearDown(subscription.close);
-        await pumpEventQueue();
+          );
+          final cash = _account(
+            'cash',
+            currency: currency,
+            profileKey: AccountProfileKind.fund.key,
+          );
+          final prepaid = _account(
+            'prepaid',
+            currency: currency,
+            profileKey: AccountProfileKind.prepaidExpense.key,
+          );
+          final lunch = _account('lunch', type: AccountType.expense);
+          final container = _container(
+            editTransactionId: 'period',
+            editDetail: periodDetail,
+            amortizationPlan: plan,
+            amortizationInitialDetail: initialDetail,
+            amortizationService: amortizationService,
+            accountsById: {cash.id: cash, prepaid.id: prepaid, lunch.id: lunch},
+            settlementAccounts: [cash],
+            fundAccounts: [cash],
+            prepaidExpenseAccounts: [prepaid],
+            expenseTree: [
+              CategoryNode(
+                account: _account('food', type: AccountType.expense),
+                children: [lunch],
+              ),
+            ],
+          );
+          final provider = _provider(editTransactionId: 'period');
+          final subscription = container.listen(provider, (_, _) {});
+          addTearDown(subscription.close);
+          await pumpEventQueue();
 
-        final state = container.read(provider).requireValue!;
-        expect(state.isAmortization, isTrue);
-        expect(state.mode, TransactionFormMode.expense);
-        expect(state.initialValues.amount, '300');
-        expect(state.initialValues.note, '旧备注');
-        expect(
-          state.initialValues.amortizationConfiguration?.recognitionCount,
-          3,
-        );
-        expect(state.expenseCategoryId, 'lunch');
-        expect(state.expenseRootId, 'food');
-        expect(state.fromAccountId, 'cash');
-        expect(state.amortizationDeferralAccountId, 'prepaid');
+          final state = container.read(provider).requireValue!;
+          expect(state.isAmortization, isTrue);
+          expect(state.mode, TransactionFormMode.expense);
+          expect(state.initialValues.amount, '300');
+          expect(state.initialValues.note, '旧备注');
+          expect(
+            state.initialValues.amortizationConfiguration?.recognitionCount,
+            3,
+          );
+          expect(state.expenseCategoryId, 'lunch');
+          expect(state.expenseRootId, 'food');
+          expect(state.fromAccountId, 'cash');
+          expect(state.amortizationDeferralAccountId, 'prepaid');
 
-        final outcome = await container
-            .read(provider.notifier)
-            .submit(
-              amountText: '300',
-              feeText: '',
-              noteText: '新备注',
-              amortizationConfiguration:
-                  state.initialValues.amortizationConfiguration,
-            );
+          final outcome = await container
+              .read(provider.notifier)
+              .submit(
+                amountText: '300',
+                feeText: '',
+                noteText: '新备注',
+                amortizationConfiguration:
+                    state.initialValues.amortizationConfiguration,
+              );
 
-        expect(outcome, isA<SubmitSuccess>());
-        final command = amortizationService.updates.single;
-        expect(command.planId, plan.id);
-        expect(command.total, plan.originalAmount);
-        expect(command.recognitionAllocations, hasLength(1));
-        expect(command.recognitionAllocations.single.accountId, 'lunch');
-        expect(command.note, isA<PatchSet<String?>>());
-        expect(command.tagIds, isEmpty);
-      },
-    );
+          expect(outcome, isA<SubmitSuccess>());
+          final command = amortizationService.updates.single;
+          expect(command.planId, plan.id);
+          expect(command.total, plan.originalAmount);
+          expect(command.recognitionAllocations, hasLength(1));
+          expect(command.recognitionAllocations.single.accountId, 'lunch');
+          expect(
+            command.bookingRates!.rateFor(currency),
+            rates.rateFor(currency),
+          );
+          expect(command.note, isA<PatchSet<String?>>());
+          expect(command.tagIds, isEmpty);
+        },
+      );
+    }
 
     test(
       'uses the current transaction date for an omitted configuration',
@@ -2302,6 +2510,7 @@ TransactionFormViewModelProvider _provider({String? editTransactionId}) {
 }
 
 ProviderContainer _container({
+  Stream<ExchangeQuoteSnapshot>? bookingQuotes,
   TransactionPostingAppService? postingService,
   TransactionEditAppService? editService,
   AdvanceOrchestrationAppService? advanceOrchestrationService,
@@ -2331,6 +2540,9 @@ ProviderContainer _container({
     overrides: [
       bookSelectionTestOverride,
       bookListTestOverride,
+      bookingQuotesProvider.overrideWith(
+        (ref) => bookingQuotes ?? Stream.value((checkedAt: null, quotes: {})),
+      ),
       transactionPostingAppServiceProvider.overrideWith(
         (ref) => postingService ?? _FakeTransactionPostingAppService(),
       ),

@@ -368,16 +368,26 @@ class _MonthlySummaryStrip extends StatelessWidget {
     final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
     final metrics = summary.metrics;
 
-    return Row(
-      children: [
-        for (final metric in metrics)
-          Expanded(
-            child: _SummaryText(
-              metric: metric,
-              amountColor: financeToneColor(colors, financeColors, metric.tone),
+    return LayoutBuilder(
+      builder: (context, constraints) => Wrap(
+        runSpacing: AppSpacing.space8,
+        children: [
+          for (final metric in metrics)
+            SizedBox(
+              width:
+                  constraints.maxWidth /
+                  (metrics.length < 3 ? metrics.length : 3),
+              child: _SummaryText(
+                metric: metric,
+                amountColor: financeToneColor(
+                  colors,
+                  financeColors,
+                  metric.tone,
+                ),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

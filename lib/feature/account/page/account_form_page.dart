@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:rational/rational.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
-import '../../../core/money/booking_rates.dart';
-import '../../../application/shared/financial_data/cross_rate.dart';
-import '../../shared/provider/booking_quote_provider.dart';
 import '../../../widget/business/finance/booking_rate_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -148,14 +144,12 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
   late final FocusNode _nameFocusNode;
 
   bool get _isEditMode => widget.accountId != null;
-  late Currency _currency;
-  Rational? _pinned;
+  Currency get _currency => widget.initialState.currency;
 
   @override
   void initState() {
     super.initState();
     final initialValues = widget.initialState.initialValues;
-    _currency = initialValues.currency;
     _nameController = TextEditingController(
       text: _isEditMode
           ? initialValues.name
@@ -188,14 +182,6 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
 
   Widget _buildFormScaffold(BuildContext context, AccountFormState formState) {
     final colors = Theme.of(context).colorScheme;
-    final reference = _currency == ledgerBaseCurrency
-        ? null
-        : referenceRate(
-            original: _currency,
-            base: ledgerBaseCurrency,
-            asOf: DateTime.now(),
-            quotes: ref.watch(bookingQuotesProvider).value?.quotes ?? {},
-          );
     final notifier = ref.read(
       accountFormViewModelProvider(
         widget.accountId,
@@ -293,12 +279,9 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                                 },
                           onChanged: (c) {
                             if (c != null && !_isEditMode && c != _currency) {
-                              setState(() {
-                                _currency = c;
-                                _pinned = null;
-                                _openingBalanceController.text = '0';
-                                _creditLimitController.clear();
-                              });
+                              notifier.setCurrency(c);
+                              _openingBalanceController.text = '0';
+                              _creditLimitController.clear();
                             }
                           },
                         ),
@@ -343,9 +326,10 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                               return BookingRateField(
                                 original: delta,
                                 base: ledgerBaseCurrency,
-                                quote: reference,
-                                pinned: _pinned,
-                                onChanged: (r) => setState(() => _pinned = r),
+                                quote: formState.rateDraft.quotes[_currency],
+                                pinned:
+                                    formState.rateDraft.confirmed[_currency],
+                                onChanged: notifier.setBookingRate,
                               );
                             },
                           ),
@@ -490,17 +474,6 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
     final iconRef = BusinessIconScope.of(
       context,
     ).canonicalizeIconRef(formState.iconKey, BusinessIconType.account);
-    final rate =
-        _pinned ??
-        (_currency == ledgerBaseCurrency
-            ? null
-            : referenceRate(
-                original: _currency,
-                base: ledgerBaseCurrency,
-                asOf: DateTime.now(),
-                quotes: ref.read(bookingQuotesProvider).value?.quotes ?? {},
-              )?.rate);
-
     final outcome = await ref
         .read(
           accountFormViewModelProvider(
@@ -509,10 +482,6 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
           ).notifier,
         )
         .submit(
-          currency: _currency,
-          bookingRates: rate == null
-              ? null
-              : BookingRates(ledgerBaseCurrency, {_currency: rate}),
           nameText: _nameController.text,
           openingBalanceText: _openingBalanceController.text,
           creditLimitText: _creditLimitController.text,

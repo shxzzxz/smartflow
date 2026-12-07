@@ -62,6 +62,7 @@ final class _AmortizationFormWorkflow {
     final resolved = _resolveAllocations(state: state, amount: amount);
     await _service.updatePlan(
       UpdateAmortizationPlanCommand(
+        bookingRates: state.bookingRates,
         planId: planId,
         total: amount,
         fundingAllocations: resolved.funding,

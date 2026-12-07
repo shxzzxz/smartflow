@@ -9,7 +9,7 @@ import '../../../core/money/money.dart';
 import '../../../widget/business/finance/booking_rate_field.dart';
 import '../../shared/provider/booking_quote_provider.dart';
 
-/// A zero-cash close is priced using the receivable being written off.
+/// A zero-cash close displays the receivable being written off.
 class AdvanceBookingRateInput extends ConsumerWidget {
   const AdvanceBookingRateInput({
     super.key,

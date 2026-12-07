@@ -17,7 +17,7 @@ import '../../../design_system/widget/app_plain_form_field.dart';
 import '../../../design_system/widget/app_submit_button.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/installment_form_view_model.dart';
-import '../presentation/repayment_booking_rate_input.dart';
+import '../widget/repayment_booking_rate_input.dart';
 import '../view_model/loan_configuration_view_model.dart';
 import 'loan_configuration_page.dart';
 import '../widget/loan_basic_info_fields.dart';

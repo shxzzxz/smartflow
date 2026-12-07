@@ -88,6 +88,7 @@ final class _LedgerTransactionFormWorkflow {
         }
         await _postingService.createBorrowing(
           CreateBorrowingCommand(
+            bookingRates: state.bookingRates,
             bookId: state.bookId,
             amount: amount,
             liabilityAccountId: liabilityAccountId,
@@ -116,6 +117,7 @@ final class _LedgerTransactionFormWorkflow {
         await (_postingService as ReceivableTransactionPostingAppService)
             .createLending(
               CreateLendingCommand(
+                bookingRates: state.bookingRates,
                 bookId: state.bookId,
                 amount: amount,
                 receivableAccountId: receivableAccountId,
@@ -212,6 +214,7 @@ final class _LedgerTransactionFormWorkflow {
         }
         await _editService.editBorrowing(
           EditBorrowingCommand(
+            bookingRates: state.bookingRates,
             transactionId: transactionId,
             amount: amount,
             liabilityAccountId: liabilityAccountId,
@@ -239,6 +242,7 @@ final class _LedgerTransactionFormWorkflow {
         }
         await (_editService as ReceivableTransactionEditAppService).editLending(
           EditLendingCommand(
+            bookingRates: state.bookingRates,
             transactionId: transactionId,
             amount: amount,
             receivableAccountId: receivableAccountId,

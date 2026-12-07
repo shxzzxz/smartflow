@@ -34,23 +34,34 @@ class BookingRateField extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Align(
       alignment: Alignment.centerRight,
-      child: TextButton(
-        key: const ValueKey('booking-base-amount'),
-        style: TextButton.styleFrom(
-          foregroundColor: colors.onSurfaceVariant,
-          padding: EdgeInsets.zero,
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        onPressed: original.minorUnits == 0 ? null : () => _edit(context),
-        child: Text(
-          converted == null
-              ? '设置 ${base.code} 本位币金额'
-              : '${converted.format()} ${base.code}',
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextButton(
+            key: const ValueKey('booking-base-amount'),
+            style: TextButton.styleFrom(
+              foregroundColor: colors.onSurfaceVariant,
+              padding: EdgeInsets.zero,
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: original.minorUnits == 0 ? null : () => _edit(context),
+            child: Text(
+              converted == null
+                  ? '设置 ${base.code} 本位币金额'
+                  : '${converted.format()} ${base.code}',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ),
+          if (pinned != null && quote != null)
+            TextButton(
+              onPressed: () => onChanged(null),
+              child: const Text('采用参考汇率'),
+            ),
+        ],
       ),
     );
   }

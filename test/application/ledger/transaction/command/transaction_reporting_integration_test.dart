@@ -181,6 +181,78 @@ void main() {
     );
   }
 
+  for (final borrowing in [true, false]) {
+    test(
+      'foreign ${borrowing ? 'borrowing' : 'lending'} preserves and edits exact booking rates',
+      () async {
+        await (db.update(db.accounts)
+              ..where((a) => a.id.isIn(['cash', 'loan', 'receivable'])))
+            .write(const AccountsCompanion(currencyCode: Value('USD')));
+        Money usd(String n) => Money.parse(n, currency: Currency.usd);
+        BookingRates rates(String n) => BookingRates(ledgerBaseCurrency, {
+          Currency.usd: BookingRates.decodeRate(n),
+        });
+        final result = borrowing
+            ? await posting.createBorrowing(
+                CreateBorrowingCommand(
+                  amount: usd('10'),
+                  bookingRates: rates('7'),
+                  liabilityAccountId: 'loan',
+                  receiveAccountId: 'cash',
+                  occurredAt: date,
+                ),
+              )
+            : await (posting as ReceivableTransactionPostingAppService)
+                  .createLending(
+                    CreateLendingCommand(
+                      amount: usd('10'),
+                      bookingRates: rates('7'),
+                      receivableAccountId: 'receivable',
+                      paidFromAccountId: 'cash',
+                      occurredAt: date,
+                    ),
+                  );
+        final id = result.transactionId;
+        expect(
+          (await transactions.findCompleteById(id))!.baseAmount,
+          Money.parse('70'),
+        );
+        if (borrowing) {
+          await editing.editBorrowing(
+            EditBorrowingCommand(transactionId: id, amount: usd('12')),
+          );
+          await editing.editBorrowing(
+            EditBorrowingCommand(transactionId: id, bookingRates: rates('8')),
+          );
+        } else {
+          await (editing as ReceivableTransactionEditAppService).editLending(
+            EditLendingCommand(transactionId: id, amount: usd('12')),
+          );
+          await (editing as ReceivableTransactionEditAppService).editLending(
+            EditLendingCommand(transactionId: id, bookingRates: rates('8')),
+          );
+        }
+        final changed = (await transactions.findCompleteById(id))!;
+        expect(changed.primaryAmount, usd('12'));
+        expect(changed.baseAmount, Money.parse('96'));
+        expect(
+          changed.bookingRates.rateFor(Currency.usd),
+          BookingRates.decodeRate('8'),
+        );
+        await editing.deleteTransaction(
+          DeleteTransactionCommand(transactionId: id),
+        );
+        for (final account in await transactions.findAccountsByIds({
+          'cash',
+          'loan',
+          'receivable',
+        })) {
+          expect(account.balance, Money.zero(Currency.usd));
+        }
+      },
+    );
+  }
+
   test(
     'full USD refund clears original limit but leaves signed base budget contribution',
     () async {

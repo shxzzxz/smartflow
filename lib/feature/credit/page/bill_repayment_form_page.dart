@@ -20,7 +20,7 @@ import 'package:smartflow/widget/business/finance/money_input.dart';
 import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/bill_repayment_allocation.dart';
-import '../presentation/repayment_booking_rate_input.dart';
+import '../widget/repayment_booking_rate_input.dart';
 import '../presentation/bill_repayment_presentation.dart';
 import '../view_model/bill_repayment_form_view_model.dart';
 import '../widget/repayment_form_fields.dart';

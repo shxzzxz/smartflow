@@ -21,7 +21,9 @@ class CreditLedgerExpenseAllocation {
 }
 
 class CreditLedgerPostExpenseCommand {
+  final BookingRates? bookingRates;
   CreditLedgerPostExpenseCommand({
+    this.bookingRates,
     this.bookId,
     required this.amount,
     required List<CreditLedgerExpenseAllocation> categoryAllocations,
@@ -52,7 +54,9 @@ class CreditLedgerPostExpenseCommand {
 }
 
 class CreditLedgerPostRefundCommand {
+  final BookingRates? bookingRates;
   CreditLedgerPostRefundCommand({
+    this.bookingRates,
     this.bookId,
     required this.parentTransactionId,
     required this.amount,

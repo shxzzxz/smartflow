@@ -5,7 +5,7 @@ import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
-import 'package:smartflow/feature/transaction/presentation/advance_booking_rate_input.dart';
+import 'package:smartflow/feature/transaction/widget/advance_booking_rate_input.dart';
 
 void main() {
   testWidgets('zero cash closes offline at the confirmed outstanding amount', (
@@ -40,7 +40,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(form.currentState!.validate(), isFalse);
     expect(find.text('待核销金额折算'), findsOneWidget);
-    await tester.tap(find.text('确认CNY金额'));
+    await tester.tap(find.byKey(const ValueKey('booking-base-amount')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), '720');
     await tester.tap(find.text('确认'));

@@ -10,6 +10,9 @@ import 'package:smartflow/infrastructure/analytics/adapter/financial_asset_view_
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_error_code.dart';
 import 'package:smartflow/domain/credit/port/credit_ledger_port.dart';
@@ -21,6 +24,56 @@ import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 
 void main() {
   group('AccountFormViewModel', () {
+    test(
+      'owns the selected currency and manual rate and clears obsolete confirmation',
+      () async {
+        final service = _FakeAccountAppService();
+        final container = _container(service);
+        final model = container.read(
+          accountFormViewModelProvider(null).notifier,
+        );
+        model.setCurrency(Currency.usd);
+        expect(
+          await model.submit(
+            nameText: 'USD',
+            openingBalanceText: '10',
+            creditLimitText: '',
+            noteText: '',
+          ),
+          isA<SubmitFailure>(),
+        );
+        model.setBookingRate(BookingRates.decodeRate('7'));
+        expect(
+          await model.submit(
+            nameText: 'USD',
+            openingBalanceText: '10',
+            creditLimitText: '',
+            noteText: '',
+          ),
+          isA<SubmitSuccess>(),
+        );
+        final command = service.createCommands.single;
+        expect(
+          command.openingBalance,
+          Money.parse('10', currency: Currency.usd),
+        );
+        expect(
+          command.bookingRates!.rateFor(Currency.usd),
+          BookingRates.decodeRate('7'),
+        );
+        model.setCurrency(Currency.jpy);
+        expect(model.state.requireValue!.rateDraft.confirmed, isEmpty);
+        expect(
+          await model.submit(
+            nameText: 'JPY',
+            openingBalanceText: '10',
+            creditLimitText: '',
+            noteText: '',
+          ),
+          isA<SubmitFailure>(),
+        );
+      },
+    );
     test('uses amount wording for prepaid and deferred accounts', () {
       expect(
         manualBalanceLabel(
@@ -461,6 +514,9 @@ ProviderContainer _container(
       ..._viewOverrides(),
       bookSelectionTestOverride,
       bookListTestOverride,
+      bookingQuotesProvider.overrideWith(
+        (ref) => Stream.value((checkedAt: null, quotes: {})),
+      ),
       accountAppServiceProvider.overrideWith((ref) => service),
       assetViewAccountAppServiceProvider.overrideWithValue(
         _ViewAccountService(

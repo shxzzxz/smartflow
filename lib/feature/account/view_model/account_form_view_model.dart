@@ -1,6 +1,7 @@
 import '../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:rational/rational.dart';
 
 import '../../../app/provider.dart';
 import '../../../application/credit/credit_command_api.dart';
@@ -18,6 +19,8 @@ import '../../../shared/account_profile/account_profile_kind.dart';
 import 'asset_views_provider.dart';
 import '../../../widget/business/icon/business_icon_registry.dart';
 import '../../shared/view_model/action_guard.dart';
+import '../../shared/view_model/booking_rate_draft.dart';
+import '../../shared/provider/booking_quote_provider.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import 'account_view.dart';
 import 'account_views_provider.dart';
@@ -55,21 +58,51 @@ class AccountFormViewModel extends _$AccountFormViewModel {
     }
     if (accountId == null) {
       return AsyncData(
-        _initializedState ??= AccountFormState.initial(
-          view: view,
-          kind: _creationKind,
-          iconKey: _creationIconKey,
+        _initializedState = _withBookingQuotes(
+          _initializedState ??
+              AccountFormState.initial(
+                view: view,
+                kind: _creationKind,
+                iconKey: _creationIconKey,
+              ),
         ),
       );
     }
     return ref.watch(accountViewProvider(accountId)).whenData((account) {
       if (account == null) return null;
-      return _initializedState ??= AccountFormState.fromAccount(
-        account,
-        view: view,
+      return _initializedState = _withBookingQuotes(
+        _initializedState ?? AccountFormState.fromAccount(account, view: view),
       );
     });
   }
+
+  AccountFormState _withBookingQuotes(AccountFormState current) {
+    if (current.currency == ledgerBaseCurrency) return current;
+    return current.copyWith(
+      rateDraft: current.rateDraft.withQuotes(
+        ref.watch(bookingQuotesProvider).value?.quotes ?? {},
+        DateTime.now(),
+      ),
+    );
+  }
+
+  void setCurrency(Currency currency) {
+    if (accountId != null) return;
+    _update(
+      (current) => current.currency == currency
+          ? current
+          : current.copyWith(
+              selectedCurrency: currency,
+              rateDraft: current.rateDraft.retain({currency}),
+            ),
+    );
+  }
+
+  void setBookingRate(Rational? rate) => _update(
+    (current) => current.copyWith(
+      rateDraft: current.rateDraft.confirm(current.currency, rate),
+    ),
+  );
 
   String? _groupForProfile(AccountProfileKind profile) {
     final viewId = state.value?.viewId;
@@ -156,7 +189,8 @@ class AccountFormViewModel extends _$AccountFormViewModel {
 
     final name = trimToNull(nameText);
     if (name == null) return _invalidCommand('请输入账户名称');
-    final unit = currency ?? current.initialValues.currency;
+    final unit = currency ?? current.currency;
+    bookingRates ??= current.rateDraft.resolve({unit});
     if (accountId != null && unit != current.initialValues.currency) {
       return _invalidCommand('不可更改已有账户币种');
     }
@@ -218,6 +252,10 @@ class AccountFormViewModel extends _$AccountFormViewModel {
     final next = update(current);
     _initializedState = next;
     state = AsyncValue.data(next);
+    if ((current.currency == ledgerBaseCurrency) !=
+        (next.currency == ledgerBaseCurrency)) {
+      ref.invalidateSelf();
+    }
   }
 
   Money? _openingBalanceForText(
@@ -396,6 +434,8 @@ class AccountFormState {
     this.billingDay,
     this.repaymentDay,
     this.billingDayToNext = true,
+    this.selectedCurrency,
+    this.rateDraft = const BookingRateDraft(),
   });
 
   factory AccountFormState.initial({
@@ -428,6 +468,9 @@ class AccountFormState {
   );
 
   final AccountFormInitialValues initialValues;
+  final Currency? selectedCurrency;
+  Currency get currency => selectedCurrency ?? initialValues.currency;
+  final BookingRateDraft rateDraft;
   final String viewId;
   final bool isInView;
   final AccountProfileKind kind;
@@ -439,6 +482,8 @@ class AccountFormState {
   final String? groupId;
 
   AccountFormState copyWith({
+    Currency? selectedCurrency,
+    BookingRateDraft? rateDraft,
     AccountFormInitialValues? initialValues,
     AccountProfileKind? kind,
     String? iconKey,
@@ -449,6 +494,8 @@ class AccountFormState {
     Object? groupId = _sentinel,
   }) {
     return AccountFormState(
+      selectedCurrency: selectedCurrency ?? this.selectedCurrency,
+      rateDraft: rateDraft ?? this.rateDraft,
       initialValues: initialValues ?? this.initialValues,
       viewId: viewId,
       isInView: isInView,

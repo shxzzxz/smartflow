@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/money/money.dart';
 import '../../../core/money/booking_rates.dart';
-import '../presentation/advance_booking_rate_input.dart';
+import '../widget/advance_booking_rate_input.dart';
 import '../../../core/money/money_formatter.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';

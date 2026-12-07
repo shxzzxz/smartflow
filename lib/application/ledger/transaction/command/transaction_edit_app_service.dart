@@ -281,6 +281,7 @@ class TransactionEditAppServiceImpl
           counterpartyId: cmd.counterpartyId,
           note: cmd.note,
           editPatch: BorrowingEditPatch(
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             liabilityAccountId: cmd.liabilityAccountId,
             receiveAccountId: cmd.receiveAccountId,
@@ -324,6 +325,7 @@ class TransactionEditAppServiceImpl
         counterpartyId: cmd.counterpartyId,
         note: cmd.note,
         patch: LendingEditPatch(
+          bookingRates: cmd.bookingRates,
           amount: cmd.amount,
           receivableAccountId: cmd.receivableAccountId,
           paidFromAccountId: cmd.paidFromAccountId,

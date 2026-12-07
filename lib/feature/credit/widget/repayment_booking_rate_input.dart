@@ -9,6 +9,7 @@ import '../../../core/money/money.dart';
 import '../../../feature/shared/provider/booking_quote_provider.dart';
 import '../../../widget/business/finance/booking_rate_field.dart';
 
+/// Reusable form control for a cash amount and its confirmed booked value.
 class RepaymentBookingRateInput extends ConsumerWidget {
   const RepaymentBookingRateInput({
     required this.currency,

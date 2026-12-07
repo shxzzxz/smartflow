@@ -49,6 +49,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _postingService.createExpense(
       ledger_command.CreateExpenseCommand(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         amount: command.amount,
         categoryAllocations: [
@@ -84,6 +85,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _postingService.createRefund(
       ledger_command.CreateRefundCommand(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         parentTransactionId: command.parentTransactionId,
         amount: command.amount,

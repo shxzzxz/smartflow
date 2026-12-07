@@ -753,7 +753,9 @@ class EditAdvanceSettlementCommand {
 }
 
 class EditBorrowingCommand {
+  final BookingRates? bookingRates;
   const EditBorrowingCommand({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     this.liabilityAccountId,
@@ -813,7 +815,9 @@ class DeleteTransactionCommand {
 }
 
 class EditLendingCommand {
+  final BookingRates? bookingRates;
   const EditLendingCommand({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     this.receivableAccountId,

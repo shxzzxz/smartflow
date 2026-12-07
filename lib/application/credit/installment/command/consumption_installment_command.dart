@@ -1,4 +1,5 @@
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 
 class ConsumptionInstallmentAllocation {
@@ -13,6 +14,7 @@ class ConsumptionInstallmentAllocation {
 
 class CreateConsumptionInstallmentCommand {
   CreateConsumptionInstallmentCommand({
+    this.bookingRates,
     this.bookId,
     this.name,
     required this.liabilityAccountId,
@@ -31,6 +33,7 @@ class CreateConsumptionInstallmentCommand {
   }) : categoryAllocations = List.unmodifiable(categoryAllocations),
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
+  final BookingRates? bookingRates;
   final String? bookId;
   final String? name;
   final String liabilityAccountId;
@@ -61,6 +64,7 @@ class ConsumptionInstallmentResult {
 
 class CreateConsumptionInstallmentRefundCommand {
   CreateConsumptionInstallmentRefundCommand({
+    this.bookingRates,
     this.bookId,
     required this.contractId,
     required this.parentTransactionId,
@@ -77,6 +81,7 @@ class CreateConsumptionInstallmentRefundCommand {
   final String? bookId;
   final String contractId;
   final String parentTransactionId;
+  final BookingRates? bookingRates;
   final Money amount;
   final List<ConsumptionInstallmentAllocation> categoryAllocations;
   final List<ConsumptionInstallmentAllocation> settlementAllocations;
