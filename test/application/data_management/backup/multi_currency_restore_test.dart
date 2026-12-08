@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/application/data_management/backup/backup_migration.dart';
 import 'package:smartflow/application/data_management/backup/backup_models.dart';
 import 'package:smartflow/application/data_management/backup/backup_service.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
@@ -15,6 +16,146 @@ import '../../../helper/sequential_id_generator.dart';
 import '../../../helper/test_app_database.dart';
 
 void main() {
+  test(
+    'v20 upgrades all single-currency facts directly to the final contract',
+    () {
+      final snapshot = BackupSnapshot(
+        preferences: const {'settings.sample': 'kept'},
+        tables: {
+          'accounts': [
+            {'id': 'cash', 'balanceMinor': -1234, 'note': 'kept'},
+          ],
+          'amortization_plans': [
+            {
+              'id': 'plan',
+              'totalAmountMinor': 123,
+              'initialTransactionId': 'tx',
+            },
+          ],
+          'transactions': [
+            {'id': 'tx', 'primaryAmountMinor': 123, 'bookId': 'book'},
+            {
+              'id': 'child',
+              'primaryAmountMinor': 0,
+              'parentTransactionId': 'tx',
+            },
+          ],
+          'transaction_lines': [
+            {'id': 'line', 'transactionId': 'tx', 'amountMinor': 123},
+          ],
+          'entries': [
+            {'id': 'entry', 'transactionId': 'tx', 'amountMinor': 123},
+          ],
+          'commercial_insurances': [
+            {
+              'id': 'policy',
+              'coverageAmountMinor': 0,
+              'premiumAmountMinor': null,
+            },
+          ],
+          'social_contribution_records': [
+            {
+              'period': '2026-01',
+              'contributionBaseMinor': null,
+              'contributionAmountMinor': 300,
+            },
+          ],
+          'budgets': [
+            {'id': 'budget', 'amountMinor': 500},
+          ],
+        },
+      );
+      final upgraded = BackupMigration.upgrade(snapshot, fromVersion: 20);
+      expect(upgraded.rows('accounts'), [
+        {
+          'id': 'cash',
+          'balanceMinor': -1234,
+          'note': 'kept',
+          'currencyCode': 'CNY',
+        },
+      ]);
+      expect(upgraded.rows('amortization_plans'), [
+        {
+          'id': 'plan',
+          'totalAmountMinor': 123,
+          'initialTransactionId': 'tx',
+          'currencyCode': 'CNY',
+        },
+      ]);
+      expect(upgraded.rows('transactions'), [
+        {
+          'id': 'tx',
+          'primaryAmountMinor': 123,
+          'bookId': 'book',
+          'currencyCode': 'CNY',
+          'baseAmountMinor': 123,
+        },
+        {
+          'id': 'child',
+          'primaryAmountMinor': 0,
+          'parentTransactionId': 'tx',
+          'currencyCode': 'CNY',
+          'baseAmountMinor': 0,
+        },
+      ]);
+      expect(upgraded.rows('transaction_lines'), [
+        {
+          'id': 'line',
+          'transactionId': 'tx',
+          'amountMinor': 123,
+          'currencyCode': 'CNY',
+          'baseAmountMinor': 123,
+        },
+      ]);
+      expect(upgraded.rows('entries'), [
+        {
+          'id': 'entry',
+          'transactionId': 'tx',
+          'amountMinor': 123,
+          'currencyCode': 'CNY',
+          'baseAmountMinor': 123,
+        },
+      ]);
+      expect(upgraded.rows('transaction_booking_rates'), [
+        {'transactionId': 'tx', 'currencyCode': 'CNY', 'rate': '1'},
+        {'transactionId': 'child', 'currencyCode': 'CNY', 'rate': '1'},
+      ]);
+      expect(upgraded.rows('commercial_insurances'), [
+        {
+          'id': 'policy',
+          'coverageAmountMinor': 0,
+          'coverageCurrencyCode': 'CNY',
+          'premiumAmountMinor': null,
+          'premiumCurrencyCode': null,
+        },
+      ]);
+      expect(upgraded.rows('social_contribution_records'), [
+        {
+          'period': '2026-01',
+          'contributionBaseMinor': null,
+          'contributionBaseCurrencyCode': null,
+          'contributionAmountMinor': 300,
+          'contributionAmountCurrencyCode': 'CNY',
+        },
+      ]);
+      expect(upgraded.rows('budgets'), snapshot.rows('budgets'));
+      expect(upgraded.preferences, snapshot.preferences);
+      expect(
+        snapshot.rows('accounts').single.containsKey('currencyCode'),
+        isFalse,
+      );
+      expect(snapshot.rows('transaction_booking_rates'), isEmpty);
+      expect(
+        BackupMigration.requiredTablesFor(20),
+        isNot(contains('transaction_booking_rates')),
+      );
+      expect(
+        BackupMigration.requiredTablesFor(21),
+        contains('transaction_booking_rates'),
+      );
+    },
+  );
+
   test(
     'expense keeps exact booked facts across backup, deletion, restore and rebuild',
     () async {

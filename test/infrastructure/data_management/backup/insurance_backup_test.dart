@@ -13,7 +13,7 @@ import 'package:smartflow/infrastructure/insurance/repository/drift_commercial_i
 import '../../../helper/test_app_database.dart';
 
 void main() {
-  test('upgrades v21 insurance amounts without filling missing values', () {
+  test('upgrades v20 insurance amounts without filling missing values', () {
     final snapshot = BackupSnapshot(
       tables: {
         BackupTables.commercialInsurances: [
@@ -24,7 +24,7 @@ void main() {
         ],
       },
     );
-    final upgraded = BackupMigration.upgrade(snapshot, fromVersion: 21);
+    final upgraded = BackupMigration.upgrade(snapshot, fromVersion: 20);
     expect(upgraded.rows(BackupTables.commercialInsurances).single, {
       'coverageAmountMinor': 0,
       'coverageCurrencyCode': 'CNY',

@@ -26,7 +26,6 @@ abstract final class BackupMigration {
         18 => _upgradeBackupV18ToV19(upgraded),
         19 => _upgradeBackupV19ToV20(upgraded),
         20 => _upgradeBackupV20ToV21(upgraded),
-        21 => _upgradeBackupV21ToV22(upgraded),
         _ => throw BackupValidationException(
           '备份 backupSchemaVersion $version 到当前 '
           '${BackupManifest.currentBackupSchemaVersion} 的迁移尚未实现。',
@@ -35,35 +34,6 @@ abstract final class BackupMigration {
     }
     return upgraded;
   }
-
-  static BackupSnapshot _upgradeBackupV21ToV22(BackupSnapshot snapshot) =>
-      snapshot.copyWith(
-        tables: {
-          ...snapshot.tables,
-          'commercial_insurances': [
-            for (final row in snapshot.rows('commercial_insurances'))
-              {
-                ...row,
-                'coverageCurrencyCode': row['coverageAmountMinor'] == null
-                    ? null
-                    : 'CNY',
-                'premiumCurrencyCode': row['premiumAmountMinor'] == null
-                    ? null
-                    : 'CNY',
-              },
-          ],
-          'social_contribution_records': [
-            for (final row in snapshot.rows('social_contribution_records'))
-              {
-                ...row,
-                'contributionBaseCurrencyCode':
-                    row['contributionBaseMinor'] == null ? null : 'CNY',
-                'contributionAmountCurrencyCode':
-                    row['contributionAmountMinor'] == null ? null : 'CNY',
-              },
-          ],
-        },
-      );
 
   static BackupSnapshot _upgradeBackupV17ToV18(BackupSnapshot snapshot) {
     final tables = {...snapshot.tables};
@@ -314,6 +284,8 @@ abstract final class BackupMigration {
   }
 
   static BackupSnapshot _upgradeBackupV20ToV21(BackupSnapshot snapshot) {
+    // The single-currency contract stores CNY minor units throughout.
+    // Add their units and booked equivalents without recalculating any facts.
     return snapshot.copyWith(
       tables: {
         ...snapshot.tables,
@@ -338,6 +310,28 @@ abstract final class BackupMigration {
         'transaction_booking_rates': [
           for (final tx in snapshot.rows('transactions'))
             {'transactionId': tx['id'], 'currencyCode': 'CNY', 'rate': '1'},
+        ],
+        'commercial_insurances': [
+          for (final row in snapshot.rows('commercial_insurances'))
+            {
+              ...row,
+              'coverageCurrencyCode': row['coverageAmountMinor'] == null
+                  ? null
+                  : 'CNY',
+              'premiumCurrencyCode': row['premiumAmountMinor'] == null
+                  ? null
+                  : 'CNY',
+            },
+        ],
+        'social_contribution_records': [
+          for (final row in snapshot.rows('social_contribution_records'))
+            {
+              ...row,
+              'contributionBaseCurrencyCode':
+                  row['contributionBaseMinor'] == null ? null : 'CNY',
+              'contributionAmountCurrencyCode':
+                  row['contributionAmountMinor'] == null ? null : 'CNY',
+            },
         ],
       },
     );

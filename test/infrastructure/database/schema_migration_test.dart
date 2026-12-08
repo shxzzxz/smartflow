@@ -15,7 +15,7 @@ import '../../generated_migrations/schema_v63.dart' as v63;
 import '../../generated_migrations/schema_v64.dart' as v64;
 import '../../generated_migrations/schema_v65.dart' as v65;
 import '../../generated_migrations/schema_v66.dart' as v66;
-import '../../generated_migrations/schema_v72.dart' as v72;
+import '../../generated_migrations/schema_v70.dart' as v70;
 
 void main() {
   late SchemaVerifier verifier;
@@ -24,9 +24,9 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  test('v72 insurance amounts retain their original CNY units', () async {
-    final schema = await verifier.schemaAt(72);
-    final old = v72.DatabaseAtV72(schema.newConnection());
+  test('v70 insurance amounts retain their original CNY units', () async {
+    final schema = await verifier.schemaAt(70);
+    final old = v70.DatabaseAtV70(schema.newConnection());
     await old.customStatement(
       'INSERT INTO commercial_insurances '
       '(id, name, insurer_name, category, coverage_start_date, '
@@ -45,7 +45,7 @@ void main() {
 
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 73);
+    await verifier.migrateAndValidate(db, 71);
     final policies = {
       for (final row in await db.select(db.commercialInsurances).get())
         row.id: row,
@@ -174,7 +174,7 @@ void main() {
         );
       },
       oldVersion: 60,
-      newVersion: 73,
+      newVersion: 71,
     );
   });
 

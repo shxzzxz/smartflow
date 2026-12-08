@@ -4667,6 +4667,26 @@
             "default_dart": "const CustomExpression('CAST(strftime(\\'%s\\', CURRENT_TIMESTAMP) AS INTEGER)')",
             "default_client_dart": null,
             "dsl_features": []
+          },
+          {
+            "name": "coverage_currency_code",
+            "getter_name": "coverageCurrencyCode",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "premium_currency_code",
+            "getter_name": "premiumCurrencyCode",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -4678,6 +4698,8 @@
           "CHECK (lifetime = 0 OR coverage_end_date IS NULL)",
           "CHECK (coverage_amount_minor IS NULL OR coverage_amount_minor >= 0)",
           "CHECK (premium_amount_minor IS NULL OR premium_amount_minor >= 0)",
+          "CHECK ((coverage_amount_minor IS NULL) = (coverage_currency_code IS NULL))",
+          "CHECK ((premium_amount_minor IS NULL) = (premium_currency_code IS NULL))",
           "CHECK (premium_term_count IS NULL OR premium_term_count > 0)"
         ],
         "explicit_pk": [
@@ -5113,13 +5135,35 @@
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
+          },
+          {
+            "name": "contribution_base_currency_code",
+            "getter_name": "contributionBaseCurrencyCode",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "contribution_amount_currency_code",
+            "getter_name": "contributionAmountCurrencyCode",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
         "without_rowid": false,
         "constraints": [
           "CHECK (contribution_base_minor IS NULL OR contribution_base_minor >= 0)",
-          "CHECK (contribution_amount_minor IS NULL OR contribution_amount_minor >= 0)"
+          "CHECK (contribution_amount_minor IS NULL OR contribution_amount_minor >= 0)",
+          "CHECK ((contribution_base_minor IS NULL) = (contribution_base_currency_code IS NULL))",
+          "CHECK ((contribution_amount_minor IS NULL) = (contribution_amount_currency_code IS NULL))"
         ],
         "explicit_pk": [
           "social_insurance_id",
@@ -5513,7 +5557,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"commercial_insurances\" (\"id\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"insurer_name\" TEXT NOT NULL, \"category\" TEXT NOT NULL, \"product_form\" TEXT NULL, \"coverage_start_date\" INTEGER NOT NULL, \"coverage_end_date\" INTEGER NULL, \"lifetime\" INTEGER NOT NULL DEFAULT 0 CHECK (\"lifetime\" IN (0, 1)), \"coverage_amount_minor\" INTEGER NULL, \"coverage_amount_description\" TEXT NULL, \"coverage_summary\" TEXT NULL, \"coverage_highlights\" TEXT NULL, \"policyholder_name\" TEXT NULL, \"beneficiary_description\" TEXT NULL, \"waiting_period_description\" TEXT NULL, \"exclusions_description\" TEXT NULL, \"premium_amount_minor\" INTEGER NULL, \"premium_frequency\" TEXT NULL, \"premium_term_count\" INTEGER NULL, \"created_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), \"updated_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), PRIMARY KEY (\"id\"), CHECK (length(trim(name)) > 0), CHECK (length(trim(insurer_name)) > 0), CHECK (coverage_end_date IS NULL OR coverage_end_date >= coverage_start_date), CHECK (lifetime = 0 OR coverage_end_date IS NULL), CHECK (coverage_amount_minor IS NULL OR coverage_amount_minor >= 0), CHECK (premium_amount_minor IS NULL OR premium_amount_minor >= 0), CHECK (premium_term_count IS NULL OR premium_term_count > 0));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"commercial_insurances\" (\"id\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"insurer_name\" TEXT NOT NULL, \"category\" TEXT NOT NULL, \"product_form\" TEXT NULL, \"coverage_start_date\" INTEGER NOT NULL, \"coverage_end_date\" INTEGER NULL, \"lifetime\" INTEGER NOT NULL DEFAULT 0 CHECK (\"lifetime\" IN (0, 1)), \"coverage_amount_minor\" INTEGER NULL, \"coverage_amount_description\" TEXT NULL, \"coverage_summary\" TEXT NULL, \"coverage_highlights\" TEXT NULL, \"policyholder_name\" TEXT NULL, \"beneficiary_description\" TEXT NULL, \"waiting_period_description\" TEXT NULL, \"exclusions_description\" TEXT NULL, \"premium_amount_minor\" INTEGER NULL, \"premium_frequency\" TEXT NULL, \"premium_term_count\" INTEGER NULL, \"created_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), \"updated_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), \"coverage_currency_code\" TEXT NULL, \"premium_currency_code\" TEXT NULL, PRIMARY KEY (\"id\"), CHECK (length(trim(name)) > 0), CHECK (length(trim(insurer_name)) > 0), CHECK (coverage_end_date IS NULL OR coverage_end_date >= coverage_start_date), CHECK (lifetime = 0 OR coverage_end_date IS NULL), CHECK (coverage_amount_minor IS NULL OR coverage_amount_minor >= 0), CHECK (premium_amount_minor IS NULL OR premium_amount_minor >= 0), CHECK ((coverage_amount_minor IS NULL) = (coverage_currency_code IS NULL)), CHECK ((premium_amount_minor IS NULL) = (premium_currency_code IS NULL)), CHECK (premium_term_count IS NULL OR premium_term_count > 0));"
         }
       ]
     },
@@ -5567,7 +5611,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"social_contribution_records\" (\"social_insurance_id\" TEXT NOT NULL, \"period\" TEXT NOT NULL, \"contribution_base_minor\" INTEGER NULL, \"contribution_amount_minor\" INTEGER NULL, \"note\" TEXT NULL, PRIMARY KEY (\"social_insurance_id\", \"period\"), CHECK (contribution_base_minor IS NULL OR contribution_base_minor >= 0), CHECK (contribution_amount_minor IS NULL OR contribution_amount_minor >= 0));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"social_contribution_records\" (\"social_insurance_id\" TEXT NOT NULL, \"period\" TEXT NOT NULL, \"contribution_base_minor\" INTEGER NULL, \"contribution_amount_minor\" INTEGER NULL, \"note\" TEXT NULL, \"contribution_base_currency_code\" TEXT NULL, \"contribution_amount_currency_code\" TEXT NULL, PRIMARY KEY (\"social_insurance_id\", \"period\"), CHECK (contribution_base_minor IS NULL OR contribution_base_minor >= 0), CHECK (contribution_amount_minor IS NULL OR contribution_amount_minor >= 0), CHECK ((contribution_base_minor IS NULL) = (contribution_base_currency_code IS NULL)), CHECK ((contribution_amount_minor IS NULL) = (contribution_amount_currency_code IS NULL)));"
         }
       ]
     },

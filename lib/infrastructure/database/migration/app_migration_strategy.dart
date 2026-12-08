@@ -322,13 +322,18 @@ END
         );
         await migration.deleteTable('account_groups');
       },
-      from70To71: (m, schema) async {
-        await m.addColumn(schema.accounts, schema.accounts.currencyCode);
-        await m.addColumn(
+      from70To71: (migration, schema) async {
+        // All pre-multicurrency amounts are CNY minor units. Preserve the
+        // recorded facts and balances; no posting or currency conversion runs.
+        await migration.addColumn(
+          schema.accounts,
+          schema.accounts.currencyCode,
+        );
+        await migration.addColumn(
           schema.amortizationPlans,
           schema.amortizationPlans.currencyCode,
         );
-        await m.alterTable(
+        await migration.alterTable(
           TableMigration(
             schema.transactions,
             newColumns: [schema.transactions.currencyCode],
@@ -339,7 +344,7 @@ END
             },
           ),
         );
-        await m.alterTable(
+        await migration.alterTable(
           TableMigration(
             schema.transactionLines,
             newColumns: [schema.transactionLines.currencyCode],
@@ -350,7 +355,7 @@ END
             },
           ),
         );
-        await m.alterTable(
+        await migration.alterTable(
           TableMigration(
             schema.entries,
             newColumns: [schema.entries.currencyCode],
@@ -361,18 +366,12 @@ END
             },
           ),
         );
-        await m.createTable(schema.transactionBookingRates);
-        await m.database.customStatement(
+        await migration.createTable(schema.transactionBookingRates);
+        await migration.database.customStatement(
           "INSERT INTO transaction_booking_rates (transaction_id, currency_code, rate) SELECT id, 'CNY', '1' FROM transactions",
         );
-      },
-      from71To72: (migration, schema) async {
-        await migration.database.customStatement(
-          "INSERT INTO app_metadata (key, value) "
-          "VALUES ('ledger.base_currency', 'CNY')",
-        );
-      },
-      from72To73: (migration, schema) async {
+        // Nullable insurance amounts gain a currency only when an amount
+        // exists, including zero, so the final pair constraints hold on copy.
         await migration.alterTable(
           TableMigration(
             schema.commercialInsurances,
@@ -413,6 +412,10 @@ END
               ),
             },
           ),
+        );
+        await migration.database.customStatement(
+          "INSERT INTO app_metadata (key, value) "
+          "VALUES ('ledger.base_currency', 'CNY')",
         );
       },
     )(migrator, from, to);

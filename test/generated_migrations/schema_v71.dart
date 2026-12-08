@@ -5021,6 +5021,24 @@ class CommercialInsurances extends Table with TableInfo {
       'CAST(strftime(\'%s\', CURRENT_TIMESTAMP) AS INTEGER)',
     ),
   );
+  late final GeneratedColumn<String> coverageCurrencyCode =
+      GeneratedColumn<String>(
+        'coverage_currency_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: 'NULL',
+      );
+  late final GeneratedColumn<String> premiumCurrencyCode =
+      GeneratedColumn<String>(
+        'premium_currency_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: 'NULL',
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5044,6 +5062,8 @@ class CommercialInsurances extends Table with TableInfo {
     premiumTermCount,
     createdAt,
     updatedAt,
+    coverageCurrencyCode,
+    premiumCurrencyCode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5071,6 +5091,8 @@ class CommercialInsurances extends Table with TableInfo {
     'CHECK(lifetime = 0 OR coverage_end_date IS NULL)',
     'CHECK(coverage_amount_minor IS NULL OR coverage_amount_minor >= 0)',
     'CHECK(premium_amount_minor IS NULL OR premium_amount_minor >= 0)',
+    'CHECK((coverage_amount_minor IS NULL)=(coverage_currency_code IS NULL))',
+    'CHECK((premium_amount_minor IS NULL)=(premium_currency_code IS NULL))',
     'CHECK(premium_term_count IS NULL OR premium_term_count > 0)',
   ];
   @override
@@ -5550,6 +5572,24 @@ class SocialContributionRecords extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<String> contributionBaseCurrencyCode =
+      GeneratedColumn<String>(
+        'contribution_base_currency_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: 'NULL',
+      );
+  late final GeneratedColumn<String> contributionAmountCurrencyCode =
+      GeneratedColumn<String>(
+        'contribution_amount_currency_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: 'NULL',
+      );
   @override
   List<GeneratedColumn> get $columns => [
     socialInsuranceId,
@@ -5557,6 +5597,8 @@ class SocialContributionRecords extends Table with TableInfo {
     contributionBaseMinor,
     contributionAmountMinor,
     note,
+    contributionBaseCurrencyCode,
+    contributionAmountCurrencyCode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5580,6 +5622,8 @@ class SocialContributionRecords extends Table with TableInfo {
     'PRIMARY KEY(social_insurance_id, period)',
     'CHECK(contribution_base_minor IS NULL OR contribution_base_minor >= 0)',
     'CHECK(contribution_amount_minor IS NULL OR contribution_amount_minor >= 0)',
+    'CHECK((contribution_base_minor IS NULL)=(contribution_base_currency_code IS NULL))',
+    'CHECK((contribution_amount_minor IS NULL)=(contribution_amount_currency_code IS NULL))',
   ];
   @override
   bool get dontWriteConstraints => true;
