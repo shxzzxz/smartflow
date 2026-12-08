@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'dart:async';
@@ -90,10 +91,10 @@ CreditDueCalendarItemReadModel _dueItem(DateTime date) {
     dueDate: date,
     itemType: BillItemType.consumption,
     status: BillItemStatus.pending,
-    principal: const Money(minorUnits: 1000),
-    interest: Money.zero(),
-    fee: Money.zero(),
-    pendingTotal: const Money(minorUnits: 1000),
+    principal: const Money(minorUnits: 1000, currency: Currency.cny),
+    interest: Money.zero(Currency.cny),
+    fee: Money.zero(Currency.cny),
+    pendingTotal: const Money(minorUnits: 1000, currency: Currency.cny),
     isOverdue: false,
   );
 }

@@ -38,7 +38,7 @@ class CreditRepaymentAmountFields extends StatelessWidget {
     required this.interestController,
     required this.feeController,
     required this.discountController,
-    this.currency = defaultInputCurrency,
+    required this.currency,
     super.key,
     this.principalValidator,
   });

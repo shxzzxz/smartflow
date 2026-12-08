@@ -39,7 +39,11 @@ void main() {
       MaterialApp(
         theme: AppTheme.light(),
         home: Scaffold(
-          body: MoneyPlainFormRow(label: '本金', controller: controller),
+          body: MoneyPlainFormRow(
+            label: '本金',
+            controller: controller,
+            currency: Currency.cny,
+          ),
         ),
       ),
     );
@@ -72,11 +76,13 @@ void main() {
                 key: const ValueKey('principal'),
                 label: '本金',
                 controller: principalController,
+                currency: Currency.cny,
               ),
               MoneyPlainFormRow(
                 key: const ValueKey('interest'),
                 label: '利息',
                 controller: interestController,
+                currency: Currency.cny,
               ),
             ],
           ),
@@ -125,6 +131,7 @@ void main() {
             label: '实收金额',
             controller: controller,
             onChanged: (value) => changedText = value,
+            currency: Currency.cny,
           ),
         ),
       ),

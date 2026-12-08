@@ -43,9 +43,10 @@ void main() {
             bookingRates: testBookingRates(),
             name: 'Huabei',
             kind: CreditLiabilityAccountKind.credit,
-            creditLimit: Money(minorUnits: 100000),
+            creditLimit: Money(minorUnits: 100000, currency: Currency.cny),
             billingDay: 5,
             repaymentDay: 25,
+            openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         );
 
@@ -56,9 +57,12 @@ void main() {
           account.id,
         );
         expect(ledgerAccount!.profileKey, 'credit.credit');
-        expect(ledgerAccount.balance, Money.zero());
+        expect(ledgerAccount.balance, Money.zero(Currency.cny));
         expect(creditAccount!.kind, CreditLiabilityAccountKind.credit);
-        expect(creditAccount.creditLimit, const Money(minorUnits: 100000));
+        expect(
+          creditAccount.creditLimit,
+          const Money(minorUnits: 100000, currency: Currency.cny),
+        );
         expect(creditAccount.billingDay, 5);
         expect(creditAccount.repaymentDay, 25);
         expect(creditAccount.billingDayToNext, true);
@@ -77,7 +81,8 @@ void main() {
           bookingRates: testBookingRates(),
           name: 'Jiebei',
           kind: CreditLiabilityAccountKind.loan,
-          creditLimit: Money(minorUnits: 300000),
+          creditLimit: Money(minorUnits: 300000, currency: Currency.cny),
+          openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       );
 
@@ -89,7 +94,10 @@ void main() {
       );
       expect(ledgerAccount!.profileKey, 'credit.loan');
       expect(creditAccount!.kind, CreditLiabilityAccountKind.loan);
-      expect(creditAccount.creditLimit, const Money(minorUnits: 300000));
+      expect(
+        creditAccount.creditLimit,
+        const Money(minorUnits: 300000, currency: Currency.cny),
+      );
       expect(creditAccount.billingDay, isNull);
       expect(creditAccount.repaymentDay, isNull);
     });
@@ -104,9 +112,10 @@ void main() {
             bookingRates: testBookingRates(),
             name: 'Card',
             kind: CreditLiabilityAccountKind.credit,
-            creditLimit: Money(minorUnits: 100000),
+            creditLimit: Money(minorUnits: 100000, currency: Currency.cny),
             billingDay: 5,
             repaymentDay: 25,
+            openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         );
 
@@ -143,6 +152,7 @@ void main() {
             kind: CreditLiabilityAccountKind.credit,
             billingDay: 29,
             repaymentDay: 25,
+            openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ),
         throwsA(
@@ -172,6 +182,10 @@ void main() {
               bookingRates: testBookingRates(),
               name: '',
               kind: CreditLiabilityAccountKind.loan,
+              openingBalance: const Money(
+                minorUnits: 0,
+                currency: Currency.cny,
+              ),
             ),
           ),
           throwsA(isA<AppException>()),
@@ -200,6 +214,10 @@ void main() {
               bookingRates: testBookingRates(),
               name: 'Rollback Loan',
               kind: CreditLiabilityAccountKind.loan,
+              openingBalance: const Money(
+                minorUnits: 0,
+                currency: Currency.cny,
+              ),
             ),
           ),
           throwsA(isA<StateError>()),
@@ -225,6 +243,7 @@ void main() {
             kind: CreditLiabilityAccountKind.credit,
             billingDay: 5,
             repaymentDay: 25,
+            openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         );
         final period = BillPeriod(year: 2026, month: 8);
@@ -235,6 +254,7 @@ void main() {
             period: period,
             status: BillStatus.open,
             items: const [],
+            currency: Currency.cny,
           ),
         );
         await fixture.suppressionRepository.suppress(account.id, period);
@@ -272,6 +292,7 @@ void main() {
           kind: CreditLiabilityAccountKind.credit,
           billingDay: 5,
           repaymentDay: 25,
+          openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       );
       final bill = await fixture.billRepository.saveBill(
@@ -281,6 +302,7 @@ void main() {
           period: BillPeriod(year: 2026, month: 8),
           status: BillStatus.billed,
           items: const [],
+          currency: Currency.cny,
         ),
       );
       await fixture.billRepository.replaceBillItems(bill.id, [
@@ -289,9 +311,12 @@ void main() {
           billId: bill.id,
           itemType: BillItemType.consumption,
           repaymentDate: DateTime(2026, 8, 25),
-          expectedPrincipal: const Money(minorUnits: 1000),
-          expectedInterest: Money.zero(),
-          expectedFee: Money.zero(),
+          expectedPrincipal: const Money(
+            minorUnits: 1000,
+            currency: Currency.cny,
+          ),
+          expectedInterest: Money.zero(Currency.cny),
+          expectedFee: Money.zero(Currency.cny),
           status: BillItemStatus.pending,
         ),
       ]);
@@ -329,6 +354,7 @@ void main() {
           kind: CreditLiabilityAccountKind.credit,
           billingDay: 5,
           repaymentDay: 25,
+          openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       );
       await fixture.installmentRepository.insertAggregate(
@@ -362,6 +388,7 @@ void main() {
           kind: CreditLiabilityAccountKind.credit,
           billingDay: 5,
           repaymentDay: 25,
+          openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       );
       await fixture.repaymentRepository.saveRepayment(
@@ -401,6 +428,7 @@ void main() {
           kind: CreditLiabilityAccountKind.credit,
           billingDay: 5,
           repaymentDay: 25,
+          openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       );
       final bill = await fixture.billRepository.saveBill(
@@ -410,6 +438,7 @@ void main() {
           period: BillPeriod(year: 2026, month: 8),
           status: BillStatus.billed,
           items: const [],
+          currency: Currency.cny,
         ),
       );
       await fixture.repaymentRepository.saveRepayment(
@@ -449,6 +478,7 @@ void main() {
           kind: CreditLiabilityAccountKind.credit,
           billingDay: 5,
           repaymentDay: 25,
+          openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       );
       final period = BillPeriod(year: 2026, month: 8);
@@ -459,6 +489,7 @@ void main() {
           period: period,
           status: BillStatus.open,
           items: const [],
+          currency: Currency.cny,
         ),
       );
       await fixture.suppressionRepository.suppress(account.id, period);
@@ -497,7 +528,7 @@ InstallmentContract _contract(String accountId) {
     id: 'contract',
     liabilityAccountId: accountId,
     installmentType: InstallmentType.disbursement,
-    principal: const Money(minorUnits: 1000),
+    principal: const Money(minorUnits: 1000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 7, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 7, 1),
@@ -509,6 +540,7 @@ InstallmentContract _contract(String accountId) {
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.monthly,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }
@@ -534,10 +566,10 @@ Repayment _repayment({
         repaymentId: id,
         billItemId: billItemId,
         allocated: const RepaymentAmountBreakdown(
-          principal: Money(minorUnits: 1),
-          interest: Money(minorUnits: 0),
-          fee: Money(minorUnits: 0),
-          discount: Money(minorUnits: 0),
+          principal: Money(minorUnits: 1, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
         ),
       ),
     ],

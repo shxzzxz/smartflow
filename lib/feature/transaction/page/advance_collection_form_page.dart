@@ -145,6 +145,7 @@ class _AdvanceCollectionFormPageState
                         allocations: state.settlementAllocations,
                         fallbackAccountId: state.receiveAccountId,
                         total: amount,
+                        currency: state.currency,
                       ),
                       options: transactionAllocationOptionsForAccounts(
                         state.accounts,
@@ -161,6 +162,7 @@ class _AdvanceCollectionFormPageState
                       onChanged: ref
                           .read(provider.notifier)
                           .setSettlementAllocations,
+                      allocationCurrency: state.currency,
                     );
                   },
                 ),

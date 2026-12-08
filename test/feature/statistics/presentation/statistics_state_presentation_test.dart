@@ -18,12 +18,12 @@ void main() {
       balance: BalanceReport(
         comparison: const BalanceSheetComparison(
           current: BalanceSheetSnapshot(
-            assets: Money(minorUnits: 10000),
-            liabilities: Money(minorUnits: 1500),
+            assets: Money(minorUnits: 10000, currency: Currency.cny),
+            liabilities: Money(minorUnits: 1500, currency: Currency.cny),
           ),
           previous: BalanceSheetSnapshot(
-            assets: Money(minorUnits: 9000),
-            liabilities: Money(minorUnits: 1800),
+            assets: Money(minorUnits: 9000, currency: Currency.cny),
+            liabilities: Money(minorUnits: 1800, currency: Currency.cny),
           ),
         ),
         trend: const [],
@@ -65,8 +65,14 @@ void main() {
       '贷款',
       '信用卡',
     ]);
-    expect(presentation.totalAssets, const Money(minorUnits: 10000));
-    expect(presentation.totalLiabilities, const Money(minorUnits: 1500));
+    expect(
+      presentation.totalAssets,
+      const Money(minorUnits: 10000, currency: Currency.cny),
+    );
+    expect(
+      presentation.totalLiabilities,
+      const Money(minorUnits: 1500, currency: Currency.cny),
+    );
   });
 
   test('maps application installment statistics into presentation', () {
@@ -78,18 +84,24 @@ void main() {
             contractId: 'high-rate',
             contractName: '消费贷',
             liabilityAccountId: 'loan',
-            remainingPrincipal: Money(minorUnits: 10000),
-            remainingInterest: Money(minorUnits: 1000),
-            remainingTotal: Money(minorUnits: 11100),
+            remainingPrincipal: Money(
+              minorUnits: 10000,
+              currency: Currency.cny,
+            ),
+            remainingInterest: Money(minorUnits: 1000, currency: Currency.cny),
+            remainingTotal: Money(minorUnits: 11100, currency: Currency.cny),
             xirr: .18,
           ),
           InstallmentContractStatisticsReadModel(
             contractId: 'large-balance',
             contractName: '房贷',
             liabilityAccountId: 'loan',
-            remainingPrincipal: Money(minorUnits: 50000),
-            remainingInterest: Money(minorUnits: 2500),
-            remainingTotal: Money(minorUnits: 52500),
+            remainingPrincipal: Money(
+              minorUnits: 50000,
+              currency: Currency.cny,
+            ),
+            remainingInterest: Money(minorUnits: 2500, currency: Currency.cny),
+            remainingTotal: Money(minorUnits: 52500, currency: Currency.cny),
             xirr: .05,
           ),
           InstallmentContractStatisticsReadModel(
@@ -108,31 +120,40 @@ void main() {
         currencySummaries: [
           InstallmentCurrencyStatisticsReadModel(
             currency: Currency.cny,
-            remainingPrincipal: const Money(minorUnits: 60000),
-            remainingInterest: const Money(minorUnits: 3500),
-            remainingTotal: const Money(minorUnits: 63600),
-            overdueTotal: const Money(minorUnits: 1100),
+            remainingPrincipal: const Money(
+              minorUnits: 60000,
+              currency: Currency.cny,
+            ),
+            remainingInterest: const Money(
+              minorUnits: 3500,
+              currency: Currency.cny,
+            ),
+            remainingTotal: const Money(
+              minorUnits: 63600,
+              currency: Currency.cny,
+            ),
+            overdueTotal: const Money(minorUnits: 1100, currency: Currency.cny),
             monthlyCashflow: [
               InstallmentMonthlyStatisticsReadModel(
                 month: DateTime(2026, 10),
-                principal: Money.zero(),
-                interest: Money.zero(),
-                fee: Money.zero(),
-                total: Money.zero(),
+                principal: Money.zero(Currency.cny),
+                interest: Money.zero(Currency.cny),
+                fee: Money.zero(Currency.cny),
+                total: Money.zero(Currency.cny),
               ),
               InstallmentMonthlyStatisticsReadModel(
                 month: DateTime(2026, 11),
-                principal: Money(minorUnits: 9000),
-                interest: Money(minorUnits: 900),
-                fee: Money(minorUnits: 100),
-                total: Money(minorUnits: 10000),
+                principal: Money(minorUnits: 9000, currency: Currency.cny),
+                interest: Money(minorUnits: 900, currency: Currency.cny),
+                fee: Money(minorUnits: 100, currency: Currency.cny),
+                total: Money(minorUnits: 10000, currency: Currency.cny),
               ),
               InstallmentMonthlyStatisticsReadModel(
                 month: DateTime(2026, 12),
-                principal: Money(minorUnits: 50000),
-                interest: Money(minorUnits: 2500),
-                fee: Money(minorUnits: 0),
-                total: Money(minorUnits: 52500),
+                principal: Money(minorUnits: 50000, currency: Currency.cny),
+                interest: Money(minorUnits: 2500, currency: Currency.cny),
+                fee: Money(minorUnits: 0, currency: Currency.cny),
+                total: Money(minorUnits: 52500, currency: Currency.cny),
               ),
             ],
           ),
@@ -171,10 +192,22 @@ void main() {
       'large-balance',
       'high-rate',
     ]);
-    expect(cny.remainingPrincipal, const Money(minorUnits: 60000));
-    expect(cny.remainingInterest, const Money(minorUnits: 3500));
-    expect(cny.remainingTotal, const Money(minorUnits: 63600));
-    expect(cny.overdueTotal, const Money(minorUnits: 1100));
+    expect(
+      cny.remainingPrincipal,
+      const Money(minorUnits: 60000, currency: Currency.cny),
+    );
+    expect(
+      cny.remainingInterest,
+      const Money(minorUnits: 3500, currency: Currency.cny),
+    );
+    expect(
+      cny.remainingTotal,
+      const Money(minorUnits: 63600, currency: Currency.cny),
+    );
+    expect(
+      cny.overdueTotal,
+      const Money(minorUnits: 1100, currency: Currency.cny),
+    );
     expect(cny.cashflowMonths, hasLength(3));
     expect(cny.cashflowMonths.first.month, DateTime(2026, 10));
     expect(cny.cashflowMonths[1].total.minorUnits, 10000);
@@ -195,6 +228,6 @@ Account _account(String id, String name, AccountType type) {
     id: id,
     name: name,
     type: type,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }

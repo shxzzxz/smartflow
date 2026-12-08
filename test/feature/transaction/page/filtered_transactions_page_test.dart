@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +43,7 @@ void main() {
               canQuickEdit: false,
             ),
           ],
+          currency: Currency.cny,
         ),
       ],
       hasMore: false,
@@ -299,6 +301,7 @@ class _CategoryViewModel extends FilteredTransactionsViewModel {
                 canQuickEdit: true,
               ),
           ],
+          currency: Currency.cny,
         ),
       ],
       hasMore: false,

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/text/text_normalizer.dart';
@@ -12,6 +13,7 @@ class CategoryFactory {
     required String id,
     required String name,
     required AccountType type,
+    required Currency currency,
     Account? parent,
     String? iconKey,
     String? note,
@@ -39,7 +41,7 @@ class CategoryFactory {
       name: normalizedName,
       type: type,
       parentId: parent?.id,
-      balance: const Money(minorUnits: 0),
+      balance: Money.zero(currency),
       iconKey: trimToNull(iconKey),
       note: trimToNull(note),
       sortOrder: sortOrder,

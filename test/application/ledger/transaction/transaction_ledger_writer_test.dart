@@ -169,7 +169,7 @@ Transaction _transaction(
     id: id,
     businessPurpose: BusinessPurpose.dailyExpense,
     occurredAt: DateTime(2026, 1, 1),
-    primaryAmount: Money(minorUnits: amount),
+    primaryAmount: Money(minorUnits: amount, currency: Currency.cny),
     counterpartyId: counterpartyId,
     isExcludedFromStats: false,
     isExcludedFromBudget: false,

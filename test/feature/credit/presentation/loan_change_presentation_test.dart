@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -40,9 +41,9 @@ LoanChangeSimulation _simulation({
   final calculation = LoanCalculation(
     periods: const [],
     stages: const [],
-    totalPrincipal: const Money(minorUnits: 10000),
-    totalInterest: const Money(minorUnits: 100),
-    totalFee: const Money(minorUnits: 20),
+    totalPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
+    totalInterest: const Money(minorUnits: 100, currency: Currency.cny),
+    totalFee: const Money(minorUnits: 20, currency: Currency.cny),
     metrics: _metrics(beforeXirr),
   );
   return LoanChangeSimulation(
@@ -50,8 +51,8 @@ LoanChangeSimulation _simulation({
     operations: const InstallmentPlanOperations(),
     periods: const [],
     stages: const [],
-    totalInterest: const Money(minorUnits: 90),
-    totalFee: const Money(minorUnits: 20),
+    totalInterest: const Money(minorUnits: 90, currency: Currency.cny),
+    totalFee: const Money(minorUnits: 20, currency: Currency.cny),
     changedMetrics: _metrics(afterXirr),
   );
 }
@@ -61,9 +62,9 @@ ContractMetrics _metrics(double? xirr) {
     monthlyIrr: null,
     nominalApr: null,
     xirr: xirr,
-    totalRepayment: const Money(minorUnits: 10120),
-    totalInterest: const Money(minorUnits: 100),
-    totalFee: const Money(minorUnits: 20),
+    totalRepayment: const Money(minorUnits: 10120, currency: Currency.cny),
+    totalInterest: const Money(minorUnits: 100, currency: Currency.cny),
+    totalFee: const Money(minorUnits: 20, currency: Currency.cny),
     converged: xirr != null,
     unavailableReason: xirr == null
         ? ContractMetricsUnavailableReason.noRateSolution

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/analytics/analytics_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -72,7 +73,7 @@ AccountView _account(
   id: id,
   name: id,
   kind: kind,
-  balance: Money(minorUnits: balance),
+  balance: Money(minorUnits: balance, currency: Currency.cny),
   iconKey: null,
   isArchived: archived,
 );

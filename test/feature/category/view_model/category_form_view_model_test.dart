@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
@@ -202,7 +203,7 @@ Account _category(String id, {String? name, String? parentId}) {
     name: name ?? id,
     type: AccountType.expense,
     parentId: parentId,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 

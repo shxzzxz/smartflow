@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
@@ -180,7 +181,7 @@ ProviderContainer _container(
     id: 'cash',
     name: '现金',
     type: AccountType.asset,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
   final receivable = Account(
     id: 'receivable',
@@ -188,13 +189,13 @@ ProviderContainer _container(
     type: AccountType.asset,
     subtype: AccountSubtype.receivable,
     profileKey: AccountProfileKind.reimbursement.key,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
   final food = Account(
     id: 'food',
     name: '餐饮',
     type: AccountType.expense,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
   final accounts = {cash.id: cash, receivable.id: receivable, food.id: food};
   final container = ProviderContainer(
@@ -225,7 +226,10 @@ TransactionReadModel _advanceDetail({
   TransactionOwnership? ownership,
   int outstandingMinorUnits = 4000,
 }) {
-  final outstanding = Money(minorUnits: outstandingMinorUnits);
+  final outstanding = Money(
+    minorUnits: outstandingMinorUnits,
+    currency: Currency.cny,
+  );
   return TransactionReadModel(
     bookingRates: testBookingRates(),
     id: 'advance',
@@ -263,7 +267,7 @@ TransactionReadModel _advanceDetail({
       ),
     ],
     refundSummary: RefundSummary(
-      refundedTotal: Money.zero(),
+      refundedTotal: Money.zero(Currency.cny),
       originalCategoryAllocations: [
         AccountAmountAllocation(accountId: 'food', amount: outstanding),
       ],
@@ -271,9 +275,12 @@ TransactionReadModel _advanceDetail({
     ),
     advanceSummary: AdvanceSummary(
       advanceAmount: outstanding,
-      receivedAmount: Money(minorUnits: 0),
+      receivedAmount: Money(minorUnits: 0, currency: Currency.cny),
       outstanding: outstanding,
       isClosed: false,
+      refundedAmount: const Money(minorUnits: 0, currency: Currency.cny),
+      advanceRefundedAmount: const Money(minorUnits: 0, currency: Currency.cny),
+      gapAmount: const Money(minorUnits: 0, currency: Currency.cny),
     ),
   );
 }

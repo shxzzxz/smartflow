@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -11,7 +12,7 @@ void main() {
       id: 'card',
       name: '信用卡',
       type: AccountType.liability,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     ),
   });
 
@@ -29,7 +30,10 @@ void main() {
     final row = rows.single as CalendarBillDueRowPresentation;
     expect(row.presentation.title, '信用卡');
     expect(row.presentation.supportingTexts.map((item) => item.text), ['分期明细']);
-    expect(row.presentation.amount, const Money(minorUnits: 9300));
+    expect(
+      row.presentation.amount,
+      const Money(minorUnits: 9300, currency: Currency.cny),
+    );
     expect(row.presentation.status.label, '待还');
   });
 
@@ -49,12 +53,18 @@ void main() {
       expect(open.summary.title, '未知账户');
       expect(open.summary.supportingTexts.map((item) => item.text), ['2 条明细']);
       expect(open.summary.status.label, '累积中');
-      expect(open.summary.amount, const Money(minorUnits: 8000));
+      expect(
+        open.summary.amount,
+        const Money(minorUnits: 8000, currency: Currency.cny),
+      );
       expect(settled.summary.supportingTexts.map((item) => item.text), [
         '2 条明细',
       ]);
       expect(settled.summary.status.label, '已了结');
-      expect(settled.summary.amount, const Money(minorUnits: 10500));
+      expect(
+        settled.summary.amount,
+        const Money(minorUnits: 10500, currency: Currency.cny),
+      );
     },
   );
 }
@@ -72,10 +82,10 @@ CreditDueCalendarItemReadModel _dueItem(
     dueDate: date,
     itemType: type,
     status: status,
-    principal: const Money(minorUnits: 9000),
-    interest: const Money(minorUnits: 300),
-    fee: Money.zero(),
-    pendingTotal: const Money(minorUnits: 9300),
+    principal: const Money(minorUnits: 9000, currency: Currency.cny),
+    interest: const Money(minorUnits: 300, currency: Currency.cny),
+    fee: Money.zero(Currency.cny),
+    pendingTotal: const Money(minorUnits: 9300, currency: Currency.cny),
     isOverdue: isOverdue,
   );
 }
@@ -90,11 +100,11 @@ MonthlyBillSummaryReadModel _bill(
     billId: id,
     period: BillPeriod(year: 2026, month: 1),
     status: status,
-    expectedPrincipal: const Money(minorUnits: 10000),
-    expectedInterest: const Money(minorUnits: 300),
-    expectedFee: const Money(minorUnits: 200),
-    pendingPrincipal: Money(minorUnits: pendingMinor),
-    pendingTotal: Money(minorUnits: pendingMinor),
+    expectedPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
+    expectedInterest: const Money(minorUnits: 300, currency: Currency.cny),
+    expectedFee: const Money(minorUnits: 200, currency: Currency.cny),
+    pendingPrincipal: Money(minorUnits: pendingMinor, currency: Currency.cny),
+    pendingTotal: Money(minorUnits: pendingMinor, currency: Currency.cny),
     itemCount: 2,
   );
 }

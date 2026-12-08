@@ -372,6 +372,49 @@ END
           "VALUES ('ledger.base_currency', 'CNY')",
         );
       },
+      from72To73: (migration, schema) async {
+        await migration.alterTable(
+          TableMigration(
+            schema.commercialInsurances,
+            newColumns: [
+              schema.commercialInsurances.coverageCurrencyCode,
+              schema.commercialInsurances.premiumCurrencyCode,
+            ],
+            columnTransformer: {
+              schema
+                  .commercialInsurances
+                  .coverageCurrencyCode: const CustomExpression(
+                "CASE WHEN coverage_amount_minor IS NOT NULL THEN 'CNY' END",
+              ),
+              schema.commercialInsurances.premiumCurrencyCode:
+                  const CustomExpression(
+                    "CASE WHEN premium_amount_minor IS NOT NULL THEN 'CNY' END",
+                  ),
+            },
+          ),
+        );
+        await migration.alterTable(
+          TableMigration(
+            schema.socialContributionRecords,
+            newColumns: [
+              schema.socialContributionRecords.contributionBaseCurrencyCode,
+              schema.socialContributionRecords.contributionAmountCurrencyCode,
+            ],
+            columnTransformer: {
+              schema
+                  .socialContributionRecords
+                  .contributionBaseCurrencyCode: const CustomExpression(
+                "CASE WHEN contribution_base_minor IS NOT NULL THEN 'CNY' END",
+              ),
+              schema
+                  .socialContributionRecords
+                  .contributionAmountCurrencyCode: const CustomExpression(
+                "CASE WHEN contribution_amount_minor IS NOT NULL THEN 'CNY' END",
+              ),
+            },
+          ),
+        );
+      },
     )(migrator, from, to);
   });
 }

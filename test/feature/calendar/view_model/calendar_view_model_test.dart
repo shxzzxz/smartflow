@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import 'dart:async';
@@ -43,8 +44,14 @@ void main() {
               (ref) => Stream.value([
                 DailyCashflowSummary(
                   date: DateTime(2026, 1, 2),
-                  income: const Money(minorUnits: 10000),
-                  expense: const Money(minorUnits: 2500),
+                  income: const Money(
+                    minorUnits: 10000,
+                    currency: Currency.cny,
+                  ),
+                  expense: const Money(
+                    minorUnits: 2500,
+                    currency: Currency.cny,
+                  ),
                 ),
               ]),
             ),
@@ -342,7 +349,7 @@ TransactionReadModel _item(DateTime occurredAt, {String id = 'tx-1'}) {
     id: id,
     businessPurpose: BusinessPurpose.dailyIncome,
     occurredAt: occurredAt,
-    primaryAmount: const Money(minorUnits: 10000),
+    primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
     impactsByAccountId: const {},
@@ -375,16 +382,16 @@ BusinessActivityPage _page(
 CashflowComparison _comparison() {
   return const CashflowComparison(
     current: CashflowSummary(
-      income: Money(minorUnits: 10000),
-      expense: Money(minorUnits: 2500),
+      income: Money(minorUnits: 10000, currency: Currency.cny),
+      expense: Money(minorUnits: 2500, currency: Currency.cny),
     ),
     previousSamePeriod: CashflowSummary(
-      income: Money(minorUnits: 5000),
-      expense: Money(minorUnits: 2000),
+      income: Money(minorUnits: 5000, currency: Currency.cny),
+      expense: Money(minorUnits: 2000, currency: Currency.cny),
     ),
     previousFullPeriod: CashflowSummary(
-      income: Money(minorUnits: 10000),
-      expense: Money(minorUnits: 4000),
+      income: Money(minorUnits: 10000, currency: Currency.cny),
+      expense: Money(minorUnits: 4000, currency: Currency.cny),
     ),
   );
 }

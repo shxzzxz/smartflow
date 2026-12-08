@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../application/insurance/insurance_query_api.dart';
+import '../../../app/ledger_configuration_provider.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_detail_summary_card.dart';
@@ -126,8 +127,11 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                                 label: '缴费',
                                 onPressed: detail.submitting
                                     ? null
-                                    : () =>
-                                          _editContribution(context, notifier),
+                                    : () => _editContribution(
+                                        context,
+                                        ref,
+                                        notifier,
+                                      ),
                               ),
                             ),
                           ),
@@ -158,6 +162,7 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                                           enabled: !detail.submitting,
                                           onEdit: () => _editContribution(
                                             context,
+                                            ref,
                                             notifier,
                                             contributionRecords[index],
                                           ),
@@ -220,12 +225,17 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
 
   Future<void> _editContribution(
     BuildContext context,
+    WidgetRef ref,
     SocialInsuranceDetailViewModel notifier, [
     SocialContributionRecord? record,
   ]) async {
+    final baseCurrency = ref.read(ledgerBaseCurrencyProvider);
     final draft = await showDialog<SocialContributionDraft>(
       context: context,
-      builder: (context) => SocialContributionEditorDialog(existing: record),
+      builder: (context) => SocialContributionEditorDialog(
+        existing: record,
+        baseCurrency: baseCurrency,
+      ),
     );
     if (draft == null || !context.mounted) return;
     final outcome = await notifier.saveContributionRecord(

@@ -53,7 +53,7 @@ void main() {
       await backup.restore(await backup.prepareRestore(exported));
       final restored = (await repo.findCompleteById(original.id))!;
       expect(restored.primaryAmount, amount);
-      expect(restored.baseAmount, Money.parse('722'));
+      expect(restored.baseAmount, Money.parse('722', currency: Currency.cny));
       expect(restored.bookingRates.rateFor(Currency.usd), rate);
       final rebuilt = engine.create(
         const DefaultPostingInstructionResolver().resolve(restored),
@@ -96,7 +96,7 @@ void main() {
       );
       expect(
         (await repo.findCompleteById(original.id))!.baseAmount,
-        Money.parse('722'),
+        Money.parse('722', currency: Currency.cny),
       );
       await expectLater(
         db.transaction(

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
@@ -261,7 +262,7 @@ Account _account(String id, String name, AccountProfileKind profile) {
     type: profile.accountType,
     subtype: profile.accountSubtype,
     profileKey: profile.key,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 
@@ -270,6 +271,6 @@ Account _accountWithoutProfile(String id, String name) {
     id: id,
     name: name,
     type: AccountType.asset,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }

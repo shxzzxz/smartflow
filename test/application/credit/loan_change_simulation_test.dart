@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
@@ -9,7 +10,7 @@ import 'package:smartflow/domain/credit/valobj/rate_change.dart';
 void main() {
   const query = LoanCalculatorQueryImpl();
   final terms = InstallmentPlanTerms(
-    principal: const Money(minorUnits: 1000000),
+    principal: const Money(minorUnits: 1000000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 1),
     stages: [
       AmortizingStage(
@@ -20,7 +21,7 @@ void main() {
         method: InstallmentRepaymentMethod.interestFirst,
         rate: const InterestRate(ppm: 36000, period: InterestRatePeriod.annual),
         accrual: InterestAccrualMethod.daily,
-        fee: const Money(minorUnits: 900),
+        fee: const Money(minorUnits: 900, currency: Currency.cny),
       ),
     ],
     dayCount: DayCountConvention.thirty360,
@@ -37,11 +38,11 @@ void main() {
       final reductions = [
         PrincipalReduction(
           date: DateTime(2026, 2, 15),
-          principal: const Money(minorUnits: 200000),
+          principal: const Money(minorUnits: 200000, currency: Currency.cny),
         ),
         PrincipalReduction(
           date: DateTime(2026, 3, 15),
-          principal: const Money(minorUnits: 100000),
+          principal: const Money(minorUnits: 100000, currency: Currency.cny),
         ),
       ];
       final changes = [
@@ -99,7 +100,10 @@ void main() {
         expect(result.changedMetrics.isAvailable, isTrue);
         expect(result.changedMetrics.totalRepayment, result.totalRepayment);
         expect(
-          result.periods.fold(Money.zero(), (sum, p) => sum + p.total) +
+          result.periods.fold(
+                Money.zero(Currency.cny),
+                (sum, p) => sum + p.total,
+              ) +
               result.prepaymentPrincipal,
           result.totalRepayment,
         );
@@ -110,8 +114,8 @@ void main() {
   test('no operations reproduce the original loan', () {
     final result = simulate(const InstallmentPlanOperations());
     expect(result.totalRepayment, result.original.totalRepayment);
-    expect(result.chargesChange, Money.zero());
-    expect(result.prepaymentPrincipal, Money.zero());
+    expect(result.chargesChange, Money.zero(Currency.cny));
+    expect(result.prepaymentPrincipal, Money.zero(Currency.cny));
     expect(result.changedMetrics.xirr, result.original.metrics.xirr);
   });
 
@@ -123,11 +127,17 @@ void main() {
           principalReductions: [
             PrincipalReduction(
               date: DateTime(2026, 3, 1, 18),
-              principal: const Money(minorUnits: 100000),
+              principal: const Money(
+                minorUnits: 100000,
+                currency: Currency.cny,
+              ),
             ),
             PrincipalReduction(
               date: DateTime(2026, 2, 1, 9),
-              principal: const Money(minorUnits: 200000),
+              principal: const Money(
+                minorUnits: 200000,
+                currency: Currency.cny,
+              ),
             ),
           ],
         ),
@@ -201,7 +211,7 @@ void main() {
         principalReductions: [
           PrincipalReduction(
             date: DateTime(2026, 2, 15),
-            principal: const Money(minorUnits: 1100000),
+            principal: const Money(minorUnits: 1100000, currency: Currency.cny),
           ),
         ],
       ),
@@ -216,7 +226,7 @@ void main() {
       final reductions = [
         PrincipalReduction(
           date: DateTime(2026, 2, 15),
-          principal: const Money(minorUnits: 200000),
+          principal: const Money(minorUnits: 200000, currency: Currency.cny),
         ),
       ];
       final result = simulate(

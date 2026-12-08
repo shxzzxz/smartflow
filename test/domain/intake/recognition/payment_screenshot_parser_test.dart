@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/intake/recognition/recognized_payment.dart';
@@ -78,7 +79,7 @@ void main() {
         _block('当前状态 ${entry.$1}', 260),
       ]);
       expect(result.scene, entry.$2, reason: entry.$1);
-      expect(result.amount, Money.parse('12.35'));
+      expect(result.amount, Money.parse('12.35', currency: Currency.cny));
       expect(result.canPrefill, isTrue);
     }
   });
@@ -125,7 +126,7 @@ void main() {
     ]);
     expect(result.scene, PaymentScreenshotScene.income);
     expect(result.direction, RecognizedPaymentDirection.income);
-    expect(result.amount, Money.parse('42.50'));
+    expect(result.amount, Money.parse('42.50', currency: Currency.cny));
     expect(result.occurredAt, DateTime(2026, 4, 5, 13, 20, 11));
     expect(result.counterparty, '示例网络科技有限公司');
     expect(result.categoryName, '薪酬');
@@ -142,7 +143,7 @@ void main() {
         _block('商品说明 图书', 320),
       ]);
       expect(result.scene, PaymentScreenshotScene.expense, reason: amount);
-      expect(result.amount, Money.parse('12.35'));
+      expect(result.amount, Money.parse('12.35', currency: Currency.cny));
       expect(result.product, '图书');
       expect(result.canPrefill, isTrue);
     }
@@ -181,7 +182,7 @@ void main() {
       ]);
       expect(result.scene, PaymentScreenshotScene.unknown);
       expect(result.direction, isNull);
-      expect(result.amount, Money.parse('12.35'));
+      expect(result.amount, Money.parse('12.35', currency: Currency.cny));
       expect(result.product, '图书');
       expect(result.canPrefill, isTrue);
     },
@@ -199,7 +200,7 @@ void main() {
     ]);
     expect(result.scene, PaymentScreenshotScene.income);
     expect(result.direction, RecognizedPaymentDirection.income);
-    expect(result.amount, Money.parse('23.40'));
+    expect(result.amount, Money.parse('23.40', currency: Currency.cny));
     expect(result.occurredAt, DateTime(2026, 4, 5, 13, 20, 50));
     expect(result.paymentMethod, '零钱');
     expect(result.counterparty, isNull);
@@ -218,7 +219,7 @@ void main() {
     ]);
     expect(result.scene, PaymentScreenshotScene.income);
     expect(result.direction, RecognizedPaymentDirection.income);
-    expect(result.amount, Money.parse('23.40'));
+    expect(result.amount, Money.parse('23.40', currency: Currency.cny));
     expect(result.occurredAt, DateTime(2026, 4, 5, 13, 20, 50));
     expect(result.paymentMethod, '零钱');
     expect(result.counterparty, '示例亲友');
@@ -258,7 +259,7 @@ void main() {
       _block('完成', 260),
     ]);
     expect(result.scene, PaymentScreenshotScene.expense);
-    expect(result.amount, Money.parse('49.25'));
+    expect(result.amount, Money.parse('49.25', currency: Currency.cny));
     expect(result.paymentMethod, isNull);
     expect(result.occurredAt, isNull);
     expect(result.canPrefill, isTrue);
@@ -288,7 +289,7 @@ void main() {
       ]);
       expect(result.scene, PaymentScreenshotScene.transfer);
       expect(result.occurredAt, isNull);
-      expect(result.amount, Money.parse('465.75'));
+      expect(result.amount, Money.parse('465.75', currency: Currency.cny));
       expect(result.paymentMethod, '示例银行(1234)');
       expect(result.counterparty, isNull);
       expect(result.transferFromAccount, isNull);
@@ -314,7 +315,7 @@ void main() {
       _block('示例银行', 560, left: 300),
     ]);
     expect(result.scene, PaymentScreenshotScene.transfer);
-    expect(result.amount, Money.parse('385.50'));
+    expect(result.amount, Money.parse('385.50', currency: Currency.cny));
     expect(result.occurredAt, DateTime(2026, 4, 5, 9, 12));
     expect(result.paymentMethod, '示例银行');
     expect(result.counterparty, isNull);
@@ -364,7 +365,11 @@ void main() {
         _block('完成', 500),
       ]);
       expect(result.scene, PaymentScreenshotScene.expense, reason: status);
-      expect(result.amount, Money.parse('49.25'), reason: status);
+      expect(
+        result.amount,
+        Money.parse('49.25', currency: Currency.cny),
+        reason: status,
+      );
       expect(result.paymentMethod, '示例月付');
       expect(result.counterparty, isNull);
       expect(result.canPrefill, isTrue);
@@ -620,7 +625,7 @@ void main() {
         _block('商品说明', 500),
         _block('图书', 500, left: 300),
       ]);
-      expect(result.amount, Money.parse('18.60'));
+      expect(result.amount, Money.parse('18.60', currency: Currency.cny));
       expect(result.scene, PaymentScreenshotScene.expense);
       expect(result.direction, RecognizedPaymentDirection.expense);
       expect(result.occurredAt, DateTime(2026, 4, 5, 13, 20, 11));
@@ -642,7 +647,7 @@ void main() {
       _block('支付时间 2026年2月28日 09:08:07', 310),
       _block('支付方式 零钱', 360),
     ]);
-    expect(expense.amount, Money.parse('88.25'));
+    expect(expense.amount, Money.parse('88.25', currency: Currency.cny));
     expect(expense.occurredAt, DateTime(2026, 2, 28, 9, 8, 7));
     expect(expense.paymentMethod, '零钱');
     final income = parser.parse([
@@ -674,7 +679,7 @@ void main() {
       _block('商品信息 图书', 420),
     ]);
     expect(result.scene, PaymentScreenshotScene.expense);
-    expect(result.amount, Money.parse('28'));
+    expect(result.amount, Money.parse('28', currency: Currency.cny));
     expect(result.paymentMethod, '日常银行卡');
     expect(result.product, '图书');
     expect(result.canPrefill, isTrue);
@@ -691,7 +696,7 @@ void main() {
       _block('商品信息 书籍', 380),
       _block('2026-04-05 13:20:11', 450),
     ]);
-    expect(result.amount, Money.parse('12.35'));
+    expect(result.amount, Money.parse('12.35', currency: Currency.cny));
     expect(result.paymentMethod, '日常银行卡');
     expect(result.occurredAt, DateTime(2026, 4, 5, 13, 20, 11));
     expect(result.scene, PaymentScreenshotScene.expense);
@@ -710,7 +715,7 @@ void main() {
     expect(result.counterparty, '示例商户全称');
     expect(result.paymentMethod, '日常账户');
     expect(result.product, '图书');
-    expect(result.amount, Money.parse('9.99'));
+    expect(result.amount, Money.parse('9.99', currency: Currency.cny));
   });
 
   test(
@@ -743,7 +748,7 @@ void main() {
         _block('交易成功', 80),
         _block('20.00', 150, height: 60),
       ]);
-      expect(unknown.amount, Money.parse('20'));
+      expect(unknown.amount, Money.parse('20', currency: Currency.cny));
       expect(unknown.scene, PaymentScreenshotScene.unknown);
       expect(unknown.direction, isNull);
       expect(unknown.canPrefill, isTrue);
@@ -767,7 +772,7 @@ void main() {
           _block('付款账户 日常账户', 250),
         ]);
         expect(result.scene, entry.value, reason: entry.key);
-        expect(result.amount, Money.parse('50'));
+        expect(result.amount, Money.parse('50', currency: Currency.cny));
         expect(result.paymentMethod, '日常账户');
         expect(result.canPrefill, isFalse, reason: entry.key);
       }
@@ -796,7 +801,7 @@ void main() {
         _block('商品说明 图书', 360),
       ]);
       expect(result.scene, PaymentScreenshotScene.expense, reason: heading);
-      expect(result.amount, Money.parse('10'));
+      expect(result.amount, Money.parse('10', currency: Currency.cny));
       expect(result.counterparty, '示例商户');
       expect(result.paymentMethod, '日常银行卡');
       expect(result.product, '图书');

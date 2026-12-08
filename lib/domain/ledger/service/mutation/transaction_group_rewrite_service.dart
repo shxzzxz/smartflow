@@ -138,6 +138,7 @@ class TransactionGroupRewriteService {
     if (account == null) return const {};
     return {
       accountId: Money(
+        currency: account.balance.currency,
         minorUnits: account.balance.minorUnits + amount.minorUnits,
       ),
     };

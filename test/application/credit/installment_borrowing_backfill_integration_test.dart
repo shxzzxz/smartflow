@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../helper/seed_currency_account.dart';
 import '../../helper/booking_context_fixtures.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, Variable;
@@ -98,7 +99,7 @@ Future<void> _insertRecordedContract(InstallmentRepository repository) {
         contractId: 'contract-1',
         liabilityAccountId: 'loan',
         terms: InstallmentOriginationTerms(
-          principal: const Money(minorUnits: 120000),
+          principal: const Money(minorUnits: 120000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 6, 1),
           note: '历史贷款',
           stageTerms: InstallmentContractTerms.singleStage(
@@ -107,6 +108,7 @@ Future<void> _insertRecordedContract(InstallmentRepository repository) {
             lastDate: DateTime(2026, 8, 1),
             method: InstallmentRepaymentMethod.equalPrincipal,
             accrual: InterestAccrualMethod.daily,
+            currency: Currency.cny,
           ),
         ),
         createdAt: DateTime(2026, 6, 1),
@@ -151,7 +153,7 @@ class _DatabaseWritingLedger implements CreditLedgerPort {
     if (accountId != 'loan' && accountId != 'cash') return null;
     return CreditLedgerAccountSnapshot(
       id: accountId,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
       isArchived: false,
       kind: accountId == 'loan'
           ? CreditLedgerAccountKind.liability

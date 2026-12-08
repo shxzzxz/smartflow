@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -9,7 +10,7 @@ void main() {
     final requirements = ImportTargetCompatibilityPolicy.requirementsForDraft(
       ImportTransferDraft(
         bookingRates: testBookingRates(),
-        amount: Money.parse('1'),
+        amount: Money.parse('1', currency: Currency.cny),
         fromAccount: const ImportAccountReference.source(
           sourceEntityKey: 'account:from',
           displayName: 'From',
@@ -74,7 +75,7 @@ void main() {
     final requirements = ImportTargetCompatibilityPolicy.requirementsForDraft(
       ImportExpenseDraft(
         bookingRates: testBookingRates(),
-        amount: Money.parse('10'),
+        amount: Money.parse('10', currency: Currency.cny),
         paidFrom: const ImportAccountReference.source(
           sourceEntityKey: 'account:先享后付',
           displayName: '先享后付',

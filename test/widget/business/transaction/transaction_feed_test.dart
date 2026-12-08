@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -216,5 +217,6 @@ TransactionDayGroup _group(
     ],
     incomeMinor: 10000,
     expenseMinor: 1000,
+    currency: Currency.cny,
   );
 }

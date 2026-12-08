@@ -34,8 +34,8 @@ void main() {
       trend: [
         BudgetTrendPoint(
           date: DateTime(2026, 8, 5),
-          spent: const Money(minorUnits: 60000),
-          remaining: const Money(minorUnits: 140000),
+          spent: const Money(minorUnits: 60000, currency: Currency.cny),
+          remaining: const Money(minorUnits: 140000, currency: Currency.cny),
         ),
       ],
     );
@@ -267,7 +267,7 @@ void main() {
       id: 'food',
       name: '餐饮',
       type: AccountType.expense,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     );
 
     await tester.pumpWidget(

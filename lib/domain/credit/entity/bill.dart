@@ -22,7 +22,7 @@ class Bill {
     required this.period,
     required BillStatus status,
     required List<BillItem> items,
-    this.currency = defaultInputCurrency,
+    required this.currency,
     this.window,
     this.createdAt,
   }) : _status = status,

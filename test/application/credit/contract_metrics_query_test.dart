@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/installment/query/contract_metrics_query.dart';
@@ -24,7 +25,10 @@ void main() {
       final result = await query.getContractMetrics('contract');
 
       expect(result.isAvailable, isTrue);
-      expect(result.totalRepayment, const Money(minorUnits: 10300));
+      expect(
+        result.totalRepayment,
+        const Money(minorUnits: 10300, currency: Currency.cny),
+      );
       expect(installments.requestedContractId, 'contract');
       expect(installments.requestedSchedulesContractId, isNull);
     },
@@ -61,7 +65,7 @@ InstallmentContract _contract({
     id: 'contract',
     liabilityAccountId: 'liability',
     installmentType: InstallmentType.disbursement,
-    principal: const Money(minorUnits: 10000),
+    principal: const Money(minorUnits: 10000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 1, 1),
@@ -74,6 +78,7 @@ InstallmentContract _contract({
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.monthly,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }
@@ -89,9 +94,9 @@ InstallmentSchedule _schedule({
     contractId: 'contract',
     periodNo: periodNo,
     expectedRepaymentDate: DateTime(2026, periodNo + 1, 1),
-    expectedPrincipal: Money(minorUnits: principal),
-    expectedInterest: Money(minorUnits: interest),
-    expectedFee: Money.zero(),
+    expectedPrincipal: Money(minorUnits: principal, currency: Currency.cny),
+    expectedInterest: Money(minorUnits: interest, currency: Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
     status: InstallmentScheduleStatus.pending,
     createdAt: DateTime(2026, 1, 1),
   );

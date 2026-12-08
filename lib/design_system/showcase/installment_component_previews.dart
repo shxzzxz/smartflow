@@ -40,9 +40,10 @@ class _LoanBasicInfoPreviewState extends State<LoanBasicInfoPreview> {
           principalController: principal,
           borrowingDate: date,
           onBorrowingDateChanged: (value) => setState(() => date = value),
+          currency: Currency.cny,
         ),
         LoanBasicInfoFields.readOnly(
-          principal: const Money(minorUnits: 1200000),
+          principal: const Money(minorUnits: 1200000, currency: Currency.cny),
           borrowingDate: date,
           currency: Currency.cny,
         ),
@@ -113,6 +114,7 @@ class _InstallmentTermsPreviewState extends State<InstallmentTermsPreview> {
               setState(() => validated = formKey.currentState!.validate());
             },
           ),
+          currency: Currency.cny,
         ),
         if (validated) const Text('输入校验通过'),
       ],
@@ -142,9 +144,9 @@ class _SampleScheduleView extends StatelessWidget {
           id: 'sample-$i',
           periodNo: i,
           date: DateTime(2026, i + 1, 10),
-          principal: const Money(minorUnits: 600000),
-          interest: const Money(minorUnits: 6000),
-          fee: Money.zero(),
+          principal: const Money(minorUnits: 600000, currency: Currency.cny),
+          interest: const Money(minorUnits: 6000, currency: Currency.cny),
+          fee: Money.zero(Currency.cny),
           status: i == 1
               ? InstallmentScheduleStatus.paid
               : InstallmentScheduleStatus.pending,
@@ -157,15 +159,15 @@ class InstallmentSummaryPreview extends StatelessWidget {
   const InstallmentSummaryPreview({super.key});
   @override
   Widget build(BuildContext context) => const InstallmentPlanSummaryCard(
-    principal: Money(minorUnits: 1200000),
+    principal: Money(minorUnits: 1200000, currency: Currency.cny),
     periodCount: 2,
     metrics: ContractMetrics(
       monthlyIrr: null,
       nominalApr: null,
       xirr: null,
-      totalRepayment: Money(minorUnits: 1212000),
-      totalInterest: Money(minorUnits: 12000),
-      totalFee: Money(minorUnits: 0),
+      totalRepayment: Money(minorUnits: 1212000, currency: Currency.cny),
+      totalInterest: Money(minorUnits: 12000, currency: Currency.cny),
+      totalFee: Money(minorUnits: 0, currency: Currency.cny),
       converged: false,
       unavailableReason: ContractMetricsUnavailableReason.noRateSolution,
     ),
@@ -189,9 +191,9 @@ class _InstallmentScheduleEditorPreviewState
         scheduleId: 'sample-$i',
         periodNo: i,
         date: DateTime(2026, i + 1, 10),
-        principal: const Money(minorUnits: 600000),
-        interest: const Money(minorUnits: 6000),
-        fee: const Money(minorUnits: 0),
+        principal: const Money(minorUnits: 600000, currency: Currency.cny),
+        interest: const Money(minorUnits: 6000, currency: Currency.cny),
+        fee: const Money(minorUnits: 0, currency: Currency.cny),
         status: i == 1
             ? InstallmentScheduleStatus.paid
             : InstallmentScheduleStatus.pending,

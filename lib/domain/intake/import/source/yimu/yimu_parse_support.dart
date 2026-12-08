@@ -66,6 +66,7 @@ ImportCategoryReference _categoryReference(
       sourceEntityKey: key,
       displayName: display,
       categoryKind: kind,
+      currency: Currency.cny,
     ),
   );
   return ImportCategoryReference(
@@ -118,6 +119,7 @@ ImportAccountReference _accountReference(
         isReviewPlaceholder: true,
         allowedTargetDescriptors: allowedTargetDescriptors,
         preferredTargetDescriptor: preferredTargetDescriptor,
+        currency: Currency.cny,
       ),
     );
     issues.add(
@@ -144,6 +146,7 @@ ImportAccountReference _accountReference(
       displayName: display,
       allowedTargetDescriptors: allowedTargetDescriptors,
       preferredTargetDescriptor: preferredTargetDescriptor,
+      currency: Currency.cny,
     ),
   );
   return ImportAccountReference.source(

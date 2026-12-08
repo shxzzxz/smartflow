@@ -74,8 +74,14 @@ void main() {
 
     expect(outcome, isA<SubmitSuccess>());
     final command = posting.collectionCommands.single;
-    expect(command.principal, const Money(minorUnits: 10000));
-    expect(command.interest, const Money(minorUnits: 250));
+    expect(
+      command.principal,
+      const Money(minorUnits: 10000, currency: Currency.cny),
+    );
+    expect(
+      command.interest,
+      const Money(minorUnits: 250, currency: Currency.cny),
+    );
     expect(command.receivableAccountId, 'receivable');
     expect(command.receiveAccountId, 'fund');
     expect(command.note, 'collection');
@@ -220,7 +226,10 @@ void main() {
     );
 
     final createCommand = posting.badDebtCommands.single;
-    expect(createCommand.amount, const Money(minorUnits: 1000));
+    expect(
+      createCommand.amount,
+      const Money(minorUnits: 1000, currency: Currency.cny),
+    );
     expect(createCommand.receivableAccountId, 'receivable');
     expect(createCommand.note, 'write off');
     expect(createCommand.isExcludedFromStats, isTrue);
@@ -249,7 +258,10 @@ void main() {
     );
 
     final editCommand = editing.badDebtCommands.single;
-    expect(editCommand.amount, const Money(minorUnits: 1000));
+    expect(
+      editCommand.amount,
+      const Money(minorUnits: 1000, currency: Currency.cny),
+    );
     expect(editCommand.receivableAccountId, 'receivable');
     expect(editCommand.note, isA<PatchSet<String?>>());
     expect((editCommand.note as PatchSet<String?>).value, 'updated write off');
@@ -304,7 +316,10 @@ void main() {
     expect(outcome, isA<SubmitSuccess>());
     final command = editing.debtReliefCommands.single;
     expect(command.transactionId, 'collection');
-    expect(command.amount, const Money(minorUnits: 1000));
+    expect(
+      command.amount,
+      const Money(minorUnits: 1000, currency: Currency.cny),
+    );
     expect(command.liabilityAccountId, 'payable');
     expect(command.isExcludedFromStats, isTrue);
     expect(command.note, isA<PatchSet<String?>>());
@@ -340,7 +355,7 @@ ProviderContainer _container({
         name: 'CNY fund',
         type: AccountType.asset,
         subtype: AccountSubtype.fund,
-        balance: const Money(minorUnits: 100000),
+        balance: const Money(minorUnits: 100000, currency: Currency.cny),
       ),
     fund,
   ];
@@ -348,7 +363,7 @@ ProviderContainer _container({
     id: 'interest',
     name: '利息收入',
     type: AccountType.income,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
   final container = ProviderContainer(
     overrides: [
@@ -369,7 +384,7 @@ ProviderContainer _container({
             name: '应付',
             type: AccountType.liability,
             subtype: AccountSubtype.payable,
-            balance: const Money(minorUnits: 2000),
+            balance: const Money(minorUnits: 2000, currency: Currency.cny),
           ),
         }),
       ),
@@ -398,7 +413,7 @@ TransactionReadModel _badDebtDetail() => TransactionReadModel.fromTransaction(
     id: 'collection',
     businessPurpose: BusinessPurpose.badDebt,
     occurredAt: DateTime(2026, 8, 20),
-    primaryAmount: const Money(minorUnits: 1000),
+    primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
     isExcludedFromStats: true,
     isExcludedFromBudget: true,
     sourceKind: SourceKind.manual,
@@ -415,7 +430,7 @@ TransactionReadModel _badDebtDetail() => TransactionReadModel.fromTransaction(
       lineNo: 1,
       role: TransactionRole.receivable,
       accountId: 'receivable',
-      amount: Money(minorUnits: 1000),
+      amount: Money(minorUnits: 1000, currency: Currency.cny),
     ),
   ],
 );
@@ -427,7 +442,7 @@ TransactionReadModel _debtReliefDetail() =>
         id: 'collection',
         businessPurpose: BusinessPurpose.debtRelief,
         occurredAt: DateTime(2026, 8, 20),
-        primaryAmount: const Money(minorUnits: 1000),
+        primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
         isExcludedFromStats: true,
         isExcludedFromBudget: false,
         sourceKind: SourceKind.manual,
@@ -444,7 +459,7 @@ TransactionReadModel _debtReliefDetail() =>
           lineNo: 1,
           role: TransactionRole.liability,
           accountId: 'payable',
-          amount: Money(minorUnits: 1000),
+          amount: Money(minorUnits: 1000, currency: Currency.cny),
         ),
       ],
     );
@@ -456,7 +471,7 @@ TransactionReadModel _collectionDetail() {
       id: 'collection',
       businessPurpose: BusinessPurpose.receivableCollection,
       occurredAt: DateTime(2026, 8, 20),
-      primaryAmount: const Money(minorUnits: 20000),
+      primaryAmount: const Money(minorUnits: 20000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -469,14 +484,14 @@ TransactionReadModel _collectionDetail() {
         lineNo: 1,
         role: TransactionRole.receivable,
         accountId: 'receivable',
-        amount: Money(minorUnits: 10000),
+        amount: Money(minorUnits: 10000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'interest-detail',
         transactionId: 'collection',
         lineNo: 2,
         role: TransactionRole.interest,
-        amount: Money(minorUnits: 10000),
+        amount: Money(minorUnits: 10000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'settlement',
@@ -484,7 +499,7 @@ TransactionReadModel _collectionDetail() {
         lineNo: 3,
         role: TransactionRole.settlementIn,
         accountId: 'fund',
-        amount: Money(minorUnits: 20000),
+        amount: Money(minorUnits: 20000, currency: Currency.cny),
       ),
     ],
   );
@@ -496,7 +511,7 @@ Entry _entry(String accountId, EntryDirection direction, int amountMinor) =>
       transactionId: 'collection',
       accountId: accountId,
       direction: direction,
-      amount: Money(minorUnits: amountMinor),
+      amount: Money(minorUnits: amountMinor, currency: Currency.cny),
     );
 
 class _FakePostingService

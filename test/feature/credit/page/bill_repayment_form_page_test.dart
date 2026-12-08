@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter/material.dart';
@@ -32,20 +33,20 @@ void main() {
               id: 'missing-1',
               billItemId: null,
               allocated: RepaymentAmountDto(
-                principal: Money(minorUnits: 600),
-                interest: Money(minorUnits: 0),
-                fee: Money(minorUnits: 0),
-                discount: Money(minorUnits: 0),
+                principal: Money(minorUnits: 600, currency: Currency.cny),
+                interest: Money(minorUnits: 0, currency: Currency.cny),
+                fee: Money(minorUnits: 0, currency: Currency.cny),
+                discount: Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
             BillRepaymentEditAllocation(
               id: 'missing-2',
               billItemId: null,
               allocated: RepaymentAmountDto(
-                principal: Money(minorUnits: 400),
-                interest: Money(minorUnits: 0),
-                fee: Money(minorUnits: 0),
-                discount: Money(minorUnits: 0),
+                principal: Money(minorUnits: 400, currency: Currency.cny),
+                interest: Money(minorUnits: 0, currency: Currency.cny),
+                fee: Money(minorUnits: 0, currency: Currency.cny),
+                discount: Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
           ],
@@ -229,13 +230,16 @@ void main() {
         .value!;
     expect(
       state.manualAllocation('bill-item-1').principal,
-      const Money(minorUnits: 3000),
+      const Money(minorUnits: 3000, currency: Currency.cny),
     );
     final command = service.commands.single;
     final allocation = command.allocations.firstWhere(
       (candidate) => candidate.billItemId == 'bill-item-1',
     );
-    expect(allocation.allocated.principal, const Money(minorUnits: 3000));
+    expect(
+      allocation.allocated.principal,
+      const Money(minorUnits: 3000, currency: Currency.cny),
+    );
   });
 
   testWidgets('shows contract names in installment allocation rows', (
@@ -269,7 +273,12 @@ void main() {
 }
 
 Account _account(String id, AccountType type) {
-  return Account(id: id, name: id, type: type, balance: Money.zero());
+  return Account(
+    id: id,
+    name: id,
+    type: type,
+    balance: Money.zero(Currency.cny),
+  );
 }
 
 credit_query.BillDetailReadModel _billDetailWithTwoConsumptionItems() {
@@ -279,10 +288,10 @@ credit_query.BillDetailReadModel _billDetailWithTwoConsumptionItems() {
     accountId: 'loan',
     period: period,
     status: credit_query.BillStatus.billed,
-    expectedPrincipal: const Money(minorUnits: 10000),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
-    pendingPrincipal: const Money(minorUnits: 10000),
+    expectedPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
+    pendingPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
     itemCount: 2,
     overdueItemCount: 0,
   );
@@ -294,10 +303,18 @@ credit_query.BillDetailReadModel _billDetailWithTwoConsumptionItems() {
         itemType: credit_query.BillItemType.consumption,
         status: credit_query.BillItemStatus.pending,
         repaymentDate: DateTime(2026, 6, 20),
-        expectedPrincipal: const Money(minorUnits: 5000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
-        allocated: credit_query.RepaymentAmountDto.zero,
+        expectedPrincipal: const Money(
+          minorUnits: 5000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
+        allocated: const credit_query.RepaymentAmountDto(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         isOverdue: false,
       ),
       credit_query.BillItemReadModel(
@@ -305,10 +322,18 @@ credit_query.BillDetailReadModel _billDetailWithTwoConsumptionItems() {
         itemType: credit_query.BillItemType.consumption,
         status: credit_query.BillItemStatus.pending,
         repaymentDate: DateTime(2026, 6, 20),
-        expectedPrincipal: const Money(minorUnits: 5000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
-        allocated: credit_query.RepaymentAmountDto.zero,
+        expectedPrincipal: const Money(
+          minorUnits: 5000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
+        allocated: const credit_query.RepaymentAmountDto(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         isOverdue: false,
       ),
     ],
@@ -323,10 +348,10 @@ credit_query.BillDetailReadModel _billDetailWithTwoInstallments() {
     accountId: 'loan',
     period: period,
     status: credit_query.BillStatus.billed,
-    expectedPrincipal: const Money(minorUnits: 10000),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
-    pendingPrincipal: const Money(minorUnits: 10000),
+    expectedPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
+    pendingPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
     itemCount: 2,
     overdueItemCount: 0,
   );
@@ -338,10 +363,18 @@ credit_query.BillDetailReadModel _billDetailWithTwoInstallments() {
         itemType: credit_query.BillItemType.installment,
         status: credit_query.BillItemStatus.pending,
         repaymentDate: DateTime(2026, 6, 20),
-        expectedPrincipal: const Money(minorUnits: 5000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
-        allocated: credit_query.RepaymentAmountDto.zero,
+        expectedPrincipal: const Money(
+          minorUnits: 5000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
+        allocated: const credit_query.RepaymentAmountDto(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         isOverdue: false,
         installmentType: credit_query.InstallmentType.disbursement,
         contractName: '借呗',
@@ -352,10 +385,18 @@ credit_query.BillDetailReadModel _billDetailWithTwoInstallments() {
         itemType: credit_query.BillItemType.installment,
         status: credit_query.BillItemStatus.pending,
         repaymentDate: DateTime(2026, 6, 20),
-        expectedPrincipal: const Money(minorUnits: 5000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
-        allocated: credit_query.RepaymentAmountDto.zero,
+        expectedPrincipal: const Money(
+          minorUnits: 5000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
+        allocated: const credit_query.RepaymentAmountDto(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         isOverdue: false,
         installmentType: credit_query.InstallmentType.purchase,
         contractName: '白条',

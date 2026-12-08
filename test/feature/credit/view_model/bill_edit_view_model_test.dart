@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_command_api.dart';
@@ -77,10 +78,10 @@ BillDetailReadModel _detail() {
       accountId: 'account',
       period: BillPeriod(year: 2026, month: 7),
       status: BillStatus.open,
-      expectedPrincipal: Money.zero(),
-      expectedInterest: Money.zero(),
-      expectedFee: Money.zero(),
-      pendingPrincipal: Money.zero(),
+      expectedPrincipal: Money.zero(Currency.cny),
+      expectedInterest: Money.zero(Currency.cny),
+      expectedFee: Money.zero(Currency.cny),
+      pendingPrincipal: Money.zero(Currency.cny),
       itemCount: 0,
       overdueItemCount: 0,
       windowStartDate: DateTime(2026, 6, 5),
@@ -96,10 +97,18 @@ BillDetailReadModel _detail() {
         repaymentDate: DateTime(2026, 7, 25),
         startInclusive: DateTime(2026, 6, 5),
         endInclusive: DateTime(2026, 7, 5),
-        expectedPrincipal: const Money(minorUnits: 1000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
-        allocated: RepaymentAmountDto.zero,
+        expectedPrincipal: const Money(
+          minorUnits: 1000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
+        allocated: const RepaymentAmountDto(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         isOverdue: false,
       ),
     ],

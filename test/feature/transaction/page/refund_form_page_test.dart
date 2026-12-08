@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/ledger_configuration_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
@@ -122,13 +123,13 @@ AmortizationPlan _plan() {
     deferralAccountId: 'prepaid',
     fundingAllocations: singleAllocation(
       accountId: 'cash',
-      amount: const Money(minorUnits: 30000),
+      amount: const Money(minorUnits: 30000, currency: Currency.cny),
     ),
     categoryAllocations: singleAllocation(
       accountId: 'expense',
-      amount: const Money(minorUnits: 30000),
+      amount: const Money(minorUnits: 30000, currency: Currency.cny),
     ),
-    originalAmount: const Money(minorUnits: 30000),
+    originalAmount: const Money(minorUnits: 30000, currency: Currency.cny),
     cadenceUnit: AmortizationCadenceUnit.monthly,
     cadenceInterval: 1,
     firstRecognitionAt: DateTime.now().add(const Duration(days: 30)),
@@ -184,6 +185,6 @@ Account _account(
     name: id,
     type: type,
     subtype: subtype,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }

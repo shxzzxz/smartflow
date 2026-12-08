@@ -72,7 +72,10 @@ void main() {
     expect(state.parentTransactionId, 'parent');
     expect(state.amountText, '30');
     expect(state.noteText, 'original');
-    expect(state.remaining, const Money(minorUnits: 9000));
+    expect(
+      state.remaining,
+      const Money(minorUnits: 9000, currency: Currency.cny),
+    );
     expect(state.refundToAccountId, 'bank');
     expect(state.occurredAt, DateTime(2026, 7, 2, 9));
 
@@ -89,7 +92,10 @@ void main() {
     final command = orchestration.refundCommands.single;
     expect(command.bookingRates, same(rates));
     expect(command.transactionId, 'refund');
-    expect(command.amount, const Money(minorUnits: 3500));
+    expect(
+      command.amount,
+      const Money(minorUnits: 3500, currency: Currency.cny),
+    );
     expect(command.settlementAllocations.single.accountId, 'bank');
     expect(command.occurredAt, DateTime(2026, 7, 2, 9));
     expect(command.note, isA<PatchClear<String?>>());
@@ -131,12 +137,15 @@ void main() {
 
       expect(state.installmentContractId, 'purchase-contract');
       expect(state.installmentLiabilityAccountId, 'credit');
-      expect(state.refundablePrincipal, const Money(minorUnits: 10000));
+      expect(
+        state.refundablePrincipal,
+        const Money(minorUnits: 10000, currency: Currency.cny),
+      );
 
       container.read(provider.notifier).setSettlementAllocations(const [
         AccountAmountAllocation(
           accountId: 'credit',
-          amount: Money(minorUnits: 10000),
+          amount: Money(minorUnits: 10000, currency: Currency.cny),
         ),
       ]);
       final outcome = await container
@@ -156,8 +165,8 @@ void main() {
     () async {
       final refunds = _FakeConsumptionInstallmentService(
         limitForDate: (date) => date.day == 1
-            ? const Money(minorUnits: 6000)
-            : const Money(minorUnits: 10000),
+            ? const Money(minorUnits: 6000, currency: Currency.cny)
+            : const Money(minorUnits: 10000, currency: Currency.cny),
       );
       final container = _container(
         purchaseParent: true,
@@ -173,7 +182,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       final state = container.read(provider).requireValue;
-      expect(state.refundablePrincipal, const Money(minorUnits: 6000));
+      expect(
+        state.refundablePrincipal,
+        const Money(minorUnits: 6000, currency: Currency.cny),
+      );
       expect(state.refundLimitLoading, isFalse);
     },
   );
@@ -189,7 +201,7 @@ void main() {
     container.read(provider.notifier).setSettlementAllocations(const [
       AccountAmountAllocation(
         accountId: 'credit',
-        amount: Money(minorUnits: 10001),
+        amount: Money(minorUnits: 10001, currency: Currency.cny),
       ),
     ]);
 
@@ -222,7 +234,7 @@ void main() {
       (await container.read(
         provider.future,
       ))!.schedules.single.expectedPrincipal,
-      const Money(minorUnits: 10000),
+      const Money(minorUnits: 10000, currency: Currency.cny),
     );
     final activitiesProvider = installmentActivitiesProvider(
       'purchase-contract',
@@ -240,7 +252,7 @@ void main() {
     container.read(refundProvider.notifier).setSettlementAllocations(const [
       AccountAmountAllocation(
         accountId: 'credit',
-        amount: Money(minorUnits: 10000),
+        amount: Money(minorUnits: 10000, currency: Currency.cny),
       ),
     ]);
     final outcome = await container
@@ -252,7 +264,7 @@ void main() {
       (await container.read(
         provider.future,
       ))!.schedules.single.expectedPrincipal,
-      Money.zero(),
+      Money.zero(Currency.cny),
     );
     await container.read(activitiesProvider.future);
     expect(activityLoads, 2);
@@ -313,7 +325,10 @@ void main() {
     final gaps = posting.closeCommands.single.gapExpenseAllocations;
     expect(gaps, hasLength(1));
     expect(gaps.single.accountId, 'expense');
-    expect(gaps.single.amount, const Money(minorUnits: 1000));
+    expect(
+      gaps.single.amount,
+      const Money(minorUnits: 1000, currency: Currency.cny),
+    );
   });
 
   test('does not recreate a cleared single-category default', () async {
@@ -353,7 +368,10 @@ void main() {
     );
 
     expect(state.status, RefundFormStatus.loaded);
-    expect(state.remaining, const Money(minorUnits: 9000));
+    expect(
+      state.remaining,
+      const Money(minorUnits: 9000, currency: Currency.cny),
+    );
   });
 
   test(
@@ -366,7 +384,10 @@ void main() {
       );
 
       expect(state.status, RefundFormStatus.loaded);
-      expect(state.remaining, const Money(minorUnits: 6000));
+      expect(
+        state.remaining,
+        const Money(minorUnits: 6000, currency: Currency.cny),
+      );
     },
   );
 
@@ -379,7 +400,10 @@ void main() {
     final state = await container.read(provider.future);
 
     expect(state.amortizationPlanId, plan.id);
-    expect(state.remaining, const Money(minorUnits: 30000));
+    expect(
+      state.remaining,
+      const Money(minorUnits: 30000, currency: Currency.cny),
+    );
     expect(state.availableCategoryAllocations.single.accountId, 'expense');
     final outcome = await container
         .read(provider.notifier)
@@ -407,7 +431,10 @@ void main() {
     final state = container.read(provider).requireValue;
 
     expect(state.amortizationTermination, isTrue);
-    expect(state.remaining, const Money(minorUnits: 30000));
+    expect(
+      state.remaining,
+      const Money(minorUnits: 30000, currency: Currency.cny),
+    );
     final outcome = await container
         .read(provider.notifier)
         .submit(amountText: '', noteText: '');
@@ -678,7 +705,7 @@ void main() {
     expect(state.amountText, '50');
     expect(
       state.categoryAllocations?.single.amount,
-      const Money(minorUnits: 5000),
+      const Money(minorUnits: 5000, currency: Currency.cny),
     );
     final outcome = await container
         .read(provider.notifier)
@@ -706,6 +733,7 @@ void main() {
         categoryReturnAllocations: const [],
         settlementAllocations: const [],
         recognitionTransactionId: 'termination-entry',
+        currency: Currency.cny,
       ),
       periods: created.periods,
     );
@@ -739,6 +767,7 @@ void main() {
         ),
         recognitionTransactionId: 'termination-entry',
         returnTransactionId: 'termination-return',
+        currency: Currency.cny,
       ),
       periods: [for (final period in created.periods) period.canceled()],
     );
@@ -943,7 +972,9 @@ class _FakeConsumptionInstallmentService
     required String contractId,
     required DateTime refundDate,
     String? excludedRefundTransactionId,
-  }) async => limitForDate?.call(refundDate) ?? const Money(minorUnits: 10000);
+  }) async =>
+      limitForDate?.call(refundDate) ??
+      const Money(minorUnits: 10000, currency: Currency.cny);
 
   @override
   Future<ConsumptionInstallmentRefundResult> createRefund(
@@ -952,7 +983,7 @@ class _FakeConsumptionInstallmentService
     createCommands.add(command);
     return ConsumptionInstallmentRefundResult(
       refundTransactionId: 'refund-new',
-      principalReduction: Money.zero(),
+      principalReduction: Money.zero(Currency.cny),
     );
   }
 
@@ -963,7 +994,7 @@ class _FakeConsumptionInstallmentService
     editCommands.add(command);
     return ConsumptionInstallmentRefundResult(
       refundTransactionId: command.transactionId,
-      principalReduction: Money.zero(),
+      principalReduction: Money.zero(Currency.cny),
     );
   }
 
@@ -988,15 +1019,20 @@ class _FakeInstallmentQueryService implements InstallmentQueryService {
       name: '消费分期',
       liabilityAccountId: 'credit',
       installmentType: InstallmentType.purchase,
-      principal: const Money(minorUnits: 10000),
+      principal: const Money(minorUnits: 10000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 6, 1),
       status: InstallmentContractStatus.active,
       createdAt: DateTime(2026, 6, 1),
       repaymentProgress: const InstallmentRepaymentProgressDTO(
         completedPeriodCount: 0,
         totalPeriodCount: 12,
-        remainingPrincipal: Money(minorUnits: 10000),
-        repaid: RepaymentAmountBreakdown.zero,
+        remainingPrincipal: Money(minorUnits: 10000, currency: Currency.cny),
+        repaid: RepaymentAmountBreakdown(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
       ),
       stageTerms: InstallmentContractTerms.singleStage(
         id: 'stage',
@@ -1005,6 +1041,7 @@ class _FakeInstallmentQueryService implements InstallmentQueryService {
         method: InstallmentRepaymentMethod.equalPrincipal,
         accrual: InterestAccrualMethod.monthly,
         feeMinor: 0,
+        currency: Currency.cny,
       ),
     );
   }
@@ -1022,7 +1059,7 @@ TransactionReadModel _purchaseParentDetail() {
       lineNo: 1,
       role: TransactionRole.category,
       accountId: 'expense',
-      amount: Money(minorUnits: 10000),
+      amount: Money(minorUnits: 10000, currency: Currency.cny),
     ),
     TransactionLine(
       id: 'purchase-cash',
@@ -1030,7 +1067,7 @@ TransactionReadModel _purchaseParentDetail() {
       lineNo: 2,
       role: TransactionRole.settlementOut,
       accountId: 'cash',
-      amount: Money(minorUnits: 6000),
+      amount: Money(minorUnits: 6000, currency: Currency.cny),
     ),
     TransactionLine(
       id: 'purchase-credit',
@@ -1038,7 +1075,7 @@ TransactionReadModel _purchaseParentDetail() {
       lineNo: 3,
       role: TransactionRole.settlementOut,
       accountId: 'credit',
-      amount: Money(minorUnits: 4000),
+      amount: Money(minorUnits: 4000, currency: Currency.cny),
     ),
   ];
   return TransactionReadModel.fromTransaction(
@@ -1047,7 +1084,7 @@ TransactionReadModel _purchaseParentDetail() {
       id: 'parent',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 6, 1),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -1059,11 +1096,11 @@ TransactionReadModel _purchaseParentDetail() {
     createdAt: DateTime(2026, 6, 1),
     lines: lines,
     refundSummary: const RefundSummary(
-      refundedTotal: Money(minorUnits: 0),
+      refundedTotal: Money(minorUnits: 0, currency: Currency.cny),
       originalCategoryAllocations: [
         AccountAmountAllocation(
           accountId: 'expense',
-          amount: Money(minorUnits: 10000),
+          amount: Money(minorUnits: 10000, currency: Currency.cny),
         ),
       ],
       refundedCategoryAllocations: [],
@@ -1079,7 +1116,7 @@ TransactionReadModel _refundDetail() {
       parentTransactionId: 'parent',
       businessPurpose: BusinessPurpose.refund,
       occurredAt: DateTime(2026, 7, 2, 9),
-      primaryAmount: const Money(minorUnits: 3000),
+      primaryAmount: const Money(minorUnits: 3000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -1093,7 +1130,7 @@ TransactionReadModel _refundDetail() {
         lineNo: 1,
         role: TransactionRole.settlementIn,
         accountId: 'bank',
-        amount: Money(minorUnits: 3000),
+        amount: Money(minorUnits: 3000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'refund-offset',
@@ -1101,7 +1138,7 @@ TransactionReadModel _refundDetail() {
         lineNo: 2,
         role: TransactionRole.refundOffset,
         accountId: 'expense',
-        amount: Money(minorUnits: 3000),
+        amount: Money(minorUnits: 3000, currency: Currency.cny),
       ),
     ],
   );
@@ -1118,7 +1155,7 @@ TransactionReadModel _parentDetail({
       id: 'parent',
       businessPurpose: BusinessPurpose.advance,
       occurredAt: DateTime(2026, 7, 1),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -1127,27 +1164,33 @@ TransactionReadModel _parentDetail({
     createdAt: DateTime(2026, 7, 1),
     lines: combinedPayment ? _combinedAdvanceLines : _advanceLines,
     refundSummary: RefundSummary(
-      refundedTotal: const Money(minorUnits: 4000),
+      refundedTotal: const Money(minorUnits: 4000, currency: Currency.cny),
       originalCategoryAllocations: [
         const AccountAmountAllocation(
           accountId: 'expense',
-          amount: Money(minorUnits: 10000),
+          amount: Money(minorUnits: 10000, currency: Currency.cny),
         ),
       ],
       refundedCategoryAllocations: const [],
     ),
     advanceSummary: AdvanceSummary(
-      advanceAmount: const Money(minorUnits: 10000),
-      refundedAmount: const Money(minorUnits: 4000),
+      advanceAmount: const Money(minorUnits: 10000, currency: Currency.cny),
+      refundedAmount: const Money(minorUnits: 4000, currency: Currency.cny),
       receivedAmount:
-          Money(minorUnits: includeReceipt ? 2000 : 0) +
-          (closed ? const Money(minorUnits: 6000) : Money.zero()),
+          Money(minorUnits: includeReceipt ? 2000 : 0, currency: Currency.cny) +
+          (closed
+              ? const Money(minorUnits: 6000, currency: Currency.cny)
+              : Money.zero(Currency.cny)),
       outstanding: closed
-          ? Money.zero()
-          : const Money(minorUnits: 10000) -
-                const Money(minorUnits: 4000) -
-                (includeReceipt ? const Money(minorUnits: 2000) : Money.zero()),
+          ? Money.zero(Currency.cny)
+          : const Money(minorUnits: 10000, currency: Currency.cny) -
+                const Money(minorUnits: 4000, currency: Currency.cny) -
+                (includeReceipt
+                    ? const Money(minorUnits: 2000, currency: Currency.cny)
+                    : Money.zero(Currency.cny)),
       isClosed: closed,
+      advanceRefundedAmount: const Money(minorUnits: 0, currency: Currency.cny),
+      gapAmount: const Money(minorUnits: 0, currency: Currency.cny),
     ),
     children: [
       _child('refund', BusinessPurpose.refund, 3000),
@@ -1166,7 +1209,7 @@ TransactionReadModel _child(String id, BusinessPurpose purpose, int amount) {
     parentTransactionId: 'parent',
     businessPurpose: purpose,
     occurredAt: DateTime(2026, 7, 2),
-    primaryAmount: Money(minorUnits: amount),
+    primaryAmount: Money(minorUnits: amount, currency: Currency.cny),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
     impactsByAccountId: const {},
@@ -1186,7 +1229,7 @@ TransactionLine _line(
   lineNo: lineNo,
   role: role,
   accountId: accountId,
-  amount: Money(minorUnits: amount),
+  amount: Money(minorUnits: amount, currency: Currency.cny),
 );
 
 ProviderContainer _amortizationContainer({
@@ -1318,10 +1361,16 @@ AmortizationPlan _amortizationPlan({Currency currency = Currency.cny}) {
   );
 }
 
-Money _money(int minorUnits) => Money(minorUnits: minorUnits);
+Money _money(int minorUnits) =>
+    Money(minorUnits: minorUnits, currency: Currency.cny);
 
 Account _account(String id, {AccountType type = AccountType.asset}) {
-  return Account(id: id, name: id, type: type, balance: Money.zero());
+  return Account(
+    id: id,
+    name: id,
+    type: type,
+    balance: Money.zero(Currency.cny),
+  );
 }
 
 class _FakeExchangeRateAppService implements ExchangeRateAppService {
@@ -1405,9 +1454,9 @@ InstallmentScheduleDTO _schedule({required int principal}) {
     contractId: 'purchase-contract',
     periodNo: 1,
     expectedRepaymentDate: DateTime(2026, 7, 1),
-    expectedPrincipal: Money(minorUnits: principal),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
+    expectedPrincipal: Money(minorUnits: principal, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
     status: InstallmentScheduleStatus.pending,
     createdAt: DateTime(2026, 6, 1),
   );
@@ -1420,7 +1469,7 @@ const _advanceLines = [
     lineNo: 1,
     role: TransactionRole.advanceExpenseCategory,
     accountId: 'expense',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-out',
@@ -1428,7 +1477,7 @@ const _advanceLines = [
     lineNo: 2,
     role: TransactionRole.settlementOut,
     accountId: 'cash',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-receivable',
@@ -1436,7 +1485,7 @@ const _advanceLines = [
     lineNo: 3,
     role: TransactionRole.receivable,
     accountId: 'receivable',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
 ];
 
@@ -1447,7 +1496,7 @@ const _combinedAdvanceLines = [
     lineNo: 1,
     role: TransactionRole.advanceExpenseCategory,
     accountId: 'expense',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-out-cash',
@@ -1455,7 +1504,7 @@ const _combinedAdvanceLines = [
     lineNo: 2,
     role: TransactionRole.settlementOut,
     accountId: 'cash',
-    amount: Money(minorUnits: 6000),
+    amount: Money(minorUnits: 6000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-out-bank',
@@ -1463,7 +1512,7 @@ const _combinedAdvanceLines = [
     lineNo: 3,
     role: TransactionRole.settlementOut,
     accountId: 'bank',
-    amount: Money(minorUnits: 4000),
+    amount: Money(minorUnits: 4000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-receivable',
@@ -1471,6 +1520,6 @@ const _combinedAdvanceLines = [
     lineNo: 4,
     role: TransactionRole.receivable,
     accountId: 'receivable',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
 ];

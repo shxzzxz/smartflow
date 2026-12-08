@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/entity/account.dart';
@@ -154,7 +155,7 @@ void main() {
       type: AccountType.asset,
       subtype: AccountSubtype.prepaidExpense,
       profileKey: AccountProfileKind.prepaidExpense.key,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     );
     final deferred = Account(
       id: 'deferred',
@@ -162,7 +163,7 @@ void main() {
       type: AccountType.liability,
       subtype: AccountSubtype.deferredIncome,
       profileKey: AccountProfileKind.deferredIncome.key,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     );
 
     expect(
@@ -202,5 +203,5 @@ Account _receivable(AccountProfileKind kind) => Account(
   type: AccountType.asset,
   subtype: AccountSubtype.receivable,
   profileKey: kind.key,
-  balance: Money.zero(),
+  balance: Money.zero(Currency.cny),
 );

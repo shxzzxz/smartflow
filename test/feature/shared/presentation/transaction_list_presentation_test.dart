@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -40,17 +41,17 @@ void main() {
       test('cashflow contribution uses fee entries for $purpose', () {
         final item = _item(
           businessPurpose: purpose,
-          primaryAmount: const Money(minorUnits: 10000),
+          primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
           impactsByAccountId: {
             'food': const TransactionAccountImpact(
-              debitAmount: Money(minorUnits: 500),
-              creditAmount: Money(minorUnits: 0),
-              netChange: Money(minorUnits: 500),
+              debitAmount: Money(minorUnits: 500, currency: Currency.cny),
+              creditAmount: Money(minorUnits: 0, currency: Currency.cny),
+              netChange: Money(minorUnits: 500, currency: Currency.cny),
             ),
             'cash': const TransactionAccountImpact(
-              debitAmount: Money(minorUnits: 0),
-              creditAmount: Money(minorUnits: 10500),
-              netChange: Money(minorUnits: -10500),
+              debitAmount: Money(minorUnits: 0, currency: Currency.cny),
+              creditAmount: Money(minorUnits: 10500, currency: Currency.cny),
+              netChange: Money(minorUnits: -10500, currency: Currency.cny),
             ),
           },
         );
@@ -80,17 +81,17 @@ void main() {
         });
         final item = _item(
           businessPurpose: BusinessPurpose.debtRepayment,
-          primaryAmount: const Money(minorUnits: 10400),
+          primaryAmount: const Money(minorUnits: 10400, currency: Currency.cny),
           impactsByAccountId: {
             'food': const TransactionAccountImpact(
-              debitAmount: Money(minorUnits: 500),
-              creditAmount: Money(minorUnits: 0),
-              netChange: Money(minorUnits: 500),
+              debitAmount: Money(minorUnits: 500, currency: Currency.cny),
+              creditAmount: Money(minorUnits: 0, currency: Currency.cny),
+              netChange: Money(minorUnits: 500, currency: Currency.cny),
             ),
             'discount': const TransactionAccountImpact(
-              debitAmount: Money(minorUnits: 0),
-              creditAmount: Money(minorUnits: 100),
-              netChange: Money(minorUnits: 100),
+              debitAmount: Money(minorUnits: 0, currency: Currency.cny),
+              creditAmount: Money(minorUnits: 100, currency: Currency.cny),
+              netChange: Money(minorUnits: 100, currency: Currency.cny),
             ),
           },
         );
@@ -116,9 +117,9 @@ void main() {
         businessPurpose: BusinessPurpose.refund,
         impactsByAccountId: {
           'food': const TransactionAccountImpact(
-            debitAmount: Money(minorUnits: 0),
-            creditAmount: Money(minorUnits: 500),
-            netChange: Money(minorUnits: -500),
+            debitAmount: Money(minorUnits: 0, currency: Currency.cny),
+            creditAmount: Money(minorUnits: 500, currency: Currency.cny),
+            netChange: Money(minorUnits: -500, currency: Currency.cny),
           ),
         },
       );
@@ -173,7 +174,7 @@ void main() {
               localCategoryAllocations: const [
                 AccountAmountAllocation(
                   accountId: 'food',
-                  amount: Money(minorUnits: 2000),
+                  amount: Money(minorUnits: 2000, currency: Currency.cny),
                 ),
               ],
             ),
@@ -292,7 +293,7 @@ void main() {
               localCategoryAllocations: const [
                 AccountAmountAllocation(
                   accountId: 'food',
-                  amount: Money(minorUnits: 2000),
+                  amount: Money(minorUnits: 2000, currency: Currency.cny),
                 ),
               ],
             ),
@@ -436,8 +437,8 @@ void main() {
         dailySummaries: [
           DailyCashflowSummary(
             date: DateTime(2026, 1, 1),
-            income: const Money(minorUnits: 300),
-            expense: const Money(minorUnits: 100),
+            income: const Money(minorUnits: 300, currency: Currency.cny),
+            expense: const Money(minorUnits: 100, currency: Currency.cny),
           ),
         ],
       );
@@ -459,13 +460,13 @@ void main() {
         dailySummaries: [
           DailyCashflowSummary(
             date: DateTime(2026, 1, 1),
-            income: const Money(minorUnits: 0),
-            expense: const Money(minorUnits: 0),
+            income: const Money(minorUnits: 0, currency: Currency.cny),
+            expense: const Money(minorUnits: 0, currency: Currency.cny),
           ),
           DailyCashflowSummary(
             date: DateTime(2026, 1, 2),
-            income: const Money(minorUnits: 300),
-            expense: const Money(minorUnits: 100),
+            income: const Money(minorUnits: 300, currency: Currency.cny),
+            expense: const Money(minorUnits: 100, currency: Currency.cny),
           ),
         ],
       );
@@ -487,8 +488,8 @@ void main() {
         dailySummaries: [
           DailyCashflowSummary(
             date: DateTime(2026, 1, 1),
-            income: const Money(minorUnits: 300),
-            expense: const Money(minorUnits: 100),
+            income: const Money(minorUnits: 300, currency: Currency.cny),
+            expense: const Money(minorUnits: 100, currency: Currency.cny),
           ),
         ],
       );
@@ -505,7 +506,7 @@ void main() {
     test('builds row text, tone, account flow, and badges', () {
       final item = _item(
         isExcludedFromStats: true,
-        refundedTotal: const Money(minorUnits: 230),
+        refundedTotal: const Money(minorUnits: 230, currency: Currency.cny),
       );
 
       final row = buildTransactionRowPresentation(
@@ -528,7 +529,12 @@ void main() {
 
     test('keeps precise and compact candidates for the primary amount', () {
       final row = buildTransactionRowPresentation(
-        item: _item(primaryAmount: const Money(minorUnits: 123456789)),
+        item: _item(
+          primaryAmount: const Money(
+            minorUnits: 123456789,
+            currency: Currency.cny,
+          ),
+        ),
         accountLookup: _lookup,
         amountSource: const TransactionGroupAmountSource(),
       );
@@ -542,8 +548,14 @@ void main() {
     test('keeps comparison original amounts compact', () {
       final row = buildTransactionRowPresentation(
         item: _item(
-          primaryAmount: const Money(minorUnits: 123456789),
-          refundedTotal: const Money(minorUnits: 100000),
+          primaryAmount: const Money(
+            minorUnits: 123456789,
+            currency: Currency.cny,
+          ),
+          refundedTotal: const Money(
+            minorUnits: 100000,
+            currency: Currency.cny,
+          ),
         ),
         accountLookup: _lookup,
         amountSource: const TransactionGroupAmountSource(),
@@ -602,7 +614,7 @@ void main() {
           id: 'flow',
           businessPurpose: scenario.$1,
           occurredAt: DateTime(2026, 10, 17),
-          primaryAmount: const Money(minorUnits: 10000),
+          primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
           isExcludedFromStats: false,
           isExcludedFromBudget: false,
           lines: [
@@ -612,7 +624,7 @@ void main() {
               lineNo: 1,
               role: scenario.$2,
               accountId: scenario.$3,
-              amount: const Money(minorUnits: 10000),
+              amount: const Money(minorUnits: 10000, currency: Currency.cny),
             ),
             TransactionLine(
               id: 'in',
@@ -620,7 +632,7 @@ void main() {
               lineNo: 2,
               role: scenario.$4,
               accountId: scenario.$5,
-              amount: const Money(minorUnits: 10000),
+              amount: const Money(minorUnits: 10000, currency: Currency.cny),
             ),
           ],
         );
@@ -671,7 +683,7 @@ void main() {
         id: 'bad-debt',
         businessPurpose: BusinessPurpose.badDebt,
         occurredAt: DateTime(2026, 10, 17),
-        primaryAmount: const Money(minorUnits: 10000),
+        primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
         lines: [
@@ -681,7 +693,7 @@ void main() {
             lineNo: 1,
             role: TransactionRole.receivable,
             accountId: 'receivable',
-            amount: const Money(minorUnits: 10000),
+            amount: const Money(minorUnits: 10000, currency: Currency.cny),
           ),
         ],
       );
@@ -704,7 +716,7 @@ void main() {
         id: 'debt-relief',
         businessPurpose: BusinessPurpose.debtRelief,
         occurredAt: DateTime(2026, 10, 17),
-        primaryAmount: const Money(minorUnits: 10000),
+        primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
         lines: [
@@ -714,7 +726,7 @@ void main() {
             lineNo: 1,
             role: TransactionRole.liability,
             accountId: 'payable',
-            amount: const Money(minorUnits: 10000),
+            amount: const Money(minorUnits: 10000, currency: Currency.cny),
           ),
         ],
       );
@@ -742,7 +754,7 @@ void main() {
         id: 'combined-payment',
         businessPurpose: BusinessPurpose.dailyExpense,
         occurredAt: DateTime(2026, 1, 1, 8, 30),
-        primaryAmount: const Money(minorUnits: 10000),
+        primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
         lines: const [
@@ -752,7 +764,7 @@ void main() {
             lineNo: 1,
             role: TransactionRole.category,
             accountId: 'food',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'cash',
@@ -760,7 +772,7 @@ void main() {
             lineNo: 2,
             role: TransactionRole.settlementOut,
             accountId: 'cash',
-            amount: Money(minorUnits: 6000),
+            amount: Money(minorUnits: 6000, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'card',
@@ -768,7 +780,7 @@ void main() {
             lineNo: 3,
             role: TransactionRole.settlementOut,
             accountId: 'card',
-            amount: Money(minorUnits: 4000),
+            amount: Money(minorUnits: 4000, currency: Currency.cny),
           ),
         ],
       );
@@ -810,11 +822,11 @@ void main() {
           adjustments: const [
             TransactionAdjustment(
               kind: TransactionAdjustmentKind.transferFee,
-              amount: Money(minorUnits: 300),
+              amount: Money(minorUnits: 300, currency: Currency.cny),
             ),
             TransactionAdjustment(
               kind: TransactionAdjustmentKind.transferDiscount,
-              amount: Money(minorUnits: 200),
+              amount: Money(minorUnits: 200, currency: Currency.cny),
             ),
           ],
         ),
@@ -831,9 +843,12 @@ void main() {
         amountSource: const TransactionGroupAmountSource(),
         item: _item(
           businessPurpose: BusinessPurpose.advance,
-          primaryAmount: const Money(minorUnits: 10000),
-          refundedTotal: const Money(minorUnits: 2000),
-          advanceCollectedTotal: const Money(minorUnits: 4000),
+          primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
+          refundedTotal: const Money(minorUnits: 2000, currency: Currency.cny),
+          advanceCollectedTotal: const Money(
+            minorUnits: 4000,
+            currency: Currency.cny,
+          ),
         ),
       );
 
@@ -849,8 +864,8 @@ void main() {
         amountSource: const TransactionGroupAmountSource(),
         item: _item(
           businessPurpose: BusinessPurpose.advance,
-          primaryAmount: const Money(minorUnits: 10000),
-          advanceCollectedTotal: Money.zero(),
+          primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
+          advanceCollectedTotal: Money.zero(Currency.cny),
           additionalChildren: [
             TransactionReadModel(
               bookingRates: testBookingRates(),
@@ -858,7 +873,10 @@ void main() {
               parentTransactionId: 'tx-1',
               businessPurpose: BusinessPurpose.advanceSettlement,
               occurredAt: DateTime(2026, 1, 2),
-              primaryAmount: const Money(minorUnits: 1000),
+              primaryAmount: const Money(
+                minorUnits: 1000,
+                currency: Currency.cny,
+              ),
               isExcludedFromStats: false,
               isExcludedFromBudget: false,
               lines: const [
@@ -867,7 +885,7 @@ void main() {
                   transactionId: 'close',
                   lineNo: 1,
                   role: TransactionRole.advanceCompensationIncome,
-                  amount: Money(minorUnits: 1000),
+                  amount: Money(minorUnits: 1000, currency: Currency.cny),
                 ),
               ],
             ),
@@ -887,11 +905,11 @@ void main() {
           adjustments: const [
             TransactionAdjustment(
               kind: TransactionAdjustmentKind.receivableCollectionPrincipal,
-              amount: Money(minorUnits: 10000),
+              amount: Money(minorUnits: 10000, currency: Currency.cny),
             ),
             TransactionAdjustment(
               kind: TransactionAdjustmentKind.receivableCollectionInterest,
-              amount: Money(minorUnits: 500),
+              amount: Money(minorUnits: 500, currency: Currency.cny),
             ),
           ],
         ),
@@ -927,35 +945,35 @@ void main() {
     test('keeps adjustments orthogonal to account and category amounts', () {
       final parent = _item(
         id: 'parent',
-        primaryAmount: const Money(minorUnits: 2000),
-        refundedTotal: const Money(minorUnits: 200),
+        primaryAmount: const Money(minorUnits: 2000, currency: Currency.cny),
+        refundedTotal: const Money(minorUnits: 200, currency: Currency.cny),
         impactsByAccountId: const {
           'food': TransactionAccountImpact(
-            debitAmount: Money(minorUnits: 2000),
-            creditAmount: Money(minorUnits: 0),
-            netChange: Money(minorUnits: 2000),
+            debitAmount: Money(minorUnits: 2000, currency: Currency.cny),
+            creditAmount: Money(minorUnits: 0, currency: Currency.cny),
+            netChange: Money(minorUnits: 2000, currency: Currency.cny),
           ),
           'cash': TransactionAccountImpact(
-            debitAmount: Money(minorUnits: 0),
-            creditAmount: Money(minorUnits: 2000),
-            netChange: Money(minorUnits: -2000),
+            debitAmount: Money(minorUnits: 0, currency: Currency.cny),
+            creditAmount: Money(minorUnits: 2000, currency: Currency.cny),
+            netChange: Money(minorUnits: -2000, currency: Currency.cny),
           ),
         },
       );
       final refund = _item(
         id: 'refund',
         businessPurpose: BusinessPurpose.refund,
-        primaryAmount: const Money(minorUnits: 200),
+        primaryAmount: const Money(minorUnits: 200, currency: Currency.cny),
         impactsByAccountId: const {
           'food': TransactionAccountImpact(
-            debitAmount: Money(minorUnits: 0),
-            creditAmount: Money(minorUnits: 200),
-            netChange: Money(minorUnits: -200),
+            debitAmount: Money(minorUnits: 0, currency: Currency.cny),
+            creditAmount: Money(minorUnits: 200, currency: Currency.cny),
+            netChange: Money(minorUnits: -200, currency: Currency.cny),
           ),
           'cash': TransactionAccountImpact(
-            debitAmount: Money(minorUnits: 200),
-            creditAmount: Money(minorUnits: 0),
-            netChange: Money(minorUnits: 200),
+            debitAmount: Money(minorUnits: 200, currency: Currency.cny),
+            creditAmount: Money(minorUnits: 0, currency: Currency.cny),
+            netChange: Money(minorUnits: 200, currency: Currency.cny),
           ),
         },
       );
@@ -1000,14 +1018,14 @@ void main() {
           businessPurpose: BusinessPurpose.transfer,
           impactsByAccountId: const {
             'cash': TransactionAccountImpact(
-              debitAmount: Money(minorUnits: 0),
-              creditAmount: Money(minorUnits: 1234),
-              netChange: Money(minorUnits: -1234),
+              debitAmount: Money(minorUnits: 0, currency: Currency.cny),
+              creditAmount: Money(minorUnits: 1234, currency: Currency.cny),
+              netChange: Money(minorUnits: -1234, currency: Currency.cny),
             ),
             'card': TransactionAccountImpact(
-              debitAmount: Money(minorUnits: 1234),
-              creditAmount: Money(minorUnits: 0),
-              netChange: Money(minorUnits: 1234),
+              debitAmount: Money(minorUnits: 1234, currency: Currency.cny),
+              creditAmount: Money(minorUnits: 0, currency: Currency.cny),
+              netChange: Money(minorUnits: 1234, currency: Currency.cny),
             ),
           },
         );
@@ -1026,7 +1044,7 @@ void main() {
     test('labels a transfer funded by multiple accounts', () {
       final base = _item(
         businessPurpose: BusinessPurpose.transfer,
-        primaryAmount: const Money(minorUnits: 1000),
+        primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
       );
       final item = base.copyWith(
         lines: [
@@ -1036,7 +1054,7 @@ void main() {
             lineNo: 1,
             role: TransactionRole.settlementOut,
             accountId: 'cash',
-            amount: Money(minorUnits: 400),
+            amount: Money(minorUnits: 400, currency: Currency.cny),
           ),
           const TransactionLine(
             id: 'out-2',
@@ -1044,7 +1062,7 @@ void main() {
             lineNo: 2,
             role: TransactionRole.settlementOut,
             accountId: 'bank',
-            amount: Money(minorUnits: 600),
+            amount: Money(minorUnits: 600, currency: Currency.cny),
           ),
           const TransactionLine(
             id: 'in-1',
@@ -1052,7 +1070,7 @@ void main() {
             lineNo: 3,
             role: TransactionRole.settlementIn,
             accountId: 'card',
-            amount: Money(minorUnits: 1000),
+            amount: Money(minorUnits: 1000, currency: Currency.cny),
           ),
         ],
       );
@@ -1087,16 +1105,16 @@ void main() {
         return buildMonthlySummaryPresentation(
           const CashflowComparison(
             current: CashflowSummary(
-              income: Money(minorUnits: 12400 * 100),
-              expense: Money(minorUnits: 3000 * 100),
+              income: Money(minorUnits: 12400 * 100, currency: Currency.cny),
+              expense: Money(minorUnits: 3000 * 100, currency: Currency.cny),
             ),
             previousSamePeriod: CashflowSummary(
-              income: Money(minorUnits: 0),
-              expense: Money(minorUnits: 6200 * 100),
+              income: Money(minorUnits: 0, currency: Currency.cny),
+              expense: Money(minorUnits: 6200 * 100, currency: Currency.cny),
             ),
             previousFullPeriod: CashflowSummary(
-              income: Money(minorUnits: 6200 * 100),
-              expense: Money(minorUnits: 5000 * 100),
+              income: Money(minorUnits: 6200 * 100, currency: Currency.cny),
+              expense: Money(minorUnits: 5000 * 100, currency: Currency.cny),
             ),
           ),
           metric: metric,
@@ -1120,16 +1138,16 @@ void main() {
       final presentation = buildMonthlySummaryPresentation(
         const CashflowComparison(
           current: CashflowSummary(
-            income: Money(minorUnits: 1000 * 100),
-            expense: Money(minorUnits: 0),
+            income: Money(minorUnits: 1000 * 100, currency: Currency.cny),
+            expense: Money(minorUnits: 0, currency: Currency.cny),
           ),
           previousSamePeriod: CashflowSummary(
-            income: Money(minorUnits: 1000 * 100),
-            expense: Money(minorUnits: 0),
+            income: Money(minorUnits: 1000 * 100, currency: Currency.cny),
+            expense: Money(minorUnits: 0, currency: Currency.cny),
           ),
           previousFullPeriod: CashflowSummary(
-            income: Money(minorUnits: 1000 * 100),
-            expense: Money(minorUnits: 0),
+            income: Money(minorUnits: 1000 * 100, currency: Currency.cny),
+            expense: Money(minorUnits: 0, currency: Currency.cny),
           ),
         ),
         metric: CashflowPeriodMetric.periodDelta,
@@ -1142,23 +1160,23 @@ void main() {
       final presentation = buildMonthlySummaryPresentation(
         const CashflowComparison(
           current: CashflowSummary(
-            income: Money(minorUnits: 0),
-            expense: Money(minorUnits: 0),
+            income: Money(minorUnits: 0, currency: Currency.cny),
+            expense: Money(minorUnits: 0, currency: Currency.cny),
           ),
           previousSamePeriod: CashflowSummary(
-            income: Money(minorUnits: 0),
-            expense: Money(minorUnits: 0),
+            income: Money(minorUnits: 0, currency: Currency.cny),
+            expense: Money(minorUnits: 0, currency: Currency.cny),
           ),
           previousFullPeriod: CashflowSummary(
-            income: Money(minorUnits: 0),
-            expense: Money(minorUnits: 0),
+            income: Money(minorUnits: 0, currency: Currency.cny),
+            expense: Money(minorUnits: 0, currency: Currency.cny),
           ),
         ),
         totalBudget: BudgetProgress(
           id: 'total',
           name: '总预算',
-          budget: const Money(minorUnits: 100000),
-          spent: const Money(minorUnits: 120000),
+          budget: const Money(minorUnits: 100000, currency: Currency.cny),
+          spent: const Money(minorUnits: 120000, currency: Currency.cny),
           sortOrder: 0,
           trend: const [],
         ),
@@ -1167,7 +1185,10 @@ void main() {
 
       final budget = presentation.metrics[2];
       expect(budget.label, '剩余预算');
-      expect(budget.amount, const Money(minorUnits: -20000));
+      expect(
+        budget.amount,
+        const Money(minorUnits: -20000, currency: Currency.cny),
+      );
       expect(budget.caption, '120%/1000');
     });
 
@@ -1176,9 +1197,9 @@ void main() {
         summary: const AmortizationBusinessActivitySummary(
           kind: AmortizationKind.prepaidExpense,
           status: AmortizationStatus.active,
-          originalAmount: Money(minorUnits: 10000),
-          recognizedAmount: Money(minorUnits: 2000),
-          remainingAmount: Money(minorUnits: 8000),
+          originalAmount: Money(minorUnits: 10000, currency: Currency.cny),
+          recognizedAmount: Money(minorUnits: 2000, currency: Currency.cny),
+          remainingAmount: Money(minorUnits: 8000, currency: Currency.cny),
           postedPeriodCount: 2,
           totalPeriodCount: 5,
         ),
@@ -1205,9 +1226,9 @@ void main() {
         summary: const AmortizationBusinessActivitySummary(
           kind: AmortizationKind.prepaidExpense,
           status: AmortizationStatus.active,
-          originalAmount: Money(minorUnits: 10000),
-          recognizedAmount: Money(minorUnits: 2000),
-          remainingAmount: Money(minorUnits: 8000),
+          originalAmount: Money(minorUnits: 10000, currency: Currency.cny),
+          recognizedAmount: Money(minorUnits: 2000, currency: Currency.cny),
+          remainingAmount: Money(minorUnits: 8000, currency: Currency.cny),
           postedPeriodCount: 2,
           totalPeriodCount: 5,
           categoryAccountIds: ['food'],
@@ -1229,8 +1250,8 @@ void main() {
         summary: const InstallmentBusinessActivitySummary(
           installmentType: InstallmentType.purchase,
           status: InstallmentContractStatus.active,
-          principal: Money(minorUnits: 12000),
-          remainingPrincipal: Money(minorUnits: 6000),
+          principal: Money(minorUnits: 12000, currency: Currency.cny),
+          remainingPrincipal: Money(minorUnits: 6000, currency: Currency.cny),
           completedPeriodCount: 1,
           totalPeriodCount: 2,
         ),
@@ -1250,8 +1271,8 @@ void main() {
         summary: const InstallmentBusinessActivitySummary(
           installmentType: InstallmentType.purchase,
           status: InstallmentContractStatus.active,
-          principal: Money(minorUnits: 12000),
-          remainingPrincipal: Money(minorUnits: 6000),
+          principal: Money(minorUnits: 12000, currency: Currency.cny),
+          remainingPrincipal: Money(minorUnits: 6000, currency: Currency.cny),
           completedPeriodCount: 1,
           totalPeriodCount: 2,
         ),
@@ -1271,8 +1292,11 @@ void main() {
     test('AA summaries include participant count in both display modes', () {
       final base = _item(
         businessPurpose: BusinessPurpose.advance,
-        primaryAmount: const Money(minorUnits: 10000),
-        advanceCollectedTotal: const Money(minorUnits: 2000),
+        primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
+        advanceCollectedTotal: const Money(
+          minorUnits: 2000,
+          currency: Currency.cny,
+        ),
         additionalChildren: [
           TransactionReadModel(
             bookingRates: testBookingRates(),
@@ -1280,7 +1304,10 @@ void main() {
             parentTransactionId: 'tx-1',
             businessPurpose: BusinessPurpose.advanceSettlement,
             occurredAt: DateTime(2026, 1, 2),
-            primaryAmount: const Money(minorUnits: 2000),
+            primaryAmount: const Money(
+              minorUnits: 2000,
+              currency: Currency.cny,
+            ),
             isExcludedFromStats: false,
             isExcludedFromBudget: false,
             lines: const [
@@ -1289,7 +1316,7 @@ void main() {
                 transactionId: 'self-borne',
                 lineNo: 1,
                 role: TransactionRole.advanceSelfBorne,
-                amount: Money(minorUnits: 2000),
+                amount: Money(minorUnits: 2000, currency: Currency.cny),
               ),
             ],
           ),
@@ -1304,7 +1331,7 @@ void main() {
             lineNo: 9,
             role: TransactionRole.receivable,
             accountId: 'receivable',
-            amount: Money(minorUnits: 8000),
+            amount: Money(minorUnits: 8000, currency: Currency.cny),
           ),
         ],
       );
@@ -1313,7 +1340,7 @@ void main() {
         summary: const AdvanceBusinessActivitySummary(
           scenario: AdvanceScenario.aa,
           trackingMode: AdvanceTrackingMode.itemized,
-          outstanding: Money(minorUnits: 6000),
+          outstanding: Money(minorUnits: 6000, currency: Currency.cny),
           isClosed: false,
           aaPeopleCount: 4,
         ),
@@ -1337,8 +1364,11 @@ void main() {
     test('reimbursement uses received over total copy', () {
       final base = _item(
         businessPurpose: BusinessPurpose.advance,
-        primaryAmount: const Money(minorUnits: 30000),
-        advanceCollectedTotal: const Money(minorUnits: 10000),
+        primaryAmount: const Money(minorUnits: 30000, currency: Currency.cny),
+        advanceCollectedTotal: const Money(
+          minorUnits: 10000,
+          currency: Currency.cny,
+        ),
       );
       final transaction = base.copyWith(
         lines: [
@@ -1349,7 +1379,7 @@ void main() {
             lineNo: 9,
             role: TransactionRole.receivable,
             accountId: 'receivable',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
         ],
       );
@@ -1358,7 +1388,7 @@ void main() {
         summary: const AdvanceBusinessActivitySummary(
           scenario: AdvanceScenario.reimbursement,
           trackingMode: AdvanceTrackingMode.itemized,
-          outstanding: Money(minorUnits: 10000),
+          outstanding: Money(minorUnits: 10000, currency: Currency.cny),
           isClosed: false,
         ),
       );
@@ -1380,9 +1410,9 @@ void main() {
     test('refund reduces the advance receivable shown in progress copy', () {
       final base = _item(
         businessPurpose: BusinessPurpose.advance,
-        primaryAmount: const Money(minorUnits: 60000),
-        refundedTotal: const Money(minorUnits: 30000),
-        advanceCollectedTotal: Money.zero(),
+        primaryAmount: const Money(minorUnits: 60000, currency: Currency.cny),
+        refundedTotal: const Money(minorUnits: 30000, currency: Currency.cny),
+        advanceCollectedTotal: Money.zero(Currency.cny),
       );
       final transaction = base.copyWith(
         lines: [
@@ -1393,7 +1423,7 @@ void main() {
             lineNo: 9,
             role: TransactionRole.receivable,
             accountId: 'receivable',
-            amount: Money(minorUnits: 60000),
+            amount: Money(minorUnits: 60000, currency: Currency.cny),
           ),
         ],
       );
@@ -1402,7 +1432,7 @@ void main() {
         summary: const AdvanceBusinessActivitySummary(
           scenario: AdvanceScenario.reimbursement,
           trackingMode: AdvanceTrackingMode.itemized,
-          outstanding: Money(minorUnits: 30000),
+          outstanding: Money(minorUnits: 30000, currency: Currency.cny),
           isClosed: false,
         ),
       );
@@ -1426,7 +1456,7 @@ void main() {
         summary: const AdvanceBusinessActivitySummary(
           scenario: AdvanceScenario.aa,
           trackingMode: AdvanceTrackingMode.account,
-          outstanding: Money(minorUnits: 8000),
+          outstanding: Money(minorUnits: 8000, currency: Currency.cny),
           isClosed: false,
           aaPeopleCount: 4,
         ),
@@ -1446,7 +1476,7 @@ void main() {
         summary: const AdvanceBusinessActivitySummary(
           scenario: AdvanceScenario.reimbursement,
           trackingMode: AdvanceTrackingMode.account,
-          outstanding: Money(minorUnits: 8000),
+          outstanding: Money(minorUnits: 8000, currency: Currency.cny),
           isClosed: false,
         ),
       );
@@ -1515,7 +1545,7 @@ TransactionReadModel _item({
   String id = 'tx-1',
   DateTime? occurredAt,
   BusinessPurpose businessPurpose = BusinessPurpose.dailyExpense,
-  Money primaryAmount = const Money(minorUnits: 1234),
+  Money primaryAmount = const Money(minorUnits: 1234, currency: Currency.cny),
   bool isExcludedFromStats = false,
   Money? refundedTotal,
   Money? advanceCollectedTotal,
@@ -1544,13 +1574,18 @@ TransactionReadModel _item({
           (refundedTotal != null || advanceCollectedTotal != null)
       ? AdvanceSummary(
           advanceAmount: primaryAmount,
-          refundedAmount: refundedTotal ?? Money.zero(),
-          receivedAmount: advanceCollectedTotal ?? Money.zero(),
+          refundedAmount: refundedTotal ?? Money.zero(Currency.cny),
+          receivedAmount: advanceCollectedTotal ?? Money.zero(Currency.cny),
           outstanding:
               primaryAmount -
-              (refundedTotal ?? Money.zero()) -
-              (advanceCollectedTotal ?? Money.zero()),
+              (refundedTotal ?? Money.zero(Currency.cny)) -
+              (advanceCollectedTotal ?? Money.zero(Currency.cny)),
           isClosed: false,
+          advanceRefundedAmount: const Money(
+            minorUnits: 0,
+            currency: Currency.cny,
+          ),
+          gapAmount: const Money(minorUnits: 0, currency: Currency.cny),
         )
       : null;
   return TransactionReadModel(
@@ -1621,13 +1656,16 @@ TransactionReadModel _item({
         {
           'food': TransactionAccountImpact(
             debitAmount: primaryAmount,
-            creditAmount: Money.zero(),
+            creditAmount: Money.zero(Currency.cny),
             netChange: primaryAmount,
           ),
           'cash': TransactionAccountImpact(
-            debitAmount: Money.zero(),
+            debitAmount: Money.zero(Currency.cny),
             creditAmount: primaryAmount,
-            netChange: Money(minorUnits: -primaryAmount.minorUnits),
+            netChange: Money(
+              minorUnits: -primaryAmount.minorUnits,
+              currency: Currency.cny,
+            ),
           ),
         },
     children: [
@@ -1712,6 +1750,6 @@ Account _account(
     name: name,
     type: type,
     iconKey: iconKey,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }

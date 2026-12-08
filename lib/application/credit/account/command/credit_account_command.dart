@@ -10,7 +10,7 @@ class CreateCreditLiabilityAccountCommand {
     this.transactionBookId,
     required this.name,
     required this.kind,
-    this.openingBalance = const Money(minorUnits: 0),
+    required this.openingBalance,
     this.creditLimit,
     this.billingDay,
     this.repaymentDay,

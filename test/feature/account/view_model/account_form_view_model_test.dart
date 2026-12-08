@@ -156,7 +156,7 @@ void main() {
           id: 'account-1',
           name: '原始名称',
           kind: AccountProfileKind.fund,
-          balance: const Money(minorUnits: 100),
+          balance: const Money(minorUnits: 100, currency: Currency.cny),
           iconKey: AccountProfileKind.fund.iconKey,
           isArchived: false,
         );
@@ -164,7 +164,7 @@ void main() {
           id: 'account-1',
           name: '外部更新名称',
           kind: AccountProfileKind.fund,
-          balance: const Money(minorUnits: 200),
+          balance: const Money(minorUnits: 200, currency: Currency.cny),
           iconKey: 'external-icon',
           isArchived: false,
         );
@@ -235,7 +235,10 @@ void main() {
         initialAssetViewGroupIdForProfile(AccountProfileKind.fund),
       );
       expect(command.type, AccountType.asset);
-      expect(command.openingBalance, const Money(minorUnits: 1234));
+      expect(
+        command.openingBalance,
+        const Money(minorUnits: 1234, currency: Currency.cny),
+      );
       expect(command.note, 'daily account');
       expect(command.iconKey, 'builtin:account:rounded-line:bank-account');
     });
@@ -291,7 +294,10 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       final command = creditAppService.createCommands.single;
       expect(command.kind, CreditLiabilityAccountKind.credit);
-      expect(command.creditLimit, const Money(minorUnits: 100000));
+      expect(
+        command.creditLimit,
+        const Money(minorUnits: 100000, currency: Currency.cny),
+      );
       expect(command.billingDay, 5);
       expect(command.repaymentDay, 25);
       expect(command.iconKey, 'builtin:account:rounded-line:cmb_credit_card');
@@ -317,7 +323,10 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       final command = creditAppService.createCommands.single;
       expect(command.kind, CreditLiabilityAccountKind.loan);
-      expect(command.creditLimit, const Money(minorUnits: 300000));
+      expect(
+        command.creditLimit,
+        const Money(minorUnits: 300000, currency: Currency.cny),
+      );
       expect(command.billingDay, isNull);
       expect(command.repaymentDay, isNull);
     });
@@ -328,7 +337,7 @@ void main() {
         id: 'account-1',
         name: 'Old',
         kind: AccountProfileKind.fund,
-        balance: const Money(minorUnits: 1000),
+        balance: const Money(minorUnits: 1000, currency: Currency.cny),
         iconKey: AccountProfileKind.fund.iconKey,
         isArchived: false,
       );
@@ -356,7 +365,10 @@ void main() {
       final command = service.editCommands.single;
       expect(command.id, 'account-1');
       expect(command.name, 'New');
-      expect(command.targetBalance, const Money(minorUnits: 2000));
+      expect(
+        command.targetBalance,
+        const Money(minorUnits: 2000, currency: Currency.cny),
+      );
     });
 
     test(
@@ -367,11 +379,11 @@ void main() {
           id: 'credit-1',
           name: '信用卡',
           kind: AccountProfileKind.credit,
-          balance: const Money(minorUnits: 250000),
+          balance: const Money(minorUnits: 250000, currency: Currency.cny),
           iconKey: 'custom-credit',
           isArchived: false,
           note: '账单账户',
-          creditLimit: const Money(minorUnits: 1000000),
+          creditLimit: const Money(minorUnits: 1000000, currency: Currency.cny),
           billingDay: 5,
           repaymentDay: 20,
           billingDayToNext: false,
@@ -406,12 +418,15 @@ void main() {
         expect(command.accountId, 'credit-1');
         expect(
           command.creditLimit.applyTo(null),
-          const Money(minorUnits: 1000000),
+          const Money(minorUnits: 1000000, currency: Currency.cny),
         );
         expect(command.billingDay.applyTo(null), 5);
         expect(command.repaymentDay.applyTo(null), 20);
         expect(command.billingDayToNext, false);
-        expect(command.targetBalance, const Money(minorUnits: 250000));
+        expect(
+          command.targetBalance,
+          const Money(minorUnits: 250000, currency: Currency.cny),
+        );
       },
     );
 
@@ -553,7 +568,7 @@ class _FakeCreditAccountAppService implements CreditAccountAppService {
     createCommands.add(command);
     return const CreditLedgerAccountSnapshot(
       id: 'credit-created',
-      balance: Money(minorUnits: 0),
+      balance: Money(minorUnits: 0, currency: Currency.cny),
       isArchived: false,
     );
   }
@@ -572,7 +587,7 @@ class _FakeCreditAccountAppService implements CreditAccountAppService {
 Account _account(
   String id, {
   String? name,
-  Money balance = const Money(minorUnits: 0),
+  Money balance = const Money(minorUnits: 0, currency: Currency.cny),
 }) {
   return Account(
     id: id,

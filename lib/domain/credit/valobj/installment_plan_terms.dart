@@ -74,7 +74,7 @@ class AmortizingStage extends InstallmentStage {
     this.tailDifference = TailDifferencePolicy.lastPeriod,
     this.accrual = InterestAccrualMethod.monthly,
     this.endPrincipal,
-    this.fee = const Money(minorUnits: 0),
+    required this.fee,
     this.installmentAmount = const EqualInstallmentAmount.nominalRate(),
   });
 

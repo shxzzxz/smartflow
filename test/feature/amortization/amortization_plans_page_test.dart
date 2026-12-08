@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,13 +25,13 @@ void main() {
       deferralAccountId: 'prepaid',
       fundingAllocations: singleAllocation(
         accountId: 'cash',
-        amount: const Money(minorUnits: 300000),
+        amount: const Money(minorUnits: 300000, currency: Currency.cny),
       ),
       categoryAllocations: singleAllocation(
         accountId: 'rent',
-        amount: const Money(minorUnits: 300000),
+        amount: const Money(minorUnits: 300000, currency: Currency.cny),
       ),
-      originalAmount: const Money(minorUnits: 300000),
+      originalAmount: const Money(minorUnits: 300000, currency: Currency.cny),
       cadenceUnit: AmortizationCadenceUnit.monthly,
       cadenceInterval: 1,
       firstRecognitionAt: DateTime(2026, 1, 31),
@@ -110,6 +111,6 @@ Account _account(
     name: name,
     type: type,
     subtype: subtype,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }

@@ -80,8 +80,8 @@ class YimuBillFileHandler implements YimuFileHandler {
                 fieldName: '金额',
                 required: true,
               ) ??
-              Money.zero())
-        : Money.zero();
+              Money.zero(Currency.cny))
+        : Money.zero(Currency.cny);
     final hasAdvanceFields =
         kind == '支出' && _hasText(row, '报销账户', '报销金额', '报销明细');
     Money? refundAmount;

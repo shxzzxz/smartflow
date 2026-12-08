@@ -46,6 +46,7 @@ class StatisticsComparisonSection extends ConsumerWidget {
         comparisonDailySummaries: comparison.dailySummaries,
         metric: control.comparisonMetric,
         comparisonLabel: comparison.label,
+        currency: comparison.cashflow.income.currency,
       ),
       expandedChartBuilder: (height) => StatisticsComparisonTrendChart(
         from: cashflow.from,
@@ -57,6 +58,7 @@ class StatisticsComparisonSection extends ConsumerWidget {
         metric: control.comparisonMetric,
         comparisonLabel: comparison.label,
         height: height,
+        currency: comparison.cashflow.income.currency,
       ),
     );
   }

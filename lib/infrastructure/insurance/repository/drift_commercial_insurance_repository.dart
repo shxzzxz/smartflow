@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/money/money.dart';
@@ -73,8 +74,14 @@ class DriftCommercialInsuranceRepository
               coverageAmountMinor: Value(
                 insurance.coverageAmount?.amount?.minorUnits,
               ),
+              coverageCurrencyCode: Value(
+                insurance.coverageAmount?.amount?.currency.code,
+              ),
               premiumAmountMinor: Value(
                 insurance.premiumPlan?.amount?.minorUnits,
+              ),
+              premiumCurrencyCode: Value(
+                insurance.premiumPlan?.amount?.currency.code,
               ),
               premiumFrequency: Value(insurance.premiumPlan?.frequency),
               coverageAmountDescription: Value(
@@ -285,14 +292,20 @@ class DriftCommercialInsuranceRepository
               : CoverageAmount(
                   amount: row.coverageAmountMinor == null
                       ? null
-                      : Money(minorUnits: row.coverageAmountMinor!),
+                      : Money(
+                          minorUnits: row.coverageAmountMinor!,
+                          currency: Currency.parse(row.coverageCurrencyCode!),
+                        ),
                 ),
           premiumPlan: row.premiumFrequency == null
               ? null
               : PremiumPlan(
                   amount: row.premiumAmountMinor == null
                       ? null
-                      : Money(minorUnits: row.premiumAmountMinor!),
+                      : Money(
+                          minorUnits: row.premiumAmountMinor!,
+                          currency: Currency.parse(row.premiumCurrencyCode!),
+                        ),
                   frequency: row.premiumFrequency!,
                   termCount: row.premiumTermCount,
                 ),

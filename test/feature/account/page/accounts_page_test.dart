@@ -46,11 +46,11 @@ void main() {
         accounts: [_fundAccount(), zeroJpy],
         statistics: const AssetViewValuation(
           baseCurrency: Currency.cny,
-          assets: Money(minorUnits: 12345),
-          liabilities: Money(minorUnits: 0),
+          assets: Money(minorUnits: 12345, currency: Currency.cny),
+          liabilities: Money(minorUnits: 0, currency: Currency.cny),
           accountNetValues: {
-            'fund-1': Money(minorUnits: 12345),
-            'jpy': Money(minorUnits: 0),
+            'fund-1': Money(minorUnits: 12345, currency: Currency.cny),
+            'jpy': Money(minorUnits: 0, currency: Currency.cny),
           },
         ),
       ),
@@ -59,7 +59,10 @@ void main() {
     final section = tester.widget<AccountSectionCard>(
       find.byType(AccountSectionCard),
     );
-    expect(section.valuationTotal, const Money(minorUnits: 12345));
+    expect(
+      section.valuationTotal,
+      const Money(minorUnits: 12345, currency: Currency.cny),
+    );
     expect(find.text('+123.45'), findsOneWidget);
   });
 
@@ -495,7 +498,7 @@ AccountView _fundAccount() {
     id: 'fund-1',
     name: '招行储蓄卡',
     kind: AccountProfileKind.fund,
-    balance: Money(minorUnits: 10000),
+    balance: Money(minorUnits: 10000, currency: Currency.cny),
     iconKey: null,
     isArchived: false,
   );
@@ -506,7 +509,7 @@ AccountView _creditAccount() {
     id: 'credit-1',
     name: '招行信用卡',
     kind: AccountProfileKind.credit,
-    balance: Money(minorUnits: 5000),
+    balance: Money(minorUnits: 5000, currency: Currency.cny),
     iconKey: null,
     isArchived: false,
     billingDay: 1,
@@ -519,7 +522,7 @@ AccountView _secondFundAccount() {
     id: 'fund-2',
     name: '另一张储蓄卡',
     kind: AccountProfileKind.fund,
-    balance: Money(minorUnits: 20000),
+    balance: Money(minorUnits: 20000, currency: Currency.cny),
     iconKey: null,
     isArchived: false,
   );
@@ -530,7 +533,7 @@ AccountView _largeFundAccount() {
     id: 'fund-large',
     name: '大额资金账户',
     kind: AccountProfileKind.fund,
-    balance: Money(minorUnits: 900000000000000000),
+    balance: Money(minorUnits: 900000000000000000, currency: Currency.cny),
     iconKey: null,
     isArchived: false,
   );
@@ -541,7 +544,7 @@ AccountView _archivedCreditAccount() {
     id: 'archived-credit-1',
     name: '已归档招行信用卡',
     kind: AccountProfileKind.credit,
-    balance: Money(minorUnits: 5000),
+    balance: Money(minorUnits: 5000, currency: Currency.cny),
     iconKey: null,
     isArchived: true,
     billingDay: 1,
@@ -584,8 +587,8 @@ Widget _buildAccountsPageApp({
         statistics ??
         AssetViewValuation(
           baseCurrency: Currency.cny,
-          assets: Money(minorUnits: -1700),
-          liabilities: Money(minorUnits: 32772),
+          assets: Money(minorUnits: -1700, currency: Currency.cny),
+          liabilities: Money(minorUnits: 32772, currency: Currency.cny),
           accountNetValues: {
             for (final account in accounts)
               account.id: account.isLiability
@@ -617,12 +620,12 @@ Widget _buildAccountsPageApp({
         (ref) => Stream.value(
           const BalanceSheetComparison(
             current: BalanceSheetSnapshot(
-              assets: Money(minorUnits: -1700),
-              liabilities: Money(minorUnits: 32772),
+              assets: Money(minorUnits: -1700, currency: Currency.cny),
+              liabilities: Money(minorUnits: 32772, currency: Currency.cny),
             ),
             previous: BalanceSheetSnapshot(
-              assets: Money(minorUnits: -2000),
-              liabilities: Money(minorUnits: 30000),
+              assets: Money(minorUnits: -2000, currency: Currency.cny),
+              liabilities: Money(minorUnits: 30000, currency: Currency.cny),
             ),
           ),
         ),

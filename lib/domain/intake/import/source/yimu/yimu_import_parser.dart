@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
 import 'dart:convert';
 

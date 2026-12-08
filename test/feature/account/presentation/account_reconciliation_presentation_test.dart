@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -60,7 +61,7 @@ void main() {
       reconciliation: state,
       accountId: 'cash',
       accountLookup: AccountLookup(_accounts),
-      expectedBalance: const Money(minorUnits: 10000),
+      expectedBalance: const Money(minorUnits: 10000, currency: Currency.cny),
     );
 
     expect(groups.map((group) => group.date), [
@@ -92,7 +93,10 @@ TransactionFeedEntry _entry(String id, DateTime occurredAt, int deltaMinor) {
       id: id,
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: occurredAt,
-      primaryAmount: Money(minorUnits: deltaMinor.abs()),
+      primaryAmount: Money(
+        minorUnits: deltaMinor.abs(),
+        currency: Currency.cny,
+      ),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       lines: [
@@ -102,7 +106,7 @@ TransactionFeedEntry _entry(String id, DateTime occurredAt, int deltaMinor) {
           lineNo: 1,
           role: TransactionRole.category,
           accountId: 'food',
-          amount: Money(minorUnits: deltaMinor.abs()),
+          amount: Money(minorUnits: deltaMinor.abs(), currency: Currency.cny),
         ),
         TransactionLine(
           id: '$id-settlement',
@@ -110,14 +114,20 @@ TransactionFeedEntry _entry(String id, DateTime occurredAt, int deltaMinor) {
           lineNo: 2,
           role: TransactionRole.settlementOut,
           accountId: 'cash',
-          amount: Money(minorUnits: deltaMinor.abs()),
+          amount: Money(minorUnits: deltaMinor.abs(), currency: Currency.cny),
         ),
       ],
       impactsByAccountId: {
         'cash': TransactionAccountImpact(
-          debitAmount: Money(minorUnits: deltaMinor > 0 ? deltaMinor : 0),
-          creditAmount: Money(minorUnits: deltaMinor < 0 ? -deltaMinor : 0),
-          netChange: Money(minorUnits: deltaMinor),
+          debitAmount: Money(
+            minorUnits: deltaMinor > 0 ? deltaMinor : 0,
+            currency: Currency.cny,
+          ),
+          creditAmount: Money(
+            minorUnits: deltaMinor < 0 ? -deltaMinor : 0,
+            currency: Currency.cny,
+          ),
+          netChange: Money(minorUnits: deltaMinor, currency: Currency.cny),
         ),
       },
     ),
@@ -129,12 +139,12 @@ final _accounts = <String, Account>{
     id: 'cash',
     name: '现金',
     type: AccountType.asset,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   ),
   'food': Account(
     id: 'food',
     name: '餐饮',
     type: AccountType.expense,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   ),
 };

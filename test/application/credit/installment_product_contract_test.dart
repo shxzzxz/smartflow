@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../helper/seed_currency_account.dart';
 import '../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
@@ -167,6 +168,7 @@ void main() {
                   period: InterestRatePeriod.annual,
                 ),
                 floatingRate: rule,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
           ],
@@ -297,6 +299,7 @@ void main() {
                 ppm: 12000,
                 period: InterestRatePeriod.annual,
               ),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ),
           InstallmentContractStage(
@@ -307,6 +310,7 @@ void main() {
                 firstDate: DateTime(2026, 4),
                 count: 2,
               ),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ),
         ],
@@ -427,7 +431,7 @@ CreateDisbursementInstallmentCommand _command(
   bookingRates: testBookingRates(),
   name: name,
   liabilityAccountId: 'loan-account',
-  principal: Money(minorUnits: principal),
+  principal: Money(minorUnits: principal, currency: Currency.cny),
   borrowingAt: DateTime(2026),
   stageTerms: InstallmentContractTerms(
     stages: [
@@ -438,6 +442,7 @@ CreateDisbursementInstallmentCommand _command(
           dates: IntervalRepaymentDates(firstDate: DateTime(2026, 2), count: 2),
           rate: InterestRate(ppm: rate, period: InterestRatePeriod.annual),
           floatingRate: floatingRate,
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ),
     ],

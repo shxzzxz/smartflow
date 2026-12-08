@@ -32,7 +32,7 @@ void main() {
           _entry('cash', EntryDirection.credit),
           _entry('food', EntryDirection.debit),
         ],
-        refundedTotal: const Money(minorUnits: 500),
+        refundedTotal: const Money(minorUnits: 500, currency: Currency.cny),
       );
       final container = _container(detail: detail);
 
@@ -79,39 +79,45 @@ void main() {
         expect(command.settlementAllocations!.single.accountId, 'bank');
         expect(
           command.settlementAllocations!.single.amount,
-          const Money(minorUnits: 10000),
+          const Money(minorUnits: 10000, currency: Currency.cny),
         );
       },
     );
 
-    test('filters detail account choices to the current account currency', () async {
-      final editService = _FakeTransactionEditAppService();
-      final container = _container(
-        detail: _detail(purpose: BusinessPurpose.dailyExpense),
-        editService: editService,
-        additionalAccounts: {
-          'usd-bank': _account('usd-bank', '美元账户', currency: Currency.usd),
-        },
-      );
-      await _readState(container);
-      final notifier = container.read(
-        transactionDetailViewModelProvider('tx-1').notifier,
-      );
+    test(
+      'filters detail account choices to the current account currency',
+      () async {
+        final editService = _FakeTransactionEditAppService();
+        final container = _container(
+          detail: _detail(purpose: BusinessPurpose.dailyExpense),
+          editService: editService,
+          additionalAccounts: {
+            'usd-bank': _account('usd-bank', '美元账户', currency: Currency.usd),
+          },
+        );
+        await _readState(container);
+        final notifier = container.read(
+          transactionDetailViewModelProvider('tx-1').notifier,
+        );
 
-      final options = await notifier.accountOptions(
-        AccountSelectionPurpose.expenseSettlement,
-        currentAccountId: 'cash',
-      );
-      expect(options.map((account) => account.id), isNot(contains('usd-bank')));
+        final options = await notifier.accountOptions(
+          AccountSelectionPurpose.expenseSettlement,
+          currentAccountId: 'cash',
+        );
+        expect(
+          options.map((account) => account.id),
+          isNot(contains('usd-bank')),
+        );
 
-      final outcome = await notifier.changeAccount(
-        AccountSelectionPurpose.expenseSettlement,
-        'usd-bank',
-        currentAccountId: 'cash',
-      );
-      expect(outcome, isA<UiActionFailure<void>>());
-      expect(editService.expenseCommands, isEmpty);
-    });
+        final outcome = await notifier.changeAccount(
+          AccountSelectionPurpose.expenseSettlement,
+          'usd-bank',
+          currentAccountId: 'cash',
+        );
+        expect(outcome, isA<UiActionFailure<void>>());
+        expect(editService.expenseCommands, isEmpty);
+      },
+    );
 
     test('updates tags through the common transaction capability', () async {
       final update = _FakeTransactionUpdateAppService();
@@ -161,7 +167,7 @@ void main() {
         expect(command.settlementAllocations?.single.accountId, 'bank');
         expect(
           command.settlementAllocations?.single.amount,
-          const Money(minorUnits: 10000),
+          const Money(minorUnits: 10000, currency: Currency.cny),
         );
       },
     );
@@ -491,7 +497,10 @@ void main() {
           _ => editing.closeCommands.single.settlementAllocations!,
         };
         expect(allocations.single.accountId, 'bank');
-        expect(allocations.single.amount, const Money(minorUnits: 10000));
+        expect(
+          allocations.single.amount,
+          const Money(minorUnits: 10000, currency: Currency.cny),
+        );
       });
     }
 
@@ -782,10 +791,13 @@ void main() {
           _entry('food', EntryDirection.debit),
         ],
         advanceSummary: const AdvanceSummary(
-          advanceAmount: Money(minorUnits: 10000),
-          receivedAmount: Money(minorUnits: 3000),
-          outstanding: Money(minorUnits: 7000),
+          advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+          receivedAmount: Money(minorUnits: 3000, currency: Currency.cny),
+          outstanding: Money(minorUnits: 7000, currency: Currency.cny),
           isClosed: false,
+          refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          gapAmount: Money(minorUnits: 0, currency: Currency.cny),
         ),
       );
       final container = _container(
@@ -798,7 +810,7 @@ void main() {
           .read(transactionDetailViewModelProvider('tx-1').notifier)
           .submitAdvance(
             AdvanceSubmitInput(
-              amount: const Money(minorUnits: 7000),
+              amount: const Money(minorUnits: 7000, currency: Currency.cny),
               receiveAccountId: 'bank',
               occurredAt: DateTime(2026, 1, 2, 9),
               settleAdvance: true,
@@ -811,7 +823,10 @@ void main() {
       expect(command.advanceTransactionId, 'tx-1');
       expect(command.receivableAccountId, 'company');
       expect(command.settlementAllocations.single.accountId, 'bank');
-      expect(command.actualReceivedAmount, const Money(minorUnits: 7000));
+      expect(
+        command.actualReceivedAmount,
+        const Money(minorUnits: 7000, currency: Currency.cny),
+      );
       expect(command.note, 'done');
     });
 
@@ -827,20 +842,23 @@ void main() {
             _entry('food', EntryDirection.debit),
           ],
           refundSummary: const RefundSummary(
-            refundedTotal: Money(minorUnits: 0),
+            refundedTotal: Money(minorUnits: 0, currency: Currency.cny),
             originalCategoryAllocations: [
               AccountAmountAllocation(
                 accountId: 'food',
-                amount: Money(minorUnits: 10000),
+                amount: Money(minorUnits: 10000, currency: Currency.cny),
               ),
             ],
             refundedCategoryAllocations: [],
           ),
           advanceSummary: const AdvanceSummary(
-            advanceAmount: Money(minorUnits: 10000),
-            receivedAmount: Money(minorUnits: 0),
-            outstanding: Money(minorUnits: 7000),
+            advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+            receivedAmount: Money(minorUnits: 0, currency: Currency.cny),
+            outstanding: Money(minorUnits: 7000, currency: Currency.cny),
             isClosed: false,
+            refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+            advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+            gapAmount: Money(minorUnits: 0, currency: Currency.cny),
           ),
         );
         final container = _container(
@@ -853,7 +871,7 @@ void main() {
             .read(transactionDetailViewModelProvider('tx-1').notifier)
             .submitAdvance(
               AdvanceSubmitInput(
-                amount: const Money(minorUnits: 6000),
+                amount: const Money(minorUnits: 6000, currency: Currency.cny),
                 receiveAccountId: 'bank',
                 occurredAt: DateTime(2026, 1, 2, 9),
                 settleAdvance: true,
@@ -866,7 +884,7 @@ void main() {
         expect(command.gapExpenseAllocations.single.accountId, 'food');
         expect(
           command.gapExpenseAllocations.single.amount,
-          const Money(minorUnits: 1000),
+          const Money(minorUnits: 1000, currency: Currency.cny),
         );
       },
     );
@@ -1183,7 +1201,7 @@ TransactionReadModel _detail({
       parentTransactionId: parentTransactionId,
       businessPurpose: purpose,
       occurredAt: DateTime(2026, 1, 1, 8),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -1258,7 +1276,7 @@ Entry _entry(String accountId, EntryDirection direction) {
     transactionId: 'tx-1',
     accountId: accountId,
     direction: direction,
-    amount: const Money(minorUnits: 10000),
+    amount: const Money(minorUnits: 10000, currency: Currency.cny),
   );
 }
 
@@ -1642,7 +1660,7 @@ class _FakeConsumptionInstallmentAppService
     createCommands.add(command);
     return ConsumptionInstallmentRefundResult(
       refundTransactionId: 'refund-1',
-      principalReduction: Money.zero(),
+      principalReduction: Money.zero(Currency.cny),
     );
   }
 
@@ -1653,7 +1671,7 @@ class _FakeConsumptionInstallmentAppService
     editCommands.add(command);
     return ConsumptionInstallmentRefundResult(
       refundTransactionId: command.transactionId,
-      principalReduction: Money.zero(),
+      principalReduction: Money.zero(Currency.cny),
     );
   }
 
@@ -1662,7 +1680,7 @@ class _FakeConsumptionInstallmentAppService
     required String contractId,
     required DateTime refundDate,
     String? excludedRefundTransactionId,
-  }) async => Money.zero();
+  }) async => Money.zero(Currency.cny);
 
   @override
   Future<void> deleteRefund(
@@ -1688,7 +1706,7 @@ const _advanceLines = [
     lineNo: 1,
     role: TransactionRole.advanceExpenseCategory,
     accountId: 'food',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-out',
@@ -1696,7 +1714,7 @@ const _advanceLines = [
     lineNo: 2,
     role: TransactionRole.settlementOut,
     accountId: 'cash',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-receivable',
@@ -1704,6 +1722,6 @@ const _advanceLines = [
     lineNo: 3,
     role: TransactionRole.receivable,
     accountId: 'company',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
 ];

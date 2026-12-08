@@ -390,6 +390,7 @@ class _TransactionFormContentState
                                     value,
                                     currency: unit,
                                   ),
+                              currency: unit,
                             ),
                             const SizedBox(height: AppSpacing.space8),
                             _MainTransferAdjustmentTile(
@@ -404,6 +405,7 @@ class _TransactionFormContentState
                                     amountText: _amountController.text,
                                     feeText: _feeController.text,
                                   ),
+                              currency: unit,
                             ),
                           ],
                         ),
@@ -569,6 +571,7 @@ class _TransactionFormContentState
                           amountController: _amountController,
                           feeController: _feeController,
                           discountController: _discountController,
+                          currency: unit,
                         ),
                       if (formState.mode == TransactionFormMode.expense &&
                           formState.expenseScene.isAdvance &&
@@ -840,7 +843,14 @@ class _TransactionFormContentState
 
   void _setCategoryAllocations(List<AccountAmountAllocation> allocations) {
     ref.read(_formProvider.notifier).setCategoryAllocations(allocations);
-    final total = sumAllocations(allocations);
+    if (allocations.isEmpty) {
+      syncTextControllerText(_amountController, '');
+      return;
+    }
+    final total = sumAllocations(
+      allocations,
+      currency: widget.formState.originalCurrency,
+    );
     syncTextControllerText(
       _amountController,
       total.minorUnits == 0
@@ -904,7 +914,12 @@ class _TransactionFormContentState
       );
       return;
     }
-    final total = sumAllocations(formState.categoryAllocations);
+    final total = formState.categoryAllocations.isEmpty
+        ? Money.zero(formState.originalCurrency)
+        : sumAllocations(
+            formState.categoryAllocations,
+            currency: formState.originalCurrency,
+          );
     syncTextControllerText(
       _amountController,
       total.minorUnits == 0

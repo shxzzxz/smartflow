@@ -72,7 +72,9 @@ void main() {
             ],
           );
           final prefill = TransactionFormPrefill(
-            amount: hasAmount ? Money.parse('10') : null,
+            amount: hasAmount
+                ? Money.parse('10', currency: Currency.cny)
+                : null,
             occurredAt: DateTime(2026, 12, 7),
             note: '',
             reviewMessage: '',
@@ -136,7 +138,7 @@ void main() {
             TransactionFormMode.income => posting.incomeCommands.single.amount,
             _ => posting.transferCommands.single.amount,
           };
-          expect(amount, Money.parse('10'));
+          expect(amount, Money.parse('10', currency: Currency.cny));
         },
       );
     }
@@ -152,7 +154,7 @@ void main() {
       );
       final provider = transactionFormViewModelProvider(
         prefill: TransactionFormPrefill(
-          amount: Money.parse('10'),
+          amount: Money.parse('10', currency: Currency.cny),
           occurredAt: DateTime(2026, 12, 7),
           note: '',
           reviewMessage: '',
@@ -287,6 +289,7 @@ void main() {
                 lastDate: DateTime(2026, 3, 1),
                 method: InstallmentRepaymentMethod.equalPrincipal,
                 accrual: InterestAccrualMethod.monthly,
+                currency: Currency.cny,
               ),
             ),
           );
@@ -395,7 +398,10 @@ void main() {
           await model.submit(amountText: '28.50', noteText: '示例图书'),
           isA<SubmitSuccess>(),
         );
-        expect(service.createSceneCommands.single.amount, Money.parse('28.50'));
+        expect(
+          service.createSceneCommands.single.amount,
+          Money.parse('28.50', currency: Currency.cny),
+        );
       },
     );
 
@@ -411,7 +417,7 @@ void main() {
           ],
         );
         final prefill = TransactionFormPrefill(
-          amount: Money.parse('12.35'),
+          amount: Money.parse('12.35', currency: Currency.cny),
           occurredAt: DateTime(2026, 3, 4),
           note: '示例图书',
           reviewMessage: '请核对',
@@ -434,7 +440,10 @@ void main() {
           noteText: '修正后的备注',
         );
         expect(result, isA<SubmitSuccess>());
-        expect(service.createSceneCommands.single.amount, Money.parse('14.00'));
+        expect(
+          service.createSceneCommands.single.amount,
+          Money.parse('14.00', currency: Currency.cny),
+        );
         expect(service.createSceneCommands.single.note, '修正后的备注');
         expect(
           service.createSceneCommands.single.occurredAt,
@@ -452,7 +461,7 @@ void main() {
             settlementAccounts: [_account('cash'), _account('bank')],
           );
           final prefill = TransactionFormPrefill(
-            amount: Money.parse('465.75'),
+            amount: Money.parse('465.75', currency: Currency.cny),
             occurredAt: DateTime(2026, 4, 5),
             note: '',
             reviewMessage: '',
@@ -495,7 +504,7 @@ void main() {
           ],
         );
         final prefill = TransactionFormPrefill(
-          amount: Money.parse('12.35'),
+          amount: Money.parse('12.35', currency: Currency.cny),
           occurredAt: DateTime(2026, 3, 4, 12, 5),
           note: '示例图书',
           reviewMessage: '请核对',
@@ -534,7 +543,7 @@ void main() {
           ],
         );
         final prefill = TransactionFormPrefill(
-          amount: Money.parse('12.35'),
+          amount: Money.parse('12.35', currency: Currency.cny),
           occurredAt: DateTime(2026, 3, 4),
           note: '',
           reviewMessage: '',
@@ -761,7 +770,7 @@ void main() {
           parentTransactionId: 'parent',
           businessPurpose: BusinessPurpose.refund,
           occurredAt: DateTime(2026, 7, 23),
-          primaryAmount: const Money(minorUnits: 1000),
+          primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
           isExcludedFromStats: false,
           isExcludedFromBudget: false,
           sourceKind: SourceKind.manual,
@@ -789,7 +798,7 @@ void main() {
           id: 'income-1',
           businessPurpose: BusinessPurpose.dailyIncome,
           occurredAt: DateTime(2026, 1, 2),
-          primaryAmount: const Money(minorUnits: 1000),
+          primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
           isExcludedFromStats: false,
           isExcludedFromBudget: false,
           sourceKind: SourceKind.manual,
@@ -802,7 +811,7 @@ void main() {
             lineNo: 1,
             role: TransactionRole.category,
             accountId: 'salary',
-            amount: Money(minorUnits: 700),
+            amount: Money(minorUnits: 700, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'bonus',
@@ -810,7 +819,7 @@ void main() {
             lineNo: 2,
             role: TransactionRole.category,
             accountId: 'bonus',
-            amount: Money(minorUnits: 300),
+            amount: Money(minorUnits: 300, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'bank',
@@ -818,7 +827,7 @@ void main() {
             lineNo: 3,
             role: TransactionRole.settlementIn,
             accountId: 'bank',
-            amount: Money(minorUnits: 600),
+            amount: Money(minorUnits: 600, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'cash',
@@ -826,7 +835,7 @@ void main() {
             lineNo: 4,
             role: TransactionRole.settlementIn,
             accountId: 'cash',
-            amount: Money(minorUnits: 400),
+            amount: Money(minorUnits: 400, currency: Currency.cny),
           ),
         ],
       );
@@ -887,7 +896,10 @@ void main() {
       expect(container.read(_provider()).requireValue!.submitting, false);
       final command = orchestration.createSceneCommands.single;
       expect(command.target, isA<OrdinaryExpenseSceneTarget>());
-      expect(command.amount, const Money(minorUnits: 1234));
+      expect(
+        command.amount,
+        const Money(minorUnits: 1234, currency: Currency.cny),
+      );
       expect(command.settlementAllocations.single.accountId, 'cash');
       expect(command.categoryAllocations.single.accountId, 'lunch');
       expect(command.occurredAt, DateTime(2026, 1, 2, 8, 30));
@@ -927,29 +939,35 @@ void main() {
           lastDate: DateTime(2027, 1, 1),
           method: InstallmentRepaymentMethod.equalInstallment,
           accrual: InterestAccrualMethod.monthly,
+          currency: Currency.cny,
         );
 
         viewModel
           ..setExpenseScene(TransactionExpenseScene.consumptionInstallment)
           ..setExpenseCategory(rootId: 'food', categoryId: 'food')
-          ..useAllocatedEntry(const Money(minorUnits: 5000))
+          ..useAllocatedEntry(
+            const Money(minorUnits: 5000, currency: Currency.cny),
+          )
           ..setSettlementAllocations(const [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money(minorUnits: 1000),
+              amount: Money(minorUnits: 1000, currency: Currency.cny),
             ),
             AccountAmountAllocation(
               accountId: 'credit',
-              amount: Money(minorUnits: 4000),
+              amount: Money(minorUnits: 4000, currency: Currency.cny),
             ),
           ])
           ..setExcludeStats(true)
           ..setExcludeBudget(true);
 
         final linkedTotal = viewModel.applyConsumptionInstallmentAmount(
-          const Money(minorUnits: 4500),
+          const Money(minorUnits: 4500, currency: Currency.cny),
         );
-        expect(linkedTotal, const Money(minorUnits: 5500));
+        expect(
+          linkedTotal,
+          const Money(minorUnits: 5500, currency: Currency.cny),
+        );
 
         final outcome = await viewModel.submit(
           amountText: '55.00',
@@ -963,7 +981,10 @@ void main() {
         expect(outcome, isA<SubmitSuccess>());
         final command = installmentService.consumptionCommands.single;
         expect(command.liabilityAccountId, 'credit');
-        expect(command.amount, const Money(minorUnits: 5500));
+        expect(
+          command.amount,
+          const Money(minorUnits: 5500, currency: Currency.cny),
+        );
         expect(command.categoryAllocations.single.accountId, 'food');
         expect(
           command.settlementAllocations.map(
@@ -1025,7 +1046,10 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       final command = amortizationService.commands.single;
       expect(command.kind, AmortizationKind.prepaidExpense);
-      expect(command.total, const Money(minorUnits: 120000));
+      expect(
+        command.total,
+        const Money(minorUnits: 120000, currency: Currency.cny),
+      );
       expect(command.fundingAllocations.single.accountId, 'cash');
       expect(command.deferralAccountId, 'prepaid');
       expect(command.recognitionAllocations.single.accountId, 'lunch');
@@ -1123,7 +1147,9 @@ void main() {
         ..setExpenseScene(TransactionExpenseScene.amortization)
         ..setExpenseCategory(rootId: 'food', categoryId: 'lunch')
         ..setFromAccountId('credit')
-        ..useAllocatedEntry(const Money(minorUnits: 120000));
+        ..useAllocatedEntry(
+          const Money(minorUnits: 120000, currency: Currency.cny),
+        );
 
       final state = container.read(_provider()).requireValue!;
       expect(state.settlementAllocations.single.accountId, 'credit');
@@ -1148,25 +1174,27 @@ void main() {
 
         viewModel
           ..setExpenseScene(TransactionExpenseScene.amortization)
-          ..useAllocatedEntry(const Money(minorUnits: 120000))
+          ..useAllocatedEntry(
+            const Money(minorUnits: 120000, currency: Currency.cny),
+          )
           ..setCategoryAllocations(const [
             AccountAmountAllocation(
               accountId: 'rent',
-              amount: Money(minorUnits: 70000),
+              amount: Money(minorUnits: 70000, currency: Currency.cny),
             ),
             AccountAmountAllocation(
               accountId: 'utilities',
-              amount: Money(minorUnits: 50000),
+              amount: Money(minorUnits: 50000, currency: Currency.cny),
             ),
           ])
           ..setSettlementAllocations(const [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money(minorUnits: 30000),
+              amount: Money(minorUnits: 30000, currency: Currency.cny),
             ),
             AccountAmountAllocation(
               accountId: 'bank',
-              amount: Money(minorUnits: 90000),
+              amount: Money(minorUnits: 90000, currency: Currency.cny),
             ),
           ]);
 
@@ -1244,7 +1272,10 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       final command = amortizationService.commands.single;
       expect(command.kind, AmortizationKind.deferredIncome);
-      expect(command.total, const Money(minorUnits: 60000));
+      expect(
+        command.total,
+        const Money(minorUnits: 60000, currency: Currency.cny),
+      );
       expect(command.fundingAllocations.single.accountId, 'cash');
       expect(command.deferralAccountId, 'deferred');
       expect(command.recognitionAllocations.single.accountId, 'salary');
@@ -1458,25 +1489,27 @@ void main() {
       viewModel
         ..setExpenseCategory(rootId: 'food', categoryId: 'food')
         ..setFromAccountId('cash')
-        ..useAllocatedEntry(const Money(minorUnits: 1000))
+        ..useAllocatedEntry(
+          const Money(minorUnits: 1000, currency: Currency.cny),
+        )
         ..setCategoryAllocations(const [
           AccountAmountAllocation(
             accountId: 'food',
-            amount: Money(minorUnits: 800),
+            amount: Money(minorUnits: 800, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'travel',
-            amount: Money(minorUnits: 700),
+            amount: Money(minorUnits: 700, currency: Currency.cny),
           ),
         ])
         ..setSettlementAllocations(const [
           AccountAmountAllocation(
             accountId: 'cash',
-            amount: Money(minorUnits: 900),
+            amount: Money(minorUnits: 900, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'bank',
-            amount: Money(minorUnits: 600),
+            amount: Money(minorUnits: 600, currency: Currency.cny),
           ),
         ]);
 
@@ -1484,7 +1517,10 @@ void main() {
 
       expect(outcome, isA<SubmitSuccess>());
       final command = orchestration.createSceneCommands.single;
-      expect(command.amount, const Money(minorUnits: 1500));
+      expect(
+        command.amount,
+        const Money(minorUnits: 1500, currency: Currency.cny),
+      );
       expect(
         command.categoryAllocations.map((item) => item.amount.minorUnits),
         [800, 700],
@@ -1508,17 +1544,17 @@ void main() {
         final viewModel = container.read(_provider().notifier);
 
         viewModel
-          ..useAllocatedEntry(Money.zero())
+          ..useAllocatedEntry(Money.zero(Currency.cny))
           ..setCategoryAllocations(const [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money(minorUnits: 1500),
+              amount: Money(minorUnits: 1500, currency: Currency.cny),
             ),
           ])
           ..setSettlementAllocations(const [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money(minorUnits: 1400),
+              amount: Money(minorUnits: 1400, currency: Currency.cny),
             ),
           ]);
 
@@ -1536,7 +1572,9 @@ void main() {
       viewModel
         ..setExpenseCategory(rootId: 'food', categoryId: 'food')
         ..setFromAccountId('cash')
-        ..useAllocatedEntry(const Money(minorUnits: 1000))
+        ..useAllocatedEntry(
+          const Money(minorUnits: 1000, currency: Currency.cny),
+        )
         ..useNormalEntry();
 
       final state = container.read(_provider()).requireValue!;
@@ -1660,7 +1698,10 @@ void main() {
 
       expect(outcome, isA<SubmitSuccess>());
       final command = orchestration.createSceneCommands.single;
-      expect(command.amount, const Money(minorUnits: 2000));
+      expect(
+        command.amount,
+        const Money(minorUnits: 2000, currency: Currency.cny),
+      );
       expect(command.settlementAllocations.single.accountId, 'cash');
       expect(command.categoryAllocations.single.accountId, 'taxi');
       final target = command.target as ItemizedAdvanceSceneTarget;
@@ -1716,7 +1757,10 @@ void main() {
 
           expect(outcome, isA<SubmitSuccess>());
           final command = orchestration.createSceneCommands.single;
-          expect(command.amount, const Money(minorUnits: 2000));
+          expect(
+            command.amount,
+            const Money(minorUnits: 2000, currency: Currency.cny),
+          );
           switch (scenario.$3) {
             case AdvanceTrackingMode.itemized:
               final target = command.target as ItemizedAdvanceSceneTarget;
@@ -1741,21 +1785,23 @@ void main() {
       final viewModel = container.read(_provider().notifier);
 
       viewModel
-        ..useAllocatedEntry(const Money(minorUnits: 30000))
+        ..useAllocatedEntry(
+          const Money(minorUnits: 30000, currency: Currency.cny),
+        )
         ..setCategoryAllocations(const [
           AccountAmountAllocation(
             accountId: 'food',
-            amount: Money(minorUnits: 12000),
+            amount: Money(minorUnits: 12000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'travel',
-            amount: Money(minorUnits: 18000),
+            amount: Money(minorUnits: 18000, currency: Currency.cny),
           ),
         ])
         ..setSettlementAllocations(const [
           AccountAmountAllocation(
             accountId: 'cash',
-            amount: Money(minorUnits: 30000),
+            amount: Money(minorUnits: 30000, currency: Currency.cny),
           ),
         ])
         ..setAdvanceAccountId('company')
@@ -1816,21 +1862,23 @@ void main() {
         final viewModel = container.read(_provider().notifier);
 
         viewModel
-          ..useAllocatedEntry(const Money(minorUnits: 10000))
+          ..useAllocatedEntry(
+            const Money(minorUnits: 10000, currency: Currency.cny),
+          )
           ..setCategoryAllocations(const [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money(minorUnits: 4000),
+              amount: Money(minorUnits: 4000, currency: Currency.cny),
             ),
             AccountAmountAllocation(
               accountId: 'travel',
-              amount: Money(minorUnits: 6000),
+              amount: Money(minorUnits: 6000, currency: Currency.cny),
             ),
           ])
           ..setSettlementAllocations(const [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money(minorUnits: 10000),
+              amount: Money(minorUnits: 10000, currency: Currency.cny),
             ),
           ])
           ..setAdvanceAccountId('company')
@@ -1845,8 +1893,8 @@ void main() {
         expect(target.aaPeopleCount, 3);
         expect(target.scenario, AdvanceScenario.aa);
         expect(command.categoryAllocations.map((item) => item.amount), [
-          const Money(minorUnits: 4000),
-          const Money(minorUnits: 6000),
+          const Money(minorUnits: 4000, currency: Currency.cny),
+          const Money(minorUnits: 6000, currency: Currency.cny),
         ]);
       },
     );
@@ -1899,7 +1947,10 @@ void main() {
 
       expect(outcome, isA<SubmitSuccess>());
       final command = posting.incomeCommands.single;
-      expect(command.amount, const Money(minorUnits: 8800));
+      expect(
+        command.amount,
+        const Money(minorUnits: 8800, currency: Currency.cny),
+      );
       expect(command.categoryAllocations.single.accountId, 'salary');
       expect(command.settlementAllocations.single.accountId, 'bank');
       expect(command.isExcludedFromStats, true);
@@ -1917,25 +1968,27 @@ void main() {
         ..setMode(TransactionFormMode.income)
         ..setIncomeCategory(rootId: 'salary', categoryId: 'salary')
         ..setToAccountId('bank')
-        ..useAllocatedEntry(const Money(minorUnits: 1000))
+        ..useAllocatedEntry(
+          const Money(minorUnits: 1000, currency: Currency.cny),
+        )
         ..setCategoryAllocations(const [
           AccountAmountAllocation(
             accountId: 'salary',
-            amount: Money(minorUnits: 800),
+            amount: Money(minorUnits: 800, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'bonus',
-            amount: Money(minorUnits: 700),
+            amount: Money(minorUnits: 700, currency: Currency.cny),
           ),
         ])
         ..setSettlementAllocations(const [
           AccountAmountAllocation(
             accountId: 'bank',
-            amount: Money(minorUnits: 900),
+            amount: Money(minorUnits: 900, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'cash',
-            amount: Money(minorUnits: 600),
+            amount: Money(minorUnits: 600, currency: Currency.cny),
           ),
         ]);
 
@@ -2011,8 +2064,14 @@ void main() {
       final command = posting.transferCommands.single;
       expect(command.outgoingAllocations.single.accountId, 'cash');
       expect(command.incomingAllocations.single.accountId, 'bank');
-      expect(command.feeAmount, const Money(minorUnits: 300));
-      expect(command.discountAmount, const Money(minorUnits: 200));
+      expect(
+        command.feeAmount,
+        const Money(minorUnits: 300, currency: Currency.cny),
+      );
+      expect(
+        command.discountAmount,
+        const Money(minorUnits: 200, currency: Currency.cny),
+      );
       expect(command.counterpartyId, 'cp-ziroom');
     });
 
@@ -2037,7 +2096,7 @@ void main() {
             role: TransactionRole.settlementOut,
             accountId: 'cash',
             amount: usd,
-            baseAmount: Money.parse('722'),
+            baseAmount: Money.parse('722', currency: Currency.cny),
           ),
           TransactionLine(
             id: 'transfer-in',
@@ -2046,7 +2105,7 @@ void main() {
             role: TransactionRole.settlementIn,
             accountId: 'bank',
             amount: eur,
-            baseAmount: Money.parse('723'),
+            baseAmount: Money.parse('723', currency: Currency.cny),
           ),
         ];
         final container = _container(
@@ -2054,7 +2113,7 @@ void main() {
           editDetail: _transferTransactionDetail(
             overrideLines: lines,
             primaryAmount: usd,
-            baseAmount: Money.parse('722'),
+            baseAmount: Money.parse('722', currency: Currency.cny),
             bookingRates: rates,
           ),
           accountsById: {for (final account in accounts) account.id: account},
@@ -2097,7 +2156,10 @@ void main() {
                   ? TransactionRole.settlementOut
                   : TransactionRole.settlementIn,
               accountId: id.id,
-              amount: Money(minorUnits: [700, 1300, 1500, 500][i]),
+              amount: Money(
+                minorUnits: [700, 1300, 1500, 500][i],
+                currency: Currency.cny,
+              ),
             ),
         ];
         final detail = _transferTransactionDetail(overrideLines: lines);
@@ -2162,8 +2224,8 @@ void main() {
 
       expect(outcome, isA<SubmitSuccess>());
       final command = editService.transferCommands.single;
-      expect(command.feeAmount, Money.zero());
-      expect(command.discountAmount, Money.zero());
+      expect(command.feeAmount, Money.zero(Currency.cny));
+      expect(command.discountAmount, Money.zero(Currency.cny));
     });
 
     test('sets a transfer fee while editing', () async {
@@ -2183,7 +2245,7 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       expect(
         editService.transferCommands.single.feeAmount,
-        const Money(minorUnits: 500),
+        const Money(minorUnits: 500, currency: Currency.cny),
       );
     });
 
@@ -2359,7 +2421,7 @@ void main() {
       expect(command.settlementAllocations.single.accountId, 'deposit');
       expect(
         command.settlementAllocations.single.amount,
-        const Money(minorUnits: 20000),
+        const Money(minorUnits: 20000, currency: Currency.cny),
       );
     });
 
@@ -2391,7 +2453,10 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       final command = editService.lendingCommands.single;
       expect(command.transactionId, 'lending-1');
-      expect(command.amount, const Money(minorUnits: 5000));
+      expect(
+        command.amount,
+        const Money(minorUnits: 5000, currency: Currency.cny),
+      );
       expect(command.paidFromAccountId, 'cash');
       expect(command.receivableAccountId, 'receivable');
       expect(command.note, isA<PatchSet<String?>>());
@@ -2584,7 +2649,10 @@ void main() {
       final command = orchestration.expenseSceneCommands.single;
       expect(command.target, isA<OrdinaryExpenseSceneTarget>());
       expect(command.transactionId, 'tx-1');
-      expect(command.amount, const Money(minorUnits: 1234));
+      expect(
+        command.amount,
+        const Money(minorUnits: 1234, currency: Currency.cny),
+      );
       expect(command.settlementAllocations!.single.accountId, 'cash');
       expect(command.categoryAllocations!.single.accountId, 'food');
       expect(command.note, isA<PatchSet<String?>>());
@@ -2796,7 +2864,7 @@ Account _receivableAccount(String id) {
     type: AccountType.asset,
     subtype: AccountSubtype.receivable,
     profileKey: AccountProfileKind.receivable.key,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 
@@ -2807,7 +2875,7 @@ TransactionReadModel _transactionDetail({String? counterpartyId}) {
       id: 'tx-1',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 2, 8, 30),
-      primaryAmount: const Money(minorUnits: 1234),
+      primaryAmount: const Money(minorUnits: 1234, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -2822,7 +2890,7 @@ TransactionReadModel _transactionDetail({String? counterpartyId}) {
         lineNo: 1,
         role: TransactionRole.category,
         accountId: 'food',
-        amount: Money(minorUnits: 1234),
+        amount: Money(minorUnits: 1234, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'settlement',
@@ -2830,7 +2898,7 @@ TransactionReadModel _transactionDetail({String? counterpartyId}) {
         lineNo: 2,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 1234),
+        amount: Money(minorUnits: 1234, currency: Currency.cny),
       ),
     ],
   );
@@ -2843,7 +2911,7 @@ TransactionReadModel _lendingTransactionDetail() {
       id: 'lending-1',
       businessPurpose: BusinessPurpose.lending,
       occurredAt: DateTime(2026, 8, 21),
-      primaryAmount: const Money(minorUnits: 5000),
+      primaryAmount: const Money(minorUnits: 5000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -2856,7 +2924,7 @@ TransactionReadModel _lendingTransactionDetail() {
         lineNo: 1,
         role: TransactionRole.receivable,
         accountId: 'receivable',
-        amount: Money(minorUnits: 5000),
+        amount: Money(minorUnits: 5000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'settlement',
@@ -2864,7 +2932,7 @@ TransactionReadModel _lendingTransactionDetail() {
         lineNo: 2,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 5000),
+        amount: Money(minorUnits: 5000, currency: Currency.cny),
       ),
     ],
   );
@@ -2877,7 +2945,7 @@ TransactionReadModel _aaAdvanceDetail() {
       id: 'aa-1',
       businessPurpose: BusinessPurpose.advance,
       occurredAt: DateTime(2026, 1, 2, 8, 30),
-      primaryAmount: const Money(minorUnits: 1000),
+      primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -2895,7 +2963,7 @@ TransactionReadModel _aaAdvanceDetail() {
         lineNo: 1,
         role: TransactionRole.advanceExpenseCategory,
         accountId: 'food',
-        amount: Money(minorUnits: 1000),
+        amount: Money(minorUnits: 1000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'self-borne',
@@ -2903,7 +2971,7 @@ TransactionReadModel _aaAdvanceDetail() {
         lineNo: 2,
         role: TransactionRole.advanceSelfBorne,
         accountId: 'food',
-        amount: Money(minorUnits: 104),
+        amount: Money(minorUnits: 104, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'receivable',
@@ -2911,7 +2979,7 @@ TransactionReadModel _aaAdvanceDetail() {
         lineNo: 3,
         role: TransactionRole.receivable,
         accountId: 'company',
-        amount: Money(minorUnits: 896),
+        amount: Money(minorUnits: 896, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'settlement',
@@ -2919,7 +2987,7 @@ TransactionReadModel _aaAdvanceDetail() {
         lineNo: 4,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 1000),
+        amount: Money(minorUnits: 1000, currency: Currency.cny),
       ),
     ],
   );
@@ -2931,9 +2999,9 @@ TransactionReadModel _transferTransactionDetail({
   Money? baseAmount,
   BookingRates? bookingRates,
 }) {
-  const amount = Money(minorUnits: 2000);
-  const fee = Money(minorUnits: 300);
-  const discount = Money(minorUnits: 200);
+  const amount = Money(minorUnits: 2000, currency: Currency.cny);
+  const fee = Money(minorUnits: 300, currency: Currency.cny);
+  const discount = Money(minorUnits: 200, currency: Currency.cny);
   final lines =
       overrideLines ??
       const [

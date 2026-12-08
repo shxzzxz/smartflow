@@ -98,7 +98,7 @@ void main() {
     targets.items.add(_account('destination', '我的银行卡'));
     final payment = RecognizedPayment(
       direction: RecognizedPaymentDirection.expense,
-      amount: Money.parse('30'),
+      amount: Money.parse('30', currency: Currency.cny),
       transferFromAccount: '日常付款',
       transferToAccount: '我的银行卡',
     );
@@ -109,7 +109,7 @@ void main() {
     expect(mapping.toAccountId, 'destination');
     final foreign = RecognizedPayment(
       direction: RecognizedPaymentDirection.expense,
-      amount: Money.parse('30'),
+      amount: Money.parse('30', currency: Currency.cny),
       transferFromAccount: '日常付款',
       transferToAccount: '外币银行卡',
     );
@@ -126,7 +126,7 @@ void main() {
       targets.items.add(_account('destination', '我的银行卡'));
       final payment = RecognizedPayment(
         scene: PaymentScreenshotScene.unknown,
-        amount: Money.parse('30'),
+        amount: Money.parse('30', currency: Currency.cny),
         occurredAt: DateTime(2026, 4, 5),
         product: '账户调拨',
         transferFromAccount: '日常付款',
@@ -161,7 +161,7 @@ void main() {
       final resolved = await service.resolveScreenshotScene(
         RecognizedPayment(
           direction: RecognizedPaymentDirection.expense,
-          amount: Money.parse('30'),
+          amount: Money.parse('30', currency: Currency.cny),
           transferFromAccount: '示例银行(1111)',
           transferToAccount: '示例银行(2222)',
         ),
@@ -182,7 +182,7 @@ void main() {
       for (final destination in ['建行', '同名卡', '应收款', '日常付款']) {
         final payment = RecognizedPayment(
           direction: RecognizedPaymentDirection.expense,
-          amount: Money.parse('30'),
+          amount: Money.parse('30', currency: Currency.cny),
           transferFromAccount: '日常付款',
           transferToAccount: destination,
         );
@@ -499,7 +499,7 @@ void main() {
       }
       final payment = RecognizedPayment(
         scene: PaymentScreenshotScene.transfer,
-        amount: Money.parse('465.75'),
+        amount: Money.parse('465.75', currency: Currency.cny),
         transferFromAccount: '零钱通',
         transferToAccount: '建设银行(7641)',
         accountMatchingText: '转出金额 零钱通 建设银行(7641)',
@@ -529,7 +529,7 @@ void main() {
         final mapping = await service.resolveTransfer(
           RecognizedPayment(
             scene: PaymentScreenshotScene.transfer,
-            amount: Money.parse('465.75'),
+            amount: Money.parse('465.75', currency: Currency.cny),
             transferFromAccount: '零钱通',
             transferFromAccountReliable: false,
             transferToAccount: '建设银行(7641)',
@@ -825,7 +825,7 @@ RecognizedPayment _payment({
   RecognizedPaymentDirection direction = RecognizedPaymentDirection.expense,
 }) => RecognizedPayment(
   direction: direction,
-  amount: Money.parse('12.35'),
+  amount: Money.parse('12.35', currency: Currency.cny),
   paymentMethod: method,
   accountMatchingText: method ?? '',
   categoryName: categoryName,

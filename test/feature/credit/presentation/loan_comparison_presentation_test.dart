@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/calculator/query/loan_calculator_read_model.dart';
 import 'package:smartflow/application/credit/installment/query/contract_metrics_read_model.dart';
@@ -51,25 +52,28 @@ LoanConfiguration _configuration({
       LoanCalculationPeriod(
         periodNo: i + 1,
         date: DateTime(2026, 2 + i, 15),
-        principal: const Money(minorUnits: 100),
-        interest: Money.zero(),
-        fee: Money.zero(),
-        remainingPrincipal: Money(minorUnits: 100),
+        principal: const Money(minorUnits: 100, currency: Currency.cny),
+        interest: Money.zero(Currency.cny),
+        fee: Money.zero(Currency.cny),
+        remainingPrincipal: Money(minorUnits: 100, currency: Currency.cny),
       ),
   ];
   final calculation = LoanCalculation(
     periods: rows,
     stages: const [],
-    totalPrincipal: Money(minorUnits: principal),
-    totalInterest: const Money(minorUnits: 200),
-    totalFee: Money.zero(),
+    totalPrincipal: Money(minorUnits: principal, currency: Currency.cny),
+    totalInterest: const Money(minorUnits: 200, currency: Currency.cny),
+    totalFee: Money.zero(Currency.cny),
     metrics: ContractMetrics(
       monthlyIrr: null,
       nominalApr: null,
       xirr: xirr,
-      totalRepayment: Money(minorUnits: principal + 200),
-      totalInterest: const Money(minorUnits: 200),
-      totalFee: Money.zero(),
+      totalRepayment: Money(
+        minorUnits: principal + 200,
+        currency: Currency.cny,
+      ),
+      totalInterest: const Money(minorUnits: 200, currency: Currency.cny),
+      totalFee: Money.zero(Currency.cny),
       converged: xirr != null,
       unavailableReason: xirr == null
           ? ContractMetricsUnavailableReason.noRateSolution
@@ -77,7 +81,7 @@ LoanConfiguration _configuration({
     ),
   );
   return LoanConfiguration(
-    principal: Money(minorUnits: principal),
+    principal: Money(minorUnits: principal, currency: Currency.cny),
     borrowingDate: date,
     terms: InstallmentTermsDraft.loan(date),
     calculation: calculation,

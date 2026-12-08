@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,7 +107,7 @@ void main() {
                         name: '贷款',
                         type: AccountType.liability,
                         profileKey: 'credit.loan',
-                        balance: Money.zero(),
+                        balance: Money.zero(Currency.cny),
                       ),
                     ]
                   : [
@@ -114,7 +115,7 @@ void main() {
                         id: 'cash',
                         name: '现金',
                         type: AccountType.asset,
-                        balance: Money.zero(),
+                        balance: Money.zero(Currency.cny),
                       ),
                     ],
             ),

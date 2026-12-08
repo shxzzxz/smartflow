@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
@@ -28,7 +29,7 @@ void main() {
 
       final result = await service.postExpense(
         singleExpenseInstruction(
-          amount: const Money(minorUnits: 1234),
+          amount: const Money(minorUnits: 1234, currency: Currency.cny),
           paidFromAccountId: 'cash',
           expenseAccountId: 'food',
           occurredAt: DateTime(2026, 1, 2),
@@ -52,7 +53,7 @@ void main() {
       await expectLater(
         () => service.postExpense(
           singleExpenseInstruction(
-            amount: const Money(minorUnits: 1234),
+            amount: const Money(minorUnits: 1234, currency: Currency.cny),
             paidFromAccountId: 'cash',
             expenseAccountId: 'food',
             occurredAt: DateTime(2026, 1, 2),
@@ -86,7 +87,7 @@ void main() {
       await expectLater(
         () => service.postExpense(
           singleExpenseInstruction(
-            amount: const Money(minorUnits: 1234),
+            amount: const Money(minorUnits: 1234, currency: Currency.cny),
             paidFromAccountId: 'cash',
             expenseAccountId: 'food',
             occurredAt: DateTime(2026, 1, 2),
@@ -111,7 +112,7 @@ void main() {
             name: '幽灵账户',
             type: AccountType.equity,
             systemKey: SystemKey.ghostAccount,
-            balance: Money.zero(),
+            balance: Money.zero(Currency.cny),
           ),
           _account('food', AccountType.expense),
         ]);
@@ -119,7 +120,7 @@ void main() {
 
         final result = await service.postExpense(
           singleExpenseInstruction(
-            amount: Money.parse('12.00'),
+            amount: Money.parse('12.00', currency: Currency.cny),
             paidFromAccountId: 'ghost',
             expenseAccountId: 'food',
             occurredAt: DateTime(2026, 1, 2),
@@ -144,7 +145,7 @@ void main() {
 
       final result = await service.postExpense(
         singleExpenseInstruction(
-          amount: Money.parse('200.00'),
+          amount: Money.parse('200.00', currency: Currency.cny),
           paidFromAccountId: 'deposit',
           expenseAccountId: 'rental-deduction',
           occurredAt: DateTime(2026, 5, 1),
@@ -165,7 +166,7 @@ void main() {
         result.accounts
             .singleWhere((account) => account.id == 'deposit')
             .balance,
-        const Money(minorUnits: -20000),
+        const Money(minorUnits: -20000, currency: Currency.cny),
       );
     });
 
@@ -179,7 +180,7 @@ void main() {
       await expectLater(
         () => service.postExpense(
           singleExpenseInstruction(
-            amount: Money.parse('12.00'),
+            amount: Money.parse('12.00', currency: Currency.cny),
             paidFromAccountId: 'equity',
             expenseAccountId: 'food',
             occurredAt: DateTime(2026, 1, 2),
@@ -196,7 +197,7 @@ void main() {
         'fund',
         AccountType.asset,
         subtype: AccountSubtype.fund,
-        balance: Money.parse('5000.00'),
+        balance: Money.parse('5000.00', currency: Currency.cny),
       ),
       _account(
         'deposit',
@@ -210,7 +211,7 @@ void main() {
     await service.postLending(
       LendingInstruction(
         bookingRates: testBookingRates(),
-        amount: Money.parse('1000.00'),
+        amount: Money.parse('1000.00', currency: Currency.cny),
         receivableAccountId: 'deposit',
         paidFromAccountId: 'fund',
         occurredAt: DateTime(2026, 5, 1),
@@ -218,7 +219,7 @@ void main() {
     );
     await service.postExpense(
       singleExpenseInstruction(
-        amount: Money.parse('200.00'),
+        amount: Money.parse('200.00', currency: Currency.cny),
         paidFromAccountId: 'deposit',
         expenseAccountId: 'rental-deduction',
         occurredAt: DateTime(2026, 5, 2),
@@ -227,7 +228,7 @@ void main() {
     await service.postReceivableCollection(
       ReceivableCollectionInstruction(
         bookingRates: testBookingRates(),
-        principal: Money.parse('800.00'),
+        principal: Money.parse('800.00', currency: Currency.cny),
         receivableAccountId: 'deposit',
         receiveAccountId: 'fund',
         occurredAt: DateTime(2026, 5, 3),
@@ -242,9 +243,12 @@ void main() {
     final balances = {
       for (final account in accounts) account.id: account.balance,
     };
-    expect(balances['fund'], Money.parse('4800.00'));
-    expect(balances['deposit'], Money.zero());
-    expect(balances['rental-deduction'], Money.parse('200.00'));
+    expect(balances['fund'], Money.parse('4800.00', currency: Currency.cny));
+    expect(balances['deposit'], Money.zero(Currency.cny));
+    expect(
+      balances['rental-deduction'],
+      Money.parse('200.00', currency: Currency.cny),
+    );
   });
 }
 
@@ -264,7 +268,7 @@ Account _account(
   String id,
   AccountType type, {
   AccountSubtype? subtype,
-  Money balance = const Money(minorUnits: 0),
+  Money balance = const Money(minorUnits: 0, currency: Currency.cny),
 }) {
   return Account(
     id: id,

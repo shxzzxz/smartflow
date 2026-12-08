@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
@@ -17,7 +18,7 @@ void main() {
     const presentation = FinanceSummaryRowPresentation(
       id: 'summary',
       title: '2026年07月',
-      amount: Money(minorUnits: 320000),
+      amount: Money(minorUnits: 320000, currency: Currency.cny),
       supportingTexts: [
         AppSupportingText('到期 07-25'),
         AppSupportingText('12 条明细'),

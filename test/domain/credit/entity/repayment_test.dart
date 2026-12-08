@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -38,10 +39,10 @@ void main() {
       expect(
         repayment.totalAllocated(),
         const RepaymentAmountBreakdown(
-          principal: Money(minorUnits: 1500),
-          interest: Money(minorUnits: 100),
-          fee: Money(minorUnits: 50),
-          discount: Money(minorUnits: 20),
+          principal: Money(minorUnits: 1500, currency: Currency.cny),
+          interest: Money(minorUnits: 100, currency: Currency.cny),
+          fee: Money(minorUnits: 50, currency: Currency.cny),
+          discount: Money(minorUnits: 20, currency: Currency.cny),
         ),
       );
       repayment.validateAgainstLedgerTransaction(repayment.totalAllocated());
@@ -215,10 +216,10 @@ RepaymentItem _item({
     repaymentId: repaymentId,
     billItemId: billItemId,
     allocated: RepaymentAmountBreakdown(
-      principal: Money(minorUnits: principal),
-      interest: Money(minorUnits: interest),
-      fee: Money(minorUnits: fee),
-      discount: Money(minorUnits: discount),
+      principal: Money(minorUnits: principal, currency: Currency.cny),
+      interest: Money(minorUnits: interest, currency: Currency.cny),
+      fee: Money(minorUnits: fee, currency: Currency.cny),
+      discount: Money(minorUnits: discount, currency: Currency.cny),
     ),
   );
 }

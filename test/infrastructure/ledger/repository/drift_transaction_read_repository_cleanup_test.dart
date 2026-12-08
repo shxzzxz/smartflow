@@ -273,7 +273,7 @@ Transaction _transaction({
   String? parentId,
   TransactionOwnership? ownership,
 }) {
-  const amount = Money(minorUnits: 1000);
+  const amount = Money(minorUnits: 1000, currency: Currency.cny);
   return Transaction(
     bookingRates: testBookingRates(),
     id: id,

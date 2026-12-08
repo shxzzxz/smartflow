@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/intake/import/port/import_file_reader.dart';
@@ -50,7 +51,7 @@ void main() {
     expect(record.kind, '支出');
     expect(record.occurredAt, DateTime(2026, 7, 1));
     expect(record.postedAt, DateTime(2026, 7, 2));
-    expect(record.amount, Money.parse('12.30'));
+    expect(record.amount, Money.parse('12.30', currency: Currency.cny));
     expect(record.categoryPath, '食品餐饮 / 午餐');
     expect(record.accountName, '现金');
     expect(record.note, '工作日午餐');
@@ -80,7 +81,7 @@ void main() {
     final record = fact.records.single as YimuBillRecord;
     expect(record.occurredAt, DateTime(1970, 1, 1));
     expect(record.postedAt, DateTime(1970, 1, 1));
-    expect(record.amount, Money.zero());
+    expect(record.amount, Money.zero(Currency.cny));
     expect(
       record.issues.map((issue) => issue.code),
       containsAll(<String>['date_invalid', '金额_invalid']),
@@ -113,8 +114,8 @@ void main() {
     expect(record.kind, '转账');
     expect(record.fromAccountName, '现金');
     expect(record.toAccountName, '银行卡');
-    expect(record.amount, Money.parse('100'));
-    expect(record.feeAmount, Money.parse('1.20'));
+    expect(record.amount, Money.parse('100', currency: Currency.cny));
+    expect(record.feeAmount, Money.parse('1.20', currency: Currency.cny));
     expect(record.sourceOperationKey, 'transfer:t-1');
     expect(record.issues, isEmpty);
   });

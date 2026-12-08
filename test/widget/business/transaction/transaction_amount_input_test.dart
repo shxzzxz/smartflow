@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/widget/app_form_field.dart';
@@ -22,7 +23,9 @@ void main() {
               amountController: amountController,
               noteController: noteController,
               semantic: MoneySemantic.expense,
-              amountValidator: validatePositiveMoneyText,
+              amountValidator: (value) =>
+                  validatePositiveMoneyText(value, currency: Currency.cny),
+              currency: Currency.cny,
             ),
           ),
         ),
@@ -67,7 +70,9 @@ void main() {
               amountController: amountController,
               noteController: noteController,
               semantic: MoneySemantic.expense,
-              amountValidator: validatePositiveMoneyText,
+              amountValidator: (value) =>
+                  validatePositiveMoneyText(value, currency: Currency.cny),
+              currency: Currency.cny,
             ),
           ),
         ),
@@ -102,6 +107,7 @@ void main() {
                 noteController: noteController,
                 semantic: MoneySemantic.expense,
                 amountValidator: (_) => null,
+                currency: Currency.cny,
               ),
             ),
           ),
@@ -117,8 +123,10 @@ void main() {
       matching: find.byType(EditableText),
     );
     final initialWidth = tester.getSize(amountFieldFinder).width;
-    final initialFontSize =
-        tester.widget<EditableText>(editableFinder).style.fontSize;
+    final initialFontSize = tester
+        .widget<EditableText>(editableFinder)
+        .style
+        .fontSize;
     expect(
       find.byKey(const ValueKey('transaction-note-input')),
       findsOneWidget,

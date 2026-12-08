@@ -91,7 +91,7 @@ Future<void> _runFailure(
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
               bookingRates: testBookingRates(),
-              amount: const Money(minorUnits: 1000),
+              amount: const Money(minorUnits: 1000, currency: Currency.cny),
               fromAccount: const ImportAccountReference.source(
                 sourceEntityKey: 'from',
                 displayName: 'From',
@@ -189,6 +189,7 @@ class _Ledger implements ImportLedgerPort {
       displayPath: targetId,
       descriptor: ImportTargetDescriptor.fundAccount,
       isArchived: false,
+      currency: Currency.cny,
     );
   }
 

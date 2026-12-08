@@ -563,19 +563,26 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
       'termination settlements',
     );
     final unit = plan.originalAmount.currency;
-    final returnAmount = sumAllocations(
-      command.categoryReturnAllocations,
-      currency: unit,
-    );
-    if (returnAmount !=
-        sumAllocations(command.settlementAllocations, currency: unit)) {
+    final hasReturn = command.categoryReturnAllocations.isNotEmpty;
+    if (hasReturn != command.settlementAllocations.isNotEmpty) {
+      throw _error(
+        AmortizationErrorCode.invalidCommand,
+        'Termination category and settlement totals must match.',
+      );
+    }
+    final returnAmount = hasReturn
+        ? sumAllocations(command.categoryReturnAllocations, currency: unit)
+        : Money.zero(unit);
+    if (hasReturn &&
+        returnAmount !=
+            sumAllocations(command.settlementAllocations, currency: unit)) {
       throw _error(
         AmortizationErrorCode.invalidCommand,
         'Termination category and settlement totals must match.',
       );
     }
     final returnBookingRates = command.returnBookingRates;
-    if (returnAmount.minorUnits > 0 && returnBookingRates == null) {
+    if (hasReturn && returnBookingRates == null) {
       throw _error(
         AmortizationErrorCode.invalidCommand,
         'Booking rates are required for a positive termination return.',
@@ -630,30 +637,27 @@ class AmortizationPlanAppServiceImpl implements AmortizationPlanAppService {
       base: remainingCategories,
       reductions: command.categoryReturnAllocations,
     );
-    final recognitionAmount = sumAllocations(
-      recognitionAllocations,
-      currency: unit,
-    );
-    if (recognitionAmount.minorUnits == 0 && returnAmount.minorUnits == 0) {
+    final hasRecognition = recognitionAllocations.isNotEmpty;
+    if (!hasRecognition && !hasReturn) {
       throw _error(
         AmortizationErrorCode.invalidCommand,
         'There is no remaining amortization amount to terminate.',
       );
     }
 
-    final recognitionTransactionId = recognitionAmount.minorUnits > 0
+    final recognitionTransactionId = hasRecognition
         ? await _recalculator.postRecognition(
             bookId: recognitionBookId ?? command.bookId,
             bookingRates:
                 recognitionRates ??
                 (await _ledger.postingContext(plan.initialTransactionId)).rates,
             plan: normalized,
-            amount: recognitionAmount,
+            amount: sumAllocations(recognitionAllocations, currency: unit),
             categoryAllocations: recognitionAllocations,
             occurredAt: command.terminatedAt,
           )
         : null;
-    final returnTransactionId = returnAmount.minorUnits > 0
+    final returnTransactionId = hasReturn
         ? await _postReturnTransfer(
             bookId: returnBookId ?? command.bookId,
             bookingRates: returnBookingRates!,

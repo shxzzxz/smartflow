@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
@@ -58,15 +59,17 @@ class TransactionDayGroup {
     required this.rows,
     required this.incomeMinor,
     required this.expenseMinor,
+    this.currency,
     this.closingBalance,
     this.closingBalanceLabel = '余额',
     this.warning,
-  });
+  }) : assert(currency != null || (incomeMinor == 0 && expenseMinor == 0));
 
   final DateTime date;
   final List<TransactionRowPresentation> rows;
   final int incomeMinor;
   final int expenseMinor;
+  final Currency? currency;
   final Money? closingBalance;
   final String closingBalanceLabel;
   final String? warning;
@@ -81,6 +84,7 @@ class TransactionDayGroup {
     String? warning,
   }) {
     return TransactionDayGroup(
+      currency: currency,
       date: date ?? this.date,
       rows: rows ?? this.rows,
       incomeMinor: incomeMinor ?? this.incomeMinor,
@@ -285,6 +289,7 @@ List<TransactionDayGroup> groupTransactionsByDay({
   return [
     for (final date in dates)
       TransactionDayGroup(
+        currency: totalsByDate[date]?.income.currency,
         date: date,
         rows: groups[date] ?? const [],
         incomeMinor: totalsByDate[date]?.income.minorUnits ?? 0,
@@ -320,6 +325,7 @@ List<TransactionDayGroup> groupTransactionFeedEntriesByDay({
   return [
     for (final date in dates)
       TransactionDayGroup(
+        currency: totalsByDate[date]?.income.currency,
         date: date,
         rows: groups[date] ?? const [],
         incomeMinor: totalsByDate[date]?.income.minorUnits ?? 0,
@@ -353,6 +359,7 @@ List<TransactionDayGroup> groupBusinessActivitiesByDay({
   return [
     for (final date in dates)
       TransactionDayGroup(
+        currency: totalsByDate[date]?.income.currency,
         date: date,
         rows: groups[date] ?? const [],
         incomeMinor: totalsByDate[date]?.income.minorUnits ?? 0,
@@ -375,6 +382,7 @@ TransactionDayGroup businessActivityGroupForDate({
   ];
   final summary = _dailySummariesByDate(dailySummaries)[normalized];
   return TransactionDayGroup(
+    currency: summary?.income.currency,
     date: normalized,
     rows: [
       for (final item in dayItems)
@@ -413,7 +421,11 @@ TransactionRowPresentation buildTransactionRowPresentation({
       : null;
   final accountDelta = switch (amountSource) {
     TransactionAccountImpactAmountSource(:final accountId) =>
-      item.impactsByAccountId[accountId]?.netChange ?? Money.zero(),
+      item.impactsByAccountId[accountId]?.netChange ??
+          Money.zero(
+            accountLookup.find(accountId)?.balance.currency ??
+                item.primaryAmount.currency,
+          ),
     _ => null,
   };
   final categoryAmount = switch (amountSource) {
@@ -578,11 +590,8 @@ FinancialFeedRowPresentation _buildTransactionlessBusinessActivityRow({
           supplementalAccountIds: content.categoryAccountIds,
           accountLookup: accountLookup,
         );
-  final amount = formatMoney(Money.zero(), style: MoneyFormatStyle.plain);
-  final compactAmount = formatMoney(
-    Money.zero(),
-    style: MoneyFormatStyle.compact,
-  );
+  const amount = '0.00';
+  const compactAmount = '0';
   return TransactionRowPresentation(
     transactionId:
         'business-activity:${item.activityKey.type}:${item.activityKey.id}',
@@ -778,7 +787,7 @@ CashflowSummaryPresentation buildMonthlySummaryPresentation(
       ),
       CashflowSummaryMetricPresentation(
         label: '剩余预算',
-        amount: totalBudget?.remaining ?? Money.zero(),
+        amount: totalBudget?.remaining ?? Money.zero(summary.income.currency),
         caption: totalBudget == null
             ? '未设置'
             : '${formatPercent(totalBudget.usedRatio)}/'
@@ -1004,7 +1013,7 @@ String formatPeriodChangeCaption(
     CashflowPeriodMetric.periodDelta =>
       change.isFlat
           ? '与上月同期持平'
-          : '较上月同期 ${formatSignedCompactAmount(change.delta.minorUnits)}',
+          : '较上月同期 ${formatSignedCompactAmount(change.delta.minorUnits, currency: change.delta.currency)}',
     CashflowPeriodMetric.periodRatio =>
       '较上月同期 ${formatSignedOptionalPercent(change.ratio)}',
     CashflowPeriodMetric.previousMonthRatio =>
@@ -1012,9 +1021,9 @@ String formatPeriodChangeCaption(
   };
 }
 
-String formatSignedCompactAmount(int minorUnits) {
+String formatSignedCompactAmount(int minorUnits, {required Currency currency}) {
   final formatted = formatMoney(
-    Money(minorUnits: minorUnits),
+    Money(minorUnits: minorUnits, currency: currency),
     style: MoneyFormatStyle.compact,
   );
   return minorUnits > 0 ? '+$formatted' : formatted;

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -167,7 +168,7 @@ TransactionReadModel _transaction(String id, {String? ownerType}) {
     id: id,
     businessPurpose: BusinessPurpose.advance,
     occurredAt: DateTime(2026, 1),
-    primaryAmount: const Money(minorUnits: 100),
+    primaryAmount: const Money(minorUnits: 100, currency: Currency.cny),
     ownership: ownerType == null
         ? null
         : TransactionOwnership(ownerType: ownerType, ownerId: 'owner-1'),

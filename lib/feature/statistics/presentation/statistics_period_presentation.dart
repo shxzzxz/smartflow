@@ -103,6 +103,7 @@ StatisticsCashflowTrendPresentation buildStatisticsCashflowTrend(
     until: report.until,
     dailySummaries: fillStatisticsDailyCashflowDates(
       report.dailySummaries,
+      currency: report.cashflow.income.currency,
       from: report.from,
       until: report.until,
     ),
@@ -115,9 +116,9 @@ StatisticsOverviewPresentation buildStatisticsOverview(
 }) {
   final comparisonCashflow =
       report.comparison?.cashflow ??
-      const CashflowSummary(
-        income: Money(minorUnits: 0),
-        expense: Money(minorUnits: 0),
+      CashflowSummary(
+        income: Money.zero(report.cashflow.income.currency),
+        expense: Money.zero(report.cashflow.expense.currency),
       );
   return StatisticsOverviewPresentation(
     cashflowComparison: CashflowComparison(
@@ -125,7 +126,10 @@ StatisticsOverviewPresentation buildStatisticsOverview(
       previousSamePeriod: comparisonCashflow,
       previousFullPeriod: comparisonCashflow,
     ),
-    kpis: buildStatisticsCashflowKpis(dailySummaries),
+    kpis: buildStatisticsCashflowKpis(
+      dailySummaries,
+      currency: report.cashflow.income.currency,
+    ),
   );
 }
 
@@ -142,6 +146,7 @@ StatisticsComparisonPresentation? buildStatisticsComparison(
     cashflow: comparison.cashflow,
     dailySummaries: fillStatisticsDailyCashflowDates(
       comparison.dailySummaries,
+      currency: comparison.cashflow.income.currency,
       from: comparison.from,
       until: comparison.until,
     ),

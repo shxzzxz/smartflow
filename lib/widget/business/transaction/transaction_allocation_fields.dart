@@ -48,18 +48,20 @@ List<AccountAmountAllocation> transactionAllocationFieldValues({
   required List<AccountAmountAllocation>? allocations,
   required String? fallbackAccountId,
   required Money? total,
+  required Currency currency,
 }) {
   if (allocations != null) return allocations;
   if (fallbackAccountId == null) return const [];
   return singleAllocation(
     accountId: fallbackAccountId,
-    amount: total ?? Money.zero(),
+    amount: total ?? Money.zero(currency),
   );
 }
 
 Map<String, Money> transactionAllocationMaximums({
   required Iterable<TransactionAllocationOption> options,
   required Iterable<AccountAmountAllocation> availableAllocations,
+  required Currency currency,
 }) {
   final availableByAccountId = {
     for (final allocation in availableAllocations)
@@ -67,7 +69,8 @@ Map<String, Money> transactionAllocationMaximums({
   };
   return {
     for (final option in options)
-      option.accountId: availableByAccountId[option.accountId] ?? Money.zero(),
+      option.accountId:
+          availableByAccountId[option.accountId] ?? Money.zero(currency),
   };
 }
 
@@ -103,6 +106,7 @@ class TransactionAllocationAmountFields extends StatelessWidget {
   const TransactionAllocationAmountFields({
     required this.title,
     required this.allocations,
+    required this.currency,
     required this.options,
     required this.onChanged,
     super.key,
@@ -113,6 +117,7 @@ class TransactionAllocationAmountFields extends StatelessWidget {
 
   final String title;
   final List<AccountAmountAllocation> allocations;
+  final Currency currency;
   final List<TransactionAllocationOption> options;
   final Money? expectedTotal;
   final Map<String, Money> maximumByAccountId;
@@ -125,12 +130,10 @@ class TransactionAllocationAmountFields extends StatelessWidget {
       for (final allocation in allocations)
         allocation.accountId: allocation.amount,
     };
-    final unit =
-        expectedTotal?.currency ??
-        allocations.firstOrNull?.amount.currency ??
-        maximumByAccountId.values.firstOrNull?.currency ??
-        defaultInputCurrency;
-    final allocated = sumAllocations(allocations, currency: unit);
+    final unit = currency;
+    final allocated = allocations.isEmpty
+        ? Money.zero(unit)
+        : sumAllocations(allocations, currency: unit);
     return _AllocationSurface(
       title: title,
       itemCount: options.length,
@@ -199,7 +202,7 @@ class TransactionInlineAllocationColumn extends StatelessWidget {
     required this.onChanged,
     super.key,
     this.expectedTotal,
-    this.allocationCurrency,
+    required this.allocationCurrency,
     this.statusInHeader = true,
     this.maximumByAccountId = const {},
   });
@@ -209,7 +212,7 @@ class TransactionInlineAllocationColumn extends StatelessWidget {
   final List<TransactionAllocationOption> options;
   final String addLabel;
   final Money? expectedTotal;
-  final Currency? allocationCurrency;
+  final Currency allocationCurrency;
   final bool statusInHeader;
   final Map<String, Money> maximumByAccountId;
   final TransactionAllocationOptionSelector onSelectOption;
@@ -227,13 +230,9 @@ class TransactionInlineAllocationColumn extends StatelessWidget {
     return _AllocationSurface(
       title: title,
       itemCount: allocations.length,
-      allocated: sumAllocations(
-        allocations,
-        currency:
-            expectedTotal?.currency ??
-            allocationCurrency ??
-            allocations.firstOrNull?.amount.currency,
-      ),
+      allocated: allocations.isEmpty
+          ? Money.zero(allocationCurrency)
+          : sumAllocations(allocations, currency: allocationCurrency),
       expectedTotal: expectedTotal,
       statusInHeader: statusInHeader,
       footer: TextButton.icon(
@@ -304,12 +303,7 @@ class TransactionInlineAllocationColumn extends StatelessWidget {
       ...allocations,
       AccountAmountAllocation(
         accountId: option.accountId,
-        amount: Money.zero(
-          expectedTotal?.currency ??
-              allocationCurrency ??
-              allocations.firstOrNull?.amount.currency ??
-              defaultInputCurrency,
-        ),
+        amount: Money.zero(allocationCurrency),
       ),
     ]);
   }

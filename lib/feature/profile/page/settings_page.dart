@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -83,7 +84,10 @@ class SettingsPage extends ConsumerWidget {
                         value: appearance.incomeColor,
                         onChanged: notifier.setIncomeColor,
                         example: MoneyText(
-                          money: const Money(minorUnits: 9999),
+                          money: const Money(
+                            minorUnits: 9999,
+                            currency: Currency.cny,
+                          ),
                           semantic: MoneySemantic.income,
                           showSign: true,
                           style: textStyles.listSupporting,
@@ -94,7 +98,10 @@ class SettingsPage extends ConsumerWidget {
                         value: appearance.expenseColor,
                         onChanged: notifier.setExpenseColor,
                         example: MoneyText(
-                          money: const Money(minorUnits: -1024),
+                          money: const Money(
+                            minorUnits: -1024,
+                            currency: Currency.cny,
+                          ),
                           semantic: MoneySemantic.expense,
                           style: textStyles.listSupporting,
                         ),

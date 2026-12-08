@@ -276,7 +276,11 @@ class _CommercialInsuranceFormContentState
                 label: '保额',
                 controller: _coverageAmountController,
                 hintText: '可选',
-                validator: validateOptionalNonNegativeMoneyText,
+                validator: (value) => validateOptionalNonNegativeMoneyText(
+                  value,
+                  currency: state.currency,
+                ),
+                currency: state.currency,
               ),
               AppPlainTextFormRow(
                 key: const ValueKey('commercial-policyholder'),

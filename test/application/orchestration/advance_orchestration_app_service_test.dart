@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -692,7 +693,8 @@ AccountAmountAllocation _allocation(String accountId, int minorUnits) {
   );
 }
 
-Money _money(int minorUnits) => Money(minorUnits: minorUnits);
+Money _money(int minorUnits) =>
+    Money(minorUnits: minorUnits, currency: Currency.cny);
 
 List<String> _shape(Iterable<AccountAmountAllocation> allocations) {
   return [

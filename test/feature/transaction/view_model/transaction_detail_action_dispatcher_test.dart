@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -113,7 +114,7 @@ void main() {
         id: 'advance',
         businessPurpose: BusinessPurpose.advance,
         occurredAt: DateTime(2026, 10, 23),
-        primaryAmount: const Money(minorUnits: 10000),
+        primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
         ownership: advanceOwnership(
           management: AdvanceTrackingMode.itemized,
           ownerId: 'advance',
@@ -153,7 +154,7 @@ void main() {
       id: 'amortization-entry',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 31),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       ownership: const TransactionOwnership(
         ownerType: orchestrationAmortizationOwnerType,
         ownerId: 'plan',
@@ -207,7 +208,7 @@ void main() {
       id: 'amortization-entry',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 31),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       ownership: const TransactionOwnership(
         ownerType: orchestrationAmortizationOwnerType,
         ownerId: 'plan',
@@ -247,7 +248,7 @@ void main() {
       id: 'refund',
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 1, 31),
-      primaryAmount: const Money(minorUnits: 2000),
+      primaryAmount: const Money(minorUnits: 2000, currency: Currency.cny),
       ownership: const TransactionOwnership(
         ownerType: orchestrationAmortizationOwnerType,
         ownerId: 'plan',
@@ -302,7 +303,7 @@ void main() {
           id: 'termination-entry',
           businessPurpose: BusinessPurpose.dailyExpense,
           occurredAt: DateTime(2026, 2, 1),
-          primaryAmount: const Money(minorUnits: 5000),
+          primaryAmount: const Money(minorUnits: 5000, currency: Currency.cny),
           ownership: const TransactionOwnership(
             ownerType: orchestrationAmortizationOwnerType,
             ownerId: 'plan',
@@ -355,7 +356,7 @@ void main() {
         parentTransactionId: 'advance',
         businessPurpose: BusinessPurpose.refund,
         occurredAt: DateTime(2026, 10, 23),
-        primaryAmount: const Money(minorUnits: 2000),
+        primaryAmount: const Money(minorUnits: 2000, currency: Currency.cny),
         ownership: advanceOwnership(
           management: AdvanceTrackingMode.itemized,
           ownerId: 'advance',
@@ -395,7 +396,7 @@ void main() {
       id: 'repayment-transaction',
       businessPurpose: BusinessPurpose.debtRepayment,
       occurredAt: DateTime(2026, 10, 23),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
     );
@@ -657,7 +658,7 @@ TransactionReadModel _creditRepaymentTransaction(String repaymentId) {
     id: 'repayment-transaction',
     businessPurpose: BusinessPurpose.debtRepayment,
     occurredAt: DateTime(2026, 10, 23),
-    primaryAmount: const Money(minorUnits: 10000),
+    primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
     ownership: TransactionOwnership(
       ownerType: creditRepaymentOwnerType,
       ownerId: repaymentId,

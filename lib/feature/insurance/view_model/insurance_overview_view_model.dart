@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../app/provider.dart';
@@ -9,7 +10,10 @@ part 'insurance_overview_view_model.g.dart';
 @riverpod
 class InsuranceOverviewViewModel extends _$InsuranceOverviewViewModel {
   /// 年度保费口径尚未接入，先固定在视图模型内，后续替换为查询投影。
-  static const _placeholderAnnualPremium = Money(minorUnits: 1200000);
+  static const _placeholderAnnualPremium = Money(
+    minorUnits: 1200000,
+    currency: Currency.cny,
+  );
 
   @override
   Future<InsuranceOverviewViewState> build() async {

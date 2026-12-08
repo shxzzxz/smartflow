@@ -52,7 +52,7 @@ void main() {
         occurredAt: DateTime(2026, 1, 10),
         note: '',
         reviewMessage: '',
-        amount: const Money(minorUnits: 10000),
+        amount: const Money(minorUnits: 10000, currency: Currency.cny),
         settlementAccountId: fixture.cash.id,
         categoryId: fixture.category.id,
       );
@@ -142,7 +142,7 @@ void main() {
       occurredAt: DateTime(2026, 1, 10),
       note: '',
       reviewMessage: '',
-      amount: const Money(minorUnits: 10000),
+      amount: const Money(minorUnits: 10000, currency: Currency.cny),
       settlementAccountId: fixture.cash.id,
       categoryId: fixture.category.id,
     );
@@ -200,8 +200,14 @@ void main() {
           DailyCashflowSummaryQuery(month: month, bookId: selected.queryBookId),
         )
         .first;
-    expect(total.current.expense, const Money(minorUnits: 20000));
-    expect(daily.single.expense, const Money(minorUnits: 20000));
+    expect(
+      total.current.expense,
+      const Money(minorUnits: 20000, currency: Currency.cny),
+    );
+    expect(
+      daily.single.expense,
+      const Money(minorUnits: 20000, currency: Currency.cny),
+    );
 
     await selection.selectBook(fixture.a.id);
     await fixture.container.pump();
@@ -228,7 +234,7 @@ void main() {
         ImportTransactionGroupDraft(
           topLevel: ImportInterestExpenseDraft(
             bookingRates: testBookingRates(),
-            amount: const Money(minorUnits: 200),
+            amount: const Money(minorUnits: 200, currency: Currency.cny),
             paidFrom: const ImportAccountReference.source(
               sourceEntityKey: 'book-import-wallet',
               displayName: '现金测试',
@@ -307,15 +313,27 @@ void main() {
       final total = await metrics
           .watchCashflowComparison(CashflowComparisonQuery(month: month))
           .first;
-      expect(summaryA.current.expense, const Money(minorUnits: 10000));
-      expect(summaryB.current.expense, const Money(minorUnits: -2000));
-      expect(total.current.expense, const Money(minorUnits: 8000));
+      expect(
+        summaryA.current.expense,
+        const Money(minorUnits: 10000, currency: Currency.cny),
+      );
+      expect(
+        summaryB.current.expense,
+        const Money(minorUnits: -2000, currency: Currency.cny),
+      );
+      expect(
+        total.current.expense,
+        const Money(minorUnits: 8000, currency: Currency.cny),
+      );
       final dailyB = await metrics
           .watchDailyCashflowSummaries(
             DailyCashflowSummaryQuery(month: month, bookId: fixture.b.id),
           )
           .first;
-      expect(dailyB.single.expense, const Money(minorUnits: -2000));
+      expect(
+        dailyB.single.expense,
+        const Money(minorUnits: -2000, currency: Currency.cny),
+      );
     },
   );
 
@@ -343,7 +361,7 @@ void main() {
           .editExpense(
             EditExpenseCommand(
               transactionId: expenseId,
-              amount: const Money(minorUnits: 12000),
+              amount: const Money(minorUnits: 12000, currency: Currency.cny),
             ),
           );
       expect((await fixture.transaction(expenseId))!.bookId, fixture.c.id);
@@ -431,6 +449,10 @@ void main() {
               type: AccountType.asset,
               subtype: AccountSubtype.prepaidExpense,
               profileKey: 'ledger.prepaidExpense',
+              openingBalance: const Money(
+                minorUnits: 0,
+                currency: Currency.cny,
+              ),
             ),
           );
       final service = fixture.container.read(
@@ -441,18 +463,18 @@ void main() {
           bookingRates: testBookingRates(),
           bookId: fixture.a.id,
           kind: AmortizationKind.prepaidExpense,
-          total: const Money(minorUnits: 20000),
+          total: const Money(minorUnits: 20000, currency: Currency.cny),
           fundingAllocations: [
             AccountAmountAllocation(
               accountId: fixture.cash.id,
-              amount: const Money(minorUnits: 20000),
+              amount: const Money(minorUnits: 20000, currency: Currency.cny),
             ),
           ],
           deferralAccountId: deferral.id,
           recognitionAllocations: [
             AccountAmountAllocation(
               accountId: fixture.category.id,
-              amount: const Money(minorUnits: 20000),
+              amount: const Money(minorUnits: 20000, currency: Currency.cny),
             ),
           ],
           firstRecognitionAt: DateTime(2026, 1, 31),
@@ -628,6 +650,7 @@ class _Fixture {
             type: AccountType.asset,
             subtype: AccountSubtype.fund,
             profileKey: 'ledger.fund',
+            openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         );
     final category = await container
@@ -657,17 +680,26 @@ class _Fixture {
                 CreateExpenseCommand(
                   bookingRates: testBookingRates(),
                   bookId: bookId,
-                  amount: const Money(minorUnits: 10000),
+                  amount: const Money(
+                    minorUnits: 10000,
+                    currency: Currency.cny,
+                  ),
                   categoryAllocations: [
                     AccountAmountAllocation(
                       accountId: category.id,
-                      amount: const Money(minorUnits: 10000),
+                      amount: const Money(
+                        minorUnits: 10000,
+                        currency: Currency.cny,
+                      ),
                     ),
                   ],
                   settlementAllocations: [
                     AccountAmountAllocation(
                       accountId: cash.id,
-                      amount: const Money(minorUnits: 10000),
+                      amount: const Money(
+                        minorUnits: 10000,
+                        currency: Currency.cny,
+                      ),
                     ),
                   ],
                   occurredAt: DateTime(2026, 1, 10),
@@ -683,17 +715,23 @@ class _Fixture {
                   bookingRates: testBookingRates(),
                   bookId: bookId,
                   parentTransactionId: parentId,
-                  amount: const Money(minorUnits: 2000),
+                  amount: const Money(minorUnits: 2000, currency: Currency.cny),
                   categoryAllocations: [
                     AccountAmountAllocation(
                       accountId: category.id,
-                      amount: const Money(minorUnits: 2000),
+                      amount: const Money(
+                        minorUnits: 2000,
+                        currency: Currency.cny,
+                      ),
                     ),
                   ],
                   settlementAllocations: [
                     AccountAmountAllocation(
                       accountId: cash.id,
-                      amount: const Money(minorUnits: 2000),
+                      amount: const Money(
+                        minorUnits: 2000,
+                        currency: Currency.cny,
+                      ),
                     ),
                   ],
                   occurredAt: DateTime(2026, 1, 11),

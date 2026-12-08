@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -32,22 +33,34 @@ void main() {
     expect(formatSignedRatePercent(-0.0123), '-1.23%');
     expect(formatSignedRatePercent(0), '0.00%');
     expect(formatSignedRatePercent(double.nan), '—');
-    expect(formatSignedMoney(const Money(minorUnits: 52)), '+0.52');
-    expect(formatSignedMoney(const Money(minorUnits: -5)), '-0.05');
-    expect(formatSignedMoney(Money.zero()), '0.00');
+    expect(
+      formatSignedMoney(const Money(minorUnits: 52, currency: Currency.cny)),
+      '+0.52',
+    );
+    expect(
+      formatSignedMoney(const Money(minorUnits: -5, currency: Currency.cny)),
+      '-0.05',
+    );
+    expect(formatSignedMoney(Money.zero(Currency.cny)), '0.00');
   });
 
   test('period breakdown omits zero interest and fee', () {
     final period = LoanCalculationPeriod(
       periodNo: 1,
       date: DateTime(2026, 2, 1),
-      principal: const Money(minorUnits: 10000),
-      interest: Money.zero(),
-      fee: const Money(minorUnits: 880),
-      remainingPrincipal: const Money(minorUnits: 110000),
+      principal: const Money(minorUnits: 10000, currency: Currency.cny),
+      interest: Money.zero(Currency.cny),
+      fee: const Money(minorUnits: 880, currency: Currency.cny),
+      remainingPrincipal: const Money(
+        minorUnits: 110000,
+        currency: Currency.cny,
+      ),
     );
 
     expect(loanPeriodBreakdownText(period), '本金 100.00  手续费 8.80');
-    expect(period.total, const Money(minorUnits: 10880));
+    expect(
+      period.total,
+      const Money(minorUnits: 10880, currency: Currency.cny),
+    );
   });
 }

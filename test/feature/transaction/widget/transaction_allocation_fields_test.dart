@@ -6,7 +6,7 @@ import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/widget/business/transaction/transaction_allocation_fields.dart';
 
 void main() {
-  testWidgets('infers inline allocation currency when total is not provided', (
+  testWidgets('uses the supplied currency when total is not provided', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -26,6 +26,7 @@ void main() {
             addLabel: '添加分类',
             onSelectOption: (_, _, _) async => null,
             onChanged: (_) {},
+            allocationCurrency: Currency.usd,
           ),
         ),
       ),
@@ -70,6 +71,7 @@ void main() {
                   ],
                   expectedTotal: _money(100),
                   onChanged: (value) => setState(() => allocations = value),
+                  currency: Currency.cny,
                 ),
               );
             },
@@ -140,6 +142,7 @@ void main() {
               ],
               maximumByAccountId: {'food': _money(30)},
               onChanged: (_) {},
+              currency: Currency.cny,
             ),
           ),
         ),
@@ -177,6 +180,7 @@ void main() {
               maximumByAccountId: {'credit': _money(80)},
               onSelectOption: (_, _, _) async => null,
               onChanged: (_) {},
+              allocationCurrency: Currency.cny,
             ),
           ),
         ),
@@ -199,4 +203,5 @@ AccountAmountAllocation _allocation(String accountId, int amount) {
   return AccountAmountAllocation(accountId: accountId, amount: _money(amount));
 }
 
-Money _money(int amount) => Money(minorUnits: amount * 100);
+Money _money(int amount) =>
+    Money(minorUnits: amount * 100, currency: Currency.cny);

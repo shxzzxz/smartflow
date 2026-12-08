@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../../../helper/booking_context_fixtures.dart';
 import 'dart:typed_data';
 
@@ -59,14 +60,14 @@ void main() {
     expect(result.issues.single.code, 'jd_direction_unknown');
 
     final expense = result.groups[0].topLevel as ImportExpenseDraft;
-    expect(expense.amount, Money.parse('25.00'));
+    expect(expense.amount, Money.parse('25.00', currency: Currency.cny));
     expect(expense.category.path, '家居家装');
     expect(expense.note, '虚构家居用品订单');
     expect(result.groups[0].sourceOperationKey, '["expense-1","merchant-1"]');
     expect(result.groups[0].sourceOperationFingerprint, hasLength(64));
 
     final income = result.groups[1].topLevel as ImportIncomeDraft;
-    expect(income.amount, Money.parse('23.22'));
+    expect(income.amount, Money.parse('23.22', currency: Currency.cny));
     expect(income.category.path, '其他');
     expect(income.note, '虚构小金库收益');
     expect(income.receiveAccount.sourceEntityKey, 'account:余额');

@@ -30,7 +30,10 @@ void main() {
 
     expect(progress.completedPeriodCount, 1);
     expect(progress.totalPeriodCount, 3);
-    expect(progress.remainingPrincipal, const Money(minorUnits: 150));
+    expect(
+      progress.remainingPrincipal,
+      const Money(minorUnits: 150, currency: Currency.cny),
+    );
     expect(
       progress.repaid,
       _breakdown(principal: 150, interest: 20, fee: 5, discount: 2),
@@ -53,7 +56,10 @@ void main() {
 
       expect(progress.completedPeriodCount, 1);
       expect(progress.totalPeriodCount, 2);
-      expect(progress.remainingPrincipal, const Money(minorUnits: 100));
+      expect(
+        progress.remainingPrincipal,
+        const Money(minorUnits: 100, currency: Currency.cny),
+      );
     },
   );
 
@@ -100,6 +106,7 @@ InstallmentContract _contract(
       firstDate: DateTime(2026, 2, 1),
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.monthly,
+      currency: Currency.cny,
     ),
     schedules: schedules,
   );

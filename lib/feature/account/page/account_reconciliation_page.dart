@@ -219,6 +219,7 @@ class _LoadedContent extends StatelessWidget {
               controller: expectedBalanceController,
               hintText: '结束日期望余额',
               onChanged: onExpectedBalanceChanged,
+              currency: state.account.balance.currency,
             ),
           ],
         ),

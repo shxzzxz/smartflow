@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../application/orchestration/orchestration_command_api.dart';
 import '../../../core/money/money.dart';
@@ -215,6 +216,7 @@ Money advanceAmountForExpenseScene({
 
 class TransactionFormEditSnapshot {
   const TransactionFormEditSnapshot({
+    required this.currency,
     required this.mode,
     required this.amountText,
     required this.noteText,
@@ -242,6 +244,7 @@ class TransactionFormEditSnapshot {
     this.settlementAllocations,
   });
 
+  final Currency currency;
   final TransactionFormMode mode;
   final String amountText;
   final String noteText;
@@ -337,6 +340,7 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
         ),
         categoryAllocations: categories,
         settlementAllocations: settlements,
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.advance:
       final categories = transactionAllocationsOf(
@@ -375,6 +379,7 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
         ),
         categoryAllocations: categories,
         settlementAllocations: settlements,
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.dailyIncome:
       final categories = transactionAllocationsOf(
@@ -408,6 +413,7 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
         ),
         categoryAllocations: categories,
         settlementAllocations: settlements,
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.transfer:
       return TransactionFormEditSnapshot(
@@ -430,6 +436,7 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
           accountsById,
           EntryDirection.debit,
         ),
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.borrowing:
       return TransactionFormEditSnapshot(
@@ -452,6 +459,7 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
           accountsById,
           EntryDirection.debit,
         ),
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.lending:
       return TransactionFormEditSnapshot(
@@ -474,6 +482,7 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
           accountsById,
           EntryDirection.credit,
         ),
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.refund:
     case BusinessPurpose.advanceCollection:

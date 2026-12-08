@@ -14,7 +14,7 @@ class ConsumptionInstallmentRefundPolicy {
     required DateTime refundDate,
     required Iterable<InstallmentPlanRow> rows,
     required Map<String, Money> paidPrincipalByScheduleId,
-    Currency currency = defaultInputCurrency,
+    required Currency currency,
   }) {
     final cutoff = _dateOnly(refundDate);
     var totalMinor = 0;

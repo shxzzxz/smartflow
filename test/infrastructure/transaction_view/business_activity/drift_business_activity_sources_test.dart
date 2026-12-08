@@ -266,7 +266,10 @@ void main() {
         expect(summary.scenario, AdvanceScenario.aa);
         expect(summary.trackingMode, AdvanceTrackingMode.itemized);
         expect(summary.aaPeopleCount, 3);
-        expect(summary.outstanding, const Money(minorUnits: 4000));
+        expect(
+          summary.outstanding,
+          const Money(minorUnits: 4000, currency: Currency.cny),
+        );
         expect(summary.isClosed, isFalse);
       },
     );
@@ -378,8 +381,11 @@ void main() {
             (await _findSummaries(source, page.candidates))[key]
                 as AmortizationBusinessActivitySummary;
         expect(summary.status, AmortizationStatus.completed);
-        expect(summary.originalAmount, const Money(minorUnits: 10000));
-        expect(summary.remainingAmount, Money.zero());
+        expect(
+          summary.originalAmount,
+          const Money(minorUnits: 10000, currency: Currency.cny),
+        );
+        expect(summary.remainingAmount, Money.zero(Currency.cny));
         expect(summary.totalPeriodCount, 1);
         expect(summary.categoryAccountIds, ['software']);
       },
@@ -639,7 +645,10 @@ void main() {
         expect(creditSummary.installmentType, InstallmentType.purchase);
         expect(creditSummary.completedPeriodCount, 1);
         expect(creditSummary.totalPeriodCount, 2);
-        expect(creditSummary.remainingPrincipal, const Money(minorUnits: 6000));
+        expect(
+          creditSummary.remainingPrincipal,
+          const Money(minorUnits: 6000, currency: Currency.cny),
+        );
         final allKeys = {
           for (final anchor in firstPage.candidates) anchor.activityKey,
         };
@@ -852,7 +861,10 @@ void main() {
           (await _findSummariesForKeys(source, {key}))[key]
               as InstallmentBusinessActivitySummary;
 
-      expect(summary.remainingPrincipal, const Money(minorUnits: 60000));
+      expect(
+        summary.remainingPrincipal,
+        const Money(minorUnits: 60000, currency: Currency.cny),
+      );
     });
 
     test(
@@ -999,13 +1011,16 @@ void main() {
 
         expect(summary.totalPeriodCount, 1);
         expect(summary.completedPeriodCount, 0);
-        expect(summary.remainingPrincipal, const Money(minorUnits: 30000));
+        expect(
+          summary.remainingPrincipal,
+          const Money(minorUnits: 30000, currency: Currency.cny),
+        );
         final installment = await _installmentQuery(
           db,
         ).findInstallment('contract-1');
         expect(
           installment!.repaymentProgress.repaid.principal,
-          const Money(minorUnits: 75000),
+          const Money(minorUnits: 75000, currency: Currency.cny),
         );
       },
     );
@@ -1654,6 +1669,7 @@ Future<void> _insertContract(
     firstDate: DateTime(2026, 11),
     method: InstallmentRepaymentMethod.equalPrincipal,
     accrual: InterestAccrualMethod.monthly,
+    currency: Currency.cny,
   );
   await db.transaction(() async {
     await db

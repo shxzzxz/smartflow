@@ -614,6 +614,7 @@ AccountReconciliationAppService accountReconciliationAppService(Ref ref) {
 @Riverpod(keepAlive: true)
 CategoryAppService categoryAppService(Ref ref) {
   return CategoryAppServiceImpl(
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
     repository: ref.watch(accountRepositoryProvider),
     transactionRepository: ref.watch(ledgerRepositoryProvider),
     transactionRunner: ref.watch(transactionRunnerProvider),

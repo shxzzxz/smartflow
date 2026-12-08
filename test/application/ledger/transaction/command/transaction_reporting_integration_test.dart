@@ -217,7 +217,7 @@ void main() {
         final id = result.transactionId;
         expect(
           (await transactions.findCompleteById(id))!.baseAmount,
-          Money.parse('70'),
+          Money.parse('70', currency: Currency.cny),
         );
         if (borrowing) {
           await editing.editBorrowing(
@@ -236,7 +236,7 @@ void main() {
         }
         final changed = (await transactions.findCompleteById(id))!;
         expect(changed.primaryAmount, usd('12'));
-        expect(changed.baseAmount, Money.parse('96'));
+        expect(changed.baseAmount, Money.parse('96', currency: Currency.cny));
         expect(
           changed.bookingRates.rateFor(Currency.usd),
           BookingRates.decodeRate('8'),
@@ -291,7 +291,7 @@ void main() {
       expect(group.remainingRefundableCategoryAllocations(), isEmpty);
       expect(
         (await transactions.findCompleteById(refund.transactionId))!.baseAmount,
-        Money.parse('720'),
+        Money.parse('720', currency: Currency.cny),
       );
       await expectReporting(-2000, -2000);
       final query = TransactionQueryServiceImpl(
@@ -330,8 +330,8 @@ void main() {
             row.id: row.impactsByAccountId['food']!.netChange,
         };
         expect(contributions, {
-          parent.transactionId: Money.parse('700'),
-          refund.transactionId: Money.parse('-720'),
+          parent.transactionId: Money.parse('700', currency: Currency.cny),
+          refund.transactionId: Money.parse('-720', currency: Currency.cny),
         });
         final aggregate = await metrics.aggregateByAccountType(
           accountTypes: {AccountType.expense},
@@ -433,7 +433,7 @@ void main() {
               Money.zero(Currency.cny),
               (sum, line) => sum + line.baseAmount,
             ),
-        Money.parse('70.07'),
+        Money.parse('70.07', currency: Currency.cny),
       );
       expect(
         saved.lines
@@ -442,7 +442,7 @@ void main() {
               Money.zero(Currency.cny),
               (sum, line) => sum + line.baseAmount,
             ),
-        Money.parse('70.07'),
+        Money.parse('70.07', currency: Currency.cny),
       );
       final before = await db.select(db.transactions).get();
       final balancesBefore = await transactions.findAccountsByIds({
@@ -491,9 +491,9 @@ void main() {
             ? await posting.createRepayment(
                 CreateRepaymentCommand(
                   bookingRates: testBookingRates(),
-                  principal: Money.parse('100'),
-                  interest: Money.parse('3'),
-                  fee: Money.parse('2'),
+                  principal: Money.parse('100', currency: Currency.cny),
+                  interest: Money.parse('3', currency: Currency.cny),
+                  fee: Money.parse('2', currency: Currency.cny),
                   liabilityAccountId: 'loan',
                   paidFromAccountId: 'cash',
                   occurredAt: date,
@@ -506,8 +506,8 @@ void main() {
             : await posting.createTransfer(
                 CreateTransferCommand.simple(
                   bookingRates: testBookingRates(),
-                  amount: Money.parse('100'),
-                  feeAmount: Money.parse('5'),
+                  amount: Money.parse('100', currency: Currency.cny),
+                  feeAmount: Money.parse('5', currency: Currency.cny),
                   fromAccountId: 'cash',
                   toAccountId: 'bank',
                   occurredAt: date,
@@ -562,7 +562,7 @@ void main() {
           await editing.editTransfer(
             EditTransferCommand(
               transactionId: result.transactionId,
-              amount: Money.parse('120'),
+              amount: Money.parse('120', currency: Currency.cny),
             ),
           );
         }
@@ -585,10 +585,10 @@ void main() {
       final result = await posting.createRepayment(
         CreateRepaymentCommand(
           bookingRates: testBookingRates(),
-          principal: Money.parse('100'),
-          interest: Money.parse('3'),
-          fee: Money.parse('2'),
-          discount: Money.parse('1'),
+          principal: Money.parse('100', currency: Currency.cny),
+          interest: Money.parse('3', currency: Currency.cny),
+          fee: Money.parse('2', currency: Currency.cny),
+          discount: Money.parse('1', currency: Currency.cny),
           liabilityAccountId: 'loan',
           paidFromAccountId: 'cash',
           occurredAt: date,
@@ -624,9 +624,9 @@ void main() {
       final result = await posting.createTransfer(
         CreateTransferCommand.simple(
           bookingRates: testBookingRates(),
-          amount: Money.parse('100'),
-          feeAmount: Money.parse('5'),
-          discountAmount: Money.parse('2'),
+          amount: Money.parse('100', currency: Currency.cny),
+          feeAmount: Money.parse('5', currency: Currency.cny),
+          discountAmount: Money.parse('2', currency: Currency.cny),
           fromAccountId: 'cash',
           toAccountId: 'bank',
           occurredAt: date,
@@ -636,26 +636,32 @@ void main() {
         result.transactionId,
       );
 
-      expect(original!.primaryAmount, Money.parse('100'));
+      expect(
+        original!.primaryAmount,
+        Money.parse('100', currency: Currency.cny),
+      );
       expect(
         original.entries
             .singleWhere((entry) => entry.accountId == 'cash')
             .amount,
-        Money.parse('103'),
+        Money.parse('103', currency: Currency.cny),
       );
       expect(
         original.entries
             .singleWhere((entry) => entry.accountId == 'bank')
             .amount,
-        Money.parse('100'),
+        Money.parse('100', currency: Currency.cny),
       );
-      expect(original.amountOf(TransactionRole.discount), Money.parse('2'));
+      expect(
+        original.amountOf(TransactionRole.discount),
+        Money.parse('2', currency: Currency.cny),
+      );
       await expectReporting(500, 500, income: 200);
 
       await editing.editTransfer(
         EditTransferCommand(
           transactionId: result.transactionId,
-          discountAmount: Money.zero(),
+          discountAmount: Money.zero(Currency.cny),
         ),
       );
 
@@ -664,7 +670,7 @@ void main() {
         edited!.entries
             .singleWhere((entry) => entry.accountId == 'cash')
             .amount,
-        Money.parse('105'),
+        Money.parse('105', currency: Currency.cny),
       );
       expect(edited.linesOf(TransactionRole.discount), isEmpty);
       await expectReporting(500, 500);
@@ -675,7 +681,7 @@ void main() {
     final result = await posting.createTransfer(
       CreateTransferCommand.simple(
         bookingRates: testBookingRates(),
-        amount: Money.parse('100'),
+        amount: Money.parse('100', currency: Currency.cny),
         fromAccountId: 'cash',
         toAccountId: 'bank',
         occurredAt: date,
@@ -691,7 +697,7 @@ void main() {
     await editing.editTransfer(
       EditTransferCommand(
         transactionId: result.transactionId,
-        feeAmount: Money.parse('5'),
+        feeAmount: Money.parse('5', currency: Currency.cny),
       ),
     );
     await expectReporting(0, 500);
@@ -733,9 +739,12 @@ void main() {
       )).transactionId;
       final initial = (await transactions.findCompleteById(id))!;
       expect(initial.primaryAmount, usd);
-      expect(initial.baseAmount, Money.parse('722'));
+      expect(initial.baseAmount, Money.parse('722', currency: Currency.cny));
       expect(initial.amountOf(TransactionRole.settlementIn), eur);
-      expect(initial.amountOf(TransactionRole.exchangeGain), Money.parse('1'));
+      expect(
+        initial.amountOf(TransactionRole.exchangeGain),
+        Money.parse('1', currency: Currency.cny),
+      );
       await expectReporting(0, 0, income: 100);
       await editing.editTransfer(
         EditTransferCommand(
@@ -748,7 +757,7 @@ void main() {
       expect(edited.amountOf(TransactionRole.exchangeGain), isNull);
       expect(
         edited.amountOf(TransactionRole.exchangeLoss),
-        Money.parse('6.23'),
+        Money.parse('6.23', currency: Currency.cny),
       );
       await expectReporting(623, 623);
       await editing.deleteTransaction(
@@ -831,9 +840,12 @@ void main() {
       )).transactionId;
       var saved = (await transactions.findCompleteById(id))!;
       expect(saved.primaryAmount, usd);
-      expect(saved.baseAmount, Money.parse('722'));
+      expect(saved.baseAmount, Money.parse('722', currency: Currency.cny));
       expect(saved.amountOf(TransactionRole.settlementIn), eur);
-      expect(saved.amountOf(TransactionRole.exchangeGain), Money.parse('1'));
+      expect(
+        saved.amountOf(TransactionRole.exchangeGain),
+        Money.parse('1', currency: Currency.cny),
+      );
       expect(
         saved.lines
             .where((line) => line.role == TransactionRole.settlementOut)
@@ -874,7 +886,10 @@ void main() {
       );
       saved = (await transactions.findCompleteById(id))!;
       expect(saved.amountOf(TransactionRole.exchangeGain), isNull);
-      expect(saved.amountOf(TransactionRole.exchangeLoss), Money.parse('7.22'));
+      expect(
+        saved.amountOf(TransactionRole.exchangeLoss),
+        Money.parse('7.22', currency: Currency.cny),
+      );
 
       await editing.deleteTransaction(
         DeleteTransactionCommand(transactionId: id),
@@ -896,15 +911,15 @@ void main() {
       final parent = await posting.createExpense(
         CreateExpenseCommand(
           bookingRates: testBookingRates(),
-          amount: Money.parse('100'),
+          amount: Money.parse('100', currency: Currency.cny),
           occurredAt: date,
           categoryAllocations: singleAllocation(
             accountId: 'food',
-            amount: Money.parse('100'),
+            amount: Money.parse('100', currency: Currency.cny),
           ),
           settlementAllocations: singleAllocation(
             accountId: 'cash',
-            amount: Money.parse('100'),
+            amount: Money.parse('100', currency: Currency.cny),
           ),
         ),
       );
@@ -919,15 +934,15 @@ void main() {
             CreateRefundCommand(
               bookingRates: testBookingRates(),
               parentTransactionId: parent.transactionId,
-              amount: Money.parse(amount),
+              amount: Money.parse(amount, currency: Currency.cny),
               occurredAt: date,
               categoryAllocations: singleAllocation(
                 accountId: 'food',
-                amount: Money.parse(amount),
+                amount: Money.parse(amount, currency: Currency.cny),
               ),
               settlementAllocations: singleAllocation(
                 accountId: 'bank',
-                amount: Money.parse(amount),
+                amount: Money.parse(amount, currency: Currency.cny),
               ),
             ),
           );
@@ -1012,12 +1027,12 @@ void main() {
       final parent = await posting.createAdvance(
         CreateAdvanceCommand(
           bookingRates: testBookingRates(),
-          amount: Money.parse('100'),
+          amount: Money.parse('100', currency: Currency.cny),
           receivableAccountId: 'receivable',
           occurredAt: date,
           categoryAllocations: singleAllocation(
             accountId: 'food',
-            amount: Money.parse('100'),
+            amount: Money.parse('100', currency: Currency.cny),
           ),
           selfBorneAllocations: const [],
           ownership: const TransactionOwnership(
@@ -1026,7 +1041,7 @@ void main() {
           ),
           settlementAllocations: singleAllocation(
             accountId: 'cash',
-            amount: Money.parse('100'),
+            amount: Money.parse('100', currency: Currency.cny),
           ),
         ),
       );
@@ -1034,11 +1049,11 @@ void main() {
         CreateAdvanceCollectionCommand(
           bookingRates: testBookingRates(),
           advanceTransactionId: parent.transactionId,
-          amount: Money.parse('60'),
+          amount: Money.parse('60', currency: Currency.cny),
           receivableAccountId: 'receivable',
           settlementAllocations: singleAllocation(
             accountId: 'cash',
-            amount: Money.parse('60'),
+            amount: Money.parse('60', currency: Currency.cny),
           ),
           occurredAt: date,
         ),
@@ -1047,15 +1062,15 @@ void main() {
         CreateRefundCommand(
           bookingRates: testBookingRates(),
           parentTransactionId: parent.transactionId,
-          amount: Money.parse('20'),
+          amount: Money.parse('20', currency: Currency.cny),
           occurredAt: date,
           categoryAllocations: singleAllocation(
             accountId: 'food',
-            amount: Money.parse('20'),
+            amount: Money.parse('20', currency: Currency.cny),
           ),
           settlementAllocations: singleAllocation(
             accountId: 'cash',
-            amount: Money.parse('20'),
+            amount: Money.parse('20', currency: Currency.cny),
           ),
         ),
       );
@@ -1063,12 +1078,12 @@ void main() {
         CreateAdvanceSettlementCommand(
           bookingRates: testBookingRates(),
           advanceTransactionId: parent.transactionId,
-          actualReceivedAmount: Money.parse('20'),
+          actualReceivedAmount: Money.parse('20', currency: Currency.cny),
           receivableAccountId: 'receivable',
           occurredAt: date,
           settlementAllocations: singleAllocation(
             accountId: 'cash',
-            amount: Money.parse('20'),
+            amount: Money.parse('20', currency: Currency.cny),
           ),
           gapExpenseAllocations: const [],
         ),
@@ -1084,7 +1099,7 @@ void main() {
           transactionId: receipt.transactionId,
           settlementAllocations: singleAllocation(
             accountId: 'bank',
-            amount: Money.parse('60'),
+            amount: Money.parse('60', currency: Currency.cny),
           ),
         ),
       );
@@ -1093,7 +1108,7 @@ void main() {
           transactionId: refund.transactionId,
           settlementAllocations: singleAllocation(
             accountId: 'bank',
-            amount: Money.parse('20'),
+            amount: Money.parse('20', currency: Currency.cny),
           ),
         ),
       );
@@ -1117,7 +1132,7 @@ void main() {
         editing.editAdvanceCollection(
           EditAdvanceCollectionCommand(
             transactionId: receipt.transactionId,
-            amount: Money.parse('61'),
+            amount: Money.parse('61', currency: Currency.cny),
           ),
         ),
         throwsA(isA<BusinessException>()),
@@ -1126,7 +1141,7 @@ void main() {
         editing.editRefund(
           EditRefundCommand(
             transactionId: refund.transactionId,
-            amount: Money.parse('21'),
+            amount: Money.parse('21', currency: Currency.cny),
           ),
         ),
         throwsA(isA<BusinessException>()),
@@ -1228,7 +1243,7 @@ void main() {
         expect(child.primaryAmount, badDebt ? zero : principal);
         expect(
           child.linesOf(TransactionRole.receivable).single.baseAmount,
-          Money.parse('720'),
+          Money.parse('720', currency: Currency.cny),
         );
         expect(group.advanceSummary!.outstanding, zero);
         expect(group.advanceSummary!.gapAmount, badDebt ? -principal : zero);
@@ -1243,7 +1258,7 @@ void main() {
                 .linesOf(TransactionRole.advanceBadDebtExpense)
                 .single
                 .baseAmount,
-            Money.parse('720'),
+            Money.parse('720', currency: Currency.cny),
           );
         }
         Future<void> editChild(BookingRates? repriced) async {
@@ -1276,7 +1291,7 @@ void main() {
           (await transactions.findCompleteById(
             childId,
           ))!.linesOf(TransactionRole.receivable).single.baseAmount,
-          Money.parse('740'),
+          Money.parse('740', currency: Currency.cny),
         );
         expect((await accountRepo.findById('receivable'))!.balance, zero);
         await editing.deleteTransaction(
@@ -1291,15 +1306,15 @@ void main() {
     final parent = await posting.createExpense(
       CreateExpenseCommand(
         bookingRates: testBookingRates(),
-        amount: Money.parse('100'),
+        amount: Money.parse('100', currency: Currency.cny),
         occurredAt: date,
         categoryAllocations: singleAllocation(
           accountId: 'food',
-          amount: Money.parse('100'),
+          amount: Money.parse('100', currency: Currency.cny),
         ),
         settlementAllocations: singleAllocation(
           accountId: 'cash',
-          amount: Money.parse('100'),
+          amount: Money.parse('100', currency: Currency.cny),
         ),
       ),
     );
@@ -1325,7 +1340,7 @@ void main() {
     await editing.editExpense(
       EditExpenseCommand(
         transactionId: parent.transactionId,
-        amount: Money.parse('120'),
+        amount: Money.parse('120', currency: Currency.cny),
       ),
     );
     await expectReporting(0, 0);

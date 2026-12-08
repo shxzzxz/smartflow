@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
@@ -26,7 +27,7 @@ void main() {
           name: '应付账户',
           type: AccountType.liability,
           subtype: AccountSubtype.payable,
-          balance: Money.parse('100'),
+          balance: Money.parse('100', currency: Currency.cny),
         ),
       ],
       repaymentSourceAccounts: [
@@ -35,7 +36,7 @@ void main() {
           name: '现金',
           type: AccountType.asset,
           subtype: AccountSubtype.fund,
-          balance: Money.parse('1000'),
+          balance: Money.parse('1000', currency: Currency.cny),
         ),
       ],
       principalText: '150.00',

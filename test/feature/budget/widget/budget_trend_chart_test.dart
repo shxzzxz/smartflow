@@ -56,33 +56,33 @@ void main() {
       final progress = BudgetProgress(
         id: 'total',
         name: '总预算',
-        budget: const Money(minorUnits: 100000),
-        spent: const Money(minorUnits: 30000),
+        budget: const Money(minorUnits: 100000, currency: Currency.cny),
+        spent: const Money(minorUnits: 30000, currency: Currency.cny),
         sortOrder: 0,
         trend: [
           BudgetTrendPoint(
             date: DateTime(2026, 4, 30),
-            spent: const Money(minorUnits: 30000),
-            remaining: const Money(minorUnits: 70000),
+            spent: const Money(minorUnits: 30000, currency: Currency.cny),
+            remaining: const Money(minorUnits: 70000, currency: Currency.cny),
           ),
         ],
         previousMonthTrend: [
           BudgetTrendPoint(
             date: DateTime(2026, 3, 1),
-            spent: const Money(minorUnits: 5000),
-            remaining: const Money(minorUnits: 95000),
+            spent: const Money(minorUnits: 5000, currency: Currency.cny),
+            remaining: const Money(minorUnits: 95000, currency: Currency.cny),
           ),
           BudgetTrendPoint(
             date: DateTime(2026, 3, 31),
-            spent: const Money(minorUnits: 60000),
-            remaining: const Money(minorUnits: 40000),
+            spent: const Money(minorUnits: 60000, currency: Currency.cny),
+            remaining: const Money(minorUnits: 40000, currency: Currency.cny),
           ),
         ],
         previousYearTrend: [
           BudgetTrendPoint(
             date: DateTime(2025, 4, 15),
-            spent: const Money(minorUnits: 20000),
-            remaining: const Money(minorUnits: 80000),
+            spent: const Money(minorUnits: 20000, currency: Currency.cny),
+            remaining: const Money(minorUnits: 80000, currency: Currency.cny),
           ),
         ],
       );

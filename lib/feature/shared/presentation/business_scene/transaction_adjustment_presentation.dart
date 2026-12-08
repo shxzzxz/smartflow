@@ -87,16 +87,19 @@ List<TransactionAdjustment> transactionAdjustments(TransactionReadModel item) {
     case BusinessPurpose.dailyExpense:
       add(
         TransactionAdjustmentKind.refund,
-        item.refundSummary?.refundedTotal ?? Money.zero(),
+        item.refundSummary?.refundedTotal ??
+            Money.zero(item.primaryAmount.currency),
       );
     case BusinessPurpose.advance:
       add(
         TransactionAdjustmentKind.refund,
-        item.refundSummary?.refundedTotal ?? Money.zero(),
+        item.refundSummary?.refundedTotal ??
+            Money.zero(item.primaryAmount.currency),
       );
       add(
         TransactionAdjustmentKind.advanceReceived,
-        item.advanceSummary?.receivedAmount ?? Money.zero(),
+        item.advanceSummary?.receivedAmount ??
+            Money.zero(item.primaryAmount.currency),
       );
       for (final child in item.children) {
         add(

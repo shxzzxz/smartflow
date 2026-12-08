@@ -248,6 +248,7 @@ void main() {
           method: InstallmentRepaymentMethod.equalPrincipal,
           accrual: InterestAccrualMethod.monthly,
           feeMinor: 100,
+          currency: Currency.cny,
         );
         loaded.applyPlanChange(
           InstallmentPlanChangeSet(
@@ -259,9 +260,12 @@ void main() {
                 stageId: 'target:stage:1',
                 periodNo: 1,
                 date: DateTime(2026, 2, 1),
-                principal: const Money(minorUnits: 1000),
-                interest: Money.zero(),
-                fee: Money.zero(),
+                principal: const Money(
+                  minorUnits: 1000,
+                  currency: Currency.cny,
+                ),
+                interest: Money.zero(Currency.cny),
+                fee: Money.zero(Currency.cny),
                 status: InstallmentScheduleStatus.pending,
               ),
             ],
@@ -281,7 +285,7 @@ void main() {
         expect(restored.schedules.single.id, 'original-schedule');
         expect(
           restored.schedules.single.expectedPrincipal,
-          const Money(minorUnits: 1000),
+          const Money(minorUnits: 1000, currency: Currency.cny),
         );
       },
     );
@@ -297,7 +301,7 @@ void main() {
         liabilityAccountId: 'credit-card',
         installmentType: InstallmentType.purchase,
         sourceRefId: 'purchase-transaction',
-        principal: const Money(minorUnits: 120000),
+        principal: const Money(minorUnits: 120000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         status: InstallmentContractStatus.active,
         createdAt: DateTime(2026, 1, 1),
@@ -308,6 +312,7 @@ void main() {
           method: InstallmentRepaymentMethod.equalPrincipal,
           accrual: InterestAccrualMethod.monthly,
           feeMinor: 0,
+          currency: Currency.cny,
         ),
       );
 
@@ -372,7 +377,7 @@ void main() {
         liabilityAccountId: 'credit-card',
         installmentType: InstallmentType.purchase,
         sourceRefId: 'purchase-transaction',
-        principal: const Money(minorUnits: 120000),
+        principal: const Money(minorUnits: 120000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         status: InstallmentContractStatus.active,
         createdAt: DateTime(2026, 1, 1),
@@ -383,6 +388,7 @@ void main() {
           method: InstallmentRepaymentMethod.equalPrincipal,
           accrual: InterestAccrualMethod.monthly,
           feeMinor: 0,
+          currency: Currency.cny,
         ),
       );
       await repository.insertAggregate(contract);
@@ -404,7 +410,7 @@ void main() {
           id: 'reduction',
           contractId: contract.id,
           refundTransactionId: 'refund',
-          principal: const Money(minorUnits: 60000),
+          principal: const Money(minorUnits: 60000, currency: Currency.cny),
           occurredAt: DateTime(2026, 3, 8, 10),
           createdAt: DateTime(2026, 3, 8, 10),
         ),
@@ -412,7 +418,10 @@ void main() {
 
       final reductions = await repository.listByContract(contract.id);
 
-      expect(reductions.single.principal, const Money(minorUnits: 60000));
+      expect(
+        reductions.single.principal,
+        const Money(minorUnits: 60000, currency: Currency.cny),
+      );
       expect(reductions.single.occurredAt, DateTime(2026, 3, 8, 10));
     });
   });
@@ -426,7 +435,7 @@ InstallmentContract _contract({
     id: id,
     liabilityAccountId: 'liability',
     installmentType: InstallmentType.disbursement,
-    principal: const Money(minorUnits: 1000),
+    principal: const Money(minorUnits: 1000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 1, 1),
@@ -439,6 +448,7 @@ InstallmentContract _contract({
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.monthly,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }
@@ -467,7 +477,7 @@ InstallmentContract _purchaseContract(String id, String sourceRefId) {
     liabilityAccountId: 'credit-card',
     installmentType: InstallmentType.purchase,
     sourceRefId: sourceRefId,
-    principal: const Money(minorUnits: 120000),
+    principal: const Money(minorUnits: 120000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 1, 1),
@@ -478,6 +488,7 @@ InstallmentContract _purchaseContract(String id, String sourceRefId) {
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.monthly,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }

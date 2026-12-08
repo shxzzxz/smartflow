@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,11 +51,11 @@ void main() {
         CaptureReviewResult(
           payment: RecognizedPayment(
             direction: RecognizedPaymentDirection.income,
-            amount: Money.parse('10'),
+            amount: Money.parse('10', currency: Currency.cny),
           ),
           reviewMessage: '请核对后保存。',
           prefill: TransactionFormPrefill(
-            amount: Money.parse('10'),
+            amount: Money.parse('10', currency: Currency.cny),
             occurredAt: DateTime(2026, 4, 5),
             note: '',
             reviewMessage: '请核对后保存。',
@@ -97,7 +98,7 @@ void main() {
               scene: entry.$1,
               amount: entry.$1 == PaymentScreenshotScene.unknown
                   ? null
-                  : Money.parse('10'),
+                  : Money.parse('10', currency: Currency.cny),
             ),
             reviewMessage: '该场景需要手动处理。',
             manualAction: entry.$2,

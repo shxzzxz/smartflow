@@ -331,10 +331,16 @@ class _EditableMoneyCellState extends State<_EditableMoneyCell> {
           style: widget.style,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textInputAction: TextInputAction.done,
-          inputFormatters: [moneyInputFormatter],
+          inputFormatters: [moneyInputFormatterFor(widget.value.currency)],
           validator: widget.allowZero
-              ? validateOptionalNonNegativeMoneyText
-              : validatePositiveMoneyText,
+              ? (value) => validateOptionalNonNegativeMoneyText(
+                  value,
+                  currency: widget.value.currency,
+                )
+              : (value) => validatePositiveMoneyText(
+                  value,
+                  currency: widget.value.currency,
+                ),
           onFieldSubmitted: (_) => _commit(),
           onSaved: (_) => _commit(),
         ),

@@ -10,7 +10,7 @@ class ImportLedgerTarget {
     required this.displayPath,
     required this.descriptor,
     required this.isArchived,
-    this.currency = defaultInputCurrency,
+    required this.currency,
     this.iconKey,
     this.parentId,
   });
@@ -29,7 +29,7 @@ class ImportLedgerTargetCreation {
   const ImportLedgerTargetCreation({
     required this.name,
     required this.descriptor,
-    this.currency = defaultInputCurrency,
+    required this.currency,
     this.pathSegments = const [],
     this.parentTargetId,
     this.billingDay,

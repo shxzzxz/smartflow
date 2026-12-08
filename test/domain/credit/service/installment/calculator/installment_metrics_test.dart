@@ -9,15 +9,21 @@ void main() {
   const calculator = InstallmentMetricsCalculator();
   test('XIRR uses dated cashflows and includes fees in annual cost', () {
     final result = calculator.compute(
-      principal: const Money(minorUnits: 100000),
+      principal: const Money(minorUnits: 100000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 1, 1),
       plan: [
         InstallmentSchedulePlanEntry(
           periodNo: 1,
           expectedRepaymentDate: DateTime(2027, 1, 1),
-          expectedPrincipal: const Money(minorUnits: 100000),
-          expectedInterest: const Money(minorUnits: 6000),
-          expectedFee: const Money(minorUnits: 4000),
+          expectedPrincipal: const Money(
+            minorUnits: 100000,
+            currency: Currency.cny,
+          ),
+          expectedInterest: const Money(
+            minorUnits: 6000,
+            currency: Currency.cny,
+          ),
+          expectedFee: const Money(minorUnits: 4000, currency: Currency.cny),
         ),
       ],
     );
@@ -26,28 +32,34 @@ void main() {
 
   test('XIRR includes dated principal reductions in cashflows', () {
     final result = calculator.compute(
-      principal: const Money(minorUnits: 100000),
+      principal: const Money(minorUnits: 100000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 1, 1),
       plan: [
         InstallmentSchedulePlanEntry(
           periodNo: 1,
           expectedRepaymentDate: DateTime(2027, 1, 1),
-          expectedPrincipal: const Money(minorUnits: 60000),
-          expectedInterest: Money.zero(),
-          expectedFee: Money.zero(),
+          expectedPrincipal: const Money(
+            minorUnits: 60000,
+            currency: Currency.cny,
+          ),
+          expectedInterest: Money.zero(Currency.cny),
+          expectedFee: Money.zero(Currency.cny),
         ),
       ],
       principalReductions: [
         PrincipalReduction(
           date: DateTime(2026, 7, 1),
-          principal: const Money(minorUnits: 40000),
+          principal: const Money(minorUnits: 40000, currency: Currency.cny),
         ),
       ],
     );
 
     expect(result.isAvailable, isTrue);
     expect(result.xirr, closeTo(0, 1e-9));
-    expect(result.totalRepayment, const Money(minorUnits: 100000));
+    expect(
+      result.totalRepayment,
+      const Money(minorUnits: 100000, currency: Currency.cny),
+    );
   });
 
   test('returns metric amounts in the principal currency', () {
@@ -78,7 +90,7 @@ void main() {
     );
   });
 
-  final principal = const Money(minorUnits: 10000);
+  final principal = const Money(minorUnits: 10000, currency: Currency.cny);
   final borrowingDate = DateTime(2026, 1, 1);
 
   ContractMetrics compute(List<InstallmentSchedulePlanEntry> plan) {
@@ -101,8 +113,14 @@ void main() {
     expect(metrics.monthlyIrr, isNotNull);
     expect(metrics.nominalApr, isNotNull);
     expect(metrics.xirr, isNotNull);
-    expect(metrics.totalRepayment, const Money(minorUnits: 10300));
-    expect(metrics.totalInterest, const Money(minorUnits: 300));
+    expect(
+      metrics.totalRepayment,
+      const Money(minorUnits: 10300, currency: Currency.cny),
+    );
+    expect(
+      metrics.totalInterest,
+      const Money(minorUnits: 300, currency: Currency.cny),
+    );
   });
 
   test('contract metrics are unavailable when plan principal is short', () {
@@ -196,16 +214,22 @@ void main() {
       1056,
     ];
     final metrics = calculator.compute(
-      principal: const Money(minorUnits: 1200000),
+      principal: const Money(minorUnits: 1200000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 1, 10),
       plan: [
         for (var i = 0; i < 12; i++)
           InstallmentSchedulePlanEntry(
             periodNo: i + 1,
             expectedRepaymentDate: DateTime(2026, 2 + i, 10),
-            expectedPrincipal: Money(minorUnits: principals[i]),
-            expectedInterest: Money(minorUnits: interests[i]),
-            expectedFee: Money.zero(),
+            expectedPrincipal: Money(
+              minorUnits: principals[i],
+              currency: Currency.cny,
+            ),
+            expectedInterest: Money(
+              minorUnits: interests[i],
+              currency: Currency.cny,
+            ),
+            expectedFee: Money.zero(Currency.cny),
           ),
       ],
     );
@@ -224,8 +248,8 @@ InstallmentSchedulePlanEntry _entry({
   return InstallmentSchedulePlanEntry(
     periodNo: periodNo,
     expectedRepaymentDate: date ?? DateTime(2026, periodNo + 1, 1),
-    expectedPrincipal: Money(minorUnits: principal),
-    expectedInterest: Money(minorUnits: interest),
-    expectedFee: Money.zero(),
+    expectedPrincipal: Money(minorUnits: principal, currency: Currency.cny),
+    expectedInterest: Money(minorUnits: interest, currency: Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
   );
 }

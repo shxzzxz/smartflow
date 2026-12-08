@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/book_selection_override.dart';
 import 'dart:async';
 
@@ -97,7 +98,7 @@ Account _account(String id, AccountProfileKind profile) {
     type: profile.accountType,
     subtype: profile.accountSubtype,
     profileKey: profile.key,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }
 

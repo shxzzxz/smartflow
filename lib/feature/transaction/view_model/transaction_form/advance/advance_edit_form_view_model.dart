@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -210,7 +211,8 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
             current: current.settlementAllocations!,
             total: amount,
           );
-    if (sumAllocations(settlements) != amount) {
+    if (settlements.isEmpty ||
+        sumAllocations(settlements, currency: amount.currency) != amount) {
       return _invalidCommand('请完成到账账户分配');
     }
     final shortfall =
@@ -234,13 +236,14 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
             null => null,
           }
         : const <AccountAmountAllocation>[];
-    final requiredGap = requiresGap ? shortfall : Money.zero(current.currency);
-    if (gaps == null ||
-        sumAllocations(gaps, currency: current.currency) != requiredGap ||
-        !allocationsFitAvailable(
-          requested: gaps,
-          available: current.availableCategoryAllocations,
-        )) {
+    if (requiresGap &&
+        (gaps == null ||
+            gaps.isEmpty ||
+            sumAllocations(gaps, currency: current.currency) != shortfall ||
+            !allocationsFitAvailable(
+              requested: gaps,
+              available: current.availableCategoryAllocations,
+            ))) {
       return _invalidCommand('请完成差额分类分配');
     }
 
@@ -269,7 +272,7 @@ class AdvanceEditFormViewModel extends _$AdvanceEditFormViewModel {
                 actualReceivedAmount: amount,
                 receivableAccountId: current.receivableAccountId,
                 settlementAllocations: settlements,
-                gapExpenseAllocations: gaps,
+                gapExpenseAllocations: gaps ?? const [],
                 shortfallKind: current.shortfallKind,
                 occurredAt: current.occurredAt,
                 note: _stringPatch(trimToNull(noteText)),

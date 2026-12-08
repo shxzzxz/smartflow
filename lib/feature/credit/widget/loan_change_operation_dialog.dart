@@ -153,8 +153,15 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    inputFormatters: [moneyInputFormatter],
-                    validator: validatePositiveMoneyText,
+                    inputFormatters: [
+                      moneyInputFormatterFor(
+                        widget.state.configuration!.principal.currency,
+                      ),
+                    ],
+                    validator: (value) => validatePositiveMoneyText(
+                      value,
+                      currency: widget.state.configuration!.principal.currency,
+                    ),
                   ),
                 ),
               ],

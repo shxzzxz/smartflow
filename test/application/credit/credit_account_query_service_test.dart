@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../helper/seed_currency_account.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +26,7 @@ void main() {
       addTearDown(fixture.close);
       await fixture.seedCreditAccount(
         balance: 10000,
-        creditLimit: const Money(minorUnits: 15000),
+        creditLimit: const Money(minorUnits: 15000, currency: Currency.cny),
       );
       final schedules = await fixture.seedContract(
         principal: 5000,
@@ -65,10 +66,10 @@ void main() {
               id: 'unattributed-item-1',
               repaymentId: 'unattributed-1',
               allocated: credit.RepaymentAmountBreakdown(
-                principal: const Money(minorUnits: 500),
-                interest: Money.zero(),
-                fee: Money.zero(),
-                discount: Money.zero(),
+                principal: const Money(minorUnits: 500, currency: Currency.cny),
+                interest: Money.zero(Currency.cny),
+                fee: Money.zero(Currency.cny),
+                discount: Money.zero(Currency.cny),
               ),
             ),
           ],
@@ -77,14 +78,26 @@ void main() {
 
       final overview = await fixture.query.findOverview('credit-1');
 
-      expect(overview!.liabilityBalance, const Money(minorUnits: 10000));
-      expect(overview.availableCredit, const Money(minorUnits: 5000));
-      expect(overview.buckets.billDebt, const Money(minorUnits: 6000));
+      expect(
+        overview!.liabilityBalance,
+        const Money(minorUnits: 10000, currency: Currency.cny),
+      );
+      expect(
+        overview.availableCredit,
+        const Money(minorUnits: 5000, currency: Currency.cny),
+      );
+      expect(
+        overview.buckets.billDebt,
+        const Money(minorUnits: 6000, currency: Currency.cny),
+      );
       expect(
         overview.buckets.futureContractDebt,
-        const Money(minorUnits: 3000),
+        const Money(minorUnits: 3000, currency: Currency.cny),
       );
-      expect(overview.buckets.unattributedDebt, const Money(minorUnits: 1000));
+      expect(
+        overview.buckets.unattributedDebt,
+        const Money(minorUnits: 1000, currency: Currency.cny),
+      );
     });
 
     test('lists due bill items and monthly bill summaries', () async {
@@ -122,10 +135,10 @@ void main() {
               repaymentId: 'repayment-partial',
               billItemId: 'bill-installment',
               allocated: credit.RepaymentAmountBreakdown(
-                principal: Money(minorUnits: 500),
-                interest: Money(minorUnits: 0),
-                fee: Money(minorUnits: 0),
-                discount: Money(minorUnits: 0),
+                principal: Money(minorUnits: 500, currency: Currency.cny),
+                interest: Money(minorUnits: 0, currency: Currency.cny),
+                fee: Money(minorUnits: 0, currency: Currency.cny),
+                discount: Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
           ],
@@ -152,7 +165,7 @@ void main() {
         dueItems
             .singleWhere((item) => item.billItemId == 'bill-installment')
             .principal,
-        const Money(minorUnits: 1500),
+        const Money(minorUnits: 1500, currency: Currency.cny),
       );
       final installmentDue = dueItems.singleWhere(
         (item) => item.billItemId == 'bill-installment',
@@ -160,7 +173,10 @@ void main() {
       expect(installmentDue.status, credit.BillItemStatus.partiallyPaid);
       expect(installmentDue.isOverdue, isTrue);
       expect(summaries, hasLength(1));
-      expect(summaries.single.pendingPrincipal, const Money(minorUnits: 2500));
+      expect(
+        summaries.single.pendingPrincipal,
+        const Money(minorUnits: 2500, currency: Currency.cny),
+      );
     });
   });
 }
@@ -197,7 +213,7 @@ class _Fixture {
     await seedCurrencyAccount(database, 'credit-1');
     ledgerPort.accounts['credit-1'] = CreditLedgerAccountSnapshot(
       id: 'credit-1',
-      balance: Money(minorUnits: balance),
+      balance: Money(minorUnits: balance, currency: Currency.cny),
       isArchived: false,
     );
     await creditAccounts.insert(
@@ -230,11 +246,14 @@ class _Fixture {
             firstDate.month + index,
             firstDate.day,
           ),
-          expectedPrincipal: Money(minorUnits: schedulePrincipals[index]),
+          expectedPrincipal: Money(
+            minorUnits: schedulePrincipals[index],
+            currency: Currency.cny,
+          ),
           expectedInterest: index == 0
-              ? const Money(minorUnits: 100)
-              : Money.zero(),
-          expectedFee: Money.zero(),
+              ? const Money(minorUnits: 100, currency: Currency.cny)
+              : Money.zero(Currency.cny),
+          expectedFee: Money.zero(Currency.cny),
           status: credit.InstallmentScheduleStatus.pending,
           createdAt: DateTime(2026, 6, 1),
         ),
@@ -245,7 +264,7 @@ class _Fixture {
         liabilityAccountId: 'credit-1',
         installmentType: credit.InstallmentType.disbursement,
         sourceRefId: 'borrow-tx',
-        principal: Money(minorUnits: principal),
+        principal: Money(minorUnits: principal, currency: Currency.cny),
         borrowingDate: DateTime(2026, 6, 25),
         status: credit.InstallmentContractStatus.active,
         createdAt: DateTime(2026, 6, 1),
@@ -261,6 +280,7 @@ class _Fixture {
           method: credit.InstallmentRepaymentMethod.equalPrincipal,
           accrual: credit.InterestAccrualMethod.monthly,
           feeMinor: 0,
+          currency: Currency.cny,
         ),
         schedules: schedules,
       ),
@@ -284,6 +304,7 @@ class _Fixture {
         period: period ?? credit.BillPeriod(year: 2026, month: 7),
         status: status,
         items: const [],
+        currency: Currency.cny,
       ),
     );
     await bills.replaceBillItems(id, [
@@ -295,9 +316,12 @@ class _Fixture {
           contractId: item.contractId,
           scheduleId: item.scheduleId,
           repaymentDate: DateTime(2026, 7, 25),
-          expectedPrincipal: Money(minorUnits: item.principal),
-          expectedInterest: Money.zero(),
-          expectedFee: Money.zero(),
+          expectedPrincipal: Money(
+            minorUnits: item.principal,
+            currency: Currency.cny,
+          ),
+          expectedInterest: Money.zero(Currency.cny),
+          expectedFee: Money.zero(Currency.cny),
           status: item.status,
         ),
     ]);

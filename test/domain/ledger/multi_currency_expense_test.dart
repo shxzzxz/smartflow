@@ -50,10 +50,10 @@ void main() {
         id: 'second',
         name: 'CNY',
         type: AccountType.asset,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       );
       expect(() => wrong.applyEntryImpact(zero), throwsArgumentError);
-      expect(wrong.balance, Money.zero());
+      expect(wrong.balance, Money.zero(Currency.cny));
     },
   );
 }

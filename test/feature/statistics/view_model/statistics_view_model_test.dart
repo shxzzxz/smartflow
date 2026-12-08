@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -402,7 +403,7 @@ Account _account(String id, String name, AccountType type, {String? parentId}) {
     name: name,
     type: type,
     parentId: parentId,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 

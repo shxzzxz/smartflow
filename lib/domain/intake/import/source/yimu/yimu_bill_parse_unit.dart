@@ -103,7 +103,8 @@ void _parseBillRows(
       if (refund != null && refund.minorUnits < 0) {
         issues.add(_blocking('refund_negative', '退款金额不能为负数。', rowNumber));
       }
-      final gross = actualAmount.abs() + (refund?.abs() ?? Money.zero());
+      final gross =
+          actualAmount.abs() + (refund?.abs() ?? Money.zero(Currency.cny));
       if (gross.minorUnits == 0) {
         issues.add(
           _blocking('expense_amount_invalid', '支出金额必须大于零。', rowNumber),
@@ -254,7 +255,8 @@ ImportTransactionGroupDraft _parseAdvance(
   if (refund != null && refund.minorUnits < 0) {
     issues.add(_blocking('refund_negative', '退款金额不能为负数。', rowNumber));
   }
-  final grossAdvance = amount.abs() + (refund?.abs() ?? Money.zero());
+  final grossAdvance =
+      amount.abs() + (refund?.abs() ?? Money.zero(Currency.cny));
   if (grossAdvance.minorUnits == 0) {
     issues.add(_blocking('expense_amount_invalid', '支出金额必须大于零。', rowNumber));
   }
@@ -283,7 +285,7 @@ ImportTransactionGroupDraft _parseAdvance(
   }
   if (advanceAmount != null) {
     final detailTotal = details.fold(
-      Money.zero(),
+      Money.zero(Currency.cny),
       (sum, item) => sum + item.amount,
     );
     if (detailTotal != advanceAmount) {
@@ -345,7 +347,7 @@ ImportTransactionGroupDraft _parseAdvance(
     children.add(
       ImportAdvanceSettlementDraft(
         bookingRates: bookingRates,
-        actualReceivedAmount: Money.zero(),
+        actualReceivedAmount: Money.zero(Currency.cny),
         receivableAccount: receivable,
         receiveAccount: ImportAccountReference.unresolved(),
         occurredAt: occurredAt,

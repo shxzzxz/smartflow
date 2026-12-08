@@ -51,7 +51,7 @@ void main() {
         id: 'purpose-icon',
         businessPurpose: scenario.$1,
         occurredAt: DateTime(2026, 10, 17),
-        primaryAmount: const Money(minorUnits: 10000),
+        primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
       );
@@ -95,7 +95,7 @@ void main() {
       id: 'lending',
       businessPurpose: BusinessPurpose.lending,
       occurredAt: DateTime(2026, 10, 17),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       lines: const [
@@ -105,7 +105,7 @@ void main() {
           lineNo: 1,
           role: TransactionRole.settlementOut,
           accountId: 'cash',
-          amount: Money(minorUnits: 10000),
+          amount: Money(minorUnits: 10000, currency: Currency.cny),
         ),
         TransactionLine(
           id: 'receivable',
@@ -113,7 +113,7 @@ void main() {
           lineNo: 2,
           role: TransactionRole.receivable,
           accountId: 'ordinary-receivable',
-          amount: Money(minorUnits: 10000),
+          amount: Money(minorUnits: 10000, currency: Currency.cny),
         ),
       ],
     );
@@ -243,7 +243,7 @@ void main() {
     expect(command.settlementAllocations!.single.accountId, 'bank');
     expect(
       command.settlementAllocations!.single.amount,
-      const Money(minorUnits: 10000),
+      const Money(minorUnits: 10000, currency: Currency.cny),
     );
     expect(find.text('收支账户已更新'), findsOneWidget);
   });
@@ -336,7 +336,7 @@ void main() {
           businessPurpose: BusinessPurpose.transfer,
           occurredAt: DateTime(2026, 1, 1, 8),
           primaryAmount: Money.parse('108', currency: Currency.usd),
-          baseAmount: Money.parse('722'),
+          baseAmount: Money.parse('722', currency: Currency.cny),
           bookingRates: BookingRates(Currency.cny, {
             Currency.usd: BookingRates.decodeRate('361/54'),
             Currency.eur: BookingRates.decodeRate('723/100'),
@@ -354,7 +354,7 @@ void main() {
             role: TransactionRole.settlementOut,
             accountId: 'cash',
             amount: Money.parse('108', currency: Currency.usd),
-            baseAmount: Money.parse('722'),
+            baseAmount: Money.parse('722', currency: Currency.cny),
           ),
           TransactionLine(
             id: 'cross-in',
@@ -363,15 +363,15 @@ void main() {
             role: TransactionRole.settlementIn,
             accountId: 'bank',
             amount: Money.parse('100', currency: Currency.eur),
-            baseAmount: Money.parse('723'),
+            baseAmount: Money.parse('723', currency: Currency.cny),
           ),
           TransactionLine(
             id: 'cross-gain',
             transactionId: 'cross-transfer',
             lineNo: 3,
             role: TransactionRole.exchangeGain,
-            amount: Money.parse('1'),
-            baseAmount: Money.parse('1'),
+            amount: Money.parse('1', currency: Currency.cny),
+            baseAmount: Money.parse('1', currency: Currency.cny),
           ),
         ],
       );
@@ -420,7 +420,7 @@ void main() {
       id: 'amortization-entry',
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 10, 17),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       ownership: const TransactionOwnership(
@@ -455,7 +455,7 @@ void main() {
                   localCategoryAllocations: const [
                     AccountAmountAllocation(
                       accountId: 'shopping',
-                      amount: Money(minorUnits: 10000),
+                      amount: Money(minorUnits: 10000, currency: Currency.cny),
                     ),
                   ],
                 ),
@@ -856,7 +856,7 @@ void main() {
         parentTransactionId: 'parent',
         businessPurpose: BusinessPurpose.refund,
         occurredAt: DateTime(2026, 10, 17),
-        primaryAmount: const Money(minorUnits: 1000),
+        primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
       );
@@ -865,7 +865,7 @@ void main() {
         id: 'parent',
         businessPurpose: BusinessPurpose.dailyExpense,
         occurredAt: DateTime(2026, 10, 17),
-        primaryAmount: const Money(minorUnits: 10000),
+        primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
         isExcludedFromStats: true,
         isExcludedFromBudget: true,
       );
@@ -1253,9 +1253,9 @@ BusinessActivityReadModel _amortizationActivity(TransactionReadModel detail) {
     summary: const AmortizationBusinessActivitySummary(
       kind: AmortizationKind.prepaidExpense,
       status: AmortizationStatus.active,
-      originalAmount: Money(minorUnits: 10000),
-      recognizedAmount: Money(minorUnits: 2000),
-      remainingAmount: Money(minorUnits: 8000),
+      originalAmount: Money(minorUnits: 10000, currency: Currency.cny),
+      recognizedAmount: Money(minorUnits: 2000, currency: Currency.cny),
+      remainingAmount: Money(minorUnits: 8000, currency: Currency.cny),
       postedPeriodCount: 1,
       totalPeriodCount: 5,
       categoryAccountIds: ['shopping'],
@@ -1272,6 +1272,11 @@ class _FakeAccountQueryService implements AccountQueryService {
   Future<List<Account>> findAccounts(Set<AccountType> types) async {
     return _accounts;
   }
+
+  @override
+  Future<Map<String, Account>> findAccountsById() async => {
+    for (final account in _accounts) account.id: account,
+  };
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -1319,7 +1324,7 @@ TransactionReadModel _detail({
       id: 'tx-1',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 1, 8),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: isExcludedFromStats,
       isExcludedFromBudget: isExcludedFromBudget,
       sourceKind: SourceKind.manual,
@@ -1332,7 +1337,7 @@ TransactionReadModel _detail({
         lineNo: 1,
         role: TransactionRole.category,
         accountId: 'food',
-        amount: Money(minorUnits: 10000),
+        amount: Money(minorUnits: 10000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'settlement',
@@ -1340,7 +1345,7 @@ TransactionReadModel _detail({
         lineNo: 2,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 10000),
+        amount: Money(minorUnits: 10000, currency: Currency.cny),
       ),
     ],
   );
@@ -1353,7 +1358,7 @@ TransactionReadModel _transferDetail() {
       id: 'transfer',
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 1, 1, 8),
-      primaryAmount: const Money(minorUnits: 2000),
+      primaryAmount: const Money(minorUnits: 2000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -1366,7 +1371,7 @@ TransactionReadModel _transferDetail() {
         lineNo: 1,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 2000),
+        amount: Money(minorUnits: 2000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'transfer-in',
@@ -1374,21 +1379,21 @@ TransactionReadModel _transferDetail() {
         lineNo: 2,
         role: TransactionRole.settlementIn,
         accountId: 'bank',
-        amount: Money(minorUnits: 2000),
+        amount: Money(minorUnits: 2000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'transfer-fee',
         transactionId: 'transfer',
         lineNo: 3,
         role: TransactionRole.fee,
-        amount: Money(minorUnits: 300),
+        amount: Money(minorUnits: 300, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'transfer-discount',
         transactionId: 'transfer',
         lineNo: 4,
         role: TransactionRole.discount,
-        amount: Money(minorUnits: 200),
+        amount: Money(minorUnits: 200, currency: Currency.cny),
       ),
     ],
   );
@@ -1401,7 +1406,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
       id: many ? 'tx-many' : 'tx-multi',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 1, 8),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -1415,7 +1420,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
               lineNo: 1,
               role: TransactionRole.category,
               accountId: 'food',
-              amount: Money(minorUnits: 5000),
+              amount: Money(minorUnits: 5000, currency: Currency.cny),
             ),
             TransactionLine(
               id: 'travel-line',
@@ -1423,7 +1428,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
               lineNo: 2,
               role: TransactionRole.category,
               accountId: 'travel',
-              amount: Money(minorUnits: 3000),
+              amount: Money(minorUnits: 3000, currency: Currency.cny),
             ),
             TransactionLine(
               id: 'shopping-line',
@@ -1431,7 +1436,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
               lineNo: 3,
               role: TransactionRole.category,
               accountId: 'shopping',
-              amount: Money(minorUnits: 2000),
+              amount: Money(minorUnits: 2000, currency: Currency.cny),
             ),
             TransactionLine(
               id: 'cash-line',
@@ -1439,7 +1444,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
               lineNo: 4,
               role: TransactionRole.settlementOut,
               accountId: 'cash',
-              amount: Money(minorUnits: 5000),
+              amount: Money(minorUnits: 5000, currency: Currency.cny),
             ),
             TransactionLine(
               id: 'bank-line',
@@ -1447,7 +1452,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
               lineNo: 5,
               role: TransactionRole.settlementOut,
               accountId: 'bank',
-              amount: Money(minorUnits: 3000),
+              amount: Money(minorUnits: 3000, currency: Currency.cny),
             ),
             TransactionLine(
               id: 'credit-card-line',
@@ -1455,7 +1460,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
               lineNo: 6,
               role: TransactionRole.settlementOut,
               accountId: 'credit-card',
-              amount: Money(minorUnits: 2000),
+              amount: Money(minorUnits: 2000, currency: Currency.cny),
             ),
           ]
         : const [
@@ -1465,7 +1470,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
               lineNo: 1,
               role: TransactionRole.category,
               accountId: 'food',
-              amount: Money(minorUnits: 6000),
+              amount: Money(minorUnits: 6000, currency: Currency.cny),
             ),
             TransactionLine(
               id: 'travel-line',
@@ -1473,7 +1478,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
               lineNo: 2,
               role: TransactionRole.category,
               accountId: 'travel',
-              amount: Money(minorUnits: 4000),
+              amount: Money(minorUnits: 4000, currency: Currency.cny),
             ),
             TransactionLine(
               id: 'cash-line',
@@ -1481,7 +1486,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
               lineNo: 3,
               role: TransactionRole.settlementOut,
               accountId: 'cash',
-              amount: Money(minorUnits: 6000),
+              amount: Money(minorUnits: 6000, currency: Currency.cny),
             ),
             TransactionLine(
               id: 'bank-line',
@@ -1489,7 +1494,7 @@ TransactionReadModel _multiDetail({bool many = false}) {
               lineNo: 4,
               role: TransactionRole.settlementOut,
               accountId: 'bank',
-              amount: Money(minorUnits: 4000),
+              amount: Money(minorUnits: 4000, currency: Currency.cny),
             ),
           ],
   );
@@ -1502,7 +1507,7 @@ TransactionReadModel _advanceDetail() {
       id: 'tx-advance',
       businessPurpose: BusinessPurpose.advance,
       occurredAt: DateTime(2026, 1, 1, 8),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -1516,22 +1521,23 @@ TransactionReadModel _advanceDetail() {
     createdAt: DateTime(2026, 1, 1, 8, 1),
     lines: _advanceLines,
     refundSummary: const RefundSummary(
-      refundedTotal: Money(minorUnits: 0),
+      refundedTotal: Money(minorUnits: 0, currency: Currency.cny),
       originalCategoryAllocations: [
         AccountAmountAllocation(
           accountId: 'food',
-          amount: Money(minorUnits: 10000),
+          amount: Money(minorUnits: 10000, currency: Currency.cny),
         ),
       ],
       refundedCategoryAllocations: [],
     ),
     advanceSummary: const AdvanceSummary(
-      advanceAmount: Money(minorUnits: 10000),
-      refundedAmount: Money(minorUnits: 0),
-      receivedAmount: Money(minorUnits: 0),
-      gapAmount: Money(minorUnits: 0),
-      outstanding: Money(minorUnits: 10000),
+      advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+      refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+      receivedAmount: Money(minorUnits: 0, currency: Currency.cny),
+      gapAmount: Money(minorUnits: 0, currency: Currency.cny),
+      outstanding: Money(minorUnits: 10000, currency: Currency.cny),
       isClosed: false,
+      advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
     ),
   );
 }
@@ -1553,7 +1559,7 @@ TransactionReadModel _combinedAdvanceDetail() {
         parentTransactionId: detail.id,
         businessPurpose: BusinessPurpose.refund,
         occurredAt: DateTime(2026, 1, 2, 8),
-        primaryAmount: const Money(minorUnits: 2000),
+        primaryAmount: const Money(minorUnits: 2000, currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
         impactsByAccountId: const {},
@@ -1564,7 +1570,7 @@ TransactionReadModel _combinedAdvanceDetail() {
             lineNo: 1,
             role: TransactionRole.settlementIn,
             accountId: 'cash',
-            amount: Money(minorUnits: 2000),
+            amount: Money(minorUnits: 2000, currency: Currency.cny),
           ),
         ],
       ),
@@ -1574,7 +1580,7 @@ TransactionReadModel _combinedAdvanceDetail() {
         parentTransactionId: detail.id,
         businessPurpose: BusinessPurpose.advanceCollection,
         occurredAt: DateTime(2026, 1, 3, 8),
-        primaryAmount: const Money(minorUnits: 4000),
+        primaryAmount: const Money(minorUnits: 4000, currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
         impactsByAccountId: const {},
@@ -1585,28 +1591,29 @@ TransactionReadModel _combinedAdvanceDetail() {
             lineNo: 1,
             role: TransactionRole.settlementIn,
             accountId: 'cash',
-            amount: Money(minorUnits: 4000),
+            amount: Money(minorUnits: 4000, currency: Currency.cny),
           ),
         ],
       ),
     ],
     refundSummary: const RefundSummary(
-      refundedTotal: Money(minorUnits: 2000),
+      refundedTotal: Money(minorUnits: 2000, currency: Currency.cny),
       originalCategoryAllocations: [
         AccountAmountAllocation(
           accountId: 'food',
-          amount: Money(minorUnits: 10000),
+          amount: Money(minorUnits: 10000, currency: Currency.cny),
         ),
       ],
       refundedCategoryAllocations: [],
     ),
     advanceSummary: const AdvanceSummary(
-      advanceAmount: Money(minorUnits: 10000),
-      refundedAmount: Money(minorUnits: 2000),
-      receivedAmount: Money(minorUnits: 4000),
-      gapAmount: Money(minorUnits: 0),
-      outstanding: Money(minorUnits: 4000),
+      advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+      refundedAmount: Money(minorUnits: 2000, currency: Currency.cny),
+      receivedAmount: Money(minorUnits: 4000, currency: Currency.cny),
+      gapAmount: Money(minorUnits: 0, currency: Currency.cny),
+      outstanding: Money(minorUnits: 4000, currency: Currency.cny),
       isClosed: false,
+      advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
     ),
   );
 }
@@ -1628,7 +1635,7 @@ Account _account(
     profileKey:
         profileKey ?? (type == AccountType.asset ? 'ledger.fund' : null),
     iconKey: iconKey,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 
@@ -1697,7 +1704,7 @@ const _advanceLines = [
     lineNo: 1,
     role: TransactionRole.advanceExpenseCategory,
     accountId: 'food',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-out',
@@ -1705,7 +1712,7 @@ const _advanceLines = [
     lineNo: 2,
     role: TransactionRole.settlementOut,
     accountId: 'cash',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-receivable',
@@ -1713,6 +1720,6 @@ const _advanceLines = [
     lineNo: 3,
     role: TransactionRole.receivable,
     accountId: 'receivable',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
 ];

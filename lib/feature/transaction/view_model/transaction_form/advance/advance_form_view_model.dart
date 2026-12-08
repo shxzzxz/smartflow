@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -82,7 +83,8 @@ class AdvanceCollectionFormViewModel extends _$AdvanceCollectionFormViewModel {
       accountId: receiveAccountId,
       amount: amount,
     );
-    if (sumAllocations(settlements) != amount) {
+    if (settlements.isEmpty ||
+        sumAllocations(settlements, currency: amount.currency) != amount) {
       return _invalidCommand('请完成到账账户分配');
     }
 
@@ -200,7 +202,8 @@ class AdvanceSettlementFormViewModel extends _$AdvanceSettlementFormViewModel {
       accountId: receiveAccountId,
       amount: amount,
     );
-    if (sumAllocations(settlements) != amount) {
+    if (settlements.isEmpty ||
+        sumAllocations(settlements, currency: amount.currency) != amount) {
       return _invalidCommand('请完成到账账户分配');
     }
     final gaps = _resolveGapExpenseAllocations(current, amount);
@@ -340,7 +343,8 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
         accountId: resolvedAccountId,
         amount: amount,
       );
-      if (sumAllocations(settlements) != amount) {
+      if (settlements.isEmpty ||
+          sumAllocations(settlements, currency: amount.currency) != amount) {
         return _invalidCommand('请完成到账账户分配');
       }
       final gaps = _resolveGapExpenseAllocations(current, amount);
@@ -370,7 +374,8 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
       accountId: receiveAccountId,
       amount: amount,
     );
-    if (sumAllocations(settlements) != amount) {
+    if (settlements.isEmpty ||
+        sumAllocations(settlements, currency: amount.currency) != amount) {
       return _invalidCommand('请完成到账账户分配');
     }
     return _submitReceipt(
@@ -978,7 +983,9 @@ List<AccountAmountAllocation>? _resolveGapExpenseAllocations(
     ],
     null => null,
   };
-  if (allocations == null || sumAllocations(allocations) != shortfall) {
+  if (allocations == null ||
+      allocations.isEmpty ||
+      sumAllocations(allocations, currency: shortfall.currency) != shortfall) {
     return null;
   }
   if (!allocationsFitAvailable(

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../helper/seed_currency_account.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_command_api.dart';
@@ -102,8 +103,8 @@ void main() {
             contractId: contract.id,
             periodNo: 1,
             status: InstallmentScheduleStatus.paid,
-            principal: Money.zero(),
-            interest: const Money(minorUnits: 500),
+            principal: Money.zero(Currency.cny),
+            interest: const Money(minorUnits: 500, currency: Currency.cny),
           ),
         ]);
 
@@ -156,6 +157,7 @@ void main() {
               status: BillItemStatus.paid,
             ),
           ],
+          currency: Currency.cny,
         );
         fixture.repayments.putRepayment(
           Repayment(
@@ -170,10 +172,10 @@ void main() {
                 repaymentId: 'repayment-skipped',
                 billItemId: 'bill-item-skipped',
                 allocated: const RepaymentAmountBreakdown(
-                  principal: Money(minorUnits: 5000),
-                  interest: Money(minorUnits: 50),
-                  fee: Money(minorUnits: 0),
-                  discount: Money(minorUnits: 0),
+                  principal: Money(minorUnits: 5000, currency: Currency.cny),
+                  interest: Money(minorUnits: 50, currency: Currency.cny),
+                  fee: Money(minorUnits: 0, currency: Currency.cny),
+                  discount: Money(minorUnits: 0, currency: Currency.cny),
                 ),
               ),
             ],
@@ -235,6 +237,7 @@ void main() {
               status: BillItemStatus.paid,
             ),
           ],
+          currency: Currency.cny,
         );
         fixture.repayments.items['missing-repayment'] = [
           RepaymentItem(
@@ -242,10 +245,10 @@ void main() {
             repaymentId: 'missing-repayment',
             billItemId: 'bill-item-orphan',
             allocated: const RepaymentAmountBreakdown(
-              principal: Money(minorUnits: 5000),
-              interest: Money(minorUnits: 50),
-              fee: Money(minorUnits: 0),
-              discount: Money(minorUnits: 0),
+              principal: Money(minorUnits: 5000, currency: Currency.cny),
+              interest: Money(minorUnits: 50, currency: Currency.cny),
+              fee: Money(minorUnits: 0, currency: Currency.cny),
+              discount: Money(minorUnits: 0, currency: Currency.cny),
             ),
           ),
         ];
@@ -301,6 +304,7 @@ void main() {
               status: BillItemStatus.pending,
             ),
           ],
+          currency: Currency.cny,
         );
         fixture.repayments.putRepayment(
           Repayment(
@@ -314,7 +318,12 @@ void main() {
                 id: 'repayment-item-zero-allocation',
                 repaymentId: 'repayment-zero-allocation',
                 billItemId: 'bill-item-zero-allocation',
-                allocated: RepaymentAmountBreakdown.zero,
+                allocated: RepaymentAmountBreakdown(
+                  principal: Money(minorUnits: 0, currency: Currency.cny),
+                  interest: Money(minorUnits: 0, currency: Currency.cny),
+                  fee: Money(minorUnits: 0, currency: Currency.cny),
+                  discount: Money(minorUnits: 0, currency: Currency.cny),
+                ),
               ),
             ],
           ),
@@ -377,12 +386,19 @@ void main() {
             contractId: contract.id,
             scheduleId: 'schedule-missing',
             repaymentDate: DateTime(2026, 7, 10),
-            expectedPrincipal: const Money(minorUnits: 5000),
-            expectedInterest: const Money(minorUnits: 50),
-            expectedFee: Money.zero(),
+            expectedPrincipal: const Money(
+              minorUnits: 5000,
+              currency: Currency.cny,
+            ),
+            expectedInterest: const Money(
+              minorUnits: 50,
+              currency: Currency.cny,
+            ),
+            expectedFee: Money.zero(Currency.cny),
             status: BillItemStatus.pending,
           ),
         ],
+        currency: Currency.cny,
       );
 
       final result = await fixture.service.validateAndRepair(contract.id);
@@ -418,6 +434,7 @@ void main() {
           period: BillPeriod.fromInt(202607),
           status: BillStatus.billed,
           items: const [],
+          currency: Currency.cny,
         );
         fixture.repayments.putRepayment(
           Repayment(
@@ -432,10 +449,10 @@ void main() {
                 repaymentId: 'repayment-missing-bill-item',
                 billItemId: 'deleted-bill-item',
                 allocated: const RepaymentAmountBreakdown(
-                  principal: Money(minorUnits: 5000),
-                  interest: Money(minorUnits: 50),
-                  fee: Money(minorUnits: 0),
-                  discount: Money(minorUnits: 0),
+                  principal: Money(minorUnits: 5000, currency: Currency.cny),
+                  interest: Money(minorUnits: 50, currency: Currency.cny),
+                  fee: Money(minorUnits: 0, currency: Currency.cny),
+                  discount: Money(minorUnits: 0, currency: Currency.cny),
                 ),
               ),
             ],
@@ -495,6 +512,7 @@ void main() {
             status: BillItemStatus.paid,
           ),
         ],
+        currency: Currency.cny,
       );
 
       final result = await fixture.service.validateAndRepair(contract.id);
@@ -541,6 +559,7 @@ void main() {
             status: BillItemStatus.pending,
           ),
         ],
+        currency: Currency.cny,
       );
       fixture.repayments.putRepayment(
         Repayment(
@@ -555,10 +574,10 @@ void main() {
               repaymentId: 'repayment-wrong-target',
               billItemId: 'bill-item-wrong-target',
               allocated: const RepaymentAmountBreakdown(
-                principal: Money(minorUnits: 5000),
-                interest: Money(minorUnits: 50),
-                fee: Money(minorUnits: 0),
-                discount: Money(minorUnits: 0),
+                principal: Money(minorUnits: 5000, currency: Currency.cny),
+                interest: Money(minorUnits: 50, currency: Currency.cny),
+                fee: Money(minorUnits: 0, currency: Currency.cny),
+                discount: Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
           ],
@@ -588,7 +607,7 @@ void main() {
           contractId: contract.id,
           periodNo: 1,
           status: InstallmentScheduleStatus.pending,
-          principal: const Money(minorUnits: 5000),
+          principal: const Money(minorUnits: 5000, currency: Currency.cny),
         );
         fixture.installments
           ..putContract(contract)
@@ -616,6 +635,7 @@ void main() {
                 status: BillItemStatus.partiallyPaid,
               ),
             ],
+            currency: Currency.cny,
           );
         }
         for (final entry in [
@@ -645,10 +665,13 @@ void main() {
                   repaymentId: entry.repaymentId,
                   billItemId: entry.itemId,
                   allocated: RepaymentAmountBreakdown(
-                    principal: Money(minorUnits: entry.principal),
-                    interest: Money.zero(),
-                    fee: Money.zero(),
-                    discount: Money.zero(),
+                    principal: Money(
+                      minorUnits: entry.principal,
+                      currency: Currency.cny,
+                    ),
+                    interest: Money.zero(Currency.cny),
+                    fee: Money.zero(Currency.cny),
+                    discount: Money.zero(Currency.cny),
                   ),
                 ),
               ],
@@ -679,7 +702,7 @@ void main() {
         id: 'schedule-partial',
         contractId: contract.id,
         periodNo: 1,
-        principal: const Money(minorUnits: 5000),
+        principal: const Money(minorUnits: 5000, currency: Currency.cny),
       );
       fixture.installments
         ..putContract(contract)
@@ -703,6 +726,7 @@ void main() {
             status: BillItemStatus.partiallyPaid,
           ),
         ],
+        currency: Currency.cny,
       );
       fixture.repayments.putRepayment(
         Repayment(
@@ -717,10 +741,10 @@ void main() {
               repaymentId: 'repayment-partial',
               billItemId: 'bill-item-partial',
               allocated: const RepaymentAmountBreakdown(
-                principal: Money(minorUnits: 2000),
-                interest: Money(minorUnits: 50),
-                fee: Money(minorUnits: 0),
-                discount: Money(minorUnits: 0),
+                principal: Money(minorUnits: 2000, currency: Currency.cny),
+                interest: Money(minorUnits: 50, currency: Currency.cny),
+                fee: Money(minorUnits: 0, currency: Currency.cny),
+                discount: Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
           ],
@@ -750,7 +774,7 @@ InstallmentContract _contract({
     id: id,
     liabilityAccountId: 'loan-liability',
     installmentType: InstallmentType.disbursement,
-    principal: const Money(minorUnits: 120000),
+    principal: const Money(minorUnits: 120000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 6, 1),
     status: status,
     createdAt: DateTime(2026, 6, 1),
@@ -763,6 +787,7 @@ InstallmentContract _contract({
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.daily,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }
@@ -772,8 +797,8 @@ InstallmentSchedule _schedule({
   required String contractId,
   required int periodNo,
   InstallmentScheduleStatus status = InstallmentScheduleStatus.pending,
-  Money principal = const Money(minorUnits: 5000),
-  Money interest = const Money(minorUnits: 50),
+  Money principal = const Money(minorUnits: 5000, currency: Currency.cny),
+  Money interest = const Money(minorUnits: 50, currency: Currency.cny),
 }) {
   return InstallmentSchedule(
     id: id,
@@ -782,7 +807,7 @@ InstallmentSchedule _schedule({
     expectedRepaymentDate: DateTime(2026, 6 + periodNo, 10),
     expectedPrincipal: principal,
     expectedInterest: interest,
-    expectedFee: Money.zero(),
+    expectedFee: Money.zero(Currency.cny),
     status: status,
     createdAt: DateTime(2026, 6, 1),
   );

@@ -281,7 +281,9 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                             style: context.appTextStyles.listSupporting,
                           )
                         : MoneyText(
-                            money: state.refundablePrincipal ?? Money.zero(),
+                            money:
+                                state.refundablePrincipal ??
+                                Money.zero(state.currency),
                             style: context.appTextStyles.formValue,
                           ),
                   ),
@@ -348,6 +350,7 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
             allocations: state.categoryAllocations,
             fallbackAccountId: fallbackCategoryId,
             total: amount,
+            currency: state.currency,
           ),
           options: transactionAllocationOptionsForAccounts(
             state.categoryAccounts,
@@ -358,8 +361,10 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
               state.categoryAccounts,
             ),
             availableAllocations: state.availableCategoryAllocations,
+            currency: state.currency,
           ),
           onChanged: ref.read(provider.notifier).setCategoryAllocations,
+          currency: state.currency,
         );
       },
     );
@@ -382,13 +387,14 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
             allocations: state.settlementAllocations,
             fallbackAccountId: state.refundToAccountId,
             total: amount,
+            currency: state.currency,
           ),
           options: transactionAllocationOptionsForAccounts(state.accounts),
           addLabel: '添加账户',
           expectedTotal: amount,
           maximumByAccountId: {
             ?state.installmentLiabilityAccountId:
-                state.refundablePrincipal ?? Money.zero(),
+                state.refundablePrincipal ?? Money.zero(state.currency),
           },
           onSelectOption: (context, selectedId, options) =>
               selectTransactionAllocationAccount(
@@ -398,6 +404,7 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                 options: options,
               ),
           onChanged: ref.read(provider.notifier).setSettlementAllocations,
+          allocationCurrency: state.currency,
         );
       },
     );

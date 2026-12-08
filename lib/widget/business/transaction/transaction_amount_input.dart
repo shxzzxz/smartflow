@@ -14,7 +14,7 @@ import 'package:smartflow/widget/business/finance/money_text.dart';
 class TransactionAmountInput extends StatelessWidget {
   final Currency currency;
   const TransactionAmountInput({
-    this.currency = defaultInputCurrency,
+    required this.currency,
     required this.amountController,
     required this.noteController,
     required this.semantic,

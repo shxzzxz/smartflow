@@ -226,7 +226,7 @@ class ImportMappingCreation {
   const ImportMappingCreation({
     required this.name,
     required this.descriptor,
-    this.currency = defaultInputCurrency,
+    required this.currency,
     this.pathSegments = const [],
     this.defaultParametersHint,
   });

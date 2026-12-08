@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import 'package:flutter/material.dart';
@@ -274,13 +275,13 @@ Future<void> _pumpCalendar(
           (ref) => Stream.value([
             DailyCashflowSummary(
               date: _selectedDate,
-              income: const Money(minorUnits: 10000),
-              expense: const Money(minorUnits: 5000),
+              income: const Money(minorUnits: 10000, currency: Currency.cny),
+              expense: const Money(minorUnits: 5000, currency: Currency.cny),
             ),
             DailyCashflowSummary(
               date: DateTime(2026, 1, 20),
-              income: Money.zero(),
-              expense: const Money(minorUnits: 40000),
+              income: Money.zero(Currency.cny),
+              expense: const Money(minorUnits: 40000, currency: Currency.cny),
             ),
           ]),
         ),
@@ -324,10 +325,10 @@ CreditDueCalendarItemReadModel _dueBillItem() {
     dueDate: _selectedDate,
     itemType: BillItemType.consumption,
     status: BillItemStatus.pending,
-    principal: const Money(minorUnits: 12000),
-    interest: Money.zero(),
-    fee: Money.zero(),
-    pendingTotal: const Money(minorUnits: 12000),
+    principal: const Money(minorUnits: 12000, currency: Currency.cny),
+    interest: Money.zero(Currency.cny),
+    fee: Money.zero(Currency.cny),
+    pendingTotal: const Money(minorUnits: 12000, currency: Currency.cny),
     isOverdue: false,
   );
 }
@@ -338,11 +339,15 @@ MonthlyBillSummaryReadModel _monthlyBill(String id, {bool paid = false}) {
     billId: id,
     period: BillPeriod(year: 2026, month: 1),
     status: paid ? BillStatus.settled : BillStatus.billed,
-    expectedPrincipal: const Money(minorUnits: 12000),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
-    pendingPrincipal: paid ? Money.zero() : const Money(minorUnits: 12000),
-    pendingTotal: paid ? Money.zero() : const Money(minorUnits: 12000),
+    expectedPrincipal: const Money(minorUnits: 12000, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
+    pendingPrincipal: paid
+        ? Money.zero(Currency.cny)
+        : const Money(minorUnits: 12000, currency: Currency.cny),
+    pendingTotal: paid
+        ? Money.zero(Currency.cny)
+        : const Money(minorUnits: 12000, currency: Currency.cny),
     itemCount: 1,
   );
 }
@@ -373,7 +378,7 @@ TransactionReadModel _item(DateTime occurredAt, {String id = 'tx-1'}) {
     id: id,
     businessPurpose: BusinessPurpose.dailyIncome,
     occurredAt: occurredAt,
-    primaryAmount: const Money(minorUnits: 10000),
+    primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
     impactsByAccountId: const {},
@@ -406,16 +411,16 @@ BusinessActivityPage _page(
 CashflowComparison _comparison() {
   return const CashflowComparison(
     current: CashflowSummary(
-      income: Money(minorUnits: 10000),
-      expense: Money(minorUnits: 0),
+      income: Money(minorUnits: 10000, currency: Currency.cny),
+      expense: Money(minorUnits: 0, currency: Currency.cny),
     ),
     previousSamePeriod: CashflowSummary(
-      income: Money(minorUnits: 0),
-      expense: Money(minorUnits: 0),
+      income: Money(minorUnits: 0, currency: Currency.cny),
+      expense: Money(minorUnits: 0, currency: Currency.cny),
     ),
     previousFullPeriod: CashflowSummary(
-      income: Money(minorUnits: 0),
-      expense: Money(minorUnits: 0),
+      income: Money(minorUnits: 0, currency: Currency.cny),
+      expense: Money(minorUnits: 0, currency: Currency.cny),
     ),
   );
 }
@@ -475,7 +480,7 @@ class _FakeAccountQueryService implements AccountQueryService {
         id: 'card',
         name: '信用卡',
         type: AccountType.liability,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       ),
     });
   }

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
@@ -781,6 +782,7 @@ void main() {
         categoryKey: const ImportMappingCreation(
           name: '缺失收入分类（账单文件第 2 行）',
           descriptor: ImportTargetDescriptor.incomeCategory,
+          currency: Currency.cny,
         ),
       },
       targets: const [
@@ -816,12 +818,14 @@ void main() {
             const ImportMappingCreation(
               name: '缺失收入分类（账单文件第 2 行）',
               descriptor: ImportTargetDescriptor.incomeCategory,
+              currency: Currency.cny,
             ),
           ],
           decision: const PlannedCreationDecision(
             ImportMappingCreation(
               name: '缺失收入分类（账单文件第 2 行）',
               descriptor: ImportTargetDescriptor.incomeCategory,
+              currency: Currency.cny,
             ),
           ),
         ),
@@ -1060,6 +1064,7 @@ ImportPlanReview _mappingReview(ImportParseResult plan) {
         ): ImportMappingCreation(
           name: '来源账户$index',
           descriptor: ImportTargetDescriptor.fundAccount,
+          currency: Currency.cny,
         ),
     },
     targets: const [
@@ -1109,12 +1114,14 @@ ImportPlanReview _mappingReview(ImportParseResult plan) {
             ImportMappingCreation(
               name: '来源账户$index',
               descriptor: ImportTargetDescriptor.fundAccount,
+              currency: Currency.cny,
             ),
           ],
           decision: PlannedCreationDecision(
             ImportMappingCreation(
               name: '来源账户$index',
               descriptor: ImportTargetDescriptor.fundAccount,
+              currency: Currency.cny,
             ),
           ),
         ),
@@ -1172,7 +1179,7 @@ ImportParseResult _plan() {
       ImportTransactionGroupDraft(
         topLevel: ImportExpenseDraft(
           bookingRates: testBookingRates(),
-          amount: const Money(minorUnits: 1200),
+          amount: const Money(minorUnits: 1200, currency: Currency.cny),
           paidFrom: const ImportAccountReference.source(
             sourceEntityKey: 'account:cash',
             displayName: '现金',

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -9,21 +10,45 @@ import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 void main() {
   group('money input helpers', () {
     test('appends keypad input with cent precision rules', () {
-      expect(appendMoneyInputText('', '.'), '0.');
-      expect(appendMoneyInputText('0', '5'), '5');
-      expect(appendMoneyInputText('12.', '3'), '12.3');
-      expect(appendMoneyInputText('12.3', '4'), '12.34');
-      expect(appendMoneyInputText('12.34', '5'), '12.34');
-      expect(appendMoneyInputText('12.34', '.'), '12.34');
-      expect(appendMoneyInputText('12', 'x'), '12');
+      expect(appendMoneyInputText('', '.', currency: Currency.cny), '0.');
+      expect(appendMoneyInputText('0', '5', currency: Currency.cny), '5');
+      expect(appendMoneyInputText('12.', '3', currency: Currency.cny), '12.3');
+      expect(
+        appendMoneyInputText('12.3', '4', currency: Currency.cny),
+        '12.34',
+      );
+      expect(
+        appendMoneyInputText('12.34', '5', currency: Currency.cny),
+        '12.34',
+      );
+      expect(
+        appendMoneyInputText('12.34', '.', currency: Currency.cny),
+        '12.34',
+      );
+      expect(appendMoneyInputText('12', 'x', currency: Currency.cny), '12');
     });
 
     test('limits keypad input to twelve digits in total', () {
-      expect(appendMoneyInputText('12345678901', '2'), '123456789012');
-      expect(appendMoneyInputText('123456789012', '3'), '123456789012');
-      expect(appendMoneyInputText('1234567890.1', '2'), '1234567890.12');
-      expect(appendMoneyInputText('1234567890.12', '3'), '1234567890.12');
-      expect(appendMoneyInputText('123456789012', '.'), '123456789012');
+      expect(
+        appendMoneyInputText('12345678901', '2', currency: Currency.cny),
+        '123456789012',
+      );
+      expect(
+        appendMoneyInputText('123456789012', '3', currency: Currency.cny),
+        '123456789012',
+      );
+      expect(
+        appendMoneyInputText('1234567890.1', '2', currency: Currency.cny),
+        '1234567890.12',
+      );
+      expect(
+        appendMoneyInputText('1234567890.12', '3', currency: Currency.cny),
+        '1234567890.12',
+      );
+      expect(
+        appendMoneyInputText('123456789012', '.', currency: Currency.cny),
+        '123456789012',
+      );
     });
 
     test('limits system keyboard input to twelve digits in total', () {
@@ -31,14 +56,16 @@ void main() {
       const overflow = TextEditingValue(text: '12345678901.12');
 
       expect(
-        moneyInputFormatter.formatEditUpdate(
+        moneyInputFormatterFor(Currency.cny).formatEditUpdate(
           const TextEditingValue(text: '1234567890.1'),
           accepted,
         ),
         accepted,
       );
       expect(
-        moneyInputFormatter.formatEditUpdate(accepted, overflow),
+        moneyInputFormatterFor(
+          Currency.cny,
+        ).formatEditUpdate(accepted, overflow),
         accepted,
       );
     });
@@ -54,7 +81,9 @@ void main() {
       );
 
       expect(
-        moneyInputFormatter.formatEditUpdate(oldValue, deletedLastDigit),
+        moneyInputFormatterFor(
+          Currency.cny,
+        ).formatEditUpdate(oldValue, deletedLastDigit),
         deletedLastDigit,
       );
     });
@@ -65,24 +94,51 @@ void main() {
     });
 
     test('validates positive and non-negative money text', () {
-      expect(validatePositiveMoneyText('12.34'), isNull);
-      expect(validatePositiveMoneyText('0'), '金额必须大于 0');
-      expect(validatePositiveMoneyText(''), '请输入有效金额');
-      expect(validatePositiveMoneyText('1.234'), '请输入有效金额');
-      expect(validatePositiveMoneyText('1234567890123'), '请输入有效金额');
+      expect(
+        validatePositiveMoneyText('12.34', currency: Currency.cny),
+        isNull,
+      );
+      expect(
+        validatePositiveMoneyText('0', currency: Currency.cny),
+        '金额必须大于 0',
+      );
+      expect(validatePositiveMoneyText('', currency: Currency.cny), '请输入有效金额');
+      expect(
+        validatePositiveMoneyText('1.234', currency: Currency.cny),
+        '请输入有效金额',
+      );
+      expect(
+        validatePositiveMoneyText('1234567890123', currency: Currency.cny),
+        '请输入有效金额',
+      );
 
-      expect(validateNonNegativeMoneyText('0'), isNull);
-      expect(validateNonNegativeMoneyText('-0.01'), '金额不能小于 0');
+      expect(validateNonNegativeMoneyText('0', currency: Currency.cny), isNull);
+      expect(
+        validateNonNegativeMoneyText('-0.01', currency: Currency.cny),
+        '金额不能小于 0',
+      );
 
-      expect(validateOptionalNonNegativeMoneyText(''), isNull);
-      expect(validateOptionalNonNegativeMoneyText('  '), isNull);
-      expect(validateOptionalNonNegativeMoneyText('8.00'), isNull);
-      expect(validateOptionalNonNegativeMoneyText('-0.01'), '金额不能小于 0');
+      expect(
+        validateOptionalNonNegativeMoneyText('', currency: Currency.cny),
+        isNull,
+      );
+      expect(
+        validateOptionalNonNegativeMoneyText('  ', currency: Currency.cny),
+        isNull,
+      );
+      expect(
+        validateOptionalNonNegativeMoneyText('8.00', currency: Currency.cny),
+        isNull,
+      );
+      expect(
+        validateOptionalNonNegativeMoneyText('-0.01', currency: Currency.cny),
+        '金额不能小于 0',
+      );
     });
 
     test('parses minor units when valid', () {
-      expect(parseMoneyMinorUnitsOrNull('12.34'), 1234);
-      expect(parseMoneyMinorUnitsOrNull('bad'), isNull);
+      expect(parseMoneyMinorUnitsOrNull('12.34', currency: Currency.cny), 1234);
+      expect(parseMoneyMinorUnitsOrNull('bad', currency: Currency.cny), isNull);
     });
   });
 
@@ -371,6 +427,6 @@ Account _account(String id) {
     id: id,
     name: id,
     type: AccountType.asset,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }

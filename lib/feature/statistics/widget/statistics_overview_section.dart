@@ -188,7 +188,10 @@ String _overviewChangeAmount(PeriodChange change) {
   if (change.previous.minorUnits == 0 && change.current.minorUnits > 0) {
     return '新增 ${formatMoney(change.current.abs(), style: MoneyFormatStyle.compact)}';
   }
-  return formatSignedCompactAmount(change.delta.minorUnits);
+  return formatSignedCompactAmount(
+    change.delta.minorUnits,
+    currency: change.delta.currency,
+  );
 }
 
 class _OverviewVerticalDivider extends StatelessWidget {

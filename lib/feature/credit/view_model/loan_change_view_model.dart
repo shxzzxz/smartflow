@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:logging/logging.dart';
@@ -6,7 +7,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../app/provider.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../core/error/app_exception.dart';
-import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/credit/valobj/credit_error_code.dart';
 import '../../../domain/credit/valobj/installment_plan_operation.dart';

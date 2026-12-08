@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/app/ledger_configuration_provider.dart';
 import '../../shared/provider/book_providers.dart';
@@ -631,4 +632,7 @@ String manualBalanceHint({
 }
 
 const Object _sentinel = Object();
-const Money _invalidMoney = Money(minorUnits: -1);
+const Money _invalidMoney = Money(
+  minorUnits: -1,
+  currency: defaultInputCurrency,
+);

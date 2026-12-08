@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -338,7 +339,12 @@ class _TestHost extends StatelessWidget {
 }
 
 Account _account(String id, String name, AccountType type) {
-  return Account(id: id, name: name, type: type, balance: Money.zero());
+  return Account(
+    id: id,
+    name: name,
+    type: type,
+    balance: Money.zero(Currency.cny),
+  );
 }
 
 class _DelayedTagRepository extends FakeTransactionTagRepository {

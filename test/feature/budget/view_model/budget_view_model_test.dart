@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
@@ -103,10 +104,9 @@ void main() {
     );
     addTearDown(subscription.close);
 
-    final outcome =
-        await container
-            .read(budgetViewModelProvider(month).notifier)
-            .copyPreviousMonthBudgetsOnOpen();
+    final outcome = await container
+        .read(budgetViewModelProvider(month).notifier)
+        .copyPreviousMonthBudgetsOnOpen();
 
     expect(outcome, isA<UiActionSuccess<bool>>());
     expect((outcome as UiActionSuccess<bool>).value, isFalse);
@@ -166,10 +166,9 @@ void main() {
         budgetViewModelProvider(month),
         (_, _) {},
       );
-      final outcome =
-          await container
-              .read(budgetViewModelProvider(month).notifier)
-              .copyPreviousMonthBudgetsOnOpen();
+      final outcome = await container
+          .read(budgetViewModelProvider(month).notifier)
+          .copyPreviousMonthBudgetsOnOpen();
       subscription.close();
       container.dispose();
       return outcome;
@@ -283,21 +282,21 @@ void main() {
         id: 'food',
         name: '餐饮',
         type: AccountType.expense,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       );
       final child = Account(
         id: 'lunch',
         name: '午餐',
         type: AccountType.expense,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
         parentId: root.id,
       );
       final progress = BudgetProgress(
         id: 'food-budget',
         categoryId: root.id,
         name: root.name,
-        budget: const Money(minorUnits: 100000),
-        spent: const Money(minorUnits: 20000),
+        budget: const Money(minorUnits: 100000, currency: Currency.cny),
+        spent: const Money(minorUnits: 20000, currency: Currency.cny),
         sortOrder: 0,
         trend: const [],
       );
@@ -358,13 +357,13 @@ void main() {
         id: 'food',
         name: '餐饮',
         type: AccountType.expense,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       );
       final interest = Account(
         id: 'interest',
         name: '利息',
         type: AccountType.expense,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
         parentId: food.id,
         systemKey: SystemKey.interestExpense,
       );
@@ -372,20 +371,20 @@ void main() {
         id: 'archived-expense',
         name: '旧分类',
         type: AccountType.expense,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
         archivedAt: DateTime(2026, 7),
       );
       final cash = Account(
         id: 'cash',
         name: '现金',
         type: AccountType.asset,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       );
       final total = BudgetProgress(
         id: 'total-budget',
         name: '总预算',
-        budget: const Money(minorUnits: 200000),
-        spent: const Money(minorUnits: 20000),
+        budget: const Money(minorUnits: 200000, currency: Currency.cny),
+        spent: const Money(minorUnits: 20000, currency: Currency.cny),
         sortOrder: 0,
         trend: const [],
       );
@@ -500,8 +499,8 @@ MonthlyBudgetReport _orderReport(DateTime month) {
       id: id,
       categoryId: categoryId,
       name: categoryId,
-      budget: const Money(minorUnits: 10000),
-      spent: Money.zero(),
+      budget: const Money(minorUnits: 10000, currency: Currency.cny),
+      spent: Money.zero(Currency.cny),
       sortOrder: 0,
       trend: const [],
     );

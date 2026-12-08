@@ -586,8 +586,12 @@ class _TransferAdjustmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fee = transactionTransferFee(detail) ?? Money.zero();
-    final discount = transactionTransferDiscount(detail) ?? Money.zero();
+    final fee =
+        transactionTransferFee(detail) ??
+        Money.zero(detail.primaryAmount.currency);
+    final discount =
+        transactionTransferDiscount(detail) ??
+        Money.zero(detail.primaryAmount.currency);
     final actualOutflow = transactionTransferActualOutflow(detail)!;
     final colors = Theme.of(context).colorScheme;
     final financeColors = Theme.of(context).extension<AppThemeExtension>()!;

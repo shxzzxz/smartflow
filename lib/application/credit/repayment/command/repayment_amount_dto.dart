@@ -9,13 +9,6 @@ class RepaymentAmountDto {
     required this.discount,
   });
 
-  static const zero = RepaymentAmountDto(
-    principal: Money(minorUnits: 0),
-    interest: Money(minorUnits: 0),
-    fee: Money(minorUnits: 0),
-    discount: Money(minorUnits: 0),
-  );
-
   static RepaymentAmountDto zeroFor(Currency currency) => RepaymentAmountDto(
     principal: Money.zero(currency),
     interest: Money.zero(currency),

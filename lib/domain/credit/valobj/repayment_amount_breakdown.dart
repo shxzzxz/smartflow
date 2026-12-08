@@ -9,13 +9,6 @@ class RepaymentAmountBreakdown {
     required this.discount,
   });
 
-  static const zero = RepaymentAmountBreakdown(
-    principal: Money(minorUnits: 0),
-    interest: Money(minorUnits: 0),
-    fee: Money(minorUnits: 0),
-    discount: Money(minorUnits: 0),
-  );
-
   static RepaymentAmountBreakdown zeroFor(Currency currency) =>
       RepaymentAmountBreakdown(
         principal: Money.zero(currency),

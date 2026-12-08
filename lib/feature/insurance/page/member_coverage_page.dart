@@ -156,8 +156,8 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
                 ),
                 InsuranceMetric(
                   label: '保额总计',
-                  value: insuranceCoverageAmountDisplayLabel(
-                    overview.activeCoverageAmountTotal,
+                  value: insuranceCoverageTotalsLabel(
+                    overview.activeCoverageAmountsByCurrency.values,
                   ),
                 ),
               ],

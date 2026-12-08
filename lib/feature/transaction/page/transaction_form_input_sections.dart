@@ -203,11 +203,13 @@ class _MainAccountPickerTile extends StatelessWidget {
 
 class _TransferActualOutflowSummary extends StatelessWidget {
   const _TransferActualOutflowSummary({
+    required this.currency,
     required this.amountController,
     required this.feeController,
     required this.discountController,
   });
 
+  final Currency currency;
   final TextEditingController amountController;
   final TextEditingController feeController;
   final TextEditingController discountController;
@@ -221,13 +223,19 @@ class _TransferActualOutflowSummary extends StatelessWidget {
         discountController,
       ]),
       builder: (context, _) {
-        final amount = Money.tryParse(amountController.text);
+        final amount = Money.tryParse(
+          amountController.text,
+          currency: currency,
+        );
         if (amount == null || amount.minorUnits <= 0) {
           return const SizedBox.shrink();
         }
-        final fee = Money.tryParse(feeController.text) ?? Money.zero();
+        final fee =
+            Money.tryParse(feeController.text, currency: currency) ??
+            Money.zero(currency);
         final discount =
-            Money.tryParse(discountController.text) ?? Money.zero();
+            Money.tryParse(discountController.text, currency: currency) ??
+            Money.zero(currency);
         final actualOutflow = amount + fee - discount;
         return Padding(
           key: const ValueKey('transfer-actual-outflow-summary'),
@@ -277,6 +285,7 @@ String? _validateTransferDiscountValue(
 
 class _MainTransferAdjustmentTile extends StatelessWidget {
   const _MainTransferAdjustmentTile({
+    required this.currency,
     required this.label,
     required this.icon,
     required this.controller,
@@ -288,6 +297,7 @@ class _MainTransferAdjustmentTile extends StatelessWidget {
   final IconData icon;
   final TextEditingController controller;
   final FormFieldValidator<String> validator;
+  final Currency currency;
 
   @override
   Widget build(BuildContext context) {
@@ -321,7 +331,7 @@ class _MainTransferAdjustmentTile extends StatelessWidget {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    inputFormatters: [moneyInputFormatter],
+                    inputFormatters: [moneyInputFormatterFor(currency)],
                     validator: validator,
                     textAlign: TextAlign.left,
                     style: textStyles.formValue,

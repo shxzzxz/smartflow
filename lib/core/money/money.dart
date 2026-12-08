@@ -3,16 +3,13 @@ import 'package:decimal/decimal.dart';
 import 'currency.dart';
 
 class Money implements Comparable<Money> {
-  const Money({required this.minorUnits, this.currency = defaultInputCurrency});
+  const Money({required this.minorUnits, required this.currency});
 
-  factory Money.zero([Currency currency = defaultInputCurrency]) {
+  factory Money.zero(Currency currency) {
     return Money(minorUnits: 0, currency: currency);
   }
 
-  factory Money.fromMajor(
-    Decimal amount, {
-    Currency currency = defaultInputCurrency,
-  }) {
+  factory Money.fromMajor(Decimal amount, {required Currency currency}) {
     final minor = amount.shift(currency.digits);
     if (!minor.isInteger) {
       throw FormatException('Invalid precision for ${currency.code}: $amount');
@@ -29,17 +26,11 @@ class Money implements Comparable<Money> {
     return Money(minorUnits: value, currency: currency);
   }
 
-  factory Money.parse(
-    String amount, {
-    Currency currency = defaultInputCurrency,
-  }) {
+  factory Money.parse(String amount, {required Currency currency}) {
     return Money.fromMajor(Decimal.parse(amount.trim()), currency: currency);
   }
 
-  static Money? tryParse(
-    String? amount, {
-    Currency currency = defaultInputCurrency,
-  }) {
+  static Money? tryParse(String? amount, {required Currency currency}) {
     if (amount == null) return null;
     try {
       return Money.parse(amount, currency: currency);

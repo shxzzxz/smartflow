@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -19,6 +20,7 @@ void main() {
               rows: const [],
               incomeMinor: 0,
               expenseMinor: -3000,
+              currency: Currency.cny,
             ),
           ),
         ),
@@ -42,7 +44,11 @@ void main() {
               rows: const [],
               incomeMinor: 0,
               expenseMinor: 3000,
-              closingBalance: const Money(minorUnits: 87000),
+              closingBalance: const Money(
+                minorUnits: 87000,
+                currency: Currency.cny,
+              ),
+              currency: Currency.cny,
             ),
             showDailyTotals: false,
           ),

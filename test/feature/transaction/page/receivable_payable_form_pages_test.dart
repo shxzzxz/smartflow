@@ -23,7 +23,7 @@ void main() {
     final receivable = _account(
       'receivable',
       AccountSubtype.receivable,
-      balance: Money.parse('100'),
+      balance: Money.parse('100', currency: Currency.cny),
     );
     final fund = _account('fund', AccountSubtype.fund);
     final router = GoRouter(
@@ -84,7 +84,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(posting.collectionCommands, hasLength(1));
-    expect(posting.collectionCommands.single.principal, Money.parse('150'));
+    expect(
+      posting.collectionCommands.single.principal,
+      Money.parse('150', currency: Currency.cny),
+    );
     expect(find.text('交易列表'), findsOneWidget);
   });
 
@@ -218,7 +221,7 @@ void main() {
 Account _account(
   String id,
   AccountSubtype subtype, {
-  Money balance = const Money(minorUnits: 0),
+  Money balance = const Money(minorUnits: 0, currency: Currency.cny),
 }) => Account(
   id: id,
   name: id,

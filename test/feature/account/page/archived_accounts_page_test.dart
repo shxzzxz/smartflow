@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/ledger_configuration_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
@@ -105,7 +106,7 @@ Widget _buildArchivedAccountsPage({
           id: 'archived-credit-1',
           name: '已归档招行信用卡',
           kind: AccountProfileKind.credit,
-          balance: Money(minorUnits: 5000),
+          balance: Money(minorUnits: 5000, currency: Currency.cny),
           iconKey: null,
           isArchived: true,
           billingDay: 1,

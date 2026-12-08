@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
@@ -138,6 +139,7 @@ void main() {
                         categoryKey: const ImportMappingCreation(
                           name: '新餐饮',
                           descriptor: ImportTargetDescriptor.expenseCategory,
+                          currency: Currency.cny,
                         ),
                     };
                 return _review(
@@ -202,6 +204,7 @@ void main() {
                       _mappingKey: ImportMappingCreation(
                         name: '现金',
                         descriptor: ImportTargetDescriptor.fundAccount,
+                        currency: Currency.cny,
                       ),
                     }
                   : plannedCreations,
@@ -337,6 +340,7 @@ void main() {
                         _mappingKey: ImportMappingCreation(
                           name: '现金',
                           descriptor: ImportTargetDescriptor.fundAccount,
+                          currency: Currency.cny,
                         ),
                       }
                     : plannedCreations,
@@ -449,6 +453,7 @@ void main() {
         const creation = ImportMappingCreation(
           name: '现金借款',
           descriptor: ImportTargetDescriptor.loanAccount,
+          currency: Currency.cny,
         );
 
         final outcome = await viewModel.setMappingDecision(
@@ -917,7 +922,7 @@ void main() {
       await viewModel.editGroupDraft(
         groupIndex: 0,
         edit: ImportDraftEdit(
-          amount: Money.parse('25'),
+          amount: Money.parse('25', currency: Currency.cny),
           occurredAt: DateTime(2026, 7, 21, 9),
           postedAt: DateTime(2026, 7, 22, 10),
           note: const Patch.set('审阅修正'),
@@ -945,7 +950,7 @@ void main() {
           .groups
           .single;
       final draft = edited.topLevel as ImportTransferDraft;
-      expect(draft.amount, Money.parse('25'));
+      expect(draft.amount, Money.parse('25', currency: Currency.cny));
       expect(draft.occurredAt, DateTime(2026, 7, 21, 9));
       expect(draft.postedAt, DateTime(2026, 7, 22, 10));
       expect(draft.note, '审阅修正');
@@ -1078,7 +1083,7 @@ ImportParseResult _plan({int groupCount = 3}) {
         ImportTransactionGroupDraft(
           topLevel: ImportTransferDraft(
             bookingRates: testBookingRates(),
-            amount: const Money(minorUnits: 1000),
+            amount: const Money(minorUnits: 1000, currency: Currency.cny),
             fromAccount: const ImportAccountReference.source(
               sourceEntityKey: 'account:cash',
               displayName: '现金',

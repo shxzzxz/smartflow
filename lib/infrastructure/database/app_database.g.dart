@@ -22871,6 +22871,28 @@ class $CommercialInsurancesTable extends CommercialInsurances
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _coverageCurrencyCodeMeta =
+      const VerificationMeta('coverageCurrencyCode');
+  @override
+  late final GeneratedColumn<String> coverageCurrencyCode =
+      GeneratedColumn<String>(
+        'coverage_currency_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _premiumCurrencyCodeMeta =
+      const VerificationMeta('premiumCurrencyCode');
+  @override
+  late final GeneratedColumn<String> premiumCurrencyCode =
+      GeneratedColumn<String>(
+        'premium_currency_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -22894,6 +22916,8 @@ class $CommercialInsurancesTable extends CommercialInsurances
     premiumTermCount,
     createdAt,
     updatedAt,
+    coverageCurrencyCode,
+    premiumCurrencyCode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -23068,6 +23092,24 @@ class $CommercialInsurancesTable extends CommercialInsurances
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('coverage_currency_code')) {
+      context.handle(
+        _coverageCurrencyCodeMeta,
+        coverageCurrencyCode.isAcceptableOrUnknown(
+          data['coverage_currency_code']!,
+          _coverageCurrencyCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('premium_currency_code')) {
+      context.handle(
+        _premiumCurrencyCodeMeta,
+        premiumCurrencyCode.isAcceptableOrUnknown(
+          data['premium_currency_code']!,
+          _premiumCurrencyCodeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -23166,6 +23208,14 @@ class $CommercialInsurancesTable extends CommercialInsurances
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      coverageCurrencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}coverage_currency_code'],
+      ),
+      premiumCurrencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}premium_currency_code'],
+      ),
     );
   }
 
@@ -23211,6 +23261,8 @@ class CommercialInsuranceRow extends DataClass
   final int? premiumTermCount;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String? coverageCurrencyCode;
+  final String? premiumCurrencyCode;
   const CommercialInsuranceRow({
     required this.id,
     required this.name,
@@ -23233,6 +23285,8 @@ class CommercialInsuranceRow extends DataClass
     this.premiumTermCount,
     required this.createdAt,
     required this.updatedAt,
+    this.coverageCurrencyCode,
+    this.premiumCurrencyCode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -23296,6 +23350,12 @@ class CommercialInsuranceRow extends DataClass
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || coverageCurrencyCode != null) {
+      map['coverage_currency_code'] = Variable<String>(coverageCurrencyCode);
+    }
+    if (!nullToAbsent || premiumCurrencyCode != null) {
+      map['premium_currency_code'] = Variable<String>(premiumCurrencyCode);
+    }
     return map;
   }
 
@@ -23349,6 +23409,12 @@ class CommercialInsuranceRow extends DataClass
           : Value(premiumTermCount),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      coverageCurrencyCode: coverageCurrencyCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(coverageCurrencyCode),
+      premiumCurrencyCode: premiumCurrencyCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(premiumCurrencyCode),
     );
   }
 
@@ -23396,6 +23462,12 @@ class CommercialInsuranceRow extends DataClass
       premiumTermCount: serializer.fromJson<int?>(json['premiumTermCount']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      coverageCurrencyCode: serializer.fromJson<String?>(
+        json['coverageCurrencyCode'],
+      ),
+      premiumCurrencyCode: serializer.fromJson<String?>(
+        json['premiumCurrencyCode'],
+      ),
     );
   }
   @override
@@ -23437,6 +23509,8 @@ class CommercialInsuranceRow extends DataClass
       'premiumTermCount': serializer.toJson<int?>(premiumTermCount),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'coverageCurrencyCode': serializer.toJson<String?>(coverageCurrencyCode),
+      'premiumCurrencyCode': serializer.toJson<String?>(premiumCurrencyCode),
     };
   }
 
@@ -23462,6 +23536,8 @@ class CommercialInsuranceRow extends DataClass
     Value<int?> premiumTermCount = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
+    Value<String?> coverageCurrencyCode = const Value.absent(),
+    Value<String?> premiumCurrencyCode = const Value.absent(),
   }) => CommercialInsuranceRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -23508,6 +23584,12 @@ class CommercialInsuranceRow extends DataClass
         : this.premiumTermCount,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    coverageCurrencyCode: coverageCurrencyCode.present
+        ? coverageCurrencyCode.value
+        : this.coverageCurrencyCode,
+    premiumCurrencyCode: premiumCurrencyCode.present
+        ? premiumCurrencyCode.value
+        : this.premiumCurrencyCode,
   );
   CommercialInsuranceRow copyWithCompanion(CommercialInsurancesCompanion data) {
     return CommercialInsuranceRow(
@@ -23562,6 +23644,12 @@ class CommercialInsuranceRow extends DataClass
           : this.premiumTermCount,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      coverageCurrencyCode: data.coverageCurrencyCode.present
+          ? data.coverageCurrencyCode.value
+          : this.coverageCurrencyCode,
+      premiumCurrencyCode: data.premiumCurrencyCode.present
+          ? data.premiumCurrencyCode.value
+          : this.premiumCurrencyCode,
     );
   }
 
@@ -23588,7 +23676,9 @@ class CommercialInsuranceRow extends DataClass
           ..write('premiumFrequency: $premiumFrequency, ')
           ..write('premiumTermCount: $premiumTermCount, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('coverageCurrencyCode: $coverageCurrencyCode, ')
+          ..write('premiumCurrencyCode: $premiumCurrencyCode')
           ..write(')'))
         .toString();
   }
@@ -23616,6 +23706,8 @@ class CommercialInsuranceRow extends DataClass
     premiumTermCount,
     createdAt,
     updatedAt,
+    coverageCurrencyCode,
+    premiumCurrencyCode,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -23641,7 +23733,9 @@ class CommercialInsuranceRow extends DataClass
           other.premiumFrequency == this.premiumFrequency &&
           other.premiumTermCount == this.premiumTermCount &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.coverageCurrencyCode == this.coverageCurrencyCode &&
+          other.premiumCurrencyCode == this.premiumCurrencyCode);
 }
 
 class CommercialInsurancesCompanion
@@ -23667,6 +23761,8 @@ class CommercialInsurancesCompanion
   final Value<int?> premiumTermCount;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<String?> coverageCurrencyCode;
+  final Value<String?> premiumCurrencyCode;
   final Value<int> rowid;
   const CommercialInsurancesCompanion({
     this.id = const Value.absent(),
@@ -23690,6 +23786,8 @@ class CommercialInsurancesCompanion
     this.premiumTermCount = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.coverageCurrencyCode = const Value.absent(),
+    this.premiumCurrencyCode = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CommercialInsurancesCompanion.insert({
@@ -23714,6 +23812,8 @@ class CommercialInsurancesCompanion
     this.premiumTermCount = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.coverageCurrencyCode = const Value.absent(),
+    this.premiumCurrencyCode = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -23742,6 +23842,8 @@ class CommercialInsurancesCompanion
     Expression<int>? premiumTermCount,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<String>? coverageCurrencyCode,
+    Expression<String>? premiumCurrencyCode,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -23772,6 +23874,10 @@ class CommercialInsurancesCompanion
       if (premiumTermCount != null) 'premium_term_count': premiumTermCount,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (coverageCurrencyCode != null)
+        'coverage_currency_code': coverageCurrencyCode,
+      if (premiumCurrencyCode != null)
+        'premium_currency_code': premiumCurrencyCode,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -23798,6 +23904,8 @@ class CommercialInsurancesCompanion
     Value<int?>? premiumTermCount,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<String?>? coverageCurrencyCode,
+    Value<String?>? premiumCurrencyCode,
     Value<int>? rowid,
   }) {
     return CommercialInsurancesCompanion(
@@ -23826,6 +23934,8 @@ class CommercialInsurancesCompanion
       premiumTermCount: premiumTermCount ?? this.premiumTermCount,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      coverageCurrencyCode: coverageCurrencyCode ?? this.coverageCurrencyCode,
+      premiumCurrencyCode: premiumCurrencyCode ?? this.premiumCurrencyCode,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -23910,6 +24020,16 @@ class CommercialInsurancesCompanion
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (coverageCurrencyCode.present) {
+      map['coverage_currency_code'] = Variable<String>(
+        coverageCurrencyCode.value,
+      );
+    }
+    if (premiumCurrencyCode.present) {
+      map['premium_currency_code'] = Variable<String>(
+        premiumCurrencyCode.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -23940,6 +24060,8 @@ class CommercialInsurancesCompanion
           ..write('premiumTermCount: $premiumTermCount, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('coverageCurrencyCode: $coverageCurrencyCode, ')
+          ..write('premiumCurrencyCode: $premiumCurrencyCode, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -25996,6 +26118,28 @@ class $SocialContributionRecordsTable extends SocialContributionRecords
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _contributionBaseCurrencyCodeMeta =
+      const VerificationMeta('contributionBaseCurrencyCode');
+  @override
+  late final GeneratedColumn<String> contributionBaseCurrencyCode =
+      GeneratedColumn<String>(
+        'contribution_base_currency_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _contributionAmountCurrencyCodeMeta =
+      const VerificationMeta('contributionAmountCurrencyCode');
+  @override
+  late final GeneratedColumn<String> contributionAmountCurrencyCode =
+      GeneratedColumn<String>(
+        'contribution_amount_currency_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     socialInsuranceId,
@@ -26003,6 +26147,8 @@ class $SocialContributionRecordsTable extends SocialContributionRecords
     contributionBaseMinor,
     contributionAmountMinor,
     note,
+    contributionBaseCurrencyCode,
+    contributionAmountCurrencyCode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -26059,6 +26205,24 @@ class $SocialContributionRecordsTable extends SocialContributionRecords
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('contribution_base_currency_code')) {
+      context.handle(
+        _contributionBaseCurrencyCodeMeta,
+        contributionBaseCurrencyCode.isAcceptableOrUnknown(
+          data['contribution_base_currency_code']!,
+          _contributionBaseCurrencyCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contribution_amount_currency_code')) {
+      context.handle(
+        _contributionAmountCurrencyCodeMeta,
+        contributionAmountCurrencyCode.isAcceptableOrUnknown(
+          data['contribution_amount_currency_code']!,
+          _contributionAmountCurrencyCodeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -26091,6 +26255,14 @@ class $SocialContributionRecordsTable extends SocialContributionRecords
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      contributionBaseCurrencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contribution_base_currency_code'],
+      ),
+      contributionAmountCurrencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contribution_amount_currency_code'],
+      ),
     );
   }
 
@@ -26107,12 +26279,16 @@ class SocialContributionRecordRow extends DataClass
   final int? contributionBaseMinor;
   final int? contributionAmountMinor;
   final String? note;
+  final String? contributionBaseCurrencyCode;
+  final String? contributionAmountCurrencyCode;
   const SocialContributionRecordRow({
     required this.socialInsuranceId,
     required this.period,
     this.contributionBaseMinor,
     this.contributionAmountMinor,
     this.note,
+    this.contributionBaseCurrencyCode,
+    this.contributionAmountCurrencyCode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -26128,6 +26304,16 @@ class SocialContributionRecordRow extends DataClass
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || contributionBaseCurrencyCode != null) {
+      map['contribution_base_currency_code'] = Variable<String>(
+        contributionBaseCurrencyCode,
+      );
+    }
+    if (!nullToAbsent || contributionAmountCurrencyCode != null) {
+      map['contribution_amount_currency_code'] = Variable<String>(
+        contributionAmountCurrencyCode,
+      );
+    }
     return map;
   }
 
@@ -26142,6 +26328,14 @@ class SocialContributionRecordRow extends DataClass
           ? const Value.absent()
           : Value(contributionAmountMinor),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      contributionBaseCurrencyCode:
+          contributionBaseCurrencyCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contributionBaseCurrencyCode),
+      contributionAmountCurrencyCode:
+          contributionAmountCurrencyCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contributionAmountCurrencyCode),
     );
   }
 
@@ -26160,6 +26354,12 @@ class SocialContributionRecordRow extends DataClass
         json['contributionAmountMinor'],
       ),
       note: serializer.fromJson<String?>(json['note']),
+      contributionBaseCurrencyCode: serializer.fromJson<String?>(
+        json['contributionBaseCurrencyCode'],
+      ),
+      contributionAmountCurrencyCode: serializer.fromJson<String?>(
+        json['contributionAmountCurrencyCode'],
+      ),
     );
   }
   @override
@@ -26173,6 +26373,12 @@ class SocialContributionRecordRow extends DataClass
         contributionAmountMinor,
       ),
       'note': serializer.toJson<String?>(note),
+      'contributionBaseCurrencyCode': serializer.toJson<String?>(
+        contributionBaseCurrencyCode,
+      ),
+      'contributionAmountCurrencyCode': serializer.toJson<String?>(
+        contributionAmountCurrencyCode,
+      ),
     };
   }
 
@@ -26182,6 +26388,8 @@ class SocialContributionRecordRow extends DataClass
     Value<int?> contributionBaseMinor = const Value.absent(),
     Value<int?> contributionAmountMinor = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    Value<String?> contributionBaseCurrencyCode = const Value.absent(),
+    Value<String?> contributionAmountCurrencyCode = const Value.absent(),
   }) => SocialContributionRecordRow(
     socialInsuranceId: socialInsuranceId ?? this.socialInsuranceId,
     period: period ?? this.period,
@@ -26192,6 +26400,12 @@ class SocialContributionRecordRow extends DataClass
         ? contributionAmountMinor.value
         : this.contributionAmountMinor,
     note: note.present ? note.value : this.note,
+    contributionBaseCurrencyCode: contributionBaseCurrencyCode.present
+        ? contributionBaseCurrencyCode.value
+        : this.contributionBaseCurrencyCode,
+    contributionAmountCurrencyCode: contributionAmountCurrencyCode.present
+        ? contributionAmountCurrencyCode.value
+        : this.contributionAmountCurrencyCode,
   );
   SocialContributionRecordRow copyWithCompanion(
     SocialContributionRecordsCompanion data,
@@ -26208,6 +26422,13 @@ class SocialContributionRecordRow extends DataClass
           ? data.contributionAmountMinor.value
           : this.contributionAmountMinor,
       note: data.note.present ? data.note.value : this.note,
+      contributionBaseCurrencyCode: data.contributionBaseCurrencyCode.present
+          ? data.contributionBaseCurrencyCode.value
+          : this.contributionBaseCurrencyCode,
+      contributionAmountCurrencyCode:
+          data.contributionAmountCurrencyCode.present
+          ? data.contributionAmountCurrencyCode.value
+          : this.contributionAmountCurrencyCode,
     );
   }
 
@@ -26218,7 +26439,13 @@ class SocialContributionRecordRow extends DataClass
           ..write('period: $period, ')
           ..write('contributionBaseMinor: $contributionBaseMinor, ')
           ..write('contributionAmountMinor: $contributionAmountMinor, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write(
+            'contributionBaseCurrencyCode: $contributionBaseCurrencyCode, ',
+          )
+          ..write(
+            'contributionAmountCurrencyCode: $contributionAmountCurrencyCode',
+          )
           ..write(')'))
         .toString();
   }
@@ -26230,6 +26457,8 @@ class SocialContributionRecordRow extends DataClass
     contributionBaseMinor,
     contributionAmountMinor,
     note,
+    contributionBaseCurrencyCode,
+    contributionAmountCurrencyCode,
   );
   @override
   bool operator ==(Object other) =>
@@ -26239,7 +26468,11 @@ class SocialContributionRecordRow extends DataClass
           other.period == this.period &&
           other.contributionBaseMinor == this.contributionBaseMinor &&
           other.contributionAmountMinor == this.contributionAmountMinor &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.contributionBaseCurrencyCode ==
+              this.contributionBaseCurrencyCode &&
+          other.contributionAmountCurrencyCode ==
+              this.contributionAmountCurrencyCode);
 }
 
 class SocialContributionRecordsCompanion
@@ -26249,6 +26482,8 @@ class SocialContributionRecordsCompanion
   final Value<int?> contributionBaseMinor;
   final Value<int?> contributionAmountMinor;
   final Value<String?> note;
+  final Value<String?> contributionBaseCurrencyCode;
+  final Value<String?> contributionAmountCurrencyCode;
   final Value<int> rowid;
   const SocialContributionRecordsCompanion({
     this.socialInsuranceId = const Value.absent(),
@@ -26256,6 +26491,8 @@ class SocialContributionRecordsCompanion
     this.contributionBaseMinor = const Value.absent(),
     this.contributionAmountMinor = const Value.absent(),
     this.note = const Value.absent(),
+    this.contributionBaseCurrencyCode = const Value.absent(),
+    this.contributionAmountCurrencyCode = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SocialContributionRecordsCompanion.insert({
@@ -26264,6 +26501,8 @@ class SocialContributionRecordsCompanion
     this.contributionBaseMinor = const Value.absent(),
     this.contributionAmountMinor = const Value.absent(),
     this.note = const Value.absent(),
+    this.contributionBaseCurrencyCode = const Value.absent(),
+    this.contributionAmountCurrencyCode = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : socialInsuranceId = Value(socialInsuranceId),
        period = Value(period);
@@ -26273,6 +26512,8 @@ class SocialContributionRecordsCompanion
     Expression<int>? contributionBaseMinor,
     Expression<int>? contributionAmountMinor,
     Expression<String>? note,
+    Expression<String>? contributionBaseCurrencyCode,
+    Expression<String>? contributionAmountCurrencyCode,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -26283,6 +26524,10 @@ class SocialContributionRecordsCompanion
       if (contributionAmountMinor != null)
         'contribution_amount_minor': contributionAmountMinor,
       if (note != null) 'note': note,
+      if (contributionBaseCurrencyCode != null)
+        'contribution_base_currency_code': contributionBaseCurrencyCode,
+      if (contributionAmountCurrencyCode != null)
+        'contribution_amount_currency_code': contributionAmountCurrencyCode,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -26293,6 +26538,8 @@ class SocialContributionRecordsCompanion
     Value<int?>? contributionBaseMinor,
     Value<int?>? contributionAmountMinor,
     Value<String?>? note,
+    Value<String?>? contributionBaseCurrencyCode,
+    Value<String?>? contributionAmountCurrencyCode,
     Value<int>? rowid,
   }) {
     return SocialContributionRecordsCompanion(
@@ -26303,6 +26550,10 @@ class SocialContributionRecordsCompanion
       contributionAmountMinor:
           contributionAmountMinor ?? this.contributionAmountMinor,
       note: note ?? this.note,
+      contributionBaseCurrencyCode:
+          contributionBaseCurrencyCode ?? this.contributionBaseCurrencyCode,
+      contributionAmountCurrencyCode:
+          contributionAmountCurrencyCode ?? this.contributionAmountCurrencyCode,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -26329,6 +26580,16 @@ class SocialContributionRecordsCompanion
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (contributionBaseCurrencyCode.present) {
+      map['contribution_base_currency_code'] = Variable<String>(
+        contributionBaseCurrencyCode.value,
+      );
+    }
+    if (contributionAmountCurrencyCode.present) {
+      map['contribution_amount_currency_code'] = Variable<String>(
+        contributionAmountCurrencyCode.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -26343,6 +26604,12 @@ class SocialContributionRecordsCompanion
           ..write('contributionBaseMinor: $contributionBaseMinor, ')
           ..write('contributionAmountMinor: $contributionAmountMinor, ')
           ..write('note: $note, ')
+          ..write(
+            'contributionBaseCurrencyCode: $contributionBaseCurrencyCode, ',
+          )
+          ..write(
+            'contributionAmountCurrencyCode: $contributionAmountCurrencyCode, ',
+          )
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -37893,6 +38160,8 @@ typedef $$CommercialInsurancesTableCreateCompanionBuilder =
       Value<int?> premiumTermCount,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<String?> coverageCurrencyCode,
+      Value<String?> premiumCurrencyCode,
       Value<int> rowid,
     });
 typedef $$CommercialInsurancesTableUpdateCompanionBuilder =
@@ -37918,6 +38187,8 @@ typedef $$CommercialInsurancesTableUpdateCompanionBuilder =
       Value<int?> premiumTermCount,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<String?> coverageCurrencyCode,
+      Value<String?> premiumCurrencyCode,
       Value<int> rowid,
     });
 
@@ -38040,6 +38311,16 @@ class $$CommercialInsurancesTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get coverageCurrencyCode => $composableBuilder(
+    column: $table.coverageCurrencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get premiumCurrencyCode => $composableBuilder(
+    column: $table.premiumCurrencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$CommercialInsurancesTableOrderingComposer
@@ -38155,6 +38436,16 @@ class $$CommercialInsurancesTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get coverageCurrencyCode => $composableBuilder(
+    column: $table.coverageCurrencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get premiumCurrencyCode => $composableBuilder(
+    column: $table.premiumCurrencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CommercialInsurancesTableAnnotationComposer
@@ -38260,6 +38551,16 @@ class $$CommercialInsurancesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get coverageCurrencyCode => $composableBuilder(
+    column: $table.coverageCurrencyCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get premiumCurrencyCode => $composableBuilder(
+    column: $table.premiumCurrencyCode,
+    builder: (column) => column,
+  );
 }
 
 class $$CommercialInsurancesTableTableManager
@@ -38328,6 +38629,8 @@ class $$CommercialInsurancesTableTableManager
                 Value<int?> premiumTermCount = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> coverageCurrencyCode = const Value.absent(),
+                Value<String?> premiumCurrencyCode = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CommercialInsurancesCompanion(
                 id: id,
@@ -38351,6 +38654,8 @@ class $$CommercialInsurancesTableTableManager
                 premiumTermCount: premiumTermCount,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                coverageCurrencyCode: coverageCurrencyCode,
+                premiumCurrencyCode: premiumCurrencyCode,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -38377,6 +38682,8 @@ class $$CommercialInsurancesTableTableManager
                 Value<int?> premiumTermCount = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> coverageCurrencyCode = const Value.absent(),
+                Value<String?> premiumCurrencyCode = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CommercialInsurancesCompanion.insert(
                 id: id,
@@ -38400,6 +38707,8 @@ class $$CommercialInsurancesTableTableManager
                 premiumTermCount: premiumTermCount,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                coverageCurrencyCode: coverageCurrencyCode,
+                premiumCurrencyCode: premiumCurrencyCode,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -39571,6 +39880,8 @@ typedef $$SocialContributionRecordsTableCreateCompanionBuilder =
       Value<int?> contributionBaseMinor,
       Value<int?> contributionAmountMinor,
       Value<String?> note,
+      Value<String?> contributionBaseCurrencyCode,
+      Value<String?> contributionAmountCurrencyCode,
       Value<int> rowid,
     });
 typedef $$SocialContributionRecordsTableUpdateCompanionBuilder =
@@ -39580,6 +39891,8 @@ typedef $$SocialContributionRecordsTableUpdateCompanionBuilder =
       Value<int?> contributionBaseMinor,
       Value<int?> contributionAmountMinor,
       Value<String?> note,
+      Value<String?> contributionBaseCurrencyCode,
+      Value<String?> contributionAmountCurrencyCode,
       Value<int> rowid,
     });
 
@@ -39616,6 +39929,17 @@ class $$SocialContributionRecordsTableFilterComposer
     column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get contributionBaseCurrencyCode => $composableBuilder(
+    column: $table.contributionBaseCurrencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contributionAmountCurrencyCode =>
+      $composableBuilder(
+        column: $table.contributionAmountCurrencyCode,
+        builder: (column) => ColumnFilters(column),
+      );
 }
 
 class $$SocialContributionRecordsTableOrderingComposer
@@ -39651,6 +39975,18 @@ class $$SocialContributionRecordsTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get contributionBaseCurrencyCode =>
+      $composableBuilder(
+        column: $table.contributionBaseCurrencyCode,
+        builder: (column) => ColumnOrderings(column),
+      );
+
+  ColumnOrderings<String> get contributionAmountCurrencyCode =>
+      $composableBuilder(
+        column: $table.contributionAmountCurrencyCode,
+        builder: (column) => ColumnOrderings(column),
+      );
 }
 
 class $$SocialContributionRecordsTableAnnotationComposer
@@ -39682,6 +40018,18 @@ class $$SocialContributionRecordsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get contributionBaseCurrencyCode =>
+      $composableBuilder(
+        column: $table.contributionBaseCurrencyCode,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get contributionAmountCurrencyCode =>
+      $composableBuilder(
+        column: $table.contributionAmountCurrencyCode,
+        builder: (column) => column,
+      );
 }
 
 class $$SocialContributionRecordsTableTableManager
@@ -39735,6 +40083,10 @@ class $$SocialContributionRecordsTableTableManager
                 Value<int?> contributionBaseMinor = const Value.absent(),
                 Value<int?> contributionAmountMinor = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> contributionBaseCurrencyCode =
+                    const Value.absent(),
+                Value<String?> contributionAmountCurrencyCode =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SocialContributionRecordsCompanion(
                 socialInsuranceId: socialInsuranceId,
@@ -39742,6 +40094,8 @@ class $$SocialContributionRecordsTableTableManager
                 contributionBaseMinor: contributionBaseMinor,
                 contributionAmountMinor: contributionAmountMinor,
                 note: note,
+                contributionBaseCurrencyCode: contributionBaseCurrencyCode,
+                contributionAmountCurrencyCode: contributionAmountCurrencyCode,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -39751,6 +40105,10 @@ class $$SocialContributionRecordsTableTableManager
                 Value<int?> contributionBaseMinor = const Value.absent(),
                 Value<int?> contributionAmountMinor = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> contributionBaseCurrencyCode =
+                    const Value.absent(),
+                Value<String?> contributionAmountCurrencyCode =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SocialContributionRecordsCompanion.insert(
                 socialInsuranceId: socialInsuranceId,
@@ -39758,6 +40116,8 @@ class $$SocialContributionRecordsTableTableManager
                 contributionBaseMinor: contributionBaseMinor,
                 contributionAmountMinor: contributionAmountMinor,
                 note: note,
+                contributionBaseCurrencyCode: contributionBaseCurrencyCode,
+                contributionAmountCurrencyCode: contributionAmountCurrencyCode,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

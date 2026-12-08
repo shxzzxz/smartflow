@@ -12,7 +12,7 @@ class BillRepaymentAllocationLine {
     required this.billItemId,
     required this.itemType,
     required this.expected,
-    this.alreadyAllocated = RepaymentAmountBreakdown.zero,
+    required this.alreadyAllocated,
     this.label = '',
     this.repaymentDate,
   });

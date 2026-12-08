@@ -49,7 +49,7 @@ void main() {
         _transaction('older', DateTime(2026, 7, 13, 9), netChangeMinor: -3000),
       ],
       accountId: 'cash',
-      currentBalance: const Money(minorUnits: 87000),
+      currentBalance: const Money(minorUnits: 87000, currency: Currency.cny),
     );
 
     expect(balances[DateTime(2026, 7, 14)]?.minorUnits, 87000);
@@ -72,7 +72,7 @@ void main() {
         ),
       ],
       accountId: 'cash',
-      currentBalance: const Money(minorUnits: 120000),
+      currentBalance: const Money(minorUnits: 120000, currency: Currency.cny),
     );
 
     expect(balances[DateTime(2026, 7, 14)]?.minorUnits, 120000);
@@ -91,7 +91,7 @@ void main() {
           ),
         ],
         accountId: 'cash',
-        currentBalance: const Money(minorUnits: 87000),
+        currentBalance: const Money(minorUnits: 87000, currency: Currency.cny),
       );
 
       expect(balances[DateTime(2026, 7, 14)]?.minorUnits, 87000);
@@ -109,7 +109,7 @@ void main() {
         ),
       ],
       accountId: 'cash',
-      currentBalance: const Money(minorUnits: 87000),
+      currentBalance: const Money(minorUnits: 87000, currency: Currency.cny),
     );
 
     expect(balances, isEmpty);
@@ -129,7 +129,7 @@ TransactionReadModel _transaction(
         : BookingRates(Currency.cny, {
             currency: BookingRates.confirmedRate(
               Money(minorUnits: 100, currency: currency),
-              const Money(minorUnits: 500),
+              const Money(minorUnits: 500, currency: Currency.cny),
             ),
           }),
     id: id,

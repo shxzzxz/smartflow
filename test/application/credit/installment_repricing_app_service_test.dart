@@ -262,6 +262,7 @@ void main() {
           accrual: InterestAccrualMethod.monthly,
           ratePeriod: InterestRatePeriod.annual,
           ratePpm: 48000,
+          currency: Currency.cny,
         ),
       );
       await f.installments.saveAggregate(contract);
@@ -479,6 +480,7 @@ void main() {
                   period: InterestRatePeriod.annual,
                 ),
                 accrual: InterestAccrualMethod.daily,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
           ],
@@ -561,13 +563,17 @@ void main() {
                 ppm: 48000,
                 period: InterestRatePeriod.annual,
               ),
-              endPrincipal: const Money(minorUnits: 5000000),
+              endPrincipal: const Money(
+                minorUnits: 5000000,
+                currency: Currency.cny,
+              ),
               floatingRate: FloatingRateRule(
                 referenceRateType: InterestRateType.lprFiveYearPlus,
                 spreadBp: -30,
                 firstResetDate: DateTime.utc(2026, 3, 15),
                 firstEffectiveDate: DateTime.utc(2026, 3, 15),
               ),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ),
         ],
@@ -656,7 +662,10 @@ void main() {
       final contract = (await f.installments.findContract('loan'))!;
       final before = contract.schedules;
       before.last.manuallyAdjusted = true;
-      before.last.expectedInterest = const Money(minorUnits: 99);
+      before.last.expectedInterest = const Money(
+        minorUnits: 99,
+        currency: Currency.cny,
+      );
       await f.installments.saveAggregate(contract);
 
       expect(await f.service.runDue(DateTime(2026, 1, 5)), (
@@ -710,6 +719,7 @@ void main() {
             firstEffectiveDate: effective,
             cycleMonths: 3,
           ),
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         );
         await f.seed(
           id: 'multi',
@@ -722,7 +732,7 @@ void main() {
                   6,
                   DateTime(2025, 12, 20),
                   DateTime(2026, 1, 1),
-                  end: const Money(minorUnits: 4000000),
+                  end: const Money(minorUnits: 4000000, currency: Currency.cny),
                 ),
               ),
               InstallmentContractStage(
@@ -793,6 +803,7 @@ void main() {
                     firstResetDate: DateTime(2026, 9, 20),
                     firstEffectiveDate: DateTime(2026, 10, 1),
                   ),
+                  fee: const Money(minorUnits: 0, currency: Currency.cny),
                 ),
               ),
             ],
@@ -957,7 +968,10 @@ void main() {
       expect(all, hasLength(2));
       final contract = (await f.installments.findContract('loan'))!;
       final rows = contract.schedules;
-      rows.last.expectedInterest = const Money(minorUnits: 99);
+      rows.last.expectedInterest = const Money(
+        minorUnits: 99,
+        currency: Currency.cny,
+      );
       rows.last.manuallyAdjusted = true;
       await f.installments.saveAggregate(contract);
       final before = await DriftBackupGateway(
@@ -1221,14 +1235,18 @@ void main() {
     () async {
       final contract = (await f.installments.findContract('loan'))!;
       final rows = contract.schedules;
-      rows.first.reviseExpectation(expectedFee: const Money(minorUnits: 99));
-      rows.last.reviseExpectation(expectedFee: const Money(minorUnits: 3));
+      rows.first.reviseExpectation(
+        expectedFee: const Money(minorUnits: 99, currency: Currency.cny),
+      );
+      rows.last.reviseExpectation(
+        expectedFee: const Money(minorUnits: 3, currency: Currency.cny),
+      );
       rows.first.manuallyAdjusted = true;
       await f.installments.saveAggregate(contract);
       await f.service.runDue(DateTime(2026, 1, 5));
       expect(
         (await f.installments.listSchedules('loan')).map((r) => r.expectedFee),
-        everyElement(Money.zero()),
+        everyElement(Money.zero(Currency.cny)),
       );
       expect(
         (await f.installments.listSchedules(
@@ -1329,8 +1347,12 @@ void main() {
       // 手工调整本金并在末期补回，保证计划本金守恒。
       final projectedPrincipal = rows.first.expectedPrincipal.minorUnits;
       rows.last.expectedPrincipal +=
-          rows.first.expectedPrincipal - const Money(minorUnits: 600000);
-      rows.first.expectedPrincipal = const Money(minorUnits: 600000);
+          rows.first.expectedPrincipal -
+          const Money(minorUnits: 600000, currency: Currency.cny);
+      rows.first.expectedPrincipal = const Money(
+        minorUnits: 600000,
+        currency: Currency.cny,
+      );
       rows.first.manuallyAdjusted = true;
       await f.installments.saveAggregate(contract);
       await f.service.runDue(DateTime(2026, 1, 5));
@@ -1522,13 +1544,19 @@ void main() {
       final contract = (await f.installments.findContract('loan'))!;
       final rows = contract.schedules;
       rows.last.manuallyAdjusted = true;
-      rows.last.expectedInterest = const Money(minorUnits: 99);
+      rows.last.expectedInterest = const Money(
+        minorUnits: 99,
+        currency: Currency.cny,
+      );
       await f.installments.saveAggregate(contract);
       await f.service.prepare('loan', DateTime(2026, 1, 5));
       expect((await f.records.list('loan')).single.applied, isFalse);
       final changedContract = (await f.installments.findContract('loan'))!;
       final changed = changedContract.schedules;
-      changed.first.expectedInterest = const Money(minorUnits: 500);
+      changed.first.expectedInterest = const Money(
+        minorUnits: 500,
+        currency: Currency.cny,
+      );
       changed.first.markPaid();
       await f.installments.saveAggregate(changedContract);
       expect(await f.service.runDue(DateTime(2026, 1, 5)), (
@@ -1655,7 +1683,10 @@ void main() {
               principalReductions: [
                 PrincipalReduction(
                   date: DateTime(2026, 1, 10),
-                  principal: const Money(minorUnits: 2000000),
+                  principal: const Money(
+                    minorUnits: 2000000,
+                    currency: Currency.cny,
+                  ),
                 ),
               ],
               rateChangesByStage: {
@@ -1776,7 +1807,7 @@ class _Fixture {
     String id = 'loan',
     InterestRateType type = InterestRateType.lprFiveYearPlus,
     InstallmentContractTerms? stageTerms,
-    Money principal = const Money(minorUnits: 8000000),
+    Money principal = const Money(minorUnits: 8000000, currency: Currency.cny),
     DateTime? borrowingDate,
   }) async {
     final stageId = id == 'loan' ? 'stage' : '$id-stage';
@@ -1817,6 +1848,7 @@ class _Fixture {
                   firstEffectiveDate: DateTime(2026, 1, 1),
                   cycleMonths: 3,
                 ),
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
           ],
@@ -1858,7 +1890,7 @@ class _Fixture {
   Future<void> seedRepaymentExample() async {
     await seed(
       id: 'example',
-      principal: const Money(minorUnits: 20000000),
+      principal: const Money(minorUnits: 20000000, currency: Currency.cny),
       borrowingDate: DateTime.utc(2024, 9, 8),
       stageTerms: InstallmentContractTerms(
         stages: [
@@ -1881,6 +1913,7 @@ class _Fixture {
                 firstEffectiveDate: DateTime.utc(2025, 1, 2),
                 cycleMonths: 6,
               ),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ),
         ],
@@ -1945,7 +1978,7 @@ class _Fixture {
               principal: row.expectedPrincipal,
               interest: row.expectedInterest,
               fee: row.expectedFee,
-              discount: Money.zero(),
+              discount: Money.zero(Currency.cny),
             ),
           ),
         ],
@@ -1968,10 +2001,10 @@ class _Fixture {
               id: 'prepayment-item',
               repaymentId: 'prepayment',
               allocated: const RepaymentAmountBreakdown(
-                principal: Money(minorUnits: 1000000),
-                interest: Money(minorUnits: 0),
-                fee: Money(minorUnits: 0),
-                discount: Money(minorUnits: 0),
+                principal: Money(minorUnits: 1000000, currency: Currency.cny),
+                interest: Money(minorUnits: 0, currency: Currency.cny),
+                fee: Money(minorUnits: 0, currency: Currency.cny),
+                discount: Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
           ],

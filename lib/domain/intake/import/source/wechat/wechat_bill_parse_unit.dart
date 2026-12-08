@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
 import 'dart:convert';
 
@@ -71,7 +72,7 @@ class WechatBillParseUnit implements ParseUnit {
         entities: entities,
       );
       final occurredAt = record.occurredAt ?? DateTime(1970);
-      final amount = record.amount ?? Money.zero();
+      final amount = record.amount ?? Money.zero(Currency.cny);
       final topLevel = direction == ImportCategoryKind.income
           ? ImportIncomeDraft(
               bookingRates: bookingRates,
@@ -162,6 +163,7 @@ ImportAccountReference _accountReference(
       preferredTargetDescriptor: isCredit
           ? ImportTargetDescriptor.creditAccount
           : ImportTargetDescriptor.fundAccount,
+      currency: Currency.cny,
     ),
   );
   return ImportAccountReference.source(

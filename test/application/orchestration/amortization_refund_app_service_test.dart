@@ -27,26 +27,26 @@ void main() {
       CreateAmortizationPlanCommand(
         bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
-        total: const Money(minorUnits: 60000),
+        total: const Money(minorUnits: 60000, currency: Currency.cny),
         fundingAllocations: const [
           AccountAmountAllocation(
             accountId: 'account-c',
-            amount: Money(minorUnits: 30000),
+            amount: Money(minorUnits: 30000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'account-d',
-            amount: Money(minorUnits: 30000),
+            amount: Money(minorUnits: 30000, currency: Currency.cny),
           ),
         ],
         deferralAccountId: 'deferral',
         recognitionAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 40000),
+            amount: Money(minorUnits: 40000, currency: Currency.cny),
           ),
         ],
         firstRecognitionAt: DateTime(2026, 1, 31),
@@ -66,21 +66,21 @@ void main() {
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: const [
           AccountAmountAllocation(
             accountId: 'account-c',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'account-d',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
         ],
         occurredAt: DateTime(2026, 2, 1),
@@ -88,13 +88,19 @@ void main() {
     );
 
     expect(result.refundTransactionId, 'tx-3');
-    expect(ledger.transfers.last.amount, const Money(minorUnits: 30000));
+    expect(
+      ledger.transfers.last.amount,
+      const Money(minorUnits: 30000, currency: Currency.cny),
+    );
     expect(
       ledger.transfers.last.outgoingAllocations.single.accountId,
       'deferral',
     );
     expect(ledger.rewrites.single.transactionId, generatedTransactionId);
-    expect(ledger.rewrites.single.amount, const Money(minorUnits: 7500));
+    expect(
+      ledger.rewrites.single.amount,
+      const Money(minorUnits: 7500, currency: Currency.cny),
+    );
     expect(
       ledger.rewrites.single.categoryAllocations
           .map(
@@ -106,7 +112,10 @@ void main() {
     );
 
     final plan = (await repository.findById(planId))!;
-    expect(plan.netAmount, const Money(minorUnits: 30000));
+    expect(
+      plan.netAmount,
+      const Money(minorUnits: 30000, currency: Currency.cny),
+    );
     expect(plan.periods.map((period) => period.amount.minorUnits), [
       7500,
       7500,
@@ -114,7 +123,10 @@ void main() {
       7500,
     ]);
     expect(plan.periods.first.transactionId, generatedTransactionId);
-    expect(plan.refunds.single.amount, const Money(minorUnits: 30000));
+    expect(
+      plan.refunds.single.amount,
+      const Money(minorUnits: 30000, currency: Currency.cny),
+    );
   });
 
   test('termination recognizes residual categories and returns cash', () async {
@@ -125,26 +137,26 @@ void main() {
       CreateAmortizationPlanCommand(
         bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
-        total: const Money(minorUnits: 60000),
+        total: const Money(minorUnits: 60000, currency: Currency.cny),
         fundingAllocations: const [
           AccountAmountAllocation(
             accountId: 'account-c',
-            amount: Money(minorUnits: 30000),
+            amount: Money(minorUnits: 30000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'account-d',
-            amount: Money(minorUnits: 30000),
+            amount: Money(minorUnits: 30000, currency: Currency.cny),
           ),
         ],
         deferralAccountId: 'deferral',
         recognitionAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 40000),
+            amount: Money(minorUnits: 40000, currency: Currency.cny),
           ),
         ],
         firstRecognitionAt: DateTime(2026, 1, 31),
@@ -161,21 +173,21 @@ void main() {
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: const [
           AccountAmountAllocation(
             accountId: 'account-c',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'account-d',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
         ],
         occurredAt: DateTime(2026, 1, 1),
@@ -191,21 +203,21 @@ void main() {
         categoryReturnAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 4000),
+            amount: Money(minorUnits: 4000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 5000),
+            amount: Money(minorUnits: 5000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: const [
           AccountAmountAllocation(
             accountId: 'account-c',
-            amount: Money(minorUnits: 1000),
+            amount: Money(minorUnits: 1000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'account-d',
-            amount: Money(minorUnits: 8000),
+            amount: Money(minorUnits: 8000, currency: Currency.cny),
           ),
         ],
       ),
@@ -213,7 +225,10 @@ void main() {
 
     expect(result.recognitionTransactionId, 'tx-5');
     expect(result.returnTransactionId, 'tx-6');
-    expect(ledger.expenses.last.amount, const Money(minorUnits: 6000));
+    expect(
+      ledger.expenses.last.amount,
+      const Money(minorUnits: 6000, currency: Currency.cny),
+    );
     expect(
       ledger.expenses.last.categoryAllocations
           .map(
@@ -223,10 +238,16 @@ void main() {
           .toList(),
       [('category-a', 1000), ('category-b', 5000)],
     );
-    expect(ledger.transfers.last.amount, const Money(minorUnits: 9000));
+    expect(
+      ledger.transfers.last.amount,
+      const Money(minorUnits: 9000, currency: Currency.cny),
+    );
     final plan = (await repository.findById(planId))!;
     expect(plan.status, AmortizationStatus.terminated);
-    expect(plan.termination!.returnAmount, const Money(minorUnits: 9000));
+    expect(
+      plan.termination!.returnAmount,
+      const Money(minorUnits: 9000, currency: Currency.cny),
+    );
     expect(plan.periods.take(2).every((period) => period.isPosted), isTrue);
     expect(plan.periods.skip(2).every((period) => period.isCanceled), isTrue);
   });
@@ -295,15 +316,15 @@ void main() {
         CreateAmortizationPlanCommand(
           bookingRates: testBookingRates(),
           kind: AmortizationKind.prepaidExpense,
-          total: const Money(minorUnits: 12000),
+          total: const Money(minorUnits: 12000, currency: Currency.cny),
           fundingAllocations: singleAllocation(
             accountId: 'cash',
-            amount: const Money(minorUnits: 12000),
+            amount: const Money(minorUnits: 12000, currency: Currency.cny),
           ),
           deferralAccountId: 'deferral',
           recognitionAllocations: singleAllocation(
             accountId: 'category-a',
-            amount: const Money(minorUnits: 12000),
+            amount: const Money(minorUnits: 12000, currency: Currency.cny),
           ),
           firstRecognitionAt: DateTime(2026, 1, 31),
           cadenceUnit: AmortizationCadenceUnit.monthly,
@@ -321,11 +342,11 @@ void main() {
           planId: planId,
           categoryAllocations: singleAllocation(
             accountId: 'category-a',
-            amount: const Money(minorUnits: 12000),
+            amount: const Money(minorUnits: 12000, currency: Currency.cny),
           ),
           settlementAllocations: singleAllocation(
             accountId: 'cash',
-            amount: const Money(minorUnits: 12000),
+            amount: const Money(minorUnits: 12000, currency: Currency.cny),
           ),
           occurredAt: DateTime(2026, 2, 1),
         ),
@@ -453,20 +474,20 @@ void main() {
       CreateAmortizationPlanCommand(
         bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
-        total: const Money(minorUnits: 60000),
+        total: const Money(minorUnits: 60000, currency: Currency.cny),
         fundingAllocations: singleAllocation(
           accountId: 'account-c',
-          amount: const Money(minorUnits: 60000),
+          amount: const Money(minorUnits: 60000, currency: Currency.cny),
         ),
         deferralAccountId: 'deferral',
         recognitionAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 40000),
+            amount: Money(minorUnits: 40000, currency: Currency.cny),
           ),
         ],
         firstRecognitionAt: DateTime(2026, 1, 31),
@@ -484,16 +505,16 @@ void main() {
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: singleAllocation(
           accountId: 'account-c',
-          amount: const Money(minorUnits: 30000),
+          amount: const Money(minorUnits: 30000, currency: Currency.cny),
         ),
         occurredAt: DateTime(2026, 2, 1),
       ),
@@ -507,16 +528,16 @@ void main() {
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 15000),
+            amount: Money(minorUnits: 15000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 15000),
+            amount: Money(minorUnits: 15000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: singleAllocation(
           accountId: 'account-d',
-          amount: const Money(minorUnits: 30000),
+          amount: const Money(minorUnits: 30000, currency: Currency.cny),
         ),
         now: DateTime(2026, 2, 1),
       ),
@@ -857,7 +878,8 @@ AmortizationPlanAppService _service(
   );
 }
 
-Money _money(int minorUnits) => Money(minorUnits: minorUnits);
+Money _money(int minorUnits) =>
+    Money(minorUnits: minorUnits, currency: Currency.cny);
 
 CreateAmortizationPlanCommand _createPlanCommand({
   required int totalMinor,

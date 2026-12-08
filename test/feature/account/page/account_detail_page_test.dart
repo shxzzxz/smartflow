@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'package:flutter/material.dart';
@@ -39,15 +40,23 @@ void main() {
             name: '合同 $i',
             liabilityAccountId: account.id,
             installmentType: InstallmentType.disbursement,
-            principal: const Money(minorUnits: 100000),
+            principal: const Money(minorUnits: 100000, currency: Currency.cny),
             borrowingDate: DateTime(2026, 1, 1),
             createdAt: DateTime(2026, 1, i),
             status: InstallmentContractStatus.active,
             repaymentProgress: const InstallmentRepaymentProgressDTO(
               completedPeriodCount: 0,
               totalPeriodCount: 1,
-              remainingPrincipal: Money(minorUnits: 100000),
-              repaid: RepaymentAmountBreakdown.zero,
+              remainingPrincipal: Money(
+                minorUnits: 100000,
+                currency: Currency.cny,
+              ),
+              repaid: RepaymentAmountBreakdown(
+                principal: Money(minorUnits: 0, currency: Currency.cny),
+                interest: Money(minorUnits: 0, currency: Currency.cny),
+                fee: Money(minorUnits: 0, currency: Currency.cny),
+                discount: Money(minorUnits: 0, currency: Currency.cny),
+              ),
             ),
             stageTerms: InstallmentContractTerms.singleStage(
               id: 'stage-$i',
@@ -55,6 +64,7 @@ void main() {
               firstDate: DateTime(2026, 2, 1),
               method: InstallmentRepaymentMethod.equalPrincipal,
               accrual: InterestAccrualMethod.monthly,
+              currency: Currency.cny,
             ),
           ),
       ];
@@ -200,7 +210,11 @@ void main() {
               rows: const [],
               incomeMinor: 0,
               expenseMinor: 0,
-              closingBalance: const Money(minorUnits: 87000),
+              closingBalance: const Money(
+                minorUnits: 87000,
+                currency: Currency.cny,
+              ),
+              currency: Currency.cny,
             ),
           ],
           hasMore: false,
@@ -340,10 +354,10 @@ void main() {
           id: 'account',
           name: '测试账户',
           kind: AccountProfileKind.credit,
-          balance: const Money(minorUnits: 20000),
+          balance: const Money(minorUnits: 20000, currency: Currency.cny),
           iconKey: AccountProfileKind.credit.iconKey,
           isArchived: false,
-          creditLimit: const Money(minorUnits: 100000),
+          creditLimit: const Money(minorUnits: 100000, currency: Currency.cny),
           billingDay: 5,
           repaymentDay: 25,
           billingDayToNext: true,
@@ -365,17 +379,17 @@ void main() {
         id: 'credit-extension',
         accountId: 'account',
         kind: CreditLiabilityAccountKind.credit,
-        creditLimit: Money(minorUnits: 100000),
+        creditLimit: Money(minorUnits: 100000, currency: Currency.cny),
         billingDay: 5,
         repaymentDay: 25,
         billingDayToNext: true,
       ),
       liabilityBalance: account.balance,
-      availableCredit: const Money(minorUnits: 80000),
+      availableCredit: const Money(minorUnits: 80000, currency: Currency.cny),
       buckets: const CreditDebtBucketsReadModel(
-        billDebt: Money(minorUnits: 12000),
-        futureContractDebt: Money(minorUnits: 0),
-        unattributedDebt: Money(minorUnits: 3000),
+        billDebt: Money(minorUnits: 12000, currency: Currency.cny),
+        futureContractDebt: Money(minorUnits: 0, currency: Currency.cny),
+        unattributedDebt: Money(minorUnits: 3000, currency: Currency.cny),
       ),
     );
 
@@ -506,6 +520,7 @@ void main() {
             ],
             incomeMinor: 0,
             expenseMinor: 1000,
+            currency: Currency.cny,
           ),
         ],
         hasMore: false,
@@ -628,10 +643,10 @@ BillSummaryReadModel _bill(int year, int month) {
     accountId: 'account',
     period: BillPeriod(year: year, month: month),
     status: BillStatus.billed,
-    expectedPrincipal: Money.zero(),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
-    pendingPrincipal: Money.zero(),
+    expectedPrincipal: Money.zero(Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
+    pendingPrincipal: Money.zero(Currency.cny),
     itemCount: 0,
     overdueItemCount: 0,
   );
@@ -646,11 +661,11 @@ AccountView _account({
     id: 'account',
     name: '测试账户',
     kind: kind,
-    balance: Money(minorUnits: balanceMinor),
+    balance: Money(minorUnits: balanceMinor, currency: Currency.cny),
     iconKey: kind.iconKey,
     isArchived: isArchived,
     creditLimit: kind == AccountProfileKind.credit
-        ? const Money(minorUnits: 100000)
+        ? const Money(minorUnits: 100000, currency: Currency.cny)
         : null,
     billingDay: kind == AccountProfileKind.credit ? 5 : null,
     repaymentDay: kind == AccountProfileKind.credit ? 25 : null,

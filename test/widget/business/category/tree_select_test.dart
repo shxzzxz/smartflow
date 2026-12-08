@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -12,14 +13,14 @@ void main() {
       id: 'food',
       name: '餐饮',
       type: AccountType.expense,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
       iconKey: 'meal',
     );
     final child = Account(
       id: 'lunch',
       name: '午餐',
       type: AccountType.expense,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
       parentId: root.id,
       iconKey: 'bowl-line',
     );
@@ -28,21 +29,19 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
-          builder:
-              (context) => ElevatedButton(
-                onPressed: () async {
-                  selected = await showModalBottomSheet<Account>(
-                    context: context,
-                    builder:
-                        (_) => TreeSelect(
-                          nodes: [
-                            CategoryNode(account: root, children: [child]),
-                          ],
-                        ),
-                  );
-                },
-                child: const Text('open'),
-              ),
+          builder: (context) => ElevatedButton(
+            onPressed: () async {
+              selected = await showModalBottomSheet<Account>(
+                context: context,
+                builder: (_) => TreeSelect(
+                  nodes: [
+                    CategoryNode(account: root, children: [child]),
+                  ],
+                ),
+              );
+            },
+            child: const Text('open'),
+          ),
         ),
       ),
     );

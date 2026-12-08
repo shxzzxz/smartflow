@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import 'package:smartflow/app/ledger_configuration_provider.dart';
 import '../../../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
@@ -250,10 +251,12 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         refund?.categoryAllocations;
     final settlementAllocations =
         terminationFact?.settlementAllocations ?? refund?.settlementAllocations;
-    final remaining = sumAllocations(
-      availableCategories,
-      currency: plan.originalAmount.currency,
-    );
+    final remaining = availableCategories.isEmpty
+        ? Money.zero(plan.originalAmount.currency)
+        : sumAllocations(
+            availableCategories,
+            currency: plan.originalAmount.currency,
+          );
     final categoryAccountIds = {
       for (final allocation in plan.categoryAllocations) allocation.accountId,
       for (final allocation in availableCategories) allocation.accountId,
@@ -397,10 +400,12 @@ class RefundFormViewModel extends _$RefundFormViewModel {
         (state) => state.copyWith(
           occurredAt: value,
           availableCategoryAllocations: availableCategories,
-          remaining: sumAllocations(
-            availableCategories,
-            currency: plan.originalAmount.currency,
-          ),
+          remaining: availableCategories.isEmpty
+              ? Money.zero(plan.originalAmount.currency)
+              : sumAllocations(
+                  availableCategories,
+                  currency: plan.originalAmount.currency,
+                ),
           categoryAllocations: null,
         ),
       );
@@ -482,7 +487,9 @@ class RefundFormViewModel extends _$RefundFormViewModel {
       null => null,
     };
     if (categoryAllocations == null ||
-        sumAllocations(categoryAllocations) != amount) {
+        categoryAllocations.isEmpty ||
+        sumAllocations(categoryAllocations, currency: amount.currency) !=
+            amount) {
       return _invalidCommand('请完成退款分类分配');
     }
     if (!allocationsFitAvailable(
@@ -497,7 +504,9 @@ class RefundFormViewModel extends _$RefundFormViewModel {
             current: current.settlementAllocations!,
             total: amount,
           );
-    if (sumAllocations(settlementAllocations) != amount) {
+    if (settlementAllocations.isEmpty ||
+        sumAllocations(settlementAllocations, currency: amount.currency) !=
+            amount) {
       return _invalidCommand('请完成退款到账分配');
     }
     final liabilityAccountId = current.installmentLiabilityAccountId;
@@ -689,12 +698,14 @@ class RefundFormViewModel extends _$RefundFormViewModel {
               ],
             null => const <AccountAmountAllocation>[],
           };
-    if (sumAllocations(categoryAllocations, currency: current.currency) !=
-            amount ||
-        !allocationsFitAvailable(
-          requested: categoryAllocations,
-          available: current.availableCategoryAllocations,
-        )) {
+    if (amount.minorUnits > 0 &&
+        (categoryAllocations.isEmpty ||
+            sumAllocations(categoryAllocations, currency: current.currency) !=
+                amount ||
+            !allocationsFitAvailable(
+              requested: categoryAllocations,
+              available: current.availableCategoryAllocations,
+            ))) {
       return _invalidCommand(
         current.amortizationTermination ? '请完成退还分类分配' : '请完成退款分类分配',
       );
@@ -714,8 +725,10 @@ class RefundFormViewModel extends _$RefundFormViewModel {
             current: current.settlementAllocations!,
             total: amount,
           );
-    if (sumAllocations(settlementAllocations, currency: current.currency) !=
-        amount) {
+    if (amount.minorUnits > 0 &&
+        (settlementAllocations.isEmpty ||
+            sumAllocations(settlementAllocations, currency: current.currency) !=
+                amount)) {
       return _invalidCommand(
         current.amortizationTermination ? '请完成到账账户分配' : '请完成退款到账分配',
       );

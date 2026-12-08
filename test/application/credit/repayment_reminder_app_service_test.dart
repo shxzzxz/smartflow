@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smartflow/application/credit/account/query/credit_account_queries.dart';
@@ -37,10 +38,10 @@ CreditDueCalendarItemReadModel _due(
     dueDate: date,
     itemType: BillItemType.installment,
     status: BillItemStatus.partiallyPaid,
-    principal: Money(minorUnits: pending),
-    interest: const Money(minorUnits: 0),
-    fee: const Money(minorUnits: 0),
-    pendingTotal: Money(minorUnits: pending),
+    principal: Money(minorUnits: pending, currency: Currency.cny),
+    interest: const Money(minorUnits: 0, currency: Currency.cny),
+    fee: const Money(minorUnits: 0, currency: Currency.cny),
+    pendingTotal: Money(minorUnits: pending, currency: Currency.cny),
     isOverdue: false,
   );
 }

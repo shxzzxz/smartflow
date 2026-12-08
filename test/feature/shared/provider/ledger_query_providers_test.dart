@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
@@ -67,12 +68,12 @@ class _CapturingFinancialMetricsService implements FinancialMetricsService {
     return Stream.value(
       const BalanceSheetComparison(
         current: BalanceSheetSnapshot(
-          assets: Money(minorUnits: 0),
-          liabilities: Money(minorUnits: 0),
+          assets: Money(minorUnits: 0, currency: Currency.cny),
+          liabilities: Money(minorUnits: 0, currency: Currency.cny),
         ),
         previous: BalanceSheetSnapshot(
-          assets: Money(minorUnits: 0),
-          liabilities: Money(minorUnits: 0),
+          assets: Money(minorUnits: 0, currency: Currency.cny),
+          liabilities: Money(minorUnits: 0, currency: Currency.cny),
         ),
       ),
     );

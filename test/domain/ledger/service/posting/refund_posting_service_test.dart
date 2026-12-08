@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:test/test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -23,7 +24,7 @@ void main() {
     );
     final advance = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('100.00'),
+        amount: Money.parse('100.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -57,7 +58,7 @@ void main() {
       () => service.postRefund(
         singleRefundInstruction(
           parentTransactionId: advance.id,
-          amount: Money.parse('10.00'),
+          amount: Money.parse('10.00', currency: Currency.cny),
           refundToAccountId: 'cash',
           occurredAt: DateTime(2026, 7, 2),
         ),
@@ -74,8 +75,8 @@ void main() {
       );
       final advance = engine.createAdvance(
         singleAdvanceInstruction(
-          amount: Money.parse('70.00'),
-          advanceAmount: Money.parse('46.68'),
+          amount: Money.parse('70.00', currency: Currency.cny),
+          advanceAmount: Money.parse('46.68', currency: Currency.cny),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'cash',
           expenseAccountId: 'travel',
@@ -85,7 +86,7 @@ void main() {
       final receipt = engine.createAdvanceCollection(
         instruction: singleAdvanceCollectionInstruction(
           advanceTransactionId: advance.id,
-          amount: Money.parse('10.00'),
+          amount: Money.parse('10.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'cash',
           occurredAt: DateTime(2026, 7, 2),
@@ -119,23 +120,23 @@ void main() {
       final result = await service.postRefund(
         singleRefundInstruction(
           parentTransactionId: advance.id,
-          amount: Money.parse('20.00'),
+          amount: Money.parse('20.00', currency: Currency.cny),
           refundToAccountId: 'cash',
           occurredAt: DateTime(2026, 7, 3),
           selfBorneAllocations: singleAllocation(
             accountId: 'travel',
-            amount: Money.parse('6.66'),
+            amount: Money.parse('6.66', currency: Currency.cny),
           ),
         ),
       );
 
       expect(
         result.transaction.amountOf(TransactionRole.advanceSelfBorne),
-        Money.parse('6.66'),
+        Money.parse('6.66', currency: Currency.cny),
       );
       expect(
         result.transaction.amountOf(TransactionRole.receivable),
-        Money.parse('13.34'),
+        Money.parse('13.34', currency: Currency.cny),
       );
     },
   );
@@ -146,8 +147,8 @@ void main() {
     );
     final advance = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('70.00'),
-        advanceAmount: Money.parse('46.68'),
+        amount: Money.parse('70.00', currency: Currency.cny),
+        advanceAmount: Money.parse('46.68', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -182,7 +183,7 @@ void main() {
       () => service.postRefund(
         singleRefundInstruction(
           parentTransactionId: advance.id,
-          amount: Money.parse('70.01'),
+          amount: Money.parse('70.01', currency: Currency.cny),
           refundToAccountId: 'cash',
           occurredAt: DateTime(2026, 7, 2),
         ),
@@ -198,7 +199,7 @@ Account _account(String id, AccountType type, {AccountSubtype? subtype}) {
     name: id,
     type: type,
     subtype: subtype,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }
 

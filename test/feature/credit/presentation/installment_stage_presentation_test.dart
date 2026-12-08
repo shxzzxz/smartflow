@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
@@ -40,15 +41,23 @@ void main() {
           name: '家庭贷款',
           liabilityAccountId: 'loan',
           installmentType: InstallmentType.disbursement,
-          principal: const Money(minorUnits: 100000),
+          principal: const Money(minorUnits: 100000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 1, 1),
           status: InstallmentContractStatus.active,
           createdAt: DateTime(2026, 1, 1),
           repaymentProgress: const InstallmentRepaymentProgressDTO(
             completedPeriodCount: 0,
             totalPeriodCount: 6,
-            remainingPrincipal: Money(minorUnits: 100000),
-            repaid: RepaymentAmountBreakdown.zero,
+            remainingPrincipal: Money(
+              minorUnits: 100000,
+              currency: Currency.cny,
+            ),
+            repaid: RepaymentAmountBreakdown(
+              principal: Money(minorUnits: 0, currency: Currency.cny),
+              interest: Money(minorUnits: 0, currency: Currency.cny),
+              fee: Money(minorUnits: 0, currency: Currency.cny),
+              discount: Money(minorUnits: 0, currency: Currency.cny),
+            ),
           ),
           stageTerms: InstallmentContractTerms(
             stages: [
@@ -60,11 +69,15 @@ void main() {
                     count: 3,
                   ),
                   method: InstallmentRepaymentMethod.equalPrincipal,
-                  endPrincipal: const Money(minorUnits: 50000),
+                  endPrincipal: const Money(
+                    minorUnits: 50000,
+                    currency: Currency.cny,
+                  ),
                   rate: const InterestRate(
                     ppm: 48000,
                     period: InterestRatePeriod.annual,
                   ),
+                  fee: const Money(minorUnits: 0, currency: Currency.cny),
                 ),
               ),
               InstallmentContractStage(
@@ -79,6 +92,7 @@ void main() {
                     ppm: 60000,
                     period: InterestRatePeriod.annual,
                   ),
+                  fee: const Money(minorUnits: 0, currency: Currency.cny),
                 ),
               ),
             ],

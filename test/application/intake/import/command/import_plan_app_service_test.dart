@@ -52,7 +52,7 @@ void main() {
     });
     final group = ImportTransactionGroupDraft(
       topLevel: ImportTransferDraft(
-        amount: Money.zero(),
+        amount: Money.zero(Currency.cny),
         bookingRates: rates,
         fromAccount: const ImportAccountReference.source(
           sourceEntityKey: 'account:cash',
@@ -100,19 +100,19 @@ void main() {
       plan: plan,
       groupIndex: 0,
       edit: ImportDraftEdit(
-        amount: Money.parse('25.00'),
+        amount: Money.parse('25.00', currency: Currency.cny),
         bookingRates: BookingRates(Currency.cny, {
           Currency.usd: Rational.fromInt(8),
         }),
         occurredAt: DateTime(2026, 7, 22, 9),
-        transferFee: Patch.set(Money.parse('1.00')),
+        transferFee: Patch.set(Money.parse('1.00', currency: Currency.cny)),
       ),
     );
 
     final editedGroup = edited.groups.single;
     final draft = editedGroup.topLevel as ImportTransferDraft;
-    expect(draft.amount, Money.parse('25.00'));
-    expect(draft.feeAmount, Money.parse('1.00'));
+    expect(draft.amount, Money.parse('25.00', currency: Currency.cny));
+    expect(draft.feeAmount, Money.parse('1.00', currency: Currency.cny));
     expect(draft.bookingRates.rates[Currency.usd], Rational.fromInt(8));
     expect(draft.occurredAt, DateTime(2026, 7, 22, 9));
     expect(editedGroup.issues.map((issue) => issue.code), [
@@ -126,7 +126,7 @@ void main() {
     final group = ImportTransactionGroupDraft(
       topLevel: ImportExpenseDraft(
         bookingRates: testBookingRates(),
-        amount: Money.parse('70.00'),
+        amount: Money.parse('70.00', currency: Currency.cny),
         paidFrom: const ImportAccountReference.source(
           sourceEntityKey: 'account:cash',
           displayName: '现金',
@@ -141,7 +141,7 @@ void main() {
       children: [
         ImportRefundDraft(
           bookingRates: testBookingRates(),
-          amount: Money.parse('2.00'),
+          amount: Money.parse('2.00', currency: Currency.cny),
           refundTo: const ImportAccountReference.source(
             sourceEntityKey: 'account:cash',
             displayName: '现金',

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../shared/financial_data/reference_rate.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/money/money.dart';
@@ -216,6 +217,7 @@ class InstallmentContractTerms {
   int get totalFeeMinor => repayments.fold(0, (n, s) => n + s.fee.minorUnits);
 
   factory InstallmentContractTerms.singleStage({
+    required Currency currency,
     String id = 'stage-1',
     required int totalPeriods,
     required DateTime firstDate,
@@ -241,10 +243,10 @@ class InstallmentContractTerms {
             method: method,
             accrual: accrual,
             rate: InterestRate.maybe(ratePeriod, ratePpm),
-            fee: Money(minorUnits: feeMinor),
+            fee: Money(minorUnits: feeMinor, currency: currency),
             installmentAmount: fixedAmountMinor != null
                 ? EqualInstallmentAmount.fixed(
-                    Money(minorUnits: fixedAmountMinor),
+                    Money(minorUnits: fixedAmountMinor, currency: currency),
                   )
                 : const EqualInstallmentAmount.actualRate(),
           ),

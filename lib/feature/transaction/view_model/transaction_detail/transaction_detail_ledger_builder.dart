@@ -226,7 +226,9 @@ DetailRefund? _refundState(TransactionReadModel detail) {
       purpose != BusinessPurpose.advance) {
     return null;
   }
-  final refunded = detail.refundSummary?.refundedTotal ?? Money.zero();
+  final refunded =
+      detail.refundSummary?.refundedTotal ??
+      Money.zero(detail.primaryAmount.currency);
   final hasRefund = refunded.minorUnits > 0;
   if (purpose == BusinessPurpose.advance && !hasRefund) {
     return null;

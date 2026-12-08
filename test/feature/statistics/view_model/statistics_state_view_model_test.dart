@@ -21,7 +21,7 @@ void main() {
                 id: 'loan-account',
                 name: '消费贷账户',
                 type: AccountType.liability,
-                balance: const Money(minorUnits: 0),
+                balance: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             }),
           ),
@@ -34,19 +34,37 @@ void main() {
                     contractId: 'contract',
                     contractName: '分期合同',
                     liabilityAccountId: 'loan-account',
-                    remainingPrincipal: Money(minorUnits: 90000),
-                    remainingInterest: Money(minorUnits: 900),
-                    remainingTotal: Money(minorUnits: 91000),
+                    remainingPrincipal: Money(
+                      minorUnits: 90000,
+                      currency: Currency.cny,
+                    ),
+                    remainingInterest: Money(
+                      minorUnits: 900,
+                      currency: Currency.cny,
+                    ),
+                    remainingTotal: Money(
+                      minorUnits: 91000,
+                      currency: Currency.cny,
+                    ),
                     xirr: .08,
                   ),
                 ],
                 currencySummaries: const [
                   InstallmentCurrencyStatisticsReadModel(
                     currency: Currency.cny,
-                    remainingPrincipal: Money(minorUnits: 90000),
-                    remainingInterest: Money(minorUnits: 900),
-                    remainingTotal: Money(minorUnits: 91000),
-                    overdueTotal: Money(minorUnits: 0),
+                    remainingPrincipal: Money(
+                      minorUnits: 90000,
+                      currency: Currency.cny,
+                    ),
+                    remainingInterest: Money(
+                      minorUnits: 900,
+                      currency: Currency.cny,
+                    ),
+                    remainingTotal: Money(
+                      minorUnits: 91000,
+                      currency: Currency.cny,
+                    ),
+                    overdueTotal: Money(minorUnits: 0, currency: Currency.cny),
                     monthlyCashflow: [],
                   ),
                 ],
@@ -64,8 +82,14 @@ void main() {
 
       final group = presentation.currencyGroups.single;
       expect(group.compositionItems.single.accountName, '消费贷账户');
-      expect(group.remainingPrincipal, const Money(minorUnits: 90000));
-      expect(group.remainingTotal, const Money(minorUnits: 91000));
+      expect(
+        group.remainingPrincipal,
+        const Money(minorUnits: 90000, currency: Currency.cny),
+      );
+      expect(
+        group.remainingTotal,
+        const Money(minorUnits: 91000, currency: Currency.cny),
+      );
     },
   );
 }

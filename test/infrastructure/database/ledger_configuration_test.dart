@@ -18,7 +18,6 @@ void main() {
       "UPDATE app_metadata SET value = 'USD' WHERE key = 'ledger.base_currency'",
     );
     expect((await query.read()).baseCurrency, Currency.usd);
-    expect(defaultInputCurrency, Currency.cny);
   });
 
   test('missing or invalid units cannot relabel existing amounts', () async {

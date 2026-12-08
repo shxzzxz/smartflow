@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 
 import '../../../application/insurance/insurance_query_api.dart';
@@ -9,8 +10,13 @@ import '../../../widget/business/finance/money_input.dart';
 import '../presentation/insurance_presentation.dart';
 
 class SocialContributionEditorDialog extends StatefulWidget {
-  const SocialContributionEditorDialog({super.key, this.existing});
+  const SocialContributionEditorDialog({
+    required this.baseCurrency,
+    super.key,
+    this.existing,
+  });
 
+  final Currency baseCurrency;
   final SocialContributionRecord? existing;
 
   @override
@@ -32,6 +38,10 @@ class _SocialContributionEditorDialogState
   );
   late final _note = TextEditingController(text: widget.existing?.note ?? '');
   late var _month = widget.existing?.month ?? 0;
+  Currency get _baseUnit =>
+      widget.existing?.contributionBase?.currency ?? widget.baseCurrency;
+  Currency get _amountUnit =>
+      widget.existing?.contributionAmount?.currency ?? widget.baseCurrency;
 
   @override
   void dispose() {
@@ -82,7 +92,11 @@ class _SocialContributionEditorDialogState
               label: '缴费基数',
               controller: _base,
               hintText: '可选',
-              validator: validateOptionalNonNegativeMoneyText,
+              validator: (value) => validateOptionalNonNegativeMoneyText(
+                value,
+                currency: _baseUnit,
+              ),
+              currency: _baseUnit,
             ),
             MoneyPlainFormRow(
               key: const ValueKey('contribution-amount-input'),
@@ -90,7 +104,9 @@ class _SocialContributionEditorDialogState
               controller: _amount,
               hintText: '请输入缴费金额',
               requiredIndicator: true,
-              validator: validateNonNegativeMoneyText,
+              validator: (value) =>
+                  validateNonNegativeMoneyText(value, currency: _amountUnit),
+              currency: _amountUnit,
             ),
             AppPlainTextAreaFormRow(
               key: const ValueKey('contribution-note-input'),
@@ -119,8 +135,14 @@ class _SocialContributionEditorDialogState
       SocialContributionDraft(
         year: int.parse(_year.text.trim()),
         month: _month == 0 ? null : _month,
-        contributionBase: Money.tryParse(_base.text.trim()),
-        contributionAmount: Money.tryParse(_amount.text.trim())!,
+        contributionBase: Money.tryParse(
+          _base.text.trim(),
+          currency: _baseUnit,
+        ),
+        contributionAmount: Money.tryParse(
+          _amount.text.trim(),
+          currency: _amountUnit,
+        )!,
         note: note.isEmpty ? null : note,
       ),
     );

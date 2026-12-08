@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,7 +57,7 @@ void main() {
         from: DateTime(2026, 7, 1),
         untilInclusive: DateTime(2026, 7, 31),
         expectedBalanceText: '100',
-        expectedBalance: const Money(minorUnits: 10000),
+        expectedBalance: const Money(minorUnits: 10000, currency: Currency.cny),
         groups: const [],
         changedDayCount: 0,
         unconfirmedDayCount: 0,
@@ -118,25 +119,33 @@ void main() {
       from: DateTime(2026, 7, 1),
       untilInclusive: DateTime(2026, 7, 31),
       expectedBalanceText: '',
-      expectedBalance: const Money(minorUnits: 10000),
+      expectedBalance: const Money(minorUnits: 10000, currency: Currency.cny),
       groups: [
         TransactionDayGroup(
           date: DateTime(2026, 7, 31),
           rows: const [],
           incomeMinor: 0,
           expenseMinor: 0,
-          closingBalance: const Money(minorUnits: 10000),
+          closingBalance: const Money(
+            minorUnits: 10000,
+            currency: Currency.cny,
+          ),
           closingBalanceLabel: '期望余额',
           warning: '该日原流水已删除',
+          currency: Currency.cny,
         ),
         TransactionDayGroup(
           date: DateTime(2026, 7, 30),
           rows: const [],
           incomeMinor: 0,
           expenseMinor: 0,
-          closingBalance: const Money(minorUnits: 10000),
+          closingBalance: const Money(
+            minorUnits: 10000,
+            currency: Currency.cny,
+          ),
           closingBalanceLabel: '期望余额',
           warning: '该日流水与上次确认时不同',
+          currency: Currency.cny,
         ),
       ],
       changedDayCount: 2,
@@ -296,6 +305,7 @@ void main() {
             incomeMinor: 0,
             expenseMinor: 0,
             warning: '该日流水与上次确认时不同',
+            currency: Currency.cny,
           ),
       ],
       changedDayCount: 0,
@@ -392,7 +402,7 @@ AccountView _account() {
     id: 'account',
     name: '测试账户',
     kind: AccountProfileKind.fund,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
     iconKey: AccountProfileKind.fund.iconKey,
     isArchived: false,
   );

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:convert';
 
 import '../../../../../core/money/money.dart';
@@ -200,7 +201,10 @@ class JdBillFileHandler {
       issues.add(_blocking('jd_amount_missing', '金额为空。', rowNumber));
       return null;
     }
-    final amount = Money.tryParse(text.replaceAll(',', ''));
+    final amount = Money.tryParse(
+      text.replaceAll(',', ''),
+      currency: Currency.cny,
+    );
     if (amount == null) {
       issues.add(_blocking('jd_amount_invalid', '无法解析金额：$text。', rowNumber));
       return null;

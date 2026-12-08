@@ -15,7 +15,7 @@ class LoanBasicInfoFields extends StatelessWidget {
     required this.borrowingDate,
     required ValueChanged<DateTime> onBorrowingDateChanged,
     this.onPrincipalChanged,
-    this.currency = defaultInputCurrency,
+    required this.currency,
     this.selectTime = false,
     super.key,
   }) : principalController = principalController,

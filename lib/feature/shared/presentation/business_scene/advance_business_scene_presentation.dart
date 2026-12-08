@@ -82,7 +82,9 @@ String? _compactBadgeLabel(
   TransactionReadModel transaction,
   AdvanceBusinessActivitySummary summary,
 ) {
-  final received = transaction.advanceSummary?.receivedAmount ?? Money.zero();
+  final received =
+      transaction.advanceSummary?.receivedAmount ??
+      Money.zero(summary.outstanding.currency);
   final currentReceivable = received + summary.outstanding;
   if (currentReceivable.minorUnits <= 0) return null;
   return (received: received, currentReceivable: currentReceivable);

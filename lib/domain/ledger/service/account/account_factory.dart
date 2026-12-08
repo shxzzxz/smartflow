@@ -13,7 +13,7 @@ class AccountFactory {
     required String id,
     required String name,
     required AccountType type,
-    Currency currency = defaultInputCurrency,
+    required Currency currency,
     AccountSubtype? subtype,
     String? profileKey,
     String? iconKey,

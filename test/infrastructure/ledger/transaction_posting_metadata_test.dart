@@ -58,14 +58,14 @@ void main() {
     final expense = await service.createExpense(
       CreateExpenseCommand(
         bookingRates: testBookingRates(),
-        amount: Money.parse('25.00'),
+        amount: Money.parse('25.00', currency: Currency.cny),
         categoryAllocations: singleAllocation(
           accountId: 'food',
-          amount: Money.parse('25.00'),
+          amount: Money.parse('25.00', currency: Currency.cny),
         ),
         settlementAllocations: singleAllocation(
           accountId: 'cash',
-          amount: Money.parse('25.00'),
+          amount: Money.parse('25.00', currency: Currency.cny),
         ),
         occurredAt: DateTime(2026, 4, 1, 9),
         postedAt: DateTime(2026, 4, 2, 18),
@@ -77,7 +77,7 @@ void main() {
       CreateOpeningBalanceCommand(
         bookingRates: testBookingRates(),
         accountId: 'loan',
-        amount: Money.parse('100.00'),
+        amount: Money.parse('100.00', currency: Currency.cny),
         occurredAt: DateTime(2026, 3, 1),
         postedAt: DateTime(2026, 3, 2),
         sourceKind: SourceKind.import,

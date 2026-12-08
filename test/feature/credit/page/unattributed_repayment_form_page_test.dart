@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
@@ -26,11 +27,11 @@ void main() {
         kind: CreditLiabilityAccountKind.credit,
         billingDayToNext: true,
       ),
-      liabilityBalance: const Money(minorUnits: 2500),
+      liabilityBalance: const Money(minorUnits: 2500, currency: Currency.cny),
       buckets: const CreditDebtBucketsReadModel(
-        billDebt: Money(minorUnits: 0),
-        futureContractDebt: Money(minorUnits: 0),
-        unattributedDebt: Money(minorUnits: 2500),
+        billDebt: Money(minorUnits: 0, currency: Currency.cny),
+        futureContractDebt: Money(minorUnits: 0, currency: Currency.cny),
+        unattributedDebt: Money(minorUnits: 2500, currency: Currency.cny),
       ),
     );
     final state = UnattributedRepaymentFormState.loaded(
@@ -40,7 +41,7 @@ void main() {
           id: 'cash',
           name: '现金',
           type: AccountType.asset,
-          balance: Money(minorUnits: 10000),
+          balance: Money(minorUnits: 10000, currency: Currency.cny),
         ),
       ],
       occurredAt: DateTime(2026, 7, 15),

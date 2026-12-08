@@ -54,8 +54,8 @@ class FakeAssetViewQueryService implements AssetViewQueryService {
     statistics?.call(view) ??
         const AssetViewValuation(
           baseCurrency: Currency.cny,
-          assets: Money(minorUnits: 0),
-          liabilities: Money(minorUnits: 0),
+          assets: Money(minorUnits: 0, currency: Currency.cny),
+          liabilities: Money(minorUnits: 0, currency: Currency.cny),
         ),
   );
 }

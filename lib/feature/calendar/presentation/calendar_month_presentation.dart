@@ -62,6 +62,7 @@ class CalendarDayPresentation {
     required this.isToday,
     required this.incomeMinor,
     required this.expenseMinor,
+    required this.currency,
     required this.dueItemCount,
     required this.lunarLabel,
     required this.markerLabel,
@@ -74,6 +75,7 @@ class CalendarDayPresentation {
   final bool isToday;
   final int incomeMinor;
   final int expenseMinor;
+  final Currency currency;
   final int dueItemCount;
   final String lunarLabel;
   final String? markerLabel;
@@ -83,9 +85,9 @@ class CalendarDayPresentation {
 
   bool get hasCashflow => incomeMinor != 0 || expenseMinor != 0;
 
-  String get incomeText => _formatCompactMinorAmount(incomeMinor);
+  String get incomeText => _formatCompactMinorAmount(incomeMinor, currency);
 
-  String get expenseText => _formatCompactMinorAmount(expenseMinor);
+  String get expenseText => _formatCompactMinorAmount(expenseMinor, currency);
 }
 
 /// 热力强度按当月该维度的最大绝对值归一化，[intensity] 取 (0, 1]。
@@ -99,9 +101,9 @@ class CalendarDayHeatPresentation {
   final FinanceTone tone;
 }
 
-String _formatCompactMinorAmount(int minorUnits) {
+String _formatCompactMinorAmount(int minorUnits, Currency currency) {
   return formatMoney(
-    Money(minorUnits: minorUnits),
+    Money(minorUnits: minorUnits, currency: currency),
     style: MoneyFormatStyle.compact,
   );
 }
@@ -124,6 +126,7 @@ CalendarMonthPresentation buildCalendarMonthPresentation({
       monthlyBillSummaries: monthlyBillSummaries,
     ),
     days: buildCalendarDayPresentations(
+      currency: summary.income.currency,
       visibleMonth: visibleMonth,
       selectedDate: selectedDate,
       dailySummaries: dailySummaries,
@@ -179,6 +182,7 @@ CalendarMonthlySummaryPresentation buildCalendarMonthlySummaryPresentation(
 }
 
 List<CalendarDayPresentation> buildCalendarDayPresentations({
+  required Currency currency,
   required DateTime visibleMonth,
   required DateTime selectedDate,
   required List<DailyCashflowSummary> dailySummaries,
@@ -200,6 +204,7 @@ List<CalendarDayPresentation> buildCalendarDayPresentations({
   return [
     for (final date in calendarGridDates(month))
       _buildCalendarDay(
+        currency: currency,
         date: date,
         month: month,
         normalizedSelected: normalizedSelected,
@@ -213,6 +218,7 @@ List<CalendarDayPresentation> buildCalendarDayPresentations({
 }
 
 CalendarDayPresentation _buildCalendarDay({
+  required Currency currency,
   required DateTime date,
   required DateTime month,
   required DateTime normalizedSelected,
@@ -223,6 +229,7 @@ CalendarDayPresentation _buildCalendarDay({
   required CalendarDayHeatPresentation? heat,
 }) {
   return CalendarDayPresentation(
+    currency: currency,
     date: date,
     isInVisibleMonth: date.year == month.year && date.month == month.month,
     isSelected: isSameDate(date, normalizedSelected),

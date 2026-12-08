@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -57,14 +58,14 @@ void main() {
         id: 'second',
         name: 'Second',
         type: AccountType.expense,
-        balance: const Money(minorUnits: 0),
+        balance: const Money(minorUnits: 0, currency: Currency.cny),
         sortOrder: 2,
       );
       final first = Account(
         id: 'first',
         name: 'First',
         type: AccountType.expense,
-        balance: const Money(minorUnits: 0),
+        balance: const Money(minorUnits: 0, currency: Currency.cny),
         sortOrder: 1,
       );
       await repository.create(second);
@@ -88,6 +89,6 @@ Account _account(String id) {
     id: id,
     name: id,
     type: AccountType.asset,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }

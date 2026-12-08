@@ -203,6 +203,7 @@ class _AdvanceSettlementFormPageState
             allocations: state.settlementAllocations,
             fallbackAccountId: state.receiveAccountId,
             total: amount,
+            currency: state.currency,
           ),
           options: transactionAllocationOptionsForAccounts(state.accounts),
           addLabel: '添加账户',
@@ -215,6 +216,7 @@ class _AdvanceSettlementFormPageState
                 options: options,
               ),
           onChanged: ref.read(provider.notifier).setSettlementAllocations,
+          allocationCurrency: state.currency,
         );
       },
     );
@@ -262,6 +264,7 @@ class _AdvanceSettlementFormPageState
                     allocations: state.gapExpenseAllocations,
                     fallbackAccountId: fallbackCategoryId,
                     total: shortfall,
+                    currency: state.currency,
                   ),
                   options: transactionAllocationOptionsForAccounts(
                     state.categoryAccounts,
@@ -272,10 +275,12 @@ class _AdvanceSettlementFormPageState
                       state.categoryAccounts,
                     ),
                     availableAllocations: state.availableCategoryAllocations,
+                    currency: state.currency,
                   ),
                   onChanged: ref
                       .read(provider.notifier)
                       .setGapExpenseAllocations,
+                  currency: state.currency,
                 ),
               ] else
                 Padding(

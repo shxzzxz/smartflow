@@ -82,7 +82,10 @@ class AccountLookup {
       deltaMinor += signed;
     }
     if (!matched) return null;
-    return Money(minorUnits: deltaMinor);
+    return Money(
+      minorUnits: deltaMinor,
+      currency: byId[accountId]!.balance.currency,
+    );
   }
 }
 

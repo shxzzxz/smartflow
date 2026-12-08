@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 
 import '../../../application/insurance/insurance_command_api.dart';
@@ -14,8 +15,13 @@ class InsurancePremiumPlanDraft {
 }
 
 class InsurancePremiumPlanEditorDialog extends StatefulWidget {
-  const InsurancePremiumPlanEditorDialog({super.key, this.existing});
+  const InsurancePremiumPlanEditorDialog({
+    required this.baseCurrency,
+    super.key,
+    this.existing,
+  });
 
+  final Currency baseCurrency;
   final PremiumPlan? existing;
 
   @override
@@ -25,6 +31,8 @@ class InsurancePremiumPlanEditorDialog extends StatefulWidget {
 
 class _InsurancePremiumPlanEditorDialogState
     extends State<InsurancePremiumPlanEditorDialog> {
+  Currency get _currency =>
+      widget.existing?.amount?.currency ?? widget.baseCurrency;
   final _formKey = GlobalKey<FormState>();
   late var _frequency = widget.existing?.frequency ?? PremiumFrequency.other;
   late final _termCount = TextEditingController(
@@ -81,7 +89,11 @@ class _InsurancePremiumPlanEditorDialogState
               label: '期缴金额',
               controller: _amount,
               hintText: '可选',
-              validator: validateOptionalNonNegativeMoneyText,
+              validator: (value) => validateOptionalNonNegativeMoneyText(
+                value,
+                currency: _currency,
+              ),
+              currency: _currency,
             ),
           ],
         ),
@@ -110,7 +122,7 @@ class _InsurancePremiumPlanEditorDialogState
         PremiumPlan(
           frequency: _frequency,
           termCount: int.tryParse(_termCount.text.trim()),
-          amount: Money.tryParse(_amount.text.trim()),
+          amount: Money.tryParse(_amount.text.trim(), currency: _currency),
         ),
       ),
     );

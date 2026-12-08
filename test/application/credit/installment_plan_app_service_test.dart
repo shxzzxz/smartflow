@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../helper/seed_currency_account.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/installment/command/installment_plan_app_service.dart';
@@ -45,7 +46,7 @@ void main() {
           createdAt: DateTime(2026),
           newScheduleId: ids.newId,
           terms: InstallmentOriginationTerms(
-            principal: const Money(minorUnits: 12000),
+            principal: const Money(minorUnits: 12000, currency: Currency.cny),
             borrowingDate: DateTime(2026),
             stageTerms: _terms(),
           ),
@@ -66,10 +67,10 @@ void main() {
           id: 'item',
           repaymentId: 'prepay',
           allocated: RepaymentAmountBreakdown(
-            principal: Money(minorUnits: principal),
-            interest: Money.zero(),
-            fee: Money.zero(),
-            discount: Money.zero(),
+            principal: Money(minorUnits: principal, currency: Currency.cny),
+            interest: Money.zero(Currency.cny),
+            fee: Money.zero(Currency.cny),
+            discount: Money.zero(Currency.cny),
           ),
         ),
       ],
@@ -93,7 +94,10 @@ void main() {
         switch (mutation) {
           case 'amount':
             rows.first.reviseExpectation(
-              expectedInterest: const Money(minorUnits: 99),
+              expectedInterest: const Money(
+                minorUnits: 99,
+                currency: Currency.cny,
+              ),
             );
           case 'status':
             rows.first.markPaid();
@@ -235,7 +239,10 @@ void main() {
             createdAt: DateTime(2026),
             newScheduleId: ids.newId,
             terms: InstallmentOriginationTerms(
-              principal: const Money(minorUnits: 800000),
+              principal: const Money(
+                minorUnits: 800000,
+                currency: Currency.cny,
+              ),
               borrowingDate: DateTime(2026, 1, 1),
               stageTerms: InstallmentContractTerms.singleStage(
                 totalPeriods: 1,
@@ -244,6 +251,7 @@ void main() {
                 accrual: InterestAccrualMethod.daily,
                 ratePeriod: InterestRatePeriod.annual,
                 ratePpm: 36000,
+                currency: Currency.cny,
               ),
             ),
           );
@@ -265,10 +273,10 @@ void main() {
               id: '$id-item',
               repaymentId: id,
               allocated: RepaymentAmountBreakdown(
-                principal: Money(minorUnits: principal),
-                interest: Money.zero(),
-                fee: Money.zero(),
-                discount: Money.zero(),
+                principal: Money(minorUnits: principal, currency: Currency.cny),
+                interest: Money.zero(Currency.cny),
+                fee: Money.zero(Currency.cny),
+                discount: Money.zero(Currency.cny),
               ),
             ),
           ],
@@ -296,7 +304,7 @@ void main() {
       rows.first.markPaid();
       rows.last.manuallyAdjusted = true;
       rows.last.reviseExpectation(
-        expectedInterest: const Money(minorUnits: 99),
+        expectedInterest: const Money(minorUnits: 99, currency: Currency.cny),
       );
       await installments.saveAggregate(contract);
       final request = RecalculateFromTerms(_terms());
@@ -310,7 +318,7 @@ void main() {
       expect(after.first.manuallyAdjusted, isFalse);
       expect(after.first.status, InstallmentScheduleStatus.pending);
       expect(after.last.manuallyAdjusted, isFalse);
-      expect(after.last.expectedInterest, Money.zero());
+      expect(after.last.expectedInterest, Money.zero(Currency.cny));
     },
   );
 }
@@ -323,4 +331,5 @@ InstallmentContractTerms _terms({int count = 3, int fee = 0}) =>
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.monthly,
       feeMinor: fee,
+      currency: Currency.cny,
     );

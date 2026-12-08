@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/currency.dart';
 
@@ -37,11 +38,12 @@ String? advanceSettlementGapMessage({
 
 String? validateAdvanceReceiveAccount({
   required bool isClose,
+  required Currency currency,
   required String amountText,
   required String? accountId,
 }) {
   if (isClose) {
-    final actual = Money.tryParse(amountText);
+    final actual = Money.tryParse(amountText, currency: currency);
     if (actual == null || actual.minorUnits == 0) return null;
   }
   return accountId == null ? '请选择账户' : null;

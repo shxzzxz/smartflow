@@ -10,7 +10,7 @@ class CreateAccountCommand {
     this.transactionBookId,
     required this.name,
     required this.type,
-    this.openingBalance = const Money(minorUnits: 0),
+    required this.openingBalance,
     this.subtype,
     this.profileKey,
     this.iconKey,

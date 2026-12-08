@@ -157,7 +157,7 @@ void main() {
       expect(summary.advanceRefundedAmount, _money(1334));
       expect(summary.refundableAmount, _money(5000));
       expect(summary.outstanding, _money(3334));
-      expect(summary.gapAmount, Money.zero());
+      expect(summary.gapAmount, Money.zero(Currency.cny));
     },
   );
 
@@ -267,7 +267,8 @@ AccountAmountAllocation _allocation(String accountId, int minorUnits) {
   );
 }
 
-Money _money(int minorUnits) => Money(minorUnits: minorUnits);
+Money _money(int minorUnits) =>
+    Money(minorUnits: minorUnits, currency: Currency.cny);
 
 List<String> _shape(Iterable<AccountAmountAllocation> allocations) {
   return [

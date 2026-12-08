@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -156,7 +157,7 @@ Account _category(String id, {required String name, String? note}) {
     id: id,
     name: name,
     type: AccountType.expense,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
     note: note,
   );
 }
@@ -171,7 +172,7 @@ class _FakeCategoryAppService implements CategoryAppService {
       id: 'created',
       name: command.name,
       type: command.type,
-      balance: const Money(minorUnits: 0),
+      balance: const Money(minorUnits: 0, currency: Currency.cny),
     );
   }
 

@@ -79,6 +79,7 @@ void main() {
             lastDate: DateTime(2026, 3, 1),
             method: InstallmentRepaymentMethod.equalPrincipal,
             accrual: InterestAccrualMethod.monthly,
+            currency: Currency.cny,
           ),
         ),
       );
@@ -87,7 +88,7 @@ void main() {
         result.purchaseTransactionId,
       ))!;
       expect(original.primaryAmount, usd('100'));
-      expect(original.baseAmount, Money.parse('700'));
+      expect(original.baseAmount, Money.parse('700', currency: Currency.cny));
       final refund = await service.createRefund(
         CreateConsumptionInstallmentRefundCommand(
           contractId: result.contractId,
@@ -113,7 +114,7 @@ void main() {
         (await transactions.findTransactionDetail(
           refund.refundTransactionId,
         ))!.baseAmount,
-        Money.parse('160'),
+        Money.parse('160', currency: Currency.cny),
       );
       await service.editRefund(
         EditConsumptionInstallmentRefundCommand(
@@ -127,13 +128,13 @@ void main() {
         (await transactions.findTransactionDetail(
           refund.refundTransactionId,
         ))!.baseAmount,
-        Money.parse('180'),
+        Money.parse('180', currency: Currency.cny),
       );
       expect(
         (await transactions.findTransactionDetail(
           result.purchaseTransactionId,
         ))!.baseAmount,
-        Money.parse('700'),
+        Money.parse('700', currency: Currency.cny),
       );
       final accounts = container.read(accountQueryServiceProvider);
       expect((await accounts.findAccountById(credit.id))!.balance, usd('80'));

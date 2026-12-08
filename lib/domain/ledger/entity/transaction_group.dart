@@ -301,11 +301,11 @@ class RefundCategorySummary {
 class AdvanceSummary {
   const AdvanceSummary({
     required this.advanceAmount,
-    this.refundedAmount = const Money(minorUnits: 0),
-    this.advanceRefundedAmount = const Money(minorUnits: 0),
+    required this.refundedAmount,
+    required this.advanceRefundedAmount,
     this.refundableAmount,
     required this.receivedAmount,
-    this.gapAmount = const Money(minorUnits: 0),
+    required this.gapAmount,
     required this.outstanding,
     required this.isClosed,
   });

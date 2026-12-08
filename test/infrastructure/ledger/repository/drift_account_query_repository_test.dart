@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/entity/account.dart';
@@ -45,6 +46,6 @@ Account _account(String id) {
     id: id,
     name: id,
     type: AccountType.asset,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }

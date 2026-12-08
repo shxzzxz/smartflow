@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -10,10 +11,10 @@ void main() {
       id: 'repayment',
       repaymentType: RepaymentType.bill,
       allocated: const RepaymentAmountDto(
-        principal: Money(minorUnits: 200),
-        interest: Money(minorUnits: 200),
-        fee: Money(minorUnits: 200),
-        discount: Money(minorUnits: 0),
+        principal: Money(minorUnits: 200, currency: Currency.cny),
+        interest: Money(minorUnits: 200, currency: Currency.cny),
+        fee: Money(minorUnits: 200, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
       ),
       displayTime: DateTime(2026, 7, 17),
     );
@@ -28,10 +29,16 @@ void main() {
         billItemId: 'item',
         itemType: BillItemType.consumption,
         expected: const RepaymentAmountBreakdown(
-          principal: Money(minorUnits: 200),
-          interest: Money(minorUnits: 0),
-          fee: Money(minorUnits: 0),
-          discount: Money(minorUnits: 0),
+          principal: Money(minorUnits: 200, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
+        alreadyAllocated: const RepaymentAmountBreakdown(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
         ),
       ),
     ];
@@ -39,10 +46,10 @@ void main() {
       lines: lines,
       manualAllocations: const {
         'item': RepaymentAmountBreakdown(
-          principal: Money(minorUnits: 120),
-          interest: Money(minorUnits: 0),
-          fee: Money(minorUnits: 0),
-          discount: Money(minorUnits: 0),
+          principal: Money(minorUnits: 120, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
         ),
       },
       principalText: '1.20',
@@ -52,8 +59,14 @@ void main() {
     );
 
     expect(review, isNotNull);
-    expect(review!.requested.principal, const Money(minorUnits: 120));
-    expect(review.totalAllocated.principal, const Money(minorUnits: 120));
-    expect(review.unallocated.principal, Money.zero());
+    expect(
+      review!.requested.principal,
+      const Money(minorUnits: 120, currency: Currency.cny),
+    );
+    expect(
+      review.totalAllocated.principal,
+      const Money(minorUnits: 120, currency: Currency.cny),
+    );
+    expect(review.unallocated.principal, Money.zero(Currency.cny));
   });
 }

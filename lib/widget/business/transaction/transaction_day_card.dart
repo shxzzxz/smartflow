@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -180,12 +181,14 @@ class _DayHeader extends StatelessWidget {
               if (showDailyTotals) ...[
                 _DayTotal(
                   label: '收入',
+                  currency: group.currency,
                   amountMinor: group.incomeMinor,
                   color: financeColors.income,
                 ),
                 const SizedBox(width: AppSpacing.space12),
                 _DayTotal(
                   label: '支出',
+                  currency: group.currency,
                   amountMinor: group.expenseMinor,
                   color: financeColors.expense,
                 ),
@@ -236,11 +239,13 @@ class _DayTotal extends StatelessWidget {
   const _DayTotal({
     required this.label,
     required this.amountMinor,
+    required this.currency,
     required this.color,
   });
 
   final String label;
   final int amountMinor;
+  final Currency? currency;
   final Color color;
 
   @override
@@ -251,10 +256,13 @@ class _DayTotal extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text('$label ', style: textStyles.listSupporting),
-        SectionMoneyText(
-          money: Money(minorUnits: amountMinor),
-          style: textStyles.amountCompact.copyWith(color: color),
-        ),
+        if (currency == null)
+          Text('0.00', style: textStyles.amountCompact.copyWith(color: color))
+        else
+          SectionMoneyText(
+            money: Money(minorUnits: amountMinor, currency: currency!),
+            style: textStyles.amountCompact.copyWith(color: color),
+          ),
       ],
     );
   }

@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -497,7 +498,7 @@ class ReceivablePayableFormState {
     amountText: '',
     interestText: '0.00',
     noteText: '',
-    reducibleBalance: Money.zero(),
+    reducibleBalance: Money.zero(defaultInputCurrency),
     excludeStats: false,
     excludeBudget: false,
   );

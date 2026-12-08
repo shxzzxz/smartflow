@@ -24,6 +24,3 @@ enum Currency {
     orElse: () => throw FormatException('Unknown currency: $code'),
   );
 }
-
-/// Default for intake without a source currency, independent of the ledger.
-const defaultInputCurrency = Currency.cny;

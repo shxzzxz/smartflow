@@ -20,6 +20,7 @@ import '../presentation/insurance_presentation.dart';
 import '../view_model/commercial_insurance_detail_view_model.dart';
 import '../widget/insurance/insurance_coverage_overview_card.dart';
 import '../widget/insurance_premium_plan_editor.dart';
+import '../../../app/ledger_configuration_provider.dart';
 import '../../../design_system/widget/app_scaffold.dart';
 
 class CommercialInsuranceDetailPage extends ConsumerWidget {
@@ -95,6 +96,7 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
                       _ActionBar(
                         onConfigurePremium: () => _editPremiumPlan(
                           context,
+                          ref,
                           ref.read(provider.notifier),
                           insurance.premiumPlan,
                         ),
@@ -163,13 +165,17 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
 
   Future<void> _editPremiumPlan(
     BuildContext context,
+    WidgetRef ref,
     CommercialInsuranceDetailViewModel notifier,
     PremiumPlan? existing,
   ) async {
+    final baseCurrency = ref.read(ledgerBaseCurrencyProvider);
     final draft = await showDialog<InsurancePremiumPlanDraft>(
       context: context,
-      builder: (context) =>
-          InsurancePremiumPlanEditorDialog(existing: existing),
+      builder: (context) => InsurancePremiumPlanEditorDialog(
+        existing: existing,
+        baseCurrency: baseCurrency,
+      ),
     );
     if (draft == null || !context.mounted) return;
     final outcome = await notifier.savePremiumPlan(draft.plan);

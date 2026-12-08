@@ -357,7 +357,7 @@ void main() {
       id: 'account-1',
       name: '工资卡',
       kind: AccountProfileKind.fund,
-      balance: const Money(minorUnits: 123400),
+      balance: const Money(minorUnits: 123400, currency: Currency.cny),
       iconKey: AccountProfileKind.fund.iconKey,
       isArchived: false,
       note: '主账户',
@@ -407,7 +407,7 @@ void main() {
     expect(service.editCommands.single.account.name, '工资卡');
     expect(
       service.editCommands.single.account.targetBalance,
-      const Money(minorUnits: 123400),
+      const Money(minorUnits: 123400, currency: Currency.cny),
     );
   });
 
@@ -473,7 +473,7 @@ void main() {
       id: 'account-1',
       name: '工资卡',
       kind: AccountProfileKind.fund,
-      balance: const Money(minorUnits: 123400),
+      balance: const Money(minorUnits: 123400, currency: Currency.cny),
       iconKey: AccountProfileKind.fund.iconKey,
       isArchived: false,
       note: '主账户',
@@ -505,7 +505,7 @@ void main() {
       id: 'account-1',
       name: '应付账户',
       kind: AccountProfileKind.payable,
-      balance: const Money(minorUnits: -12300),
+      balance: const Money(minorUnits: -12300, currency: Currency.cny),
       iconKey: AccountProfileKind.payable.iconKey,
       isArchived: false,
     );
@@ -539,7 +539,7 @@ void main() {
       id: 'account-a',
       name: '账户 A',
       kind: AccountProfileKind.fund,
-      balance: const Money(minorUnits: 100),
+      balance: const Money(minorUnits: 100, currency: Currency.cny),
       iconKey: AccountProfileKind.fund.iconKey,
       isArchived: false,
     );
@@ -547,7 +547,7 @@ void main() {
       id: 'account-b',
       name: '账户 B',
       kind: AccountProfileKind.fund,
-      balance: const Money(minorUnits: 200),
+      balance: const Money(minorUnits: 200, currency: Currency.cny),
       iconKey: AccountProfileKind.fund.iconKey,
       isArchived: false,
     );
@@ -599,7 +599,7 @@ void main() {
       id: 'account-1',
       name: '原始名称',
       kind: AccountProfileKind.fund,
-      balance: const Money(minorUnits: 100),
+      balance: const Money(minorUnits: 100, currency: Currency.cny),
       iconKey: AccountProfileKind.fund.iconKey,
       isArchived: false,
     );

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -21,37 +22,37 @@ void main() {
     final advance = engine.createAdvance(
       AdvanceInstruction(
         bookingRates: testBookingRates(),
-        amount: Money.parse('300.00'),
-        advanceAmount: Money.parse('200.00'),
+        amount: Money.parse('300.00', currency: Currency.cny),
+        advanceAmount: Money.parse('200.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'food',
-            amount: Money(minorUnits: 12000),
+            amount: Money(minorUnits: 12000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'travel',
-            amount: Money(minorUnits: 18000),
+            amount: Money(minorUnits: 18000, currency: Currency.cny),
           ),
         ],
         selfBorneAllocations: const [
           AccountAmountAllocation(
             accountId: 'food',
-            amount: Money(minorUnits: 4000),
+            amount: Money(minorUnits: 4000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'travel',
-            amount: Money(minorUnits: 6000),
+            amount: Money(minorUnits: 6000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: const [
           AccountAmountAllocation(
             accountId: 'cash',
-            amount: Money(minorUnits: 18000),
+            amount: Money(minorUnits: 18000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'bank',
-            amount: Money(minorUnits: 12000),
+            amount: Money(minorUnits: 12000, currency: Currency.cny),
           ),
         ],
         occurredAt: occurredAt,
@@ -78,21 +79,21 @@ void main() {
     );
     expect(
       advance.entries.where((entry) => entry.accountId == 'food').single.amount,
-      Money.parse('40.00'),
+      Money.parse('40.00', currency: Currency.cny),
     );
     expect(
       advance.entries
           .where((entry) => entry.accountId == 'travel')
           .single
           .amount,
-      Money.parse('60.00'),
+      Money.parse('60.00', currency: Currency.cny),
     );
     expect(
       advance.entries
           .where((entry) => entry.accountId == 'receivable')
           .single
           .amount,
-      Money.parse('200.00'),
+      Money.parse('200.00', currency: Currency.cny),
     );
     expect(
       advance.entries
@@ -113,17 +114,17 @@ void main() {
     final advance = engine.createAdvance(
       AdvanceInstruction(
         bookingRates: testBookingRates(),
-        amount: Money.parse('300.00'),
-        advanceAmount: Money.parse('300.00'),
+        amount: Money.parse('300.00', currency: Currency.cny),
+        advanceAmount: Money.parse('300.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         categoryAllocations: singleAllocation(
           accountId: 'travel',
-          amount: Money.parse('300.00'),
+          amount: Money.parse('300.00', currency: Currency.cny),
         ),
         selfBorneAllocations: const [],
         settlementAllocations: singleAllocation(
           accountId: 'cash',
-          amount: Money.parse('300.00'),
+          amount: Money.parse('300.00', currency: Currency.cny),
         ),
         occurredAt: occurredAt,
         ownership: const TransactionOwnership(

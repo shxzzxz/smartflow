@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../../application/ledger/ledger_query_api.dart';
 import '../../../../application/ledger/tag/query/tag_read_models.dart';
 import '../../../../application/orchestration/advance/command/advance_share.dart';
@@ -321,7 +322,7 @@ class TransactionFormState {
               snapshot.advanceScenario,
               trackingMode: snapshot.advanceTrackingMode,
             ),
-      aaPeopleCount: _aaPeopleCountFromSnapshot(snapshot),
+      aaPeopleCount: _aaPeopleCountFromSnapshot(snapshot, snapshot.currency),
       ordinaryReceivableAccountId: snapshot.ordinaryReceivableAccountId,
       liabilityAccountId: snapshot.liabilityAccountId,
       categoryAllocations: usesAllocatedEntry ? categoryAllocations : const [],
@@ -646,13 +647,19 @@ String? _rootCategoryId(List<CategoryNode> tree, String? categoryId) {
   return null;
 }
 
-int _aaPeopleCountFromSnapshot(TransactionFormEditSnapshot snapshot) {
+int _aaPeopleCountFromSnapshot(
+  TransactionFormEditSnapshot snapshot,
+  Currency currency,
+) {
   if (snapshot.advanceScenario != AdvanceScenario.aa) return 2;
   if (snapshot.advanceAaPeopleCount != null) {
     return snapshot.advanceAaPeopleCount!;
   }
-  final total = Money.tryParse(snapshot.amountText);
-  final advance = Money.tryParse(snapshot.advanceAmountText);
+  final total = Money.tryParse(snapshot.amountText, currency: currency);
+  final advance = Money.tryParse(
+    snapshot.advanceAmountText,
+    currency: currency,
+  );
   if (total == null || advance == null) return 2;
   return inferAaPeopleCount(total: total, advanceAmount: advance);
 }

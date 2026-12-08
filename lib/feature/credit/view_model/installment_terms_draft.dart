@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:decimal/decimal.dart';
 import '../../../core/money/currency.dart';
@@ -221,12 +222,9 @@ class InstallmentStageDraft {
         inPeriodRepricingPolicy: inPeriodRepricingPolicy,
         tailDifference: tailDifference,
         accrualStartDate: accrualStartDate,
-        endPrincipal: _money(
-          text(StageInput.endPrincipal),
-          '期末本金',
-          currency,
-        ),
-        fee: _money(text(StageInput.fee), '手续费', currency) ??
+        endPrincipal: _money(text(StageInput.endPrincipal), '期末本金', currency),
+        fee:
+            _money(text(StageInput.fee), '手续费', currency) ??
             Money.zero(currency),
         installmentAmount: method != InstallmentRepaymentMethod.equalInstallment
             ? const EqualInstallmentAmount.nominalRate()

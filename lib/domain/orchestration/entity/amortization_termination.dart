@@ -9,7 +9,7 @@ class AmortizationTermination {
     required this.id,
     required this.planId,
     required this.terminatedAt,
-    this.currency = defaultInputCurrency,
+    required this.currency,
     required Iterable<AccountAmountAllocation> categoryReturnAllocations,
     required Iterable<AccountAmountAllocation> settlementAllocations,
     this.recognitionTransactionId,
@@ -28,8 +28,9 @@ class AmortizationTermination {
   final String? recognitionTransactionId;
   final String? returnTransactionId;
 
-  Money get returnAmount =>
-      sumAllocations(categoryReturnAllocations, currency: currency);
+  Money get returnAmount => categoryReturnAllocations.isEmpty
+      ? Money.zero(currency)
+      : sumAllocations(categoryReturnAllocations, currency: currency);
 
   void _validate() {
     if (id.trim().isEmpty || planId.trim().isEmpty) {
@@ -37,11 +38,13 @@ class AmortizationTermination {
     }
     _validateAllocations(categoryReturnAllocations);
     _validateAllocations(settlementAllocations);
-    if (returnAmount !=
-        sumAllocations(settlementAllocations, currency: currency)) {
+    if (categoryReturnAllocations.isEmpty != settlementAllocations.isEmpty ||
+        (settlementAllocations.isNotEmpty &&
+            returnAmount !=
+                sumAllocations(settlementAllocations, currency: currency))) {
       throw _invalid('Termination category and settlement totals must match.');
     }
-    if (returnAmount.minorUnits > 0 && returnTransactionId == null) {
+    if (categoryReturnAllocations.isNotEmpty && returnTransactionId == null) {
       throw _invalid('Termination return transaction is required.');
     }
     if (recognitionTransactionId == null && returnTransactionId == null) {

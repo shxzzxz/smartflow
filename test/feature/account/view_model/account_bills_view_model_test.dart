@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'dart:async';
@@ -186,7 +187,7 @@ AccountView _account({required bool isArchived}) {
     id: 'card',
     name: '信用卡',
     kind: AccountProfileKind.credit,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
     iconKey: 'card',
     isArchived: isArchived,
   );
@@ -263,10 +264,10 @@ BillSummaryReadModel _billSummary({required int year, required int month}) {
     accountId: 'card',
     period: BillPeriod(year: year, month: month),
     status: BillStatus.billed,
-    expectedPrincipal: Money.zero(),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
-    pendingPrincipal: Money.zero(),
+    expectedPrincipal: Money.zero(Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
+    pendingPrincipal: Money.zero(Currency.cny),
     itemCount: 0,
     overdueItemCount: 0,
   );

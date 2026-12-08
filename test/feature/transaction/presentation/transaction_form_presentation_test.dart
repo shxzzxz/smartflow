@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -44,7 +45,7 @@ void main() {
     test('maps daily income allocations for multi-category editing', () {
       final detail = _detail(
         purpose: BusinessPurpose.dailyIncome,
-        primaryAmount: const Money(minorUnits: 2468),
+        primaryAmount: const Money(minorUnits: 2468, currency: Currency.cny),
         entries: const [],
         lines: const [
           TransactionLine(
@@ -53,7 +54,7 @@ void main() {
             lineNo: 1,
             role: TransactionRole.category,
             accountId: 'salary',
-            amount: Money(minorUnits: 1800),
+            amount: Money(minorUnits: 1800, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'bonus',
@@ -61,7 +62,7 @@ void main() {
             lineNo: 2,
             role: TransactionRole.category,
             accountId: 'bonus',
-            amount: Money(minorUnits: 668),
+            amount: Money(minorUnits: 668, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'bank',
@@ -69,7 +70,7 @@ void main() {
             lineNo: 3,
             role: TransactionRole.settlementIn,
             accountId: 'bank',
-            amount: Money(minorUnits: 2000),
+            amount: Money(minorUnits: 2000, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'cash',
@@ -77,7 +78,7 @@ void main() {
             lineNo: 4,
             role: TransactionRole.settlementIn,
             accountId: 'cash',
-            amount: Money(minorUnits: 468),
+            amount: Money(minorUnits: 468, currency: Currency.cny),
           ),
         ],
       );
@@ -149,14 +150,14 @@ void main() {
             transactionId: 'tx-1',
             lineNo: 2,
             role: TransactionRole.fee,
-            amount: Money(minorUnits: 300),
+            amount: Money(minorUnits: 300, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'discount',
             transactionId: 'tx-1',
             lineNo: 3,
             role: TransactionRole.discount,
-            amount: Money(minorUnits: 200),
+            amount: Money(minorUnits: 200, currency: Currency.cny),
           ),
         ],
       );
@@ -177,7 +178,10 @@ void main() {
       final wholeAmountSnapshot = transactionFormEditSnapshot(
         detail: _detail(
           purpose: BusinessPurpose.dailyIncome,
-          primaryAmount: const Money(minorUnits: 120000),
+          primaryAmount: const Money(
+            minorUnits: 120000,
+            currency: Currency.cny,
+          ),
           entries: [
             _entry('bank', EntryDirection.debit),
             _entry('salary', EntryDirection.credit),
@@ -193,7 +197,10 @@ void main() {
       final oneDecimalSnapshot = transactionFormEditSnapshot(
         detail: _detail(
           purpose: BusinessPurpose.dailyIncome,
-          primaryAmount: const Money(minorUnits: 120050),
+          primaryAmount: const Money(
+            minorUnits: 120050,
+            currency: Currency.cny,
+          ),
           entries: [
             _entry('bank', EntryDirection.debit),
             _entry('salary', EntryDirection.credit),
@@ -345,7 +352,7 @@ void main() {
     });
 
     test('rounds AA per-person amount up to the next cent', () {
-      const total = Money(minorUnits: 3700);
+      const total = Money(minorUnits: 3700, currency: Currency.cny);
 
       expect(
         selfBorneAmountForExpenseScene(
@@ -353,7 +360,7 @@ void main() {
           total: total,
           aaPeopleCount: 3,
         ),
-        const Money(minorUnits: 1232),
+        const Money(minorUnits: 1232, currency: Currency.cny),
       );
       expect(
         advanceAmountForExpenseScene(
@@ -361,7 +368,7 @@ void main() {
           total: total,
           aaPeopleCount: 3,
         ),
-        const Money(minorUnits: 2468),
+        const Money(minorUnits: 2468, currency: Currency.cny),
       );
       expect(
         advanceAmountForExpenseScene(
@@ -377,7 +384,7 @@ void main() {
           total: total,
           aaPeopleCount: 3,
         ),
-        const Money(minorUnits: 2468),
+        const Money(minorUnits: 2468, currency: Currency.cny),
       );
     });
 
@@ -450,7 +457,7 @@ TransactionReadModel _detail({
   required BusinessPurpose purpose,
   required List<Entry> entries,
   List<TransactionLine> lines = const [],
-  Money primaryAmount = const Money(minorUnits: 1234),
+  Money primaryAmount = const Money(minorUnits: 1234, currency: Currency.cny),
   String? advanceExpenseAccountId,
 }) {
   final allLines = [
@@ -520,7 +527,7 @@ Entry _entry(String accountId, EntryDirection direction) {
     transactionId: 'tx-1',
     accountId: accountId,
     direction: direction,
-    amount: const Money(minorUnits: 1234),
+    amount: const Money(minorUnits: 1234, currency: Currency.cny),
   );
 }
 
@@ -534,6 +541,6 @@ Account _account(
     name: id,
     type: type,
     profileKey: profileKey,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }

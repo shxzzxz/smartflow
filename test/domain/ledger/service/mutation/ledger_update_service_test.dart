@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/entity/transaction.dart';
@@ -22,7 +23,7 @@ void main() {
       );
       final parent = engine.createAdvance(
         singleAdvanceInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'cash',
           expenseAccountId: 'travel',
@@ -32,7 +33,7 @@ void main() {
       final receipt = engine.createAdvanceCollection(
         instruction: singleAdvanceCollectionInstruction(
           advanceTransactionId: parent.id,
-          amount: Money.parse('60.00'),
+          amount: Money.parse('60.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: DateTime(2026, 7, 2),
@@ -42,13 +43,13 @@ void main() {
       final close = engine.createAdvanceSettlement(
         instruction: singleAdvanceSettlementInstruction(
           advanceTransactionId: parent.id,
-          actualReceivedAmount: Money.parse('40.00'),
+          actualReceivedAmount: Money.parse('40.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: DateTime(2026, 7, 3),
         ),
         advance: parent,
-        outstanding: Money.parse('40.00'),
+        outstanding: Money.parse('40.00', currency: Currency.cny),
         gapIncomeAccountId: null,
       );
       final repository = _MemoryTransactionRepository(
@@ -70,7 +71,10 @@ void main() {
       );
       expect(result.currentTransaction.note, 'changed');
       expect(result.accounts, isEmpty);
-      expect(result.currentTransaction.primaryAmount, Money.parse('60'));
+      expect(
+        result.currentTransaction.primaryAmount,
+        Money.parse('60', currency: Currency.cny),
+      );
     },
   );
 }

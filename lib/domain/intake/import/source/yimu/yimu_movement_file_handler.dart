@@ -158,7 +158,7 @@ YimuAccountMovementRecord _normalizeMovement(
         fieldName: '金额',
         required: true,
       ) ??
-      Money.zero();
+      Money.zero(Currency.cny);
   final feeSource = _text(row, '手续费');
   final feeAmount = kind == '转账' || kind == '还款'
       ? _optionalMoney(
@@ -287,5 +287,6 @@ ImportSourceEntity _accountEntity(
     displayName: name.trim(),
     allowedTargetDescriptors: allowed,
     preferredTargetDescriptor: preferred,
+    currency: Currency.cny,
   );
 }

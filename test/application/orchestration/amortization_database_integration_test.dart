@@ -242,22 +242,22 @@ void main() {
         fundingAllocations: const [
           AccountAmountAllocation(
             accountId: 'fund',
-            amount: Money(minorUnits: 100000),
+            amount: Money(minorUnits: 100000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'fund-2',
-            amount: Money(minorUnits: 200000),
+            amount: Money(minorUnits: 200000, currency: Currency.cny),
           ),
         ],
         deferralAccountId: 'prepaid',
         recognitionAllocations: const [
           AccountAmountAllocation(
             accountId: 'rent-expense',
-            amount: Money(minorUnits: 200000),
+            amount: Money(minorUnits: 200000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'utilities-expense',
-            amount: Money(minorUnits: 100000),
+            amount: Money(minorUnits: 100000, currency: Currency.cny),
           ),
         ],
         firstRecognitionAt: DateTime(2026, 1, 31),
@@ -283,16 +283,16 @@ void main() {
         categoryReturnAllocations: const [
           AccountAmountAllocation(
             accountId: 'rent-expense',
-            amount: Money(minorUnits: 33333),
+            amount: Money(minorUnits: 33333, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'utilities-expense',
-            amount: Money(minorUnits: 16667),
+            amount: Money(minorUnits: 16667, currency: Currency.cny),
           ),
         ],
         settlementAllocations: singleAllocation(
           accountId: 'fund',
-          amount: Money(minorUnits: 50000),
+          amount: Money(minorUnits: 50000, currency: Currency.cny),
         ),
       ),
     );
@@ -422,7 +422,7 @@ void main() {
         await fixture.database.select(fixture.database.entries).get(),
         isEmpty,
       );
-      expect(await fixture.balance('fund'), Money.zero());
+      expect(await fixture.balance('fund'), Money.zero(Currency.cny));
     },
   );
 
@@ -454,7 +454,7 @@ void main() {
       await fixture.database.select(fixture.database.entries).get(),
       isEmpty,
     );
-    expect(await fixture.balance('fund'), Money.zero());
+    expect(await fixture.balance('fund'), Money.zero(Currency.cny));
   });
 
   test('generateDue is idempotent under overlapping calls', () async {
@@ -1045,12 +1045,18 @@ Account _account(
     type: type,
     subtype: subtype,
     profileKey: profileKey,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }
 
 Account _category(String id, AccountType type, String name) {
-  return Account(id: id, name: name, type: type, balance: Money.zero());
+  return Account(
+    id: id,
+    name: name,
+    type: type,
+    balance: Money.zero(Currency.cny),
+  );
 }
 
-Money _money(int minorUnits) => Money(minorUnits: minorUnits);
+Money _money(int minorUnits) =>
+    Money(minorUnits: minorUnits, currency: Currency.cny);

@@ -19,18 +19,23 @@ class AccountAmountAllocation {
   }
 }
 
+/// Sums a nonempty dimension, validating every amount against [currency] when
+/// supplied, or against the first amount's currency otherwise.
 Money sumAllocations(
   Iterable<AccountAmountAllocation> allocations, {
   Currency? currency,
 }) {
-  return allocations.fold(
-    Money.zero(
-      currency ??
-          allocations.firstOrNull?.amount.currency ??
-          defaultInputCurrency,
-    ),
-    (total, allocation) => total + allocation.amount,
-  );
+  final iterator = allocations.iterator;
+  if (!iterator.moveNext()) {
+    throw ArgumentError.value(allocations, 'allocations', 'Must not be empty');
+  }
+  var total =
+      Money.zero(currency ?? iterator.current.amount.currency) +
+      iterator.current.amount;
+  while (iterator.moveNext()) {
+    total += iterator.current.amount;
+  }
+  return total;
 }
 
 List<AccountAmountAllocation> singleAllocation({

@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';

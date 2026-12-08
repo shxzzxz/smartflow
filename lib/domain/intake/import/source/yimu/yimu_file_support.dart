@@ -40,7 +40,7 @@ Money? _money(
     }
     return null;
   }
-  final parsed = Money.tryParse(text);
+  final parsed = Money.tryParse(text, currency: Currency.cny);
   if (parsed != null) return parsed;
   issues.add(
     _issue(fileType, '${fieldName}_invalid', '无法解析$fieldName：$text', rowNumber),
@@ -57,7 +57,7 @@ Money? _optionalMoney(
 }) {
   final text = _textValue(value);
   if (text == null) return null;
-  final parsed = Money.tryParse(text);
+  final parsed = Money.tryParse(text, currency: Currency.cny);
   if (parsed == null) {
     issues.add(
       _issue(

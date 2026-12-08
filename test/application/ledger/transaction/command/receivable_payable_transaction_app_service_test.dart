@@ -52,7 +52,7 @@ void main() {
         );
         final loaded = (await f.transactions.findById(created.transactionId))!;
         expect(loaded.primaryAmount, amount + amount);
-        expect(loaded.baseAmount, Money.parse('140'));
+        expect(loaded.baseAmount, Money.parse('140', currency: Currency.cny));
         expect(await f.balance('fund'), amount + amount);
         expect(await f.balance('receivable'), -(amount + amount));
       },
@@ -161,12 +161,12 @@ void main() {
         await edit.value(null);
         expect(
           (await f.transactions.findById(edit.key))!.baseAmount,
-          Money.parse('70'),
+          Money.parse('70', currency: Currency.cny),
         );
         await edit.value(corrected);
         final loaded = (await f.transactions.findById(edit.key))!;
         expect(loaded.primaryAmount, usd('10'));
-        expect(loaded.baseAmount, Money.parse('80'));
+        expect(loaded.baseAmount, Money.parse('80', currency: Currency.cny));
         expect(
           loaded.bookingRates.rateFor(Currency.usd),
           BookingRates.decodeRate('8'),
@@ -182,7 +182,7 @@ void main() {
         await edit.value(null);
         expect(
           (await f.transactions.findById(edit.key))!.baseAmount,
-          Money.parse('80'),
+          Money.parse('80', currency: Currency.cny),
         );
       }
       expect(await f.balance('receivable'), usd('80'));
@@ -201,7 +201,7 @@ void main() {
           id: 'food',
           name: 'Food',
           type: AccountType.expense,
-          balance: Money.zero(),
+          balance: Money.zero(Currency.cny),
         ),
       );
       final amount = Money.parse('10', currency: Currency.usd);
@@ -250,7 +250,7 @@ void main() {
       );
       expect(
         (await f.transactions.findById(refund.transactionId))!.baseAmount,
-        Money.parse('70'),
+        Money.parse('70', currency: Currency.cny),
       );
       await f.editing.editRefund(
         EditRefundCommand(
@@ -260,14 +260,17 @@ void main() {
       );
       expect(
         (await f.transactions.findById(refund.transactionId))!.baseAmount,
-        Money.parse('80'),
+        Money.parse('80', currency: Currency.cny),
       );
       expect(
         (await f.transactions.findById(expense.transactionId))!.baseAmount,
-        Money.parse('140'),
+        Money.parse('140', currency: Currency.cny),
       );
       expect(await f.balance('fund'), -amount);
-      expect(await f.balance('food'), Money.parse('60'));
+      expect(
+        await f.balance('food'),
+        Money.parse('60', currency: Currency.cny),
+      );
     },
   );
 
@@ -278,7 +281,7 @@ void main() {
     final lending = await fixture.posting.createLending(
       CreateLendingCommand(
         bookingRates: testBookingRates(),
-        amount: Money.parse('200'),
+        amount: Money.parse('200', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'fund',
         occurredAt: DateTime(2026, 8, 20),
@@ -287,17 +290,23 @@ void main() {
     await fixture.editing.editLending(
       EditLendingCommand(
         transactionId: lending.transactionId,
-        amount: Money.parse('250'),
+        amount: Money.parse('250', currency: Currency.cny),
       ),
     );
-    expect(await fixture.balance('fund'), Money.parse('-250'));
-    expect(await fixture.balance('receivable'), Money.parse('250'));
+    expect(
+      await fixture.balance('fund'),
+      Money.parse('-250', currency: Currency.cny),
+    );
+    expect(
+      await fixture.balance('receivable'),
+      Money.parse('250', currency: Currency.cny),
+    );
 
     final collection = await fixture.posting.createReceivableCollection(
       CreateReceivableCollectionCommand(
         bookingRates: testBookingRates(),
-        principal: Money.parse('50'),
-        interest: Money.parse('5'),
+        principal: Money.parse('50', currency: Currency.cny),
+        interest: Money.parse('5', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'fund',
         occurredAt: DateTime(2026, 8, 21),
@@ -306,12 +315,18 @@ void main() {
     await fixture.editing.editReceivableCollection(
       EditReceivableCollectionCommand(
         transactionId: collection.transactionId,
-        principal: Money.parse('80'),
-        interest: Money.parse('8'),
+        principal: Money.parse('80', currency: Currency.cny),
+        interest: Money.parse('8', currency: Currency.cny),
       ),
     );
-    expect(await fixture.balance('fund'), Money.parse('-162'));
-    expect(await fixture.balance('receivable'), Money.parse('170'));
+    expect(
+      await fixture.balance('fund'),
+      Money.parse('-162', currency: Currency.cny),
+    );
+    expect(
+      await fixture.balance('receivable'),
+      Money.parse('170', currency: Currency.cny),
+    );
 
     await fixture.editing.deleteTransaction(
       DeleteTransactionCommand(transactionId: collection.transactionId),
@@ -319,8 +334,8 @@ void main() {
     await fixture.editing.deleteTransaction(
       DeleteTransactionCommand(transactionId: lending.transactionId),
     );
-    expect(await fixture.balance('fund'), Money.zero());
-    expect(await fixture.balance('receivable'), Money.zero());
+    expect(await fixture.balance('fund'), Money.zero(Currency.cny));
+    expect(await fixture.balance('receivable'), Money.zero(Currency.cny));
     expect(
       await fixture.transactions.findById(collection.transactionId),
       isNull,
@@ -336,7 +351,7 @@ void main() {
       await fixture.posting.createLending(
         CreateLendingCommand(
           bookingRates: testBookingRates(),
-          amount: Money.parse('100'),
+          amount: Money.parse('100', currency: Currency.cny),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'fund',
           occurredAt: DateTime(2026, 8, 20),
@@ -345,7 +360,7 @@ void main() {
       final badDebt = await fixture.posting.createBadDebt(
         CreateBadDebtCommand(
           bookingRates: testBookingRates(),
-          amount: Money.parse('40'),
+          amount: Money.parse('40', currency: Currency.cny),
           receivableAccountId: 'receivable',
           occurredAt: DateTime(2026, 8, 21),
           isExcludedFromStats: true,
@@ -361,30 +376,33 @@ void main() {
       await fixture.editing.editBadDebt(
         EditBadDebtCommand(
           transactionId: badDebt.transactionId,
-          amount: Money.parse('100'),
+          amount: Money.parse('100', currency: Currency.cny),
           isExcludedFromStats: true,
           isExcludedFromBudget: true,
         ),
       );
-      expect(await fixture.balance('receivable'), Money.zero());
+      expect(await fixture.balance('receivable'), Money.zero(Currency.cny));
 
       await expectLater(
         fixture.editing.editBadDebt(
           EditBadDebtCommand(
             transactionId: badDebt.transactionId,
-            amount: Money.parse('100.01'),
+            amount: Money.parse('100.01', currency: Currency.cny),
             isExcludedFromStats: true,
             isExcludedFromBudget: true,
           ),
         ),
         throwsA(isA<BusinessException>()),
       );
-      expect(await fixture.balance('receivable'), Money.zero());
+      expect(await fixture.balance('receivable'), Money.zero(Currency.cny));
 
       await fixture.editing.deleteTransaction(
         DeleteTransactionCommand(transactionId: badDebt.transactionId),
       );
-      expect(await fixture.balance('receivable'), Money.parse('100'));
+      expect(
+        await fixture.balance('receivable'),
+        Money.parse('100', currency: Currency.cny),
+      );
     },
   );
 
@@ -396,7 +414,7 @@ void main() {
       await fixture.posting.createBorrowing(
         CreateBorrowingCommand(
           bookingRates: testBookingRates(),
-          amount: Money.parse('100'),
+          amount: Money.parse('100', currency: Currency.cny),
           liabilityAccountId: 'payable',
           receiveAccountId: 'fund',
           occurredAt: DateTime(2026, 8, 20),
@@ -405,7 +423,7 @@ void main() {
       final relief = await fixture.posting.createDebtRelief(
         CreateDebtReliefCommand(
           bookingRates: testBookingRates(),
-          amount: Money.parse('40'),
+          amount: Money.parse('40', currency: Currency.cny),
           liabilityAccountId: 'payable',
           occurredAt: DateTime(2026, 8, 21),
           isExcludedFromStats: true,
@@ -415,28 +433,31 @@ void main() {
       await fixture.editing.editDebtRelief(
         EditDebtReliefCommand(
           transactionId: relief.transactionId,
-          amount: Money.parse('100'),
+          amount: Money.parse('100', currency: Currency.cny),
           isExcludedFromStats: true,
         ),
       );
-      expect(await fixture.balance('payable'), Money.zero());
+      expect(await fixture.balance('payable'), Money.zero(Currency.cny));
 
       await expectLater(
         fixture.editing.editDebtRelief(
           EditDebtReliefCommand(
             transactionId: relief.transactionId,
-            amount: Money.parse('100.01'),
+            amount: Money.parse('100.01', currency: Currency.cny),
             isExcludedFromStats: true,
           ),
         ),
         throwsA(isA<BusinessException>()),
       );
-      expect(await fixture.balance('payable'), Money.zero());
+      expect(await fixture.balance('payable'), Money.zero(Currency.cny));
 
       await fixture.editing.deleteTransaction(
         DeleteTransactionCommand(transactionId: relief.transactionId),
       );
-      expect(await fixture.balance('payable'), Money.parse('100'));
+      expect(
+        await fixture.balance('payable'),
+        Money.parse('100', currency: Currency.cny),
+      );
     },
   );
 
@@ -448,7 +469,7 @@ void main() {
       await fixture.posting.createBorrowing(
         CreateBorrowingCommand(
           bookingRates: testBookingRates(),
-          amount: Money.parse('100'),
+          amount: Money.parse('100', currency: Currency.cny),
           liabilityAccountId: liabilityId,
           receiveAccountId: 'fund',
           occurredAt: DateTime(2026, 8, 20),
@@ -457,13 +478,16 @@ void main() {
       await fixture.posting.createRepayment(
         CreateRepaymentCommand(
           bookingRates: testBookingRates(),
-          principal: Money.parse('30'),
+          principal: Money.parse('30', currency: Currency.cny),
           liabilityAccountId: liabilityId,
           paidFromAccountId: 'fund',
           occurredAt: DateTime(2026, 8, 21),
         ),
       );
-      expect(await fixture.balance(liabilityId), Money.parse('70'));
+      expect(
+        await fixture.balance(liabilityId),
+        Money.parse('70', currency: Currency.cny),
+      );
     }
   });
 }

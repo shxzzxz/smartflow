@@ -524,8 +524,8 @@ class _Harness {
         }
         return AssetViewValuation(
           baseCurrency: Currency.cny,
-          assets: Money(minorUnits: assets),
-          liabilities: Money(minorUnits: liabilities),
+          assets: Money(minorUnits: assets, currency: Currency.cny),
+          liabilities: Money(minorUnits: liabilities, currency: Currency.cny),
           accountNetValues: {
             for (final account in accounts)
               if (view.includesAccount(account.id))
@@ -580,7 +580,7 @@ class _Harness {
       id: 'cash',
       name: '账户A',
       kind: AccountProfileKind.fund,
-      balance: Money(minorUnits: 10000),
+      balance: Money(minorUnits: 10000, currency: Currency.cny),
       iconKey: null,
       isArchived: false,
     ),
@@ -588,7 +588,7 @@ class _Harness {
       id: 'outside',
       name: '范围外账户',
       kind: AccountProfileKind.fund,
-      balance: Money(minorUnits: 20000),
+      balance: Money(minorUnits: 20000, currency: Currency.cny),
       iconKey: null,
       isArchived: false,
     ),
@@ -596,7 +596,7 @@ class _Harness {
       id: 'debt',
       name: '信用账户B',
       kind: AccountProfileKind.credit,
-      balance: Money(minorUnits: 5000),
+      balance: Money(minorUnits: 5000, currency: Currency.cny),
       iconKey: null,
       isArchived: false,
     ),

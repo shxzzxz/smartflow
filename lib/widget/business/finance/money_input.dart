@@ -10,8 +10,6 @@ import 'package:smartflow/design_system/widget/app_plain_form_field.dart';
 
 const moneyInputMaxDigits = 12;
 
-final moneyInputFormatter = moneyInputFormatterFor(defaultInputCurrency);
-
 TextInputFormatter moneyInputFormatterFor(Currency currency) =>
     TextInputFormatter.withFunction(
       (oldValue, newValue) => _isAcceptedMoneyInputText(newValue.text, currency)
@@ -22,7 +20,7 @@ TextInputFormatter moneyInputFormatterFor(Currency currency) =>
 String appendMoneyInputText(
   String current,
   String input, {
-  Currency currency = defaultInputCurrency,
+  required Currency currency,
 }) {
   if (input == '.') {
     if (current.contains('.')) return current;
@@ -45,7 +43,7 @@ String deleteLastMoneyInputText(String current) {
 
 String? validatePositiveMoneyText(
   String? value, {
-  Currency currency = defaultInputCurrency,
+  required Currency currency,
   String invalidMessage = '请输入有效金额',
   String nonPositiveMessage = '金额必须大于 0',
 }) {
@@ -59,7 +57,7 @@ String? validatePositiveMoneyText(
 
 String? validateNonNegativeMoneyText(
   String? value, {
-  Currency currency = defaultInputCurrency,
+  required Currency currency,
   String invalidMessage = '请输入有效金额',
   String negativeMessage = '金额不能小于 0',
 }) {
@@ -73,7 +71,7 @@ String? validateNonNegativeMoneyText(
 
 String? validateOptionalNonNegativeMoneyText(
   String? value, {
-  Currency currency = defaultInputCurrency,
+  required Currency currency,
   String invalidMessage = '请输入有效金额',
   String negativeMessage = '金额不能小于 0',
 }) {
@@ -87,10 +85,7 @@ String? validateOptionalNonNegativeMoneyText(
   );
 }
 
-int? parseMoneyMinorUnitsOrNull(
-  String? value, {
-  Currency currency = defaultInputCurrency,
-}) {
+int? parseMoneyMinorUnitsOrNull(String? value, {required Currency currency}) {
   return Money.tryParse(value, currency: currency)?.minorUnits;
 }
 
@@ -114,7 +109,7 @@ class MoneyPlainFormRow extends StatefulWidget {
   const MoneyPlainFormRow({
     required this.label,
     required this.controller,
-    this.currency = defaultInputCurrency,
+    required this.currency,
     super.key,
     this.hintText,
     this.supportingText,

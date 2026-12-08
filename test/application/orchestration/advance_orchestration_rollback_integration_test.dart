@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../helper/booking_context_fixtures.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -36,7 +37,7 @@ void main() {
       service.createAdvance(
         CreateAdvanceWorkflowCommand(
           bookingRates: testBookingRates(),
-          amount: Money.parse('100'),
+          amount: Money.parse('100', currency: Currency.cny),
           scenario: AdvanceScenario.reimbursement,
           trackingMode: AdvanceTrackingMode.account,
           aaPeopleCount: 2,
@@ -44,13 +45,13 @@ void main() {
           categoryAllocations: [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money.parse('100'),
+              amount: Money.parse('100', currency: Currency.cny),
             ),
           ],
           settlementAllocations: [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money.parse('100'),
+              amount: Money.parse('100', currency: Currency.cny),
             ),
           ],
           occurredAt: DateTime(2026, 10, 23),

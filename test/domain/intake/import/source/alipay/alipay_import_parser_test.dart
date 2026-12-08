@@ -9,11 +9,11 @@ import 'package:smartflow/domain/intake/import/port/import_file_reader.dart';
 import 'package:smartflow/domain/intake/import/source/alipay/alipay_import_parser.dart';
 
 void main() {
-  test('imports the source amount as CNY when no currency is supplied', () {
+  test('interprets the Alipay amount column as CNY', () {
     final result = _parser([_expenseRow()]).parse(_bundle());
 
     final draft = result.groups.single.topLevel as ImportExpenseDraft;
-    expect(draft.amount, Money.parse('25.00'));
+    expect(draft.amount, Money.parse('25.00', currency: Currency.cny));
     expect(result.sourceAccounts.single.currency, Currency.cny);
   });
 
@@ -65,14 +65,14 @@ void main() {
     expect(result.issues.single.code, 'alipay_direction_unknown');
 
     final expense = result.groups[0].topLevel as ImportExpenseDraft;
-    expect(expense.amount, Money.parse('25.00'));
+    expect(expense.amount, Money.parse('25.00', currency: Currency.cny));
     expect(expense.category.path, '餐饮美食');
     expect(expense.note, '交易对方：示例早餐店；商品说明：虚构早餐套餐');
     expect(result.groups[0].sourceOperationKey, 'expense-1');
     expect(result.groups[0].sourceOperationFingerprint, hasLength(64));
 
     final income = result.groups[1].topLevel as ImportIncomeDraft;
-    expect(income.amount, Money.parse('23.22'));
+    expect(income.amount, Money.parse('23.22', currency: Currency.cny));
     expect(income.receiveAccount.isExplicitNone, isTrue);
     expect(income.receiveAccount.sourceEntityKey, isNull);
     expect(income.category.path, '转账红包');

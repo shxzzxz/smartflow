@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +40,7 @@ import 'package:smartflow/infrastructure/insurance/repository/drift_insured_pers
 import 'package:smartflow/infrastructure/insurance/repository/drift_social_insurance_repository.dart';
 
 import '../../../helper/test_app_database.dart';
+import '../../../helper/ledger_configuration_override.dart';
 
 void main() {
   late AppDatabase database;
@@ -137,7 +139,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          testLedgerConfigurationOverride(),
+        ],
         child: MaterialApp.router(
           theme: AppTheme.light(),
           routerConfig: router,
@@ -1061,7 +1066,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('adds a contribution record from social insurance detail', (
+  testWidgets('adds a contribution record in the ledger base currency', (
     tester,
   ) async {
     await _seedMembers(database);
@@ -1076,7 +1081,13 @@ void main() {
     );
     addTearDown(router.dispose);
 
-    await _pumpRouter(tester, database, queryService, router);
+    await _pumpRouter(
+      tester,
+      database,
+      queryService,
+      router,
+      baseCurrency: Currency.jpy,
+    );
 
     expect(find.text('1 条'), findsNothing);
     await tester.tap(find.text('缴费'));
@@ -1111,7 +1122,7 @@ void main() {
     final records = await DriftSocialInsuranceRepository(
       database,
     ).find('medical-1');
-    expect(find.text('9000'), findsOneWidget);
+    expect(find.text('9000 JPY'), findsOneWidget);
     expect(find.text('年度补缴'), findsOneWidget);
     expect(records!.contributionRecords, hasLength(2));
     final annual = records.contributionRecords.singleWhere(
@@ -1119,7 +1130,10 @@ void main() {
     );
     expect(annual.year, 2026);
     expect(annual.contributionBase, isNull);
-    expect(annual.contributionAmount?.minorUnits, 900000);
+    expect(
+      annual.contributionAmount,
+      const Money(minorUnits: 9000, currency: Currency.jpy),
+    );
     expect(annual.note, '年度补缴');
     expect(
       tester.getTopLeft(find.text('缴费 · 2026年01月')).dy,
@@ -1705,6 +1719,7 @@ Future<void> _pumpRouter(
   Size size = const Size(1080, 2200),
   InsuranceAttachmentStorage? attachmentStorage,
   TextScaler textScaler = TextScaler.noScaling,
+  Currency baseCurrency = Currency.cny,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -1714,6 +1729,7 @@ Future<void> _pumpRouter(
     ProviderScope(
       overrides: [
         appDatabaseProvider.overrideWithValue(database),
+        testLedgerConfigurationOverride(baseCurrency),
         insuranceCoverageQueryServiceProvider.overrideWithValue(queryService),
         if (attachmentStorage != null)
           insuranceAttachmentStorageProvider.overrideWithValue(
@@ -1773,7 +1789,9 @@ Future<void> _seedMembers(
         startDate: DateTime(2025, 1, 1),
         endDate: DateTime(2026, 12, 31),
       ),
-      coverageAmount: CoverageAmount(amount: Money(minorUnits: 10000000)),
+      coverageAmount: CoverageAmount(
+        amount: Money(minorUnits: 10000000, currency: Currency.cny),
+      ),
       insuredPersonIds: commercialInsuredPersonIds,
       responsibilities: [
         CoverageResponsibility(
@@ -1808,7 +1826,7 @@ Future<void> _seedMembers(
         SocialContributionRecord(
           year: 2026,
           month: 1,
-          contributionBase: Money(minorUnits: 800000),
+          contributionBase: Money(minorUnits: 800000, currency: Currency.cny),
         ),
       ],
       createdAt: createdAt,

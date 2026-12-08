@@ -99,7 +99,7 @@ void main() {
       final date = DateTime(2026, 1, 10);
       final installment = InstallmentConfigurationDraft(
         currency: Currency.cny,
-        principal: const Money(minorUnits: 100000),
+        principal: const Money(minorUnits: 100000, currency: Currency.cny),
         borrowingDate: date,
         terms: InstallmentTermsDraft.loan(date),
       );
@@ -116,7 +116,10 @@ void main() {
               .value;
       expect(result.productId, _product.id);
       expect(result.productName, _product.name);
-      expect(result.principal, const Money(minorUnits: 120000));
+      expect(
+        result.principal,
+        const Money(minorUnits: 120000, currency: Currency.cny),
+      );
       expect(result.borrowingDate, date);
       expect(result.terms.stages.single.text(StageInput.periods), '12');
     },

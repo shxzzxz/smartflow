@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -11,10 +12,15 @@ void main() {
       itemType: BillItemType.installment,
       status: BillItemStatus.pending,
       repaymentDate: DateTime(2026, 7, 20),
-      expectedPrincipal: const Money(minorUnits: 10000),
-      expectedInterest: Money.zero(),
-      expectedFee: Money.zero(),
-      allocated: RepaymentAmountDto.zero,
+      expectedPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
+      expectedInterest: Money.zero(Currency.cny),
+      expectedFee: Money.zero(Currency.cny),
+      allocated: const RepaymentAmountDto(
+        principal: Money(minorUnits: 0, currency: Currency.cny),
+        interest: Money(minorUnits: 0, currency: Currency.cny),
+        fee: Money(minorUnits: 0, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
+      ),
       isOverdue: false,
       contractId: 'contract-1',
       scheduleId: 'schedule-1',
@@ -29,10 +35,15 @@ void main() {
       itemType: BillItemType.consumption,
       status: BillItemStatus.pending,
       repaymentDate: DateTime(2026, 7, 20),
-      expectedPrincipal: const Money(minorUnits: 10000),
-      expectedInterest: Money.zero(),
-      expectedFee: Money.zero(),
-      allocated: RepaymentAmountDto.zero,
+      expectedPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
+      expectedInterest: Money.zero(Currency.cny),
+      expectedFee: Money.zero(Currency.cny),
+      allocated: const RepaymentAmountDto(
+        principal: Money(minorUnits: 0, currency: Currency.cny),
+        interest: Money(minorUnits: 0, currency: Currency.cny),
+        fee: Money(minorUnits: 0, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
+      ),
       isOverdue: false,
       contractId: 'unexpected-contract',
     );
@@ -47,10 +58,18 @@ void main() {
         itemType: BillItemType.installment,
         status: BillItemStatus.pending,
         repaymentDate: DateTime(2026, 7, 20),
-        expectedPrincipal: const Money(minorUnits: 10000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
-        allocated: RepaymentAmountDto.zero,
+        expectedPrincipal: const Money(
+          minorUnits: 10000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
+        allocated: const RepaymentAmountDto(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         isOverdue: false,
         installmentType: installmentType,
         contractName: '借呗',
@@ -71,10 +90,15 @@ void main() {
       repaymentDate: DateTime(2026, 7, 20),
       startInclusive: DateTime(2026, 11, 8),
       endInclusive: DateTime(2026, 12, 7),
-      expectedPrincipal: const Money(minorUnits: 10000),
-      expectedInterest: Money.zero(),
-      expectedFee: Money.zero(),
-      allocated: RepaymentAmountDto.zero,
+      expectedPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
+      expectedInterest: Money.zero(Currency.cny),
+      expectedFee: Money.zero(Currency.cny),
+      allocated: const RepaymentAmountDto(
+        principal: Money(minorUnits: 0, currency: Currency.cny),
+        interest: Money(minorUnits: 0, currency: Currency.cny),
+        fee: Money(minorUnits: 0, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
+      ),
       isOverdue: false,
     );
 
@@ -94,19 +118,22 @@ void main() {
       itemType: BillItemType.consumption,
       status: BillItemStatus.partiallyPaid,
       repaymentDate: DateTime(2026, 7, 20),
-      expectedPrincipal: const Money(minorUnits: 10000),
-      expectedInterest: const Money(minorUnits: 500),
-      expectedFee: const Money(minorUnits: 200),
+      expectedPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
+      expectedInterest: const Money(minorUnits: 500, currency: Currency.cny),
+      expectedFee: const Money(minorUnits: 200, currency: Currency.cny),
       allocated: const RepaymentAmountDto(
-        principal: Money(minorUnits: 3000),
-        interest: Money(minorUnits: 100),
-        fee: Money(minorUnits: 50),
-        discount: Money(minorUnits: 0),
+        principal: Money(minorUnits: 3000, currency: Currency.cny),
+        interest: Money(minorUnits: 100, currency: Currency.cny),
+        fee: Money(minorUnits: 50, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
       ),
       isOverdue: false,
     );
 
-    expect(item.remainingTotal, const Money(minorUnits: 7550));
+    expect(
+      item.remainingTotal,
+      const Money(minorUnits: 7550, currency: Currency.cny),
+    );
   });
 
   test('maps bill item statuses to badge presentations', () {

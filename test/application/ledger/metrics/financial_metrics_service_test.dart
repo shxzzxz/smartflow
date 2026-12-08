@@ -542,7 +542,7 @@ Account _category(
     name: id,
     type: type,
     parentId: parentId,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 

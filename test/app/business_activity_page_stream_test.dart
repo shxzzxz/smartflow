@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../helper/booking_context_fixtures.dart';
 import '../helper/ledger_configuration_override.dart';
 import 'dart:async';
@@ -295,7 +296,7 @@ void main() {
   }
 }
 
-const _amount = Money(minorUnits: 10000);
+const _amount = Money(minorUnits: 10000, currency: Currency.cny);
 
 AccountAmountAllocation _allocation(String accountId) =>
     AccountAmountAllocation(accountId: accountId, amount: _amount);
@@ -349,20 +350,20 @@ Future<ProviderContainer> _fixture() async {
       name: '现金',
       type: AccountType.asset,
       subtype: AccountSubtype.fund,
-      balance: const Money(minorUnits: 0),
+      balance: const Money(minorUnits: 0, currency: Currency.cny),
     ),
     Account(
       id: 'food',
       name: '餐饮',
       type: AccountType.expense,
-      balance: const Money(minorUnits: 0),
+      balance: const Money(minorUnits: 0, currency: Currency.cny),
     ),
     Account(
       id: 'receivable',
       name: '应收',
       type: AccountType.asset,
       subtype: AccountSubtype.receivable,
-      balance: const Money(minorUnits: 0),
+      balance: const Money(minorUnits: 0, currency: Currency.cny),
     ),
   ]) {
     await accounts.create(account);

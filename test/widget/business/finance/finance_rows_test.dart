@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
@@ -109,7 +110,7 @@ void main() {
       const presentation = FinanceSummaryRowPresentation(
         id: 'bill-1',
         title: '信用卡',
-        amount: Money(minorUnits: 320000),
+        amount: Money(minorUnits: 320000, currency: Currency.cny),
         supportingTexts: [AppSupportingText('2 条明细')],
         status: AppStatusBadgePresentation(
           label: '已出账',
@@ -151,7 +152,7 @@ void main() {
       const presentation = FinanceSummaryRowPresentation(
         id: 'bill-2',
         title: '招商银行',
-        amount: Money(minorUnits: 0),
+        amount: Money(minorUnits: 0, currency: Currency.cny),
         amountLabel: '待计算',
         supportingTexts: [AppSupportingText('3 条明细')],
         status: AppStatusBadgePresentation(
@@ -191,7 +192,7 @@ void main() {
         leadingIcon: Icons.receipt_long,
         title: '消费',
         supportingTexts: [AppSupportingText('还款 2026-07-20')],
-        amount: Money(minorUnits: 7550),
+        amount: Money(minorUnits: 7550, currency: Currency.cny),
         status: AppStatusBadgePresentation(
           label: '部分已还',
           tone: AppStatusTone.warning,

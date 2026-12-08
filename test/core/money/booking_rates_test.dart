@@ -27,9 +27,12 @@ void main() {
       expect(yen.format(), '10001');
       expect(formatMoney(yen, style: MoneyFormatStyle.tenThousand), '1.0001 万');
       expect(Money.tryParse('0.01', currency: Currency.jpy), isNull);
-      expect(Money.zero(Currency.jpy), isNot(Money.zero()));
-      expect(() => yen + Money.zero(), throwsArgumentError);
-      expect(() => yen.compareTo(Money.zero()), throwsArgumentError);
+      expect(Money.zero(Currency.jpy), isNot(Money.zero(Currency.cny)));
+      expect(() => yen + Money.zero(Currency.cny), throwsArgumentError);
+      expect(
+        () => yen.compareTo(Money.zero(Currency.cny)),
+        throwsArgumentError,
+      );
       expect((-yen).abs(), yen);
     },
   );
@@ -47,8 +50,11 @@ void main() {
       rates.book(-yen).baseAmount,
       Money.parse('-0.01', currency: Currency.usd),
     );
-    expect(Money.parse('1').currency, Currency.cny);
-    expect(() => rates.book(Money.parse('1')), throwsArgumentError);
+    expect(Money.parse('1', currency: Currency.cny).currency, Currency.cny);
+    expect(
+      () => rates.book(Money.parse('1', currency: Currency.cny)),
+      throwsArgumentError,
+    );
   });
 
   test(
@@ -56,7 +62,7 @@ void main() {
     () {
       final rate = BookingRates.confirmedRate(
         Money.parse('108', currency: Currency.usd),
-        Money.parse('722'),
+        Money.parse('722', currency: Currency.cny),
       );
       expect(rate.toString(), '361/54');
       expect(BookingRates.decodeRate(rate.toString()), rate);

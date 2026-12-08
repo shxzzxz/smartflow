@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/credit/installment/command/installment_interest_adjustment_app_service.dart';
@@ -14,15 +15,23 @@ InstallmentDTO operationsContract({bool multipleStages = false}) =>
       name: '家庭贷款',
       liabilityAccountId: 'account',
       installmentType: InstallmentType.disbursement,
-      principal: const Money(minorUnits: 10000000),
+      principal: const Money(minorUnits: 10000000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 8, 8),
       createdAt: DateTime(2026, 8, 8),
       status: InstallmentContractStatus.active,
       repaymentProgress: InstallmentRepaymentProgressDTO(
         completedPeriodCount: 0,
         totalPeriodCount: multipleStages ? 24 : 12,
-        remainingPrincipal: const Money(minorUnits: 10000000),
-        repaid: RepaymentAmountBreakdown.zero,
+        remainingPrincipal: const Money(
+          minorUnits: 10000000,
+          currency: Currency.cny,
+        ),
+        repaid: const RepaymentAmountBreakdown(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
       ),
       stageTerms: InstallmentContractTerms(
         stages: [
@@ -34,6 +43,7 @@ InstallmentDTO operationsContract({bool multipleStages = false}) =>
                 firstDate: DateTime(2026, 9, 8),
                 count: 12,
               ),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ),
           if (multipleStages)
@@ -45,6 +55,7 @@ InstallmentDTO operationsContract({bool multipleStages = false}) =>
                   firstDate: DateTime(2027, 9, 8),
                   count: 12,
                 ),
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
         ],

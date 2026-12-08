@@ -130,7 +130,7 @@ void main() {
           service,
           formPage: TransactionFormPage(
             prefill: TransactionFormPrefill(
-              amount: Money.parse('12.35'),
+              amount: Money.parse('12.35', currency: Currency.cny),
               occurredAt: DateTime(2026, 3, 4),
               note: '示例图书',
               reviewMessage: reviewMessage,
@@ -418,7 +418,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final command = fakeService.commands.single;
-    expect(command.amount, const Money(minorUnits: 100));
+    expect(
+      command.amount,
+      const Money(minorUnits: 100, currency: Currency.cny),
+    );
     expect(command.note, '午餐');
   });
 
@@ -645,7 +648,7 @@ void main() {
         businessPurpose: BusinessPurpose.transfer,
         occurredAt: DateTime(2026, 10, 17),
         primaryAmount: usd,
-        baseAmount: Money.parse('722'),
+        baseAmount: Money.parse('722', currency: Currency.cny),
         bookingRates: rates,
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
@@ -660,7 +663,7 @@ void main() {
           role: TransactionRole.settlementOut,
           accountId: 'usd-cash',
           amount: usd,
-          baseAmount: Money.parse('722'),
+          baseAmount: Money.parse('722', currency: Currency.cny),
         ),
         TransactionLine(
           id: 'in',
@@ -669,7 +672,7 @@ void main() {
           role: TransactionRole.settlementIn,
           accountId: 'eur-bank',
           amount: eur,
-          baseAmount: Money.parse('723'),
+          baseAmount: Money.parse('723', currency: Currency.cny),
         ),
       ],
     );
@@ -2027,7 +2030,7 @@ void main() {
           AsyncData(
             _transactionDetail(
               'tx-b',
-              amount: const Money(minorUnits: 5678),
+              amount: const Money(minorUnits: 5678, currency: Currency.cny),
               note: '交易 B',
             ),
           ),
@@ -2293,7 +2296,7 @@ Account _category(String id, {AccountType type = AccountType.expense}) {
     id: id,
     name: id,
     type: type,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 
@@ -2306,7 +2309,7 @@ Finder _sceneItem(String groupId, String label) {
 
 TransactionReadModel _transactionDetail(
   String id, {
-  Money amount = const Money(minorUnits: 1234),
+  Money amount = const Money(minorUnits: 1234, currency: Currency.cny),
   String note = 'note',
 }) {
   return TransactionReadModel.fromTransaction(

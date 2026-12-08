@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -262,7 +263,7 @@ Account _category(
     id: id,
     name: id,
     type: type,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
     archivedAt: archived ? DateTime(2026) : null,
     systemKey: systemKey,
   );

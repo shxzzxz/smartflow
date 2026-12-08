@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
@@ -39,15 +40,23 @@ void main() {
 
     test('uses remaining total for bills', () {
       final billed = billAccountCreditSummary(
-        _bill(pendingTotal: const Money(minorUnits: 1500)),
+        _bill(
+          pendingTotal: const Money(minorUnits: 1500, currency: Currency.cny),
+        ),
       );
       final settled = billAccountCreditSummary(
-        _bill(status: BillStatus.settled, pendingTotal: Money.zero()),
+        _bill(
+          status: BillStatus.settled,
+          pendingTotal: Money.zero(Currency.cny),
+        ),
       );
 
-      expect(billed.amount, const Money(minorUnits: 1500));
+      expect(
+        billed.amount,
+        const Money(minorUnits: 1500, currency: Currency.cny),
+      );
       expect(billed.amountLabel, isNull);
-      expect(settled.amount, Money.zero());
+      expect(settled.amount, Money.zero(Currency.cny));
       expect(settled.amountLabel, isNull);
     });
   });
@@ -94,10 +103,10 @@ BillSummaryReadModel _bill({
     period: BillPeriod(year: 2026, month: 7),
     status: status,
     windowRepaymentDate: DateTime(2026, 7, 25),
-    expectedPrincipal: Money.zero(),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
-    pendingPrincipal: const Money(minorUnits: 320000),
+    expectedPrincipal: Money.zero(Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
+    pendingPrincipal: const Money(minorUnits: 320000, currency: Currency.cny),
     pendingTotal: pendingTotal,
     itemCount: 12,
     overdueItemCount: overdueItemCount,
@@ -112,15 +121,20 @@ InstallmentDTO _contract({
     name: '家庭贷款',
     liabilityAccountId: 'account',
     installmentType: InstallmentType.disbursement,
-    principal: const Money(minorUnits: 1200000),
+    principal: const Money(minorUnits: 1200000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 5, 10),
     status: status,
     createdAt: DateTime(2026, 5, 10),
     repaymentProgress: const InstallmentRepaymentProgressDTO(
       completedPeriodCount: 2,
       totalPeriodCount: 12,
-      remainingPrincipal: Money(minorUnits: 1000000),
-      repaid: RepaymentAmountBreakdown.zero,
+      remainingPrincipal: Money(minorUnits: 1000000, currency: Currency.cny),
+      repaid: RepaymentAmountBreakdown(
+        principal: Money(minorUnits: 0, currency: Currency.cny),
+        interest: Money(minorUnits: 0, currency: Currency.cny),
+        fee: Money(minorUnits: 0, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
+      ),
     ),
     stageTerms: InstallmentContractTerms.singleStage(
       id: 'contract:stage:1',
@@ -130,6 +144,7 @@ InstallmentDTO _contract({
       method: InstallmentRepaymentMethod.equalInstallment,
       accrual: InterestAccrualMethod.monthly,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }

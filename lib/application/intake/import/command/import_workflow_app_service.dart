@@ -792,10 +792,12 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       if (allowedDescriptors != null && allowedDescriptors.isEmpty) continue;
       final descriptor = _defaultCreationDescriptor(entity, allowedDescriptors);
       if (descriptor == null) continue;
+      final currency = entity.currency;
+      if (currency == null) continue;
       result[key] = ImportMappingCreation(
         name: entity.displayName,
         descriptor: descriptor,
-        currency: entity.currency ?? defaultInputCurrency,
+        currency: currency,
         pathSegments: entity.kind == ImportEntityKind.category
             ? entity.displayName
                   .split('/')
@@ -979,7 +981,10 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     ImportSourceEntity entity,
     Set<ImportTargetDescriptor>? allowed,
   ) {
-    if (entity.hasTargetDescriptorConflict || entity.hasCurrencyConflict) {
+    final currency = entity.currency;
+    if (entity.hasTargetDescriptorConflict ||
+        entity.hasCurrencyConflict ||
+        currency == null) {
       return const [];
     }
     final descriptors = entity.kind == ImportEntityKind.category
@@ -1007,7 +1012,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
           ImportMappingCreation(
             name: entity.displayName,
             descriptor: descriptor,
-            currency: entity.currency ?? defaultInputCurrency,
+            currency: currency,
             pathSegments: entity.kind == ImportEntityKind.category
                 ? entity.displayName
                       .split('/')

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,7 @@ void main() {
                       value: draft,
                       showAdvanced: advanced,
                       onChanged: (value) => setState(() => draft = value),
+                      currency: Currency.cny,
                     ),
                   ),
                 );
@@ -96,6 +98,7 @@ void main() {
                     value: draft,
                     mode: InstallmentTermsEditorMode.product,
                     onChanged: (value) => setState(() => draft = value),
+                    currency: Currency.cny,
                   ),
                 ),
               ),
@@ -150,6 +153,7 @@ void main() {
                   child: InstallmentTermsEditor(
                     value: draft,
                     onChanged: (next) => update(() => draft = next),
+                    currency: Currency.cny,
                   ),
                 ),
               ),
@@ -190,6 +194,7 @@ void main() {
                 child: InstallmentTermsEditor(
                   value: InstallmentTermsDraft.loan(DateTime(2026, 1, 1)),
                   onChanged: (_) {},
+                  currency: Currency.cny,
                 ),
               ),
             ),
@@ -241,6 +246,7 @@ void main() {
                       rulesEditable: !locked,
                       borrowingDate: DateTime(2026, 1, 1),
                       onChanged: (value) => setState(() => draft = value),
+                      currency: Currency.cny,
                     ),
                   ),
                 );
@@ -291,6 +297,7 @@ void main() {
                 mode: InstallmentTermsEditorMode.product,
                 value: InstallmentTermsDraft.initial(),
                 onChanged: (_) {},
+                currency: Currency.cny,
               ),
             ),
           ),
@@ -509,6 +516,7 @@ Future<void> _openEditor(
                   setState(() => draft = next);
                   onChanged?.call(next);
                 },
+                currency: Currency.cny,
               ),
             ),
           ),

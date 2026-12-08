@@ -1,9 +1,28 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../../core/money/money.dart';
 import '../../../../core/money/money_formatter.dart';
 import '../../../../domain/insurance/entity/commercial_insurance.dart';
 import '../../../../domain/insurance/entity/insured_person.dart';
 import '../../../../domain/insurance/entity/social_insurance.dart';
 import '../../../../domain/insurance/valobj/insurance_enums.dart';
+
+Map<Currency, Money> sumCoverageAmountsByCurrency(
+  Iterable<CommercialInsurance> insurances, {
+  bool countPerMember = false,
+}) {
+  final totals = <Currency, Money>{};
+  for (final insurance in insurances) {
+    final amount = insurance.coverageAmount?.amount;
+    if (amount == null) continue;
+    final count = countPerMember ? insurance.insuredPersonIds.length : 1;
+    var total = totals[amount.currency] ?? Money.zero(amount.currency);
+    for (var index = 0; index < count; index++) {
+      total += amount;
+    }
+    totals[amount.currency] = total;
+  }
+  return Map.unmodifiable(totals);
+}
 
 class InsuranceMemberListItem {
   const InsuranceMemberListItem({
@@ -64,7 +83,7 @@ class InsuranceOverview {
     required this.commercialInsurances,
     required this.activePolicyCount,
     required this.coveredMemberCount,
-    required this.coverageAmountTotal,
+    required this.coverageAmountsByCurrency,
   });
 
   final List<InsuranceMemberListItem> members;
@@ -73,7 +92,7 @@ class InsuranceOverview {
   final int coveredMemberCount;
 
   /// 每名被保险人的在保障保单保额之和；共享保单会按成员分别累计。
-  final Money coverageAmountTotal;
+  final Map<Currency, Money> coverageAmountsByCurrency;
 }
 
 class MemberCoverageOverview {
@@ -95,14 +114,12 @@ class MemberCoverageOverview {
       .where((insurance) => _isInForce(insurance.statusAt(asOf)))
       .length;
 
-  Money get activeCoverageAmountTotal {
-    var total = Money.zero();
-    for (final insurance in commercialInsurances) {
-      if (!_isInForce(insurance.statusAt(asOf))) continue;
-      total += insurance.coverageAmount?.amount ?? Money.zero();
-    }
-    return total;
-  }
+  Map<Currency, Money> get activeCoverageAmountsByCurrency =>
+      sumCoverageAmountsByCurrency(
+        commercialInsurances.where(
+          (insurance) => _isInForce(insurance.statusAt(asOf)),
+        ),
+      );
 
   List<InsuranceListItem> get items => [
     for (final insurance in commercialInsurances)

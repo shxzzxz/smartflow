@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/valobj/bill_enums.dart';
@@ -33,23 +34,29 @@ void main() {
       );
 
       final byId = _byId(review.allocations);
-      expect(byId['installment']!.allocated.fee, const Money(minorUnits: 20));
-      expect(byId['consumption']!.allocated.fee, const Money(minorUnits: 10));
+      expect(
+        byId['installment']!.allocated.fee,
+        const Money(minorUnits: 20, currency: Currency.cny),
+      );
+      expect(
+        byId['consumption']!.allocated.fee,
+        const Money(minorUnits: 10, currency: Currency.cny),
+      );
       expect(
         byId['installment']!.allocated.interest,
-        const Money(minorUnits: 40),
+        const Money(minorUnits: 40, currency: Currency.cny),
       );
       expect(
         byId['consumption']!.allocated.interest,
-        const Money(minorUnits: 10),
+        const Money(minorUnits: 10, currency: Currency.cny),
       );
       expect(
         byId['installment']!.allocated.principal,
-        const Money(minorUnits: 90),
+        const Money(minorUnits: 90, currency: Currency.cny),
       );
       expect(
         byId['consumption']!.allocated.principal,
-        const Money(minorUnits: 10),
+        const Money(minorUnits: 10, currency: Currency.cny),
       );
       expect(review.hasOverAllocation, false);
     },
@@ -69,9 +76,15 @@ void main() {
     );
 
     final byId = _byId(review.allocations);
-    expect(byId['a']!.allocated.principal, const Money(minorUnits: 51));
-    expect(byId['b']!.allocated.principal, const Money(minorUnits: 50));
-    expect(review.unallocated.principal, Money.zero());
+    expect(
+      byId['a']!.allocated.principal,
+      const Money(minorUnits: 51, currency: Currency.cny),
+    );
+    expect(
+      byId['b']!.allocated.principal,
+      const Money(minorUnits: 50, currency: Currency.cny),
+    );
+    expect(review.unallocated.principal, Money.zero(Currency.cny));
   });
 
   test('equal suggestion does not over-distribute tiny amounts', () {
@@ -89,10 +102,19 @@ void main() {
     );
 
     final byId = _byId(review.allocations);
-    expect(byId['a']!.allocated.principal, const Money(minorUnits: 1));
-    expect(byId['b']!.allocated.principal, const Money(minorUnits: 1));
+    expect(
+      byId['a']!.allocated.principal,
+      const Money(minorUnits: 1, currency: Currency.cny),
+    );
+    expect(
+      byId['b']!.allocated.principal,
+      const Money(minorUnits: 1, currency: Currency.cny),
+    );
     expect(byId.containsKey('c'), false);
-    expect(review.totalAllocated.principal, const Money(minorUnits: 2));
+    expect(
+      review.totalAllocated.principal,
+      const Money(minorUnits: 2, currency: Currency.cny),
+    );
   });
 
   test(
@@ -110,8 +132,14 @@ void main() {
         amount: _breakdown(principal: 500),
       );
 
-      expect(review.totalAllocated.principal, const Money(minorUnits: 150));
-      expect(review.unallocated.principal, const Money(minorUnits: 350));
+      expect(
+        review.totalAllocated.principal,
+        const Money(minorUnits: 150, currency: Currency.cny),
+      );
+      expect(
+        review.unallocated.principal,
+        const Money(minorUnits: 350, currency: Currency.cny),
+      );
       expect(review.hasOverAllocation, false);
     },
   );
@@ -128,10 +156,10 @@ void main() {
         BillRepaymentAllocationDraft(
           billItemId: 'a',
           allocated: const RepaymentAmountBreakdown(
-            principal: Money(minorUnits: 120),
-            interest: Money(minorUnits: 0),
-            fee: Money(minorUnits: 0),
-            discount: Money(minorUnits: 0),
+            principal: Money(minorUnits: 120, currency: Currency.cny),
+            interest: Money(minorUnits: 0, currency: Currency.cny),
+            fee: Money(minorUnits: 0, currency: Currency.cny),
+            discount: Money(minorUnits: 0, currency: Currency.cny),
           ),
         ),
       ],
@@ -139,7 +167,7 @@ void main() {
 
     expect(
       review.allocations.single.allocated.principal,
-      const Money(minorUnits: 120),
+      const Money(minorUnits: 120, currency: Currency.cny),
     );
     expect(review.hasOverAllocation, true);
     expect(review.warningMessage, isNotNull);
@@ -152,7 +180,12 @@ BillRepaymentAllocationLine _line(
   int principal = 0,
   int interest = 0,
   int fee = 0,
-  RepaymentAmountBreakdown alreadyAllocated = RepaymentAmountBreakdown.zero,
+  RepaymentAmountBreakdown alreadyAllocated = const RepaymentAmountBreakdown(
+    principal: Money(minorUnits: 0, currency: Currency.cny),
+    interest: Money(minorUnits: 0, currency: Currency.cny),
+    fee: Money(minorUnits: 0, currency: Currency.cny),
+    discount: Money(minorUnits: 0, currency: Currency.cny),
+  ),
 }) {
   return BillRepaymentAllocationLine(
     billItemId: id,
@@ -177,9 +210,9 @@ RepaymentAmountBreakdown _breakdown({
   int discount = 0,
 }) {
   return RepaymentAmountBreakdown(
-    principal: Money(minorUnits: principal),
-    interest: Money(minorUnits: interest),
-    fee: Money(minorUnits: fee),
-    discount: Money(minorUnits: discount),
+    principal: Money(minorUnits: principal, currency: Currency.cny),
+    interest: Money(minorUnits: interest, currency: Currency.cny),
+    fee: Money(minorUnits: fee, currency: Currency.cny),
+    discount: Money(minorUnits: discount, currency: Currency.cny),
   );
 }

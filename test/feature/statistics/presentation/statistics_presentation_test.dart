@@ -12,14 +12,14 @@ void main() {
         from: DateTime(2026, 1, 1),
         until: DateTime(2026, 1, 4),
         cashflow: const CashflowSummary(
-          income: Money(minorUnits: 2000),
-          expense: Money(minorUnits: 700),
+          income: Money(minorUnits: 2000, currency: Currency.cny),
+          expense: Money(minorUnits: 700, currency: Currency.cny),
         ),
         dailySummaries: [
           DailyCashflowSummary(
             date: DateTime(2026, 1, 2),
-            income: const Money(minorUnits: 2000),
-            expense: const Money(minorUnits: 700),
+            income: const Money(minorUnits: 2000, currency: Currency.cny),
+            expense: const Money(minorUnits: 700, currency: Currency.cny),
           ),
         ],
         categories: const [],
@@ -43,14 +43,14 @@ void main() {
       from: DateTime(2026, 1, 1),
       until: DateTime(2026, 1, 4),
       cashflow: const CashflowSummary(
-        income: Money(minorUnits: 2000),
-        expense: Money(minorUnits: 900),
+        income: Money(minorUnits: 2000, currency: Currency.cny),
+        expense: Money(minorUnits: 900, currency: Currency.cny),
       ),
       dailySummaries: [
         DailyCashflowSummary(
           date: DateTime(2026, 1, 2),
-          income: const Money(minorUnits: 2000),
-          expense: const Money(minorUnits: 900),
+          income: const Money(minorUnits: 2000, currency: Currency.cny),
+          expense: const Money(minorUnits: 900, currency: Currency.cny),
         ),
       ],
       categories: [
@@ -59,14 +59,14 @@ void main() {
           name: '餐饮',
           iconKey: null,
           accountType: AccountType.expense,
-          total: const Money(minorUnits: 900),
+          total: const Money(minorUnits: 900, currency: Currency.cny),
           items: const [
             CategoryMetricItem(
               id: 'food',
               name: '餐饮',
               iconKey: null,
               isUnsubdivided: true,
-              amount: Money(minorUnits: 900),
+              amount: Money(minorUnits: 900, currency: Currency.cny),
             ),
           ],
         ),
@@ -77,14 +77,14 @@ void main() {
         from: DateTime(2025, 12, 1),
         until: DateTime(2025, 12, 4),
         cashflow: const CashflowSummary(
-          income: Money(minorUnits: 1000),
-          expense: Money(minorUnits: 500),
+          income: Money(minorUnits: 1000, currency: Currency.cny),
+          expense: Money(minorUnits: 500, currency: Currency.cny),
         ),
         dailySummaries: [
           DailyCashflowSummary(
             date: DateTime(2025, 12, 2),
-            income: const Money(minorUnits: 1000),
-            expense: const Money(minorUnits: 500),
+            income: const Money(minorUnits: 1000, currency: Currency.cny),
+            expense: const Money(minorUnits: 500, currency: Currency.cny),
           ),
         ],
         categories: [
@@ -93,14 +93,14 @@ void main() {
             name: '餐饮',
             iconKey: null,
             accountType: AccountType.expense,
-            total: const Money(minorUnits: 500),
+            total: const Money(minorUnits: 500, currency: Currency.cny),
             items: const [
               CategoryMetricItem(
                 id: 'food',
                 name: '餐饮',
                 iconKey: null,
                 isUnsubdivided: true,
-                amount: Money(minorUnits: 500),
+                amount: Money(minorUnits: 500, currency: Currency.cny),
               ),
             ],
           ),
@@ -137,13 +137,13 @@ void main() {
     final buckets = buildStatisticsCashflowBuckets([
       DailyCashflowSummary(
         date: DateTime(2026, 1, 1),
-        income: const Money(minorUnits: 0),
-        expense: const Money(minorUnits: 0),
+        income: const Money(minorUnits: 0, currency: Currency.cny),
+        expense: const Money(minorUnits: 0, currency: Currency.cny),
       ),
       DailyCashflowSummary(
         date: DateTime(2026, 1, 2),
-        income: const Money(minorUnits: 2000),
-        expense: const Money(minorUnits: 700),
+        income: const Money(minorUnits: 2000, currency: Currency.cny),
+        expense: const Money(minorUnits: 700, currency: Currency.cny),
       ),
     ]);
 
@@ -158,18 +158,18 @@ void main() {
     final buckets = buildStatisticsCashflowBuckets([
       DailyCashflowSummary(
         date: DateTime(2026, 1, 1),
-        income: const Money(minorUnits: 1000),
-        expense: const Money(minorUnits: 200),
+        income: const Money(minorUnits: 1000, currency: Currency.cny),
+        expense: const Money(minorUnits: 200, currency: Currency.cny),
       ),
       DailyCashflowSummary(
         date: DateTime(2026, 1, 31),
-        income: const Money(minorUnits: 500),
-        expense: const Money(minorUnits: 300),
+        income: const Money(minorUnits: 500, currency: Currency.cny),
+        expense: const Money(minorUnits: 300, currency: Currency.cny),
       ),
       DailyCashflowSummary(
         date: DateTime(2026, 2, 1),
-        income: const Money(minorUnits: 800),
-        expense: const Money(minorUnits: 100),
+        income: const Money(minorUnits: 800, currency: Currency.cny),
+        expense: const Money(minorUnits: 100, currency: Currency.cny),
       ),
     ], grouping: StatisticsTimeGrouping.month);
 
@@ -184,18 +184,18 @@ void main() {
     final buckets = buildStatisticsCashflowBuckets([
       DailyCashflowSummary(
         date: DateTime(2026, 1, 1),
-        income: const Money(minorUnits: 1000),
-        expense: const Money(minorUnits: 0),
+        income: const Money(minorUnits: 1000, currency: Currency.cny),
+        expense: const Money(minorUnits: 0, currency: Currency.cny),
       ),
       DailyCashflowSummary(
         date: DateTime(2026, 1, 7),
-        income: const Money(minorUnits: 0),
-        expense: const Money(minorUnits: 300),
+        income: const Money(minorUnits: 0, currency: Currency.cny),
+        expense: const Money(minorUnits: 300, currency: Currency.cny),
       ),
       DailyCashflowSummary(
         date: DateTime(2026, 1, 8),
-        income: const Money(minorUnits: 200),
-        expense: const Money(minorUnits: 50),
+        income: const Money(minorUnits: 200, currency: Currency.cny),
+        expense: const Money(minorUnits: 50, currency: Currency.cny),
       ),
     ], grouping: StatisticsTimeGrouping.week);
 
@@ -210,8 +210,8 @@ void main() {
     final buckets = buildStatisticsCashflowBuckets([
       DailyCashflowSummary(
         date: DateTime(2026, 1, 8),
-        income: const Money(minorUnits: 200),
-        expense: const Money(minorUnits: 50),
+        income: const Money(minorUnits: 200, currency: Currency.cny),
+        expense: const Money(minorUnits: 50, currency: Currency.cny),
       ),
     ], grouping: StatisticsTimeGrouping.week);
 
@@ -222,13 +222,13 @@ void main() {
     final buckets = buildStatisticsCashflowBuckets([
       DailyCashflowSummary(
         date: DateTime(2025, 12, 31),
-        income: const Money(minorUnits: 100),
-        expense: const Money(minorUnits: 0),
+        income: const Money(minorUnits: 100, currency: Currency.cny),
+        expense: const Money(minorUnits: 0, currency: Currency.cny),
       ),
       DailyCashflowSummary(
         date: DateTime(2026, 1, 7),
-        income: const Money(minorUnits: 200),
-        expense: const Money(minorUnits: 0),
+        income: const Money(minorUnits: 200, currency: Currency.cny),
+        expense: const Money(minorUnits: 0, currency: Currency.cny),
       ),
     ], grouping: StatisticsTimeGrouping.week);
 
@@ -239,13 +239,13 @@ void main() {
     final buckets = buildStatisticsCashflowBuckets([
       DailyCashflowSummary(
         date: DateTime(2025, 12, 31),
-        income: const Money(minorUnits: 100),
-        expense: const Money(minorUnits: 0),
+        income: const Money(minorUnits: 100, currency: Currency.cny),
+        expense: const Money(minorUnits: 0, currency: Currency.cny),
       ),
       DailyCashflowSummary(
         date: DateTime(2026, 1, 1),
-        income: const Money(minorUnits: 200),
-        expense: const Money(minorUnits: 0),
+        income: const Money(minorUnits: 200, currency: Currency.cny),
+        expense: const Money(minorUnits: 0, currency: Currency.cny),
       ),
     ], grouping: StatisticsTimeGrouping.month);
 
@@ -262,23 +262,23 @@ void main() {
     final buckets = buildStatisticsBalanceTrendBuckets([
       BalanceTrendPoint(
         date: DateTime(2026, 1, 1),
-        assets: const Money(minorUnits: 1000),
-        liabilities: const Money(minorUnits: 200),
+        assets: const Money(minorUnits: 1000, currency: Currency.cny),
+        liabilities: const Money(minorUnits: 200, currency: Currency.cny),
       ),
       BalanceTrendPoint(
         date: DateTime(2026, 1, 2),
-        assets: const Money(minorUnits: 1100),
-        liabilities: const Money(minorUnits: 200),
+        assets: const Money(minorUnits: 1100, currency: Currency.cny),
+        liabilities: const Money(minorUnits: 200, currency: Currency.cny),
       ),
       BalanceTrendPoint(
         date: DateTime(2026, 2, 1),
-        assets: const Money(minorUnits: 1500),
-        liabilities: const Money(minorUnits: 300),
+        assets: const Money(minorUnits: 1500, currency: Currency.cny),
+        liabilities: const Money(minorUnits: 300, currency: Currency.cny),
       ),
       BalanceTrendPoint(
         date: DateTime(2026, 3, 1),
-        assets: const Money(minorUnits: 1200),
-        liabilities: const Money(minorUnits: 400),
+        assets: const Money(minorUnits: 1200, currency: Currency.cny),
+        liabilities: const Money(minorUnits: 400, currency: Currency.cny),
       ),
     ], grouping: StatisticsTimeGrouping.month);
 
@@ -297,21 +297,21 @@ void main() {
       id: 'food',
       title: '餐饮',
       accountType: AccountType.expense,
-      amount: Money(minorUnits: 1000),
+      amount: Money(minorUnits: 1000, currency: Currency.cny),
       progress: 1,
       children: [
         StatisticsBreakdownItem(
           id: 'dining',
           title: '聚餐',
           accountType: AccountType.expense,
-          amount: Money(minorUnits: 750),
+          amount: Money(minorUnits: 750, currency: Currency.cny),
           progress: 1,
         ),
         StatisticsBreakdownItem(
           id: 'snack',
           title: '零食',
           accountType: AccountType.expense,
-          amount: Money(minorUnits: 250),
+          amount: Money(minorUnits: 250, currency: Currency.cny),
           progress: .33,
         ),
       ],
@@ -328,14 +328,14 @@ void main() {
       id: 'refund',
       title: '退款后分类',
       accountType: AccountType.expense,
-      amount: Money(minorUnits: -200),
+      amount: Money(minorUnits: -200, currency: Currency.cny),
       progress: 0,
     );
     const food = StatisticsBreakdownItem(
       id: 'food',
       title: '餐饮',
       accountType: AccountType.expense,
-      amount: Money(minorUnits: 800),
+      amount: Money(minorUnits: 800, currency: Currency.cny),
       progress: 1,
     );
 
@@ -355,6 +355,7 @@ void main() {
         accountType: AccountType.expense,
         amount: Money(
           minorUnits: children.fold(0, (sum, c) => sum + c.amount.minorUnits),
+          currency: Currency.cny,
         ),
         progress: 1,
         children: children,
@@ -366,7 +367,7 @@ void main() {
         id: id,
         title: id,
         accountType: AccountType.expense,
-        amount: Money(minorUnits: minor),
+        amount: Money(minorUnits: minor, currency: Currency.cny),
         progress: progress,
       );
     }
@@ -414,7 +415,7 @@ void main() {
           id: 'c$i',
           title: '分类$i',
           accountType: AccountType.expense,
-          amount: Money(minorUnits: 100),
+          amount: Money(minorUnits: 100, currency: Currency.cny),
           progress: 0,
         ),
     ];
@@ -429,15 +430,15 @@ void main() {
     final kpis = buildStatisticsCashflowKpis([
       DailyCashflowSummary(
         date: DateTime(2026, 1, 1),
-        income: const Money(minorUnits: 3000),
-        expense: const Money(minorUnits: 1000),
+        income: const Money(minorUnits: 3000, currency: Currency.cny),
+        expense: const Money(minorUnits: 1000, currency: Currency.cny),
       ),
       DailyCashflowSummary(
         date: DateTime(2026, 1, 2),
-        income: const Money(minorUnits: 0),
-        expense: const Money(minorUnits: 500),
+        income: const Money(minorUnits: 0, currency: Currency.cny),
+        expense: const Money(minorUnits: 500, currency: Currency.cny),
       ),
-    ]);
+    ], currency: Currency.cny);
 
     expect(kpis.dailyAverageExpense.minorUnits, 750);
     expect(kpis.dailyAverageIncome.minorUnits, 1500);
@@ -449,18 +450,18 @@ void main() {
     final buckets = buildStatisticsWeekdayExpenseBuckets([
       DailyCashflowSummary(
         date: DateTime(2026, 1, 5),
-        income: const Money(minorUnits: 0),
-        expense: const Money(minorUnits: 1000),
+        income: const Money(minorUnits: 0, currency: Currency.cny),
+        expense: const Money(minorUnits: 1000, currency: Currency.cny),
       ),
       DailyCashflowSummary(
         date: DateTime(2026, 1, 12),
-        income: const Money(minorUnits: 0),
-        expense: const Money(minorUnits: 500),
+        income: const Money(minorUnits: 0, currency: Currency.cny),
+        expense: const Money(minorUnits: 500, currency: Currency.cny),
       ),
       DailyCashflowSummary(
         date: DateTime(2026, 1, 6),
-        income: const Money(minorUnits: 0),
-        expense: const Money(minorUnits: 300),
+        income: const Money(minorUnits: 0, currency: Currency.cny),
+        expense: const Money(minorUnits: 300, currency: Currency.cny),
       ),
     ]);
 

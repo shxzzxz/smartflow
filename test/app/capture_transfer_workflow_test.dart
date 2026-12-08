@@ -72,7 +72,7 @@ void main() {
         id: 'telecom-category',
         name: '充值缴费',
         type: AccountType.expense,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       );
       final accounts = _AccountQuery([
         _account('usd-fund', fund.name, currency: Currency.usd),
@@ -183,7 +183,7 @@ void main() {
       expect(saved.categoryAllocations.single.accountId, category.id);
       expect(saved.settlementAllocations.single.accountId, fund.id);
       expect(saved.note, note);
-      expect(saved.amount, Money.parse('18.00'));
+      expect(saved.amount, Money.parse('18.00', currency: Currency.cny));
       expect(find.text('识别虚构截图'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -328,7 +328,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(posting.commands, hasLength(1));
         final saved = posting.commands.single;
-        expect(saved.amount, Money.parse('400.25'));
+        expect(saved.amount, Money.parse('400.25', currency: Currency.cny));
         expect(saved.occurredAt, completed ? _transferTime : _captureTime);
         expect(saved.note, '虚构转账备注');
         expect(saved.outgoingAllocations.single.accountId, source.id);

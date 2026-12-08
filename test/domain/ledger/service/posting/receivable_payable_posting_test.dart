@@ -21,7 +21,7 @@ void main() {
     final transaction = engine.createLending(
       LendingInstruction(
         bookingRates: testBookingRates(),
-        amount: Money.parse('200'),
+        amount: Money.parse('200', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'fund',
         occurredAt: DateTime(2026, 8, 20),
@@ -29,7 +29,10 @@ void main() {
     );
 
     expect(transaction.businessPurpose, BusinessPurpose.lending);
-    expect(transaction.primaryAmount, Money.parse('200'));
+    expect(
+      transaction.primaryAmount,
+      Money.parse('200', currency: Currency.cny),
+    );
     expect(transaction.isExcludedFromBudget, isFalse);
     expect(transaction.lines.map((line) => line.role), [
       TransactionRole.receivable,
@@ -68,7 +71,7 @@ void main() {
         rewritten.primaryAmount,
         Money.parse('10', currency: Currency.usd),
       );
-      expect(rewritten.baseAmount, Money.parse('70'));
+      expect(rewritten.baseAmount, Money.parse('70', currency: Currency.cny));
       expect(entriesAreBalanced(rewritten.entries), isTrue);
     },
   );
@@ -77,15 +80,18 @@ void main() {
     final transaction = engine.createReceivableCollection(
       ReceivableCollectionInstruction(
         bookingRates: testBookingRates(),
-        principal: Money.parse('80'),
-        interest: Money.parse('5'),
+        principal: Money.parse('80', currency: Currency.cny),
+        interest: Money.parse('5', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'fund',
         occurredAt: DateTime(2026, 8, 20),
       ),
       systemAccountIds: const {SystemKey.interestIncome: 'interest-income'},
     );
-    expect(transaction.primaryAmount, Money.parse('85'));
+    expect(
+      transaction.primaryAmount,
+      Money.parse('85', currency: Currency.cny),
+    );
     expect(transaction.isExcludedFromBudget, isFalse);
     expect(transaction.lines.map((line) => line.role), [
       TransactionRole.receivable,
@@ -97,7 +103,7 @@ void main() {
     final withoutInterest = engine.createReceivableCollection(
       ReceivableCollectionInstruction(
         bookingRates: testBookingRates(),
-        principal: Money.parse('80'),
+        principal: Money.parse('80', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'fund',
         occurredAt: DateTime(2026, 8, 20),
@@ -111,8 +117,8 @@ void main() {
     final transaction = engine.createReceivableCollection(
       ReceivableCollectionInstruction(
         bookingRates: testBookingRates(),
-        principal: Money.parse('50'),
-        interest: Money.parse('50'),
+        principal: Money.parse('50', currency: Currency.cny),
+        interest: Money.parse('50', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'fund',
         occurredAt: DateTime(2026, 8, 20),
@@ -129,15 +135,15 @@ void main() {
 
     expect(resolved.receivableAccountId, 'receivable');
     expect(resolved.receiveAccountId, 'fund');
-    expect(resolved.principal, Money.parse('50'));
-    expect(resolved.interest, Money.parse('50'));
+    expect(resolved.principal, Money.parse('50', currency: Currency.cny));
+    expect(resolved.interest, Money.parse('50', currency: Currency.cny));
   });
 
   test('bad debt and debt relief use expense and income counterparts', () {
     final badDebt = engine.createBadDebt(
       BadDebtInstruction(
         bookingRates: testBookingRates(),
-        amount: Money.parse('20'),
+        amount: Money.parse('20', currency: Currency.cny),
         receivableAccountId: 'receivable',
         occurredAt: DateTime(2026, 8, 20),
       ),
@@ -146,7 +152,7 @@ void main() {
     final relief = engine.createDebtRelief(
       DebtReliefInstruction(
         bookingRates: testBookingRates(),
-        amount: Money.parse('30'),
+        amount: Money.parse('30', currency: Currency.cny),
         liabilityAccountId: 'payable',
         occurredAt: DateTime(2026, 8, 20),
       ),
@@ -165,7 +171,7 @@ void main() {
     final badDebt = engine.createBadDebt(
       BadDebtInstruction(
         bookingRates: testBookingRates(),
-        amount: Money.parse('20'),
+        amount: Money.parse('20', currency: Currency.cny),
         receivableAccountId: 'receivable',
         occurredAt: DateTime(2026, 8, 20),
       ),
@@ -183,7 +189,7 @@ void main() {
     final relief = engine.createDebtRelief(
       DebtReliefInstruction(
         bookingRates: testBookingRates(),
-        amount: Money.parse('30'),
+        amount: Money.parse('30', currency: Currency.cny),
         liabilityAccountId: 'payable',
         occurredAt: DateTime(2026, 8, 20),
       ),

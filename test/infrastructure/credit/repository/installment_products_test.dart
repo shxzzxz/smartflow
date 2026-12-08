@@ -209,7 +209,9 @@ void main() {
       final finalStage = loaded.stageTerms.repayments.last;
       expect(
         finalStage.installmentAmount,
-        const EqualInstallmentAmount.fixed(Money(minorUnits: 6000)),
+        const EqualInstallmentAmount.fixed(
+          Money(minorUnits: 6000, currency: Currency.cny),
+        ),
       );
       expect(loaded.stageTerms.dayCount, DayCountConvention.thirty365);
       expect(loaded.stageTerms.rounding, RoundingMode.halfEven);
@@ -222,7 +224,10 @@ void main() {
               principalReductions: [
                 PrincipalReduction(
                   date: loaded.borrowingDate,
-                  principal: const Money(minorUnits: 1000),
+                  principal: const Money(
+                    minorUnits: 1000,
+                    currency: Currency.cny,
+                  ),
                 ),
               ],
             ),
@@ -242,7 +247,10 @@ void main() {
               principalReductions: [
                 PrincipalReduction(
                   date: restored.borrowingDate,
-                  principal: const Money(minorUnits: 1000),
+                  principal: const Money(
+                    minorUnits: 1000,
+                    currency: Currency.cny,
+                  ),
                 ),
               ],
             ),
@@ -351,6 +359,7 @@ InstallmentOriginationResult _loan() {
             ppm: 10000,
             period: InterestRatePeriod.annual,
           ),
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ),
       InstallmentContractStage(
@@ -368,8 +377,9 @@ InstallmentOriginationResult _loan() {
             period: InterestRatePeriod.annual,
           ),
           installmentAmount: const EqualInstallmentAmount.fixed(
-            Money(minorUnits: 6000),
+            Money(minorUnits: 6000, currency: Currency.cny),
           ),
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ),
     ],
@@ -380,7 +390,7 @@ InstallmentOriginationResult _loan() {
     createdAt: DateTime(2026),
     newScheduleId: () => 's${id++}',
     terms: InstallmentOriginationTerms(
-      principal: const Money(minorUnits: 10000),
+      principal: const Money(minorUnits: 10000, currency: Currency.cny),
       borrowingDate: DateTime(2026),
       stageTerms: stages,
     ),

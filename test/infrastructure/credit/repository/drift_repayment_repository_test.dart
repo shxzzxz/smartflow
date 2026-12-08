@@ -92,8 +92,14 @@ void main() {
       final byId = await repository.findRepayment('repayment-1');
       expect(byId, isNotNull);
       expect(byId!.repaymentType, RepaymentType.bill);
-      expect(byId.totalAllocated().principal, const Money(minorUnits: 1500));
-      expect(byId.totalAllocated().discount, const Money(minorUnits: 20));
+      expect(
+        byId.totalAllocated().principal,
+        const Money(minorUnits: 1500, currency: Currency.cny),
+      );
+      expect(
+        byId.totalAllocated().discount,
+        const Money(minorUnits: 20, currency: Currency.cny),
+      );
 
       final byRoot = await repository.findByTransaction('tx-root-1');
       expect(byRoot?.id, 'repayment-1');
@@ -109,7 +115,7 @@ void main() {
       );
       expect(
         billItemAllocations.single.allocated.fee,
-        const Money(minorUnits: 50),
+        const Money(minorUnits: 50, currency: Currency.cny),
       );
 
       final aggregated = await repository.aggregateItemsByBillItemIds([
@@ -121,19 +127,19 @@ void main() {
       expect(
         aggregated['bill-item-1'],
         const RepaymentAmountBreakdown(
-          principal: Money(minorUnits: 1000),
-          interest: Money(minorUnits: 100),
-          fee: Money(minorUnits: 0),
-          discount: Money(minorUnits: 0),
+          principal: Money(minorUnits: 1000, currency: Currency.cny),
+          interest: Money(minorUnits: 100, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
         ),
       );
       expect(
         aggregated['bill-item-2'],
         const RepaymentAmountBreakdown(
-          principal: Money(minorUnits: 500),
-          interest: Money(minorUnits: 0),
-          fee: Money(minorUnits: 50),
-          discount: Money(minorUnits: 20),
+          principal: Money(minorUnits: 500, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 50, currency: Currency.cny),
+          discount: Money(minorUnits: 20, currency: Currency.cny),
         ),
       );
     });
@@ -304,7 +310,10 @@ void main() {
 
       final replaced = await repository.findRepayment('repayment-1');
       expect(replaced!.items.map((item) => item.id), ['item-2']);
-      expect(replaced.totalAllocated().principal, const Money(minorUnits: 300));
+      expect(
+        replaced.totalAllocated().principal,
+        const Money(minorUnits: 300, currency: Currency.cny),
+      );
 
       await repository.deleteRepayment('repayment-1');
 
@@ -402,11 +411,11 @@ void main() {
       expect(result.single.repaymentDate, DateTime(2026, 2, 5));
       expect(
         result.single.totalAllocated().interest,
-        const Money(minorUnits: 50),
+        const Money(minorUnits: 50, currency: Currency.cny),
       );
       expect(
         result.single.totalAllocated().principal,
-        const Money(minorUnits: 1000),
+        const Money(minorUnits: 1000, currency: Currency.cny),
       );
       expect(result.single.items.map((item) => item.billItemId), [
         'bill-item-1',

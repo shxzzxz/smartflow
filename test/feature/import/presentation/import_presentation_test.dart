@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/intake/intake_import_api.dart';
@@ -17,7 +18,7 @@ void main() {
     final group = ImportTransactionGroupDraft(
       topLevel: ImportTransferDraft(
         bookingRates: testBookingRates(),
-        amount: Money.parse('10.00'),
+        amount: Money.parse('10.00', currency: Currency.cny),
         fromAccount: const ImportAccountReference.source(
           sourceEntityKey: 'account:cash',
           displayName: '现金',
@@ -289,7 +290,7 @@ void main() {
     final group = ImportTransactionGroupDraft(
       topLevel: ImportExpenseDraft(
         bookingRates: testBookingRates(),
-        amount: Money.parse('10.00'),
+        amount: Money.parse('10.00', currency: Currency.cny),
         paidFrom: const ImportAccountReference.source(
           sourceEntityKey: 'review:missing:account:bill:2:account',
           displayName: '缺失账户',
@@ -391,7 +392,7 @@ ImportPlanReview _previewReview({
   final group = ImportTransactionGroupDraft(
     topLevel: ImportTransferDraft(
       bookingRates: testBookingRates(),
-      amount: Money.parse('10.00'),
+      amount: Money.parse('10.00', currency: Currency.cny),
       fromAccount: const ImportAccountReference.source(
         sourceEntityKey: 'account:cash',
         displayName: '现金',

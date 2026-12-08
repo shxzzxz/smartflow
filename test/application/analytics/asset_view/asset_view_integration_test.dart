@@ -70,7 +70,7 @@ void main() {
         type: profile.accountType,
         subtype: profile.accountSubtype,
         profileKey: profile.key,
-        openingBalance: Money(minorUnits: balance),
+        openingBalance: Money(minorUnits: balance, currency: Currency.cny),
       ),
     );
     cash = await create('指定资金', AccountProfileKind.fund, 10000);
@@ -111,10 +111,13 @@ void main() {
                   .watchCurrentStatistics(view, quoteDate: DateTime(2000, 1, 1))
                   .first
               as AssetViewValuation;
-      expect(result.assets, const Money(minorUnits: 10000));
+      expect(
+        result.assets,
+        const Money(minorUnits: 10000, currency: Currency.cny),
+      );
       expect(
         result.netValueForAccounts([cash.id, other.id]),
-        const Money(minorUnits: 10000),
+        const Money(minorUnits: 10000, currency: Currency.cny),
       );
       expect(result.netValueForAccounts(view.accountIds), result.netAssets);
       expect(result.accountNetValues[other.id], Money.zero(Currency.cny));
@@ -145,14 +148,14 @@ void main() {
       final result =
           await query.watchCurrentStatistics(view, quoteDate: day).first
               as AssetViewValuation;
-      expect(result.assets, const Money(minorUnits: 2));
+      expect(result.assets, const Money(minorUnits: 2, currency: Currency.cny));
       expect(
         result.netValueForAccounts([cash.id, other.id, cash.id]),
-        const Money(minorUnits: 2),
+        const Money(minorUnits: 2, currency: Currency.cny),
       );
       expect(
         result.netValueForAccounts([debt.id]),
-        const Money(minorUnits: -5000),
+        const Money(minorUnits: -5000, currency: Currency.cny),
       );
       expect(result.netValueForAccounts(view.accountIds), result.netAssets);
     },
@@ -224,7 +227,7 @@ void main() {
       expect(missing.netValueForAccounts([cash.id]), isNull);
       expect(
         missing.netValueForAccounts([debt.id]),
-        const Money(minorUnits: -5000),
+        const Money(minorUnits: -5000, currency: Currency.cny),
       );
       final store = DriftExchangeQuoteStore(db);
       for (final price in [7, 8]) {
@@ -922,7 +925,7 @@ AssetViewAccountDraft _draft(String name, AccountProfileKind profile) =>
       transactionBookId: Book.dailyId,
       profile: profile,
       name: name,
-      openingBalance: const Money(minorUnits: 5000),
+      openingBalance: const Money(minorUnits: 5000, currency: Currency.cny),
       billingDay: 1,
       repaymentDay: 20,
     );

@@ -41,7 +41,7 @@ class InstallmentTermsEditor extends StatefulWidget {
     this.beforePlanAction,
     this.rulesEditable = true,
     this.showAdvanced = true,
-    this.currency = defaultInputCurrency,
+    required this.currency,
     super.key,
   });
   final InstallmentTermsDraft value;
@@ -493,23 +493,21 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
   }) {
     final unit = currency ?? widget.currency;
     return _DraftInput(
-    key: ValueKey('${s.id}:${field.name}'),
-    value: s.text(field),
-    label: label,
-    hint: hint,
-    enabled: enabled,
-    money: money,
-    currency: unit,
-    validator: field == StageInput.periods || field == StageInput.interval
-        ? _validatePositiveInt
-        : field == StageInput.fixedAmount
-        ? (value) => validatePositiveMoneyText(value, currency: unit)
-        : (value) => validateOptionalNonNegativeMoneyText(
-            value,
-            currency: unit,
-          ),
-    onChanged: (text) => update(s.setInput(field, text)),
-  );
+      key: ValueKey('${s.id}:${field.name}'),
+      value: s.text(field),
+      label: label,
+      hint: hint,
+      enabled: enabled,
+      money: money,
+      currency: unit,
+      validator: field == StageInput.periods || field == StageInput.interval
+          ? _validatePositiveInt
+          : field == StageInput.fixedAmount
+          ? (value) => validatePositiveMoneyText(value, currency: unit)
+          : (value) =>
+                validateOptionalNonNegativeMoneyText(value, currency: unit),
+      onChanged: (text) => update(s.setInput(field, text)),
+    );
   }
 
   Widget _date(

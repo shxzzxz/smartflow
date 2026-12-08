@@ -69,6 +69,7 @@ void main() {
                 method: InstallmentRepaymentMethod.interestFirst,
                 accrual: InterestAccrualMethod.daily,
                 rate: InterestRate(ppm: ppm, period: InterestRatePeriod.annual),
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
         ],
@@ -180,7 +181,10 @@ void main() {
             contractId: 'other',
             liabilityAccountId: 'account',
             terms: InstallmentOriginationTerms(
-              principal: const Money(minorUnits: 10000000),
+              principal: const Money(
+                minorUnits: 10000000,
+                currency: Currency.cny,
+              ),
               borrowingDate: day(8, 8),
               stageTerms: f.terms(),
             ),
@@ -906,8 +910,14 @@ void main() {
       final rows = contract.schedules;
       for (final row in rows) {
         row.reviseExpectation(
-          expectedPrincipal: const Money(minorUnits: 12345),
-          expectedInterest: const Money(minorUnits: 789),
+          expectedPrincipal: const Money(
+            minorUnits: 12345,
+            currency: Currency.cny,
+          ),
+          expectedInterest: const Money(
+            minorUnits: 789,
+            currency: Currency.cny,
+          ),
         );
       }
       await f.installments.saveAggregate(contract);
@@ -1012,8 +1022,14 @@ void main() {
       final rows = contract.schedules;
       for (final row in rows) {
         row.reviseExpectation(
-          expectedPrincipal: Money(minorUnits: row.periodNo * 100000),
-          expectedInterest: Money(minorUnits: row.periodNo * 123),
+          expectedPrincipal: Money(
+            minorUnits: row.periodNo * 100000,
+            currency: Currency.cny,
+          ),
+          expectedInterest: Money(
+            minorUnits: row.periodNo * 123,
+            currency: Currency.cny,
+          ),
         );
       }
       await f.installments.saveAggregate(contract);
@@ -1029,6 +1045,7 @@ void main() {
                     firstDate: day(month, 8),
                     count: 2,
                   ),
+                  fee: const Money(minorUnits: 0, currency: Currency.cny),
                 ),
               ),
           ],
@@ -1174,6 +1191,7 @@ class _Fixture {
             ppm: 36000,
             period: InterestRatePeriod.annual,
           ),
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ),
     ],
@@ -1209,7 +1227,10 @@ class _Fixture {
           contractId: 'loan',
           liabilityAccountId: 'account',
           terms: InstallmentOriginationTerms(
-            principal: const Money(minorUnits: 10000000),
+            principal: const Money(
+              minorUnits: 10000000,
+              currency: Currency.cny,
+            ),
             borrowingDate: day(8, 8),
             stageTerms: stageTerms ?? terms(method: method, accrual: accrual),
           ),
@@ -1230,7 +1251,7 @@ class _Fixture {
         RepaymentItem(
           id: 'prepayment-item',
           repaymentId: 'prepayment',
-          allocated: _amount(Money(minorUnits: amount)),
+          allocated: _amount(Money(minorUnits: amount, currency: Currency.cny)),
         ),
       ],
     ),
@@ -1259,6 +1280,7 @@ class _Fixture {
           status: BillItemStatus.pending,
         ),
       ],
+      currency: Currency.cny,
     );
     await bills.saveBill(bill);
     await bills.replaceBillItems(billId, bill.items);
@@ -1283,8 +1305,8 @@ class _Fixture {
 
   RepaymentAmountBreakdown _amount(Money principal) => RepaymentAmountBreakdown(
     principal: principal,
-    interest: Money.zero(),
-    fee: Money.zero(),
-    discount: Money.zero(),
+    interest: Money.zero(Currency.cny),
+    fee: Money.zero(Currency.cny),
+    discount: Money.zero(Currency.cny),
   );
 }

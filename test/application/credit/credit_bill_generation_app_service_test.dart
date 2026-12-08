@@ -57,22 +57,27 @@ void main() {
       final first = await fixture.postExpense(
         bookId: 'book-a',
         accountId: account.id,
-        amount: const Money(minorUnits: 10000),
+        amount: const Money(minorUnits: 10000, currency: Currency.cny),
         occurredAt: DateTime(2026, 6, 1),
       );
       final second = await fixture.postExpense(
         bookId: 'book-b',
         accountId: account.id,
-        amount: const Money(minorUnits: 5000),
+        amount: const Money(minorUnits: 5000, currency: Currency.cny),
         occurredAt: DateTime(2026, 6, 2),
       );
       await fixture.generation.generateDueBills(now: DateTime(2026, 6, 4));
       await fixture.generation.generateDueBills(now: DateTime(2026, 6, 6));
       final bill = (await fixture.billRepository.listBillsByAccount(account.id))
           .singleWhere(
-            (bill) => bill.expectedPrincipal == const Money(minorUnits: 15000),
+            (bill) =>
+                bill.expectedPrincipal ==
+                const Money(minorUnits: 15000, currency: Currency.cny),
           );
-      expect(bill.expectedPrincipal, const Money(minorUnits: 15000));
+      expect(
+        bill.expectedPrincipal,
+        const Money(minorUnits: 15000, currency: Currency.cny),
+      );
       await fixture.accountRepository.create(
         Account(
           id: 'bank-book-test',
@@ -81,7 +86,7 @@ void main() {
           subtype: AccountSubtype.fund,
           profileKey: 'ledger.fund',
           source: AccountSource.user,
-          balance: const Money(minorUnits: 20000),
+          balance: const Money(minorUnits: 20000, currency: Currency.cny),
         ),
       );
       final repayment = await fixture.repaymentAppService.createBillRepayment(
@@ -95,7 +100,7 @@ void main() {
                   principal: item.expectedPrincipal,
                   interest: item.expectedInterest,
                   fee: item.expectedFee,
-                  discount: Money.zero(),
+                  discount: Money.zero(Currency.cny),
                 ),
               ),
           ],
@@ -127,7 +132,7 @@ void main() {
         (await fixture.accountQueryService.findAccountById(
           account.id,
         ))!.balance,
-        Money.zero(),
+        Money.zero(Currency.cny),
       );
       expect(
         (await fixture.billRepository.findBill(bill.id))!.hasOutstandingItems,
@@ -245,7 +250,7 @@ void main() {
         await fixture.createExpenseCategory();
         await fixture.postExpense(
           accountId: account.id,
-          amount: const Money(minorUnits: 10000),
+          amount: const Money(minorUnits: 10000, currency: Currency.cny),
           occurredAt: DateTime(2026, 6, 1),
         );
         await fixture.generation.generateDueBills(now: fixture.today);
@@ -281,7 +286,7 @@ void main() {
         );
         await fixture.postExpense(
           accountId: account.id,
-          amount: const Money(minorUnits: 2000),
+          amount: const Money(minorUnits: 2000, currency: Currency.cny),
           occurredAt: DateTime(2026, 6, 2),
         );
         await fixture.creditAccountAppService.editAccount(
@@ -367,10 +372,10 @@ void main() {
             BillRepaymentAllocation(
               billItemId: installment.id,
               allocated: RepaymentAmountDto(
-                principal: Money.zero(),
-                interest: const Money(minorUnits: 1000),
-                fee: Money.zero(),
-                discount: Money.zero(),
+                principal: Money.zero(Currency.cny),
+                interest: const Money(minorUnits: 1000, currency: Currency.cny),
+                fee: Money.zero(Currency.cny),
+                discount: Money.zero(Currency.cny),
               ),
             ),
           ],
@@ -513,13 +518,13 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         await fixture.createExpenseCategory();
         final expense = await fixture.postExpense(
           accountId: account.id,
-          amount: const Money(minorUnits: 10000),
+          amount: const Money(minorUnits: 10000, currency: Currency.cny),
           occurredAt: DateTime(2026, 6, 1),
         );
         await fixture.postRefund(
           accountId: account.id,
           parentTransactionId: expense.transactionId,
-          amount: const Money(minorUnits: 3000),
+          amount: const Money(minorUnits: 3000, currency: Currency.cny),
           occurredAt: DateTime(2026, 6, 2),
         );
 
@@ -533,12 +538,12 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         expect(june.status, BillStatus.open);
         expect(
           june.items.single.expectedPrincipal,
-          const Money(minorUnits: 7000),
+          const Money(minorUnits: 7000, currency: Currency.cny),
         );
 
         await fixture.postExpense(
           accountId: account.id,
-          amount: const Money(minorUnits: 2000),
+          amount: const Money(minorUnits: 2000, currency: Currency.cny),
           occurredAt: DateTime(2026, 6, 3),
         );
         await fixture.generation.generateDueBills(now: DateTime(2026, 6, 4));
@@ -548,7 +553,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         );
         expect(
           june.items.single.expectedPrincipal,
-          const Money(minorUnits: 9000),
+          const Money(minorUnits: 9000, currency: Currency.cny),
         );
 
         await fixture.generation.refreshCurrentAndFutureBillsForAccount(
@@ -560,7 +565,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         )).singleWhere((bill) => bill.period == BillPeriod.fromInt(202606));
         expect(
           june.items.single.expectedPrincipal,
-          const Money(minorUnits: 9000),
+          const Money(minorUnits: 9000, currency: Currency.cny),
         );
       },
     );
@@ -572,7 +577,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
       await fixture.createExpenseCategory();
       await fixture.postExpense(
         accountId: account.id,
-        amount: const Money(minorUnits: 10000),
+        amount: const Money(minorUnits: 10000, currency: Currency.cny),
         occurredAt: DateTime(2026, 6, 1),
       );
 
@@ -591,10 +596,13 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
             BillRepaymentAllocation(
               billItemId: openItemId,
               allocated: RepaymentAmountDto(
-                principal: const Money(minorUnits: 10000),
-                interest: Money.zero(),
-                fee: Money.zero(),
-                discount: Money.zero(),
+                principal: const Money(
+                  minorUnits: 10000,
+                  currency: Currency.cny,
+                ),
+                interest: Money.zero(Currency.cny),
+                fee: Money.zero(Currency.cny),
+                discount: Money.zero(Currency.cny),
               ),
             ),
           ],
@@ -621,7 +629,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         await fixture.createExpenseCategory();
         await fixture.postExpense(
           accountId: account.id,
-          amount: const Money(minorUnits: 5000),
+          amount: const Money(minorUnits: 5000, currency: Currency.cny),
           occurredAt: DateTime(2026, 6, 1),
         );
 
@@ -638,10 +646,13 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
               BillRepaymentAllocation(
                 billItemId: june.items.single.id,
                 allocated: RepaymentAmountDto(
-                  principal: const Money(minorUnits: 5000),
-                  interest: Money.zero(),
-                  fee: Money.zero(),
-                  discount: Money.zero(),
+                  principal: const Money(
+                    minorUnits: 5000,
+                    currency: Currency.cny,
+                  ),
+                  interest: Money.zero(Currency.cny),
+                  fee: Money.zero(Currency.cny),
+                  discount: Money.zero(Currency.cny),
                 ),
               ),
             ],
@@ -654,7 +665,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
 
         await fixture.postExpense(
           accountId: account.id,
-          amount: const Money(minorUnits: 2000),
+          amount: const Money(minorUnits: 2000, currency: Currency.cny),
           occurredAt: DateTime(2026, 6, 2),
         );
 
@@ -663,7 +674,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         final synced = await fixture.billRepository.findBill(june.id);
         expect(
           synced!.items.single.expectedPrincipal,
-          const Money(minorUnits: 7000),
+          const Money(minorUnits: 7000, currency: Currency.cny),
         );
         expect(synced.items.single.status, BillItemStatus.partiallyPaid);
         expect(synced.status, BillStatus.billed);
@@ -679,7 +690,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         await fixture.createExpenseCategory();
         await fixture.postExpense(
           accountId: account.id,
-          amount: const Money(minorUnits: 5000),
+          amount: const Money(minorUnits: 5000, currency: Currency.cny),
           occurredAt: DateTime(2026, 6, 1),
         );
 
@@ -702,7 +713,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         expect(june.status, BillStatus.billed);
         expect(
           june.items.single.expectedPrincipal,
-          const Money(minorUnits: 5000),
+          const Money(minorUnits: 5000, currency: Currency.cny),
         );
         expect(july.status, BillStatus.open);
       },
@@ -717,7 +728,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         await fixture.createExpenseCategory();
         await fixture.postExpense(
           accountId: account.id,
-          amount: const Money(minorUnits: 5000),
+          amount: const Money(minorUnits: 5000, currency: Currency.cny),
           occurredAt: DateTime(2026, 6, 1),
         );
         await fixture.generation.generateDueBills(now: DateTime(2026, 6, 4));
@@ -734,10 +745,13 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
                   BillRepaymentAllocation(
                     billItemId: june.items.single.id,
                     allocated: RepaymentAmountDto(
-                      principal: const Money(minorUnits: 5000),
-                      interest: Money.zero(),
-                      fee: Money.zero(),
-                      discount: Money.zero(),
+                      principal: const Money(
+                        minorUnits: 5000,
+                        currency: Currency.cny,
+                      ),
+                      interest: Money.zero(Currency.cny),
+                      fee: Money.zero(Currency.cny),
+                      discount: Money.zero(Currency.cny),
                     ),
                   ),
                 ],
@@ -747,6 +761,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
                   firstDate: DateTime(2026, 7, 25),
                   method: InstallmentRepaymentMethod.equalPrincipal,
                   accrual: InterestAccrualMethod.daily,
+                  currency: Currency.cny,
                 ),
               ),
             );
@@ -765,7 +780,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         expect(installmentItem.contractId, result.contractId);
         expect(
           installmentItem.expectedPrincipal,
-          const Money(minorUnits: 5000),
+          const Money(minorUnits: 5000, currency: Currency.cny),
         );
         expect(installmentItem.repaymentDate, DateTime(2026, 7, 25));
       },
@@ -782,14 +797,14 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
           type: AccountType.asset,
           subtype: AccountSubtype.fund,
           profileKey: 'ledger.fund',
-          balance: Money.zero(),
+          balance: Money.zero(Currency.cny),
           source: AccountSource.user,
         ),
       );
       await fixture.postingAppService.createBorrowing(
         CreateBorrowingCommand(
           bookingRates: testBookingRates(),
-          amount: const Money(minorUnits: 50000),
+          amount: const Money(minorUnits: 50000, currency: Currency.cny),
           liabilityAccountId: account.id,
           receiveAccountId: 'asset-cash',
           occurredAt: DateTime(2026, 6, 1),
@@ -803,7 +818,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
         (bill) => bill.period == BillPeriod.fromInt(202606),
       );
       expect(june.items.single.itemType, BillItemType.consumption);
-      expect(june.items.single.expectedPrincipal, Money.zero());
+      expect(june.items.single.expectedPrincipal, Money.zero(Currency.cny));
       expect(june.items.single.status, BillItemStatus.paid);
     });
 
@@ -820,9 +835,15 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
             contractId: contractId,
             periodNo: 1,
             expectedRepaymentDate: DateTime(2026, 7, 1),
-            expectedPrincipal: const Money(minorUnits: 60000),
-            expectedInterest: const Money(minorUnits: 1000),
-            expectedFee: Money.zero(),
+            expectedPrincipal: const Money(
+              minorUnits: 60000,
+              currency: Currency.cny,
+            ),
+            expectedInterest: const Money(
+              minorUnits: 1000,
+              currency: Currency.cny,
+            ),
+            expectedFee: Money.zero(Currency.cny),
             status: InstallmentScheduleStatus.pending,
             createdAt: DateTime(2026, 6, 1),
           ),
@@ -831,9 +852,15 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
             contractId: contractId,
             periodNo: 2,
             expectedRepaymentDate: DateTime(2026, 8, 1),
-            expectedPrincipal: const Money(minorUnits: 0),
-            expectedInterest: const Money(minorUnits: 0),
-            expectedFee: Money.zero(),
+            expectedPrincipal: const Money(
+              minorUnits: 0,
+              currency: Currency.cny,
+            ),
+            expectedInterest: const Money(
+              minorUnits: 0,
+              currency: Currency.cny,
+            ),
+            expectedFee: Money.zero(Currency.cny),
             status: InstallmentScheduleStatus.pending,
             createdAt: DateTime(2026, 6, 1),
           ),
@@ -842,9 +869,15 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
             contractId: contractId,
             periodNo: 3,
             expectedRepaymentDate: DateTime(2026, 9, 1),
-            expectedPrincipal: const Money(minorUnits: 60000),
-            expectedInterest: const Money(minorUnits: 500),
-            expectedFee: Money.zero(),
+            expectedPrincipal: const Money(
+              minorUnits: 60000,
+              currency: Currency.cny,
+            ),
+            expectedInterest: const Money(
+              minorUnits: 500,
+              currency: Currency.cny,
+            ),
+            expectedFee: Money.zero(Currency.cny),
             status: InstallmentScheduleStatus.pending,
             createdAt: DateTime(2026, 6, 1),
           ),
@@ -855,7 +888,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
             liabilityAccountId: account.id,
             installmentType: InstallmentType.disbursement,
             sourceRefId: 'tx-borrowing',
-            principal: const Money(minorUnits: 120000),
+            principal: const Money(minorUnits: 120000, currency: Currency.cny),
             borrowingDate: DateTime(2026, 6, 1),
             status: InstallmentContractStatus.active,
             createdAt: DateTime(2026, 6, 1),
@@ -867,6 +900,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
               method: InstallmentRepaymentMethod.equalPrincipal,
               accrual: InterestAccrualMethod.daily,
               feeMinor: 0,
+              currency: Currency.cny,
             ),
             schedules: schedules,
           ),
@@ -991,9 +1025,12 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
             contractId: contractId,
             periodNo: 1,
             expectedRepaymentDate: DateTime(2026, 7, 1),
-            expectedPrincipal: const Money(minorUnits: 60000),
-            expectedInterest: Money.zero(),
-            expectedFee: Money.zero(),
+            expectedPrincipal: const Money(
+              minorUnits: 60000,
+              currency: Currency.cny,
+            ),
+            expectedInterest: Money.zero(Currency.cny),
+            expectedFee: Money.zero(Currency.cny),
             status: InstallmentScheduleStatus.pending,
             createdAt: DateTime(2026, 6, 1),
           );
@@ -1003,7 +1040,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
               liabilityAccountId: account.id,
               installmentType: InstallmentType.disbursement,
               sourceRefId: 'tx-borrowing',
-              principal: const Money(minorUnits: 60000),
+              principal: const Money(minorUnits: 60000, currency: Currency.cny),
               borrowingDate: DateTime(2026, 6, 1),
               status: InstallmentContractStatus.active,
               createdAt: DateTime(2026, 6, 1),
@@ -1015,6 +1052,7 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
                 method: InstallmentRepaymentMethod.equalPrincipal,
                 accrual: InterestAccrualMethod.daily,
                 feeMinor: 0,
+                currency: Currency.cny,
               ),
               schedules: [schedule],
             ),
@@ -1034,10 +1072,13 @@ BEGIN SELECT RAISE(ABORT, 'cycle rebuild failed'); END
                   BillRepaymentAllocation(
                     billItemId: originalItemId,
                     allocated: RepaymentAmountDto(
-                      principal: Money(minorUnits: paidMinor),
-                      interest: Money.zero(),
-                      fee: Money.zero(),
-                      discount: Money.zero(),
+                      principal: Money(
+                        minorUnits: paidMinor,
+                        currency: Currency.cny,
+                      ),
+                      interest: Money.zero(Currency.cny),
+                      fee: Money.zero(Currency.cny),
+                      discount: Money.zero(Currency.cny),
                     ),
                   ),
                 ],
@@ -1153,9 +1194,12 @@ BEGIN SELECT RAISE(ABORT, 'bill refresh failed'); END
         contractId: contractId,
         periodNo: 1,
         expectedRepaymentDate: DateTime(2026, 7, 1),
-        expectedPrincipal: const Money(minorUnits: 60000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
+        expectedPrincipal: const Money(
+          minorUnits: 60000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
         status: InstallmentScheduleStatus.pending,
         createdAt: DateTime(2026, 6, 1),
       );
@@ -1164,7 +1208,7 @@ BEGIN SELECT RAISE(ABORT, 'bill refresh failed'); END
         liabilityAccountId: account.id,
         installmentType: InstallmentType.disbursement,
         sourceRefId: 'tx-borrowing',
-        principal: const Money(minorUnits: 60000),
+        principal: const Money(minorUnits: 60000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 6, 1),
         status: InstallmentContractStatus.active,
         createdAt: DateTime(2026, 6, 1),
@@ -1176,6 +1220,7 @@ BEGIN SELECT RAISE(ABORT, 'bill refresh failed'); END
           method: InstallmentRepaymentMethod.equalPrincipal,
           accrual: InterestAccrualMethod.daily,
           feeMinor: 0,
+          currency: Currency.cny,
         ),
         schedules: [schedule],
       );
@@ -1198,10 +1243,10 @@ BEGIN SELECT RAISE(ABORT, 'bill refresh failed'); END
             repaymentId: repaymentId,
             billItemId: billItem.id,
             allocated: const RepaymentAmountBreakdown(
-              principal: Money(minorUnits: 60000),
-              interest: Money(minorUnits: 0),
-              fee: Money(minorUnits: 0),
-              discount: Money(minorUnits: 0),
+              principal: Money(minorUnits: 60000, currency: Currency.cny),
+              interest: Money(minorUnits: 0, currency: Currency.cny),
+              fee: Money(minorUnits: 0, currency: Currency.cny),
+              discount: Money(minorUnits: 0, currency: Currency.cny),
             ),
           ),
         ],
@@ -1272,7 +1317,7 @@ BEGIN SELECT RAISE(ABORT, 'bill refresh failed'); END
         await fixture.createExpenseCategory();
         await fixture.postExpense(
           accountId: account.id,
-          amount: const Money(minorUnits: 10000),
+          amount: const Money(minorUnits: 10000, currency: Currency.cny),
           occurredAt: DateTime(2026, 6, 15),
         );
         await fixture.generation.generateDueBills(now: DateTime(2026, 6, 4));
@@ -1293,7 +1338,7 @@ BEGIN SELECT RAISE(ABORT, 'bill refresh failed'); END
         expect(updated.items.single.repaymentDate, originalRepayment);
         expect(
           updated.items.single.expectedPrincipal,
-          const Money(minorUnits: 10000),
+          const Money(minorUnits: 10000, currency: Currency.cny),
         );
       },
     );
@@ -1449,6 +1494,7 @@ class _Fixture {
         kind: CreditLiabilityAccountKind.credit,
         billingDay: 5,
         repaymentDay: 25,
+        openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
       ),
     );
   }
@@ -1459,6 +1505,7 @@ class _Fixture {
         bookingRates: testBookingRates(),
         name: 'Jiebei',
         kind: CreditLiabilityAccountKind.loan,
+        openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
       ),
     );
   }
@@ -1481,9 +1528,9 @@ class _Fixture {
       contractId: contractId,
       periodNo: 1,
       expectedRepaymentDate: repaymentDate,
-      expectedPrincipal: Money.zero(),
-      expectedInterest: const Money(minorUnits: 1000),
-      expectedFee: Money.zero(),
+      expectedPrincipal: Money.zero(Currency.cny),
+      expectedInterest: const Money(minorUnits: 1000, currency: Currency.cny),
+      expectedFee: Money.zero(Currency.cny),
       status: InstallmentScheduleStatus.pending,
       createdAt: DateTime(2026, 5, 1),
     );
@@ -1492,7 +1539,7 @@ class _Fixture {
       liabilityAccountId: account.id,
       installmentType: InstallmentType.disbursement,
       sourceRefId: 'tx-borrowing',
-      principal: const Money(minorUnits: 60000),
+      principal: const Money(minorUnits: 60000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 5, 1),
       status: InstallmentContractStatus.active,
       createdAt: DateTime(2026, 5, 1),
@@ -1508,6 +1555,7 @@ class _Fixture {
         method: InstallmentRepaymentMethod.interestFirst,
         accrual: InterestAccrualMethod.daily,
         feeMinor: 0,
+        currency: Currency.cny,
       ),
       schedules: [
         schedule,
@@ -1520,9 +1568,15 @@ class _Fixture {
             repaymentDate.month + 1,
             repaymentDate.day,
           ),
-          expectedPrincipal: const Money(minorUnits: 60000),
-          expectedInterest: const Money(minorUnits: 1000),
-          expectedFee: Money.zero(),
+          expectedPrincipal: const Money(
+            minorUnits: 60000,
+            currency: Currency.cny,
+          ),
+          expectedInterest: const Money(
+            minorUnits: 1000,
+            currency: Currency.cny,
+          ),
+          expectedFee: Money.zero(Currency.cny),
           status: InstallmentScheduleStatus.pending,
           createdAt: DateTime(2026, 5, 1),
         ),
@@ -1538,7 +1592,7 @@ class _Fixture {
         id: 'expense-food',
         name: 'Food',
         type: AccountType.expense,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
         source: AccountSource.builtin,
       ),
     );
