@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
@@ -11,7 +12,7 @@ import 'package:smartflow/domain/credit/valobj/rate_change.dart';
 import 'package:smartflow/domain/credit/valobj/repayment_dates_strategy.dart';
 
 const engine = InstallmentPlanEngine();
-Money money(int minor) => Money(minorUnits: minor);
+Money money(int minor) => Money(minorUnits: minor, currency: Currency.cny);
 DateTime date(int month, int day) => DateTime(2026, month, day);
 
 AmortizingStage stage({
@@ -32,6 +33,7 @@ AmortizingStage stage({
   accrual: accrual,
   rate: InterestRate(ppm: ratePpm, period: InterestRatePeriod.annual),
   endPrincipal: end == null ? null : money(end),
+  fee: const Money(minorUnits: 0, currency: Currency.cny),
 );
 
 ReferenceRateChange rateChange(int month, int day, int ppm) =>
@@ -72,6 +74,7 @@ void main() {
             ppm: 36000,
             period: InterestRatePeriod.annual,
           ),
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ],
     );
@@ -329,6 +332,7 @@ void main() {
                 period: InterestRatePeriod.monthly,
               ),
               dates: IntervalRepaymentDates(firstDate: date(2, 10), count: 12),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ],
         ),
@@ -551,7 +555,7 @@ void main() {
       ),
     );
 
-    expect(plan.entries.first.expectedInterest, Money.zero());
+    expect(plan.entries.first.expectedInterest, Money.zero(Currency.cny));
     expect(
       plan.entries.first.interestSegments.every((segment) => segment.isSettled),
       isTrue,
@@ -624,6 +628,7 @@ void main() {
               ppm: 36000,
               period: InterestRatePeriod.annual,
             ),
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ],
       );
@@ -671,6 +676,7 @@ void main() {
             ppm: 36000,
             period: InterestRatePeriod.annual,
           ),
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ],
     );
@@ -680,7 +686,7 @@ void main() {
         principalReductions: [
           PrincipalReduction(
             date: DateTime(2026, 1, 16),
-            principal: Money.zero(),
+            principal: Money.zero(Currency.cny),
             settlesAccruedInterest: true,
           ),
         ],
@@ -707,6 +713,7 @@ void main() {
             ppm: 36000,
             period: InterestRatePeriod.annual,
           ),
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ],
     );
@@ -716,7 +723,7 @@ void main() {
         principalReductions: [
           PrincipalReduction(
             date: DateTime(2026, 1, 16),
-            principal: Money.zero(),
+            principal: Money.zero(Currency.cny),
             settlesAccruedInterest: true,
           ),
         ],
@@ -751,6 +758,7 @@ void main() {
               ppm: 36000,
               period: InterestRatePeriod.annual,
             ),
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ],
       );

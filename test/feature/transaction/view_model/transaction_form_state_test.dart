@@ -1,3 +1,4 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/feature/transaction/presentation/transaction_form_presentation.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_form/transaction_account_options.dart';
@@ -7,6 +8,7 @@ void main() {
   test('freezes selected tag sets across snapshots', () {
     final selectedTags = {'tag-1'};
     final state = TransactionFormState.initial(
+      bookingRates: testBookingRates(),
       mode: TransactionFormMode.expense,
       accountOptions: TransactionAccountOptions.empty(),
       expenseTree: const [],

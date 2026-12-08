@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../helper/booking_context_fixtures.dart';
+import '../../helper/ledger_configuration_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'package:flutter/material.dart';
@@ -26,6 +29,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           amortizationPlanProvider(
             'plan',
           ).overrideWith((ref) => const Stream<AmortizationPlan?>.empty()),
@@ -52,6 +56,7 @@ void main() {
         categoryReturnAllocations: const [],
         settlementAllocations: const [],
         recognitionTransactionId: 'termination-entry',
+        currency: Currency.cny,
       ),
       periods: created.periods,
     );
@@ -110,6 +115,7 @@ void main() {
         categoryReturnAllocations: const [],
         settlementAllocations: const [],
         recognitionTransactionId: 'termination-entry',
+        currency: Currency.cny,
       ),
       periods: posted.periods,
     );
@@ -156,11 +162,11 @@ void main() {
         planId: created.id,
         categoryAllocations: singleAllocation(
           accountId: 'rent',
-          amount: const Money(minorUnits: 5000),
+          amount: const Money(minorUnits: 5000, currency: Currency.cny),
         ),
         settlementAllocations: singleAllocation(
           accountId: 'cash',
-          amount: const Money(minorUnits: 5000),
+          amount: const Money(minorUnits: 5000, currency: Currency.cny),
         ),
         transferTransactionId: 'refund-transfer',
       ),
@@ -195,11 +201,11 @@ void main() {
         planId: created.id,
         categoryAllocations: singleAllocation(
           accountId: 'rent',
-          amount: const Money(minorUnits: 5000),
+          amount: const Money(minorUnits: 5000, currency: Currency.cny),
         ),
         settlementAllocations: singleAllocation(
           accountId: 'cash',
-          amount: const Money(minorUnits: 5000),
+          amount: const Money(minorUnits: 5000, currency: Currency.cny),
         ),
         transferTransactionId: 'refund-transfer',
       ),
@@ -269,11 +275,11 @@ void main() {
         planId: created.id,
         categoryAllocations: singleAllocation(
           accountId: 'rent',
-          amount: const Money(minorUnits: 5000),
+          amount: const Money(minorUnits: 5000, currency: Currency.cny),
         ),
         settlementAllocations: singleAllocation(
           accountId: 'cash',
-          amount: const Money(minorUnits: 5000),
+          amount: const Money(minorUnits: 5000, currency: Currency.cny),
         ),
         transferTransactionId: 'refund-transfer',
       ),
@@ -305,6 +311,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           amortizationPlanProvider(
             plan.id,
           ).overrideWith((ref) => Stream.value(plan)),
@@ -351,10 +358,11 @@ Widget _app({
     for (final id in transactionIds)
       id: TransactionReadModel.fromTransaction(
         transaction: Transaction(
+          bookingRates: testBookingRates(),
           id: id,
           businessPurpose: BusinessPurpose.transfer,
           occurredAt: DateTime(2026, 1, 15),
-          primaryAmount: const Money(minorUnits: 10000),
+          primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
           sourceKind: SourceKind.manual,
           isExcludedFromStats: false,
           isExcludedFromBudget: false,
@@ -363,6 +371,7 @@ Widget _app({
   };
   return ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       amortizationPlanProvider(
         plan.id,
       ).overrideWith((ref) => Stream.value(plan)),
@@ -385,13 +394,13 @@ AmortizationPlan _plan({int totalMinor = 10000, int recognitionCount = 1}) {
     deferralAccountId: 'prepaid',
     fundingAllocations: singleAllocation(
       accountId: 'cash',
-      amount: Money(minorUnits: totalMinor),
+      amount: Money(minorUnits: totalMinor, currency: Currency.cny),
     ),
     categoryAllocations: singleAllocation(
       accountId: 'rent',
-      amount: Money(minorUnits: totalMinor),
+      amount: Money(minorUnits: totalMinor, currency: Currency.cny),
     ),
-    originalAmount: Money(minorUnits: totalMinor),
+    originalAmount: Money(minorUnits: totalMinor, currency: Currency.cny),
     cadenceUnit: AmortizationCadenceUnit.monthly,
     cadenceInterval: 1,
     firstRecognitionAt: DateTime(2026, 1, 31),
@@ -403,10 +412,11 @@ AmortizationPlan _plan({int totalMinor = 10000, int recognitionCount = 1}) {
 TransactionReadModel _transaction(String id) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: id,
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 1, 15),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       sourceKind: SourceKind.manual,
       isExcludedFromStats: false,
       isExcludedFromBudget: false,

@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -22,7 +24,7 @@ void main() {
 
       final transaction = engine.createExpense(
         singleExpenseInstruction(
-          amount: Money.parse('12.30'),
+          amount: Money.parse('12.30', currency: Currency.cny),
           paidFromAccountId: 'cash',
           expenseAccountId: 'food',
           occurredAt: DateTime(2026, 5, 1),
@@ -54,7 +56,7 @@ void main() {
 
       final transaction = engine.createExpense(
         singleExpenseInstruction(
-          amount: Money.parse('12.30'),
+          amount: Money.parse('12.30', currency: Currency.cny),
           paidFromAccountId: 'cash',
           expenseAccountId: 'food',
           occurredAt: occurredAt,
@@ -74,7 +76,7 @@ void main() {
       );
       final advance = engine.createAdvance(
         singleAdvanceInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'cash',
           expenseAccountId: 'travel',
@@ -86,7 +88,7 @@ void main() {
       final receipt = engine.createAdvanceCollection(
         instruction: singleAdvanceCollectionInstruction(
           advanceTransactionId: advance.id,
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: DateTime(2026, 5, 3),
@@ -109,13 +111,14 @@ void main() {
         id: 'loan',
         name: 'loan',
         type: AccountType.liability,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       );
 
       final transaction = engine.createOpeningBalance(
         instruction: OpeningBalanceInstruction(
+          bookingRates: testBookingRates(),
           accountId: account.id,
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           occurredAt: DateTime(2026, 5, 1),
           postedAt: DateTime(2026, 5, 2),
           sourceKind: SourceKind.import,
@@ -135,8 +138,9 @@ void main() {
 
       final transaction = engine.createRepayment(
         RepaymentInstruction(
-          principal: Money.zero(),
-          interest: Money.parse('1.00'),
+          bookingRates: testBookingRates(),
+          principal: Money.zero(Currency.cny),
+          interest: Money.parse('1.00', currency: Currency.cny),
           liabilityAccountId: 'loan',
           paidFromAccountId: 'cash',
           occurredAt: DateTime(2026, 5, 1),
@@ -147,14 +151,17 @@ void main() {
       expect(transaction.businessPurpose, BusinessPurpose.debtRepayment);
       expect(entriesAreBalanced(transaction.entries), isTrue);
       expect(transaction.lines.first.role, TransactionRole.liability);
-      expect(transaction.lines.first.amount, Money.zero());
+      expect(transaction.lines.first.amount, Money.zero(Currency.cny));
       final resolved = const DefaultPostingInstructionResolver().resolve(
         transaction,
       );
       expect(resolved, isA<RepaymentInstruction>());
-      expect((resolved as RepaymentInstruction).principal, Money.zero());
+      expect(
+        (resolved as RepaymentInstruction).principal,
+        Money.zero(Currency.cny),
+      );
       expect(resolved.liabilityAccountId, 'loan');
-      expect(resolved.interest, Money.parse('1.00'));
+      expect(resolved.interest, Money.parse('1.00', currency: Currency.cny));
     });
 
     test('creates refund inheriting parent reporting flags', () {
@@ -163,7 +170,7 @@ void main() {
       );
       final parent = engine.createExpense(
         singleExpenseInstruction(
-          amount: Money.parse('20.00'),
+          amount: Money.parse('20.00', currency: Currency.cny),
           paidFromAccountId: 'cash',
           expenseAccountId: 'food',
           occurredAt: DateTime(2026, 5, 1),
@@ -175,7 +182,7 @@ void main() {
       final refund = engine.createRefund(
         instruction: singleRefundInstruction(
           parentTransactionId: parent.id,
-          amount: Money.parse('8.00'),
+          amount: Money.parse('8.00', currency: Currency.cny),
           refundToAccountId: 'cash',
           occurredAt: DateTime(2026, 5, 2),
         ),
@@ -195,7 +202,7 @@ void main() {
       );
       final transaction = engine.createExpense(
         singleExpenseInstruction(
-          amount: Money.parse('12.30'),
+          amount: Money.parse('12.30', currency: Currency.cny),
           paidFromAccountId: 'cash',
           expenseAccountId: 'food',
           occurredAt: DateTime(2026, 5, 1),
@@ -211,7 +218,7 @@ void main() {
 
     test('expense edit patch converts an advance to expense', () {
       final current = singleAdvanceInstruction(
-        amount: Money.parse('12.30'),
+        amount: Money.parse('12.30', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'food',
@@ -233,7 +240,7 @@ void main() {
 
     test('advance edit patch converts an expense to advance', () {
       final current = singleExpenseInstruction(
-        amount: Money.parse('12.30'),
+        amount: Money.parse('12.30', currency: Currency.cny),
         paidFromAccountId: 'cash',
         expenseAccountId: 'food',
         occurredAt: DateTime(2026, 5, 1),
@@ -263,11 +270,12 @@ void main() {
           ownerId: 'plan',
         );
         final current = TransferInstruction.simple(
-          amount: Money.parse('12.30'),
+          bookingRates: testBookingRates(),
+          amount: Money.parse('12.30', currency: Currency.cny),
           fromAccountId: 'cash',
           toAccountId: 'bank',
-          feeAmount: Money.parse('1.00'),
-          discountAmount: Money.parse('0.50'),
+          feeAmount: Money.parse('1.00', currency: Currency.cny),
+          discountAmount: Money.parse('0.50', currency: Currency.cny),
           occurredAt: DateTime(2026, 5, 1),
           postedAt: DateTime(2026, 5, 2),
           ownership: ownership,
@@ -276,14 +284,14 @@ void main() {
         );
 
         final edited = TransferEditPatch(
-          amount: Money.parse('20.00'),
-          feeAmount: Money.zero(),
-          discountAmount: Money.zero(),
+          amount: Money.parse('20.00', currency: Currency.cny),
+          feeAmount: Money.zero(Currency.cny),
+          discountAmount: Money.zero(Currency.cny),
         ).applyTo(current);
 
-        expect(edited.amount, Money.parse('20.00'));
-        expect(edited.feeAmount, Money.zero());
-        expect(edited.discountAmount, Money.zero());
+        expect(edited.amount, Money.parse('20.00', currency: Currency.cny));
+        expect(edited.feeAmount, Money.zero(Currency.cny));
+        expect(edited.discountAmount, Money.zero(Currency.cny));
         expect(edited.postedAt, current.postedAt);
         expect(edited.ownership, ownership);
         expect(edited.isExcludedFromStats, isTrue);
@@ -301,11 +309,12 @@ void main() {
       );
       final transaction = engine.createTransfer(
         TransferInstruction.simple(
-          amount: Money.parse('100'),
+          bookingRates: testBookingRates(),
+          amount: Money.parse('100', currency: Currency.cny),
           fromAccountId: 'cash',
           toAccountId: 'bank',
-          feeAmount: Money.parse('5'),
-          discountAmount: Money.parse('2'),
+          feeAmount: Money.parse('5', currency: Currency.cny),
+          discountAmount: Money.parse('2', currency: Currency.cny),
           occurredAt: DateTime(2026, 5, 1),
         ),
         systemAccountIds: const {
@@ -325,19 +334,19 @@ void main() {
         transaction.entries
             .singleWhere((entry) => entry.accountId == 'cash')
             .amount,
-        Money.parse('103'),
+        Money.parse('103', currency: Currency.cny),
       );
       expect(
         transaction.entries
             .singleWhere((entry) => entry.accountId == 'fee-expense')
             .amount,
-        Money.parse('5'),
+        Money.parse('5', currency: Currency.cny),
       );
       expect(
         transaction.entries
             .singleWhere((entry) => entry.accountId == 'discount-income')
             .amount,
-        Money.parse('2'),
+        Money.parse('2', currency: Currency.cny),
       );
     });
 
@@ -349,10 +358,11 @@ void main() {
         );
         final transaction = engine.createTransfer(
           TransferInstruction.simple(
-            amount: Money.parse('10000'),
+            bookingRates: testBookingRates(),
+            amount: Money.parse('10000', currency: Currency.cny),
             fromAccountId: 'cash',
             toAccountId: 'bank',
-            discountAmount: Money.parse('5'),
+            discountAmount: Money.parse('5', currency: Currency.cny),
             occurredAt: DateTime(2026, 5, 1),
           ),
           systemAccountIds: const {SystemKey.discountIncome: 'discount-income'},
@@ -363,13 +373,13 @@ void main() {
           transaction.entries
               .singleWhere((entry) => entry.accountId == 'cash')
               .amount,
-          Money.parse('9995'),
+          Money.parse('9995', currency: Currency.cny),
         );
         expect(
           transaction.entries
               .singleWhere((entry) => entry.accountId == 'bank')
               .amount,
-          Money.parse('10000'),
+          Money.parse('10000', currency: Currency.cny),
         );
       },
     );
@@ -382,10 +392,11 @@ void main() {
       expect(
         () => engine.createTransfer(
           TransferInstruction.simple(
-            amount: Money.parse('100'),
+            bookingRates: testBookingRates(),
+            amount: Money.parse('100', currency: Currency.cny),
             fromAccountId: 'cash',
             toAccountId: 'bank',
-            discountAmount: Money.parse('101'),
+            discountAmount: Money.parse('101', currency: Currency.cny),
             occurredAt: DateTime(2026, 5, 1),
           ),
           systemAccountIds: const {SystemKey.discountIncome: 'discount-income'},
@@ -400,20 +411,21 @@ void main() {
       );
       final transaction = engine.createTransfer(
         TransferInstruction(
-          amount: const Money(minorUnits: 30000),
+          bookingRates: testBookingRates(),
+          amount: const Money(minorUnits: 30000, currency: Currency.cny),
           outgoingAllocations: const [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money(minorUnits: 10000),
+              amount: Money(minorUnits: 10000, currency: Currency.cny),
             ),
             AccountAmountAllocation(
               accountId: 'bank',
-              amount: Money(minorUnits: 20000),
+              amount: Money(minorUnits: 20000, currency: Currency.cny),
             ),
           ],
           incomingAllocations: singleAllocation(
             accountId: 'prepaid',
-            amount: const Money(minorUnits: 30000),
+            amount: const Money(minorUnits: 30000, currency: Currency.cny),
           ),
           occurredAt: DateTime(2026, 5, 1),
         ),
@@ -458,22 +470,23 @@ void main() {
       expect(
         () => engine.createTransfer(
           TransferInstruction(
-            amount: const Money(minorUnits: 30000),
+            bookingRates: testBookingRates(),
+            amount: const Money(minorUnits: 30000, currency: Currency.cny),
             outgoingAllocations: const [
               AccountAmountAllocation(
                 accountId: 'cash',
-                amount: Money(minorUnits: 10000),
+                amount: Money(minorUnits: 10000, currency: Currency.cny),
               ),
               AccountAmountAllocation(
                 accountId: 'bank',
-                amount: Money(minorUnits: 20000),
+                amount: Money(minorUnits: 20000, currency: Currency.cny),
               ),
             ],
             incomingAllocations: singleAllocation(
               accountId: 'prepaid',
-              amount: const Money(minorUnits: 30000),
+              amount: const Money(minorUnits: 30000, currency: Currency.cny),
             ),
-            feeAmount: const Money(minorUnits: 500),
+            feeAmount: const Money(minorUnits: 500, currency: Currency.cny),
             occurredAt: DateTime(2026, 5, 1),
           ),
           systemAccountIds: const {SystemKey.feeExpense: 'fee-expense'},
@@ -484,7 +497,8 @@ void main() {
 
     test('repayment edit patch preserves posting time', () {
       final current = RepaymentInstruction(
-        principal: Money.parse('100.00'),
+        bookingRates: testBookingRates(),
+        principal: Money.parse('100.00', currency: Currency.cny),
         liabilityAccountId: 'loan',
         paidFromAccountId: 'cash',
         occurredAt: DateTime(2026, 5, 1),
@@ -492,38 +506,45 @@ void main() {
       );
 
       final edited = RepaymentEditPatch(
-        principal: Money.parse('80.00'),
+        principal: Money.parse('80.00', currency: Currency.cny),
       ).applyTo(current);
 
-      expect(edited.principal, Money.parse('80.00'));
+      expect(edited.principal, Money.parse('80.00', currency: Currency.cny));
       expect(edited.postedAt, current.postedAt);
     });
 
     test('refund edit patch preserves posting time', () {
       final current = RefundInstruction(
+        bookingRates: testBookingRates(),
         parentTransactionId: 'parent',
-        amount: Money.parse('12.30'),
+        amount: Money.parse('12.30', currency: Currency.cny),
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'food',
-            amount: Money(minorUnits: 1230),
+            amount: Money(minorUnits: 1230, currency: Currency.cny),
           ),
         ],
         settlementAllocations: singleAllocation(
           accountId: 'cash',
-          amount: Money.parse('12.30'),
+          amount: Money.parse('12.30', currency: Currency.cny),
         ),
         occurredAt: DateTime(2026, 5, 1),
         postedAt: DateTime(2026, 5, 2),
       );
 
       final edited = RefundEditPatch(
-        amount: Money.parse('10.00'),
+        amount: Money.parse('10.00', currency: Currency.cny),
       ).applyTo(current);
 
-      expect(edited.amount, Money.parse('10.00'));
-      expect(edited.categoryAllocations.single.amount, Money.parse('10.00'));
-      expect(edited.settlementAllocations.single.amount, Money.parse('10.00'));
+      expect(edited.amount, Money.parse('10.00', currency: Currency.cny));
+      expect(
+        edited.categoryAllocations.single.amount,
+        Money.parse('10.00', currency: Currency.cny),
+      );
+      expect(
+        edited.settlementAllocations.single.amount,
+        Money.parse('10.00', currency: Currency.cny),
+      );
       expect(edited.postedAt, current.postedAt);
     });
 
@@ -533,7 +554,7 @@ void main() {
       );
       final advance = engine.createAdvance(
         singleAdvanceInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'cash',
           expenseAccountId: 'travel',
@@ -546,7 +567,7 @@ void main() {
       final receipt = engine.createAdvanceCollection(
         instruction: singleAdvanceCollectionInstruction(
           advanceTransactionId: advance.id,
-          amount: Money.parse('20.00'),
+          amount: Money.parse('20.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: DateTime(2026, 5, 2),
@@ -556,13 +577,13 @@ void main() {
       final close = engine.createAdvanceSettlement(
         instruction: singleAdvanceSettlementInstruction(
           advanceTransactionId: advance.id,
-          actualReceivedAmount: Money.parse('80.00'),
+          actualReceivedAmount: Money.parse('80.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: DateTime(2026, 5, 3),
         ),
         advance: advance,
-        outstanding: Money.parse('80.00'),
+        outstanding: Money.parse('80.00', currency: Currency.cny),
         gapIncomeAccountId: null,
       );
 
@@ -578,7 +599,7 @@ void main() {
       );
       final advance = engine.createAdvance(
         singleAdvanceInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'cash',
           expenseAccountId: 'travel',
@@ -589,30 +610,32 @@ void main() {
       final close = engine.createAdvanceSettlement(
         instruction: singleAdvanceSettlementInstruction(
           advanceTransactionId: advance.id,
-          actualReceivedAmount: Money.zero(),
+          actualReceivedAmount: Money.zero(Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: DateTime(2026, 5, 2),
           gapExpenseAllocations: singleAllocation(
             accountId: 'travel',
-            amount: Money.parse('100.00'),
+            amount: Money.parse('100.00', currency: Currency.cny),
           ),
         ),
         advance: advance,
-        outstanding: Money.parse('100.00'),
+        outstanding: Money.parse('100.00', currency: Currency.cny),
         gapIncomeAccountId: null,
       );
 
-      expect(close.primaryAmount, Money.zero());
+      expect(close.primaryAmount, Money.zero(Currency.cny));
       expect(
         close.lines
             .singleWhere((line) => line.role == TransactionRole.settlementIn)
             .amount,
-        Money.zero(),
+        Money.zero(Currency.cny),
       );
       expect(close.entries.any((entry) => entry.accountId == 'bank'), isFalse);
       expect(
-        close.entries.every((entry) => entry.amount != Money.zero()),
+        close.entries.every(
+          (entry) => entry.amount != Money.zero(Currency.cny),
+        ),
         isTrue,
       );
     });
@@ -623,16 +646,17 @@ void main() {
       );
       final advance = engine.createAdvance(
         AdvanceInstruction(
-          amount: Money.parse('100.00'),
-          advanceAmount: Money.parse('100.00'),
+          bookingRates: testBookingRates(),
+          amount: Money.parse('100.00', currency: Currency.cny),
+          advanceAmount: Money.parse('100.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           categoryAllocations: singleAllocation(
             accountId: 'food',
-            amount: Money.parse('100.00'),
+            amount: Money.parse('100.00', currency: Currency.cny),
           ),
           settlementAllocations: singleAllocation(
             accountId: 'cash',
-            amount: Money.parse('100.00'),
+            amount: Money.parse('100.00', currency: Currency.cny),
           ),
           occurredAt: DateTime(2026, 5, 1),
           ownership: const TransactionOwnership(
@@ -646,13 +670,13 @@ void main() {
         () => engine.createAdvanceSettlement(
           instruction: singleAdvanceSettlementInstruction(
             advanceTransactionId: advance.id,
-            actualReceivedAmount: Money.parse('80.00'),
+            actualReceivedAmount: Money.parse('80.00', currency: Currency.cny),
             receivableAccountId: 'receivable',
             receiveAccountId: 'bank',
             occurredAt: DateTime(2026, 5, 2),
           ),
           advance: advance,
-          outstanding: Money.parse('100.00'),
+          outstanding: Money.parse('100.00', currency: Currency.cny),
           gapIncomeAccountId: null,
         ),
         throwsA(isA<BusinessException>()),
@@ -661,23 +685,23 @@ void main() {
       final close = engine.createAdvanceSettlement(
         instruction: singleAdvanceSettlementInstruction(
           advanceTransactionId: advance.id,
-          actualReceivedAmount: Money.parse('80.00'),
+          actualReceivedAmount: Money.parse('80.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: DateTime(2026, 5, 2),
           gapExpenseAllocations: const [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money(minorUnits: 1000),
+              amount: Money(minorUnits: 1000, currency: Currency.cny),
             ),
             AccountAmountAllocation(
               accountId: 'travel',
-              amount: Money(minorUnits: 1000),
+              amount: Money(minorUnits: 1000, currency: Currency.cny),
             ),
           ],
         ),
         advance: advance,
-        outstanding: Money.parse('100.00'),
+        outstanding: Money.parse('100.00', currency: Currency.cny),
         gapIncomeAccountId: null,
       );
 

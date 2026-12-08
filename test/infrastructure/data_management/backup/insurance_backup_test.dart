@@ -1,7 +1,10 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/backup_workflow.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:smartflow/application/data_management/backup/backup_migration.dart';
+import 'package:smartflow/application/data_management/backup/backup_models.dart';
 import 'package:smartflow/domain/insurance/valobj/insurance_enums.dart';
 import 'package:smartflow/infrastructure/data_management/backup/drift_backup_gateway.dart';
 import 'package:smartflow/infrastructure/database/app_database.dart';
@@ -10,6 +13,32 @@ import 'package:smartflow/infrastructure/insurance/repository/drift_commercial_i
 import '../../../helper/test_app_database.dart';
 
 void main() {
+  test('upgrades v20 insurance amounts without filling missing values', () {
+    final snapshot = BackupSnapshot(
+      tables: {
+        BackupTables.commercialInsurances: [
+          {'coverageAmountMinor': 0, 'premiumAmountMinor': null},
+        ],
+        BackupTables.socialContributionRecords: [
+          {'contributionBaseMinor': null, 'contributionAmountMinor': 12000},
+        ],
+      },
+    );
+    final upgraded = BackupMigration.upgrade(snapshot, fromVersion: 20);
+    expect(upgraded.rows(BackupTables.commercialInsurances).single, {
+      'coverageAmountMinor': 0,
+      'coverageCurrencyCode': 'CNY',
+      'premiumAmountMinor': null,
+      'premiumCurrencyCode': null,
+    });
+    expect(upgraded.rows(BackupTables.socialContributionRecords).single, {
+      'contributionBaseMinor': null,
+      'contributionBaseCurrencyCode': null,
+      'contributionAmountMinor': 12000,
+      'contributionAmountCurrencyCode': 'CNY',
+    });
+  });
+
   test('round-trips every insurance table and composite identity', () async {
     final source = createTestDatabase();
     addTearDown(source.close);
@@ -48,6 +77,7 @@ void main() {
           coverageEndDate: Value(DateTime(2026, 12, 31)),
           lifetime: const Value(false),
           coverageAmountMinor: const Value(100000000),
+          coverageCurrencyCode: const Value('JPY'),
           coverageAmountDescription: const Value('主险和附加险共享保额'),
           coverageSummary: const Value('覆盖住院医疗'),
           coverageHighlights: const Value('包含质子重离子医疗'),
@@ -57,6 +87,7 @@ void main() {
           exclusionsDescription: const Value('按承保约定处理\n特别除外约定'),
           premiumFrequency: const Value(PremiumFrequency.annual),
           premiumAmountMinor: const Value(500000),
+          premiumCurrencyCode: const Value('USD'),
           premiumTermCount: const Value(20),
           createdAt: Value(createdAt),
           updatedAt: Value(createdAt),
@@ -126,31 +157,41 @@ void main() {
           socialInsuranceId: 'medical-1',
           period: '2026',
           contributionAmountMinor: const Value(240000),
+          contributionAmountCurrencyCode: const Value('JPY'),
           note: const Value('年度补缴'),
         ),
         SocialContributionRecordsCompanion.insert(
           socialInsuranceId: 'medical-1',
           period: '2026-01',
           contributionBaseMinor: const Value(800000),
+          contributionBaseCurrencyCode: const Value('USD'),
         ),
         SocialContributionRecordsCompanion.insert(
           socialInsuranceId: 'medical-1',
           period: '2026-02',
           contributionBaseMinor: const Value(820000),
+          contributionBaseCurrencyCode: const Value('CNY'),
         ),
         SocialContributionRecordsCompanion.insert(
           socialInsuranceId: 'pension-1',
           period: '2026-01',
           contributionBaseMinor: const Value(500000),
+          contributionBaseCurrencyCode: const Value('CNY'),
         ),
       ]);
     });
 
-    final snapshot = await DriftBackupGateway(source).readSnapshot();
+    final snapshot = await DriftBackupGateway(
+      source,
+      baseCurrency: Currency.cny,
+    ).readSnapshot();
     expect(snapshot.rows('insured_people'), hasLength(2));
     expect(snapshot.rows('commercial_insurance_insured_people'), hasLength(2));
     expect(snapshot.rows('social_contribution_records'), hasLength(4));
-    await replaceBackupSnapshot(DriftBackupGateway(target), snapshot);
+    await replaceBackupSnapshot(
+      DriftBackupGateway(target, baseCurrency: Currency.cny),
+      snapshot,
+    );
     expect(
       snapshot.rows('commercial_insurances').single,
       isNot(contains('preExistingConditionDescription')),
@@ -201,6 +242,8 @@ void main() {
     expect(policy.exclusionsDescription, '按承保约定处理\n特别除外约定');
     final repository = DriftCommercialInsuranceRepository(target);
     final restored = (await repository.find(policy.id))!;
+    expect(restored.coverageAmount?.amount?.currency, Currency.jpy);
+    expect(restored.premiumPlan?.amount?.currency, Currency.usd);
     expect(restored.exclusionsDescription, '按承保约定处理\n特别除外约定');
     await repository.save(restored);
     final merged = await target.select(target.commercialInsurances).getSingle();
@@ -217,6 +260,7 @@ void main() {
         .singleWhere((row) => row.period == '2026');
     expect(annual.contributionBaseMinor, isNull);
     expect(annual.contributionAmountMinor, 240000);
+    expect(annual.contributionAmountCurrencyCode, 'JPY');
     expect(annual.note, '年度补缴');
   });
 }

@@ -12,6 +12,7 @@ import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
 import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/installment_repayment_form_view_model.dart';
+import '../widget/repayment_booking_rate_input.dart';
 import '../widget/repayment_form_fields.dart';
 import '../../../design_system/widget/app_scaffold.dart';
 
@@ -98,7 +99,18 @@ class _InstallmentRepaymentFormPageState
                 interestController: _interestController,
                 feeController: _feeController,
                 discountController: _discountController,
+                currency: state.currency,
               ),
+              if (state.createTransaction)
+                RepaymentBookingRateInput(
+                  provider: ref.read(provider.notifier).bookingRateProvider,
+                  amountControllers: [
+                    _principalController,
+                    _interestController,
+                    _feeController,
+                  ],
+                  discountController: _discountController,
+                ),
               CreditRepaymentTransactionFields(
                 createTransaction: state.createTransaction,
                 onCreateTransactionChanged: (value) =>
@@ -137,7 +149,7 @@ class _InstallmentRepaymentFormPageState
           AppSubmitButton(
             label: '提交并重算',
             loading: state.submitting,
-            onPressed: () => _submit(provider),
+            onPressed: () => _submit(provider, state),
           ),
         ],
       ),
@@ -173,8 +185,10 @@ class _InstallmentRepaymentFormPageState
 
   Future<void> _submit(
     InstallmentRepaymentFormViewModelProvider provider,
+    InstallmentRepaymentFormState state,
   ) async {
     if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
     final outcome = await ref
         .read(provider.notifier)
         .submit(

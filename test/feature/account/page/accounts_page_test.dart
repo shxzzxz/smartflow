@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import '../../../helper/asset_view_dependencies.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
@@ -22,11 +24,48 @@ import 'package:smartflow/feature/account/page/accounts_page.dart';
 import 'package:smartflow/feature/account/presentation/account_creation_presets.dart';
 import 'package:smartflow/feature/account/view_model/account_view.dart';
 import 'package:smartflow/feature/account/view_model/account_views_provider.dart';
+import 'package:smartflow/feature/account/widget/asset_account_sections.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 import 'package:smartflow/widget/business/icon/business_icon_bubble.dart';
 
 void main() {
+  testWidgets('renders application group values with a zero foreign account', (
+    tester,
+  ) async {
+    const zeroJpy = AccountView(
+      id: 'jpy',
+      name: '日元',
+      kind: AccountProfileKind.fund,
+      balance: Money(minorUnits: 0, currency: Currency.jpy),
+      iconKey: null,
+      isArchived: false,
+    );
+    await tester.pumpWidget(
+      _buildAccountsPageApp(
+        accounts: [_fundAccount(), zeroJpy],
+        statistics: const AssetViewValuation(
+          baseCurrency: Currency.cny,
+          assets: Money(minorUnits: 12345, currency: Currency.cny),
+          liabilities: Money(minorUnits: 0, currency: Currency.cny),
+          accountNetValues: {
+            'fund-1': Money(minorUnits: 12345, currency: Currency.cny),
+            'jpy': Money(minorUnits: 0, currency: Currency.cny),
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final section = tester.widget<AccountSectionCard>(
+      find.byType(AccountSectionCard),
+    );
+    expect(
+      section.valuationTotal,
+      const Money(minorUnits: 12345, currency: Currency.cny),
+    );
+    expect(find.text('+123.45'), findsOneWidget);
+  });
+
   testWidgets('shows a signed neutral net amount for each account group', (
     tester,
   ) async {
@@ -459,7 +498,7 @@ AccountView _fundAccount() {
     id: 'fund-1',
     name: '招行储蓄卡',
     kind: AccountProfileKind.fund,
-    balance: Money(minorUnits: 10000),
+    balance: Money(minorUnits: 10000, currency: Currency.cny),
     iconKey: null,
     isArchived: false,
   );
@@ -470,7 +509,7 @@ AccountView _creditAccount() {
     id: 'credit-1',
     name: '招行信用卡',
     kind: AccountProfileKind.credit,
-    balance: Money(minorUnits: 5000),
+    balance: Money(minorUnits: 5000, currency: Currency.cny),
     iconKey: null,
     isArchived: false,
     billingDay: 1,
@@ -483,7 +522,7 @@ AccountView _secondFundAccount() {
     id: 'fund-2',
     name: '另一张储蓄卡',
     kind: AccountProfileKind.fund,
-    balance: Money(minorUnits: 20000),
+    balance: Money(minorUnits: 20000, currency: Currency.cny),
     iconKey: null,
     isArchived: false,
   );
@@ -494,7 +533,7 @@ AccountView _largeFundAccount() {
     id: 'fund-large',
     name: '大额资金账户',
     kind: AccountProfileKind.fund,
-    balance: Money(minorUnits: 900000000000000000),
+    balance: Money(minorUnits: 900000000000000000, currency: Currency.cny),
     iconKey: null,
     isArchived: false,
   );
@@ -505,7 +544,7 @@ AccountView _archivedCreditAccount() {
     id: 'archived-credit-1',
     name: '已归档招行信用卡',
     kind: AccountProfileKind.credit,
-    balance: Money(minorUnits: 5000),
+    balance: Money(minorUnits: 5000, currency: Currency.cny),
     iconKey: null,
     isArchived: true,
     billingDay: 1,
@@ -520,6 +559,7 @@ Widget _buildAccountsPageApp({
   AssetSectionCollapseStore? collapseStore,
   AssetViewAppService? groupService,
   GoRouter? router,
+  AssetViewStatistics? statistics,
 }) {
   final viewGroups =
       groups ??
@@ -543,15 +583,23 @@ Widget _buildAccountsPageApp({
   );
   final queries = FakeAssetViewQueryService(
     views: [view],
-    statistics: (_) => const AssetViewStatistics(
-      assets: Money(minorUnits: -1700),
-      liabilities: Money(minorUnits: 32772),
-      netAssetChange: Money(minorUnits: -2472),
-      netAssetChangeRatio: -0.07725,
-    ),
+    statistics: (_) =>
+        statistics ??
+        AssetViewValuation(
+          baseCurrency: Currency.cny,
+          assets: Money(minorUnits: -1700, currency: Currency.cny),
+          liabilities: Money(minorUnits: 32772, currency: Currency.cny),
+          accountNetValues: {
+            for (final account in accounts)
+              account.id: account.isLiability
+                  ? -account.balance
+                  : account.balance,
+          },
+        ),
   );
   return ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       assetViewQueryServiceProvider.overrideWithValue(queries),
       assetViewAppServiceProvider.overrideWithValue(
         groupService ?? FakeAssetViewAppService(queries),
@@ -572,12 +620,12 @@ Widget _buildAccountsPageApp({
         (ref) => Stream.value(
           const BalanceSheetComparison(
             current: BalanceSheetSnapshot(
-              assets: Money(minorUnits: -1700),
-              liabilities: Money(minorUnits: 32772),
+              assets: Money(minorUnits: -1700, currency: Currency.cny),
+              liabilities: Money(minorUnits: 32772, currency: Currency.cny),
             ),
             previous: BalanceSheetSnapshot(
-              assets: Money(minorUnits: -2000),
-              liabilities: Money(minorUnits: 30000),
+              assets: Money(minorUnits: -2000, currency: Currency.cny),
+              liabilities: Money(minorUnits: 30000, currency: Currency.cny),
             ),
           ),
         ),

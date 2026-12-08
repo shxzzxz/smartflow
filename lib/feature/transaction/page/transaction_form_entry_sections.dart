@@ -39,7 +39,12 @@ class _CategoryEntryArea extends StatelessWidget {
         ? state.expenseSettlementAccounts
         : state.settlementAccounts;
     if (state.entryMode == TransactionEntryMode.allocated) {
-      final total = sumAllocations(state.categoryAllocations);
+      final total = state.categoryAllocations.isEmpty
+          ? Money.zero(state.originalCurrency)
+          : sumAllocations(
+              state.categoryAllocations,
+              currency: state.originalCurrency,
+            );
       return Column(
         key: ValueKey('${categoryType.name}-entry-allocated'),
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,6 +60,7 @@ class _CategoryEntryArea extends StatelessWidget {
                   : BusinessIconUsage.expenseCategory,
             ),
             addLabel: '添加分类',
+            allocationCurrency: state.originalCurrency,
             statusInHeader: true,
             onSelectOption: (context, selectedId, options) =>
                 _showCategoryAllocationPickerSheet(
@@ -96,6 +102,7 @@ class _CategoryEntryArea extends StatelessWidget {
                   .firstOrNull;
             },
             onChanged: onSettlementAllocationsChanged,
+            allocationCurrency: state.originalCurrency,
           ),
         ],
       );

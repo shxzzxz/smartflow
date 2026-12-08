@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/rounding_mode.dart';
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:smartflow/domain/credit/service/installment/installment_plan_engine.dart';
 import 'package:smartflow/domain/credit/valobj/day_count_convention.dart';
 import 'package:smartflow/domain/credit/valobj/equal_installment_amount.dart';
@@ -17,13 +19,58 @@ void main() {
     period: InterestRatePeriod.monthly,
   );
 
+  test('contract plan normalizes stage amounts to the principal currency', () {
+    final borrowingDate = DateTime(2026, 1, 1);
+    final terms = InstallmentContractTerms.singleStage(
+      id: 'usd-stage',
+      totalPeriods: 2,
+      firstDate: DateTime(2026, 2, 1),
+      method: InstallmentRepaymentMethod.equalInstallment,
+      accrual: InterestAccrualMethod.monthly,
+      ratePeriod: InterestRatePeriod.monthly,
+      ratePpm: 10000,
+      feeMinor: 500,
+      fixedAmountMinor: 6000,
+      currency: Currency.cny,
+    );
+
+    final plan = engine.generate(
+      terms.planTerms(
+        Money(minorUnits: 10000, currency: Currency.usd),
+        borrowingDate,
+      ),
+    );
+
+    expect(plan.entries, hasLength(2));
+    expect(
+      plan.entries.every(
+        (entry) =>
+            entry.expectedPrincipal.currency == Currency.usd &&
+            entry.expectedInterest.currency == Currency.usd &&
+            entry.expectedFee.currency == Currency.usd &&
+            entry.interestSegments.every(
+              (segment) => segment.principal.currency == Currency.usd,
+            ),
+      ),
+      isTrue,
+    );
+    expect(plan.stages.single.installmentAmount!.currency, Currency.usd);
+    expect(
+      plan.entries.fold<int>(
+        0,
+        (sum, entry) => sum + entry.expectedFee.minorUnits,
+      ),
+      500,
+    );
+  });
+
   group('golden', () {
     test(
       '12000 over 12 months at 1% per month is the 1066.19 textbook plan',
       () {
         final plan = engine.generate(
           InstallmentPlanTerms(
-            principal: const Money(minorUnits: 1200000),
+            principal: const Money(minorUnits: 1200000, currency: Currency.cny),
             borrowingDate: DateTime(2026, 1, 10),
             stages: [
               AmortizingStage(
@@ -33,14 +80,21 @@ void main() {
                 ),
                 method: InstallmentRepaymentMethod.equalInstallment,
                 rate: onePercentMonthly,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ],
           ),
         );
 
         final stage = plan.stages.single;
-        expect(stage.installmentAmount, const Money(minorUnits: 106619));
-        expect(stage.lastPeriodDifference, const Money(minorUnits: -5));
+        expect(
+          stage.installmentAmount,
+          const Money(minorUnits: 106619, currency: Currency.cny),
+        );
+        expect(
+          stage.lastPeriodDifference,
+          const Money(minorUnits: -5, currency: Currency.cny),
+        );
         expect(plan.entries.map((e) => e.expectedInterest.minorUnits), [
           12000,
           11054,
@@ -83,7 +137,10 @@ void main() {
       final entries = engine
           .generate(
             InstallmentPlanTerms(
-              principal: const Money(minorUnits: 10000000),
+              principal: const Money(
+                minorUnits: 10000000,
+                currency: Currency.cny,
+              ),
               borrowingDate: DateTime(2026, 1, 15),
               stages: [
                 AmortizingStage(
@@ -98,6 +155,7 @@ void main() {
                     period: InterestRatePeriod.annual,
                     ppm: 49000,
                   ),
+                  fee: const Money(minorUnits: 0, currency: Currency.cny),
                 ),
               ],
             ),
@@ -125,7 +183,10 @@ void main() {
       final entries = engine
           .generate(
             InstallmentPlanTerms(
-              principal: const Money(minorUnits: 120000),
+              principal: const Money(
+                minorUnits: 120000,
+                currency: Currency.cny,
+              ),
               borrowingDate: DateTime(2026, 5, 9),
               stages: [
                 AmortizingStage(
@@ -140,7 +201,7 @@ void main() {
                     period: InterestRatePeriod.annual,
                     ppm: 72000,
                   ),
-                  fee: const Money(minorUnits: 10560),
+                  fee: const Money(minorUnits: 10560, currency: Currency.cny),
                 ),
               ],
             ),
@@ -160,7 +221,7 @@ void main() {
       const rate = InterestRate(ppm: 31000, period: InterestRatePeriod.annual);
       final plan = engine.generate(
         InstallmentPlanTerms(
-          principal: const Money(minorUnits: 1200000),
+          principal: const Money(minorUnits: 1200000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 9, 1),
           stages: [
             DefermentStage(until: DateTime(2030, 7, 1)),
@@ -173,6 +234,7 @@ void main() {
               method: InstallmentRepaymentMethod.interestFirst,
               rate: rate,
               accrual: InterestAccrualMethod.annual,
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
             AmortizingStage(
               dates: IntervalRepaymentDates(
@@ -183,6 +245,7 @@ void main() {
               method: InstallmentRepaymentMethod.equalPrincipal,
               rate: rate,
               accrual: InterestAccrualMethod.annual,
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ],
         ),
@@ -213,7 +276,7 @@ void main() {
     test('explicit end principal feeds the next stage', () {
       final plan = engine.generate(
         InstallmentPlanTerms(
-          principal: const Money(minorUnits: 10000),
+          principal: const Money(minorUnits: 10000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 1, 1),
           stages: [
             AmortizingStage(
@@ -222,7 +285,11 @@ void main() {
                 count: 2,
               ),
               method: InstallmentRepaymentMethod.equalPrincipal,
-              endPrincipal: const Money(minorUnits: 6000),
+              endPrincipal: const Money(
+                minorUnits: 6000,
+                currency: Currency.cny,
+              ),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
             AmortizingStage(
               dates: IntervalRepaymentDates(
@@ -230,6 +297,7 @@ void main() {
                 count: 3,
               ),
               method: InstallmentRepaymentMethod.equalPrincipal,
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ],
         ),
@@ -250,7 +318,7 @@ void main() {
         expect(
           () => engine.generate(
             InstallmentPlanTerms(
-              principal: const Money(minorUnits: 10000),
+              principal: const Money(minorUnits: 10000, currency: Currency.cny),
               borrowingDate: DateTime(2026, 1, 1),
               stages: [
                 AmortizingStage(
@@ -259,6 +327,7 @@ void main() {
                     count: 2,
                   ),
                   method: InstallmentRepaymentMethod.equalPrincipal,
+                  fee: const Money(minorUnits: 0, currency: Currency.cny),
                 ),
                 AmortizingStage(
                   dates: IntervalRepaymentDates(
@@ -266,6 +335,7 @@ void main() {
                     count: 1,
                   ),
                   method: InstallmentRepaymentMethod.equalPrincipal,
+                  fee: const Money(minorUnits: 0, currency: Currency.cny),
                 ),
               ],
             ),
@@ -278,7 +348,7 @@ void main() {
     test('balloon end principal is repaid on top of the final period', () {
       final plan = engine.generate(
         InstallmentPlanTerms(
-          principal: const Money(minorUnits: 1000000),
+          principal: const Money(minorUnits: 1000000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 1, 1),
           stages: [
             AmortizingStage(
@@ -288,14 +358,21 @@ void main() {
               ),
               method: InstallmentRepaymentMethod.equalInstallment,
               rate: onePercentMonthly,
-              endPrincipal: const Money(minorUnits: 500000),
+              endPrincipal: const Money(
+                minorUnits: 500000,
+                currency: Currency.cny,
+              ),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ],
         ),
       );
 
       final stage = plan.stages.single;
-      expect(stage.installmentAmount, const Money(minorUnits: 258756));
+      expect(
+        stage.installmentAmount,
+        const Money(minorUnits: 258756, currency: Currency.cny),
+      );
       expect(plan.entries.map((e) => e.expectedPrincipal.minorUnits), [
         248756,
         751244,
@@ -304,14 +381,17 @@ void main() {
         10000,
         7512,
       ]);
-      expect(stage.lastPeriodDifference, const Money(minorUnits: 500000));
+      expect(
+        stage.lastPeriodDifference,
+        const Money(minorUnits: 500000, currency: Currency.cny),
+      );
     });
 
     test('stage dates must follow the previous stage', () {
       expect(
         () => engine.generate(
           InstallmentPlanTerms(
-            principal: const Money(minorUnits: 10000),
+            principal: const Money(minorUnits: 10000, currency: Currency.cny),
             borrowingDate: DateTime(2026, 1, 1),
             stages: [
               DefermentStage(until: DateTime(2026, 6, 1)),
@@ -321,6 +401,7 @@ void main() {
                   count: 2,
                 ),
                 method: InstallmentRepaymentMethod.equalPrincipal,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ],
           ),
@@ -333,7 +414,7 @@ void main() {
       expect(
         () => engine.generate(
           InstallmentPlanTerms(
-            principal: const Money(minorUnits: 10000),
+            principal: const Money(minorUnits: 10000, currency: Currency.cny),
             borrowingDate: DateTime(2026, 1, 1),
             stages: [
               DefermentStage(until: DateTime(2026, 6, 1)),
@@ -341,6 +422,7 @@ void main() {
                 accrualStartDate: DateTime(2026, 1, 1),
                 dates: ExplicitRepaymentDates([DateTime(2026, 3, 1)]),
                 method: InstallmentRepaymentMethod.equalPrincipal,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ],
           ),
@@ -353,12 +435,13 @@ void main() {
       expect(
         () => engine.generate(
           InstallmentPlanTerms(
-            principal: const Money(minorUnits: 10000),
+            principal: const Money(minorUnits: 10000, currency: Currency.cny),
             borrowingDate: DateTime(2026, 1, 1),
             stages: [
               AmortizingStage(
                 dates: ExplicitRepaymentDates([DateTime(2026, 2, 1)]),
                 method: InstallmentRepaymentMethod.interestFirst,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
               DefermentStage(until: DateTime(2026, 6, 1)),
             ],
@@ -372,7 +455,7 @@ void main() {
       expect(
         () => engine.generate(
           InstallmentPlanTerms(
-            principal: const Money(minorUnits: 10000),
+            principal: const Money(minorUnits: 10000, currency: Currency.cny),
             borrowingDate: DateTime(2026, 1, 1),
             stages: [
               AmortizingStage(
@@ -381,6 +464,7 @@ void main() {
                 ], intervalMonths: 0),
                 method: InstallmentRepaymentMethod.equalPrincipal,
                 rate: onePercentMonthly,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ],
           ),
@@ -393,7 +477,7 @@ void main() {
       expect(
         () => engine.generate(
           InstallmentPlanTerms(
-            principal: const Money(minorUnits: 10000),
+            principal: const Money(minorUnits: 10000, currency: Currency.cny),
             borrowingDate: DateTime(2026, 1, 1),
             stages: [DefermentStage(until: DateTime(2026, 6, 1))],
           ),
@@ -407,7 +491,7 @@ void main() {
     test('quarterly rhythm with monthly accrual counts three months', () {
       final plan = engine.generate(
         InstallmentPlanTerms(
-          principal: const Money(minorUnits: 1200000),
+          principal: const Money(minorUnits: 1200000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 1, 1),
           stages: [
             AmortizingStage(
@@ -418,6 +502,7 @@ void main() {
               ),
               method: InstallmentRepaymentMethod.interestFirst,
               rate: onePercentMonthly,
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ],
         ),
@@ -440,7 +525,10 @@ void main() {
         return engine
             .generate(
               InstallmentPlanTerms(
-                principal: const Money(minorUnits: 1000000),
+                principal: const Money(
+                  minorUnits: 1000000,
+                  currency: Currency.cny,
+                ),
                 borrowingDate: DateTime(2026, 1, 1),
                 dayCount: dayCount,
                 stages: [
@@ -449,6 +537,7 @@ void main() {
                     method: InstallmentRepaymentMethod.interestFirst,
                     rate: rate,
                     accrual: InterestAccrualMethod.daily,
+                    fee: const Money(minorUnits: 0, currency: Currency.cny),
                   ),
                 ],
               ),
@@ -467,7 +556,10 @@ void main() {
         return engine
             .generate(
               InstallmentPlanTerms(
-                principal: const Money(minorUnits: 1001),
+                principal: const Money(
+                  minorUnits: 1001,
+                  currency: Currency.cny,
+                ),
                 borrowingDate: DateTime(2026, 1, 1),
                 rounding: rounding,
                 stages: [
@@ -477,6 +569,7 @@ void main() {
                       count: 2,
                     ),
                     method: InstallmentRepaymentMethod.equalPrincipal,
+                    fee: const Money(minorUnits: 0, currency: Currency.cny),
                   ),
                 ],
               ),
@@ -497,7 +590,7 @@ void main() {
     InstallmentPlan planWith(EqualInstallmentAmount amount) {
       return engine.generate(
         InstallmentPlanTerms(
-          principal: const Money(minorUnits: 10000),
+          principal: const Money(minorUnits: 10000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 1, 1),
           stages: [
             AmortizingStage(
@@ -510,6 +603,7 @@ void main() {
               rate: onePercentMonthly,
               accrual: InterestAccrualMethod.daily,
               installmentAmount: amount,
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ],
         ),
@@ -520,7 +614,7 @@ void main() {
       final plan = planWith(const EqualInstallmentAmount.actualRate());
       expect(
         plan.stages.single.installmentAmount,
-        const Money(minorUnits: 3417),
+        const Money(minorUnits: 3417, currency: Currency.cny),
       );
       expect(plan.entries.map((e) => e.expectedPrincipal.minorUnits), [
         3267,
@@ -533,7 +627,7 @@ void main() {
       final plan = planWith(const EqualInstallmentAmount.nominalRate());
       expect(
         plan.stages.single.installmentAmount,
-        const Money(minorUnits: 3400),
+        const Money(minorUnits: 3400, currency: Currency.cny),
       );
       expect(plan.entries.map((e) => e.expectedPrincipal.minorUnits), [
         3250,
@@ -542,7 +636,7 @@ void main() {
       ]);
       expect(
         plan.stages.single.lastPeriodDifference,
-        const Money(minorUnits: 52),
+        const Money(minorUnits: 52, currency: Currency.cny),
       );
     });
 
@@ -551,22 +645,28 @@ void main() {
       () {
         expect(
           () => planWith(
-            const EqualInstallmentAmount.fixed(Money(minorUnits: 50)),
+            const EqualInstallmentAmount.fixed(
+              Money(minorUnits: 50, currency: Currency.cny),
+            ),
           ),
           throwsA(_invalidCommand(contains('cover the interest'))),
         );
         expect(
           () => planWith(
-            const EqualInstallmentAmount.fixed(Money(minorUnits: 20000)),
+            const EqualInstallmentAmount.fixed(
+              Money(minorUnits: 20000, currency: Currency.cny),
+            ),
           ),
           throwsA(_invalidCommand(contains('before the final period'))),
         );
         final plan = planWith(
-          const EqualInstallmentAmount.fixed(Money(minorUnits: 3500)),
+          const EqualInstallmentAmount.fixed(
+            Money(minorUnits: 3500, currency: Currency.cny),
+          ),
         );
         expect(
           plan.stages.single.installmentAmount,
-          const Money(minorUnits: 3500),
+          const Money(minorUnits: 3500, currency: Currency.cny),
         );
         expect(plan.entries.map((e) => e.expectedPrincipal.minorUnits), [
           3350,
@@ -581,7 +681,7 @@ void main() {
     final stopwatch = Stopwatch()..start();
     final plan = engine.generate(
       InstallmentPlanTerms(
-        principal: const Money(minorUnits: 100000000),
+        principal: const Money(minorUnits: 100000000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         stages: [
           AmortizingStage(
@@ -594,6 +694,7 @@ void main() {
               ppm: 42000,
               period: InterestRatePeriod.annual,
             ),
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ],
       ),

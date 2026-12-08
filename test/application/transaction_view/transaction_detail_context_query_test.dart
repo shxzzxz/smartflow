@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -164,10 +166,11 @@ void main() {
     ).thenAnswer((_) async => transaction);
     when(() => transactions.findTransactionById('advance')).thenAnswer(
       (_) async => Transaction(
+        bookingRates: testBookingRates(),
         id: 'advance',
         businessPurpose: BusinessPurpose.advance,
         occurredAt: DateTime(2026, 1),
-        primaryAmount: const Money(minorUnits: 12000),
+        primaryAmount: const Money(minorUnits: 12000, currency: Currency.cny),
         isExcludedFromStats: true,
         isExcludedFromBudget: false,
         sourceKind: SourceKind.manual,
@@ -223,11 +226,12 @@ TransactionReadModel _transaction({
   String? parentTransactionId,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     parentTransactionId: parentTransactionId,
     businessPurpose: purpose,
     occurredAt: DateTime(2026, 1),
-    primaryAmount: const Money(minorUnits: 12000),
+    primaryAmount: const Money(minorUnits: 12000, currency: Currency.cny),
     ownership: ownerType == null
         ? null
         : TransactionOwnership(ownerType: ownerType, ownerId: 'plan-1'),
@@ -257,7 +261,7 @@ AmortizationBusinessActivityItem _amortizationItem(
         localCategoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'food',
-            amount: Money(minorUnits: 100),
+            amount: Money(minorUnits: 100, currency: Currency.cny),
           ),
         ],
       ),
@@ -280,9 +284,9 @@ BusinessActivityReadModel _activity(TransactionReadModel transaction) {
     summary: AmortizationBusinessActivitySummary(
       kind: AmortizationKind.prepaidExpense,
       status: AmortizationStatus.active,
-      originalAmount: Money(minorUnits: 12000),
-      recognizedAmount: const Money(minorUnits: 0),
-      remainingAmount: Money(minorUnits: 12000),
+      originalAmount: Money(minorUnits: 12000, currency: Currency.cny),
+      recognizedAmount: const Money(minorUnits: 0, currency: Currency.cny),
+      remainingAmount: Money(minorUnits: 12000, currency: Currency.cny),
       postedPeriodCount: 0,
       totalPeriodCount: 3,
       categoryAccountIds: ['food'],

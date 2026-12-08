@@ -115,11 +115,11 @@ class ConsumptionInstallmentAppServiceImpl
         );
       }
       final categoryTotal = command.categoryAllocations.fold<Money>(
-        Money.zero(),
+        Money.zero(command.amount.currency),
         (sum, allocation) => sum + allocation.amount,
       );
       final settlementTotal = command.settlementAllocations.fold<Money>(
-        Money.zero(),
+        Money.zero(command.amount.currency),
         (sum, allocation) => sum + allocation.amount,
       );
       if (categoryTotal != command.amount) {
@@ -182,6 +182,7 @@ class ConsumptionInstallmentAppServiceImpl
       );
       final purchase = await _ledger.postExpense(
         CreditLedgerPostExpenseCommand(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           amount: command.amount,
           categoryAllocations: _toLedger(command.categoryAllocations),
@@ -251,6 +252,7 @@ class ConsumptionInstallmentAppServiceImpl
       _validateRefundablePrincipal(principal, refundable);
       final refund = await _ledger.postRefund(
         CreditLedgerPostRefundCommand(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           parentTransactionId: command.parentTransactionId,
           amount: command.amount,
@@ -302,7 +304,8 @@ class ConsumptionInstallmentAppServiceImpl
       }
 
       if (!command.hasFinancialEdit) {
-        if (command.postedAt == null &&
+        if (command.bookingRates == null &&
+            command.postedAt == null &&
             command.counterpartyId == null &&
             command.note == null) {
           throw BusinessException(
@@ -312,6 +315,7 @@ class ConsumptionInstallmentAppServiceImpl
         }
         await _ledger.editRefund(
           CreditLedgerEditRefundCommand(
+            bookingRates: command.bookingRates,
             transactionId: command.transactionId,
             postedAt: command.postedAt,
             counterpartyId: command.counterpartyId == null
@@ -324,7 +328,8 @@ class ConsumptionInstallmentAppServiceImpl
         );
         return ConsumptionInstallmentRefundResult(
           refundTransactionId: command.transactionId,
-          principalReduction: existing?.principal ?? Money.zero(),
+          principalReduction:
+              existing?.principal ?? Money.zero(contract.principal.currency),
         );
       }
 
@@ -356,6 +361,7 @@ class ConsumptionInstallmentAppServiceImpl
       _validateRefundablePrincipal(principal, refundable);
       await _ledger.editRefund(
         CreditLedgerEditRefundCommand(
+          bookingRates: command.bookingRates,
           transactionId: command.transactionId,
           amount: amount,
           categoryAllocations: _toLedger(categoryAllocations),
@@ -368,7 +374,8 @@ class ConsumptionInstallmentAppServiceImpl
           note: command.note == null ? null : Patch<String?>.set(command.note),
         ),
       );
-      final previousPrincipal = existing?.principal ?? Money.zero();
+      final previousPrincipal =
+          existing?.principal ?? Money.zero(contract.principal.currency);
       final changesPlan =
           previousPrincipal != principal ||
           existing?.occurredAt != null && existing!.occurredAt != occurredAt;
@@ -453,6 +460,7 @@ class ConsumptionInstallmentAppServiceImpl
       refundDate: refundDate,
       rows: rows,
       paidPrincipalByScheduleId: paidBySchedule,
+      currency: contract.principal.currency,
     );
   }
 
@@ -512,6 +520,7 @@ class ConsumptionInstallmentAppServiceImpl
             0,
             (sum, allocation) => sum + allocation.amount.minorUnits,
           ),
+      currency: contract.principal.currency,
     );
   }
 

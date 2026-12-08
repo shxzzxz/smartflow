@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/data_management/backup/automatic_backup_models.dart';
 import 'package:smartflow/application/data_management/backup/backup_package_codec.dart';
@@ -75,7 +76,8 @@ void main() {
         ),
       );
       final backup = BackupService(
-        gateway: DriftBackupGateway(database),
+        baseCurrency: Currency.cny,
+        gateway: DriftBackupGateway(database, baseCurrency: Currency.cny),
         transactionRunner: DriftTransactionRunner(database),
       );
       final package = await backup.export();

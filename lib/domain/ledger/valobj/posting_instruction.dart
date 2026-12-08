@@ -1,4 +1,5 @@
 import '../../../core/money/money.dart';
+import '../../../core/money/booking_rates.dart';
 import '../../../core/patch/patch.dart';
 import 'account_amount_allocation.dart';
 import 'ledger_enum.dart';
@@ -17,6 +18,7 @@ sealed class PostingInstruction {
 
 class ExpenseInstruction extends PostingInstruction {
   ExpenseInstruction({
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -33,6 +35,7 @@ class ExpenseInstruction extends PostingInstruction {
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
   final Money amount;
+  final BookingRates bookingRates;
   final List<AccountAmountAllocation> categoryAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
   final DateTime occurredAt;
@@ -54,6 +57,7 @@ class ExpenseInstruction extends PostingInstruction {
   };
 
   ExpenseInstruction copyWith({
+    BookingRates? bookingRates,
     Money? amount,
     List<AccountAmountAllocation>? categoryAllocations,
     List<AccountAmountAllocation>? settlementAllocations,
@@ -68,6 +72,7 @@ class ExpenseInstruction extends PostingInstruction {
   }) {
     final nextAmount = amount ?? this.amount;
     return ExpenseInstruction(
+      bookingRates: bookingRates ?? this.bookingRates,
       bookId: bookId,
       amount: nextAmount,
       categoryAllocations: patchAllocations(
@@ -94,6 +99,7 @@ class ExpenseInstruction extends PostingInstruction {
 
 class IncomeInstruction extends PostingInstruction {
   IncomeInstruction({
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -110,6 +116,7 @@ class IncomeInstruction extends PostingInstruction {
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
   final Money amount;
+  final BookingRates bookingRates;
   final List<AccountAmountAllocation> categoryAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
   final DateTime occurredAt;
@@ -131,6 +138,7 @@ class IncomeInstruction extends PostingInstruction {
   };
 
   IncomeInstruction copyWith({
+    BookingRates? bookingRates,
     Money? amount,
     List<AccountAmountAllocation>? categoryAllocations,
     List<AccountAmountAllocation>? settlementAllocations,
@@ -145,6 +153,7 @@ class IncomeInstruction extends PostingInstruction {
   }) {
     final nextAmount = amount ?? this.amount;
     return IncomeInstruction(
+      bookingRates: bookingRates ?? this.bookingRates,
       bookId: bookId,
       amount: nextAmount,
       categoryAllocations: patchAllocations(
@@ -170,7 +179,9 @@ class IncomeInstruction extends PostingInstruction {
 }
 
 class AdvanceInstruction extends PostingInstruction {
+  final BookingRates bookingRates;
   AdvanceInstruction({
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     Money? advanceAmount,
@@ -218,6 +229,7 @@ class AdvanceInstruction extends PostingInstruction {
   };
 
   AdvanceInstruction copyWith({
+    BookingRates? bookingRates,
     Money? amount,
     Money? advanceAmount,
     String? receivableAccountId,
@@ -237,6 +249,7 @@ class AdvanceInstruction extends PostingInstruction {
     final nextAdvanceAmount = advanceAmount ?? this.advanceAmount;
     final selfBorneAmount = nextAmount - nextAdvanceAmount;
     return AdvanceInstruction(
+      bookingRates: bookingRates ?? this.bookingRates,
       bookId: bookId,
       amount: nextAmount,
       advanceAmount: nextAdvanceAmount,
@@ -269,7 +282,9 @@ class AdvanceInstruction extends PostingInstruction {
 }
 
 class RefundInstruction {
+  final BookingRates bookingRates;
   RefundInstruction({
+    required this.bookingRates,
     this.bookId,
     required this.parentTransactionId,
     required this.amount,
@@ -297,7 +312,9 @@ class RefundInstruction {
 }
 
 class AdvanceSettlementInstruction {
+  final BookingRates bookingRates;
   AdvanceSettlementInstruction({
+    required this.bookingRates,
     this.bookId,
     required this.advanceTransactionId,
     required this.actualReceivedAmount,
@@ -332,7 +349,14 @@ class AdvanceSettlementInstruction {
 }
 
 class TransferInstruction extends PostingInstruction {
+  final BookingRates bookingRates;
+  final Money incomingAmount;
+  Money get exchangeDifference =>
+      bookingRates.book(incomingAmount).baseAmount -
+      bookingRates.book(amount).baseAmount;
   TransferInstruction({
+    required this.bookingRates,
+    Money? incomingAmount,
     super.bookId,
     required this.amount,
     required List<AccountAmountAllocation> outgoingAllocations,
@@ -347,10 +371,12 @@ class TransferInstruction extends PostingInstruction {
     this.isExcludedFromStats = false,
     this.isExcludedFromBudget = false,
     this.sourceKind = SourceKind.manual,
-  }) : outgoingAllocations = List.unmodifiable(outgoingAllocations),
+  }) : incomingAmount = incomingAmount ?? amount,
+       outgoingAllocations = List.unmodifiable(outgoingAllocations),
        incomingAllocations = List.unmodifiable(incomingAllocations);
 
   factory TransferInstruction.simple({
+    required BookingRates bookingRates,
     String? bookId,
     required Money amount,
     required String fromAccountId,
@@ -367,6 +393,7 @@ class TransferInstruction extends PostingInstruction {
     SourceKind sourceKind = SourceKind.manual,
   }) {
     return TransferInstruction(
+      bookingRates: bookingRates,
       bookId: bookId,
       amount: amount,
       outgoingAllocations: singleAllocation(
@@ -428,11 +455,16 @@ class TransferInstruction extends PostingInstruction {
     SourceKind? sourceKind,
   }) {
     return TransferInstruction(
+      bookingRates: bookingRates,
+      incomingAmount: incomingAmount.currency == this.amount.currency
+          ? amount ?? incomingAmount
+          : incomingAmount,
       bookId: bookId,
       amount: amount ?? this.amount,
       outgoingAllocations: outgoingAllocations ?? this.outgoingAllocations,
       incomingAllocations: incomingAllocations ?? this.incomingAllocations,
       feeAmount: feeAmount ?? this.feeAmount,
+      discountAmount: discountAmount,
       occurredAt: occurredAt ?? this.occurredAt,
       postedAt: postedAt ?? this.postedAt,
       counterpartyId: counterpartyId ?? this.counterpartyId,
@@ -446,7 +478,9 @@ class TransferInstruction extends PostingInstruction {
 }
 
 class AdvanceCollectionInstruction {
+  final BookingRates bookingRates;
   AdvanceCollectionInstruction({
+    required this.bookingRates,
     this.bookId,
     required this.advanceTransactionId,
     required this.amount,
@@ -476,7 +510,9 @@ class AdvanceCollectionInstruction {
 }
 
 class RepaymentInstruction extends PostingInstruction {
+  final BookingRates bookingRates;
   const RepaymentInstruction({
+    required this.bookingRates,
     super.bookId,
     required this.principal,
     required this.liabilityAccountId,
@@ -526,6 +562,7 @@ class RepaymentInstruction extends PostingInstruction {
     SourceKind? sourceKind,
   }) {
     return RepaymentInstruction(
+      bookingRates: bookingRates,
       bookId: bookId,
       principal: principal ?? this.principal,
       interest: interest ?? this.interest,
@@ -544,7 +581,9 @@ class RepaymentInstruction extends PostingInstruction {
 }
 
 class BorrowingInstruction extends PostingInstruction {
+  final BookingRates bookingRates;
   const BorrowingInstruction({
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required this.liabilityAccountId,
@@ -574,6 +613,7 @@ class BorrowingInstruction extends PostingInstruction {
   Set<String> get accountIds => {liabilityAccountId, receiveAccountId};
 
   BorrowingInstruction copyWith({
+    BookingRates? bookingRates,
     Money? amount,
     String? liabilityAccountId,
     String? receiveAccountId,
@@ -585,6 +625,7 @@ class BorrowingInstruction extends PostingInstruction {
     SourceKind? sourceKind,
   }) {
     return BorrowingInstruction(
+      bookingRates: bookingRates ?? this.bookingRates,
       bookId: bookId,
       amount: amount ?? this.amount,
       liabilityAccountId: liabilityAccountId ?? this.liabilityAccountId,
@@ -600,7 +641,9 @@ class BorrowingInstruction extends PostingInstruction {
 }
 
 class LendingInstruction extends PostingInstruction {
+  final BookingRates bookingRates;
   const LendingInstruction({
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required this.receivableAccountId,
@@ -629,21 +672,24 @@ class LendingInstruction extends PostingInstruction {
 }
 
 class ReceivableCollectionInstruction extends PostingInstruction {
+  final BookingRates bookingRates;
   const ReceivableCollectionInstruction({
+    required this.bookingRates,
     super.bookId,
     required this.principal,
     required this.receivableAccountId,
     required this.receiveAccountId,
     required this.occurredAt,
-    this.interest = const Money(minorUnits: 0),
+    Money? interest,
     this.postedAt,
     this.counterpartyId,
     this.note,
     this.sourceKind = SourceKind.manual,
-  });
+  }) : _interest = interest;
 
   final Money principal;
-  final Money interest;
+  final Money? _interest;
+  Money get interest => _interest ?? Money.zero(principal.currency);
   final String receivableAccountId;
   final String receiveAccountId;
   final DateTime occurredAt;
@@ -660,7 +706,9 @@ class ReceivableCollectionInstruction extends PostingInstruction {
 }
 
 class BadDebtInstruction extends PostingInstruction {
+  final BookingRates bookingRates;
   const BadDebtInstruction({
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required this.receivableAccountId,
@@ -691,7 +739,9 @@ class BadDebtInstruction extends PostingInstruction {
 }
 
 class DebtReliefInstruction extends PostingInstruction {
+  final BookingRates bookingRates;
   const DebtReliefInstruction({
+    required this.bookingRates,
     super.bookId,
     required this.amount,
     required this.liabilityAccountId,
@@ -720,7 +770,9 @@ class DebtReliefInstruction extends PostingInstruction {
 }
 
 class OpeningBalanceInstruction {
+  final BookingRates bookingRates;
   const OpeningBalanceInstruction({
+    required this.bookingRates,
     this.bookId,
     required this.accountId,
     required this.amount,
@@ -742,7 +794,9 @@ class OpeningBalanceInstruction {
 }
 
 class BalanceAdjustmentInstruction {
+  final BookingRates bookingRates;
   const BalanceAdjustmentInstruction({
+    required this.bookingRates,
     this.bookId,
     required this.accountId,
     required this.targetBalance,
@@ -798,7 +852,9 @@ class EditRefundTransactionInstruction {
 }
 
 class EditAdvanceCollectionTransactionInstruction {
+  final BookingRates? bookingRates;
   const EditAdvanceCollectionTransactionInstruction({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     this.receivableAccountId,
@@ -820,7 +876,9 @@ class EditAdvanceCollectionTransactionInstruction {
 }
 
 class EditAdvanceSettlementTransactionInstruction {
+  final BookingRates? bookingRates;
   const EditAdvanceSettlementTransactionInstruction({
+    this.bookingRates,
     required this.transactionId,
     this.actualReceivedAmount,
     this.receivableAccountId,
@@ -955,7 +1013,9 @@ class CategoryReplacementEditPatch extends PostingEditPatch {
 }
 
 class ExpenseEditPatch extends PostingEditPatch {
+  final BookingRates? bookingRates;
   const ExpenseEditPatch({
+    this.bookingRates,
     this.amount,
     this.categoryAllocations,
     this.settlementAllocations,
@@ -972,6 +1032,7 @@ class ExpenseEditPatch extends PostingEditPatch {
   ExpenseInstruction applyTo(PostingInstruction current) {
     if (current is ExpenseInstruction) {
       return current.copyWith(
+        bookingRates: bookingRates,
         amount: amount,
         categoryAllocations: categoryAllocations,
         settlementAllocations: settlementAllocations,
@@ -980,6 +1041,7 @@ class ExpenseEditPatch extends PostingEditPatch {
     if (current is AdvanceInstruction) {
       final nextAmount = amount ?? current.amount;
       return ExpenseInstruction(
+        bookingRates: bookingRates ?? current.bookingRates,
         amount: nextAmount,
         categoryAllocations: patchAllocations(
           current: current.categoryAllocations,
@@ -1008,7 +1070,9 @@ class ExpenseEditPatch extends PostingEditPatch {
 }
 
 class IncomeEditPatch extends PostingEditPatch {
+  final BookingRates? bookingRates;
   const IncomeEditPatch({
+    this.bookingRates,
     this.amount,
     this.categoryAllocations,
     this.settlementAllocations,
@@ -1025,6 +1089,7 @@ class IncomeEditPatch extends PostingEditPatch {
   IncomeInstruction applyTo(PostingInstruction current) {
     if (current is IncomeInstruction) {
       return current.copyWith(
+        bookingRates: bookingRates,
         amount: amount,
         categoryAllocations: categoryAllocations,
         settlementAllocations: settlementAllocations,
@@ -1037,7 +1102,11 @@ class IncomeEditPatch extends PostingEditPatch {
 }
 
 class TransferEditPatch extends PostingEditPatch {
+  final Money? incomingAmount;
+  final BookingRates? bookingRates;
   const TransferEditPatch({
+    this.incomingAmount,
+    this.bookingRates,
     this.amount,
     this.outgoingAllocations,
     this.incomingAllocations,
@@ -1072,17 +1141,25 @@ class TransferEditPatch extends PostingEditPatch {
                   ),
                 ]
               : current.outgoingAllocations);
+      final nextIncomingAmount =
+          incomingAmount ??
+          (current.incomingAmount.currency == current.amount.currency
+              ? nextAmount
+              : current.incomingAmount);
       final nextIncoming =
           incomingAllocations ??
-          (nextAmount != current.amount &&
+          (nextIncomingAmount != current.incomingAmount &&
                   current.incomingAllocations.length == 1
               ? [
                   current.incomingAllocations.single.copyWith(
-                    amount: nextAmount,
+                    amount: nextIncomingAmount,
                   ),
                 ]
               : current.incomingAllocations);
       return TransferInstruction(
+        bookId: current.bookId,
+        incomingAmount: nextIncomingAmount,
+        bookingRates: bookingRates ?? current.bookingRates,
         amount: nextAmount,
         outgoingAllocations: nextOutgoing,
         incomingAllocations: nextIncoming,
@@ -1105,7 +1182,9 @@ class TransferEditPatch extends PostingEditPatch {
 }
 
 class AdvanceEditPatch extends PostingEditPatch {
+  final BookingRates? bookingRates;
   const AdvanceEditPatch({
+    this.bookingRates,
     this.amount,
     this.advanceAmount,
     this.receivableAccountId,
@@ -1130,6 +1209,7 @@ class AdvanceEditPatch extends PostingEditPatch {
   AdvanceInstruction applyTo(PostingInstruction current) {
     if (current is AdvanceInstruction) {
       return current.copyWith(
+        bookingRates: bookingRates,
         amount: amount,
         advanceAmount: advanceAmount,
         receivableAccountId: receivableAccountId,
@@ -1148,6 +1228,7 @@ class AdvanceEditPatch extends PostingEditPatch {
       final nextAdvanceAmount = advanceAmount ?? nextAmount;
       final selfBorneAmount = nextAmount - nextAdvanceAmount;
       return AdvanceInstruction(
+        bookingRates: bookingRates ?? current.bookingRates,
         amount: nextAmount,
         advanceAmount: nextAdvanceAmount,
         receivableAccountId: receivable,
@@ -1184,11 +1265,13 @@ class AdvanceEditPatch extends PostingEditPatch {
 
 class BorrowingEditPatch extends PostingEditPatch {
   const BorrowingEditPatch({
+    this.bookingRates,
     this.amount,
     this.liabilityAccountId,
     this.receiveAccountId,
   });
 
+  final BookingRates? bookingRates;
   final Money? amount;
   final String? liabilityAccountId;
   final String? receiveAccountId;
@@ -1200,6 +1283,7 @@ class BorrowingEditPatch extends PostingEditPatch {
   BorrowingInstruction applyTo(PostingInstruction current) {
     if (current is BorrowingInstruction) {
       return current.copyWith(
+        bookingRates: bookingRates,
         amount: amount,
         liabilityAccountId: liabilityAccountId,
         receiveAccountId: receiveAccountId,
@@ -1213,6 +1297,7 @@ class BorrowingEditPatch extends PostingEditPatch {
 
 class RepaymentEditPatch extends PostingEditPatch {
   const RepaymentEditPatch({
+    this.bookingRates,
     this.principal,
     this.interest,
     this.fee,
@@ -1221,6 +1306,7 @@ class RepaymentEditPatch extends PostingEditPatch {
     this.paidFromAccountId,
   });
 
+  final BookingRates? bookingRates;
   final Money? principal;
   final Patch<Money?>? interest;
   final Patch<Money?>? fee;
@@ -1235,6 +1321,7 @@ class RepaymentEditPatch extends PostingEditPatch {
   RepaymentInstruction applyTo(PostingInstruction current) {
     if (current is RepaymentInstruction) {
       return RepaymentInstruction(
+        bookingRates: bookingRates ?? current.bookingRates,
         principal: principal ?? current.principal,
         interest: _applyPatch(interest, current.interest),
         fee: _applyPatch(fee, current.fee),
@@ -1257,10 +1344,12 @@ class RepaymentEditPatch extends PostingEditPatch {
 
 class LendingEditPatch extends PostingEditPatch {
   const LendingEditPatch({
+    this.bookingRates,
     this.amount,
     this.receivableAccountId,
     this.paidFromAccountId,
   });
+  final BookingRates? bookingRates;
   final Money? amount;
   final String? receivableAccountId;
   final String? paidFromAccountId;
@@ -1272,6 +1361,7 @@ class LendingEditPatch extends PostingEditPatch {
       return LedgerViolationReason.unsupportedEditSource.throwException();
     }
     return LendingInstruction(
+      bookingRates: bookingRates ?? current.bookingRates,
       amount: amount ?? current.amount,
       receivableAccountId: receivableAccountId ?? current.receivableAccountId,
       paidFromAccountId: paidFromAccountId ?? current.paidFromAccountId,
@@ -1286,11 +1376,13 @@ class LendingEditPatch extends PostingEditPatch {
 
 class ReceivableCollectionEditPatch extends PostingEditPatch {
   const ReceivableCollectionEditPatch({
+    this.bookingRates,
     this.principal,
     this.interest,
     this.receivableAccountId,
     this.receiveAccountId,
   });
+  final BookingRates? bookingRates;
   final Money? principal;
   final Money? interest;
   final String? receivableAccountId;
@@ -1303,6 +1395,7 @@ class ReceivableCollectionEditPatch extends PostingEditPatch {
       return LedgerViolationReason.unsupportedEditSource.throwException();
     }
     return ReceivableCollectionInstruction(
+      bookingRates: bookingRates ?? current.bookingRates,
       principal: principal ?? current.principal,
       interest: interest ?? current.interest,
       receivableAccountId: receivableAccountId ?? current.receivableAccountId,
@@ -1317,7 +1410,12 @@ class ReceivableCollectionEditPatch extends PostingEditPatch {
 }
 
 class BadDebtEditPatch extends PostingEditPatch {
-  const BadDebtEditPatch({this.amount, this.receivableAccountId});
+  const BadDebtEditPatch({
+    this.bookingRates,
+    this.amount,
+    this.receivableAccountId,
+  });
+  final BookingRates? bookingRates;
   final Money? amount;
   final String? receivableAccountId;
   @override
@@ -1328,6 +1426,7 @@ class BadDebtEditPatch extends PostingEditPatch {
       return LedgerViolationReason.unsupportedEditSource.throwException();
     }
     return BadDebtInstruction(
+      bookingRates: bookingRates ?? current.bookingRates,
       amount: amount ?? current.amount,
       receivableAccountId: receivableAccountId ?? current.receivableAccountId,
       occurredAt: current.occurredAt,
@@ -1342,7 +1441,12 @@ class BadDebtEditPatch extends PostingEditPatch {
 }
 
 class DebtReliefEditPatch extends PostingEditPatch {
-  const DebtReliefEditPatch({this.amount, this.liabilityAccountId});
+  const DebtReliefEditPatch({
+    this.bookingRates,
+    this.amount,
+    this.liabilityAccountId,
+  });
+  final BookingRates? bookingRates;
   final Money? amount;
   final String? liabilityAccountId;
   @override
@@ -1353,6 +1457,7 @@ class DebtReliefEditPatch extends PostingEditPatch {
       return LedgerViolationReason.unsupportedEditSource.throwException();
     }
     return DebtReliefInstruction(
+      bookingRates: bookingRates ?? current.bookingRates,
       amount: amount ?? current.amount,
       liabilityAccountId: liabilityAccountId ?? current.liabilityAccountId,
       occurredAt: current.occurredAt,
@@ -1367,12 +1472,14 @@ class DebtReliefEditPatch extends PostingEditPatch {
 
 class RefundEditPatch {
   const RefundEditPatch({
+    this.bookingRates,
     this.amount,
     this.categoryAllocations,
     this.selfBorneAllocations,
     this.settlementAllocations,
   });
 
+  final BookingRates? bookingRates;
   final Money? amount;
   final List<AccountAmountAllocation>? categoryAllocations;
   final List<AccountAmountAllocation>? selfBorneAllocations;
@@ -1382,6 +1489,7 @@ class RefundEditPatch {
     final nextAmount = amount ?? current.amount;
     return RefundInstruction(
       parentTransactionId: current.parentTransactionId,
+      bookingRates: bookingRates ?? current.bookingRates,
       amount: nextAmount,
       categoryAllocations: patchAllocations(
         current: current.categoryAllocations,

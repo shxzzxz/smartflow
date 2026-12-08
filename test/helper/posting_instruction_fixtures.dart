@@ -1,3 +1,4 @@
+import 'booking_context_fixtures.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
@@ -17,6 +18,7 @@ ExpenseInstruction singleExpenseInstruction({
   SourceKind sourceKind = SourceKind.manual,
   TransactionOwnership? ownership,
 }) => ExpenseInstruction(
+  bookingRates: testBookingRates(),
   amount: amount,
   categoryAllocations: singleAllocation(
     accountId: expenseAccountId,
@@ -54,6 +56,7 @@ AdvanceInstruction singleAdvanceInstruction({
   final nextAdvanceAmount = advanceAmount ?? amount;
   final selfBorneAmount = amount - nextAdvanceAmount;
   return AdvanceInstruction(
+    bookingRates: testBookingRates(),
     amount: amount,
     advanceAmount: nextAdvanceAmount,
     receivableAccountId: receivableAccountId,
@@ -97,6 +100,7 @@ RefundInstruction singleRefundInstruction({
   String? counterpartyId,
   String? note,
 }) => RefundInstruction(
+  bookingRates: testBookingRates(),
   parentTransactionId: parentTransactionId,
   amount: amount,
   categoryAllocations: const [],
@@ -121,6 +125,7 @@ AdvanceCollectionInstruction singleAdvanceCollectionInstruction({
   String? counterpartyId,
   String? note,
 }) => AdvanceCollectionInstruction(
+  bookingRates: testBookingRates(),
   advanceTransactionId: advanceTransactionId,
   amount: amount,
   receivableAccountId: receivableAccountId,
@@ -146,6 +151,7 @@ AdvanceSettlementInstruction singleAdvanceSettlementInstruction({
   String? counterpartyId,
   String? note,
 }) => AdvanceSettlementInstruction(
+  bookingRates: testBookingRates(),
   advanceTransactionId: advanceTransactionId,
   actualReceivedAmount: actualReceivedAmount,
   receivableAccountId: receivableAccountId,

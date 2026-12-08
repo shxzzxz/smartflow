@@ -1,3 +1,4 @@
+import '../../../../helper/booking_context_fixtures.dart';
 import 'dart:typed_data';
 
 import 'package:excel_community/excel_community.dart';
@@ -51,13 +52,17 @@ void main() {
   test(
     'parses a WeChat XLSX into source facts and classification evidence',
     () {
-      final result = WechatImportParser(reader: reader).parse(
-        ImportBundle(
-          files: [
-            ImportFilePayload(name: '微信支付账单.xlsx', bytes: _xlsxFixture()),
-          ],
-        ),
-      );
+      final result =
+          WechatImportParser(
+            bookingRates: testBookingRates(),
+            reader: reader,
+          ).parse(
+            ImportBundle(
+              files: [
+                ImportFilePayload(name: '微信支付账单.xlsx', bytes: _xlsxFixture()),
+              ],
+            ),
+          );
 
       expect(result.fatalIssues, isEmpty);
       expect(result.groups, hasLength(1));

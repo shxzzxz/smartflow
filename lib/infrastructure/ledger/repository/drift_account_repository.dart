@@ -92,6 +92,7 @@ class DriftAccountRepository implements AccountRepository {
             accountProfileKey: Value(account.profileKey),
             parentId: Value(account.parentId),
             balanceMinor: const Value(0),
+            currencyCode: Value(account.balance.currency.code),
             iconKey: Value(account.iconKey),
             note: Value(account.note),
             sortOrder: Value(account.sortOrder),
@@ -123,7 +124,8 @@ class DriftAccountRepository implements AccountRepository {
         await (_database.update(_database.accounts)..where(
               (row) =>
                   row.id.equals(account.id) &
-                  row.version.equals(account.version),
+                  row.version.equals(account.version) &
+                  row.currencyCode.equals(account.balance.currency.code),
             ))
             .write(
               AccountsCompanion(

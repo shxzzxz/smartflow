@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../../../helper/booking_context_fixtures.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -38,12 +40,15 @@ void main() {
     final group = groups.single;
     final expense = group.topLevel;
     expect(expense, isA<ImportExpenseDraft>());
-    expect((expense as ImportExpenseDraft).amount, Money.parse('70'));
+    expect(
+      (expense as ImportExpenseDraft).amount,
+      Money.parse('70', currency: Currency.cny),
+    );
     expect(group.children, hasLength(1));
     expect(group.children.single, isA<ImportRefundDraft>());
     expect(
       (group.children.single as ImportRefundDraft).amount,
-      Money.parse('2'),
+      Money.parse('2', currency: Currency.cny),
     );
     expect(expense.paidFrom.sourceEntityKey, 'account:资产账户a');
     expect(expense.category.sourceEntityKey, 'category:expense:餐饮 / 生鲜');
@@ -77,8 +82,11 @@ void main() {
     expect(group.children[1], isA<ImportAdvanceSettlementDraft>());
     final receipt = group.children[0] as ImportAdvanceCollectionDraft;
     final close = group.children[1] as ImportAdvanceSettlementDraft;
-    expect(receipt.amount, Money.parse('50'));
-    expect(close.actualReceivedAmount, Money.parse('50'));
+    expect(receipt.amount, Money.parse('50', currency: Currency.cny));
+    expect(
+      close.actualReceivedAmount,
+      Money.parse('50', currency: Currency.cny),
+    );
     expect(receipt.occurredAt, DateTime(2026, 3, 17));
     expect(close.occurredAt, DateTime(2026, 3, 18));
   });
@@ -135,8 +143,8 @@ void main() {
       ).parse(_bundle(names: const ['转账.xls']));
 
       final transfer = _groups(result).single.topLevel as ImportTransferDraft;
-      expect(transfer.amount, Money.parse('27.00'));
-      expect(transfer.feeAmount, Money.parse('3.00'));
+      expect(transfer.amount, Money.parse('27.00', currency: Currency.cny));
+      expect(transfer.feeAmount, Money.parse('3.00', currency: Currency.cny));
       expect(transfer.fromAccount.displayName, 'test 资金 B');
       expect(transfer.toAccount.displayName, 'test 资金');
       expect(
@@ -222,11 +230,14 @@ void main() {
       result,
     ).map((group) => group.topLevel).whereType<ImportRepaymentDraft>().toList();
     expect(repayments, hasLength(2));
-    expect(repayments[0].interest, Money.parse('2'));
+    expect(repayments[0].interest, Money.parse('2', currency: Currency.cny));
     expect(repayments[0].discount, isNull);
     expect(repayments[1].interest, isNull);
-    expect(repayments[1].discount, Money.parse('0.05'));
-    expect(repayments[1].amount, Money.parse('5020.28'));
+    expect(repayments[1].discount, Money.parse('0.05', currency: Currency.cny));
+    expect(
+      repayments[1].amount,
+      Money.parse('5020.28', currency: Currency.cny),
+    );
   });
 
   test(
@@ -277,8 +288,8 @@ void main() {
       expect(groups, hasLength(4));
       expect(groups[0].topLevel, isA<ImportRepaymentDraft>());
       final repayment = groups[0].topLevel as ImportRepaymentDraft;
-      expect(repayment.principal, Money.parse('800'));
-      expect(repayment.interest, Money.parse('30'));
+      expect(repayment.principal, Money.parse('800', currency: Currency.cny));
+      expect(repayment.interest, Money.parse('30', currency: Currency.cny));
       expect(groups[1].topLevel, isA<ImportInterestExpenseDraft>());
       expect(groups[2].topLevel, isA<ImportBorrowingDraft>());
       expect(groups[3].topLevel, isA<ImportOpeningBalanceDraft>());
@@ -493,14 +504,17 @@ void main() {
 
     final group = result.groups.single;
     final advance = group.topLevel as ImportAdvanceDraft;
-    expect(advance.amount, Money.parse('20.00'));
+    expect(advance.amount, Money.parse('20.00', currency: Currency.cny));
     expect(group.children, hasLength(3));
     final refund = group.children[0] as ImportRefundDraft;
-    expect(refund.amount, Money.parse('2.00'));
+    expect(refund.amount, Money.parse('2.00', currency: Currency.cny));
     final receipt = group.children[1] as ImportAdvanceCollectionDraft;
-    expect(receipt.amount, Money.parse('10.00'));
+    expect(receipt.amount, Money.parse('10.00', currency: Currency.cny));
     final close = group.children[2] as ImportAdvanceSettlementDraft;
-    expect(close.actualReceivedAmount, Money.parse('7.00'));
+    expect(
+      close.actualReceivedAmount,
+      Money.parse('7.00', currency: Currency.cny),
+    );
   });
 
   test('filters a bill transfer-fee result from its generated note', () {
@@ -689,7 +703,7 @@ void main() {
     },
   );
 
-  test('blocks rows that explicitly carry unsupported multi-currency data', () {
+  test('imports the RMB amount and ignores the multi-currency column', () {
     final result = _parser(
       billRows: [
         {
@@ -701,15 +715,21 @@ void main() {
           '账户': '现金',
           '多币种': 'USD 3.50',
         },
+        {'多币种': 'USD 8.00'},
       ],
     ).parse(_bundle());
 
     final group = _groups(result).single;
-    expect(group.hasBlockingIssues, isTrue);
+    expect(group.hasBlockingIssues, isFalse);
+    expect(
+      (group.topLevel as ImportExpenseDraft).amount,
+      Money.parse('25', currency: Currency.cny),
+    );
     expect(
       group.issues.map((issue) => issue.code),
-      contains('multi_currency_unsupported'),
+      isNot(contains('multi_currency_unsupported')),
     );
+    expect(_groups(result), hasLength(1));
   });
 
   test(
@@ -800,14 +820,18 @@ void main() {
         ],
       ),
     });
-    final result = YimuImportParser(reader: reader).parse(
-      ImportBundle(
-        files: [
-          for (final name in ['账单.xls', '账单副本.xls', '转账.xls', '债务.xls'])
-            ImportFilePayload(name: name, bytes: Uint8List(0)),
-        ],
-      ),
-    );
+    final result =
+        YimuImportParser(
+          bookingRates: testBookingRates(),
+          reader: reader,
+        ).parse(
+          ImportBundle(
+            files: [
+              for (final name in ['账单.xls', '账单副本.xls', '转账.xls', '债务.xls'])
+                ImportFilePayload(name: name, bytes: Uint8List(0)),
+            ],
+          ),
+        );
 
     expect(
       result.fatalIssues.map((issue) => issue.code),
@@ -843,7 +867,10 @@ void main() {
       ),
     });
 
-    final result = YimuImportParser(reader: reader).parse(_bundle());
+    final result = YimuImportParser(
+      bookingRates: testBookingRates(),
+      reader: reader,
+    ).parse(_bundle());
 
     expect(result.fatalIssues, isEmpty);
     expect(
@@ -883,7 +910,10 @@ void main() {
       ),
     });
 
-    final result = YimuImportParser(reader: reader).parse(_bundle());
+    final result = YimuImportParser(
+      bookingRates: testBookingRates(),
+      reader: reader,
+    ).parse(_bundle());
 
     expect(
       result.fatalIssues.map((issue) => issue.code),
@@ -938,7 +968,10 @@ void main() {
       ),
     });
 
-    final result = YimuImportParser(reader: reader).parse(_bundle());
+    final result = YimuImportParser(
+      bookingRates: testBookingRates(),
+      reader: reader,
+    ).parse(_bundle());
 
     expect(result.fatalIssues, isEmpty);
     expect(
@@ -952,11 +985,15 @@ void main() {
   });
 
   test('does not expose workbook decoder details in fatal messages', () {
-    final result = YimuImportParser(reader: const _ThrowingReader()).parse(
-      ImportBundle(
-        files: [ImportFilePayload(name: '账单.xls', bytes: Uint8List(0))],
-      ),
-    );
+    final result =
+        YimuImportParser(
+          bookingRates: testBookingRates(),
+          reader: const _ThrowingReader(),
+        ).parse(
+          ImportBundle(
+            files: [ImportFilePayload(name: '账单.xls', bytes: Uint8List(0))],
+          ),
+        );
 
     expect(
       result.fatalIssues.map((issue) => issue.code),
@@ -977,6 +1014,7 @@ YimuImportParser _parser({
   Iterable<ParseUnit> additionalParseUnits = const [],
 }) {
   return YimuImportParser(
+    bookingRates: testBookingRates(),
     reader: _FakeReader({
       '账单.xls': ImportTabularFile(
         sheets: [

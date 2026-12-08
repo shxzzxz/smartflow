@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
@@ -6,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/credit/page/repayment_form_page.dart';
 import 'package:smartflow/feature/credit/view_model/repayment_form_view_model.dart';
@@ -24,7 +27,7 @@ void main() {
           name: '应付账户',
           type: AccountType.liability,
           subtype: AccountSubtype.payable,
-          balance: Money.parse('100'),
+          balance: Money.parse('100', currency: Currency.cny),
         ),
       ],
       repaymentSourceAccounts: [
@@ -33,7 +36,7 @@ void main() {
           name: '现金',
           type: AccountType.asset,
           subtype: AccountSubtype.fund,
-          balance: Money.parse('1000'),
+          balance: Money.parse('1000', currency: Currency.cny),
         ),
       ],
       principalText: '150.00',
@@ -60,6 +63,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           repaymentFormViewModelProvider(args).overrideWith(() => viewModel),
@@ -101,6 +105,7 @@ class _FixedRepaymentFormViewModel extends RepaymentFormViewModel {
 
   @override
   Future<SubmitOutcome> submit({
+    BookingRates? bookingRates,
     required String principalText,
     required String interestText,
     required String feeText,

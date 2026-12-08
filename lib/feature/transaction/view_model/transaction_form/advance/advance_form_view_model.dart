@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -6,6 +7,8 @@ import '../../../../../app/provider.dart';
 import '../../../../../application/ledger/ledger_query_api.dart';
 import '../../../../../application/orchestration/orchestration_command_api.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/money/currency.dart';
+import '../../../../../core/money/booking_rates.dart';
 import '../../../../../core/text/text_normalizer.dart';
 import '../../../../../domain/ledger/valobj/ledger_error_code.dart';
 import '../../../../../shared/account_profile/account_selection_purpose.dart';
@@ -60,6 +63,7 @@ class AdvanceCollectionFormViewModel extends _$AdvanceCollectionFormViewModel {
       );
 
   Future<SubmitOutcome> submit({
+    required BookingRates bookingRates,
     required String amountText,
     required String noteText,
   }) async {
@@ -67,7 +71,7 @@ class AdvanceCollectionFormViewModel extends _$AdvanceCollectionFormViewModel {
     if (current == null || !current.isLoaded) {
       return _invalidCommand('垫付到账表单尚未加载');
     }
-    final amount = _parsePositiveMoney(amountText);
+    final amount = _parsePositiveMoney(amountText, current.currency);
     if (amount == null) return _invalidCommand('请输入有效到账金额');
     final receiveAccountId = _selectedId(
       current.receiveAccountId,
@@ -79,7 +83,8 @@ class AdvanceCollectionFormViewModel extends _$AdvanceCollectionFormViewModel {
       accountId: receiveAccountId,
       amount: amount,
     );
-    if (sumAllocations(settlements) != amount) {
+    if (settlements.isEmpty ||
+        sumAllocations(settlements, currency: amount.currency) != amount) {
       return _invalidCommand('请完成到账账户分配');
     }
 
@@ -90,6 +95,7 @@ class AdvanceCollectionFormViewModel extends _$AdvanceCollectionFormViewModel {
             .read(advanceOrchestrationAppServiceProvider)
             .createCollection(
               CreateAdvanceCollectionWorkflowCommand(
+                bookingRates: bookingRates,
                 bookId:
                     (await ref
                             .read(bookSelectionViewModelProvider.notifier)
@@ -175,6 +181,7 @@ class AdvanceSettlementFormViewModel extends _$AdvanceSettlementFormViewModel {
   );
 
   Future<SubmitOutcome> submit({
+    required BookingRates bookingRates,
     required String amountText,
     required String noteText,
   }) async {
@@ -182,7 +189,7 @@ class AdvanceSettlementFormViewModel extends _$AdvanceSettlementFormViewModel {
     if (current == null || !current.isLoaded) {
       return _invalidCommand('垫付结清表单尚未加载');
     }
-    final amount = Money.tryParse(amountText);
+    final amount = Money.tryParse(amountText, currency: current.currency);
     if (amount == null || amount.minorUnits < 0) {
       return _invalidCommand('请输入有效实收金额');
     }
@@ -195,7 +202,8 @@ class AdvanceSettlementFormViewModel extends _$AdvanceSettlementFormViewModel {
       accountId: receiveAccountId,
       amount: amount,
     );
-    if (sumAllocations(settlements) != amount) {
+    if (settlements.isEmpty ||
+        sumAllocations(settlements, currency: amount.currency) != amount) {
       return _invalidCommand('请完成到账账户分配');
     }
     final gaps = _resolveGapExpenseAllocations(current, amount);
@@ -208,6 +216,7 @@ class AdvanceSettlementFormViewModel extends _$AdvanceSettlementFormViewModel {
             .read(advanceOrchestrationAppServiceProvider)
             .createSettlement(
               CreateAdvanceSettlementWorkflowCommand(
+                bookingRates: bookingRates,
                 bookId:
                     (await ref
                             .read(bookSelectionViewModelProvider.notifier)
@@ -302,6 +311,7 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
   );
 
   Future<SubmitOutcome> submit({
+    required BookingRates bookingRates,
     required String amountText,
     required String noteText,
   }) async {
@@ -309,7 +319,7 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
     if (current == null || !current.isLoaded) {
       return _invalidCommand('垫付表单尚未加载');
     }
-    final amount = Money.tryParse(amountText);
+    final amount = Money.tryParse(amountText, currency: current.currency);
     if (amount == null) {
       return _invalidCommand(current.isClose ? '请输入有效实收金额' : '请输入有效到账金额');
     }
@@ -333,13 +343,15 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
         accountId: resolvedAccountId,
         amount: amount,
       );
-      if (sumAllocations(settlements) != amount) {
+      if (settlements.isEmpty ||
+          sumAllocations(settlements, currency: amount.currency) != amount) {
         return _invalidCommand('请完成到账账户分配');
       }
       final gaps = _resolveGapExpenseAllocations(current, amount);
       if (gaps == null) return _invalidCommand('请完成差额分类分配');
       return _submitClose(
         current,
+        bookingRates: bookingRates,
         amount: amount,
         settlementAllocations: settlements,
         gapExpenseAllocations: gaps,
@@ -362,11 +374,13 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
       accountId: receiveAccountId,
       amount: amount,
     );
-    if (sumAllocations(settlements) != amount) {
+    if (settlements.isEmpty ||
+        sumAllocations(settlements, currency: amount.currency) != amount) {
       return _invalidCommand('请完成到账账户分配');
     }
     return _submitReceipt(
       current,
+      bookingRates: bookingRates,
       amount: amount,
       settlementAllocations: settlements,
       noteText: noteText,
@@ -375,6 +389,7 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
 
   Future<SubmitOutcome> _submitReceipt(
     AdvanceFormState current, {
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> settlementAllocations,
     required String noteText,
@@ -386,6 +401,7 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
             .read(advanceOrchestrationAppServiceProvider)
             .createCollection(
               CreateAdvanceCollectionWorkflowCommand(
+                bookingRates: bookingRates,
                 bookId:
                     (await ref
                             .read(bookSelectionViewModelProvider.notifier)
@@ -409,6 +425,7 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
 
   Future<SubmitOutcome> _submitClose(
     AdvanceFormState current, {
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> settlementAllocations,
     required List<AccountAmountAllocation> gapExpenseAllocations,
@@ -421,6 +438,7 @@ class AdvanceFormViewModel extends _$AdvanceFormViewModel {
             .read(advanceOrchestrationAppServiceProvider)
             .createSettlement(
               CreateAdvanceSettlementWorkflowCommand(
+                bookingRates: bookingRates,
                 bookId:
                     (await ref
                             .read(bookSelectionViewModelProvider.notifier)
@@ -758,6 +776,7 @@ class AdvanceSettlementFormState extends _AdvanceFormState {
 }
 
 abstract class _AdvanceFormState {
+  Currency get currency => outstanding?.currency ?? defaultInputCurrency;
   const _AdvanceFormState({
     required this.status,
     required this.accounts,
@@ -812,7 +831,7 @@ class _AdvanceBase {
 }
 
 Future<_AdvanceBase?> _loadBase(Ref ref, String advanceTransactionId) async {
-  final accounts = await ref.watch(
+  final allAccounts = await ref.watch(
     accountsForSelectionPurposeProvider(
       AccountSelectionPurpose.settlement,
     ).future,
@@ -822,6 +841,9 @@ Future<_AdvanceBase?> _loadBase(Ref ref, String advanceTransactionId) async {
     transactionDetailProvider(advanceTransactionId).future,
   );
   if (detail == null) return null;
+  final accounts = allAccounts
+      .where((a) => a.balance.currency == detail.primaryAmount.currency)
+      .toList();
   final advanceCase = await _advanceCaseFor(ref, detail);
   return _AdvanceBase(
     accounts: accounts,
@@ -853,7 +875,7 @@ Future<_AdvanceBase?> _loadUnifiedBase(
   Ref ref,
   String advanceTransactionId,
 ) async {
-  final accounts = await ref.watch(
+  final allAccounts = await ref.watch(
     accountsForSelectionPurposeProvider(
       AccountSelectionPurpose.settlement,
     ).future,
@@ -863,6 +885,9 @@ Future<_AdvanceBase?> _loadUnifiedBase(
     transactionDetailProvider(advanceTransactionId).future,
   );
   if (detail == null) return null;
+  final accounts = allAccounts
+      .where((a) => a.balance.currency == detail.primaryAmount.currency)
+      .toList();
   final advanceCase = await _advanceCaseFor(ref, detail);
   return _AdvanceBase(
     accounts: accounts,
@@ -920,8 +945,8 @@ String? _selectedId(String? id, List<Account> accounts) {
   return accounts.isEmpty ? null : accounts.first.id;
 }
 
-Money? _parsePositiveMoney(String value) {
-  final money = Money.tryParse(value);
+Money? _parsePositiveMoney(String value, Currency currency) {
+  final money = Money.tryParse(value, currency: currency);
   return money != null && money.minorUnits > 0 ? money : null;
 }
 
@@ -958,7 +983,9 @@ List<AccountAmountAllocation>? _resolveGapExpenseAllocations(
     ],
     null => null,
   };
-  if (allocations == null || sumAllocations(allocations) != shortfall) {
+  if (allocations == null ||
+      allocations.isEmpty ||
+      sumAllocations(allocations, currency: shortfall.currency) != shortfall) {
     return null;
   }
   if (!allocationsFitAvailable(

@@ -40,11 +40,17 @@ EntryDirection directionForBalanceDelta({
   return increase ? EntryDirection.credit : EntryDirection.debit;
 }
 
-bool entriesAreBalanced(Iterable<Object> entries) {
+bool entriesAreBalanced(Iterable<Object> entries, {bool baseOnly = false}) {
   var debitMinor = 0;
   var creditMinor = 0;
+  var baseDelta = 0;
 
   for (final item in entries) {
+    if (item is Entry) {
+      baseDelta += item.direction == EntryDirection.debit
+          ? item.baseAmount.minorUnits
+          : -item.baseAmount.minorUnits;
+    }
     final (:direction, :amountMinor) = switch (item) {
       Entry(:final direction, :final amount) => (
         direction: direction,
@@ -60,7 +66,7 @@ bool entriesAreBalanced(Iterable<Object> entries) {
     }
   }
 
-  return debitMinor == creditMinor;
+  return (baseOnly || debitMinor == creditMinor) && baseDelta == 0;
 }
 
 bool sameLines(Iterable<Object> left, Iterable<Object> right) {
@@ -97,7 +103,8 @@ String _lineShape(Object item) {
     TransactionLine(:final role, :final accountId, :final amount) => (
       role: role,
       accountId: accountId,
-      amountMinor: amount.minorUnits,
+      amountMinor:
+          '${amount.currency.code}:${amount.minorUnits}:${item.baseAmount.minorUnits}',
     ),
     _ => throw ArgumentError.value(item, 'lines', 'Unsupported line type'),
   };
@@ -109,7 +116,8 @@ String _entryShape(Object item) {
     Entry(:final accountId, :final direction, :final amount) => (
       accountId: accountId,
       direction: direction,
-      amountMinor: amount.minorUnits,
+      amountMinor:
+          '${amount.currency.code}:${amount.minorUnits}:${item.baseAmount.minorUnits}',
     ),
     _ => throw ArgumentError.value(item, 'entries', 'Unsupported entry type'),
   };
@@ -117,6 +125,8 @@ String _entryShape(Object item) {
 }
 
 const _allowedPurposesByRole = <TransactionRole, Set<BusinessPurpose>>{
+  TransactionRole.exchangeGain: {BusinessPurpose.transfer},
+  TransactionRole.exchangeLoss: {BusinessPurpose.transfer},
   TransactionRole.category: {
     BusinessPurpose.dailyExpense,
     BusinessPurpose.dailyIncome,
@@ -183,6 +193,8 @@ const _allowedPurposesByRole = <TransactionRole, Set<BusinessPurpose>>{
 
 /// 账户由过账规则按 `system_key` 解析、分项本身恒不携带账户的角色。
 const _ruleAccountRoles = <TransactionRole>{
+  TransactionRole.exchangeGain,
+  TransactionRole.exchangeLoss,
   TransactionRole.interest,
   TransactionRole.fee,
   TransactionRole.discount,
@@ -216,6 +228,8 @@ SystemKey? systemKeyForRole({
 }) {
   return switch (role) {
     TransactionRole.fee => SystemKey.feeExpense,
+    TransactionRole.exchangeGain => SystemKey.exchangeGain,
+    TransactionRole.exchangeLoss => SystemKey.exchangeLoss,
     TransactionRole.discount => SystemKey.discountIncome,
     TransactionRole.interest =>
       businessPurpose == BusinessPurpose.debtRepayment
@@ -241,6 +255,8 @@ EntryDirection? entryDirectionFor({
     TransactionRole.settlementOut => EntryDirection.credit,
     TransactionRole.refundOffset => EntryDirection.credit,
     TransactionRole.fee => EntryDirection.debit,
+    TransactionRole.exchangeGain => EntryDirection.credit,
+    TransactionRole.exchangeLoss => EntryDirection.debit,
     TransactionRole.discount => EntryDirection.credit,
     TransactionRole.advanceCompensationIncome => EntryDirection.credit,
     TransactionRole.advanceBadDebtExpense => EntryDirection.debit,

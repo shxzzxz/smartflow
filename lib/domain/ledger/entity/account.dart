@@ -187,7 +187,7 @@ class Account {
   }
 
   Money balanceDeltaTo(Money target) {
-    return Money(minorUnits: target.minorUnits - balance.minorUnits);
+    return target - balance;
   }
 
   /// 校验当前账户能否作为新分类的父节点。
@@ -206,12 +206,7 @@ class Account {
   }
 
   void applyEntryImpact(Entry entry) {
-    final delta = balanceDeltaMinor(
-      accountType: type,
-      direction: entry.direction,
-      amountMinor: entry.amount.minorUnits,
-    );
-    balance = Money(minorUnits: balance.minorUnits + delta);
+    balance = balance + _entryDelta(entry);
   }
 
   void applyEntryImpacts(Iterable<Entry> entries) {
@@ -223,12 +218,19 @@ class Account {
   }
 
   void removeEntryImpact(Entry entry) {
-    final delta = balanceDeltaMinor(
-      accountType: type,
-      direction: entry.direction,
-      amountMinor: entry.amount.minorUnits,
+    balance = balance - _entryDelta(entry);
+  }
+
+  Money _entryDelta(Entry entry) {
+    final amount = type.isUserAccount ? entry.amount : entry.baseAmount;
+    return Money(
+      currency: amount.currency,
+      minorUnits: balanceDeltaMinor(
+        accountType: type,
+        direction: entry.direction,
+        amountMinor: amount.minorUnits,
+      ),
     );
-    balance = Money(minorUnits: balance.minorUnits - delta);
   }
 
   static LedgerViolationReason? validateSubtypeCompatibility({

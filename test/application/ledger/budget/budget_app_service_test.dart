@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/budget/command/budget_app_service.dart';
 import 'package:smartflow/application/ledger/budget/command/budget_command.dart';
@@ -27,20 +28,23 @@ void main() {
     );
 
     await service.setBudget(
-      SetBudgetCommand(month: month, amount: const Money(minorUnits: 80000)),
+      SetBudgetCommand(
+        month: month,
+        amount: const Money(minorUnits: 80000, currency: Currency.cny),
+      ),
     );
     await service.setBudget(
       SetBudgetCommand(
         month: month,
         categoryId: 'food',
-        amount: const Money(minorUnits: 100000),
+        amount: const Money(minorUnits: 100000, currency: Currency.cny),
       ),
     );
     await service.setBudget(
       SetBudgetCommand(
         month: month,
         categoryId: 'lunch',
-        amount: const Money(minorUnits: 120000),
+        amount: const Money(minorUnits: 120000, currency: Currency.cny),
       ),
     );
 
@@ -70,14 +74,14 @@ void main() {
       SetBudgetCommand(
         month: month,
         categoryId: 'food',
-        amount: const Money(minorUnits: 100000),
+        amount: const Money(minorUnits: 100000, currency: Currency.cny),
       ),
     );
     final updated = await service.setBudget(
       SetBudgetCommand(
         month: month,
         categoryId: 'food',
-        amount: const Money(minorUnits: 150000),
+        amount: const Money(minorUnits: 150000, currency: Currency.cny),
       ),
     );
 
@@ -107,7 +111,7 @@ void main() {
       SetBudgetCommand(
         month: month,
         categoryId: 'interest',
-        amount: const Money(minorUnits: 30000),
+        amount: const Money(minorUnits: 30000, currency: Currency.cny),
       ),
     );
 
@@ -130,14 +134,14 @@ void main() {
       SetBudgetCommand(
         month: month,
         categoryId: 'food',
-        amount: const Money(minorUnits: 100000),
+        amount: const Money(minorUnits: 100000, currency: Currency.cny),
       ),
     );
     final travel = await service.setBudget(
       SetBudgetCommand(
         month: month,
         categoryId: 'travel',
-        amount: const Money(minorUnits: 50000),
+        amount: const Money(minorUnits: 50000, currency: Currency.cny),
       ),
     );
 
@@ -162,7 +166,7 @@ void main() {
         id: 'legacy-budget',
         month: month,
         categoryId: 'deleted-category',
-        amount: const Money(minorUnits: 30000),
+        amount: const Money(minorUnits: 30000, currency: Currency.cny),
         sortOrder: 7,
       ),
     );
@@ -179,14 +183,14 @@ void main() {
       SetBudgetCommand(
         month: month,
         categoryId: 'food',
-        amount: const Money(minorUnits: 100000),
+        amount: const Money(minorUnits: 100000, currency: Currency.cny),
       ),
     );
     final travel = await service.setBudget(
       SetBudgetCommand(
         month: month,
         categoryId: 'travel',
-        amount: const Money(minorUnits: 50000),
+        amount: const Money(minorUnits: 50000, currency: Currency.cny),
       ),
     );
 
@@ -215,13 +219,16 @@ void main() {
       idGenerator: _SequenceIdGenerator(),
     );
     await service.setBudget(
-      SetBudgetCommand(month: month, amount: const Money(minorUnits: 80000)),
+      SetBudgetCommand(
+        month: month,
+        amount: const Money(minorUnits: 80000, currency: Currency.cny),
+      ),
     );
     await service.setBudget(
       SetBudgetCommand(
         month: month,
         categoryId: 'food',
-        amount: const Money(minorUnits: 50000),
+        amount: const Money(minorUnits: 50000, currency: Currency.cny),
       ),
     );
     final nextMonth = MonthKey(year: 2026, month: 9);
@@ -229,7 +236,7 @@ void main() {
       SetBudgetCommand(
         month: nextMonth,
         categoryId: 'food',
-        amount: const Money(minorUnits: 60000),
+        amount: const Money(minorUnits: 60000, currency: Currency.cny),
       ),
     );
 
@@ -250,7 +257,7 @@ Account _expenseCategory(
     id: id,
     name: name,
     type: AccountType.expense,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
     parentId: parentId,
     systemKey: systemKey,
   );

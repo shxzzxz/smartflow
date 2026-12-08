@@ -364,7 +364,10 @@ class _DetailBody extends ConsumerWidget {
     final viewModel = ref.read(
       transactionDetailViewModelProvider(state.transactionId).notifier,
     );
-    final accounts = await viewModel.accountOptions(editPurpose);
+    final accounts = await viewModel.accountOptions(
+      editPurpose,
+      currentAccountId: row.accountId,
+    );
     if (!context.mounted) return;
     final selectedId = await showAccountPickerSheet(
       context: context,
@@ -428,11 +431,14 @@ class _HeroCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.space12),
-            MoneyText(
-              money: hero.amount,
-              showSign: hero.showSign,
-              semantic: hero.semantic,
-              style: textStyles.amountPrimary,
+            Expanded(
+              child: Text(
+                '${hero.amount.currency.code} ${hero.showSign && hero.amount.minorUnits > 0 ? '+' : ''}${hero.amount.format()}',
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                softWrap: false,
+                style: textStyles.amountPrimary,
+              ),
             ),
           ],
         ),
@@ -580,8 +586,12 @@ class _TransferAdjustmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fee = transactionTransferFee(detail) ?? Money.zero();
-    final discount = transactionTransferDiscount(detail) ?? Money.zero();
+    final fee =
+        transactionTransferFee(detail) ??
+        Money.zero(detail.primaryAmount.currency);
+    final discount =
+        transactionTransferDiscount(detail) ??
+        Money.zero(detail.primaryAmount.currency);
     final actualOutflow = transactionTransferActualOutflow(detail)!;
     final colors = Theme.of(context).colorScheme;
     final financeColors = Theme.of(context).extension<AppThemeExtension>()!;

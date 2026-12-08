@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/feature/statistics/view_model/statistics_state_view_model.dart';
@@ -20,7 +21,7 @@ void main() {
                 id: 'loan-account',
                 name: '消费贷账户',
                 type: AccountType.liability,
-                balance: const Money(minorUnits: 0),
+                balance: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             }),
           ),
@@ -33,17 +34,40 @@ void main() {
                     contractId: 'contract',
                     contractName: '分期合同',
                     liabilityAccountId: 'loan-account',
-                    remainingPrincipal: Money(minorUnits: 90000),
-                    remainingInterest: Money(minorUnits: 900),
-                    remainingTotal: Money(minorUnits: 91000),
+                    remainingPrincipal: Money(
+                      minorUnits: 90000,
+                      currency: Currency.cny,
+                    ),
+                    remainingInterest: Money(
+                      minorUnits: 900,
+                      currency: Currency.cny,
+                    ),
+                    remainingTotal: Money(
+                      minorUnits: 91000,
+                      currency: Currency.cny,
+                    ),
                     xirr: .08,
                   ),
                 ],
-                remainingPrincipal: const Money(minorUnits: 90000),
-                remainingInterest: const Money(minorUnits: 900),
-                remainingTotal: const Money(minorUnits: 91000),
-                overdueTotal: const Money(minorUnits: 0),
-                monthlyCashflow: const [],
+                currencySummaries: const [
+                  InstallmentCurrencyStatisticsReadModel(
+                    currency: Currency.cny,
+                    remainingPrincipal: Money(
+                      minorUnits: 90000,
+                      currency: Currency.cny,
+                    ),
+                    remainingInterest: Money(
+                      minorUnits: 900,
+                      currency: Currency.cny,
+                    ),
+                    remainingTotal: Money(
+                      minorUnits: 91000,
+                      currency: Currency.cny,
+                    ),
+                    overdueTotal: Money(minorUnits: 0, currency: Currency.cny),
+                    monthlyCashflow: [],
+                  ),
+                ],
               ),
             ),
           ),
@@ -56,9 +80,16 @@ void main() {
 
       final presentation = await container.read(provider.future);
 
-      expect(presentation.compositionItems.single.accountName, '消费贷账户');
-      expect(presentation.remainingPrincipal, const Money(minorUnits: 90000));
-      expect(presentation.remainingTotal, const Money(minorUnits: 91000));
+      final group = presentation.currencyGroups.single;
+      expect(group.compositionItems.single.accountName, '消费贷账户');
+      expect(
+        group.remainingPrincipal,
+        const Money(minorUnits: 90000, currency: Currency.cny),
+      );
+      expect(
+        group.remainingTotal,
+        const Money(minorUnits: 91000, currency: Currency.cny),
+      );
     },
   );
 }

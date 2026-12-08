@@ -4,6 +4,7 @@ import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/feature/credit/view_model/installment_terms_draft.dart';
 import 'package:smartflow/feature/credit/view_model/loan_configuration_view_model.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
@@ -31,6 +32,7 @@ void main() {
         final provider = loanConfigurationViewModelProvider(
           installment: contract
               ? InstallmentConfigurationDraft(
+                  currency: Currency.cny,
                   borrowingDate: DateTime(2025, 1, 10),
                   terms: terms,
                 )

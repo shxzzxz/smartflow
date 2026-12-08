@@ -100,6 +100,7 @@ class TransactionEditAppServiceImpl
           isExcludedFromStats: cmd.isExcludedFromStats,
           isExcludedFromBudget: cmd.isExcludedFromBudget,
           editPatch: ExpenseEditPatch(
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             categoryAllocations: cmd.categoryAllocations,
             settlementAllocations: cmd.settlementAllocations,
@@ -121,6 +122,7 @@ class TransactionEditAppServiceImpl
           note: cmd.note,
           isExcludedFromStats: cmd.isExcludedFromStats,
           editPatch: IncomeEditPatch(
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             categoryAllocations: cmd.categoryAllocations,
             settlementAllocations: cmd.settlementAllocations,
@@ -143,6 +145,8 @@ class TransactionEditAppServiceImpl
           isExcludedFromStats: cmd.isExcludedFromStats,
           isExcludedFromBudget: cmd.isExcludedFromBudget,
           editPatch: TransferEditPatch(
+            incomingAmount: cmd.incomingAmount,
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             outgoingAllocations: cmd.outgoingAllocations,
             incomingAllocations: cmd.incomingAllocations,
@@ -168,6 +172,7 @@ class TransactionEditAppServiceImpl
           isExcludedFromStats: cmd.isExcludedFromStats,
           isExcludedFromBudget: cmd.isExcludedFromBudget,
           editPatch: AdvanceEditPatch(
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             advanceAmount: cmd.advanceAmount,
             receivableAccountId: cmd.receivableAccountId,
@@ -210,6 +215,7 @@ class TransactionEditAppServiceImpl
           counterpartyId: cmd.counterpartyId,
           note: cmd.note,
           editPatch: RefundEditPatch(
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             categoryAllocations: cmd.categoryAllocations,
             selfBorneAllocations: cmd.selfBorneAllocations,
@@ -227,6 +233,7 @@ class TransactionEditAppServiceImpl
     return _ledgerWriter.planAndPersistRewrite(
       () => _transactionGroupRewriteService.rewriteAdvanceCollection(
         EditAdvanceCollectionTransactionInstruction(
+          bookingRates: cmd.bookingRates,
           transactionId: cmd.transactionId,
           amount: cmd.amount,
           receivableAccountId: cmd.receivableAccountId,
@@ -247,6 +254,7 @@ class TransactionEditAppServiceImpl
     return _ledgerWriter.planAndPersistRewrite(
       () => _transactionGroupRewriteService.rewriteAdvanceSettlement(
         EditAdvanceSettlementTransactionInstruction(
+          bookingRates: cmd.bookingRates,
           transactionId: cmd.transactionId,
           actualReceivedAmount: cmd.actualReceivedAmount,
           receivableAccountId: cmd.receivableAccountId,
@@ -274,6 +282,7 @@ class TransactionEditAppServiceImpl
           counterpartyId: cmd.counterpartyId,
           note: cmd.note,
           editPatch: BorrowingEditPatch(
+            bookingRates: cmd.bookingRates,
             amount: cmd.amount,
             liabilityAccountId: cmd.liabilityAccountId,
             receiveAccountId: cmd.receiveAccountId,
@@ -296,6 +305,7 @@ class TransactionEditAppServiceImpl
           counterpartyId: cmd.counterpartyId,
           note: cmd.note,
           editPatch: RepaymentEditPatch(
+            bookingRates: cmd.bookingRates,
             principal: cmd.principal,
             interest: cmd.interest,
             fee: cmd.fee,
@@ -317,6 +327,7 @@ class TransactionEditAppServiceImpl
         counterpartyId: cmd.counterpartyId,
         note: cmd.note,
         patch: LendingEditPatch(
+          bookingRates: cmd.bookingRates,
           amount: cmd.amount,
           receivableAccountId: cmd.receivableAccountId,
           paidFromAccountId: cmd.paidFromAccountId,
@@ -333,6 +344,7 @@ class TransactionEditAppServiceImpl
     counterpartyId: cmd.counterpartyId,
     note: cmd.note,
     patch: ReceivableCollectionEditPatch(
+      bookingRates: cmd.bookingRates,
       principal: cmd.principal,
       interest: cmd.interest,
       receivableAccountId: cmd.receivableAccountId,
@@ -349,6 +361,7 @@ class TransactionEditAppServiceImpl
         counterpartyId: cmd.counterpartyId,
         note: cmd.note,
         patch: BadDebtEditPatch(
+          bookingRates: cmd.bookingRates,
           amount: cmd.amount,
           receivableAccountId: cmd.receivableAccountId,
         ),
@@ -365,6 +378,7 @@ class TransactionEditAppServiceImpl
         counterpartyId: cmd.counterpartyId,
         note: cmd.note,
         patch: DebtReliefEditPatch(
+          bookingRates: cmd.bookingRates,
           amount: cmd.amount,
           liabilityAccountId: cmd.liabilityAccountId,
         ),

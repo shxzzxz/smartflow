@@ -91,7 +91,7 @@ class LoanChangeSimulation {
   final ContractMetrics changedMetrics;
 
   Money get prepaymentPrincipal => operations.principalReductions.fold(
-    Money.zero(),
+    Money.zero(original.totalPrincipal.currency),
     (sum, reduction) => sum + reduction.principal,
   );
   Money get beforeCharges => original.totalInterest + original.totalFee;

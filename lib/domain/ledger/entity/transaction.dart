@@ -1,4 +1,5 @@
 import '../../../core/money/money.dart';
+import '../../../core/money/booking_rates.dart';
 import '../../../core/patch/patch.dart';
 import '../service/posting/posting_rule.dart';
 import '../valobj/ledger_enum.dart';
@@ -16,7 +17,9 @@ class Transaction {
     required this.businessPurpose,
     required this.occurredAt,
     DateTime? postedAt,
-    required this.primaryAmount,
+    required Money primaryAmount,
+    Money? baseAmount,
+    required this.bookingRates,
     required this.isExcludedFromStats,
     required this.isExcludedFromBudget,
     required this.sourceKind,
@@ -26,7 +29,11 @@ class Transaction {
     this.parentTransactionId,
     this.lines = const [],
     this.entries = const [],
-  }) : bookId = bookId ?? Book.dailyId,
+  }) : ledgerAmount = LedgerAmount(
+         primaryAmount,
+         baseAmount ?? bookingRates.book(primaryAmount).baseAmount,
+       ),
+       bookId = bookId ?? Book.dailyId,
        postedAt = postedAt ?? occurredAt;
 
   final String id;
@@ -34,7 +41,10 @@ class Transaction {
   final BusinessPurpose businessPurpose;
   DateTime occurredAt;
   DateTime postedAt;
-  final Money primaryAmount;
+  final LedgerAmount ledgerAmount;
+  final BookingRates bookingRates;
+  Money get primaryAmount => ledgerAmount.amount;
+  Money get baseAmount => ledgerAmount.baseAmount;
   String? counterpartyId;
   String? note;
   final String? parentTransactionId;
@@ -82,7 +92,7 @@ class Transaction {
     final matchingLines = linesOf(role);
     if (matchingLines.isEmpty) return null;
     return matchingLines.fold<Money>(
-      Money.zero(),
+      Money.zero(matchingLines.first.amount.currency),
       (total, line) => total + line.amount,
     );
   }
@@ -92,6 +102,12 @@ class Transaction {
   bool hasSameAccountingExpressionAs(Transaction other) {
     return businessPurpose == other.businessPurpose &&
         primaryAmount == other.primaryAmount &&
+        baseAmount == other.baseAmount &&
+        bookingRates.baseCurrency == other.bookingRates.baseCurrency &&
+        bookingRates.rates.length == other.bookingRates.rates.length &&
+        bookingRates.rates.entries.every(
+          (e) => other.bookingRates.rates[e.key] == e.value,
+        ) &&
         parentTransactionId == other.parentTransactionId &&
         sameLines(lines, other.lines) &&
         sameEntries(entries, other.entries);
@@ -173,7 +189,12 @@ class Transaction {
         );
       }
     }
-    if (!entriesAreBalanced(entries)) {
+    final crossCurrency =
+        businessPurpose == BusinessPurpose.transfer &&
+        linesOf(
+          TransactionRole.settlementIn,
+        ).any((l) => l.amount.currency != primaryAmount.currency);
+    if (!entriesAreBalanced(entries, baseOnly: crossCurrency)) {
       LedgerViolationReason.entriesNotBalanced.throwException(
         message: 'Debit and credit entries must be balanced.',
       );
@@ -237,6 +258,8 @@ class Transaction {
     DateTime? occurredAt,
     DateTime? postedAt,
     Money? primaryAmount,
+    Money? baseAmount,
+    BookingRates? bookingRates,
     String? counterpartyId,
     Patch<String>? notePatch,
     String? parentTransactionId,
@@ -256,6 +279,14 @@ class Transaction {
       occurredAt: occurredAt ?? this.occurredAt,
       postedAt: postedAt ?? this.postedAt,
       primaryAmount: primaryAmount ?? this.primaryAmount,
+      baseAmount:
+          baseAmount ??
+          (primaryAmount == null
+              ? this.baseAmount
+              : (bookingRates ?? this.bookingRates)
+                    .book(primaryAmount)
+                    .baseAmount),
+      bookingRates: bookingRates ?? this.bookingRates,
       counterpartyId: counterpartyId ?? this.counterpartyId,
       note: switch (notePatch) {
         null => note,
@@ -280,6 +311,7 @@ class Transaction {
                 role: line.role,
                 accountId: line.accountId,
                 amount: line.amount,
+                baseAmount: line.baseAmount,
               ),
           ],
       entries:
@@ -294,6 +326,7 @@ class Transaction {
                 accountId: entry.accountId,
                 direction: entry.direction,
                 amount: entry.amount,
+                baseAmount: entry.baseAmount,
               ),
           ],
     );

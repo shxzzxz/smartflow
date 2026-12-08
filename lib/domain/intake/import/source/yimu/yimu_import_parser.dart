@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -22,6 +24,7 @@ const yimuFingerprintVersion = 1;
 /// [ImportFileReader], keeping CSV/XLSX concerns outside this domain.
 class YimuImportParser implements ImportSourceParser {
   YimuImportParser({
+    required this.bookingRates,
     required ImportFileReader reader,
     Iterable<YimuFileHandler> fileHandlers = const [
       YimuBillFileHandler(),
@@ -38,6 +41,8 @@ class YimuImportParser implements ImportSourceParser {
        };
 
   static const fingerprintVersion = yimuFingerprintVersion;
+
+  final BookingRates bookingRates;
 
   final ImportFileReader _reader;
   final ImportPlanAssembler _assembler;
@@ -204,9 +209,9 @@ class YimuImportParser implements ImportSourceParser {
     }
 
     final executions = ParseUnitPlan([
-      const YimuBillParseUnit(),
-      const YimuTransferParseUnit(),
-      const YimuDebtParseUnit(),
+      YimuBillParseUnit(bookingRates: bookingRates),
+      YimuTransferParseUnit(bookingRates: bookingRates),
+      YimuDebtParseUnit(bookingRates: bookingRates),
       ..._additionalParseUnits,
     ]).execute(factsByType);
     return _assembler.assemble(

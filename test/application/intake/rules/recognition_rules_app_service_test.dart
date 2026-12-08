@@ -1,3 +1,5 @@
+import '../../../helper/ledger_configuration_override.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/backup_workflow.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -61,12 +63,70 @@ void main() {
       );
 
   test(
+    'screenshot account matching skips foreign names and keyword rules',
+    () async {
+      targets.items.insert(0, _account('usd', '日常付款', currency: Currency.usd));
+      expect(
+        (await service.resolvePayment(
+          _payment(method: '日常付款'),
+        )).settlementAccountId,
+        'wallet',
+      );
+      await service.save(
+        service
+            .newRule(RecognitionRuleKind.account)
+            .copyWith(keywords: ['外币付款'], targetAccountId: 'usd'),
+      );
+      expect(
+        (await service.resolvePayment(
+          _payment(method: '外币付款'),
+        )).settlementAccountId,
+        isNull,
+      );
+      expect(
+        (await service.loadData()).targets.any((target) => target.id == 'usd'),
+        isTrue,
+      );
+    },
+  );
+
+  test('screenshot ownership inference uses only CNY fund accounts', () async {
+    targets.items.insertAll(0, [
+      _account('usd', '日常付款', currency: Currency.usd),
+      _account('usd-destination', '外币银行卡', currency: Currency.usd),
+    ]);
+    targets.items.add(_account('destination', '我的银行卡'));
+    final payment = RecognizedPayment(
+      direction: RecognizedPaymentDirection.expense,
+      amount: Money.parse('30', currency: Currency.cny),
+      transferFromAccount: '日常付款',
+      transferToAccount: '我的银行卡',
+    );
+    final resolved = await service.resolveScreenshotScene(payment);
+    expect(resolved.scene, PaymentScreenshotScene.transfer);
+    final mapping = await service.resolveTransfer(resolved);
+    expect(mapping.fromAccountId, 'wallet');
+    expect(mapping.toAccountId, 'destination');
+    final foreign = RecognizedPayment(
+      direction: RecognizedPaymentDirection.expense,
+      amount: Money.parse('30', currency: Currency.cny),
+      transferFromAccount: '日常付款',
+      transferToAccount: '外币银行卡',
+    );
+    expect(await service.resolveScreenshotScene(foreign), same(foreign));
+    expect(
+      (await service.resolveTransfer(foreign.asTransfer())).toAccountId,
+      isNull,
+    );
+  });
+
+  test(
     'two distinct uniquely identified own accounts establish a transfer',
     () async {
       targets.items.add(_account('destination', '我的银行卡'));
       final payment = RecognizedPayment(
         scene: PaymentScreenshotScene.unknown,
-        amount: Money.parse('30'),
+        amount: Money.parse('30', currency: Currency.cny),
         occurredAt: DateTime(2026, 4, 5),
         product: '账户调拨',
         transferFromAccount: '日常付款',
@@ -101,7 +161,7 @@ void main() {
       final resolved = await service.resolveScreenshotScene(
         RecognizedPayment(
           direction: RecognizedPaymentDirection.expense,
-          amount: Money.parse('30'),
+          amount: Money.parse('30', currency: Currency.cny),
           transferFromAccount: '示例银行(1111)',
           transferToAccount: '示例银行(2222)',
         ),
@@ -122,7 +182,7 @@ void main() {
       for (final destination in ['建行', '同名卡', '应收款', '日常付款']) {
         final payment = RecognizedPayment(
           direction: RecognizedPaymentDirection.expense,
-          amount: Money.parse('30'),
+          amount: Money.parse('30', currency: Currency.cny),
           transferFromAccount: '日常付款',
           transferToAccount: destination,
         );
@@ -439,7 +499,7 @@ void main() {
       }
       final payment = RecognizedPayment(
         scene: PaymentScreenshotScene.transfer,
-        amount: Money.parse('465.75'),
+        amount: Money.parse('465.75', currency: Currency.cny),
         transferFromAccount: '零钱通',
         transferToAccount: '建设银行(7641)',
         accountMatchingText: '转出金额 零钱通 建设银行(7641)',
@@ -469,7 +529,7 @@ void main() {
         final mapping = await service.resolveTransfer(
           RecognizedPayment(
             scene: PaymentScreenshotScene.transfer,
-            amount: Money.parse('465.75'),
+            amount: Money.parse('465.75', currency: Currency.cny),
             transferFromAccount: '零钱通',
             transferFromAccountReliable: false,
             transferToAccount: '建设银行(7641)',
@@ -646,7 +706,7 @@ void main() {
       await service.delete('expense_food_tea');
       final before = await service.loadCatalog();
       final previous = await repository.loadConfiguration();
-      final gateway = DriftBackupGateway(database);
+      final gateway = DriftBackupGateway(database, baseCurrency: Currency.cny);
       final backup = await gateway.readSnapshot();
       expect(
         backup.preferences,
@@ -672,6 +732,7 @@ void main() {
     () async {
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           appDatabaseProvider.overrideWithValue(database),
           builtinRecognitionRuleCatalogProvider.overrideWithValue(builtins),
         ],
@@ -764,7 +825,7 @@ RecognizedPayment _payment({
   RecognizedPaymentDirection direction = RecognizedPaymentDirection.expense,
 }) => RecognizedPayment(
   direction: direction,
-  amount: Money.parse('12.35'),
+  amount: Money.parse('12.35', currency: Currency.cny),
   paymentMethod: method,
   accountMatchingText: method ?? '',
   categoryName: categoryName,
@@ -775,9 +836,11 @@ RecognitionRuleTarget _account(
   String id,
   String name, {
   bool isFundAccount = true,
+  Currency currency = Currency.cny,
 }) => RecognitionRuleTarget(
   id: id,
   kind: RecognitionRuleKind.account,
+  currency: currency,
   path: [name],
   isFundAccount: isFundAccount,
 );
@@ -788,6 +851,7 @@ RecognitionRuleTarget _category(
 }) => RecognitionRuleTarget(
   id: id,
   kind: RecognitionRuleKind.category,
+  currency: Currency.cny,
   direction: direction,
   path: path,
 );

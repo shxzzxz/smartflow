@@ -16,6 +16,7 @@ class YimuBillFileHandler implements YimuFileHandler {
       fileName: fileName,
       sheet: sheet,
       requiredHeaders: _billRequiredHeaders,
+      isBlankRow: _isBlankBillRow,
     );
   }
 
@@ -45,7 +46,7 @@ class YimuBillFileHandler implements YimuFileHandler {
     Map<String, Object?> row,
     int rowNumber,
   ) {
-    if (_isBlankRow(row)) return null;
+    if (_isBlankBillRow(row)) return null;
     final kind = _text(row, '收支类型');
     final note = _text(row, '备注');
     final filterReason = _filterReason(note);
@@ -79,8 +80,8 @@ class YimuBillFileHandler implements YimuFileHandler {
                 fieldName: '金额',
                 required: true,
               ) ??
-              Money.zero())
-        : Money.zero();
+              Money.zero(Currency.cny))
+        : Money.zero(Currency.cny);
     final hasAdvanceFields =
         kind == '支出' && _hasText(row, '报销账户', '报销金额', '报销明细');
     Money? refundAmount;
@@ -110,16 +111,6 @@ class YimuBillFileHandler implements YimuFileHandler {
           issues: issues,
         );
       }
-    }
-    if (shouldNormalizeTransaction && _text(row, '多币种') != null) {
-      issues.add(
-        _issue(
-          fileType,
-          'multi_currency_unsupported',
-          '第一版导入不支持多币种金额。',
-          rowNumber,
-        ),
-      );
     }
     return YimuBillRecord(
       rowNumber: rowNumber,
@@ -208,3 +199,7 @@ class YimuBillFileHandler implements YimuFileHandler {
     return details;
   }
 }
+
+bool _isBlankBillRow(Map<String, Object?> row) => row.entries.every(
+  (cell) => cell.key == '多币种' || _textValue(cell.value) == null,
+);

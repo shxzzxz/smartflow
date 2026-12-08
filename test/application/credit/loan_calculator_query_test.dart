@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/credit/service/installment/installment_contract_origination_service.dart';
 import 'package:smartflow/domain/credit/service/installment/installment_plan_engine.dart';
 import 'package:smartflow/domain/credit/valobj/installment_plan_operation.dart';
@@ -9,6 +10,54 @@ import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 
 void main() {
   const query = LoanCalculatorQueryImpl();
+  for (final currency in [Currency.usd, Currency.jpy]) {
+    test(
+      '${currency.code} calculation and prepayment retain original currency',
+      () {
+        final principal = Money(
+          minorUnits: 1200 * currency.scale,
+          currency: currency,
+        );
+        final prepaid = Money(
+          minorUnits: 100 * currency.scale,
+          currency: currency,
+        );
+        final terms = InstallmentContractTerms.singleStage(
+          totalPeriods: 2,
+          firstDate: DateTime(2026, 2, 1),
+          method: InstallmentRepaymentMethod.equalPrincipal,
+          accrual: InterestAccrualMethod.monthly,
+          currency: Currency.cny,
+        ).planTerms(principal, DateTime(2026, 1, 1));
+        final result = query.calculate(terms);
+        expect(result.totalPrincipal, principal);
+        expect(result.totalInterest, Money.zero(currency));
+        expect(result.totalFee, Money.zero(currency));
+        final unchanged = query.simulateChanges(
+          LoanChangeSimulationRequest(
+            terms: terms,
+            operations: const InstallmentPlanOperations(),
+          ),
+        );
+        expect(unchanged.prepaymentPrincipal, Money.zero(currency));
+        final changed = query.simulateChanges(
+          LoanChangeSimulationRequest(
+            terms: terms,
+            operations: InstallmentPlanOperations(
+              principalReductions: [
+                PrincipalReduction(
+                  date: DateTime(2026, 2, 2),
+                  principal: prepaid,
+                ),
+              ],
+            ),
+          ),
+        );
+        expect(changed.prepaymentPrincipal, prepaid);
+        expect(changed.totalRepayment, principal);
+      },
+    );
+  }
   const onePercentMonthly = InterestRate(
     ppm: 10000,
     period: InterestRatePeriod.monthly,
@@ -16,7 +65,7 @@ void main() {
 
   InstallmentPlanTerms textbookTerms() {
     return InstallmentPlanTerms(
-      principal: const Money(minorUnits: 1200000),
+      principal: const Money(minorUnits: 1200000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 1, 10),
       stages: [
         AmortizingStage(
@@ -26,6 +75,7 @@ void main() {
           ),
           method: InstallmentRepaymentMethod.equalInstallment,
           rate: onePercentMonthly,
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ],
     );
@@ -35,23 +85,47 @@ void main() {
     final calculation = query.calculate(textbookTerms());
 
     expect(calculation.periods, hasLength(12));
-    expect(calculation.periods.first.principal, const Money(minorUnits: 94619));
-    expect(calculation.periods.first.interest, const Money(minorUnits: 12000));
+    expect(
+      calculation.periods.first.principal,
+      const Money(minorUnits: 94619, currency: Currency.cny),
+    );
+    expect(
+      calculation.periods.first.interest,
+      const Money(minorUnits: 12000, currency: Currency.cny),
+    );
     expect(
       calculation.periods.first.remainingPrincipal,
-      const Money(minorUnits: 1105381),
+      const Money(minorUnits: 1105381, currency: Currency.cny),
     );
-    expect(calculation.periods.last.remainingPrincipal, Money.zero());
-    expect(calculation.totalPrincipal, const Money(minorUnits: 1200000));
-    expect(calculation.totalInterest, const Money(minorUnits: 79423));
-    expect(calculation.totalFee, Money.zero());
-    expect(calculation.totalRepayment, const Money(minorUnits: 1279423));
+    expect(
+      calculation.periods.last.remainingPrincipal,
+      Money.zero(Currency.cny),
+    );
+    expect(
+      calculation.totalPrincipal,
+      const Money(minorUnits: 1200000, currency: Currency.cny),
+    );
+    expect(
+      calculation.totalInterest,
+      const Money(minorUnits: 79423, currency: Currency.cny),
+    );
+    expect(calculation.totalFee, Money.zero(Currency.cny));
+    expect(
+      calculation.totalRepayment,
+      const Money(minorUnits: 1279423, currency: Currency.cny),
+    );
     final stage = calculation.stages.single;
     expect(stage.index, 0);
     expect(stage.firstPeriodNo, 1);
     expect(stage.lastPeriodNo, 12);
-    expect(stage.installmentAmount, const Money(minorUnits: 106619));
-    expect(stage.lastPeriodDifference, const Money(minorUnits: -5));
+    expect(
+      stage.installmentAmount,
+      const Money(minorUnits: 106619, currency: Currency.cny),
+    );
+    expect(
+      stage.lastPeriodDifference,
+      const Money(minorUnits: -5, currency: Currency.cny),
+    );
     expect(calculation.metrics.isAvailable, isTrue);
     expect(calculation.metrics.monthlyIrr, closeTo(0.01, 0.0015));
   });
@@ -59,7 +133,7 @@ void main() {
   test('stage index points at the position within all stages', () {
     final calculation = query.calculate(
       InstallmentPlanTerms(
-        principal: const Money(minorUnits: 10000),
+        principal: const Money(minorUnits: 10000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         stages: [
           DefermentStage(until: DateTime(2026, 6, 1)),
@@ -69,6 +143,7 @@ void main() {
               count: 2,
             ),
             method: InstallmentRepaymentMethod.equalPrincipal,
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ],
       ),
@@ -89,7 +164,10 @@ void main() {
             principalReductions: [
               PrincipalReduction(
                 date: DateTime(2026, 6, 15),
-                principal: const Money(minorUnits: 500000),
+                principal: const Money(
+                  minorUnits: 500000,
+                  currency: Currency.cny,
+                ),
               ),
             ],
           ),
@@ -112,13 +190,17 @@ void main() {
       expect(simulation.totalInterest.minorUnits, lessThan(79423));
       expect(
         simulation.interestChange,
-        simulation.totalInterest - const Money(minorUnits: 79423),
+        simulation.totalInterest -
+            const Money(minorUnits: 79423, currency: Currency.cny),
       );
       expect(
         simulation.periods[5].remainingPrincipal.minorUnits,
         lessThan(base.periods[5].remainingPrincipal.minorUnits),
       );
-      expect(simulation.periods.last.remainingPrincipal, Money.zero());
+      expect(
+        simulation.periods.last.remainingPrincipal,
+        Money.zero(Currency.cny),
+      );
     },
   );
 
@@ -127,7 +209,7 @@ void main() {
       final simulation = query.simulateChanges(
         LoanChangeSimulationRequest(
           terms: InstallmentPlanTerms(
-            principal: const Money(minorUnits: 1200000),
+            principal: const Money(minorUnits: 1200000, currency: Currency.cny),
             borrowingDate: DateTime(2026, 1, 1),
             stages: [
               AmortizingStage(
@@ -141,6 +223,7 @@ void main() {
                 accrual: months == 12
                     ? InterestAccrualMethod.annual
                     : InterestAccrualMethod.monthly,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ],
           ),
@@ -148,7 +231,10 @@ void main() {
             principalReductions: [
               PrincipalReduction(
                 date: DateTime(2026, 1 + months, 2),
-                principal: const Money(minorUnits: 300000),
+                principal: const Money(
+                  minorUnits: 300000,
+                  currency: Currency.cny,
+                ),
               ),
             ],
           ),
@@ -164,7 +250,10 @@ void main() {
         months == 3 ? 18300 : 73100,
       );
       expect(simulation.periods[1].date, DateTime(2026, 1 + 2 * months, 1));
-      expect(simulation.periods.last.remainingPrincipal, Money.zero());
+      expect(
+        simulation.periods.last.remainingPrincipal,
+        Money.zero(Currency.cny),
+      );
     }
   });
 
@@ -172,7 +261,7 @@ void main() {
     test(
       'balloon simulation matches contract after prepaying $prepaymentMinor',
       () {
-        const principal = Money(minorUnits: 100000);
+        const principal = Money(minorUnits: 100000, currency: Currency.cny);
         final borrowingDate = DateTime(2026, 1, 1);
         final terms = InstallmentContractTerms(
           stages: [
@@ -185,7 +274,11 @@ void main() {
                 ),
                 method: InstallmentRepaymentMethod.equalPrincipal,
                 rate: onePercentMonthly,
-                endPrincipal: const Money(minorUnits: 60000),
+                endPrincipal: const Money(
+                  minorUnits: 60000,
+                  currency: Currency.cny,
+                ),
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
           ],
@@ -211,7 +304,10 @@ void main() {
               principalReductions: [
                 PrincipalReduction(
                   date: date,
-                  principal: Money(minorUnits: prepaymentMinor),
+                  principal: Money(
+                    minorUnits: prepaymentMinor,
+                    currency: Currency.cny,
+                  ),
                 ),
               ],
             ),
@@ -224,7 +320,10 @@ void main() {
                 principalReductions: [
                   PrincipalReduction(
                     date: date,
-                    principal: Money(minorUnits: prepaymentMinor),
+                    principal: Money(
+                      minorUnits: prepaymentMinor,
+                      currency: Currency.cny,
+                    ),
                   ),
                 ],
               ),
@@ -243,7 +342,10 @@ void main() {
           simulation.periods.map((r) => r.date),
           actual.map((r) => r.expectedRepaymentDate),
         );
-        expect(simulation.periods.last.remainingPrincipal, Money.zero());
+        expect(
+          simulation.periods.last.remainingPrincipal,
+          Money.zero(Currency.cny),
+        );
         expect(
           simulation.totalInterest.minorUnits,
           prepaymentMinor == 10000 ? 3177 : 1950,
@@ -258,7 +360,7 @@ void main() {
 
   test('prepayment simulation supports deferment and rejects bad inputs', () {
     final multiStage = InstallmentPlanTerms(
-      principal: const Money(minorUnits: 10000),
+      principal: const Money(minorUnits: 10000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 1, 1),
       stages: [
         DefermentStage(until: DateTime(2026, 6, 1)),
@@ -268,6 +370,7 @@ void main() {
             count: 2,
           ),
           method: InstallmentRepaymentMethod.equalPrincipal,
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ],
     );
@@ -279,14 +382,14 @@ void main() {
           principalReductions: [
             PrincipalReduction(
               date: DateTime(2026, 6, 15),
-              principal: const Money(minorUnits: 1000),
+              principal: const Money(minorUnits: 1000, currency: Currency.cny),
             ),
           ],
         ),
       ),
     );
     expect(deferred.periods.map((p) => p.principal.minorUnits), [5000, 4000]);
-    expect(deferred.periods.last.remainingPrincipal, Money.zero());
+    expect(deferred.periods.last.remainingPrincipal, Money.zero(Currency.cny));
     expect(
       () => query.simulateChanges(
         LoanChangeSimulationRequest(
@@ -295,7 +398,10 @@ void main() {
             principalReductions: [
               PrincipalReduction(
                 date: DateTime(2025, 6, 15),
-                principal: const Money(minorUnits: 1000),
+                principal: const Money(
+                  minorUnits: 1000,
+                  currency: Currency.cny,
+                ),
               ),
             ],
           ),
@@ -311,7 +417,7 @@ void main() {
             principalReductions: [
               PrincipalReduction(
                 date: DateTime(2026, 6, 15),
-                principal: Money.zero(),
+                principal: Money.zero(Currency.cny),
               ),
             ],
           ),
@@ -326,7 +432,7 @@ void main() {
       'prepayment after period $paid retains stage rules, fees and earlier periods',
       () {
         final terms = InstallmentPlanTerms(
-          principal: const Money(minorUnits: 120000),
+          principal: const Money(minorUnits: 120000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 1, 1),
           stages: [
             DefermentStage(until: DateTime(2026, 2, 1)),
@@ -337,7 +443,7 @@ void main() {
               ),
               method: InstallmentRepaymentMethod.interestFirst,
               rate: onePercentMonthly,
-              fee: const Money(minorUnits: 2000),
+              fee: const Money(minorUnits: 2000, currency: Currency.cny),
             ),
             AmortizingStage(
               dates: IntervalRepaymentDates(
@@ -346,7 +452,7 @@ void main() {
               ),
               method: InstallmentRepaymentMethod.equalPrincipal,
               rate: onePercentMonthly,
-              fee: const Money(minorUnits: 4000),
+              fee: const Money(minorUnits: 4000, currency: Currency.cny),
             ),
           ],
         );
@@ -357,7 +463,10 @@ void main() {
               principalReductions: [
                 PrincipalReduction(
                   date: DateTime(2026, paid + 2, 2),
-                  principal: const Money(minorUnits: 30000),
+                  principal: const Money(
+                    minorUnits: 30000,
+                    currency: Currency.cny,
+                  ),
                 ),
               ],
             ),
@@ -382,7 +491,10 @@ void main() {
         expect(result.interestChange.minorUnits, paid == 1 ? -710 : -590);
         expect(result.totalFee.minorUnits, 6000);
         expect(result.stages.map((s) => s.index), [1, 2]);
-        expect(result.periods.last.remainingPrincipal, Money.zero());
+        expect(
+          result.periods.last.remainingPrincipal,
+          Money.zero(Currency.cny),
+        );
         expect(result.periods.map((p) => p.date), [
           for (var month = 3; month <= 6; month++) DateTime(2026, month, 1),
         ]);

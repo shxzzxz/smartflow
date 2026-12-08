@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 
 import '../../../application/ledger/ledger_query_port_api.dart';
@@ -5,19 +6,31 @@ import '../../../domain/ledger/entity/transaction.dart';
 import '../../../domain/ledger/valobj/ledger_enum.dart';
 import '../../database/app_database.dart';
 import '../mapper/transaction_mapper.dart';
+import '../mapper/booking_rate_mapper.dart';
 import '../sql/balance_expressions.dart';
 
 class DriftTransactionReadRepository implements TransactionReadRepository {
-  const DriftTransactionReadRepository(this._db);
+  const DriftTransactionReadRepository(this._db, {required this.baseCurrency});
+
+  final Currency baseCurrency;
 
   final AppDatabase _db;
+
+  Future<List<Transaction>> _mapRows(List<TransactionRow> rows) async {
+    final rates = await loadBookingRates(_db, {
+      for (final r in rows) r.id,
+    }, baseCurrency: baseCurrency);
+    return [
+      for (final r in rows) mapTransaction(r, bookingRates: rates[r.id]!),
+    ];
+  }
 
   @override
   Future<Transaction?> findById(String id) async {
     final row = await (_db.select(
       _db.transactions,
     )..where((table) => table.id.equals(id))).getSingleOrNull();
-    return row == null ? null : mapTransaction(row);
+    return row == null ? null : (await _mapRows([row])).single;
   }
 
   @override
@@ -43,7 +56,7 @@ class DriftTransactionReadRepository implements TransactionReadRepository {
     final rows = await (_db.select(
       _db.transactions,
     )..where((table) => table.id.isIn(ids))).get();
-    return rows.map(mapTransaction).toList();
+    return _mapRows(rows);
   }
 
   @override
@@ -110,7 +123,7 @@ class DriftTransactionReadRepository implements TransactionReadRepository {
     if (limit != null) {
       select.limit(limit, offset: query.offset);
     }
-    return select.watch().map((rows) => rows.map(mapTransaction).toList());
+    return select.watch().asyncMap(_mapRows);
   }
 
   /// Each dimension is an independent subquery; dimensions intersect.
@@ -178,10 +191,10 @@ class DriftTransactionReadRepository implements TransactionReadRepository {
               ]))
             .get();
     final result = <String, List<Transaction>>{};
-    for (final row in rows) {
+    for (final row in await _mapRows(rows)) {
       final parentId = row.parentTransactionId;
       if (parentId == null) continue;
-      result.putIfAbsent(parentId, () => []).add(mapTransaction(row));
+      result.putIfAbsent(parentId, () => []).add(row);
     }
     return result;
   }
@@ -308,7 +321,7 @@ class DriftTransactionReadRepository implements TransactionReadRepository {
               ])
               ..limit(1))
             .getSingleOrNull();
-    return row == null ? null : mapTransaction(row);
+    return row == null ? null : (await _mapRows([row])).single;
   }
 
   @override

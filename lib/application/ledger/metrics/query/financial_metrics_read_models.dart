@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/time/month_key.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
@@ -9,24 +10,28 @@ class AccountMetric {
     required this.accountId,
     required this.accountType,
     required this.amountMinor,
+    required this.currency,
   });
 
   final String accountId;
   final AccountType accountType;
   final int amountMinor;
+  final Currency currency;
 
-  Money get amount => Money(minorUnits: amountMinor);
+  Money get amount => Money(minorUnits: amountMinor, currency: currency);
 
   @override
   bool operator ==(Object other) {
     return other is AccountMetric &&
         other.accountId == accountId &&
         other.accountType == accountType &&
-        other.amountMinor == amountMinor;
+        other.amountMinor == amountMinor &&
+        other.currency == currency;
   }
 
   @override
-  int get hashCode => Object.hash(accountId, accountType, amountMinor);
+  int get hashCode =>
+      Object.hash(accountId, accountType, amountMinor, currency);
 }
 
 /// 一级分类统计：total 为自身直接金额与全部二级统计项之和。

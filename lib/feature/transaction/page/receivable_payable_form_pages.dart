@@ -11,6 +11,7 @@ import '../../../widget/business/account/account_picker_sheet.dart';
 import '../../../widget/business/finance/money_input.dart';
 import '../../../widget/business/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
+import '../../credit/widget/repayment_booking_rate_input.dart';
 import '../view_model/transaction_form/receivable_payable/receivable_payable_form_view_model.dart';
 import '../../../design_system/widget/app_scaffold.dart';
 
@@ -171,9 +172,11 @@ class _ReceivablePayableFormContentState
                     MoneyPlainFormRow(
                       label: state.amountLabel,
                       controller: _amountController,
+                      currency: state.currency,
                       hintText: '请输入${state.amountLabel}',
                       validator: (value) => validatePositiveMoneyText(
                         value,
+                        currency: state.currency,
                         nonPositiveMessage: '${state.amountLabel}必须大于 0',
                       ),
                     ),
@@ -181,8 +184,13 @@ class _ReceivablePayableFormContentState
                       MoneyPlainFormRow(
                         label: '利息',
                         controller: _interestController,
+                        currency: state.currency,
                         hintText: '请输入利息',
-                        validator: validateOptionalNonNegativeMoneyText,
+                        validator: (value) =>
+                            validateOptionalNonNegativeMoneyText(
+                              value,
+                              currency: state.currency,
+                            ),
                       ),
                       AccountPlainFormRow(
                         label: '到账账户',
@@ -197,6 +205,14 @@ class _ReceivablePayableFormContentState
                         validator: (value) => value == null ? '请选择到账账户' : null,
                       ),
                     ],
+                    RepaymentBookingRateInput(
+                      provider: ref.read(provider.notifier).bookingRateProvider,
+                      amountControllers: [
+                        _amountController,
+                        if (state.kind == ReceivablePayableFormKind.collection)
+                          _interestController,
+                      ],
+                    ),
                     DateTimePlainFormRow(
                       label: '交易日期',
                       dateTime: state.occurredAt,
@@ -269,6 +285,7 @@ class _ReceivablePayableFormContentState
 
   Future<void> _submit(ReceivablePayableFormViewModelProvider provider) async {
     if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
     final viewModel = ref.read(provider.notifier);
     final confirmation = viewModel.balanceCrossingConfirmation(
       _amountController.text,

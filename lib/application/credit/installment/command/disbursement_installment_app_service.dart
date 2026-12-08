@@ -1,6 +1,7 @@
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/id/id_generator.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/domain/credit/port/bill_repository.dart';
 import 'package:smartflow/domain/credit/port/credit_ledger_port.dart';
 import 'package:smartflow/domain/credit/port/installment_repository.dart';
@@ -61,6 +62,13 @@ class DisbursementInstallmentAppServiceImpl
     CreateDisbursementInstallmentCommand command,
   ) {
     return _runner.run(() async {
+      if (command.disbursementAccountId != null) {
+        await _validateBorrowingAccounts(
+          liabilityAccountId: command.liabilityAccountId,
+          receiveAccountId: command.disbursementAccountId!,
+          bookingRates: command.bookingRates,
+        );
+      }
       final inputTerms = command.stageTerms;
       final stageTerms = InstallmentContractTerms(
         dayCount: inputTerms.dayCount,
@@ -78,6 +86,7 @@ class DisbursementInstallmentAppServiceImpl
           ? null
           : await _ledger.postBorrowing(
               CreditLedgerPostBorrowingCommand(
+                bookingRates: command.bookingRates,
                 bookId: command.bookId,
                 amount: command.principal,
                 liabilityAccountId: command.liabilityAccountId,
@@ -144,8 +153,14 @@ class DisbursementInstallmentAppServiceImpl
           message: '请选择放款入账账户',
         );
       }
+      await _validateBorrowingAccounts(
+        liabilityAccountId: contract.liabilityAccountId,
+        receiveAccountId: receiveAccountId,
+        bookingRates: command.bookingRates,
+      );
       final borrowing = await _ledger.postBorrowing(
         CreditLedgerPostBorrowingCommand(
+          bookingRates: command.bookingRates,
           bookId: command.bookId,
           amount: contract.principal,
           liabilityAccountId: contract.liabilityAccountId,
@@ -188,6 +203,33 @@ class DisbursementInstallmentAppServiceImpl
       ownerType: installmentOwnerType,
       ownerId: contractId,
     );
+  }
+
+  Future<void> _validateBorrowingAccounts({
+    required String liabilityAccountId,
+    required String receiveAccountId,
+    required BookingRates bookingRates,
+  }) async {
+    final liability = await _ledger.findAccount(liabilityAccountId);
+    final receive = await _ledger.findAccount(receiveAccountId);
+    if (liability == null || receive == null) {
+      throw BusinessException(
+        CreditErrorCode.contractInvalidCommand,
+        message: '借款账户或到账账户不存在',
+      );
+    }
+    if (liability.balance.currency != receive.balance.currency) {
+      throw BusinessException(
+        CreditErrorCode.contractInvalidCommand,
+        message: '放款到账账户必须与贷款账户币种相同',
+      );
+    }
+    if (!bookingRates.rates.containsKey(liability.balance.currency)) {
+      throw BusinessException(
+        CreditErrorCode.contractInvalidCommand,
+        message: '缺少 ${liability.balance.currency.code} 入账汇率',
+      );
+    }
   }
 }
 

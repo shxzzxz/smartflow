@@ -36,7 +36,9 @@ class InstallmentRepaymentProgressService {
     required Iterable<RepaymentAmountBreakdown> repayments,
   }) {
     var remainingPrincipalMinor = 0;
-    var repaid = RepaymentAmountBreakdown.zero;
+    var repaid = RepaymentAmountBreakdown.zeroFor(
+      installment.principal.currency,
+    );
     for (final repayment in repayments) {
       repaid += repayment;
     }
@@ -62,7 +64,10 @@ class InstallmentRepaymentProgressService {
           )
           .length,
       totalPeriodCount: installment.schedules.length,
-      remainingPrincipal: Money(minorUnits: remainingPrincipalMinor),
+      remainingPrincipal: Money(
+        minorUnits: remainingPrincipalMinor,
+        currency: installment.principal.currency,
+      ),
       repaid: repaid,
     );
   }

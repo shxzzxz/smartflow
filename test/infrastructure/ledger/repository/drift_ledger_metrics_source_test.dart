@@ -1,3 +1,5 @@
+import '../../../helper/seed_booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -56,21 +58,23 @@ void main() {
       await _insertAccounts(database);
       await _insertTransactions(database);
 
-      final repository = DriftTransactionReadRepository(database);
-      final rows =
-          await repository
-              .watchPage(
-                TransactionPageQuery(
-                  match: const TransactionImpactMatch(
-                    categoryAccountIds: {'dining'},
-                  ),
-                  occurredFrom: DateTime(2026, 1),
-                  occurredUntil: DateTime(2026, 2),
-                  topLevelOnly: false,
-                  scope: TransactionScopeFilter.stats,
-                ),
-              )
-              .first;
+      final repository = DriftTransactionReadRepository(
+        database,
+        baseCurrency: Currency.cny,
+      );
+      final rows = await repository
+          .watchPage(
+            TransactionPageQuery(
+              match: const TransactionImpactMatch(
+                categoryAccountIds: {'dining'},
+              ),
+              occurredFrom: DateTime(2026, 1),
+              occurredUntil: DateTime(2026, 2),
+              topLevelOnly: false,
+              scope: TransactionScopeFilter.stats,
+            ),
+          )
+          .first;
 
       expect(rows.map((row) => row.id), ['refund', 'expense']);
     },
@@ -91,16 +95,15 @@ void main() {
         ('boundary-expense', 'food', EntryDirection.credit, 100),
       ],
     );
-    final result = await DriftLedgerMetricsSource(
-      database,
-    ).aggregateByAccountTypeByMonth(
-      accountTypes: const {AccountType.asset},
-      scope: TransactionScopeFilter.assetLiability,
-      window: DateTimeWindow(
-        from: DateTime(2025, 12),
-        until: DateTime(2026, 2),
-      ),
-    );
+    final result = await DriftLedgerMetricsSource(database)
+        .aggregateByAccountTypeByMonth(
+          accountTypes: const {AccountType.asset},
+          scope: TransactionScopeFilter.assetLiability,
+          window: DateTimeWindow(
+            from: DateTime(2025, 12),
+            until: DateTime(2026, 2),
+          ),
+        );
 
     expect(result.keys, [MonthKey.fromDate(occurredAt.toLocal())]);
     expect(result.values.single[AccountType.asset], 100);
@@ -321,11 +324,13 @@ Future<void> _insertTransaction(
           occurredAt: occurredAt,
           postedAt: occurredAt,
           primaryAmountMinor: entries.first.$4,
+          baseAmountMinor: entries.first.$4,
           parentTransactionId: Value(parentTransactionId),
           isExcludedFromStats: Value(excludedFromStats),
           sourceKind: SourceKind.manual,
         ),
       );
+  await seedBookingRates(database);
   await database.batch((batch) {
     batch.insertAll(
       database.entries,
@@ -337,6 +342,7 @@ Future<void> _insertTransaction(
               accountId: entry.$2,
               direction: entry.$3,
               amountMinor: entry.$4,
+              baseAmountMinor: entry.$4,
             ),
           )
           .toList(),

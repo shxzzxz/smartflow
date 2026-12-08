@@ -1,9 +1,12 @@
+import '../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/orchestration/amortization/command/amortization_command.dart';
 import 'package:smartflow/application/orchestration/amortization/command/amortization_plan_app_service.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
@@ -22,27 +25,28 @@ void main() {
     final service = _service(repository, ledger);
     final planId = await service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
-        total: const Money(minorUnits: 60000),
+        total: const Money(minorUnits: 60000, currency: Currency.cny),
         fundingAllocations: const [
           AccountAmountAllocation(
             accountId: 'account-c',
-            amount: Money(minorUnits: 30000),
+            amount: Money(minorUnits: 30000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'account-d',
-            amount: Money(minorUnits: 30000),
+            amount: Money(minorUnits: 30000, currency: Currency.cny),
           ),
         ],
         deferralAccountId: 'deferral',
         recognitionAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 40000),
+            amount: Money(minorUnits: 40000, currency: Currency.cny),
           ),
         ],
         firstRecognitionAt: DateTime(2026, 1, 31),
@@ -57,25 +61,26 @@ void main() {
 
     final result = await service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: const [
           AccountAmountAllocation(
             accountId: 'account-c',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'account-d',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
         ],
         occurredAt: DateTime(2026, 2, 1),
@@ -83,13 +88,19 @@ void main() {
     );
 
     expect(result.refundTransactionId, 'tx-3');
-    expect(ledger.transfers.last.amount, const Money(minorUnits: 30000));
+    expect(
+      ledger.transfers.last.amount,
+      const Money(minorUnits: 30000, currency: Currency.cny),
+    );
     expect(
       ledger.transfers.last.outgoingAllocations.single.accountId,
       'deferral',
     );
     expect(ledger.rewrites.single.transactionId, generatedTransactionId);
-    expect(ledger.rewrites.single.amount, const Money(minorUnits: 7500));
+    expect(
+      ledger.rewrites.single.amount,
+      const Money(minorUnits: 7500, currency: Currency.cny),
+    );
     expect(
       ledger.rewrites.single.categoryAllocations
           .map(
@@ -101,7 +112,10 @@ void main() {
     );
 
     final plan = (await repository.findById(planId))!;
-    expect(plan.netAmount, const Money(minorUnits: 30000));
+    expect(
+      plan.netAmount,
+      const Money(minorUnits: 30000, currency: Currency.cny),
+    );
     expect(plan.periods.map((period) => period.amount.minorUnits), [
       7500,
       7500,
@@ -109,7 +123,10 @@ void main() {
       7500,
     ]);
     expect(plan.periods.first.transactionId, generatedTransactionId);
-    expect(plan.refunds.single.amount, const Money(minorUnits: 30000));
+    expect(
+      plan.refunds.single.amount,
+      const Money(minorUnits: 30000, currency: Currency.cny),
+    );
   });
 
   test('termination recognizes residual categories and returns cash', () async {
@@ -118,27 +135,28 @@ void main() {
     final service = _service(repository, ledger);
     final planId = await service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
-        total: const Money(minorUnits: 60000),
+        total: const Money(minorUnits: 60000, currency: Currency.cny),
         fundingAllocations: const [
           AccountAmountAllocation(
             accountId: 'account-c',
-            amount: Money(minorUnits: 30000),
+            amount: Money(minorUnits: 30000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'account-d',
-            amount: Money(minorUnits: 30000),
+            amount: Money(minorUnits: 30000, currency: Currency.cny),
           ),
         ],
         deferralAccountId: 'deferral',
         recognitionAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 40000),
+            amount: Money(minorUnits: 40000, currency: Currency.cny),
           ),
         ],
         firstRecognitionAt: DateTime(2026, 1, 31),
@@ -150,25 +168,26 @@ void main() {
     );
     await service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: const [
           AccountAmountAllocation(
             accountId: 'account-c',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'account-d',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
         ],
         occurredAt: DateTime(2026, 1, 1),
@@ -178,26 +197,27 @@ void main() {
 
     final result = await service.terminate(
       TerminateAmortizationPlanCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminatedAt: DateTime(2026, 3, 15),
         categoryReturnAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 4000),
+            amount: Money(minorUnits: 4000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 5000),
+            amount: Money(minorUnits: 5000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: const [
           AccountAmountAllocation(
             accountId: 'account-c',
-            amount: Money(minorUnits: 1000),
+            amount: Money(minorUnits: 1000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'account-d',
-            amount: Money(minorUnits: 8000),
+            amount: Money(minorUnits: 8000, currency: Currency.cny),
           ),
         ],
       ),
@@ -205,7 +225,10 @@ void main() {
 
     expect(result.recognitionTransactionId, 'tx-5');
     expect(result.returnTransactionId, 'tx-6');
-    expect(ledger.expenses.last.amount, const Money(minorUnits: 6000));
+    expect(
+      ledger.expenses.last.amount,
+      const Money(minorUnits: 6000, currency: Currency.cny),
+    );
     expect(
       ledger.expenses.last.categoryAllocations
           .map(
@@ -215,10 +238,16 @@ void main() {
           .toList(),
       [('category-a', 1000), ('category-b', 5000)],
     );
-    expect(ledger.transfers.last.amount, const Money(minorUnits: 9000));
+    expect(
+      ledger.transfers.last.amount,
+      const Money(minorUnits: 9000, currency: Currency.cny),
+    );
     final plan = (await repository.findById(planId))!;
     expect(plan.status, AmortizationStatus.terminated);
-    expect(plan.termination!.returnAmount, const Money(minorUnits: 9000));
+    expect(
+      plan.termination!.returnAmount,
+      const Money(minorUnits: 9000, currency: Currency.cny),
+    );
     expect(plan.periods.take(2).every((period) => period.isPosted), isTrue);
     expect(plan.periods.skip(2).every((period) => period.isCanceled), isTrue);
   });
@@ -231,6 +260,7 @@ void main() {
       final service = _service(repository, ledger);
       final planId = await service.createPlan(
         CreateAmortizationPlanCommand(
+          bookingRates: testBookingRates(),
           kind: AmortizationKind.prepaidExpense,
           total: _money(120000),
           fundingAllocations: singleAllocation(
@@ -256,6 +286,7 @@ void main() {
 
       await service.terminate(
         TerminateAmortizationPlanCommand(
+          returnBookingRates: testBookingRates(),
           planId: planId,
           terminatedAt: DateTime(2026, 3, 15),
           categoryReturnAllocations: singleAllocation(
@@ -283,16 +314,17 @@ void main() {
       final service = _service(repository, ledger);
       final planId = await service.createPlan(
         CreateAmortizationPlanCommand(
+          bookingRates: testBookingRates(),
           kind: AmortizationKind.prepaidExpense,
-          total: const Money(minorUnits: 12000),
+          total: const Money(minorUnits: 12000, currency: Currency.cny),
           fundingAllocations: singleAllocation(
             accountId: 'cash',
-            amount: const Money(minorUnits: 12000),
+            amount: const Money(minorUnits: 12000, currency: Currency.cny),
           ),
           deferralAccountId: 'deferral',
           recognitionAllocations: singleAllocation(
             accountId: 'category-a',
-            amount: const Money(minorUnits: 12000),
+            amount: const Money(minorUnits: 12000, currency: Currency.cny),
           ),
           firstRecognitionAt: DateTime(2026, 1, 31),
           cadenceUnit: AmortizationCadenceUnit.monthly,
@@ -306,14 +338,15 @@ void main() {
 
       await service.refund(
         CreateAmortizationRefundCommand(
+          bookingRates: testBookingRates(),
           planId: planId,
           categoryAllocations: singleAllocation(
             accountId: 'category-a',
-            amount: const Money(minorUnits: 12000),
+            amount: const Money(minorUnits: 12000, currency: Currency.cny),
           ),
           settlementAllocations: singleAllocation(
             accountId: 'cash',
-            amount: const Money(minorUnits: 12000),
+            amount: const Money(minorUnits: 12000, currency: Currency.cny),
           ),
           occurredAt: DateTime(2026, 2, 1),
         ),
@@ -332,6 +365,7 @@ void main() {
     final service = _service(repository, ledger);
     final planId = await service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
         total: _money(30000),
         fundingAllocations: singleAllocation(
@@ -358,6 +392,7 @@ void main() {
 
     await service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: singleAllocation(
           accountId: 'category-a',
@@ -384,6 +419,7 @@ void main() {
     final service = _service(repository, ledger);
     final planId = await service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
         total: _money(30000),
         fundingAllocations: singleAllocation(
@@ -410,6 +446,7 @@ void main() {
 
     await service.terminate(
       TerminateAmortizationPlanCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminatedAt: DateTime(2026, 2, 15),
         categoryReturnAllocations: singleAllocation(
@@ -435,21 +472,22 @@ void main() {
     final service = _service(repository, ledger);
     final planId = await service.createPlan(
       CreateAmortizationPlanCommand(
+        bookingRates: testBookingRates(),
         kind: AmortizationKind.prepaidExpense,
-        total: const Money(minorUnits: 60000),
+        total: const Money(minorUnits: 60000, currency: Currency.cny),
         fundingAllocations: singleAllocation(
           accountId: 'account-c',
-          amount: const Money(minorUnits: 60000),
+          amount: const Money(minorUnits: 60000, currency: Currency.cny),
         ),
         deferralAccountId: 'deferral',
         recognitionAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 40000),
+            amount: Money(minorUnits: 40000, currency: Currency.cny),
           ),
         ],
         firstRecognitionAt: DateTime(2026, 1, 31),
@@ -462,20 +500,21 @@ void main() {
     await service.generateDue(DateTime(2026, 1, 31));
     final refund = await service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 20000),
+            amount: Money(minorUnits: 20000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: singleAllocation(
           accountId: 'account-c',
-          amount: const Money(minorUnits: 30000),
+          amount: const Money(minorUnits: 30000, currency: Currency.cny),
         ),
         occurredAt: DateTime(2026, 2, 1),
       ),
@@ -489,16 +528,16 @@ void main() {
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'category-a',
-            amount: Money(minorUnits: 15000),
+            amount: Money(minorUnits: 15000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'category-b',
-            amount: Money(minorUnits: 15000),
+            amount: Money(minorUnits: 15000, currency: Currency.cny),
           ),
         ],
         settlementAllocations: singleAllocation(
           accountId: 'account-d',
-          amount: const Money(minorUnits: 30000),
+          amount: const Money(minorUnits: 30000, currency: Currency.cny),
         ),
         now: DateTime(2026, 2, 1),
       ),
@@ -538,6 +577,7 @@ void main() {
       await service.generateDue(DateTime(2026, 1, 31));
       await service.refund(
         CreateAmortizationRefundCommand(
+          bookingRates: testBookingRates(),
           planId: planId,
           categoryAllocations: singleAllocation(
             accountId: 'category-a',
@@ -585,6 +625,7 @@ void main() {
     );
     final refund = await service.refund(
       CreateAmortizationRefundCommand(
+        bookingRates: testBookingRates(),
         planId: planId,
         categoryAllocations: singleAllocation(
           accountId: 'category-a',
@@ -626,6 +667,7 @@ void main() {
     );
     final original = await service.terminate(
       TerminateAmortizationPlanCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminatedAt: DateTime(2026, 1, 15),
         categoryReturnAllocations: singleAllocation(
@@ -642,6 +684,7 @@ void main() {
 
     final updated = await service.editTermination(
       EditAmortizationTerminationCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminationId: terminationId,
         terminatedAt: DateTime(2026, 1, 16),
@@ -674,6 +717,7 @@ void main() {
     );
     await service.terminate(
       TerminateAmortizationPlanCommand(
+        returnBookingRates: testBookingRates(),
         planId: planId,
         terminatedAt: DateTime(2026, 1, 15),
         categoryReturnAllocations: singleAllocation(
@@ -710,6 +754,7 @@ void main() {
       final service = _service(repository, ledger);
       final planId = await service.createPlan(
         CreateAmortizationPlanCommand(
+          bookingRates: testBookingRates(),
           kind: AmortizationKind.prepaidExpense,
           total: _money(300000),
           fundingAllocations: singleAllocation(
@@ -730,6 +775,7 @@ void main() {
       );
       final result = await service.terminate(
         TerminateAmortizationPlanCommand(
+          returnBookingRates: testBookingRates(),
           planId: planId,
           terminatedAt: DateTime(2026, 3, 15),
           categoryReturnAllocations: singleAllocation(
@@ -783,6 +829,7 @@ void main() {
       final service = _service(repository, ledger);
       final planId = await service.createPlan(
         CreateAmortizationPlanCommand(
+          bookingRates: testBookingRates(),
           kind: AmortizationKind.prepaidExpense,
           total: _money(120000),
           fundingAllocations: singleAllocation(
@@ -831,13 +878,15 @@ AmortizationPlanAppService _service(
   );
 }
 
-Money _money(int minorUnits) => Money(minorUnits: minorUnits);
+Money _money(int minorUnits) =>
+    Money(minorUnits: minorUnits, currency: Currency.cny);
 
 CreateAmortizationPlanCommand _createPlanCommand({
   required int totalMinor,
   required int recognitionCount,
 }) {
   return CreateAmortizationPlanCommand(
+    bookingRates: testBookingRates(),
     kind: AmortizationKind.prepaidExpense,
     total: _money(totalMinor),
     fundingAllocations: singleAllocation(
@@ -937,7 +986,9 @@ class _RecognitionRequest {
 
 class _FakeLedger implements AmortizationLedgerPort {
   @override
-  Future<String?> findTransactionBookId(String id) async => null;
+  Future<({String? bookId, BookingRates rates})> postingContext(
+    String id,
+  ) async => (bookId: null, rates: BookingRates.baseOnly(Currency.cny));
   int _nextTransaction = 1;
   final transfers = <_TransferRequest>[];
   final transferRewrites = <_TransferRequest>[];
@@ -963,6 +1014,7 @@ class _FakeLedger implements AmortizationLedgerPort {
   @override
   Future<String> postTransfer({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> outgoingAllocations,
     required List<AccountAmountAllocation> incomingAllocations,
@@ -991,6 +1043,7 @@ class _FakeLedger implements AmortizationLedgerPort {
   @override
   Future<String> postExpense({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
     required List<AccountAmountAllocation> settlementAllocations,
@@ -1017,6 +1070,7 @@ class _FakeLedger implements AmortizationLedgerPort {
   @override
   Future<String> postIncome({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
     required List<AccountAmountAllocation> settlementAllocations,
@@ -1042,6 +1096,7 @@ class _FakeLedger implements AmortizationLedgerPort {
 
   @override
   Future<void> rewriteTransfer({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required List<AccountAmountAllocation> outgoingAllocations,

@@ -81,6 +81,7 @@ class _InstallmentProductEditPageState
                           value: state.terms,
                           onChanged: vm.setTerms,
                           mode: InstallmentTermsEditorMode.product,
+                          currency: state.currency,
                         ),
                         const SizedBox(height: AppSpacing.space16),
                         AppSubmitButton(

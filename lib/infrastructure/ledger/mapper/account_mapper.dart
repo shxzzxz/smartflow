@@ -1,4 +1,5 @@
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 import '../../../domain/ledger/entity/account.dart';
 import '../../database/app_database.dart';
 
@@ -10,7 +11,10 @@ Account mapAccount(AccountRow row) {
     subtype: row.accountSubtype,
     profileKey: row.accountProfileKey,
     parentId: row.parentId,
-    balance: Money(minorUnits: row.balanceMinor),
+    balance: Money(
+      minorUnits: row.balanceMinor,
+      currency: Currency.parse(row.currencyCode),
+    ),
     iconKey: row.iconKey,
     note: row.note,
     sortOrder: row.sortOrder,

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
@@ -17,6 +18,7 @@ import 'package:smartflow/infrastructure/insurance/repository/drift_commercial_i
 import 'package:smartflow/infrastructure/insurance/repository/drift_insured_person_repository.dart';
 import 'package:smartflow/infrastructure/insurance/repository/drift_social_insurance_repository.dart';
 
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/test_app_database.dart';
 
 void main() {
@@ -38,6 +40,7 @@ void main() {
   ProviderContainer container({bool failCommercialSave = false}) {
     final value = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         appDatabaseProvider.overrideWithValue(database),
         insuranceCoverageQueryServiceProvider.overrideWithValue(query),
         if (failCommercialSave)
@@ -245,7 +248,7 @@ void main() {
               const PremiumPlan(
                 frequency: PremiumFrequency.annual,
                 termCount: 20,
-                amount: Money(minorUnits: 120000),
+                amount: Money(minorUnits: 120000, currency: Currency.cny),
               ),
             ),
         isA<UiActionSuccess<void>>(),
@@ -319,7 +322,10 @@ void main() {
       final notifier = scope.read(provider.notifier);
       final result = await notifier.saveContributionRecord(
         year: 2026,
-        contributionAmount: const Money(minorUnits: 200000),
+        contributionAmount: const Money(
+          minorUnits: 200000,
+          currency: Currency.cny,
+        ),
         note: '  年度补缴  ',
       );
       expect(result, isA<UiActionSuccess<void>>());
@@ -327,7 +333,10 @@ void main() {
       expect(
         await notifier.saveContributionRecord(
           year: 2026,
-          contributionAmount: const Money(minorUnits: 999999),
+          contributionAmount: const Money(
+            minorUnits: 999999,
+            currency: Currency.cny,
+          ),
         ),
         isA<UiActionFailure<void>>(),
       );
@@ -335,7 +344,10 @@ void main() {
         await notifier.saveContributionRecord(
           year: 2026,
           month: 1,
-          contributionAmount: const Money(minorUnits: 999999),
+          contributionAmount: const Money(
+            minorUnits: 999999,
+            currency: Currency.cny,
+          ),
         ),
         isA<UiActionFailure<void>>(),
       );
@@ -343,8 +355,11 @@ void main() {
       await notifier.saveContributionRecord(
         year: 2026,
         month: 2,
-        contributionBase: Money.zero(),
-        contributionAmount: const Money(minorUnits: 160000),
+        contributionBase: Money.zero(Currency.cny),
+        contributionAmount: const Money(
+          minorUnits: 160000,
+          currency: Currency.cny,
+        ),
       );
       await scope.read(provider.future);
       expect(
@@ -352,7 +367,10 @@ void main() {
           originalPeriod: '2026',
           year: 2026,
           month: 2,
-          contributionAmount: const Money(minorUnits: 50000),
+          contributionAmount: const Money(
+            minorUnits: 50000,
+            currency: Currency.cny,
+          ),
         ),
         isA<UiActionFailure<void>>(),
       );
@@ -415,7 +433,9 @@ Future<void> _seed(AppDatabase database) async {
       insurerName: '示例保险',
       category: CommercialInsuranceCategory.medical,
       coverageTerm: CoverageTerm(startDate: DateTime(2025, 1, 1)),
-      coverageAmount: const CoverageAmount(amount: Money(minorUnits: 10000000)),
+      coverageAmount: const CoverageAmount(
+        amount: Money(minorUnits: 10000000, currency: Currency.cny),
+      ),
       coverageAmountDescription: '共享保额',
       coverageSummary: '初始总结',
       coverageHighlights: '初始亮点',
@@ -468,7 +488,7 @@ Future<void> _seed(AppDatabase database) async {
         SocialContributionRecord(
           year: 2026,
           month: 1,
-          contributionBase: Money(minorUnits: 800000),
+          contributionBase: Money(minorUnits: 800000, currency: Currency.cny),
         ),
       ],
       createdAt: date,

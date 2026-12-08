@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -78,6 +79,7 @@ void main() {
               firstDate: DateTime(2026, 2, 1),
               method: InstallmentRepaymentMethod.equalPrincipal,
               accrual: InterestAccrualMethod.monthly,
+              currency: Currency.cny,
             ),
           ),
           throwsA(isA<BusinessException>()),
@@ -96,6 +98,7 @@ void main() {
             firstDate: DateTime(2026, 2, 1),
             method: InstallmentRepaymentMethod.equalPrincipal,
             accrual: InterestAccrualMethod.monthly,
+            currency: Currency.cny,
           ),
         );
       },
@@ -138,15 +141,27 @@ void main() {
 
         final buckets = await service.bucketsForAccount(
           accountId: 'account',
-          liabilityBalance: const Money(minorUnits: 10000),
+          liabilityBalance: const Money(
+            minorUnits: 10000,
+            currency: Currency.cny,
+          ),
           bills: bills,
           installments: installments,
           repayments: repayments,
         );
 
-        expect(buckets.billDebt, const Money(minorUnits: 3000));
-        expect(buckets.futureContractDebt, const Money(minorUnits: 4000));
-        expect(buckets.unattributedDebt, const Money(minorUnits: 3000));
+        expect(
+          buckets.billDebt,
+          const Money(minorUnits: 3000, currency: Currency.cny),
+        );
+        expect(
+          buckets.futureContractDebt,
+          const Money(minorUnits: 4000, currency: Currency.cny),
+        );
+        expect(
+          buckets.unattributedDebt,
+          const Money(minorUnits: 3000, currency: Currency.cny),
+        );
       },
     );
 
@@ -165,14 +180,20 @@ void main() {
 
       final buckets = await service.bucketsForAccount(
         accountId: 'account',
-        liabilityBalance: const Money(minorUnits: 8000),
+        liabilityBalance: const Money(minorUnits: 8000, currency: Currency.cny),
         bills: bills,
         installments: installments,
         repayments: repayments,
       );
 
-      expect(buckets.billDebt, const Money(minorUnits: 5000));
-      expect(buckets.unattributedDebt, const Money(minorUnits: 3000));
+      expect(
+        buckets.billDebt,
+        const Money(minorUnits: 5000, currency: Currency.cny),
+      );
+      expect(
+        buckets.unattributedDebt,
+        const Money(minorUnits: 3000, currency: Currency.cny),
+      );
     });
   });
 
@@ -232,10 +253,10 @@ RepaymentAmountBreakdown _breakdown({
   int discount = 0,
 }) {
   return RepaymentAmountBreakdown(
-    principal: Money(minorUnits: principal),
-    interest: Money(minorUnits: interest),
-    fee: Money(minorUnits: fee),
-    discount: Money(minorUnits: discount),
+    principal: Money(minorUnits: principal, currency: Currency.cny),
+    interest: Money(minorUnits: interest, currency: Currency.cny),
+    fee: Money(minorUnits: fee, currency: Currency.cny),
+    discount: Money(minorUnits: discount, currency: Currency.cny),
   );
 }
 
@@ -246,6 +267,7 @@ Bill _bill({required BillStatus status, required List<BillItem> items}) {
     period: BillPeriod.fromInt(202607),
     status: status,
     items: items,
+    currency: Currency.cny,
   );
 }
 
@@ -261,9 +283,9 @@ BillItem _billItem({
     contractId: scheduleId == null ? null : 'contract',
     scheduleId: scheduleId,
     repaymentDate: DateTime(2026, 7, 25),
-    expectedPrincipal: const Money(minorUnits: 5000),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
+    expectedPrincipal: const Money(minorUnits: 5000, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
     status: BillItemStatus.pending,
   );
 }
@@ -277,7 +299,7 @@ InstallmentContract _contract({
     liabilityAccountId: 'account',
     installmentType: InstallmentType.disbursement,
     sourceRefId: sourceRefId,
-    principal: const Money(minorUnits: 5000),
+    principal: const Money(minorUnits: 5000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 6, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 6, 1),
@@ -290,6 +312,7 @@ InstallmentContract _contract({
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.daily,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }
@@ -300,9 +323,9 @@ InstallmentSchedule _schedule({required String id, required int principal}) {
     contractId: 'contract',
     periodNo: 1,
     expectedRepaymentDate: DateTime(2026, 8, 25),
-    expectedPrincipal: Money(minorUnits: principal),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
+    expectedPrincipal: Money(minorUnits: principal, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
     status: InstallmentScheduleStatus.pending,
     createdAt: DateTime(2026, 6, 1),
   );
@@ -442,7 +465,12 @@ class _FakeRepaymentRepository implements RepaymentRepository {
       final allocations = await listItemsByBillItem(billItemId);
       if (allocations.isEmpty) continue;
       result[billItemId] = allocations.fold(
-        RepaymentAmountBreakdown.zero,
+        const RepaymentAmountBreakdown(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         (sum, item) => sum + item.allocated,
       );
     }

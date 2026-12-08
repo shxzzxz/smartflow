@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
@@ -5,7 +6,9 @@ import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
 import 'package:smartflow/domain/orchestration/valobj/advance_enums.dart';
 
 class CreateAdvanceWorkflowCommand {
+  final BookingRates bookingRates;
   CreateAdvanceWorkflowCommand({
+    required this.bookingRates,
     this.bookId,
     required this.amount,
     required this.scenario,
@@ -44,7 +47,9 @@ class CreateAdvanceWorkflowCommand {
 }
 
 class EditAdvanceWorkflowCommand {
+  final BookingRates? bookingRates;
   EditAdvanceWorkflowCommand({
+    this.bookingRates,
     required this.transactionId,
     required this.scenario,
     this.aaPeopleCount,
@@ -108,7 +113,9 @@ final class AccountAdvanceSceneTarget extends ExpenseSceneTarget {
 }
 
 class CreateExpenseSceneWorkflowCommand {
+  final BookingRates bookingRates;
   CreateExpenseSceneWorkflowCommand({
+    required this.bookingRates,
     this.bookId,
     required this.amount,
     required this.target,
@@ -141,7 +148,9 @@ class CreateExpenseSceneWorkflowCommand {
 }
 
 class EditExpenseSceneWorkflowCommand {
+  final BookingRates? bookingRates;
   const EditExpenseSceneWorkflowCommand({
+    this.bookingRates,
     required this.transactionId,
     required this.target,
     this.amount,
@@ -169,7 +178,9 @@ class EditExpenseSceneWorkflowCommand {
 }
 
 class CreateAdvanceCollectionWorkflowCommand {
+  final BookingRates bookingRates;
   CreateAdvanceCollectionWorkflowCommand({
+    required this.bookingRates,
     this.bookId,
     required this.amount,
     required this.advanceTransactionId,
@@ -193,7 +204,9 @@ class CreateAdvanceCollectionWorkflowCommand {
 }
 
 class CreateAdvanceSettlementWorkflowCommand {
+  final BookingRates bookingRates;
   CreateAdvanceSettlementWorkflowCommand({
+    required this.bookingRates,
     this.bookId,
     required this.actualReceivedAmount,
     required this.advanceTransactionId,
@@ -222,7 +235,9 @@ class CreateAdvanceSettlementWorkflowCommand {
 }
 
 class EditAdvanceCollectionWorkflowCommand {
+  final BookingRates? bookingRates;
   EditAdvanceCollectionWorkflowCommand({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     this.receivableAccountId,
@@ -242,7 +257,9 @@ class EditAdvanceCollectionWorkflowCommand {
 }
 
 class EditAdvanceSettlementWorkflowCommand {
+  final BookingRates? bookingRates;
   EditAdvanceSettlementWorkflowCommand({
+    this.bookingRates,
     required this.transactionId,
     this.actualReceivedAmount,
     this.receivableAccountId,
@@ -266,7 +283,9 @@ class EditAdvanceSettlementWorkflowCommand {
 }
 
 class CreateAdvanceRefundWorkflowCommand {
+  final BookingRates bookingRates;
   CreateAdvanceRefundWorkflowCommand({
+    required this.bookingRates,
     this.bookId,
     required this.parentTransactionId,
     required this.amount,
@@ -292,6 +311,7 @@ class CreateAdvanceRefundWorkflowCommand {
 
 class EditAdvanceRefundWorkflowCommand {
   EditAdvanceRefundWorkflowCommand({
+    this.bookingRates,
     required this.transactionId,
     required this.amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -302,6 +322,7 @@ class EditAdvanceRefundWorkflowCommand {
   }) : categoryAllocations = List.unmodifiable(categoryAllocations),
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
+  final BookingRates? bookingRates;
   final String transactionId;
   final Money amount;
   final List<AccountAmountAllocation> categoryAllocations;

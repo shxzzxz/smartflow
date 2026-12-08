@@ -1,4 +1,5 @@
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/error/app_exception.dart';
 import '../valobj/bill_enums.dart';
 import '../valobj/bill_period.dart';
@@ -21,6 +22,7 @@ class Bill {
     required this.period,
     required BillStatus status,
     required List<BillItem> items,
+    required this.currency,
     this.window,
     this.createdAt,
   }) : _status = status,
@@ -43,6 +45,7 @@ class Bill {
   final String id;
   final String accountId;
   final BillPeriod period;
+  final Currency currency;
   BillWindow? window;
   BillStatus _status;
   List<BillItem> _items;
@@ -66,6 +69,7 @@ class Bill {
       0,
       (sum, item) => sum + item.expectedPrincipal.minorUnits,
     ),
+    currency: currency,
   );
 
   Money get expectedInterest => Money(
@@ -73,6 +77,7 @@ class Bill {
       0,
       (sum, item) => sum + item.expectedInterest.minorUnits,
     ),
+    currency: currency,
   );
 
   Money get expectedFee => Money(
@@ -80,6 +85,7 @@ class Bill {
       0,
       (sum, item) => sum + item.expectedFee.minorUnits,
     ),
+    currency: currency,
   );
 
   Money get pendingPrincipal => Money(
@@ -90,6 +96,7 @@ class Bill {
               item.status == BillItemStatus.partiallyPaid,
         )
         .fold<int>(0, (sum, item) => sum + item.expectedPrincipal.minorUnits),
+    currency: currency,
   );
 
   void alignLifecycle({BillWindow? window, required BillStatus status}) {

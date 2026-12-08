@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +39,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           installmentProductAppServiceProvider.overrideWithValue(service),
         ],
         child: const MaterialApp(home: InstallmentProductsPage()),
@@ -59,6 +62,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           installmentProductAppServiceProvider.overrideWithValue(service),
         ],
         child: const MaterialApp(
@@ -92,6 +96,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           installmentProductAppServiceProvider.overrideWithValue(service),
           accountsForSelectionPurposeProvider.overrideWith(
             (ref, purpose) => Stream.value(
@@ -102,7 +107,7 @@ void main() {
                         name: '贷款',
                         type: AccountType.liability,
                         profileKey: 'credit.loan',
-                        balance: Money.zero(),
+                        balance: Money.zero(Currency.cny),
                       ),
                     ]
                   : [
@@ -110,7 +115,7 @@ void main() {
                         id: 'cash',
                         name: '现金',
                         type: AccountType.asset,
-                        balance: Money.zero(),
+                        balance: Money.zero(Currency.cny),
                       ),
                     ],
             ),

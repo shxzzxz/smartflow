@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
@@ -65,11 +66,12 @@ Bill _bill({
         itemType: BillItemType.consumption,
         billingState: billingState,
         repaymentDate: DateTime(2026, 8, 3),
-        expectedPrincipal: Money.zero(),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
+        expectedPrincipal: Money.zero(Currency.cny),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
         status: itemStatus,
       ),
     ],
+    currency: Currency.cny,
   );
 }

@@ -1,6 +1,7 @@
 import '../../../application/analytics/analytics_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 import '../view_model/account_view.dart';
 
 class AccountSectionPresentation {
@@ -14,15 +15,17 @@ class AccountSectionPresentation {
   final String title;
   final List<AccountView> accounts;
 
-  Money totalFor(AccountType type) => Money(
-    minorUnits: accounts.fold(
-      0,
-      (sum, account) =>
-          sum + (account.accountType == type ? account.balance.minorUnits : 0),
-    ),
-  );
-  Money get netTotal =>
-      totalFor(AccountType.asset) - totalFor(AccountType.liability);
+  Iterable<Money> get netTotals {
+    final totals = <Currency, Money>{};
+    for (final a in accounts) {
+      final balance = a.balance;
+      final old = totals[balance.currency] ?? Money.zero(balance.currency);
+      totals[balance.currency] = a.accountType == AccountType.liability
+          ? old - balance
+          : old + balance;
+    }
+    return totals.values;
+  }
 }
 
 List<AccountSectionPresentation> buildActiveAccountSections(

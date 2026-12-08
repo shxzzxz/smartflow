@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/entity/account.dart';
@@ -55,7 +57,7 @@ void main() {
     const resolver = DefaultPostingInstructionResolver();
     final instructions = <PostingInstruction>[
       singleExpenseInstruction(
-        amount: const Money(minorUnits: 1200),
+        amount: const Money(minorUnits: 1200, currency: Currency.cny),
         paidFromAccountId: 'cash',
         expenseAccountId: 'food',
         occurredAt: occurredAt,
@@ -67,25 +69,26 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       IncomeInstruction(
-        amount: const Money(minorUnits: 2300),
+        bookingRates: testBookingRates(),
+        amount: const Money(minorUnits: 2300, currency: Currency.cny),
         categoryAllocations: const [
           AccountAmountAllocation(
             accountId: 'salary',
-            amount: Money(minorUnits: 1800),
+            amount: Money(minorUnits: 1800, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'bonus',
-            amount: Money(minorUnits: 500),
+            amount: Money(minorUnits: 500, currency: Currency.cny),
           ),
         ],
         settlementAllocations: const [
           AccountAmountAllocation(
             accountId: 'bank',
-            amount: Money(minorUnits: 2000),
+            amount: Money(minorUnits: 2000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'cash',
-            amount: Money(minorUnits: 300),
+            amount: Money(minorUnits: 300, currency: Currency.cny),
           ),
         ],
         occurredAt: occurredAt,
@@ -96,7 +99,7 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       singleAdvanceInstruction(
-        amount: const Money(minorUnits: 3400),
+        amount: const Money(minorUnits: 3400, currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -107,10 +110,11 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       TransferInstruction.simple(
-        amount: const Money(minorUnits: 4500),
+        bookingRates: testBookingRates(),
+        amount: const Money(minorUnits: 4500, currency: Currency.cny),
         fromAccountId: 'cash',
         toAccountId: 'bank',
-        feeAmount: const Money(minorUnits: 50),
+        feeAmount: const Money(minorUnits: 50, currency: Currency.cny),
         occurredAt: occurredAt,
         postedAt: postedAt,
         counterpartyId: 'bank',
@@ -118,10 +122,11 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       RepaymentInstruction(
-        principal: const Money(minorUnits: 5000),
-        interest: const Money(minorUnits: 300),
-        fee: const Money(minorUnits: 100),
-        discount: const Money(minorUnits: 50),
+        bookingRates: testBookingRates(),
+        principal: const Money(minorUnits: 5000, currency: Currency.cny),
+        interest: const Money(minorUnits: 300, currency: Currency.cny),
+        fee: const Money(minorUnits: 100, currency: Currency.cny),
+        discount: const Money(minorUnits: 50, currency: Currency.cny),
         liabilityAccountId: 'liability',
         paidFromAccountId: 'cash',
         occurredAt: occurredAt,
@@ -131,7 +136,8 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       BorrowingInstruction(
-        amount: const Money(minorUnits: 6100),
+        bookingRates: testBookingRates(),
+        amount: const Money(minorUnits: 6100, currency: Currency.cny),
         liabilityAccountId: 'liability',
         receiveAccountId: 'bank',
         occurredAt: occurredAt,
@@ -141,7 +147,8 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       LendingInstruction(
-        amount: const Money(minorUnits: 7200),
+        bookingRates: testBookingRates(),
+        amount: const Money(minorUnits: 7200, currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         occurredAt: occurredAt,
@@ -151,8 +158,9 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       ReceivableCollectionInstruction(
-        principal: const Money(minorUnits: 7000),
-        interest: const Money(minorUnits: 300),
+        bookingRates: testBookingRates(),
+        principal: const Money(minorUnits: 7000, currency: Currency.cny),
+        interest: const Money(minorUnits: 300, currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'bank',
         occurredAt: occurredAt,
@@ -162,7 +170,8 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       BadDebtInstruction(
-        amount: const Money(minorUnits: 8400),
+        bookingRates: testBookingRates(),
+        amount: const Money(minorUnits: 8400, currency: Currency.cny),
         receivableAccountId: 'receivable',
         occurredAt: occurredAt,
         postedAt: postedAt,
@@ -173,7 +182,8 @@ void main() {
         sourceKind: SourceKind.import,
       ),
       DebtReliefInstruction(
-        amount: const Money(minorUnits: 9500),
+        bookingRates: testBookingRates(),
+        amount: const Money(minorUnits: 9500, currency: Currency.cny),
         liabilityAccountId: 'liability',
         occurredAt: occurredAt,
         postedAt: postedAt,
@@ -217,7 +227,7 @@ void main() {
     );
     final expense = engine.createExpense(
       singleExpenseInstruction(
-        amount: const Money(minorUnits: 10000),
+        amount: const Money(minorUnits: 10000, currency: Currency.cny),
         paidFromAccountId: 'cash',
         expenseAccountId: 'food',
         occurredAt: occurredAt,
@@ -225,7 +235,7 @@ void main() {
     );
     final advance = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: const Money(minorUnits: 10000),
+        amount: const Money(minorUnits: 10000, currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -235,7 +245,7 @@ void main() {
     final advanceRefund = engine.createRefund(
       instruction: singleRefundInstruction(
         parentTransactionId: advance.id,
-        amount: const Money(minorUnits: 500),
+        amount: const Money(minorUnits: 500, currency: Currency.cny),
         refundToAccountId: 'cash',
         occurredAt: occurredAt,
       ),
@@ -245,30 +255,32 @@ void main() {
       id: 'bank',
       name: 'bank',
       type: AccountType.asset,
-      balance: const Money(minorUnits: 10000),
+      balance: const Money(minorUnits: 10000, currency: Currency.cny),
     );
     final transactions = <Transaction>[
       expense,
       engine.createIncome(
         IncomeInstruction(
-          amount: const Money(minorUnits: 1000),
+          bookingRates: testBookingRates(),
+          amount: const Money(minorUnits: 1000, currency: Currency.cny),
           categoryAllocations: singleAllocation(
             accountId: 'salary',
-            amount: const Money(minorUnits: 1000),
+            amount: const Money(minorUnits: 1000, currency: Currency.cny),
           ),
           settlementAllocations: singleAllocation(
             accountId: 'bank',
-            amount: const Money(minorUnits: 1000),
+            amount: const Money(minorUnits: 1000, currency: Currency.cny),
           ),
           occurredAt: occurredAt,
         ),
       ),
       engine.createTransfer(
         TransferInstruction.simple(
-          amount: const Money(minorUnits: 1000),
+          bookingRates: testBookingRates(),
+          amount: const Money(minorUnits: 1000, currency: Currency.cny),
           fromAccountId: 'cash',
           toAccountId: 'bank',
-          feeAmount: const Money(minorUnits: 50),
+          feeAmount: const Money(minorUnits: 50, currency: Currency.cny),
           occurredAt: occurredAt,
         ),
         systemAccountIds: systemAccountIds,
@@ -276,7 +288,7 @@ void main() {
       engine.createRefund(
         instruction: singleRefundInstruction(
           parentTransactionId: expense.id,
-          amount: const Money(minorUnits: 500),
+          amount: const Money(minorUnits: 500, currency: Currency.cny),
           refundToAccountId: 'cash',
           occurredAt: occurredAt,
         ),
@@ -287,7 +299,7 @@ void main() {
       engine.createAdvanceCollection(
         instruction: singleAdvanceCollectionInstruction(
           advanceTransactionId: advance.id,
-          amount: const Money(minorUnits: 2000),
+          amount: const Money(minorUnits: 2000, currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: occurredAt,
@@ -297,22 +309,26 @@ void main() {
       engine.createAdvanceSettlement(
         instruction: singleAdvanceSettlementInstruction(
           advanceTransactionId: advance.id,
-          actualReceivedAmount: const Money(minorUnits: 8500),
+          actualReceivedAmount: const Money(
+            minorUnits: 8500,
+            currency: Currency.cny,
+          ),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: occurredAt,
         ),
         advance: advance,
-        outstanding: const Money(minorUnits: 8000),
+        outstanding: const Money(minorUnits: 8000, currency: Currency.cny),
         gapIncomeAccountId:
             systemAccountIds[SystemKey.advanceCompensationIncome],
       ),
       engine.createRepayment(
         RepaymentInstruction(
-          principal: const Money(minorUnits: 1000),
-          interest: const Money(minorUnits: 100),
-          fee: const Money(minorUnits: 50),
-          discount: const Money(minorUnits: 25),
+          bookingRates: testBookingRates(),
+          principal: const Money(minorUnits: 1000, currency: Currency.cny),
+          interest: const Money(minorUnits: 100, currency: Currency.cny),
+          fee: const Money(minorUnits: 50, currency: Currency.cny),
+          discount: const Money(minorUnits: 25, currency: Currency.cny),
           liabilityAccountId: 'liability',
           paidFromAccountId: 'cash',
           occurredAt: occurredAt,
@@ -321,7 +337,8 @@ void main() {
       ),
       engine.createBorrowing(
         BorrowingInstruction(
-          amount: const Money(minorUnits: 1000),
+          bookingRates: testBookingRates(),
+          amount: const Money(minorUnits: 1000, currency: Currency.cny),
           liabilityAccountId: 'liability',
           receiveAccountId: 'bank',
           occurredAt: occurredAt,
@@ -329,7 +346,8 @@ void main() {
       ),
       engine.createLending(
         LendingInstruction(
-          amount: const Money(minorUnits: 1000),
+          bookingRates: testBookingRates(),
+          amount: const Money(minorUnits: 1000, currency: Currency.cny),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'cash',
           occurredAt: occurredAt,
@@ -337,8 +355,9 @@ void main() {
       ),
       engine.createReceivableCollection(
         ReceivableCollectionInstruction(
-          principal: const Money(minorUnits: 1000),
-          interest: const Money(minorUnits: 100),
+          bookingRates: testBookingRates(),
+          principal: const Money(minorUnits: 1000, currency: Currency.cny),
+          interest: const Money(minorUnits: 100, currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: occurredAt,
@@ -347,7 +366,8 @@ void main() {
       ),
       engine.createBadDebt(
         BadDebtInstruction(
-          amount: const Money(minorUnits: 1000),
+          bookingRates: testBookingRates(),
+          amount: const Money(minorUnits: 1000, currency: Currency.cny),
           receivableAccountId: 'receivable',
           occurredAt: occurredAt,
         ),
@@ -355,7 +375,8 @@ void main() {
       ),
       engine.createDebtRelief(
         DebtReliefInstruction(
-          amount: const Money(minorUnits: 1000),
+          bookingRates: testBookingRates(),
+          amount: const Money(minorUnits: 1000, currency: Currency.cny),
           liabilityAccountId: 'liability',
           occurredAt: occurredAt,
         ),
@@ -363,8 +384,9 @@ void main() {
       ),
       engine.createOpeningBalance(
         instruction: OpeningBalanceInstruction(
+          bookingRates: testBookingRates(),
           accountId: asset.id,
-          amount: const Money(minorUnits: 1000),
+          amount: const Money(minorUnits: 1000, currency: Currency.cny),
           occurredAt: occurredAt,
         ),
         account: asset,
@@ -372,12 +394,13 @@ void main() {
       ),
       engine.createBalanceAdjustment(
         instruction: BalanceAdjustmentInstruction(
+          bookingRates: testBookingRates(),
           accountId: asset.id,
-          targetBalance: const Money(minorUnits: 9000),
+          targetBalance: const Money(minorUnits: 9000, currency: Currency.cny),
           occurredAt: occurredAt,
         ),
         account: asset,
-        signedDelta: const Money(minorUnits: -1000),
+        signedDelta: const Money(minorUnits: -1000, currency: Currency.cny),
         equityAccountId: systemAccountIds[SystemKey.openingBalance]!,
       ),
     ];

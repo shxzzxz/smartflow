@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
@@ -756,10 +758,11 @@ TransactionReadModel _item({
   bool multipleCategories = false,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'tx-1',
     businessPurpose: purpose,
     occurredAt: DateTime(2026, 1, 1, 8, 30),
-    primaryAmount: const Money(minorUnits: 1234),
+    primaryAmount: const Money(minorUnits: 1234, currency: Currency.cny),
     isExcludedFromStats: true,
     isExcludedFromBudget: false,
     lines: [
@@ -771,7 +774,10 @@ TransactionReadModel _item({
             ? TransactionRole.advanceExpenseCategory
             : TransactionRole.category,
         accountId: 'food',
-        amount: Money(minorUnits: multipleCategories ? 600 : 1234),
+        amount: Money(
+          minorUnits: multipleCategories ? 600 : 1234,
+          currency: Currency.cny,
+        ),
       ),
       if (multipleCategories)
         TransactionLine(
@@ -782,7 +788,7 @@ TransactionReadModel _item({
               ? TransactionRole.advanceExpenseCategory
               : TransactionRole.category,
           accountId: 'other-category',
-          amount: const Money(minorUnits: 634),
+          amount: const Money(minorUnits: 634, currency: Currency.cny),
         ),
       TransactionLine(
         id: 'settlement',
@@ -792,19 +798,19 @@ TransactionReadModel _item({
             ? TransactionRole.settlementIn
             : TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: const Money(minorUnits: 1234),
+        amount: const Money(minorUnits: 1234, currency: Currency.cny),
       ),
     ],
     impactsByAccountId: const {
       'food': TransactionAccountImpact(
-        debitAmount: Money(minorUnits: 1234),
-        creditAmount: Money(minorUnits: 0),
-        netChange: Money(minorUnits: 1234),
+        debitAmount: Money(minorUnits: 1234, currency: Currency.cny),
+        creditAmount: Money(minorUnits: 0, currency: Currency.cny),
+        netChange: Money(minorUnits: 1234, currency: Currency.cny),
       ),
       'cash': TransactionAccountImpact(
-        debitAmount: Money(minorUnits: 0),
-        creditAmount: Money(minorUnits: 1234),
-        netChange: Money(minorUnits: -1234),
+        debitAmount: Money(minorUnits: 0, currency: Currency.cny),
+        creditAmount: Money(minorUnits: 1234, currency: Currency.cny),
+        netChange: Money(minorUnits: -1234, currency: Currency.cny),
       ),
     },
   );
@@ -816,13 +822,13 @@ final _lookup = AccountLookup({
     name: '餐饮',
     type: AccountType.expense,
     iconKey: 'meal',
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   ),
   'cash': Account(
     id: 'cash',
     name: '现金',
     type: AccountType.asset,
     iconKey: 'cash',
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   ),
 });

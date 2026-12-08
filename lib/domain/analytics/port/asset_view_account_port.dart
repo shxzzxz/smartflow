@@ -1,9 +1,12 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import '../../../core/money/money.dart';
 import '../../../core/patch/patch.dart';
 import '../../../shared/account_profile/account_profile_kind.dart';
 
 class AssetViewAccountDraft {
+  final BookingRates bookingRates;
   const AssetViewAccountDraft({
+    required this.bookingRates,
     required this.transactionBookId,
     required this.profile,
     required this.name,
@@ -28,7 +31,9 @@ class AssetViewAccountDraft {
 }
 
 class AssetViewAccountEdit {
+  final BookingRates bookingRates;
   const AssetViewAccountEdit({
+    required this.bookingRates,
     required this.transactionBookId,
     required this.accountId,
     required this.profile,

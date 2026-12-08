@@ -3,11 +3,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/time/month_key.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/feature/budget/widget/budget_trend_chart.dart';
 
 void main() {
+  testWidgets('uses base currency precision for budget chart values', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: BudgetTrendChart(
+            month: MonthKey(year: 2026, month: 4),
+            progress: BudgetProgress(
+              id: 'total',
+              name: '总预算',
+              budget: const Money(minorUnits: 1000, currency: Currency.jpy),
+              spent: Money.zero(Currency.jpy),
+              sortOrder: 0,
+              trend: const [],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final chart = _lineChart(tester);
+    expect(
+      chart.data.lineBarsData[0].spots.map((point) => point.y),
+      everyElement(1000),
+    );
+    expect(
+      chart.data.lineBarsData[1].spots.map((point) => point.y),
+      everyElement(0),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'shows comparison curves by metric and fills visible periods to the longest month',
     (tester) async {
@@ -20,33 +56,33 @@ void main() {
       final progress = BudgetProgress(
         id: 'total',
         name: '总预算',
-        budget: const Money(minorUnits: 100000),
-        spent: const Money(minorUnits: 30000),
+        budget: const Money(minorUnits: 100000, currency: Currency.cny),
+        spent: const Money(minorUnits: 30000, currency: Currency.cny),
         sortOrder: 0,
         trend: [
           BudgetTrendPoint(
             date: DateTime(2026, 4, 30),
-            spent: const Money(minorUnits: 30000),
-            remaining: const Money(minorUnits: 70000),
+            spent: const Money(minorUnits: 30000, currency: Currency.cny),
+            remaining: const Money(minorUnits: 70000, currency: Currency.cny),
           ),
         ],
         previousMonthTrend: [
           BudgetTrendPoint(
             date: DateTime(2026, 3, 1),
-            spent: const Money(minorUnits: 5000),
-            remaining: const Money(minorUnits: 95000),
+            spent: const Money(minorUnits: 5000, currency: Currency.cny),
+            remaining: const Money(minorUnits: 95000, currency: Currency.cny),
           ),
           BudgetTrendPoint(
             date: DateTime(2026, 3, 31),
-            spent: const Money(minorUnits: 60000),
-            remaining: const Money(minorUnits: 40000),
+            spent: const Money(minorUnits: 60000, currency: Currency.cny),
+            remaining: const Money(minorUnits: 40000, currency: Currency.cny),
           ),
         ],
         previousYearTrend: [
           BudgetTrendPoint(
             date: DateTime(2025, 4, 15),
-            spent: const Money(minorUnits: 20000),
-            remaining: const Money(minorUnits: 80000),
+            spent: const Money(minorUnits: 20000, currency: Currency.cny),
+            remaining: const Money(minorUnits: 80000, currency: Currency.cny),
           ),
         ],
       );

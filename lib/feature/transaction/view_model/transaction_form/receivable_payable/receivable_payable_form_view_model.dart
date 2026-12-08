@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -5,6 +6,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../../app/provider.dart';
 import '../../../../../application/ledger/ledger_command_api.dart';
 import '../../../../../application/ledger/ledger_query_api.dart';
+import '../../../../../core/money/booking_rates.dart';
+import '../../../../../core/money/currency.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/money/money_formatter.dart';
 import '../../../../../core/patch/patch.dart';
@@ -14,6 +17,7 @@ import '../../../../../shared/account_profile/account_selection_purpose.dart';
 import '../../../../shared/provider/ledger_query_providers.dart';
 import '../../../../shared/view_model/action_guard.dart';
 import '../../../../shared/view_model/ui_action_outcome.dart';
+import '../../../../shared/view_model/booking_rate_view_model.dart';
 
 part 'receivable_payable_form_view_model.g.dart';
 
@@ -45,12 +49,33 @@ class ReceivablePayableFormArgs {
 
 @riverpod
 class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
+  BookingRateViewModelProvider _ratesFor(
+    Currency currency, [
+    BookingRates? historicalRates,
+  ]) => bookingRateViewModelProvider(
+    scope: ('receivable-payable', args),
+    currency: currency,
+    historicalRates: historicalRates,
+  );
+
+  BookingRateViewModelProvider get bookingRateProvider {
+    final current = state.requireValue;
+    final id = current.transactionId;
+    return _ratesFor(
+      current.currency,
+      id == null
+          ? null
+          : ref.read(transactionDetailProvider(id)).requireValue!.bookingRates,
+    );
+  }
+
   @override
   Future<ReceivablePayableFormState> build(
     ReceivablePayableFormArgs args,
   ) async {
     final accountsById = await ref.watch(accountsByIdProvider.future);
-    final receiveAccounts = args.kind == ReceivablePayableFormKind.collection
+    final receiveAccountCandidates =
+        args.kind == ReceivablePayableFormKind.collection
         ? await ref.watch(
             accountsForSelectionPurposeProvider(
               AccountSelectionPurpose.fund,
@@ -59,6 +84,14 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         : const <Account>[];
     final transactionId = args.transactionId;
     if (transactionId == null) {
+      final currency =
+          accountsById[args.accountId]?.balance.currency ??
+          defaultInputCurrency;
+      final receiveAccounts = _accountsForCurrency(
+        receiveAccountCandidates,
+        currency,
+      );
+      ref.watch(_ratesFor(currency).notifier);
       return ReceivablePayableFormState.loaded(
         kind: args.kind,
         receiveAccounts: receiveAccounts,
@@ -66,9 +99,10 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         receiveAccountId: _selectedId(null, receiveAccounts),
         occurredAt: DateTime.now(),
         amountText: '',
-        interestText: '0.00',
+        interestText: Money.zero(currency).format(),
         noteText: '',
-        reducibleBalance: accountsById[args.accountId]?.balance ?? Money.zero(),
+        reducibleBalance:
+            accountsById[args.accountId]?.balance ?? Money.zero(currency),
       );
     }
 
@@ -79,10 +113,13 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
       return ReceivablePayableFormState.notFound(
         kind: args.kind,
         transactionId: transactionId,
-        receiveAccounts: receiveAccounts,
+        receiveAccounts: receiveAccountCandidates,
       );
     }
-    return _editState(detail, accountsById, receiveAccounts);
+    ref.watch(
+      _ratesFor(detail.primaryAmount.currency, detail.bookingRates).notifier,
+    );
+    return _editState(detail, accountsById, receiveAccountCandidates);
   }
 
   void setOccurredAt(DateTime value) =>
@@ -104,7 +141,10 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         current.kind != ReceivablePayableFormKind.collection) {
       return null;
     }
-    final principal = _parsePositiveMoney(amountText);
+    final principal = _parsePositiveMoney(
+      amountText,
+      currency: current.currency,
+    );
     if (principal == null ||
         principal.minorUnits <= current.reducibleBalance.minorUnits) {
       return null;
@@ -119,12 +159,13 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
     required String amountText,
     required String interestText,
     required String noteText,
+    BookingRates? bookingRates,
   }) async {
     final current = state.asData?.value;
     if (current == null || !current.isLoaded) {
       return _invalidCommand('表单尚未加载');
     }
-    final amount = _parsePositiveMoney(amountText);
+    final amount = _parsePositiveMoney(amountText, currency: current.currency);
     if (amount == null) {
       return _invalidCommand('${current.amountLabel}必须大于 0');
     }
@@ -132,11 +173,19 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
     if (accountId == null) {
       return _invalidCommand(current.accountMissingMessage);
     }
+    bookingRates ??= ref.read(bookingRateProvider).bookingRates;
+    if (bookingRates == null ||
+        !bookingRates.rates.containsKey(current.currency)) {
+      return _invalidCommand('请补充 ${current.currency.code} 入账汇率');
+    }
 
-    Money interest = Money.zero();
+    Money interest = Money.zero(current.currency);
     String? receiveAccountId;
     if (current.kind == ReceivablePayableFormKind.collection) {
-      final parsedInterest = _parseNonNegativeMoney(interestText);
+      final parsedInterest = _parseNonNegativeMoney(
+        interestText,
+        currency: current.currency,
+      );
       if (parsedInterest == null) {
         return _invalidCommand('利息不能小于 0');
       }
@@ -160,6 +209,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
           accountId: accountId,
           receiveAccountId: receiveAccountId,
           note: trimToNull(noteText),
+          bookingRates: bookingRates!,
         ),
       );
     } finally {
@@ -210,21 +260,27 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         'Transaction ${transaction.id} has unresolvable account roles.',
       );
     }
+    final currency =
+        accountsById[accountId]?.balance.currency ?? amount.currency;
+    final matchingReceiveAccounts = _accountsForCurrency(
+      receiveAccounts,
+      currency,
+    );
     return ReceivablePayableFormState.loaded(
       kind: args.kind,
       transactionId: transaction.id,
-      receiveAccounts: receiveAccounts,
+      receiveAccounts: matchingReceiveAccounts,
       accountId: accountId,
       receiveAccountId: receiveAccountId,
       occurredAt: transaction.occurredAt,
       amountText: formatMoney(amount, style: MoneyFormatStyle.plain),
       interestText: formatMoney(
-        _lineAmount(detail, TransactionRole.interest) ?? Money.zero(),
+        _lineAmount(detail, TransactionRole.interest) ?? Money.zero(currency),
         style: MoneyFormatStyle.plain,
       ),
       noteText: transaction.note ?? '',
       reducibleBalance:
-          (accountsById[accountId]?.balance ?? Money.zero()) + amount,
+          (accountsById[accountId]?.balance ?? Money.zero(currency)) + amount,
       excludeStats: transaction.isExcludedFromStats,
       excludeBudget: transaction.isExcludedFromBudget,
     );
@@ -237,6 +293,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
     required String accountId,
     required String? receiveAccountId,
     required String? note,
+    required BookingRates bookingRates,
   }) async {
     final posting =
         ref.read(transactionPostingAppServiceProvider)
@@ -250,6 +307,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         if (transactionId == null) {
           await posting.createReceivableCollection(
             CreateReceivableCollectionCommand(
+              bookingRates: bookingRates,
               bookId:
                   (await ref
                           .read(bookSelectionViewModelProvider.notifier)
@@ -267,6 +325,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         } else {
           await editing.editReceivableCollection(
             EditReceivableCollectionCommand(
+              bookingRates: bookingRates,
               transactionId: transactionId,
               principal: amount,
               interest: interest,
@@ -281,6 +340,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         if (transactionId == null) {
           await posting.createBadDebt(
             CreateBadDebtCommand(
+              bookingRates: bookingRates,
               bookId:
                   (await ref
                           .read(bookSelectionViewModelProvider.notifier)
@@ -298,6 +358,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         } else {
           await editing.editBadDebt(
             EditBadDebtCommand(
+              bookingRates: bookingRates,
               transactionId: transactionId,
               amount: amount,
               receivableAccountId: accountId,
@@ -312,6 +373,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         if (transactionId == null) {
           await posting.createDebtRelief(
             CreateDebtReliefCommand(
+              bookingRates: bookingRates,
               bookId:
                   (await ref
                           .read(bookSelectionViewModelProvider.notifier)
@@ -328,6 +390,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
         } else {
           await editing.editDebtRelief(
             EditDebtReliefCommand(
+              bookingRates: bookingRates,
               transactionId: transactionId,
               amount: amount,
               liabilityAccountId: accountId,
@@ -435,7 +498,7 @@ class ReceivablePayableFormState {
     amountText: '',
     interestText: '0.00',
     noteText: '',
-    reducibleBalance: Money.zero(),
+    reducibleBalance: Money.zero(defaultInputCurrency),
     excludeStats: false,
     excludeBudget: false,
   );
@@ -456,6 +519,7 @@ class ReceivablePayableFormState {
   final bool excludeBudget;
 
   bool get isLoaded => status == ReceivablePayableFormStatus.loaded;
+  Currency get currency => reducibleBalance.currency;
 
   String get amountLabel => switch (kind) {
     ReceivablePayableFormKind.collection => '收回本金',
@@ -541,17 +605,23 @@ String? _entryForUsage(
   return result;
 }
 
-Money? _parsePositiveMoney(String value) {
-  final money = Money.tryParse(value.trim());
+Money? _parsePositiveMoney(String value, {required Currency currency}) {
+  final money = Money.tryParse(value.trim(), currency: currency);
   return money != null && money.minorUnits > 0 ? money : null;
 }
 
-Money? _parseNonNegativeMoney(String value) {
+Money? _parseNonNegativeMoney(String value, {required Currency currency}) {
   final trimmed = value.trim();
-  if (trimmed.isEmpty) return Money.zero();
-  final money = Money.tryParse(trimmed);
+  if (trimmed.isEmpty) return Money.zero(currency);
+  final money = Money.tryParse(trimmed, currency: currency);
   return money != null && money.minorUnits >= 0 ? money : null;
 }
+
+List<Account> _accountsForCurrency(List<Account> accounts, Currency currency) =>
+    [
+      for (final account in accounts)
+        if (account.balance.currency == currency) account,
+    ];
 
 String? _selectedId(String? id, List<Account> accounts) {
   if (id != null && accounts.any((account) => account.id == id)) return id;

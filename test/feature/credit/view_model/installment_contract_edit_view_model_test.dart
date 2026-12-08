@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
@@ -67,17 +68,29 @@ void main() {
               scheduleId: 'schedule-1',
               periodNo: 1,
               expectedRepaymentDate: DateTime(2026, 2, 1),
-              expectedPrincipal: const Money(minorUnits: 4000),
-              expectedInterest: const Money(minorUnits: 120),
-              expectedFee: const Money(minorUnits: 10),
+              expectedPrincipal: const Money(
+                minorUnits: 4000,
+                currency: Currency.cny,
+              ),
+              expectedInterest: const Money(
+                minorUnits: 120,
+                currency: Currency.cny,
+              ),
+              expectedFee: const Money(minorUnits: 10, currency: Currency.cny),
             ),
             RecalculatedSchedulePreview(
               scheduleId: 'schedule-2',
               periodNo: 2,
               expectedRepaymentDate: DateTime(2026, 3, 1),
-              expectedPrincipal: const Money(minorUnits: 6000),
-              expectedInterest: const Money(minorUnits: 80),
-              expectedFee: const Money(minorUnits: 20),
+              expectedPrincipal: const Money(
+                minorUnits: 6000,
+                currency: Currency.cny,
+              ),
+              expectedInterest: const Money(
+                minorUnits: 80,
+                currency: Currency.cny,
+              ),
+              expectedFee: const Money(minorUnits: 20, currency: Currency.cny),
             ),
           ],
         );
@@ -166,12 +179,15 @@ void main() {
         ..applyAmount(
           _scheduleRow(container, 1),
           InstallmentAmountField.principal,
-          const Money(minorUnits: 6000),
+          const Money(minorUnits: 6000, currency: Currency.cny),
         )
         ..editScheduleDate(_scheduleRow(container, 1), DateTime(2026, 2, 2));
 
       final row = _scheduleRow(container, 1);
-      expect(row.principal, const Money(minorUnits: 6000));
+      expect(
+        row.principal,
+        const Money(minorUnits: 6000, currency: Currency.cny),
+      );
       expect(row.date, DateTime(2026, 2, 2));
       final loaded =
           container
@@ -195,7 +211,7 @@ void main() {
       viewModel.applyAmount(
         _scheduleRow(container, 2),
         InstallmentAmountField.interest,
-        const Money(minorUnits: 88),
+        const Money(minorUnits: 88, currency: Currency.cny),
       );
 
       final outcome = await viewModel.submit();
@@ -219,7 +235,7 @@ void main() {
       expect(command.schedulePatches.single.periodNo, 2);
       expect(
         command.schedulePatches.single.expectedInterest,
-        const Money(minorUnits: 88),
+        const Money(minorUnits: 88, currency: Currency.cny),
       );
       final loaded =
           container
@@ -318,9 +334,9 @@ ProviderContainer _container(
           monthlyIrr: null,
           nominalApr: null,
           xirr: null,
-          totalRepayment: Money(minorUnits: 10100),
-          totalInterest: Money(minorUnits: 100),
-          totalFee: Money(minorUnits: 0),
+          totalRepayment: Money(minorUnits: 10100, currency: Currency.cny),
+          totalInterest: Money(minorUnits: 100, currency: Currency.cny),
+          totalFee: Money(minorUnits: 0, currency: Currency.cny),
           converged: false,
           unavailableReason: ContractMetricsUnavailableReason.noRateSolution,
         );
@@ -377,15 +393,20 @@ InstallmentDTO _contract() {
     installmentType: InstallmentType.disbursement,
     disbursementAccountId: 'bank',
     sourceRefId: 'tx-disbursement',
-    principal: const Money(minorUnits: 10000),
+    principal: const Money(minorUnits: 10000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 1, 1),
     repaymentProgress: const InstallmentRepaymentProgressDTO(
       completedPeriodCount: 0,
       totalPeriodCount: 2,
-      remainingPrincipal: Money(minorUnits: 10000),
-      repaid: RepaymentAmountBreakdown.zero,
+      remainingPrincipal: Money(minorUnits: 10000, currency: Currency.cny),
+      repaid: RepaymentAmountBreakdown(
+        principal: Money(minorUnits: 0, currency: Currency.cny),
+        interest: Money(minorUnits: 0, currency: Currency.cny),
+        fee: Money(minorUnits: 0, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
+      ),
     ),
     stageTerms: InstallmentContractTerms.singleStage(
       id: 'contract-1:stage:1',
@@ -397,6 +418,7 @@ InstallmentDTO _contract() {
       ratePpm: 10000,
       accrual: InterestAccrualMethod.daily,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }
@@ -410,9 +432,9 @@ InstallmentScheduleDTO _schedule(
     contractId: 'contract-1',
     periodNo: periodNo,
     expectedRepaymentDate: DateTime(2026, periodNo + 1, 1),
-    expectedPrincipal: const Money(minorUnits: 5000),
-    expectedInterest: const Money(minorUnits: 50),
-    expectedFee: Money.zero(),
+    expectedPrincipal: const Money(minorUnits: 5000, currency: Currency.cny),
+    expectedInterest: const Money(minorUnits: 50, currency: Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
     status: status,
     createdAt: DateTime(2026, 1, 1),
   );

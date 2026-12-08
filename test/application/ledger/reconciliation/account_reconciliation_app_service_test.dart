@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -17,7 +18,7 @@ void main() {
           id: 'cash',
           name: '现金',
           type: AccountType.asset,
-          balance: Money.zero(),
+          balance: Money.zero(Currency.cny),
         ),
       ),
       snapshots: snapshots,

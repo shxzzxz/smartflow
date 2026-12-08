@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
@@ -15,7 +16,7 @@ void main() {
           contractId: 'cash-contract',
           liabilityAccountId: 'credit',
           terms: InstallmentOriginationTerms(
-            principal: const Money(minorUnits: 10000),
+            principal: const Money(minorUnits: 10000, currency: Currency.cny),
             borrowingDate: DateTime(2026, 1, 1),
             stageTerms: InstallmentContractTerms.singleStage(
               id: 'stage',
@@ -25,6 +26,7 @@ void main() {
               method: InstallmentRepaymentMethod.equalPrincipal,
               accrual: InterestAccrualMethod.monthly,
               feeMinor: 0,
+              currency: Currency.cny,
             ),
           ),
           createdAt: DateTime(2026),
@@ -41,7 +43,7 @@ void main() {
       String nextScheduleId() => 'schedule-${++scheduleId}';
       final terms = InstallmentOriginationTerms(
         name: ' 家庭贷款 ',
-        principal: const Money(minorUnits: 10000),
+        principal: const Money(minorUnits: 10000, currency: Currency.cny),
         borrowingDate: _borrowingDate,
         stageTerms: InstallmentContractTerms.singleStage(
           id: 'stage-1',
@@ -51,6 +53,7 @@ void main() {
           method: InstallmentRepaymentMethod.equalPrincipal,
           accrual: InterestAccrualMethod.monthly,
           feeMinor: 200,
+          currency: Currency.cny,
         ),
       );
 
@@ -67,7 +70,7 @@ void main() {
         contractId: 'conversion',
         bill: _bill(),
         sourceRepaymentId: 'repayment',
-        principal: const Money(minorUnits: 10000),
+        principal: const Money(minorUnits: 10000, currency: Currency.cny),
         borrowingDate: _borrowingDate,
         stageTerms: terms.stageTerms,
         createdAt: _createdAt,
@@ -119,5 +122,6 @@ Bill _bill() {
     period: BillPeriod(year: 2026, month: 1),
     status: BillStatus.billed,
     items: const [],
+    currency: Currency.cny,
   );
 }

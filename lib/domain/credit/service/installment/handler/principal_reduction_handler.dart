@@ -25,7 +25,8 @@ class PrincipalReductionHandler {
         message: '本金扣减超过该计息位置的可用本金',
       );
     }
-    return principal - Money(minorUnits: reductionMinor);
+    return principal -
+        Money(minorUnits: reductionMinor, currency: principal.currency);
   }
 
   ({InstallmentAmountAllocation allocation, int reductionMinor}) applyInPeriod(
@@ -72,8 +73,14 @@ class PrincipalReductionHandler {
     );
     return (
       allocation: InstallmentAmountAllocation(
-        principal: Money(minorUnits: principalMinor),
-        interest: Money(minorUnits: interest.roundToInt(rounding)),
+        principal: Money(
+          minorUnits: principalMinor,
+          currency: openingPrincipal.currency,
+        ),
+        interest: Money(
+          minorUnits: interest.roundToInt(rounding),
+          currency: openingPrincipal.currency,
+        ),
         interestSegments: List.unmodifiable(segments),
       ),
       reductionMinor: reductionMinor,
@@ -135,7 +142,12 @@ class PrincipalReductionHandler {
               )
               .segments
               .map(
-                (segment) => segment.forPrincipal(Money(minorUnits: balance)),
+                (segment) => segment.forPrincipal(
+                  Money(
+                    minorUnits: balance,
+                    currency: openingPrincipal.currency,
+                  ),
+                ),
               ),
         );
       }

@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../helper/seed_currency_account.dart';
+import '../../helper/booking_context_fixtures.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +24,7 @@ import '../../helper/sequential_id_generator.dart';
 
 void main() {
   test('ledger failure leaves no purchase contract', () async {
-    final database = _database();
+    final database = await _database();
     addTearDown(database.close);
     final service = _service(
       database,
@@ -41,7 +44,7 @@ void main() {
   test(
     'credit failure rolls back a ledger write from the outer transaction',
     () async {
-      final database = _database();
+      final database = await _database();
       addTearDown(database.close);
       final service = _service(database, _DatabaseWritingLedger(database));
       final invalidTerms = InstallmentContractTerms.singleStage(
@@ -50,6 +53,7 @@ void main() {
         lastDate: DateTime(2026, 8, 10),
         method: InstallmentRepaymentMethod.equalPrincipal,
         accrual: InterestAccrualMethod.daily,
+        currency: Currency.cny,
       );
 
       await expectLater(
@@ -72,7 +76,7 @@ void main() {
   test(
     'refund failure rolls back the refund transaction and principal reduction',
     () async {
-      final database = _database();
+      final database = await _database();
       addTearDown(database.close);
       final installments = DriftInstallmentRepository(database);
       final bills = DriftBillRepository(database);
@@ -85,7 +89,7 @@ void main() {
             liabilityAccountId: 'credit',
             purchaseTransactionId: 'purchase-transaction',
             terms: InstallmentOriginationTerms(
-              principal: const Money(minorUnits: 10000),
+              principal: const Money(minorUnits: 10000, currency: Currency.cny),
               borrowingDate: DateTime(2026, 6, 1),
               stageTerms: InstallmentContractTerms.singleStage(
                 totalPeriods: 2,
@@ -93,6 +97,7 @@ void main() {
                 lastDate: DateTime(2026, 8, 10),
                 method: InstallmentRepaymentMethod.equalPrincipal,
                 accrual: InterestAccrualMethod.daily,
+                currency: Currency.cny,
               ),
             ),
             createdAt: DateTime(2026, 6, 1),
@@ -122,19 +127,20 @@ void main() {
       await expectLater(
         () => service.createRefund(
           CreateConsumptionInstallmentRefundCommand(
+            bookingRates: testBookingRates(),
             contractId: 'purchase-contract',
             parentTransactionId: 'purchase-transaction',
-            amount: const Money(minorUnits: 10000),
+            amount: const Money(minorUnits: 10000, currency: Currency.cny),
             categoryAllocations: const [
               ConsumptionInstallmentAllocation(
                 accountId: 'food',
-                amount: Money(minorUnits: 10000),
+                amount: Money(minorUnits: 10000, currency: Currency.cny),
               ),
             ],
             settlementAllocations: const [
               ConsumptionInstallmentAllocation(
                 accountId: 'credit',
-                amount: Money(minorUnits: 10000),
+                amount: Money(minorUnits: 10000, currency: Currency.cny),
               ),
             ],
             occurredAt: DateTime(2026, 6, 20),
@@ -156,9 +162,16 @@ void main() {
   );
 }
 
-AppDatabase _database() => AppDatabase(
-  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
-);
+Future<AppDatabase> _database() async {
+  final database = AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+  );
+  await seedCurrencyAccount(database, 'credit');
+  return database;
+}
 
 ConsumptionInstallmentAppService _service(
   AppDatabase database,
@@ -192,18 +205,19 @@ CreateConsumptionInstallmentCommand _command({
   InstallmentContractTerms? stageTerms,
 }) {
   return CreateConsumptionInstallmentCommand(
+    bookingRates: testBookingRates(),
     liabilityAccountId: 'credit',
-    amount: const Money(minorUnits: 10000),
+    amount: const Money(minorUnits: 10000, currency: Currency.cny),
     categoryAllocations: const [
       ConsumptionInstallmentAllocation(
         accountId: 'food',
-        amount: Money(minorUnits: 10000),
+        amount: Money(minorUnits: 10000, currency: Currency.cny),
       ),
     ],
     settlementAllocations: const [
       ConsumptionInstallmentAllocation(
         accountId: 'credit',
-        amount: Money(minorUnits: 10000),
+        amount: Money(minorUnits: 10000, currency: Currency.cny),
       ),
     ],
     borrowingDate: DateTime(2026, 6, 1),
@@ -216,6 +230,7 @@ CreateConsumptionInstallmentCommand _command({
           lastDate: DateTime(2026, 8, 10),
           method: InstallmentRepaymentMethod.equalPrincipal,
           accrual: InterestAccrualMethod.daily,
+          currency: Currency.cny,
         ),
   );
 }
@@ -272,7 +287,7 @@ class _DatabaseWritingLedger implements CreditLedgerPort {
   Future<CreditLedgerAccountSnapshot?> findAccount(String accountId) async {
     return CreditLedgerAccountSnapshot(
       id: accountId,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
       isArchived: false,
       kind: CreditLedgerAccountKind.liability,
     );

@@ -129,6 +129,7 @@ TransactionsCompanion _transaction(String id) {
     occurredAt: DateTime(2026, 10, 1),
     postedAt: DateTime(2026, 10, 1),
     primaryAmountMinor: 100,
+    baseAmountMinor: 100,
     sourceKind: SourceKind.manual,
   );
 }

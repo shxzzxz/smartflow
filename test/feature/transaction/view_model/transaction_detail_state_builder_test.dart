@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
@@ -54,7 +56,7 @@ void main() {
           lineNo: 2,
           role: scenario.$2,
           accountId: scenario.$3,
-          amount: const Money(minorUnits: 1000),
+          amount: const Money(minorUnits: 1000, currency: Currency.cny),
         ),
       );
       expect(state.accountRows.map((row) => row.label), scenario.$4);
@@ -77,10 +79,13 @@ void main() {
       final state = _build(
         purpose: BusinessPurpose.refund,
         advanceSummary: const AdvanceSummary(
-          advanceAmount: Money(minorUnits: 10000),
-          receivedAmount: Money(minorUnits: 10000),
-          outstanding: Money(minorUnits: 0),
+          advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+          receivedAmount: Money(minorUnits: 10000, currency: Currency.cny),
+          outstanding: Money(minorUnits: 0, currency: Currency.cny),
           isClosed: true,
+          refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          gapAmount: Money(minorUnits: 0, currency: Currency.cny),
         ),
       );
 
@@ -102,8 +107,8 @@ void main() {
         factKind: AmortizationTransactionFactKind.initial,
       ),
       businessActivity: _amortizationActivity(
-        originalAmount: const Money(minorUnits: 1000),
-        remainingAmount: const Money(minorUnits: 1000),
+        originalAmount: const Money(minorUnits: 1000, currency: Currency.cny),
+        remainingAmount: const Money(minorUnits: 1000, currency: Currency.cny),
       ),
     );
 
@@ -136,9 +141,12 @@ void main() {
         ),
         businessActivity: _amortizationActivity(
           status: AmortizationStatus.completed,
-          originalAmount: const Money(minorUnits: 1000),
-          recognizedAmount: const Money(minorUnits: 1000),
-          remainingAmount: const Money(minorUnits: 0),
+          originalAmount: const Money(minorUnits: 1000, currency: Currency.cny),
+          recognizedAmount: const Money(
+            minorUnits: 1000,
+            currency: Currency.cny,
+          ),
+          remainingAmount: const Money(minorUnits: 0, currency: Currency.cny),
           postedPeriodCount: 3,
         ),
       );
@@ -233,10 +241,13 @@ void main() {
     final state = _build(
       purpose: BusinessPurpose.advanceCollection,
       advanceSummary: const AdvanceSummary(
-        advanceAmount: Money(minorUnits: 10000),
-        receivedAmount: Money(minorUnits: 4000),
-        outstanding: Money(minorUnits: 6000),
+        advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+        receivedAmount: Money(minorUnits: 4000, currency: Currency.cny),
+        outstanding: Money(minorUnits: 6000, currency: Currency.cny),
         isClosed: false,
+        refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        gapAmount: Money(minorUnits: 0, currency: Currency.cny),
       ),
     );
 
@@ -252,10 +263,13 @@ void main() {
     final state = _build(
       purpose: BusinessPurpose.advance,
       advanceSummary: const AdvanceSummary(
-        advanceAmount: Money(minorUnits: 10000),
-        receivedAmount: Money(minorUnits: 0),
-        outstanding: Money(minorUnits: 10000),
+        advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+        receivedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        outstanding: Money(minorUnits: 10000, currency: Currency.cny),
         isClosed: false,
+        refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        gapAmount: Money(minorUnits: 0, currency: Currency.cny),
       ),
     );
 
@@ -301,10 +315,13 @@ void main() {
         purpose: BusinessPurpose.advance,
         parentTransactionId: null,
         advanceSummary: const AdvanceSummary(
-          advanceAmount: Money(minorUnits: 10000),
-          receivedAmount: Money(minorUnits: 0),
-          outstanding: Money(minorUnits: 10000),
+          advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+          receivedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          outstanding: Money(minorUnits: 10000, currency: Currency.cny),
           isClosed: false,
+          refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          gapAmount: Money(minorUnits: 0, currency: Currency.cny),
         ),
         ownership: advanceOwnership(
           management: AdvanceTrackingMode.account,
@@ -349,10 +366,13 @@ void main() {
       final state = _build(
         purpose: BusinessPurpose.advance,
         advanceSummary: const AdvanceSummary(
-          advanceAmount: Money(minorUnits: 10000),
-          receivedAmount: Money(minorUnits: 0),
-          outstanding: Money(minorUnits: 10000),
+          advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+          receivedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          outstanding: Money(minorUnits: 10000, currency: Currency.cny),
           isClosed: false,
+          refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          gapAmount: Money(minorUnits: 0, currency: Currency.cny),
         ),
         ownership: advanceOwnership(
           management: AdvanceTrackingMode.itemized,
@@ -384,10 +404,13 @@ void main() {
         purpose: BusinessPurpose.advance,
         parentTransactionId: null,
         advanceSummary: const AdvanceSummary(
-          advanceAmount: Money(minorUnits: 10000),
-          receivedAmount: Money(minorUnits: 0),
-          outstanding: Money(minorUnits: 10000),
+          advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+          receivedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          outstanding: Money(minorUnits: 10000, currency: Currency.cny),
           isClosed: false,
+          refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+          gapAmount: Money(minorUnits: 0, currency: Currency.cny),
         ),
         counterpart: const TransactionLine(
           id: 'receivable-line',
@@ -395,7 +418,7 @@ void main() {
           lineNo: 2,
           role: TransactionRole.receivable,
           accountId: 'receivable',
-          amount: Money(minorUnits: 10000),
+          amount: Money(minorUnits: 10000, currency: Currency.cny),
         ),
         ownership: advanceOwnership(
           management: AdvanceTrackingMode.itemized,
@@ -418,12 +441,15 @@ void main() {
     final state = _build(
       purpose: BusinessPurpose.advance,
       parentTransactionId: null,
-      refundedTotal: const Money(minorUnits: 2000),
+      refundedTotal: const Money(minorUnits: 2000, currency: Currency.cny),
       advanceSummary: const AdvanceSummary(
-        advanceAmount: Money(minorUnits: 10000),
-        receivedAmount: Money(minorUnits: 4000),
-        outstanding: Money(minorUnits: 4000),
+        advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+        receivedAmount: Money(minorUnits: 4000, currency: Currency.cny),
+        outstanding: Money(minorUnits: 4000, currency: Currency.cny),
         isClosed: false,
+        refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        gapAmount: Money(minorUnits: 0, currency: Currency.cny),
       ),
       children: [
         _child(
@@ -439,7 +465,10 @@ void main() {
       ],
     );
 
-    expect(state.refund?.refundedTotal, const Money(minorUnits: 2000));
+    expect(
+      state.refund?.refundedTotal,
+      const Money(minorUnits: 2000, currency: Currency.cny),
+    );
     expect(state.refund?.items.map((item) => item.id), ['refund']);
     expect(state.advance?.summaryText, '已收 40.00 / 应收 100.00');
     expect(state.advance?.items.map((item) => item.id), ['receipt']);
@@ -450,10 +479,13 @@ void main() {
       purpose: BusinessPurpose.advance,
       parentTransactionId: null,
       advanceSummary: const AdvanceSummary(
-        advanceAmount: Money(minorUnits: 10000),
-        receivedAmount: Money(minorUnits: 0),
-        outstanding: Money(minorUnits: 0),
+        advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+        receivedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        outstanding: Money(minorUnits: 0, currency: Currency.cny),
         isClosed: true,
+        refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        gapAmount: Money(minorUnits: 0, currency: Currency.cny),
       ),
       children: [
         _child(
@@ -472,10 +504,13 @@ void main() {
     final state = _build(
       purpose: BusinessPurpose.advanceSettlement,
       advanceSummary: const AdvanceSummary(
-        advanceAmount: Money(minorUnits: 10000),
-        receivedAmount: Money(minorUnits: 10000),
-        outstanding: Money(minorUnits: 0),
+        advanceAmount: Money(minorUnits: 10000, currency: Currency.cny),
+        receivedAmount: Money(minorUnits: 10000, currency: Currency.cny),
+        outstanding: Money(minorUnits: 0, currency: Currency.cny),
         isClosed: true,
+        refundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+        gapAmount: Money(minorUnits: 0, currency: Currency.cny),
       ),
     );
 
@@ -546,7 +581,7 @@ void main() {
           lineNo: 2,
           role: TransactionRole.settlementIn,
           accountId: 'bank',
-          amount: Money(minorUnits: 500),
+          amount: Money(minorUnits: 500, currency: Currency.cny),
         ),
       ],
     );
@@ -577,7 +612,10 @@ void main() {
       ),
       businessActivity: _installmentActivity(
         transactionId: 'child',
-        remainingPrincipal: const Money(minorUnits: 6000),
+        remainingPrincipal: const Money(
+          minorUnits: 6000,
+          currency: Currency.cny,
+        ),
       ),
     );
 
@@ -705,9 +743,18 @@ void main() {
         ),
         businessActivity: _amortizationActivity(
           planId: 'plan-1',
-          originalAmount: const Money(minorUnits: 10000),
-          recognizedAmount: const Money(minorUnits: 2000),
-          remainingAmount: const Money(minorUnits: 8000),
+          originalAmount: const Money(
+            minorUnits: 10000,
+            currency: Currency.cny,
+          ),
+          recognizedAmount: const Money(
+            minorUnits: 2000,
+            currency: Currency.cny,
+          ),
+          remainingAmount: const Money(
+            minorUnits: 8000,
+            currency: Currency.cny,
+          ),
           postedPeriodCount: 1,
           totalPeriodCount: 5,
           categoryId: 'insurance',
@@ -860,6 +907,7 @@ TransactionDetailLoaded _build({
 }) {
   final detail = TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'child',
       parentTransactionId: parentTransactionId,
       businessPurpose: purpose,
@@ -867,8 +915,8 @@ TransactionDetailLoaded _build({
       primaryAmount:
           advanceSummary?.advanceAmount ??
           (purpose == BusinessPurpose.advance
-              ? const Money(minorUnits: 10000)
-              : const Money(minorUnits: 1000)),
+              ? const Money(minorUnits: 10000, currency: Currency.cny)
+              : const Money(minorUnits: 1000, currency: Currency.cny)),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -890,7 +938,7 @@ TransactionDetailLoaded _build({
           _ => TransactionRole.settlementIn,
         },
         accountId: 'cash',
-        amount: const Money(minorUnits: 1000),
+        amount: const Money(minorUnits: 1000, currency: Currency.cny),
       ),
       ...additionalLines,
     ],
@@ -911,7 +959,7 @@ TransactionDetailLoaded _build({
       type: AccountType.asset,
       subtype: AccountSubtype.receivable,
       iconKey: 'receivable',
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     ),
     'loan': Account(
       id: 'loan',
@@ -919,33 +967,33 @@ TransactionDetailLoaded _build({
       type: AccountType.liability,
       subtype: AccountSubtype.loan,
       iconKey: 'loan',
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     ),
     'cash': Account(
       id: 'cash',
       name: '现金',
       type: AccountType.asset,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     ),
     'expense': Account(
       id: 'expense',
       name: '支出',
       type: AccountType.expense,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     ),
     'food': Account(
       id: 'food',
       name: '餐饮',
       type: AccountType.expense,
       iconKey: 'meal',
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     ),
     'insurance': Account(
       id: 'insurance',
       name: '保险',
       type: AccountType.expense,
       iconKey: 'shield',
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     ),
   };
   final resolvedAdvanceCase =
@@ -1060,7 +1108,7 @@ AmortizationBusinessActivityItem _amortizationItem({
           if (categoryId != null)
             AccountAmountAllocation(
               accountId: categoryId,
-              amount: const Money(minorUnits: 1000),
+              amount: const Money(minorUnits: 1000, currency: Currency.cny),
             ),
         ],
       ),
@@ -1076,9 +1124,9 @@ BusinessActivityReadModel _amortizationActivity({
   String planId = 'plan',
   AmortizationKind kind = AmortizationKind.prepaidExpense,
   AmortizationStatus status = AmortizationStatus.active,
-  Money originalAmount = const Money(minorUnits: 1000),
-  Money recognizedAmount = const Money(minorUnits: 0),
-  Money remainingAmount = const Money(minorUnits: 1000),
+  Money originalAmount = const Money(minorUnits: 1000, currency: Currency.cny),
+  Money recognizedAmount = const Money(minorUnits: 0, currency: Currency.cny),
+  Money remainingAmount = const Money(minorUnits: 1000, currency: Currency.cny),
   int postedPeriodCount = 0,
   int totalPeriodCount = 3,
   String? categoryId = 'food',
@@ -1135,7 +1183,7 @@ BusinessActivityReadModel _installmentActivity({
     summary: InstallmentBusinessActivitySummary(
       installmentType: InstallmentType.purchase,
       status: InstallmentContractStatus.active,
-      principal: const Money(minorUnits: 10000),
+      principal: const Money(minorUnits: 10000, currency: Currency.cny),
       remainingPrincipal: remainingPrincipal,
       completedPeriodCount: 1,
       totalPeriodCount: 3,
@@ -1184,6 +1232,7 @@ BusinessActivityReadModel _advanceActivity({
     id: caseId,
   );
   final ownedTransaction = TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: transaction.id,
     businessPurpose: transaction.businessPurpose,
     occurredAt: transaction.occurredAt,
@@ -1221,10 +1270,11 @@ TransactionReadModel _activityTransaction({
   required String ownerId,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.transfer,
     occurredAt: DateTime(2026, 7, 23),
-    primaryAmount: const Money(minorUnits: 1000),
+    primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
     ownership: TransactionOwnership(ownerType: ownerType, ownerId: ownerId),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
@@ -1237,11 +1287,12 @@ TransactionReadModel _child({
   required int amountMinor,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     parentTransactionId: 'child',
     businessPurpose: purpose,
     occurredAt: DateTime(2026, 7, 23),
-    primaryAmount: Money(minorUnits: amountMinor),
+    primaryAmount: Money(minorUnits: amountMinor, currency: Currency.cny),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
     impactsByAccountId: const {},
@@ -1252,7 +1303,7 @@ TransactionReadModel _child({
         lineNo: 1,
         role: TransactionRole.settlementIn,
         accountId: 'cash',
-        amount: Money(minorUnits: amountMinor),
+        amount: Money(minorUnits: amountMinor, currency: Currency.cny),
       ),
     ],
   );

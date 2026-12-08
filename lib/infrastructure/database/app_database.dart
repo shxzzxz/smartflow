@@ -39,6 +39,7 @@ import 'table/credit/repayment_items.dart';
 import 'table/credit/repayments.dart';
 import 'table/ledger/transaction_lines.dart';
 import 'table/ledger/transactions.dart';
+import 'table/ledger/transaction_booking_rates.dart';
 import 'table/ledger/tags.dart';
 import 'table/ledger/transaction_tags.dart';
 import 'table/import_entity_mappings.dart';
@@ -69,6 +70,7 @@ part 'app_database.g.dart';
     AccountReconciliationSnapshots,
     AppMetadata,
     Transactions,
+    TransactionBookingRates,
     TransactionLines,
     Entries,
     Tags,
@@ -115,7 +117,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The first supported schema is defined by `PersistenceBaseline`.
   @override
-  int get schemaVersion => 70;
+  int get schemaVersion => 71;
 
   @override
   MigrationStrategy get migration => buildMigrationStrategy(this);

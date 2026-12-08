@@ -15,12 +15,71 @@ import '../../generated_migrations/schema_v63.dart' as v63;
 import '../../generated_migrations/schema_v64.dart' as v64;
 import '../../generated_migrations/schema_v65.dart' as v65;
 import '../../generated_migrations/schema_v66.dart' as v66;
+import '../../generated_migrations/schema_v70.dart' as v70;
 
 void main() {
   late SchemaVerifier verifier;
 
   setUpAll(() {
     verifier = SchemaVerifier(GeneratedHelper());
+  });
+
+  test('v70 insurance amounts retain their original CNY units', () async {
+    final schema = await verifier.schemaAt(70);
+    final old = v70.DatabaseAtV70(schema.newConnection());
+    await old.customStatement(
+      'INSERT INTO commercial_insurances '
+      '(id, name, insurer_name, category, coverage_start_date, '
+      'coverage_amount_minor, premium_amount_minor, premium_frequency) '
+      "VALUES ('policy', 'Policy', 'Insurer', 'medical', 0, 0, 200, 'annual'), "
+      "('empty', 'Empty', 'Insurer', 'medical', 0, NULL, NULL, NULL)",
+    );
+    await old.customStatement(
+      'INSERT INTO social_contribution_records '
+      '(social_insurance_id, period, contribution_base_minor, '
+      'contribution_amount_minor) '
+      "VALUES ('social', '2026-01', 100, NULL), "
+      "('social', '2026-02', NULL, 300)",
+    );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 71);
+    final policies = {
+      for (final row in await db.select(db.commercialInsurances).get())
+        row.id: row,
+    };
+    final policy = policies['policy']!;
+    expect(
+      (policy.coverageAmountMinor, policy.coverageCurrencyCode),
+      (0, 'CNY'),
+    );
+    expect(
+      (policy.premiumAmountMinor, policy.premiumCurrencyCode),
+      (200, 'CNY'),
+    );
+    expect(policies['empty']!.coverageCurrencyCode, isNull);
+    expect(policies['empty']!.premiumCurrencyCode, isNull);
+    final contributions = {
+      for (final row in await db.select(db.socialContributionRecords).get())
+        row.period: row,
+    };
+    final january = contributions['2026-01']!;
+    final february = contributions['2026-02']!;
+    expect(
+      (january.contributionBaseMinor, january.contributionBaseCurrencyCode),
+      (100, 'CNY'),
+    );
+    expect(january.contributionAmountCurrencyCode, isNull);
+    expect(february.contributionBaseCurrencyCode, isNull);
+    expect(
+      (
+        february.contributionAmountMinor,
+        february.contributionAmountCurrencyCode,
+      ),
+      (300, 'CNY'),
+    );
   });
 
   test('migrates the v60 release baseline to the current schema', () async {
@@ -115,7 +174,7 @@ void main() {
         );
       },
       oldVersion: 60,
-      newVersion: 67,
+      newVersion: 71,
     );
   });
 

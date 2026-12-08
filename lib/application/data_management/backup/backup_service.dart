@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/error/app_error_code.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/error/app_exception.dart';
 import '../../shared/transaction_runner.dart';
 import 'backup_models.dart';
@@ -101,25 +102,26 @@ class RestorePlan {
 /// Preserves stored facts and owns restore preparation, confirmation and commit.
 class BackupService {
   BackupService({
+    required Currency baseCurrency,
     required BackupSnapshotGateway gateway,
     required TransactionRunner transactionRunner,
     this.appVersion = 'unknown',
-    this.baseCurrency = 'CNY',
-    this.minorUnit = 2,
     BackupAssetStore? assets,
     Uuid? idGenerator,
-  }) : _gateway = gateway,
+  }) : _baseCurrency = baseCurrency,
+       _gateway = gateway,
        _transactionRunner = transactionRunner,
        _assets = assets,
        _idGenerator = idGenerator ?? const Uuid();
 
+  final Currency _baseCurrency;
   final BackupSnapshotGateway _gateway;
   final TransactionRunner _transactionRunner;
   final BackupAssetStore? _assets;
   final Uuid _idGenerator;
   final String appVersion;
-  final String baseCurrency;
-  final int minorUnit;
+  String get baseCurrency => _baseCurrency.code;
+  int get minorUnit => _baseCurrency.digits;
 
   Future<BackupPackage> export({DateTime? createdAt}) async {
     final (snapshot, assets) = await _readCurrent();
@@ -136,6 +138,10 @@ class BackupService {
   }
 
   Future<RestorePlan> prepareRestore(BackupPackage package) async {
+    if (package.manifest.baseCurrency != baseCurrency ||
+        package.manifest.minorUnit != minorUnit) {
+      throw const BackupValidationException('备份本位币或金额精度与当前账务配置不一致。');
+    }
     final content = BackupPackageCodec.decode(package);
     final replacement = await _gateway.prepareSnapshot(content.snapshot);
     if (content.assets.isNotEmpty && _assets == null) {

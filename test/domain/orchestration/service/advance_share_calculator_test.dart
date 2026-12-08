@@ -1,5 +1,8 @@
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:test/test.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/ledger/entity/transaction.dart';
 import 'package:smartflow/domain/ledger/entity/transaction_group.dart';
 import 'package:smartflow/domain/ledger/service/posting/posting_engine.dart';
@@ -16,6 +19,66 @@ void main() {
   final engine = PostingEngine(
     idGenerator: SequentialIdGenerator(prefix: 'share'),
   );
+
+  test('AA full USD refund closes original shares at a different rate', () {
+    const total = Money(minorUnits: 10000, currency: Currency.usd);
+    final zero = Money.zero(total.currency);
+    final categories = singleAllocation(accountId: 'food', amount: total);
+    final payments = singleAllocation(accountId: 'cash', amount: total);
+    final entry = policy.splitForEntry(
+      scenario: AdvanceScenario.aa,
+      total: total,
+      aaPeopleCount: 2,
+      categoryAllocations: categories,
+    );
+    final parent = engine.createAdvance(
+      AdvanceInstruction(
+        amount: total,
+        advanceAmount: entry.advanceAmount,
+        receivableAccountId: 'receivable',
+        categoryAllocations: categories,
+        selfBorneAllocations: entry.selfBorneAllocations,
+        settlementAllocations: payments,
+        occurredAt: occurredAt,
+        bookingRates: BookingRates(Currency.cny, {
+          Currency.usd: BookingRates.decodeRate('7'),
+        }),
+      ),
+    );
+    final part = policy.splitForRefund(
+      scenario: AdvanceScenario.aa,
+      group: TransactionGroup(
+        parentTransaction: parent,
+        childTransactions: const [],
+      ),
+      refundAmount: total,
+      refundCategoryAllocations: categories,
+      aaPeopleCount: 2,
+    );
+    final refund = engine.createRefund(
+      parent: parent,
+      instruction: RefundInstruction(
+        parentTransactionId: parent.id,
+        amount: total,
+        categoryAllocations: categories,
+        selfBorneAllocations: part.selfBorneAllocations,
+        settlementAllocations: payments,
+        occurredAt: occurredAt,
+        bookingRates: BookingRates(Currency.cny, {
+          Currency.usd: BookingRates.decodeRate('36/5'),
+        }),
+      ),
+    );
+    expect(parent.baseAmount, _money(70000));
+    expect(refund.baseAmount, _money(72000));
+    final summary = TransactionGroup(
+      parentTransaction: parent,
+      childTransactions: [refund],
+    ).advanceSummary!;
+    expect(summary.outstanding, zero);
+    expect(summary.refundableAmount, zero);
+    expect(summary.gapAmount, zero);
+  });
 
   test(
     'AA entry derives participant shares and allocates self-borne by category',
@@ -73,6 +136,7 @@ void main() {
 
       final refund = engine.createRefund(
         instruction: RefundInstruction(
+          bookingRates: testBookingRates(),
           parentTransactionId: group.parentTransaction.id,
           amount: _money(2000),
           categoryAllocations: [
@@ -93,13 +157,14 @@ void main() {
       expect(summary.advanceRefundedAmount, _money(1334));
       expect(summary.refundableAmount, _money(5000));
       expect(summary.outstanding, _money(3334));
-      expect(summary.gapAmount, Money.zero());
+      expect(summary.gapAmount, Money.zero(Currency.cny));
     },
   );
 
   test('ordinary advance refund keeps the current self-borne ratio', () {
     final parent = engine.createAdvance(
       AdvanceInstruction(
+        bookingRates: testBookingRates(),
         amount: _money(7000),
         advanceAmount: _money(5000),
         receivableAccountId: 'receivable',
@@ -139,6 +204,7 @@ void main() {
     final parent = _aaAdvance(engine, occurredAt);
     final refund = engine.createRefund(
       instruction: RefundInstruction(
+        bookingRates: testBookingRates(),
         parentTransactionId: parent.id,
         amount: _money(2000),
         categoryAllocations: [
@@ -176,6 +242,7 @@ void main() {
 Transaction _aaAdvance(PostingEngine engine, DateTime occurredAt) {
   return engine.createAdvance(
     AdvanceInstruction(
+      bookingRates: testBookingRates(),
       amount: _money(7000),
       advanceAmount: _money(4668),
       receivableAccountId: 'receivable',
@@ -200,7 +267,8 @@ AccountAmountAllocation _allocation(String accountId, int minorUnits) {
   );
 }
 
-Money _money(int minorUnits) => Money(minorUnits: minorUnits);
+Money _money(int minorUnits) =>
+    Money(minorUnits: minorUnits, currency: Currency.cny);
 
 List<String> _shape(Iterable<AccountAmountAllocation> allocations) {
   return [

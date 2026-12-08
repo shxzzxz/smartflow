@@ -297,10 +297,10 @@ class _EditableMoneyCellState extends State<_EditableMoneyCell> {
     final text = _controller.text.trim();
     Money? next;
     if (text.isEmpty) {
-      if (widget.allowZero) next = Money.zero();
+      if (widget.allowZero) next = Money.zero(widget.value.currency);
     } else {
       try {
-        final m = Money.parse(text);
+        final m = Money.parse(text, currency: widget.value.currency);
         if (m.minorUnits >= 0 && (widget.allowZero || m.minorUnits > 0)) {
           next = m;
         }
@@ -331,10 +331,16 @@ class _EditableMoneyCellState extends State<_EditableMoneyCell> {
           style: widget.style,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textInputAction: TextInputAction.done,
-          inputFormatters: [moneyInputFormatter],
+          inputFormatters: [moneyInputFormatterFor(widget.value.currency)],
           validator: widget.allowZero
-              ? validateOptionalNonNegativeMoneyText
-              : validatePositiveMoneyText,
+              ? (value) => validateOptionalNonNegativeMoneyText(
+                  value,
+                  currency: widget.value.currency,
+                )
+              : (value) => validatePositiveMoneyText(
+                  value,
+                  currency: widget.value.currency,
+                ),
           onFieldSubmitted: (_) => _commit(),
           onSaved: (_) => _commit(),
         ),

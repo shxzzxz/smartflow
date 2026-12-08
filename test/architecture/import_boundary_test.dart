@@ -13,6 +13,31 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('顶层分层 import 边界', () {
+    test('金额核心和业务层不依赖 feature', () {
+      final violations = <_Violation>[];
+      for (final root in [
+        'lib/core',
+        'lib/domain',
+        'lib/application',
+        'lib/infrastructure',
+      ]) {
+        for (final file in _dartFiles(root)) {
+          for (final dependency in [
+            ..._importPaths(file),
+            ..._exportPaths(file),
+          ]) {
+            final target = _libPathForImport(file, dependency);
+            if (target?.startsWith('feature/') ?? false) {
+              violations.add(
+                _Violation(file, dependency, '金额核心和业务层不能依赖 feature'),
+              );
+            }
+          }
+        }
+      }
+      _assertClean(violations);
+    });
+
     test('domain 不依赖外层和技术实现', () {
       final violations = <_Violation>[];
       const forbiddenRoots = <String>[

@@ -123,7 +123,10 @@ class AccountReconciliationViewModel extends _$AccountReconciliationViewModel {
       return const AccountReconciliationPageState.loading();
     }
 
-    final expectedBalance = Money.tryParse(selection.expectedBalanceText);
+    final expectedBalance = Money.tryParse(
+      selection.expectedBalanceText,
+      currency: accountValue.balance.currency,
+    );
     final groups = buildAccountReconciliationDayGroups(
       entries: transactionValue,
       reconciliation: reconciliationValue,

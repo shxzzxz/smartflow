@@ -260,6 +260,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
           ),
           child: AccountSectionCard(
             section: section,
+            valuationTotal: content.sectionValuations[section.id],
             reorderIndex: index,
             collapsed: collapsed.contains(key),
             hideBalances: _hideBalances,

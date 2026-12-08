@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +37,7 @@ void main() {
     );
     final result = await command('image');
     expect(result.scene, PaymentScreenshotScene.transfer);
-    expect(result.amount, Money.parse('28.50'));
+    expect(result.amount, Money.parse('28.50', currency: Currency.cny));
     expect(result.canPrefill, isTrue);
     expect(result.categoryRule, isNull);
   });

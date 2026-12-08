@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../application/orchestration/orchestration_command_api.dart';
 import '../../../core/money/money.dart';
@@ -215,6 +216,7 @@ Money advanceAmountForExpenseScene({
 
 class TransactionFormEditSnapshot {
   const TransactionFormEditSnapshot({
+    required this.currency,
     required this.mode,
     required this.amountText,
     required this.noteText,
@@ -242,6 +244,7 @@ class TransactionFormEditSnapshot {
     this.settlementAllocations,
   });
 
+  final Currency currency;
   final TransactionFormMode mode;
   final String amountText;
   final String noteText;
@@ -305,8 +308,14 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
 
   switch (transaction.businessPurpose) {
     case BusinessPurpose.dailyExpense:
-      final categories = _allocationsOf(detail, TransactionRole.category);
-      final settlements = _allocationsOf(detail, TransactionRole.settlementOut);
+      final categories = transactionAllocationsOf(
+        detail,
+        TransactionRole.category,
+      );
+      final settlements = transactionAllocationsOf(
+        detail,
+        TransactionRole.settlementOut,
+      );
       final categoryId = _firstAccountId(
         detail,
         accountsById,
@@ -331,13 +340,17 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
         ),
         categoryAllocations: categories,
         settlementAllocations: settlements,
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.advance:
-      final categories = _allocationsOf(
+      final categories = transactionAllocationsOf(
         detail,
         TransactionRole.advanceExpenseCategory,
       );
-      final settlements = _allocationsOf(detail, TransactionRole.settlementOut);
+      final settlements = transactionAllocationsOf(
+        detail,
+        TransactionRole.settlementOut,
+      );
       final categoryId = transaction.accountOf(
         TransactionRole.advanceExpenseCategory,
       );
@@ -366,10 +379,17 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
         ),
         categoryAllocations: categories,
         settlementAllocations: settlements,
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.dailyIncome:
-      final categories = _allocationsOf(detail, TransactionRole.category);
-      final settlements = _allocationsOf(detail, TransactionRole.settlementIn);
+      final categories = transactionAllocationsOf(
+        detail,
+        TransactionRole.category,
+      );
+      final settlements = transactionAllocationsOf(
+        detail,
+        TransactionRole.settlementIn,
+      );
       final categoryId = _firstAccountId(
         detail,
         accountsById,
@@ -393,6 +413,7 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
         ),
         categoryAllocations: categories,
         settlementAllocations: settlements,
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.transfer:
       return TransactionFormEditSnapshot(
@@ -415,6 +436,7 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
           accountsById,
           EntryDirection.debit,
         ),
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.borrowing:
       return TransactionFormEditSnapshot(
@@ -437,6 +459,7 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
           accountsById,
           EntryDirection.debit,
         ),
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.lending:
       return TransactionFormEditSnapshot(
@@ -459,6 +482,7 @@ TransactionFormEditSnapshot transactionFormEditSnapshot({
           accountsById,
           EntryDirection.credit,
         ),
+        currency: detail.primaryAmount.currency,
       );
     case BusinessPurpose.refund:
     case BusinessPurpose.advanceCollection:
@@ -536,7 +560,10 @@ List<AccountAmountAllocation>? defaultSettlementAllocationsForRefund({
   }
   final sourceAllocations = [
     for (final accountId in sourceAccountIds)
-      AccountAmountAllocation(accountId: accountId, amount: Money.zero()),
+      AccountAmountAllocation(
+        accountId: accountId,
+        amount: Money.zero(detail.primaryAmount.currency),
+      ),
   ];
   return sourceAllocations.length > 1 ? sourceAllocations : null;
 }
@@ -580,7 +607,7 @@ String? settlementAccountId(
   return detail.accountOf(role);
 }
 
-List<AccountAmountAllocation> _allocationsOf(
+List<AccountAmountAllocation> transactionAllocationsOf(
   TransactionReadModel detail,
   TransactionRole role,
 ) {

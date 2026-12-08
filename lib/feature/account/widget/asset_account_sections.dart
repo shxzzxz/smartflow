@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/money/money.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../application/ledger/ledger_query_api.dart';
@@ -19,6 +20,7 @@ class AccountSectionCard extends StatelessWidget {
     required this.onToggleCollapsed,
     this.hideBalances = false,
     this.reorderIndex,
+    this.valuationTotal,
     this.onAccountReorder,
     super.key,
   });
@@ -27,6 +29,7 @@ class AccountSectionCard extends StatelessWidget {
   final bool hideBalances;
   final VoidCallback onToggleCollapsed;
   final int? reorderIndex;
+  final Money? valuationTotal;
   final void Function(int, int)? onAccountReorder;
 
   @override
@@ -49,12 +52,15 @@ class AccountSectionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.space12),
-              AccountAmountText(
-                money: section.netTotal,
-                semantic: MoneySemantic.neutral,
-                hidden: hideBalances,
-                showSign: true,
-              ),
+              if (valuationTotal == null)
+                Text('—', style: context.appTextStyles.amountList)
+              else
+                AccountAmountText(
+                  money: valuationTotal!,
+                  semantic: MoneySemantic.neutral,
+                  hidden: hideBalances,
+                  showSign: true,
+                ),
               const SizedBox(width: AppSpacing.space4),
               SizedBox.square(
                 dimension: AppSpacing.space24,

@@ -31,7 +31,10 @@ MigrationStrategy buildMigrationStrategy(AppDatabase database) {
       } else {
         _logger.fine('Database opened at v${details.versionNow}.');
       }
-      await ensureBuiltinData(database);
+      // Built-in data uses current row mappers, not intermediate schemas.
+      if (details.versionNow == database.schemaVersion) {
+        await ensureBuiltinData(database);
+      }
     },
     onUpgrade: (migrator, from, to) =>
         _upgrade(migrator, from, to, currentVersion: database.schemaVersion),
@@ -318,6 +321,102 @@ END
           "UPDATE accounts SET sort_order = 0 WHERE account_type IN ('asset', 'liability')",
         );
         await migration.deleteTable('account_groups');
+      },
+      from70To71: (migration, schema) async {
+        // All pre-multicurrency amounts are CNY minor units. Preserve the
+        // recorded facts and balances; no posting or currency conversion runs.
+        await migration.addColumn(
+          schema.accounts,
+          schema.accounts.currencyCode,
+        );
+        await migration.addColumn(
+          schema.amortizationPlans,
+          schema.amortizationPlans.currencyCode,
+        );
+        await migration.alterTable(
+          TableMigration(
+            schema.transactions,
+            newColumns: [schema.transactions.currencyCode],
+            columnTransformer: {
+              schema.transactions.baseAmountMinor: const CustomExpression(
+                'primary_amount_minor',
+              ),
+            },
+          ),
+        );
+        await migration.alterTable(
+          TableMigration(
+            schema.transactionLines,
+            newColumns: [schema.transactionLines.currencyCode],
+            columnTransformer: {
+              schema.transactionLines.baseAmountMinor: const CustomExpression(
+                'amount_minor',
+              ),
+            },
+          ),
+        );
+        await migration.alterTable(
+          TableMigration(
+            schema.entries,
+            newColumns: [schema.entries.currencyCode],
+            columnTransformer: {
+              schema.entries.baseAmountMinor: const CustomExpression(
+                'amount_minor',
+              ),
+            },
+          ),
+        );
+        await migration.createTable(schema.transactionBookingRates);
+        await migration.database.customStatement(
+          "INSERT INTO transaction_booking_rates (transaction_id, currency_code, rate) SELECT id, 'CNY', '1' FROM transactions",
+        );
+        // Nullable insurance amounts gain a currency only when an amount
+        // exists, including zero, so the final pair constraints hold on copy.
+        await migration.alterTable(
+          TableMigration(
+            schema.commercialInsurances,
+            newColumns: [
+              schema.commercialInsurances.coverageCurrencyCode,
+              schema.commercialInsurances.premiumCurrencyCode,
+            ],
+            columnTransformer: {
+              schema
+                  .commercialInsurances
+                  .coverageCurrencyCode: const CustomExpression(
+                "CASE WHEN coverage_amount_minor IS NOT NULL THEN 'CNY' END",
+              ),
+              schema.commercialInsurances.premiumCurrencyCode:
+                  const CustomExpression(
+                    "CASE WHEN premium_amount_minor IS NOT NULL THEN 'CNY' END",
+                  ),
+            },
+          ),
+        );
+        await migration.alterTable(
+          TableMigration(
+            schema.socialContributionRecords,
+            newColumns: [
+              schema.socialContributionRecords.contributionBaseCurrencyCode,
+              schema.socialContributionRecords.contributionAmountCurrencyCode,
+            ],
+            columnTransformer: {
+              schema
+                  .socialContributionRecords
+                  .contributionBaseCurrencyCode: const CustomExpression(
+                "CASE WHEN contribution_base_minor IS NOT NULL THEN 'CNY' END",
+              ),
+              schema
+                  .socialContributionRecords
+                  .contributionAmountCurrencyCode: const CustomExpression(
+                "CASE WHEN contribution_amount_minor IS NOT NULL THEN 'CNY' END",
+              ),
+            },
+          ),
+        );
+        await migration.database.customStatement(
+          "INSERT INTO app_metadata (key, value) "
+          "VALUES ('ledger.base_currency', 'CNY')",
+        );
       },
     )(migrator, from, to);
   });

@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +18,24 @@ import 'package:smartflow/shared/account_profile/account_selection_purpose.dart'
 import '../../../helper/fake_advance_case_repository.dart';
 
 void main() {
+  test('rejects a cleared receipt allocation without submitting', () async {
+    final editService = _FakeAdvanceEditOrchestrationService();
+    final container = _container(editService: editService);
+    final provider = advanceEditFormViewModelProvider('receipt');
+    await container.read(provider.future);
+    final notifier = container.read(provider.notifier);
+    notifier.setSettlementAllocations(const []);
+
+    final outcome = await notifier.submit(
+      bookingRates: testBookingRates(),
+      amountText: '45',
+      noteText: '',
+    );
+
+    expect(outcome, isA<SubmitFailure>());
+    expect(editService.receiptCommands, isEmpty);
+  });
+
   test(
     'loads receipt mode and submits receipt edit without mode switching',
     () async {
@@ -31,20 +52,27 @@ void main() {
       expect(state.amountText, '40');
       expect(
         state.outstandingBeforeTransaction,
-        const Money(minorUnits: 10000),
+        const Money(minorUnits: 10000, currency: Currency.cny),
       );
       expect(state.receiveAccountId, 'bank');
       expect(state.noteText, 'original receipt');
 
       final outcome = await container
           .read(advanceEditFormViewModelProvider('receipt').notifier)
-          .submit(amountText: '45', noteText: '');
+          .submit(
+            bookingRates: testBookingRates(),
+            amountText: '45',
+            noteText: '',
+          );
 
       expect(outcome, isA<SubmitSuccess>());
       expect(editService.closeCommands, isEmpty);
       final command = editService.receiptCommands.single;
       expect(command.transactionId, 'receipt');
-      expect(command.amount, const Money(minorUnits: 4500));
+      expect(
+        command.amount,
+        const Money(minorUnits: 4500, currency: Currency.cny),
+      );
       expect(command.receivableAccountId, 'receivable');
       expect(command.settlementAllocations!.single.accountId, 'bank');
       expect(command.occurredAt, DateTime(2026, 7, 2, 9));
@@ -60,7 +88,10 @@ void main() {
     );
 
     expect(state.status, AdvanceEditFormStatus.loaded);
-    expect(state.outstandingBeforeTransaction, const Money(minorUnits: 8000));
+    expect(
+      state.outstandingBeforeTransaction,
+      const Money(minorUnits: 8000, currency: Currency.cny),
+    );
   });
 
   test('blocks receipt editing after advance close', () async {
@@ -91,19 +122,26 @@ void main() {
       expect(state.status, AdvanceEditFormStatus.loaded);
       expect(state.kind, AdvanceEditKind.close);
       expect(state.amountText, '0');
-      expect(state.outstandingBeforeTransaction, const Money(minorUnits: 6000));
+      expect(
+        state.outstandingBeforeTransaction,
+        const Money(minorUnits: 6000, currency: Currency.cny),
+      );
       expect(state.receiveAccountId, isNull);
       expect(state.settlementAllocations, isEmpty);
 
       final outcome = await container
           .read(advanceEditFormViewModelProvider('close').notifier)
-          .submit(amountText: '0', noteText: 'updated close');
+          .submit(
+            bookingRates: testBookingRates(),
+            amountText: '0',
+            noteText: 'updated close',
+          );
 
       expect(outcome, isA<SubmitSuccess>());
       expect(editService.receiptCommands, isEmpty);
       final command = editService.closeCommands.single;
       expect(command.transactionId, 'close');
-      expect(command.actualReceivedAmount, Money.zero());
+      expect(command.actualReceivedAmount, Money.zero(Currency.cny));
       expect(command.receivableAccountId, 'receivable');
       expect(command.settlementAllocations!.single.accountId, 'receivable');
       expect(command.note, isA<PatchSet<String?>>());
@@ -130,11 +168,15 @@ void main() {
 
       final outcome = await container
           .read(advanceEditFormViewModelProvider('close').notifier)
-          .submit(amountText: '0', noteText: '');
+          .submit(
+            bookingRates: testBookingRates(),
+            amountText: '0',
+            noteText: '',
+          );
 
       expect(outcome, isA<SubmitSuccess>());
       final command = editService.closeCommands.single;
-      expect(command.actualReceivedAmount, Money.zero());
+      expect(command.actualReceivedAmount, Money.zero(Currency.cny));
       expect(command.settlementAllocations!.single.accountId, 'receivable');
     },
   );
@@ -159,7 +201,11 @@ void main() {
 
       final outcome = await container
           .read(advanceEditFormViewModelProvider('close').notifier)
-          .submit(amountText: '0', noteText: '');
+          .submit(
+            bookingRates: testBookingRates(),
+            amountText: '0',
+            noteText: '',
+          );
 
       expect(outcome, isA<SubmitSuccess>());
       final command = editService.closeCommands.single;
@@ -181,7 +227,11 @@ void main() {
 
     final outcome = await container
         .read(provider.notifier)
-        .submit(amountText: '45', noteText: '');
+        .submit(
+          bookingRates: testBookingRates(),
+          amountText: '45',
+          noteText: '',
+        );
 
     expect(outcome, isA<SubmitFailure>());
     final failure = outcome as SubmitFailure;
@@ -200,7 +250,11 @@ void main() {
 
     final outcome = await container
         .read(provider.notifier)
-        .submit(amountText: '45', noteText: '');
+        .submit(
+          bookingRates: testBookingRates(),
+          amountText: '45',
+          noteText: '',
+        );
 
     expect(outcome, isA<SubmitFailure>());
     expect((outcome as SubmitFailure).error.code, 'unknown');
@@ -228,6 +282,7 @@ ProviderContainer _container({
   };
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider(
@@ -267,10 +322,11 @@ TransactionReadModel _parentDetail({
 }) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'parent',
       businessPurpose: BusinessPurpose.advance,
       occurredAt: DateTime(2026, 7, 1),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -279,32 +335,46 @@ TransactionReadModel _parentDetail({
     createdAt: DateTime(2026, 7, 1),
     lines: _advanceLines,
     refundSummary: RefundSummary(
-      refundedTotal: Money(minorUnits: includeRefund ? 2000 : 0),
+      refundedTotal: Money(
+        minorUnits: includeRefund ? 2000 : 0,
+        currency: Currency.cny,
+      ),
       originalCategoryAllocations: const [
         AccountAmountAllocation(
           accountId: 'expense',
-          amount: Money(minorUnits: 10000),
+          amount: Money(minorUnits: 10000, currency: Currency.cny),
         ),
       ],
       refundedCategoryAllocations: const [],
     ),
     advanceSummary: AdvanceSummary(
-      advanceAmount: const Money(minorUnits: 10000),
-      refundedAmount: Money(minorUnits: includeRefund ? 2000 : 0),
-      receivedAmount: closed ? Money.zero() : const Money(minorUnits: 4000),
+      advanceAmount: const Money(minorUnits: 10000, currency: Currency.cny),
+      refundedAmount: Money(
+        minorUnits: includeRefund ? 2000 : 0,
+        currency: Currency.cny,
+      ),
+      receivedAmount: closed
+          ? Money.zero(Currency.cny)
+          : const Money(minorUnits: 4000, currency: Currency.cny),
       outstanding: closed
-          ? Money.zero()
-          : Money(minorUnits: 10000 - (includeRefund ? 2000 : 0) - 4000),
+          ? Money.zero(Currency.cny)
+          : Money(
+              minorUnits: 10000 - (includeRefund ? 2000 : 0) - 4000,
+              currency: Currency.cny,
+            ),
       isClosed: closed,
+      advanceRefundedAmount: const Money(minorUnits: 0, currency: Currency.cny),
+      gapAmount: const Money(minorUnits: 0, currency: Currency.cny),
     ),
     children: [
       if (!closed)
         TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: 'receipt-child',
           parentTransactionId: 'parent',
           businessPurpose: BusinessPurpose.advanceCollection,
           occurredAt: DateTime(2026, 7, 2),
-          primaryAmount: const Money(minorUnits: 4000),
+          primaryAmount: const Money(minorUnits: 4000, currency: Currency.cny),
           isExcludedFromStats: false,
           isExcludedFromBudget: false,
           lines: [
@@ -319,11 +389,12 @@ TransactionReadModel _parentDetail({
         ),
       if (includeRefund)
         TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: 'refund-child',
           parentTransactionId: 'parent',
           businessPurpose: BusinessPurpose.refund,
           occurredAt: DateTime(2026, 7, 2),
-          primaryAmount: const Money(minorUnits: 2000),
+          primaryAmount: const Money(minorUnits: 2000, currency: Currency.cny),
           isExcludedFromStats: false,
           isExcludedFromBudget: false,
           lines: [
@@ -338,11 +409,12 @@ TransactionReadModel _parentDetail({
         ),
       if (closed)
         TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: 'close-child',
           parentTransactionId: 'parent',
           businessPurpose: BusinessPurpose.advanceSettlement,
           occurredAt: DateTime(2026, 7, 3),
-          primaryAmount: Money.zero(),
+          primaryAmount: Money.zero(Currency.cny),
           isExcludedFromStats: false,
           isExcludedFromBudget: false,
           lines: [
@@ -356,11 +428,12 @@ TransactionReadModel _parentDetail({
 TransactionReadModel _receiptDetail() {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'receipt',
       parentTransactionId: 'parent',
       businessPurpose: BusinessPurpose.advanceCollection,
       occurredAt: DateTime(2026, 7, 2, 9),
-      primaryAmount: const Money(minorUnits: 4000),
+      primaryAmount: const Money(minorUnits: 4000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -374,7 +447,7 @@ TransactionReadModel _receiptDetail() {
         lineNo: 1,
         role: TransactionRole.settlementIn,
         accountId: 'bank',
-        amount: Money(minorUnits: 4000),
+        amount: Money(minorUnits: 4000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'receipt-receivable',
@@ -382,7 +455,7 @@ TransactionReadModel _receiptDetail() {
         lineNo: 2,
         role: TransactionRole.receivable,
         accountId: 'receivable',
-        amount: Money(minorUnits: 4000),
+        amount: Money(minorUnits: 4000, currency: Currency.cny),
       ),
     ],
   );
@@ -415,11 +488,12 @@ TransactionReadModel _closeDetail({
   ];
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'close',
       parentTransactionId: 'parent',
       businessPurpose: BusinessPurpose.advanceSettlement,
       occurredAt: DateTime(2026, 7, 3, 10),
-      primaryAmount: const Money(minorUnits: 6000),
+      primaryAmount: const Money(minorUnits: 6000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -444,12 +518,17 @@ TransactionLine _line(
     lineNo: lineNo,
     role: type,
     accountId: accountId,
-    amount: Money(minorUnits: amount),
+    amount: Money(minorUnits: amount, currency: Currency.cny),
   );
 }
 
 Account _account(String id, {AccountType type = AccountType.asset}) {
-  return Account(id: id, name: id, type: type, balance: Money.zero());
+  return Account(
+    id: id,
+    name: id,
+    type: type,
+    balance: Money.zero(Currency.cny),
+  );
 }
 
 class _FakeAdvanceEditOrchestrationService
@@ -490,7 +569,7 @@ const _advanceLines = [
     lineNo: 1,
     role: TransactionRole.advanceExpenseCategory,
     accountId: 'expense',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-out',
@@ -498,7 +577,7 @@ const _advanceLines = [
     lineNo: 2,
     role: TransactionRole.settlementOut,
     accountId: 'cash',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
   TransactionLine(
     id: 'advance-receivable',
@@ -506,6 +585,6 @@ const _advanceLines = [
     lineNo: 3,
     role: TransactionRole.receivable,
     accountId: 'receivable',
-    amount: Money(minorUnits: 10000),
+    amount: Money(minorUnits: 10000, currency: Currency.cny),
   ),
 ];

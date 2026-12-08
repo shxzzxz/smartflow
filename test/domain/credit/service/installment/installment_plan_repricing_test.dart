@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -37,7 +38,10 @@ void main() {
             );
         final result = engine.generate(
           InstallmentPlanTerms(
-            principal: const Money(minorUnits: 10000000),
+            principal: const Money(
+              minorUnits: 10000000,
+              currency: Currency.cny,
+            ),
             borrowingDate: DateTime.utc(2024, 9, 1),
             stages: [
               DefermentStage(until: DateTime.utc(2025, 8, 31)),
@@ -53,6 +57,7 @@ void main() {
                   period: InterestRatePeriod.annual,
                 ),
                 accrual: InterestAccrualMethod.daily,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
               AmortizingStage(
                 dates: IntervalRepaymentDates(
@@ -65,6 +70,7 @@ void main() {
                   period: InterestRatePeriod.annual,
                 ),
                 accrual: InterestAccrualMethod.daily,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ],
           ),
@@ -107,7 +113,7 @@ void main() {
     () {
       final result = engine.generate(
         InstallmentPlanTerms(
-          principal: const Money(minorUnits: 10000000),
+          principal: const Money(minorUnits: 10000000, currency: Currency.cny),
           borrowingDate: DateTime.utc(2024, 12, 20),
           stages: [
             AmortizingStage(
@@ -122,6 +128,7 @@ void main() {
                 period: InterestRatePeriod.annual,
               ),
               accrual: InterestAccrualMethod.daily,
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ],
         ),
@@ -158,7 +165,7 @@ void main() {
     () {
       final result = engine.generate(
         InstallmentPlanTerms(
-          principal: const Money(minorUnits: 8000000),
+          principal: const Money(minorUnits: 8000000, currency: Currency.cny),
           borrowingDate: start,
           stages: [
             AmortizingStage(
@@ -171,7 +178,11 @@ void main() {
                 ppm: 48000,
                 period: InterestRatePeriod.annual,
               ),
-              endPrincipal: const Money(minorUnits: 5000000),
+              endPrincipal: const Money(
+                minorUnits: 5000000,
+                currency: Currency.cny,
+              ),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
             AmortizingStage(
               dates: IntervalRepaymentDates(
@@ -183,6 +194,7 @@ void main() {
                 ppm: 36000,
                 period: InterestRatePeriod.annual,
               ),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ],
         ),
@@ -242,7 +254,7 @@ void main() {
     int count = 12,
   }) => engine.generate(
     InstallmentPlanTerms(
-      principal: Money(minorUnits: principalMinor),
+      principal: Money(minorUnits: principalMinor, currency: Currency.cny),
       borrowingDate: start,
       stages: [
         AmortizingStage(
@@ -258,6 +270,7 @@ void main() {
           accrual: accrual,
           installmentAmount: amount,
           inPeriodRepricingPolicy: timing,
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ],
     ),
@@ -524,7 +537,7 @@ void main() {
         'equivalent ${accrual.name} rate with $dayCount on $date keeps the plan',
         () {
           final terms = InstallmentPlanTerms(
-            principal: const Money(minorUnits: 8000000),
+            principal: const Money(minorUnits: 8000000, currency: Currency.cny),
             borrowingDate: start,
             dayCount: dayCount,
             stages: [
@@ -540,6 +553,7 @@ void main() {
                 ),
                 accrual: accrual,
                 installmentAmount: const EqualInstallmentAmount.actualRate(),
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ],
           );
@@ -580,7 +594,7 @@ void main() {
     'a later real change keeps the earlier effective rate facts for daily segments',
     () {
       final terms = InstallmentPlanTerms(
-        principal: const Money(minorUnits: 10000000),
+        principal: const Money(minorUnits: 10000000, currency: Currency.cny),
         borrowingDate: start,
         dayCount: DayCountConvention.thirty365,
         stages: [
@@ -595,6 +609,7 @@ void main() {
               period: InterestRatePeriod.monthly,
             ),
             accrual: InterestAccrualMethod.monthly,
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ],
       );
@@ -627,7 +642,7 @@ void main() {
 
   test('daily comparison respects 365 days and exact rate differences', () {
     final terms = InstallmentPlanTerms(
-      principal: const Money(minorUnits: 10000000),
+      principal: const Money(minorUnits: 10000000, currency: Currency.cny),
       borrowingDate: start,
       dayCount: DayCountConvention.thirty365,
       stages: [
@@ -642,6 +657,7 @@ void main() {
             period: InterestRatePeriod.monthly,
           ),
           accrual: InterestAccrualMethod.daily,
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ],
     );

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/credit/entity/bill.dart';
 import '../../../domain/credit/port/bill_repository.dart';
@@ -19,7 +20,11 @@ class DriftBillRepository implements BillRepository {
     )..where((bill) => bill.id.equals(billId))).getSingleOrNull();
     if (row == null) return null;
     final items = await _listItems({row.id});
-    return _mapBill(row, items[row.id] ?? const []);
+    return _mapBill(
+      row,
+      items[row.id] ?? const [],
+      await _currencyForAccount(row.accountId),
+    );
   }
 
   @override
@@ -36,7 +41,11 @@ class DriftBillRepository implements BillRepository {
             .getSingleOrNull();
     if (row == null) return null;
     final items = await _listItems({row.id});
-    return _mapBill(row, items[row.id] ?? const []);
+    return _mapBill(
+      row,
+      items[row.id] ?? const [],
+      await _currencyForAccount(row.accountId),
+    );
   }
 
   @override
@@ -49,8 +58,13 @@ class DriftBillRepository implements BillRepository {
                 (bill) => OrderingTerm.desc(bill.createdAt),
               ]))
             .get();
+    if (rows.isEmpty) return [];
     final items = await _listItems(rows.map((row) => row.id).toSet());
-    return [for (final row in rows) _mapBill(row, items[row.id] ?? const [])];
+    final currency = await _currencyForAccount(accountId);
+    return [
+      for (final row in rows)
+        _mapBill(row, items[row.id] ?? const [], currency),
+    ];
   }
 
   @override
@@ -132,9 +146,26 @@ class DriftBillRepository implements BillRepository {
                 (item) => OrderingTerm.asc(item.id),
               ]))
             .get();
+    final bills = await (_database.select(
+      _database.bills,
+    )..where((bill) => bill.id.isIn(billIds))).get();
+    final currencyByBillId = <String, Currency>{};
+    for (final bill in bills) {
+      currencyByBillId[bill.id] = await _currencyForAccount(bill.accountId);
+    }
     final result = <String, List<BillItem>>{};
     for (final row in rows) {
-      result.putIfAbsent(row.billId, () => <BillItem>[]).add(_mapItem(row));
+      result
+          .putIfAbsent(row.billId, () => <BillItem>[])
+          .add(
+            _mapItem(
+              row,
+              currencyByBillId[row.billId] ??
+                  (throw StateError(
+                    'Missing currency source bill: ${row.billId}',
+                  )),
+            ),
+          );
     }
     return result;
   }
@@ -170,7 +201,7 @@ class DriftBillRepository implements BillRepository {
     );
   }
 
-  Bill _mapBill(BillRow row, List<BillItem> items) {
+  Bill _mapBill(BillRow row, List<BillItem> items, Currency currency) {
     final period = BillPeriod.fromInt(row.period);
     return Bill(
       id: row.id,
@@ -178,11 +209,12 @@ class DriftBillRepository implements BillRepository {
       period: period,
       status: row.status,
       items: List.unmodifiable(items),
+      currency: currency,
       createdAt: row.createdAt,
     );
   }
 
-  BillItem _mapItem(BillItemRow row) {
+  BillItem _mapItem(BillItemRow row, Currency currency) {
     return BillItem(
       id: row.id,
       billId: row.billId,
@@ -193,11 +225,27 @@ class DriftBillRepository implements BillRepository {
       startInclusive: row.startInclusive,
       endInclusive: row.endInclusive,
       repaymentDate: row.repaymentDate,
-      expectedPrincipal: Money(minorUnits: row.expectedPrincipalMinor),
-      expectedInterest: Money(minorUnits: row.expectedInterestMinor),
-      expectedFee: Money(minorUnits: row.expectedFeeMinor),
+      expectedPrincipal: Money(
+        minorUnits: row.expectedPrincipalMinor,
+        currency: currency,
+      ),
+      expectedInterest: Money(
+        minorUnits: row.expectedInterestMinor,
+        currency: currency,
+      ),
+      expectedFee: Money(minorUnits: row.expectedFeeMinor, currency: currency),
       status: row.status,
       createdAt: row.createdAt,
     );
+  }
+
+  Future<Currency> _currencyForAccount(String accountId) async {
+    final row = await (_database.select(
+      _database.accounts,
+    )..where((account) => account.id.equals(accountId))).getSingleOrNull();
+    if (row == null) {
+      throw StateError('Missing currency source account: $accountId');
+    }
+    return Currency.parse(row.currencyCode);
   }
 }

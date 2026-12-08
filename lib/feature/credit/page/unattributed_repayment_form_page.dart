@@ -14,6 +14,7 @@ import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
 import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/unattributed_repayment_form_view_model.dart';
+import '../widget/repayment_booking_rate_input.dart';
 import '../widget/repayment_form_fields.dart';
 import '../../../design_system/widget/app_scaffold.dart';
 
@@ -114,10 +115,20 @@ class _UnattributedRepaymentFormPageState
                 interestController: _interestController,
                 feeController: _feeController,
                 discountController: _discountController,
+                currency: state.currency,
                 principalValidator: (value) => _validatePrincipal(
                   value,
                   state.overview!.buckets.unattributedDebt,
                 ),
+              ),
+              RepaymentBookingRateInput(
+                provider: ref.read(provider.notifier).bookingRateProvider,
+                amountControllers: [
+                  _principalController,
+                  _interestController,
+                  _feeController,
+                ],
+                discountController: _discountController,
               ),
               CreditRepaymentTransactionFields(
                 createTransaction: true,
@@ -150,7 +161,7 @@ class _UnattributedRepaymentFormPageState
           AppSubmitButton(
             label: '保存',
             loading: state.submitting,
-            onPressed: () => _submit(provider),
+            onPressed: () => _submit(provider, state),
           ),
         ],
       ),
@@ -186,8 +197,10 @@ class _UnattributedRepaymentFormPageState
 
   Future<void> _submit(
     UnattributedRepaymentFormViewModelProvider provider,
+    UnattributedRepaymentFormState state,
   ) async {
     if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
     final outcome = await ref
         .read(provider.notifier)
         .submit(
@@ -224,9 +237,9 @@ class _UnattributedRepaymentFormPageState
 }
 
 String? _validatePrincipal(String? value, Money max) {
-  final error = validatePositiveMoneyText(value);
+  final error = validatePositiveMoneyText(value, currency: max.currency);
   if (error != null) return error;
-  final amount = Money.tryParse(value!);
+  final amount = Money.tryParse(value!, currency: max.currency);
   return amount != null && amount.minorUnits > max.minorUnits
       ? '还款本金不能超过未归属欠款'
       : null;

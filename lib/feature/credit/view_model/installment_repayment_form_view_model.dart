@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -6,6 +7,7 @@ import '../../../app/provider.dart';
 import '../../../application/credit/credit_command_api.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_command_api.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/money_formatter.dart';
 import '../../../core/text/text_normalizer.dart';
@@ -16,6 +18,7 @@ import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../provider/installment_query_providers.dart';
 import '../provider/credit_account_query_providers.dart';
+import '../../shared/view_model/booking_rate_view_model.dart';
 
 part 'installment_repayment_form_view_model.g.dart';
 
@@ -24,6 +27,15 @@ final _logger = Logger('feature.credit.installment_repayment_form');
 @riverpod
 class InstallmentRepaymentFormViewModel
     extends _$InstallmentRepaymentFormViewModel {
+  BookingRateViewModelProvider _ratesFor(Currency currency) =>
+      bookingRateViewModelProvider(
+        scope: ('installment-repayment', args),
+        currency: currency,
+      );
+
+  BookingRateViewModelProvider get bookingRateProvider =>
+      _ratesFor(state.requireValue.currency);
+
   @override
   Future<InstallmentRepaymentFormState> build(
     InstallmentRepaymentFormArgs args,
@@ -40,16 +52,22 @@ class InstallmentRepaymentFormViewModel
     if (contract == null) {
       return InstallmentRepaymentFormState.notFound(accounts: accounts);
     }
+    ref.watch(_ratesFor(contract.principal.currency).notifier);
+    final repaymentAccounts = accounts
+        .where(
+          (account) => account.balance.currency == contract.principal.currency,
+        )
+        .toList();
 
     final paidFromAccountId =
         contract.disbursementAccountId != null &&
-            accounts.any((a) => a.id == contract.disbursementAccountId)
+            repaymentAccounts.any((a) => a.id == contract.disbursementAccountId)
         ? contract.disbursementAccountId
-        : (accounts.isEmpty ? null : accounts.first.id);
+        : (repaymentAccounts.isEmpty ? null : repaymentAccounts.first.id);
 
     return InstallmentRepaymentFormState.loaded(
       contract: contract,
-      accounts: accounts,
+      accounts: repaymentAccounts,
       principalText: formatMoney(
         contract.repaymentProgress.remainingPrincipal,
         style: MoneyFormatStyle.plain,
@@ -79,13 +97,15 @@ class InstallmentRepaymentFormViewModel
     if (current == null || !current.isLoaded || current.contract == null) {
       return _invalidCommand('分期还款表单尚未加载');
     }
-    final principal = _parseNonNegativeMoney(principalText);
+    final currency = current.currency;
+    final bookingRates = ref.read(bookingRateProvider).bookingRates;
+    final principal = _parseNonNegativeMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
-    final interest = _parseOptionalNonNegativeMoney(interestText);
+    final interest = _parseOptionalNonNegativeMoney(interestText, currency);
     if (interest == null) return _invalidCommand('请输入有效利息');
-    final fee = _parseOptionalNonNegativeMoney(feeText);
+    final fee = _parseOptionalNonNegativeMoney(feeText, currency);
     if (fee == null) return _invalidCommand('请输入有效手续费');
-    final discount = _parseOptionalNonNegativeMoney(discountText);
+    final discount = _parseOptionalNonNegativeMoney(discountText, currency);
     if (discount == null) return _invalidCommand('请输入有效优惠');
     final cashPaid = principal + interest + fee - discount;
     if (cashPaid.minorUnits <= 0) {
@@ -96,6 +116,9 @@ class InstallmentRepaymentFormViewModel
         : null;
     if (current.createTransaction && paidFromAccountId == null) {
       return _invalidCommand('请选择还款账户');
+    }
+    if (current.createTransaction && bookingRates == null) {
+      return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
 
     _update((state) => state.copyWith(submitting: true));
@@ -117,6 +140,7 @@ class InstallmentRepaymentFormViewModel
               transactionInfo: paidFromAccountId == null
                   ? null
                   : RepaymentTransactionInfo(
+                      bookingRates: bookingRates!,
                       bookId:
                           (await ref
                                   .read(bookSelectionViewModelProvider.notifier)
@@ -266,6 +290,8 @@ class InstallmentRepaymentFormState {
 
   bool get isLoaded => status == InstallmentRepaymentFormStatus.loaded;
 
+  Currency get currency => contract?.principal.currency ?? defaultInputCurrency;
+
   InstallmentRepaymentFormState copyWith({
     InstallmentRepaymentFormStatus? status,
     Object? contract = _sentinel,
@@ -305,15 +331,15 @@ String? _selectedId(String? id, List<Account> accounts) {
   return accounts.isEmpty ? null : accounts.first.id;
 }
 
-Money? _parseNonNegativeMoney(String value) {
-  final money = Money.tryParse(value);
+Money? _parseNonNegativeMoney(String value, Currency currency) {
+  final money = Money.tryParse(value, currency: currency);
   return money != null && money.minorUnits >= 0 ? money : null;
 }
 
-Money? _parseOptionalNonNegativeMoney(String value) {
+Money? _parseOptionalNonNegativeMoney(String value, Currency currency) {
   final trimmed = value.trim();
-  if (trimmed.isEmpty) return Money.zero();
-  final money = Money.tryParse(trimmed);
+  if (trimmed.isEmpty) return Money.zero(currency);
+  final money = Money.tryParse(trimmed, currency: currency);
   return money != null && money.minorUnits >= 0 ? money : null;
 }
 

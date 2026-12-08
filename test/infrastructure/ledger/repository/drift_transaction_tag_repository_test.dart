@@ -207,6 +207,7 @@ Future<void> _insertTransaction(
           occurredAt: DateTime(2026, 1, 1),
           postedAt: DateTime(2026, 1, 1),
           primaryAmountMinor: 100,
+          baseAmountMinor: 100,
           parentTransactionId: Value(parentTransactionId),
           sourceKind: SourceKind.manual,
         ),

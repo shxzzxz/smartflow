@@ -1,5 +1,6 @@
 import 'package:smartflow/core/id/id_generator.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../entity/account.dart';
 import '../../entity/entry.dart';
 import '../../entity/transaction.dart';
@@ -9,6 +10,7 @@ import '../../valobj/ledger_enum.dart';
 import '../../valobj/ledger_violation_reason.dart';
 import '../../valobj/posting_instruction.dart';
 import 'posting_rule.dart';
+import 'single_currency_booking.dart';
 
 /// 过账引擎,分两阶段:
 ///
@@ -33,7 +35,8 @@ class PostingEngine {
     Map<SystemKey, String> systemAccountIds = const {},
     Map<String, AccountType> accountTypes = const {},
   }) {
-    final legs = <({String accountId, int signedMinor})>[];
+    final legs = <({String accountId, int signedMinor, int signedBase})>[];
+    final units = <String, Currency>{};
     for (final line in lines) {
       final leg = _legFor(
         businessPurpose: businessPurpose,
@@ -41,10 +44,38 @@ class PostingEngine {
         systemAccountIds: systemAccountIds,
         accountTypes: accountTypes,
       );
-      if (leg != null) legs.add(leg);
+      if (leg != null) {
+        final existing = units.putIfAbsent(
+          leg.accountId,
+          () => line.amount.currency,
+        );
+        if (existing != line.amount.currency) {
+          throw ArgumentError('One account cannot settle two currencies.');
+        }
+        legs.add((
+          accountId: leg.accountId,
+          signedMinor: leg.signedMinor,
+          signedBase: leg.signedMinor.sign * line.baseAmount.minorUnits.abs(),
+        ));
+        if (businessPurpose == BusinessPurpose.transfer &&
+            (line.role == TransactionRole.fee ||
+                line.role == TransactionRole.discount)) {
+          final payer = lines
+              .singleWhere((l) => l.role == TransactionRole.settlementOut)
+              .accountId!;
+          legs.add((
+            accountId: payer,
+            signedMinor: -leg.signedMinor,
+            signedBase: -leg.signedMinor.sign * line.baseAmount.minorUnits,
+          ));
+        }
+      }
     }
 
-    final imbalance = legs.fold(0, (sum, leg) => sum + leg.signedMinor);
+    final imbalance = businessPurpose == BusinessPurpose.transfer
+        ? 0
+        : legs.fold<int>(0, (sum, leg) => sum + leg.signedMinor);
+    final baseImbalance = legs.fold(0, (sum, leg) => sum + leg.signedBase);
     if (imbalance != 0) {
       legs.add((
         accountId: _balancingAccountId(
@@ -53,10 +84,12 @@ class PostingEngine {
           systemAccountIds: systemAccountIds,
         ),
         signedMinor: -imbalance,
+        signedBase: -baseImbalance,
       ));
     }
 
     final netByAccount = <String, int>{};
+    final baseByAccount = <String, int>{};
     final accountOrder = <String>[];
     for (final leg in legs) {
       if (!netByAccount.containsKey(leg.accountId)) {
@@ -64,6 +97,8 @@ class PostingEngine {
       }
       netByAccount[leg.accountId] =
           (netByAccount[leg.accountId] ?? 0) + leg.signedMinor;
+      baseByAccount[leg.accountId] =
+          (baseByAccount[leg.accountId] ?? 0) + leg.signedBase;
     }
 
     return [
@@ -75,7 +110,14 @@ class PostingEngine {
             direction: netByAccount[accountId]! > 0
                 ? EntryDirection.debit
                 : EntryDirection.credit,
-            amount: Money(minorUnits: netByAccount[accountId]!.abs()),
+            amount: Money(
+              currency: units[accountId] ?? lines.first.amount.currency,
+              minorUnits: netByAccount[accountId]!.abs(),
+            ),
+            baseAmount: Money(
+              currency: lines.first.baseAmount.currency,
+              minorUnits: baseByAccount[accountId]!.abs(),
+            ),
           ),
     ];
   }
@@ -134,6 +176,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.dailyExpense,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -186,6 +229,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.dailyIncome,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -255,6 +299,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.advance,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -307,6 +352,9 @@ class PostingEngine {
     required RefundInstruction instruction,
     required Transaction parent,
   }) {
+    if (parent.primaryAmount.currency != instruction.amount.currency) {
+      throw ArgumentError('Refund currency must match parent.');
+    }
     if (instruction.amount.minorUnits <= 0) {
       return LedgerViolationReason.refundAmountNotPositive.throwException(
         message: 'Refund amount must be positive.',
@@ -351,7 +399,9 @@ class PostingEngine {
             .throwException();
       }
     }
-    final selfBorneRefundAmount = sumAllocations(selfBorneAllocations);
+    final selfBorneRefundAmount = selfBorneAllocations.isEmpty
+        ? Money.zero(instruction.amount.currency)
+        : sumAllocations(selfBorneAllocations);
     if (selfBorneRefundAmount.minorUnits > instruction.amount.minorUnits) {
       return LedgerViolationReason.allocationTotalMismatch.throwException();
     }
@@ -364,6 +414,7 @@ class PostingEngine {
         id: transactionId,
         parentTransactionId: parent.id,
         businessPurpose: BusinessPurpose.refund,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -419,6 +470,15 @@ class PostingEngine {
   }) {
     final fee = instruction.feeAmount;
     final discount = instruction.discountAmount;
+    final outgoing = instruction.amount, incoming = instruction.incomingAmount;
+    final rates = instruction.bookingRates;
+    if (outgoing.currency == incoming.currency && outgoing != incoming) {
+      LedgerViolationReason.allocationTotalMismatch.throwException();
+    }
+    if ((fee != null && fee.currency != outgoing.currency) ||
+        (discount != null && discount.currency != outgoing.currency)) {
+      throw ArgumentError('Fee and discount must use the outgoing currency.');
+    }
     final hasFee = fee != null && fee.minorUnits > 0;
     final hasDiscount = discount != null && discount.minorUnits > 0;
     if (instruction.amount.minorUnits <= 0) {
@@ -431,7 +491,7 @@ class PostingEngine {
       allocations: instruction.outgoingAllocations,
     );
     _validateAllocations(
-      total: instruction.amount,
+      total: incoming,
       allocations: instruction.incomingAllocations,
     );
     final outgoingAccountIds = {
@@ -481,8 +541,8 @@ class PostingEngine {
     }
     final actualOutflow =
         instruction.amount +
-        (hasFee ? fee : Money.zero()) -
-        (hasDiscount ? discount : Money.zero());
+        (fee ?? Money.zero(outgoing.currency)) -
+        (discount ?? Money.zero(outgoing.currency));
     if (actualOutflow.minorUnits <= 0) {
       return LedgerViolationReason.transferActualOutflowNotPositive
           .throwException(message: 'Transfer actual outflow must be positive.');
@@ -490,11 +550,36 @@ class PostingEngine {
 
     final transactionId = _idGenerator.newId();
     var lineNo = 1;
+    final bookedOut = rates.book(outgoing).baseAmount,
+        bookedIn = rates.book(incoming).baseAmount;
+    final difference = bookedIn - bookedOut;
+    Iterable<TransactionLine> principal(
+      List<AccountAmountAllocation> allocations,
+      Money total,
+      TransactionRole role,
+    ) sync* {
+      final parts = rates.allocate(total, [
+        for (final a in allocations) a.amount,
+      ]);
+      for (var i = 0; i < parts.length; i++) {
+        yield _line(
+          transactionId: transactionId,
+          lineNo: lineNo++,
+          role: role,
+          accountId: allocations[i].accountId,
+          amount: parts[i].amount,
+          baseAmount: parts[i].baseAmount,
+        );
+      }
+    }
+
     return _posted(
       Transaction(
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.transfer,
+        bookingRates: rates,
+        baseAmount: bookedOut,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -505,21 +590,24 @@ class PostingEngine {
         ownership: instruction.ownership,
         sourceKind: instruction.sourceKind,
         lines: [
-          for (final allocation in instruction.outgoingAllocations)
+          ...principal(
+            instruction.outgoingAllocations,
+            bookedOut,
+            TransactionRole.settlementOut,
+          ),
+          ...principal(
+            instruction.incomingAllocations,
+            bookedIn,
+            TransactionRole.settlementIn,
+          ),
+          if (difference.minorUnits != 0)
             _line(
               transactionId: transactionId,
               lineNo: lineNo++,
-              role: TransactionRole.settlementOut,
-              accountId: allocation.accountId,
-              amount: allocation.amount,
-            ),
-          for (final allocation in instruction.incomingAllocations)
-            _line(
-              transactionId: transactionId,
-              lineNo: lineNo++,
-              role: TransactionRole.settlementIn,
-              accountId: allocation.accountId,
-              amount: allocation.amount,
+              role: difference.minorUnits > 0
+                  ? TransactionRole.exchangeGain
+                  : TransactionRole.exchangeLoss,
+              amount: difference.abs(),
             ),
           if (hasFee)
             _line(
@@ -527,6 +615,7 @@ class PostingEngine {
               lineNo: lineNo++,
               role: TransactionRole.fee,
               amount: fee,
+              baseAmount: rates.book(fee).baseAmount,
             ),
           if (hasDiscount)
             _line(
@@ -534,6 +623,7 @@ class PostingEngine {
               lineNo: lineNo,
               role: TransactionRole.discount,
               amount: discount,
+              baseAmount: rates.book(discount).baseAmount,
             ),
         ],
       ),
@@ -563,6 +653,7 @@ class PostingEngine {
         id: transactionId,
         parentTransactionId: advance.id,
         businessPurpose: BusinessPurpose.advanceCollection,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -627,9 +718,9 @@ class PostingEngine {
     }
     final totalPaid =
         instruction.principal +
-        (hasInterest ? interest : Money.zero()) +
-        (hasFee ? fee : Money.zero()) -
-        (hasDiscount ? discount : Money.zero());
+        (hasInterest ? interest : Money.zero(instruction.principal.currency)) +
+        (hasFee ? fee : Money.zero(instruction.principal.currency)) -
+        (hasDiscount ? discount : Money.zero(instruction.principal.currency));
     if (totalPaid.minorUnits <= 0) {
       return LedgerViolationReason.repaymentTotalPaidNotPositive.throwException(
         message: 'Repayment total paid must be positive.',
@@ -643,6 +734,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.debtRepayment,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: totalPaid,
@@ -706,6 +798,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.borrowing,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -745,6 +838,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.lending,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -794,6 +888,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.receivableCollection,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: total,
@@ -843,6 +938,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.badDebt,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -878,6 +974,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.debtRelief,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount,
@@ -921,6 +1018,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.openingBalance,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         primaryAmount: instruction.amount.abs(),
@@ -957,6 +1055,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.balanceAdjustment,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         primaryAmount: signedDelta.abs(),
         counterpartyId: instruction.counterpartyId,
@@ -1035,6 +1134,7 @@ class PostingEngine {
         id: transactionId,
         parentTransactionId: advance.id,
         businessPurpose: BusinessPurpose.advanceSettlement,
+        bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         postedAt: instruction.postedAt,
         // 主金额表达垫付结清的实际到账,未收到现金时就是 0。
@@ -1139,6 +1239,27 @@ class PostingEngine {
     Map<SystemKey, String> systemAccountIds = const {},
     Map<String, AccountType> accountTypes = const {},
   }) {
+    if (draft.businessPurpose == BusinessPurpose.openingBalance ||
+        draft.businessPurpose == BusinessPurpose.balanceAdjustment) {
+      final line = draft.lines.single;
+      final booked = draft.bookingRates.book(line.amount);
+      draft = draft.copyWith(
+        baseAmount: booked.baseAmount.abs(),
+        lines: [
+          TransactionLine(
+            id: line.id,
+            transactionId: line.transactionId,
+            lineNo: line.lineNo,
+            role: line.role,
+            accountId: line.accountId,
+            amount: line.amount,
+            baseAmount: booked.baseAmount,
+          ),
+        ],
+      );
+    } else if (draft.businessPurpose != BusinessPurpose.transfer) {
+      draft = bookSingleCurrency(draft);
+    }
     final transaction = draft.copyWith(
       entries: postEntries(
         transactionId: draft.id,
@@ -1232,6 +1353,7 @@ class PostingEngine {
     required int lineNo,
     required TransactionRole role,
     required Money amount,
+    Money? baseAmount,
     String? accountId,
   }) {
     return TransactionLine(
@@ -1241,6 +1363,7 @@ class PostingEngine {
       role: role,
       accountId: accountId,
       amount: amount,
+      baseAmount: baseAmount,
     );
   }
 
@@ -1249,6 +1372,7 @@ class PostingEngine {
     required String accountId,
     required EntryDirection direction,
     required Money amount,
+    required Money baseAmount,
   }) {
     return Entry(
       id: _idGenerator.newId(),
@@ -1256,6 +1380,7 @@ class PostingEngine {
       accountId: accountId,
       direction: direction,
       amount: amount,
+      baseAmount: baseAmount,
     );
   }
 }

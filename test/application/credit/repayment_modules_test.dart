@@ -1,3 +1,5 @@
+import '../../helper/seed_currency_account.dart';
+import '../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/application/credit/calculator/query/loan_calculator_query.dart';
 import 'package:smartflow/core/money/rounding_mode.dart';
 import 'package:smartflow/domain/credit/valobj/day_count_convention.dart';
@@ -13,6 +15,8 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart'
     as ledger_query;
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/error/app_exception.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
@@ -26,9 +30,125 @@ import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart'
 import '../../helper/sequential_id_generator.dart';
 import '../../helper/test_app_database.dart';
 import 'package:smartflow/infrastructure/credit/adapter/installment_plan_change_adapter.dart';
+import 'package:rational/rational.dart';
 
 void main() {
   group('Repayment modules', () {
+    test(
+      'posts foreign bill repayment with supplied rates and rejects mismatches',
+      () async {
+        final fixture = _Fixture();
+        addTearDown(fixture.close);
+        fixture.accountQuery.accounts['credit-1'] = ledger.Account(
+          id: 'credit-1',
+          name: 'Credit',
+          type: ledger.AccountType.liability,
+          balance: Money.zero(Currency.usd),
+        );
+        fixture.accountQuery.accounts['cash-1'] = ledger.Account(
+          id: 'cash-1',
+          name: 'Cash',
+          type: ledger.AccountType.asset,
+          balance: Money.zero(Currency.usd),
+        );
+        await fixture.seedBill(
+          status: credit.BillStatus.billed,
+          itemType: credit.BillItemType.consumption,
+          expectedPrincipal: 1000,
+          currency: Currency.usd,
+        );
+
+        final result = await fixture.service.createBillRepayment(
+          credit.CreateBillRepaymentCommand(
+            billId: 'bill-1',
+            allocations: [
+              _allocation(
+                billItemId: 'bill-item-1',
+                principal: 1000,
+                currency: Currency.usd,
+              ),
+            ],
+            transactionInfo: _transactionInfo(
+              bookingRates: BookingRates(Currency.cny, {
+                Currency.usd: Rational.fromInt(7),
+              }),
+            ),
+          ),
+        );
+
+        expect(
+          fixture.posting.repaymentCommand!.bookingRates.rates[Currency.usd],
+          Rational.fromInt(7),
+        );
+
+        final correctedRates = BookingRates(Currency.cny, {
+          Currency.usd: Rational.fromInt(8),
+        });
+        await fixture.service.editBillRepayment(
+          credit.EditBillRepaymentCommand(
+            repaymentId: result.repaymentId,
+            allocations: [
+              _allocation(
+                billItemId: 'bill-item-1',
+                principal: 1000,
+                currency: Currency.usd,
+              ),
+            ],
+            transactionInfo: _transactionInfo(bookingRates: correctedRates),
+          ),
+        );
+        expect(
+          fixture.edit.repaymentCommands.single.bookingRates,
+          same(correctedRates),
+        );
+
+        final mismatch = _Fixture();
+        addTearDown(mismatch.close);
+        mismatch.accountQuery.accounts['credit-1'] = ledger.Account(
+          id: 'credit-1',
+          name: 'Credit',
+          type: ledger.AccountType.liability,
+          balance: Money.zero(Currency.usd),
+        );
+        mismatch.accountQuery.accounts['cash-1'] = ledger.Account(
+          id: 'cash-1',
+          name: 'Cash',
+          type: ledger.AccountType.asset,
+          balance: Money.zero(Currency.cny),
+        );
+        await mismatch.seedBill(
+          status: credit.BillStatus.billed,
+          itemType: credit.BillItemType.consumption,
+          expectedPrincipal: 1000,
+          currency: Currency.usd,
+        );
+
+        await expectLater(
+          mismatch.service.createBillRepayment(
+            credit.CreateBillRepaymentCommand(
+              billId: 'bill-1',
+              allocations: [
+                _allocation(
+                  billItemId: 'bill-item-1',
+                  principal: 1000,
+                  currency: Currency.usd,
+                ),
+              ],
+              transactionInfo: _transactionInfo(),
+            ),
+          ),
+          throwsA(
+            isA<BusinessException>().having(
+              (error) => error.code,
+              'code',
+              CreditErrorCode.repaymentInvalidCommand.code,
+            ),
+          ),
+        );
+        expect(mismatch.posting.repaymentCommand, isNull);
+      },
+    );
+
     test(
       'detached historical items can be read but metadata edits require corrected allocations',
       () async {
@@ -134,6 +254,7 @@ void main() {
                   _allocation(billItemId: 'bill-item-1', principal: 1000),
                 ],
                 transactionInfo: credit.RepaymentTransactionInfo(
+                  bookingRates: testBookingRates(),
                   paidFromAccountId: 'cash-1',
                   occurredAt: original,
                 ),
@@ -152,8 +273,8 @@ void main() {
             await fixture.database.customStatement(
               '''
 INSERT INTO transactions
-(id, business_purpose, occurred_at, posted_at, primary_amount_minor, source_kind)
-VALUES ('tx-current', 'debtRepayment', ?, ?, 1000, 'manual')
+(id, business_purpose, occurred_at, posted_at, primary_amount_minor, base_amount_minor, source_kind)
+VALUES ('tx-current', 'debtRepayment', ?, ?, 1000, 1000, 'manual')
 ''',
               [
                 original.millisecondsSinceEpoch ~/ 1000,
@@ -192,6 +313,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
                       _allocation(billItemId: 'bill-item-1', principal: 800),
                     ],
                     transactionInfo: credit.RepaymentTransactionInfo(
+                      bookingRates: testBookingRates(),
                       paidFromAccountId: 'bank-1',
                       occurredAt: updated,
                     ),
@@ -385,8 +507,11 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
       final repayment = await fixture.repayments.findRepayment(
         result.repaymentId,
       );
-      expect(repayment!.totalAllocated().principal, Money.zero());
-      expect(repayment.totalAllocated().interest, const Money(minorUnits: 100));
+      expect(repayment!.totalAllocated().principal, Money.zero(Currency.cny));
+      expect(
+        repayment.totalAllocated().interest,
+        const Money(minorUnits: 100, currency: Currency.cny),
+      );
       final bill = await fixture.bills.findBill('bill-1');
       expect(bill!.items.single.status, credit.BillItemStatus.partiallyPaid);
     });
@@ -461,7 +586,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
       );
       expect(
         repayment!.totalAllocated().principal,
-        const Money(minorUnits: 500),
+        const Money(minorUnits: 500, currency: Currency.cny),
       );
       expect(repayment.repaymentDate, DateTime(2026, 6, 22));
       final bill = await fixture.bills.findBill('bill-1');
@@ -491,6 +616,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
               ),
             ],
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2026, 6, 20),
               counterpartyId: 'Bank',
@@ -502,11 +628,11 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         expect(result.transactionId, 'tx-current');
         expect(
           fixture.posting.repaymentCommand!.principal,
-          const Money(minorUnits: 400),
+          const Money(minorUnits: 400, currency: Currency.cny),
         );
         expect(
           fixture.posting.repaymentCommand!.interest,
-          const Money(minorUnits: 20),
+          const Money(minorUnits: 20, currency: Currency.cny),
         );
         expect(
           fixture.posting.repaymentCommand!.liabilityAccountId,
@@ -715,7 +841,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
                   ppm: 72000,
                   period: credit.InterestRatePeriod.annual,
                 ),
-                fee: const Money(minorUnits: 100),
+                fee: const Money(minorUnits: 100, currency: Currency.cny),
               ),
             ),
             InstallmentContractStage(
@@ -732,13 +858,16 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
                   ppm: 72000,
                   period: credit.InterestRatePeriod.annual,
                 ),
-                fee: const Money(minorUnits: 101),
+                fee: const Money(minorUnits: 101, currency: Currency.cny),
               ),
             ),
           ],
         );
         final expected = const LoanCalculatorQueryImpl().calculate(
-          terms.planTerms(const Money(minorUnits: 10000), borrowingDate),
+          terms.planTerms(
+            const Money(minorUnits: 10000, currency: Currency.cny),
+            borrowingDate,
+          ),
         );
         final result = await fixture.service
             .createBillConversionInstallmentRepayment(
@@ -810,6 +939,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
               _allocation(billItemId: 'bill-item-1', principal: 4000),
             ],
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2026, 6, 20),
             ),
@@ -828,6 +958,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
                   firstDate: DateTime(2026, 7, 25),
                   method: credit.InstallmentRepaymentMethod.equalPrincipal,
                   accrual: credit.InterestAccrualMethod.daily,
+                  currency: Currency.cny,
                 ),
               ),
             );
@@ -850,7 +981,10 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         );
         expect(contract.sourceRefId, result.repaymentId);
         expect(repayment.generatedContractId, result.contractId);
-        expect(contract.principal, const Money(minorUnits: 6000));
+        expect(
+          contract.principal,
+          const Money(minorUnits: 6000, currency: Currency.cny),
+        );
         // 分期还款无交易，以合同起算日作为它的还款日期。
         expect(repayment.repaymentDate, contract.borrowingDate);
         final schedules = await fixture.installments.listSchedules(
@@ -861,8 +995,8 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
           DateTime(2026, 8, 25),
         ]);
         expect(schedules.map((schedule) => schedule.expectedPrincipal), [
-          const Money(minorUnits: 3000),
-          const Money(minorUnits: 3000),
+          const Money(minorUnits: 3000, currency: Currency.cny),
+          const Money(minorUnits: 3000, currency: Currency.cny),
         ]);
 
         final bill = await fixture.bills.findBill('bill-1');
@@ -916,7 +1050,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         expect(repayment.items.single.billItemId, isNull);
         expect(
           repayment.items.single.allocated.principal,
-          const Money(minorUnits: 20000),
+          const Money(minorUnits: 20000, currency: Currency.cny),
         );
 
         final recalculated = await fixture.installments.listSchedules(
@@ -925,15 +1059,15 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         expect(recalculated.every((row) => !row.manuallyAdjusted), isTrue);
         expect(
           recalculated[0].expectedPrincipal,
-          const Money(minorUnits: 40000),
+          const Money(minorUnits: 40000, currency: Currency.cny),
         );
         expect(
           recalculated[1].expectedPrincipal,
-          const Money(minorUnits: 40000),
+          const Money(minorUnits: 40000, currency: Currency.cny),
         );
         expect(
           recalculated[2].expectedPrincipal,
-          const Money(minorUnits: 20000),
+          const Money(minorUnits: 20000, currency: Currency.cny),
         );
         expect(
           recalculated[1].status,
@@ -943,7 +1077,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         final bill = await fixture.bills.findBill('bill-1');
         expect(
           bill!.items.single.expectedPrincipal,
-          const Money(minorUnits: 40000),
+          const Money(minorUnits: 40000, currency: Currency.cny),
         );
         expect(bill.items.single.status, credit.BillItemStatus.pending);
       },
@@ -961,16 +1095,34 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         final contract = (await fixture.installments.findContract(contractId))!;
         final schedules = contract.schedules;
         schedules[0].reviseExpectation(
-          expectedPrincipal: const Money(minorUnits: 50000),
-          expectedInterest: const Money(minorUnits: 111),
+          expectedPrincipal: const Money(
+            minorUnits: 50000,
+            currency: Currency.cny,
+          ),
+          expectedInterest: const Money(
+            minorUnits: 111,
+            currency: Currency.cny,
+          ),
         );
         schedules[1].reviseExpectation(
-          expectedPrincipal: const Money(minorUnits: 30000),
-          expectedInterest: const Money(minorUnits: 222),
+          expectedPrincipal: const Money(
+            minorUnits: 30000,
+            currency: Currency.cny,
+          ),
+          expectedInterest: const Money(
+            minorUnits: 222,
+            currency: Currency.cny,
+          ),
         );
         schedules[2].reviseExpectation(
-          expectedPrincipal: const Money(minorUnits: 40000),
-          expectedInterest: const Money(minorUnits: 333),
+          expectedPrincipal: const Money(
+            minorUnits: 40000,
+            currency: Currency.cny,
+          ),
+          expectedInterest: const Money(
+            minorUnits: 333,
+            currency: Currency.cny,
+          ),
         );
         await fixture.installments.saveAggregate(contract);
 
@@ -1027,6 +1179,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
             contractId: contractId,
             amount: _amount(principal: 30000),
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2026, 8, 1),
             ),
@@ -1037,9 +1190,9 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
           contractId,
         );
         expect(recalculated.map((schedule) => schedule.expectedPrincipal), [
-          const Money(minorUnits: 40000),
-          const Money(minorUnits: 40000),
-          const Money(minorUnits: 10000),
+          const Money(minorUnits: 40000, currency: Currency.cny),
+          const Money(minorUnits: 40000, currency: Currency.cny),
+          const Money(minorUnits: 10000, currency: Currency.cny),
         ]);
       },
     );
@@ -1065,9 +1218,9 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         final schedule = (await fixture.installments.listSchedules(
           contractId,
         )).single;
-        expect(schedule.expectedPrincipal, Money.zero());
-        expect(schedule.expectedInterest, Money.zero());
-        expect(schedule.expectedFee, Money.zero());
+        expect(schedule.expectedPrincipal, Money.zero(Currency.cny));
+        expect(schedule.expectedInterest, Money.zero(Currency.cny));
+        expect(schedule.expectedFee, Money.zero(Currency.cny));
         expect(schedule.status, credit.InstallmentScheduleStatus.paid);
         expect(
           (await fixture.installments.findContract(contractId))!.status,
@@ -1090,6 +1243,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
             contractId: contractId,
             amount: _amount(principal: 30000),
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2027, 1, 1),
             ),
@@ -1150,7 +1304,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         expect(repayment!.repaymentType, credit.RepaymentType.prepayment);
         expect(
           repayment.items.single.allocated.fee,
-          const Money(minorUnits: 500),
+          const Money(minorUnits: 500, currency: Currency.cny),
         );
 
         final settledSchedules = await fixture.installments.listSchedules(
@@ -1160,8 +1314,8 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
           credit.InstallmentScheduleStatus.paid,
         });
         expect(settledSchedules.map((schedule) => schedule.expectedPrincipal), [
-          const Money(minorUnits: 0),
-          const Money(minorUnits: 0),
+          const Money(minorUnits: 0, currency: Currency.cny),
+          const Money(minorUnits: 0, currency: Currency.cny),
         ]);
         final contract = await fixture.installments.findContract(contractId);
         expect(contract!.status, credit.InstallmentContractStatus.settled);
@@ -1180,7 +1334,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
           id: 'credit-1',
           name: 'Credit',
           type: ledger.AccountType.liability,
-          balance: const Money(minorUnits: 5000),
+          balance: const Money(minorUnits: 5000, currency: Currency.cny),
         );
         final contractId = await fixture.seedContractWithSchedules(
           principal: 2000,
@@ -1211,7 +1365,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         expect(repayment.items.single.billItemId, isNull);
         expect(
           repayment.items.single.allocated.principal,
-          const Money(minorUnits: 2000),
+          const Money(minorUnits: 2000, currency: Currency.cny),
         );
 
         final bill = await fixture.bills.findBill('bill-1');
@@ -1278,6 +1432,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
                   firstDate: DateTime(2026, 7, 25),
                   method: credit.InstallmentRepaymentMethod.equalPrincipal,
                   accrual: credit.InterestAccrualMethod.daily,
+                  currency: Currency.cny,
                 ),
               ),
             );
@@ -1323,6 +1478,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
                   firstDate: DateTime(2026, 7, 25),
                   method: credit.InstallmentRepaymentMethod.equalPrincipal,
                   accrual: credit.InterestAccrualMethod.daily,
+                  currency: Currency.cny,
                 ),
               ),
             );
@@ -1427,9 +1583,9 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
           credit.InstallmentScheduleStatus.pending,
         ]);
         expect(restored.map((schedule) => schedule.expectedPrincipal), [
-          const Money(minorUnits: 40000),
-          const Money(minorUnits: 40000),
-          const Money(minorUnits: 40000),
+          const Money(minorUnits: 40000, currency: Currency.cny),
+          const Money(minorUnits: 40000, currency: Currency.cny),
+          const Money(minorUnits: 40000, currency: Currency.cny),
         ]);
       },
     );
@@ -1490,7 +1646,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
           id: 'credit-1',
           name: 'Credit',
           type: ledger.AccountType.liability,
-          balance: const Money(minorUnits: 5000),
+          balance: const Money(minorUnits: 5000, currency: Currency.cny),
         );
         final contractId = await fixture.seedContractWithSchedules(
           principal: 2000,
@@ -1553,6 +1709,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
               ),
             ],
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2026, 6, 20),
             ),
@@ -1591,7 +1748,10 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         expect(edit.transactionId, 'tx-current');
         expect(edit.liabilityAccountId, 'credit-1');
         expect(edit.paidFromAccountId, 'bank-1');
-        expect(edit.principal, const Money(minorUnits: 1000));
+        expect(
+          edit.principal,
+          const Money(minorUnits: 1000, currency: Currency.cny),
+        );
         expect(edit.occurredAt, DateTime(2026, 6, 21));
         expect(
           (await fixture.repayments.findRepayment(
@@ -1601,7 +1761,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         );
         expect(
           (edit.interest as PatchSet<Money?>).value,
-          const Money(minorUnits: 50),
+          const Money(minorUnits: 50, currency: Currency.cny),
         );
 
         await fixture.service.deleteRepayment(
@@ -1629,6 +1789,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
               _allocation(billItemId: 'bill-item-1', principal: 1000),
             ],
             transactionInfo: credit.RepaymentTransactionInfo(
+              bookingRates: testBookingRates(),
               paidFromAccountId: 'cash-1',
               occurredAt: DateTime(2026, 6, 20),
             ),
@@ -1638,9 +1799,12 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
           transactionId: 'tx-current',
           occurredAt: DateTime(2026, 6, 20),
         );
-        await fixture.database.customStatement(
-          "DELETE FROM bills WHERE id = 'bill-1'",
-        );
+        fixture.edit.onDeleteTransaction = (id) async {
+          await fixture._recordDeletedTransactionInDatabase(id);
+          await fixture.database.customStatement(
+            "DELETE FROM bills WHERE id = 'bill-1'",
+          );
+        };
 
         await expectLater(
           () => fixture.service.deleteRepayment(
@@ -1675,7 +1839,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
           id: 'credit-1',
           name: 'Credit',
           type: ledger.AccountType.liability,
-          balance: const Money(minorUnits: 5000),
+          balance: const Money(minorUnits: 5000, currency: Currency.cny),
         );
         await fixture.seedContractWithSchedules(
           principal: 2000,
@@ -1713,7 +1877,7 @@ BEGIN SELECT RAISE(ABORT, 'repayment write failed'); END
         id: 'credit-1',
         name: 'Credit',
         type: ledger.AccountType.liability,
-        balance: const Money(minorUnits: 5000),
+        balance: const Money(minorUnits: 5000, currency: Currency.cny),
       );
       await fixture.seedBill(
         status: credit.BillStatus.open,
@@ -1788,14 +1952,15 @@ credit.BillRepaymentAllocation _allocation({
   int interest = 0,
   int fee = 0,
   int discount = 0,
+  Currency currency = Currency.cny,
 }) {
   return credit.BillRepaymentAllocation(
     billItemId: billItemId,
     allocated: credit.RepaymentAmountDto(
-      principal: Money(minorUnits: principal),
-      interest: Money(minorUnits: interest),
-      fee: Money(minorUnits: fee),
-      discount: Money(minorUnits: discount),
+      principal: Money(minorUnits: principal, currency: currency),
+      interest: Money(minorUnits: interest, currency: currency),
+      fee: Money(minorUnits: fee, currency: currency),
+      discount: Money(minorUnits: discount, currency: currency),
     ),
   );
 }
@@ -1807,15 +1972,16 @@ credit.RepaymentAmountDto _amount({
   int discount = 0,
 }) {
   return credit.RepaymentAmountDto(
-    principal: Money(minorUnits: principal),
-    interest: Money(minorUnits: interest),
-    fee: Money(minorUnits: fee),
-    discount: Money(minorUnits: discount),
+    principal: Money(minorUnits: principal, currency: Currency.cny),
+    interest: Money(minorUnits: interest, currency: Currency.cny),
+    fee: Money(minorUnits: fee, currency: Currency.cny),
+    discount: Money(minorUnits: discount, currency: Currency.cny),
   );
 }
 
-credit.RepaymentTransactionInfo _transactionInfo() {
+credit.RepaymentTransactionInfo _transactionInfo({BookingRates? bookingRates}) {
   return credit.RepaymentTransactionInfo(
+    bookingRates: bookingRates ?? testBookingRates(),
     paidFromAccountId: 'cash-1',
     occurredAt: DateTime(2026, 7, 1),
   );
@@ -1827,10 +1993,11 @@ ledger_query.TransactionReadModel _transactionDetail({
 }) {
   return ledger_query.TransactionReadModel.fromTransaction(
     transaction: ledger_query.Transaction(
+      bookingRates: testBookingRates(),
       id: transactionId,
       businessPurpose: ledger_query.BusinessPurpose.debtRepayment,
       occurredAt: occurredAt,
-      primaryAmount: const Money(minorUnits: 1050),
+      primaryAmount: const Money(minorUnits: 1050, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: ledger_query.SourceKind.manual,
@@ -1933,12 +2100,14 @@ class _Fixture {
     required credit.BillStatus status,
     required credit.BillItemType itemType,
     required int expectedPrincipal,
+    Currency currency = Currency.cny,
   }) async {
     final installment = itemType == credit.BillItemType.installment
         ? await seedInstallmentContract(expectedPrincipal: expectedPrincipal)
         : null;
     await seedBillItems(
       status: status,
+      currency: currency,
       items: [
         _BillItemSeed(
           id: 'bill-item-1',
@@ -1954,13 +2123,16 @@ class _Fixture {
   Future<void> seedBillItems({
     required credit.BillStatus status,
     required List<_BillItemSeed> items,
+    Currency currency = Currency.cny,
   }) async {
+    await seedCurrencyAccount(database, 'credit-1', currency: currency);
     final bill = Bill(
       id: 'bill-1',
       accountId: 'credit-1',
       period: credit.BillPeriod.fromInt(202606),
       status: status,
       items: const [],
+      currency: Currency.cny,
     );
     await bills.saveBill(bill);
     await bills.replaceBillItems('bill-1', [
@@ -1972,9 +2144,15 @@ class _Fixture {
           contractId: item.contractId,
           scheduleId: item.scheduleId,
           repaymentDate: DateTime(2026, 6, 25),
-          expectedPrincipal: Money(minorUnits: item.expectedPrincipal),
-          expectedInterest: Money(minorUnits: item.expectedInterest),
-          expectedFee: Money.zero(),
+          expectedPrincipal: Money(
+            minorUnits: item.expectedPrincipal,
+            currency: currency,
+          ),
+          expectedInterest: Money(
+            minorUnits: item.expectedInterest,
+            currency: currency,
+          ),
+          expectedFee: Money.zero(currency),
           status: credit.BillItemStatus.pending,
         ),
     ]);
@@ -1983,15 +2161,19 @@ class _Fixture {
   Future<({String contractId, String scheduleId})> seedInstallmentContract({
     required int expectedPrincipal,
   }) async {
+    await seedCurrencyAccount(database, 'credit-1');
     final contractId = ids.newId();
     final schedule = credit.InstallmentSchedule(
       id: ids.newId(),
       contractId: contractId,
       periodNo: 1,
       expectedRepaymentDate: DateTime(2026, 6, 25),
-      expectedPrincipal: Money(minorUnits: expectedPrincipal),
-      expectedInterest: Money.zero(),
-      expectedFee: Money.zero(),
+      expectedPrincipal: Money(
+        minorUnits: expectedPrincipal,
+        currency: Currency.cny,
+      ),
+      expectedInterest: Money.zero(Currency.cny),
+      expectedFee: Money.zero(Currency.cny),
       status: credit.InstallmentScheduleStatus.pending,
       createdAt: DateTime(2026, 6, 1),
     );
@@ -2001,7 +2183,7 @@ class _Fixture {
         liabilityAccountId: 'credit-1',
         installmentType: credit.InstallmentType.disbursement,
         sourceRefId: 'borrow-tx',
-        principal: Money(minorUnits: expectedPrincipal),
+        principal: Money(minorUnits: expectedPrincipal, currency: Currency.cny),
         borrowingDate: DateTime(2026, 6, 1),
         status: credit.InstallmentContractStatus.active,
         createdAt: DateTime(2026, 6, 1),
@@ -2013,6 +2195,7 @@ class _Fixture {
           method: credit.InstallmentRepaymentMethod.equalPrincipal,
           accrual: credit.InterestAccrualMethod.monthly,
           feeMinor: 0,
+          currency: Currency.cny,
         ),
         schedules: [schedule],
       ),
@@ -2024,6 +2207,7 @@ class _Fixture {
     required int principal,
     required List<int> schedulePrincipals,
   }) async {
+    await seedCurrencyAccount(database, 'credit-1');
     final firstDate = DateTime(2026, 7, 25);
     final contractId = ids.newId();
     final schedules = [
@@ -2037,9 +2221,12 @@ class _Fixture {
             firstDate.month + index,
             firstDate.day,
           ),
-          expectedPrincipal: Money(minorUnits: schedulePrincipals[index]),
-          expectedInterest: Money.zero(),
-          expectedFee: Money.zero(),
+          expectedPrincipal: Money(
+            minorUnits: schedulePrincipals[index],
+            currency: Currency.cny,
+          ),
+          expectedInterest: Money.zero(Currency.cny),
+          expectedFee: Money.zero(Currency.cny),
           status: credit.InstallmentScheduleStatus.pending,
           createdAt: DateTime(2026, 6, 1),
         ),
@@ -2050,7 +2237,7 @@ class _Fixture {
         liabilityAccountId: 'credit-1',
         installmentType: credit.InstallmentType.disbursement,
         sourceRefId: 'borrow-tx',
-        principal: Money(minorUnits: principal),
+        principal: Money(minorUnits: principal, currency: Currency.cny),
         borrowingDate: DateTime(2026, 6, 25),
         status: credit.InstallmentContractStatus.active,
         createdAt: DateTime(2026, 6, 1),
@@ -2066,6 +2253,7 @@ class _Fixture {
           method: credit.InstallmentRepaymentMethod.equalPrincipal,
           accrual: credit.InterestAccrualMethod.monthly,
           feeMinor: 0,
+          currency: Currency.cny,
         ),
         schedules: schedules,
       ),
@@ -2210,7 +2398,13 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
   @override
   Future<CreditLedgerAccountSnapshot?> findAccount(String accountId) async {
     final account = await _accountQuery.findAccountById(accountId);
-    if (account == null) return null;
+    if (account == null) {
+      return CreditLedgerAccountSnapshot(
+        id: accountId,
+        balance: Money.zero(Currency.cny),
+        isArchived: false,
+      );
+    }
     return CreditLedgerAccountSnapshot(
       id: account.id,
       balance: account.balance,
@@ -2224,6 +2418,7 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _posting.createRepayment(
       ledger.CreateRepaymentCommand(
+        bookingRates: command.bookingRates,
         principal: command.amount.principal,
         interest: _positiveOrNull(command.amount.interest),
         fee: _positiveOrNull(command.amount.fee),
@@ -2251,6 +2446,7 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
     final amount = command.amount;
     final result = await _edit.editRepayment(
       ledger.EditRepaymentCommand(
+        bookingRates: command.bookingRates,
         transactionId: command.transactionId,
         principal: amount?.principal,
         interest: amount == null

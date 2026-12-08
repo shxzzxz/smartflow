@@ -32,3 +32,5 @@ export 'transaction/query/transaction_scope.dart';
 
 export '../../domain/ledger/entity/book.dart';
 export 'book/query/book_query_service.dart';
+
+export 'configuration/query/ledger_configuration_query.dart';

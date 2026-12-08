@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import '../../import_models.dart';
 import '../../port/import_file_reader.dart';
 import '../../port/import_source_parser.dart';
@@ -9,6 +10,7 @@ import 'jd_file_type.dart';
 /// Deterministic, side-effect-free parser for a JD Mall transaction CSV.
 class JdImportParser implements ImportSourceParser {
   const JdImportParser({
+    required this.bookingRates,
     required ImportFileReader reader,
     JdBillFileHandler fileHandler = const JdBillFileHandler(),
     ImportPlanAssembler assembler = const ImportPlanAssembler(),
@@ -17,6 +19,8 @@ class JdImportParser implements ImportSourceParser {
        _assembler = assembler;
 
   static const fingerprintVersion = jdFingerprintVersion;
+
+  final BookingRates bookingRates;
 
   final ImportFileReader _reader;
   final JdBillFileHandler _fileHandler;
@@ -123,7 +127,7 @@ class JdImportParser implements ImportSourceParser {
       sheet: sheet,
     );
     final executions = ParseUnitPlan([
-      const JdBillParseUnit(),
+      JdBillParseUnit(bookingRates: bookingRates),
     ]).execute({JdFileType.bill.descriptor: fact});
     return _assembler.assemble(
       source: source,

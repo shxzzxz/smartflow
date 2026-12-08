@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/domain/credit/entity/installment_repricing_configuration.dart';
@@ -17,6 +19,7 @@ void main() {
           terms: AmortizingStage(
             dates: IntervalRepaymentDates(firstDate: date(12, 20), count: 1),
             method: InstallmentRepaymentMethod.interestFirst,
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ),
       ],
@@ -117,6 +120,7 @@ void main() {
               intervalMonths: 12,
             ),
             method: InstallmentRepaymentMethod.interestFirst,
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ),
         InstallmentContractStage(
@@ -127,6 +131,7 @@ void main() {
               count: 1,
             ),
             method: InstallmentRepaymentMethod.equalPrincipal,
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ),
       ],
@@ -205,6 +210,7 @@ void main() {
               intervalMonths: 12,
             ),
             method: InstallmentRepaymentMethod.interestFirst,
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ),
       ],

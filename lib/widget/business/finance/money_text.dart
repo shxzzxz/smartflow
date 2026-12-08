@@ -9,6 +9,7 @@ class MoneyText extends StatelessWidget {
     super.key,
     this.style,
     this.showSign = false,
+    this.showCurrency = false,
     this.semantic,
     this.color,
   });
@@ -16,6 +17,7 @@ class MoneyText extends StatelessWidget {
   final Money money;
   final TextStyle? style;
   final bool showSign;
+  final bool showCurrency;
   final MoneySemantic? semantic;
   final Color? color;
 
@@ -37,7 +39,7 @@ class MoneyText extends StatelessWidget {
     final sign = showSign && money.minorUnits > 0 ? '+' : '';
 
     return Text(
-      '$sign${money.format()}',
+      '$sign${money.format()}${showCurrency ? ' ${money.currency.code}' : ''}',
       style:
           style?.copyWith(color: resolvedColor) ??
           DefaultTextStyle.of(context).style.copyWith(color: resolvedColor),

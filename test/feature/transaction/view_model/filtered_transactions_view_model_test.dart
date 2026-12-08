@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'dart:async';
 
@@ -20,6 +23,7 @@ void main() {
     final service = _RecordingBusinessActivityQueryService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         businessActivityQueryServiceProvider.overrideWithValue(service),
@@ -52,6 +56,7 @@ void main() {
     final service = _RecordingBusinessActivityQueryService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         businessActivityQueryServiceProvider.overrideWithValue(service),
@@ -83,6 +88,7 @@ void main() {
     final service = _RecordingBusinessActivityQueryService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         businessActivityQueryServiceProvider.overrideWithValue(service),
@@ -114,6 +120,7 @@ void main() {
     final service = _RecordingBusinessActivityQueryService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         businessActivityQueryServiceProvider.overrideWithValue(service),
@@ -297,16 +304,17 @@ Account _category(String id, String name, {String? parentId}) {
     name: name,
     type: AccountType.expense,
     parentId: parentId,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }
 
 BusinessActivityReadModel _businessActivity(String id) {
   final transaction = TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyExpense,
     occurredAt: DateTime(2026, 10, 1, 12),
-    primaryAmount: const Money(minorUnits: 1234),
+    primaryAmount: const Money(minorUnits: 1234, currency: Currency.cny),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
   );
@@ -370,6 +378,7 @@ class _BatchFixture {
     final service = _RecordingBatchService();
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         bookSelectionTestOverride,
         bookListTestOverride,
         businessActivityQueryServiceProvider.overrideWithValue(query),

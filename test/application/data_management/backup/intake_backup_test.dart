@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/backup_workflow.dart';
 import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
 import 'dart:io';
@@ -48,7 +49,7 @@ void main() {
           }
         }
       });
-      final gateway = DriftBackupGateway(source);
+      final gateway = DriftBackupGateway(source, baseCurrency: Currency.cny);
       final original = await gateway.readSnapshot();
       expect(
         original.rows('import_batches').map((row) => row['source']).toSet(),
@@ -59,6 +60,7 @@ void main() {
       );
       addTearDown(() => directory.delete(recursive: true));
       final service = BackupService(
+        baseCurrency: Currency.cny,
         gateway: gateway,
         transactionRunner: DriftTransactionRunner(source),
       );
@@ -67,8 +69,12 @@ void main() {
 
       final target = createTestDatabase();
       addTearDown(target.close);
-      final targetGateway = DriftBackupGateway(target);
+      final targetGateway = DriftBackupGateway(
+        target,
+        baseCurrency: Currency.cny,
+      );
       final targetService = BackupService(
+        baseCurrency: Currency.cny,
         gateway: targetGateway,
         transactionRunner: DriftTransactionRunner(target),
       );

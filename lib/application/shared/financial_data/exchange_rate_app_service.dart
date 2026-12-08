@@ -1,4 +1,5 @@
 import '../../../core/money/currency.dart';
+import 'cross_rate.dart';
 import 'observation.dart';
 import 'parities.dart';
 export 'parities.dart' show ExchangeQuote;
@@ -21,6 +22,25 @@ class ExchangeRateAppService {
   Future<void>? _active;
 
   Stream<ExchangeQuoteSnapshot> watchLocal() => _store.watch();
+
+  /// A new refund needs a current observation, not a prior transaction's rate.
+  Future<CrossRate?> currentBookingQuote(
+    Currency original,
+    Currency base,
+  ) async {
+    final units = {original, base}..remove(Currency.cny);
+    final observations = original == base
+        ? const <Currency, Observation<ExchangeQuote>>{}
+        : await _fetch(units);
+    return referenceRate(
+      original: original,
+      base: base,
+      asOf: DateTime.now(),
+      quotes: {
+        for (final entry in observations.entries) entry.key: ?entry.value.value,
+      },
+    );
+  }
 
   Future<Map<Currency, Observation<ExchangeQuote>>> latestCnyParities(
     Set<Currency> currencies,

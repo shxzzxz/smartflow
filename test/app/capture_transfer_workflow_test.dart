@@ -1,3 +1,4 @@
+import '../helper/ledger_configuration_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,7 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/id/id_generator.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/widget/app_status_banner.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule_catalog.dart';
@@ -70,9 +72,12 @@ void main() {
         id: 'telecom-category',
         name: '充值缴费',
         type: AccountType.expense,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       );
-      final accounts = _AccountQuery([fund]);
+      final accounts = _AccountQuery([
+        _account('usd-fund', fund.name, currency: Currency.usd),
+        fund,
+      ]);
       final categories = _CategoryQuery([CategoryNode(account: category)]);
       final catalog = RecognitionRuleCatalog(
         rules: [
@@ -91,6 +96,7 @@ void main() {
       final posting = _RecordingPostingService();
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           testAppDatabaseOverride(),
           builtinRecognitionRuleCatalogProvider.overrideWithValue(catalog),
           accountQueryServiceProvider.overrideWithValue(accounts),
@@ -177,7 +183,7 @@ void main() {
       expect(saved.categoryAllocations.single.accountId, category.id);
       expect(saved.settlementAllocations.single.accountId, fund.id);
       expect(saved.note, note);
-      expect(saved.amount, Money.parse('18.00'));
+      expect(saved.amount, Money.parse('18.00', currency: Currency.cny));
       expect(find.text('识别虚构截图'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -201,6 +207,8 @@ void main() {
         final source = _account('fund', '零钱通');
         final destination = _account('bank', '建设银行储蓄卡');
         final accounts = _AccountQuery([
+          _account('usd-source', source.name, currency: Currency.usd),
+          _account('usd-bank', destination.name, currency: Currency.usd),
           // The bank's credit account must not win a fund-account suggestion.
           _account('credit', '建设银行信用卡', profile: AccountProfileKind.credit),
           _account('change', '零钱'),
@@ -212,6 +220,7 @@ void main() {
         final posting = _RecordingPostingService();
         final container = ProviderContainer(
           overrides: [
+            testLedgerConfigurationOverride(),
             testAppDatabaseOverride(),
             builtinRecognitionRuleCatalogProvider.overrideWithValue(
               RecognitionRuleCatalog(rules: const []),
@@ -302,12 +311,13 @@ void main() {
         expect(posting.commands, isEmpty);
 
         if (!completed) {
-          expect(find.text('转出账户为空'), findsOneWidget);
+          final selectAccount = find.text('选择账户');
+          expect(selectAccount, findsOneWidget);
           await tester.tap(find.text('完成'));
           await tester.pumpAndSettle();
           expect(find.text('请选择转出账户'), findsOneWidget);
           expect(posting.commands, isEmpty);
-          await tester.tap(find.text('转出账户'));
+          await tester.tap(selectAccount);
           await tester.pumpAndSettle();
           await tester.tap(find.text('零钱通'));
           await tester.pumpAndSettle();
@@ -319,7 +329,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(posting.commands, hasLength(1));
         final saved = posting.commands.single;
-        expect(saved.amount, Money.parse('400.25'));
+        expect(saved.amount, Money.parse('400.25', currency: Currency.cny));
         expect(saved.occurredAt, completed ? _transferTime : _captureTime);
         expect(saved.note, '虚构转账备注');
         expect(saved.outgoingAllocations.single.accountId, source.id);
@@ -380,13 +390,14 @@ Account _account(
   String id,
   String name, {
   AccountProfileKind profile = AccountProfileKind.fund,
+  Currency currency = Currency.cny,
 }) => Account(
   id: id,
   name: name,
   type: profile.accountType,
   subtype: profile.accountSubtype,
   profileKey: profile.key,
-  balance: Money.zero(),
+  balance: Money.zero(currency),
 );
 
 class _AccountQuery implements AccountQueryService {

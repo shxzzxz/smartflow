@@ -239,7 +239,8 @@ class InstallmentQueryServiceImpl implements InstallmentQueryService {
       final scheduleId = fact.scheduleId;
       if (scheduleId == null || !scheduleIds.contains(scheduleId)) continue;
       allocatedByScheduleId[scheduleId] =
-          (allocatedByScheduleId[scheduleId] ?? RepaymentAmountBreakdown.zero) +
+          (allocatedByScheduleId[scheduleId] ??
+              RepaymentAmountBreakdown.zeroFor(contract.principal.currency)) +
           fact.allocated;
     }
     final progress = _repaymentProgress.project(

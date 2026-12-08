@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
@@ -25,6 +26,7 @@ void main() {
           _billItem(id: 'item-1', principalMinor: 1000),
           _billItem(id: 'item-2', principalMinor: 500, scheduleId: 'schedule'),
         ],
+        currency: Currency.cny,
       );
 
       final result = bill.applyAllocations({
@@ -236,11 +238,17 @@ void main() {
             revisions: const [
               InstallmentScheduleRevision(
                 periodNo: 1,
-                expectedPrincipal: Money(minorUnits: 600),
+                expectedPrincipal: Money(
+                  minorUnits: 600,
+                  currency: Currency.cny,
+                ),
               ),
               InstallmentScheduleRevision(
                 periodNo: 99,
-                expectedPrincipal: Money(minorUnits: 400),
+                expectedPrincipal: Money(
+                  minorUnits: 400,
+                  currency: Currency.cny,
+                ),
               ),
             ],
           ),
@@ -252,7 +260,10 @@ void main() {
             ),
           ),
         );
-        expect(schedules.first.expectedPrincipal, const Money(minorUnits: 500));
+        expect(
+          schedules.first.expectedPrincipal,
+          const Money(minorUnits: 500, currency: Currency.cny),
+        );
       },
     );
 
@@ -306,9 +317,12 @@ BillItem _billItem({
     contractId: scheduleId == null ? null : 'contract',
     scheduleId: scheduleId,
     repaymentDate: DateTime(2026, 7, 20),
-    expectedPrincipal: Money(minorUnits: principalMinor),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
+    expectedPrincipal: Money(
+      minorUnits: principalMinor,
+      currency: Currency.cny,
+    ),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
     status: BillItemStatus.pending,
   );
 }
@@ -327,7 +341,7 @@ InstallmentContract _contract({
     liabilityAccountId: 'credit',
     installmentType: installmentType,
     sourceRefId: sourceRefId,
-    principal: const Money(minorUnits: 1000),
+    principal: const Money(minorUnits: 1000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 1),
     status: status,
     note: note,
@@ -343,6 +357,7 @@ InstallmentContract _contract({
       ratePpm: interestRatePpm,
       accrual: InterestAccrualMethod.monthly,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }
@@ -358,9 +373,9 @@ InstallmentSchedule _schedule({
     contractId: contractId,
     periodNo: periodNo ?? (id == 's1' ? 1 : 2),
     expectedRepaymentDate: DateTime(2026, id == 's1' ? 2 : 3, 1),
-    expectedPrincipal: const Money(minorUnits: 500),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
+    expectedPrincipal: const Money(minorUnits: 500, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
     status: status,
     createdAt: DateTime(2026, 1, 1),
   );
@@ -383,4 +398,5 @@ InstallmentContractTerms _terms({
   ratePeriod: ratePeriod,
   ratePpm: ratePpm,
   feeMinor: feeMinor,
+  currency: Currency.cny,
 );

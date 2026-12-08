@@ -1,3 +1,5 @@
+import '../core/money/booking_rates.dart';
+import 'ledger_configuration_provider.dart';
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -220,22 +222,34 @@ ImportFileReader jdFileReader(Ref ref) {
 
 @Riverpod(keepAlive: true)
 YimuImportParser yimuImportParser(Ref ref) {
-  return YimuImportParser(reader: ref.watch(yimuFileReaderProvider));
+  return YimuImportParser(
+    bookingRates: BookingRates.baseOnly(ref.watch(ledgerBaseCurrencyProvider)),
+    reader: ref.watch(yimuFileReaderProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
 AlipayImportParser alipayImportParser(Ref ref) {
-  return AlipayImportParser(reader: ref.watch(alipayFileReaderProvider));
+  return AlipayImportParser(
+    bookingRates: BookingRates.baseOnly(ref.watch(ledgerBaseCurrencyProvider)),
+    reader: ref.watch(alipayFileReaderProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
 WechatImportParser wechatImportParser(Ref ref) {
-  return WechatImportParser(reader: ref.watch(wechatFileReaderProvider));
+  return WechatImportParser(
+    bookingRates: BookingRates.baseOnly(ref.watch(ledgerBaseCurrencyProvider)),
+    reader: ref.watch(wechatFileReaderProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
 JdImportParser jdImportParser(Ref ref) {
-  return JdImportParser(reader: ref.watch(jdFileReaderProvider));
+  return JdImportParser(
+    bookingRates: BookingRates.baseOnly(ref.watch(ledgerBaseCurrencyProvider)),
+    reader: ref.watch(jdFileReaderProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
@@ -262,6 +276,7 @@ ImportBatchRepository importBatchRepository(Ref ref) {
 @Riverpod(keepAlive: true)
 ImportLedgerPort importLedgerPort(Ref ref) {
   return LedgerImportPort(
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
     posting: ref.watch(transactionPostingAppServiceProvider),
     editing: ref.watch(transactionEditAppServiceProvider),
     transactions: ref.watch(transactionQueryServiceProvider),
@@ -277,6 +292,7 @@ ImportLedgerPort importLedgerPort(Ref ref) {
 @Riverpod(keepAlive: true)
 ImportWorkflowAppService importWorkflowAppService(Ref ref) {
   return ImportWorkflowAppServiceImpl(
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
     loadRules: ref.watch(recognitionRulesAppServiceProvider).loadCatalog,
     mappings: ref.watch(importMappingRepositoryProvider),
     batches: ref.watch(importBatchRepositoryProvider),
@@ -366,7 +382,10 @@ AccountRepository accountRepository(Ref ref) {
 
 @Riverpod(keepAlive: true)
 BudgetRepository budgetRepository(Ref ref) {
-  return DriftBudgetRepository(ref.watch(appDatabaseProvider));
+  return DriftBudgetRepository(
+    ref.watch(appDatabaseProvider),
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
@@ -386,7 +405,10 @@ BudgetAppService budgetAppService(Ref ref) {
 
 @Riverpod(keepAlive: true)
 BudgetQueryService budgetQueryService(Ref ref) {
-  return BudgetQueryServiceImpl(ref.watch(budgetQuerySourceProvider));
+  return BudgetQueryServiceImpl(
+    ref.watch(budgetQuerySourceProvider),
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
@@ -403,12 +425,18 @@ AccountQueryService accountQueryService(Ref ref) {
 
 @Riverpod(keepAlive: true)
 DriftPostingRepository ledgerRepository(Ref ref) {
-  return DriftPostingRepository(ref.watch(appDatabaseProvider));
+  return DriftPostingRepository(
+    ref.watch(appDatabaseProvider),
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
 TransactionReadRepository transactionReadRepository(Ref ref) {
-  return DriftTransactionReadRepository(ref.watch(appDatabaseProvider));
+  return DriftTransactionReadRepository(
+    ref.watch(appDatabaseProvider),
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
@@ -441,12 +469,18 @@ CounterpartyApplicationService counterpartyApplicationService(Ref ref) {
 
 @Riverpod(keepAlive: true)
 EntryReadRepository entryReadRepository(Ref ref) {
-  return DriftEntryReadRepository(ref.watch(appDatabaseProvider));
+  return DriftEntryReadRepository(
+    ref.watch(appDatabaseProvider),
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
 TransactionLineReadRepository transactionLineReadRepository(Ref ref) {
-  return DriftTransactionLineReadRepository(ref.watch(appDatabaseProvider));
+  return DriftTransactionLineReadRepository(
+    ref.watch(appDatabaseProvider),
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
@@ -471,7 +505,11 @@ AppSettingsStore appSettingsStore(Ref ref) {
 
 final backupServiceProvider = Provider<BackupService>((ref) {
   return BackupService(
-    gateway: DriftBackupGateway(ref.watch(appDatabaseProvider)),
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
+    gateway: DriftBackupGateway(
+      ref.watch(appDatabaseProvider),
+      baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
+    ),
     transactionRunner: ref.watch(transactionRunnerProvider),
     assets: ref.watch(userBusinessIconStoreProvider),
     appVersion: '0.7.0-dev.2+58',
@@ -576,6 +614,7 @@ AccountReconciliationAppService accountReconciliationAppService(Ref ref) {
 @Riverpod(keepAlive: true)
 CategoryAppService categoryAppService(Ref ref) {
   return CategoryAppServiceImpl(
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
     repository: ref.watch(accountRepositoryProvider),
     transactionRepository: ref.watch(ledgerRepositoryProvider),
     transactionRunner: ref.watch(transactionRunnerProvider),
@@ -593,6 +632,7 @@ CategoryQueryService categoryQueryService(Ref ref) {
 @Riverpod(keepAlive: true)
 TransactionLedgerWriter transactionLedgerWriter(Ref ref) {
   return TransactionLedgerWriter(
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
     bookRepository: ref.watch(bookRepositoryProvider),
     transactionRunner: ref.watch(transactionRunnerProvider),
     transactionRepository: ref.watch(ledgerRepositoryProvider),
@@ -755,6 +795,7 @@ CategoryTransactionMigrationAppService categoryTransactionMigrationAppService(
 @Riverpod(keepAlive: true)
 TransactionQueryService transactionQueryService(Ref ref) {
   return TransactionQueryServiceImpl(
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
     transactionRead: ref.watch(transactionReadRepositoryProvider),
     entryRead: ref.watch(entryReadRepositoryProvider),
     lineRead: ref.watch(transactionLineReadRepositoryProvider),
@@ -863,6 +904,7 @@ TransactionDetailQuery transactionDetailQuery(Ref ref) {
 @Riverpod(keepAlive: true)
 FinancialMetricsService financialMetricsService(Ref ref) {
   return FinancialMetricsServiceImpl(
+    baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
     metricsSource: ref.watch(ledgerMetricsSourceProvider),
     accountQuery: ref.watch(accountQueryServiceProvider),
     tagRepository: ref.watch(transactionTagRepositoryProvider),
@@ -897,9 +939,11 @@ AssetViewAccountAppService assetViewAccountAppService(Ref ref) =>
 @Riverpod(keepAlive: true)
 AssetViewQueryService assetViewQueryService(Ref ref) =>
     AssetViewQueryServiceImpl(
+      baseCurrency: ref.watch(ledgerBaseCurrencyProvider),
       views: ref.watch(_assetViewStorageProvider),
       metrics: LedgerAssetViewMetricsSource(
-        ref.watch(financialMetricsServiceProvider),
+        ref.watch(accountQueryServiceProvider),
+        ref.watch(exchangeRateAppServiceProvider),
       ),
     );
 
@@ -935,6 +979,7 @@ CreditBillSourceRepository creditBillSourceRepository(Ref ref) {
 CreditAccountAppService creditAccountAppService(Ref ref) {
   return CreditAccountAppServiceImpl(
     ledger: ref.watch(creditAccountLedgerPortProvider),
+    ledgerForCurrency: ref.watch(creditLedgerPortProvider),
     creditAccounts: ref.watch(creditAccountRepositoryProvider),
     bills: ref.watch(billRepositoryProvider),
     installments: ref.watch(installmentRepositoryProvider),

@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'dart:async';
 
@@ -8,7 +10,11 @@ import 'package:smartflow/application/credit/credit_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
+import 'package:smartflow/application/shared/financial_data/exchange_rate_app_service.dart';
+import 'package:smartflow/domain/shared/financial_data/data_provider.dart';
 import 'package:smartflow/core/error/app_exception.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
@@ -19,6 +25,7 @@ import 'package:smartflow/feature/amortization/presentation/amortization_configu
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/feature/shared/provider/counterparty_providers.dart';
 import 'package:smartflow/feature/shared/provider/tag_providers.dart';
+import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/transaction/presentation/transaction_form_presentation.dart';
 import 'package:smartflow/feature/transaction/presentation/transaction_form_prefill.dart';
@@ -32,6 +39,330 @@ import '../../../helper/fake_advance_case_repository.dart';
 
 void main() {
   group('TransactionFormViewModel', () {
+    for (final (mode, hasAmount) in [
+      for (final mode in [
+        TransactionFormMode.expense,
+        TransactionFormMode.income,
+        TransactionFormMode.transfer,
+      ])
+        for (final hasAmount in [true, false]) (mode, hasAmount),
+    ]) {
+      test(
+        'screenshot $mode keeps CNY account options and rejects a USD selection hasAmount=$hasAmount',
+        () async {
+          final service = _FakeAdvanceOrchestrationAppService();
+          final posting = _FakeTransactionPostingAppService();
+          final container = _container(
+            advanceOrchestrationService: service,
+            postingService: posting,
+            settlementAccounts: [
+              _account('usd', currency: Currency.usd),
+              _account('cash'),
+              _account('bank'),
+            ],
+            expenseTree: [
+              CategoryNode(
+                account: _account('food', type: AccountType.expense),
+              ),
+            ],
+            incomeTree: [
+              CategoryNode(
+                account: _account('salary', type: AccountType.income),
+              ),
+            ],
+          );
+          final prefill = TransactionFormPrefill(
+            amount: hasAmount
+                ? Money.parse('10', currency: Currency.cny)
+                : null,
+            occurredAt: DateTime(2026, 12, 7),
+            note: '',
+            reviewMessage: '',
+            settlementAccountId: 'cash',
+            fromAccountId: 'cash',
+            toAccountId: 'bank',
+            categoryId: mode == TransactionFormMode.income ? 'salary' : 'food',
+          );
+          final provider = transactionFormViewModelProvider(
+            prefill: prefill,
+            initialMode: mode,
+          );
+          final subscription = container.listen(provider, (_, _) {});
+          addTearDown(subscription.close);
+          final model = container.read(provider.notifier);
+          expect(
+            container
+                .read(provider)
+                .requireValue!
+                .settlementAccounts
+                .map((account) => account.id),
+            ['cash', 'bank'],
+          );
+          if (mode == TransactionFormMode.expense) {
+            model.setFromAccountId('usd');
+          } else {
+            model.setToAccountId('usd');
+          }
+          model.setBookingRate(Currency.usd, BookingRates.decodeRate('7'));
+          expect(
+            await model.submit(amountText: '10.00', noteText: ''),
+            isA<SubmitFailure>(),
+          );
+          expect(service.createSceneCommands, isEmpty);
+          expect(posting.incomeCommands, isEmpty);
+          expect(posting.transferCommands, isEmpty);
+          if (mode == TransactionFormMode.expense) {
+            model.setFromAccountId('cash');
+          } else {
+            model.setToAccountId(
+              mode == TransactionFormMode.transfer ? 'bank' : 'cash',
+            );
+          }
+          container.invalidate(transactionAccountOptionsProvider);
+          await container.pump();
+          expect(
+            container
+                .read(provider)
+                .requireValue!
+                .settlementAccounts
+                .map((account) => account.balance.currency),
+            everyElement(Currency.cny),
+          );
+          expect(
+            await model.submit(amountText: '10.00', noteText: ''),
+            isA<SubmitSuccess>(),
+          );
+          final amount = switch (mode) {
+            TransactionFormMode.expense =>
+              service.createSceneCommands.single.amount,
+            TransactionFormMode.income => posting.incomeCommands.single.amount,
+            _ => posting.transferCommands.single.amount,
+          };
+          expect(amount, Money.parse('10', currency: Currency.cny));
+        },
+      );
+    }
+
+    test('screenshot allocated entry rejects foreign amounts', () async {
+      final service = _FakeAdvanceOrchestrationAppService();
+      final container = _container(
+        advanceOrchestrationService: service,
+        settlementAccounts: [_account('cash')],
+        expenseTree: [
+          CategoryNode(account: _account('food', type: AccountType.expense)),
+        ],
+      );
+      final provider = transactionFormViewModelProvider(
+        prefill: TransactionFormPrefill(
+          amount: Money.parse('10', currency: Currency.cny),
+          occurredAt: DateTime(2026, 12, 7),
+          note: '',
+          reviewMessage: '',
+          settlementAccountId: 'cash',
+          categoryId: 'food',
+        ),
+      );
+      final subscription = container.listen(provider, (_, _) {});
+      addTearDown(subscription.close);
+      final model = container.read(provider.notifier);
+      model.useAllocatedEntry(Money.parse('10', currency: Currency.usd));
+      model.setBookingRate(Currency.usd, BookingRates.decodeRate('7'));
+      expect(
+        await model.submit(amountText: '10', noteText: ''),
+        isA<SubmitFailure>(),
+      );
+      expect(service.createSceneCommands, isEmpty);
+    });
+
+    test(
+      'quote refresh preserves confirmation until the user adopts the reference',
+      () async {
+        final quotes = StreamController<ExchangeQuoteSnapshot>();
+        addTearDown(quotes.close);
+        final advance = _FakeAdvanceOrchestrationAppService();
+        final container = _container(
+          bookingQuotes: quotes.stream,
+          settlementAccounts: [
+            _account('usd', currency: Currency.usd),
+            _account('cny'),
+          ],
+          advanceOrchestrationService: advance,
+        );
+        final subscription = container.listen(_provider(), (_, _) {});
+        addTearDown(subscription.close);
+        final model = container.read(_provider().notifier);
+        model.setFromAccountId('usd');
+        await model.setExpenseCategory(rootId: 'food', categoryId: 'food');
+        await container.pump();
+        void quote(int rate) => quotes.add((
+          checkedAt: DateTime(2026),
+          quotes: {
+            Currency.usd: (
+              currency: Currency.usd,
+              date: DateTime(2026),
+              source: DataProvider.safe,
+              cnyPerUnit: BookingRates.decodeRate('$rate'),
+            ),
+          },
+        ));
+        quote(7);
+        await container.pump();
+        model.setBookingRate(Currency.usd, BookingRates.decodeRate('36/5'));
+        quote(8);
+        await container.pump();
+        expect(
+          await model.submit(amountText: '100', noteText: ''),
+          isA<SubmitSuccess>(),
+        );
+        expect(
+          advance.createSceneCommands.last.bookingRates.rateFor(Currency.usd),
+          BookingRates.decodeRate('36/5'),
+        );
+        model.setBookingRate(Currency.usd, null);
+        expect(
+          await model.submit(amountText: '100', noteText: ''),
+          isA<SubmitSuccess>(),
+        );
+        expect(
+          advance.createSceneCommands.last.bookingRates.rateFor(Currency.usd),
+          BookingRates.decodeRate('8'),
+        );
+        model.setFromAccountId('cny');
+        expect(model.state.requireValue!.rateDraft.confirmed, isEmpty);
+      },
+    );
+    for (final scene in [
+      TransactionExpenseScene.amortization,
+      TransactionExpenseScene.consumptionInstallment,
+      TransactionExpenseScene.reimbursementAccount,
+    ]) {
+      test(
+        'submits $scene in the account currency with a confirmed rate',
+        () async {
+          final installments = _FakeConsumptionInstallmentAppService();
+          final amortization = _FakeAmortizationPlanAppService();
+          final advance = _FakeAdvanceOrchestrationAppService();
+          final cash = _account('cash', currency: Currency.usd);
+          final container = _container(
+            settlementAccounts: [cash],
+            fundAccounts: [cash],
+            liabilityAccounts: [
+              _account(
+                'credit',
+                currency: Currency.usd,
+                type: AccountType.liability,
+                profileKey: AccountProfileKind.credit.key,
+              ),
+            ],
+            advanceReceivableAccounts: [
+              _account(
+                'advance',
+                currency: Currency.usd,
+                profileKey: AccountProfileKind.reimbursement.key,
+              ),
+            ],
+            prepaidExpenseAccounts: [
+              _account(
+                'prepaid',
+                currency: Currency.usd,
+                profileKey: AccountProfileKind.prepaidExpense.key,
+              ),
+            ],
+            installmentService: installments,
+            amortizationService: amortization,
+            advanceOrchestrationService: advance,
+          );
+          final model = container.read(_provider().notifier);
+          model.setExpenseScene(scene);
+          await model.setExpenseCategory(rootId: 'food', categoryId: 'food');
+          model.setAdvanceAccountId('advance');
+          expect(model.state.requireValue!.originalCurrency, Currency.usd);
+          model.setBookingRate(Currency.usd, BookingRates.decodeRate('7'));
+          final outcome = await model.submit(
+            amountText: '10.25',
+            noteText: '',
+            consumptionInstallment: ConsumptionInstallmentConfiguration(
+              borrowingDate: DateTime(2026, 1, 1),
+              stageTerms: InstallmentContractTerms.singleStage(
+                totalPeriods: 2,
+                firstDate: DateTime(2026, 2, 1),
+                lastDate: DateTime(2026, 3, 1),
+                method: InstallmentRepaymentMethod.equalPrincipal,
+                accrual: InterestAccrualMethod.monthly,
+                currency: Currency.cny,
+              ),
+            ),
+          );
+          expect(outcome, isA<SubmitSuccess>());
+          final (amount, rates) = switch (scene) {
+            TransactionExpenseScene.amortization => (
+              amortization.commands.single.total,
+              amortization.commands.single.bookingRates,
+            ),
+            TransactionExpenseScene.consumptionInstallment => (
+              installments.consumptionCommands.single.amount,
+              installments.consumptionCommands.single.bookingRates,
+            ),
+            _ => (
+              advance.createSceneCommands.single.amount,
+              advance.createSceneCommands.single.bookingRates,
+            ),
+          };
+          expect(amount, Money.parse('10.25', currency: Currency.usd));
+          expect(rates.rateFor(Currency.usd), BookingRates.decodeRate('7'));
+        },
+      );
+    }
+
+    for (final scene in [
+      TransactionRelationScene.borrowing,
+      TransactionRelationScene.lending,
+    ]) {
+      test(
+        'submits $scene with original amount and its booking rate',
+        () async {
+          final posting = _FakeTransactionPostingAppService();
+          final container = _container(
+            postingService: posting,
+            fundAccounts: [_account('cash', currency: Currency.usd)],
+            ordinaryReceivableAccounts: [
+              _account('receivable', currency: Currency.usd),
+            ],
+            liabilityAccounts: [
+              _account(
+                'debt',
+                currency: Currency.usd,
+                type: AccountType.liability,
+              ),
+            ],
+          );
+          final model = container.read(_provider().notifier);
+          model
+            ..setRelationScene(scene)
+            ..setFromAccountId('cash')
+            ..setToAccountId('cash')
+            ..setLiabilityAccountId('debt')
+            ..setOrdinaryReceivableAccountId('receivable')
+            ..setBookingRate(Currency.usd, BookingRates.decodeRate('7'));
+          expect(
+            await model.submit(amountText: '12', noteText: ''),
+            isA<SubmitSuccess>(),
+          );
+          final (amount, rates) = scene == TransactionRelationScene.borrowing
+              ? (
+                  posting.borrowingCommands.single.amount,
+                  posting.borrowingCommands.single.bookingRates,
+                )
+              : (
+                  posting.lendingCommands.single.amount,
+                  posting.lendingCommands.single.bookingRates,
+                );
+          expect(amount, Money.parse('12', currency: Currency.usd));
+          expect(rates.rateFor(Currency.usd), BookingRates.decodeRate('7'));
+        },
+      );
+    }
+
     test(
       'missing screenshot amount stays empty until the user completes it',
       () async {
@@ -67,7 +398,10 @@ void main() {
           await model.submit(amountText: '28.50', noteText: '示例图书'),
           isA<SubmitSuccess>(),
         );
-        expect(service.createSceneCommands.single.amount, Money.parse('28.50'));
+        expect(
+          service.createSceneCommands.single.amount,
+          Money.parse('28.50', currency: Currency.cny),
+        );
       },
     );
 
@@ -83,7 +417,7 @@ void main() {
           ],
         );
         final prefill = TransactionFormPrefill(
-          amount: Money.parse('12.35'),
+          amount: Money.parse('12.35', currency: Currency.cny),
           occurredAt: DateTime(2026, 3, 4),
           note: '示例图书',
           reviewMessage: '请核对',
@@ -106,7 +440,10 @@ void main() {
           noteText: '修正后的备注',
         );
         expect(result, isA<SubmitSuccess>());
-        expect(service.createSceneCommands.single.amount, Money.parse('14.00'));
+        expect(
+          service.createSceneCommands.single.amount,
+          Money.parse('14.00', currency: Currency.cny),
+        );
         expect(service.createSceneCommands.single.note, '修正后的备注');
         expect(
           service.createSceneCommands.single.occurredAt,
@@ -124,7 +461,7 @@ void main() {
             settlementAccounts: [_account('cash'), _account('bank')],
           );
           final prefill = TransactionFormPrefill(
-            amount: Money.parse('465.75'),
+            amount: Money.parse('465.75', currency: Currency.cny),
             occurredAt: DateTime(2026, 4, 5),
             note: '',
             reviewMessage: '',
@@ -167,7 +504,7 @@ void main() {
           ],
         );
         final prefill = TransactionFormPrefill(
-          amount: Money.parse('12.35'),
+          amount: Money.parse('12.35', currency: Currency.cny),
           occurredAt: DateTime(2026, 3, 4, 12, 5),
           note: '示例图书',
           reviewMessage: '请核对',
@@ -206,7 +543,7 @@ void main() {
           ],
         );
         final prefill = TransactionFormPrefill(
-          amount: Money.parse('12.35'),
+          amount: Money.parse('12.35', currency: Currency.cny),
           occurredAt: DateTime(2026, 3, 4),
           note: '',
           reviewMessage: '',
@@ -350,6 +687,7 @@ void main() {
 
       final loading = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           ...commonOverrides,
@@ -371,6 +709,7 @@ void main() {
 
       final loaded = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           ...commonOverrides,
@@ -398,6 +737,7 @@ void main() {
 
       final missing = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           bookSelectionTestOverride,
           bookListTestOverride,
           ...commonOverrides,
@@ -425,11 +765,12 @@ void main() {
     test('rejects child transaction types in the generic edit form', () {
       final detail = TransactionReadModel.fromTransaction(
         transaction: Transaction(
+          bookingRates: testBookingRates(),
           id: 'refund',
           parentTransactionId: 'parent',
           businessPurpose: BusinessPurpose.refund,
           occurredAt: DateTime(2026, 7, 23),
-          primaryAmount: const Money(minorUnits: 1000),
+          primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
           isExcludedFromStats: false,
           isExcludedFromBudget: false,
           sourceKind: SourceKind.manual,
@@ -453,10 +794,11 @@ void main() {
     test('loads multi-category and multi-account income in allocated mode', () {
       final detail = TransactionReadModel.fromTransaction(
         transaction: Transaction(
+          bookingRates: testBookingRates(),
           id: 'income-1',
           businessPurpose: BusinessPurpose.dailyIncome,
           occurredAt: DateTime(2026, 1, 2),
-          primaryAmount: const Money(minorUnits: 1000),
+          primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
           isExcludedFromStats: false,
           isExcludedFromBudget: false,
           sourceKind: SourceKind.manual,
@@ -469,7 +811,7 @@ void main() {
             lineNo: 1,
             role: TransactionRole.category,
             accountId: 'salary',
-            amount: Money(minorUnits: 700),
+            amount: Money(minorUnits: 700, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'bonus',
@@ -477,7 +819,7 @@ void main() {
             lineNo: 2,
             role: TransactionRole.category,
             accountId: 'bonus',
-            amount: Money(minorUnits: 300),
+            amount: Money(minorUnits: 300, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'bank',
@@ -485,7 +827,7 @@ void main() {
             lineNo: 3,
             role: TransactionRole.settlementIn,
             accountId: 'bank',
-            amount: Money(minorUnits: 600),
+            amount: Money(minorUnits: 600, currency: Currency.cny),
           ),
           TransactionLine(
             id: 'cash',
@@ -493,7 +835,7 @@ void main() {
             lineNo: 4,
             role: TransactionRole.settlementIn,
             accountId: 'cash',
-            amount: Money(minorUnits: 400),
+            amount: Money(minorUnits: 400, currency: Currency.cny),
           ),
         ],
       );
@@ -554,7 +896,10 @@ void main() {
       expect(container.read(_provider()).requireValue!.submitting, false);
       final command = orchestration.createSceneCommands.single;
       expect(command.target, isA<OrdinaryExpenseSceneTarget>());
-      expect(command.amount, const Money(minorUnits: 1234));
+      expect(
+        command.amount,
+        const Money(minorUnits: 1234, currency: Currency.cny),
+      );
       expect(command.settlementAllocations.single.accountId, 'cash');
       expect(command.categoryAllocations.single.accountId, 'lunch');
       expect(command.occurredAt, DateTime(2026, 1, 2, 8, 30));
@@ -594,29 +939,35 @@ void main() {
           lastDate: DateTime(2027, 1, 1),
           method: InstallmentRepaymentMethod.equalInstallment,
           accrual: InterestAccrualMethod.monthly,
+          currency: Currency.cny,
         );
 
         viewModel
           ..setExpenseScene(TransactionExpenseScene.consumptionInstallment)
           ..setExpenseCategory(rootId: 'food', categoryId: 'food')
-          ..useAllocatedEntry(const Money(minorUnits: 5000))
+          ..useAllocatedEntry(
+            const Money(minorUnits: 5000, currency: Currency.cny),
+          )
           ..setSettlementAllocations(const [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money(minorUnits: 1000),
+              amount: Money(minorUnits: 1000, currency: Currency.cny),
             ),
             AccountAmountAllocation(
               accountId: 'credit',
-              amount: Money(minorUnits: 4000),
+              amount: Money(minorUnits: 4000, currency: Currency.cny),
             ),
           ])
           ..setExcludeStats(true)
           ..setExcludeBudget(true);
 
         final linkedTotal = viewModel.applyConsumptionInstallmentAmount(
-          const Money(minorUnits: 4500),
+          const Money(minorUnits: 4500, currency: Currency.cny),
         );
-        expect(linkedTotal, const Money(minorUnits: 5500));
+        expect(
+          linkedTotal,
+          const Money(minorUnits: 5500, currency: Currency.cny),
+        );
 
         final outcome = await viewModel.submit(
           amountText: '55.00',
@@ -630,7 +981,10 @@ void main() {
         expect(outcome, isA<SubmitSuccess>());
         final command = installmentService.consumptionCommands.single;
         expect(command.liabilityAccountId, 'credit');
-        expect(command.amount, const Money(minorUnits: 5500));
+        expect(
+          command.amount,
+          const Money(minorUnits: 5500, currency: Currency.cny),
+        );
         expect(command.categoryAllocations.single.accountId, 'food');
         expect(
           command.settlementAllocations.map(
@@ -692,7 +1046,10 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       final command = amortizationService.commands.single;
       expect(command.kind, AmortizationKind.prepaidExpense);
-      expect(command.total, const Money(minorUnits: 120000));
+      expect(
+        command.total,
+        const Money(minorUnits: 120000, currency: Currency.cny),
+      );
       expect(command.fundingAllocations.single.accountId, 'cash');
       expect(command.deferralAccountId, 'prepaid');
       expect(command.recognitionAllocations.single.accountId, 'lunch');
@@ -790,7 +1147,9 @@ void main() {
         ..setExpenseScene(TransactionExpenseScene.amortization)
         ..setExpenseCategory(rootId: 'food', categoryId: 'lunch')
         ..setFromAccountId('credit')
-        ..useAllocatedEntry(const Money(minorUnits: 120000));
+        ..useAllocatedEntry(
+          const Money(minorUnits: 120000, currency: Currency.cny),
+        );
 
       final state = container.read(_provider()).requireValue!;
       expect(state.settlementAllocations.single.accountId, 'credit');
@@ -815,25 +1174,27 @@ void main() {
 
         viewModel
           ..setExpenseScene(TransactionExpenseScene.amortization)
-          ..useAllocatedEntry(const Money(minorUnits: 120000))
+          ..useAllocatedEntry(
+            const Money(minorUnits: 120000, currency: Currency.cny),
+          )
           ..setCategoryAllocations(const [
             AccountAmountAllocation(
               accountId: 'rent',
-              amount: Money(minorUnits: 70000),
+              amount: Money(minorUnits: 70000, currency: Currency.cny),
             ),
             AccountAmountAllocation(
               accountId: 'utilities',
-              amount: Money(minorUnits: 50000),
+              amount: Money(minorUnits: 50000, currency: Currency.cny),
             ),
           ])
           ..setSettlementAllocations(const [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money(minorUnits: 30000),
+              amount: Money(minorUnits: 30000, currency: Currency.cny),
             ),
             AccountAmountAllocation(
               accountId: 'bank',
-              amount: Money(minorUnits: 90000),
+              amount: Money(minorUnits: 90000, currency: Currency.cny),
             ),
           ]);
 
@@ -911,131 +1272,152 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       final command = amortizationService.commands.single;
       expect(command.kind, AmortizationKind.deferredIncome);
-      expect(command.total, const Money(minorUnits: 60000));
+      expect(
+        command.total,
+        const Money(minorUnits: 60000, currency: Currency.cny),
+      );
       expect(command.fundingAllocations.single.accountId, 'cash');
       expect(command.deferralAccountId, 'deferred');
       expect(command.recognitionAllocations.single.accountId, 'salary');
       expect(command.initialIsExcludedFromStats, isTrue);
     });
 
-    test(
-      'loads and updates amortization through the transaction form',
-      () async {
-        final amortizationService = _FakeAmortizationPlanAppService();
-        final plan = AmortizationPlan.create(
-          id: 'plan',
-          kind: AmortizationKind.prepaidExpense,
-          deferralAccountId: 'prepaid',
-          fundingAllocations: const [
-            AccountAmountAllocation(
-              accountId: 'cash',
-              amount: Money(minorUnits: 30000),
+    for (final currency in [Currency.cny, Currency.usd]) {
+      test(
+        'loads and updates amortization through the transaction form: $currency',
+        () async {
+          final rates = BookingRates(Currency.cny, {
+            if (currency != Currency.cny)
+              currency: BookingRates.decodeRate('7'),
+          });
+          final amortizationService = _FakeAmortizationPlanAppService();
+          final plan = AmortizationPlan.create(
+            id: 'plan',
+            kind: AmortizationKind.prepaidExpense,
+            deferralAccountId: 'prepaid',
+            fundingAllocations: [
+              AccountAmountAllocation(
+                accountId: 'cash',
+                amount: Money(minorUnits: 30000, currency: currency),
+              ),
+            ],
+            categoryAllocations: [
+              AccountAmountAllocation(
+                accountId: 'lunch',
+                amount: Money(minorUnits: 30000, currency: currency),
+              ),
+            ],
+            originalAmount: Money(minorUnits: 30000, currency: currency),
+            cadenceUnit: AmortizationCadenceUnit.monthly,
+            cadenceInterval: 1,
+            firstRecognitionAt: DateTime(2026, 2, 1),
+            recognitionCount: 3,
+            initialTransactionId: 'initial',
+          );
+          final ownership = TransactionOwnership(
+            ownerType: orchestrationAmortizationOwnerType,
+            ownerId: plan.id,
+          );
+          final initialDetail = TransactionReadModel.fromTransaction(
+            transaction: Transaction(
+              id: 'initial',
+              businessPurpose: BusinessPurpose.transfer,
+              occurredAt: DateTime(2026, 1, 1),
+              primaryAmount: plan.originalAmount,
+              bookingRates: rates,
+              baseAmount: rates.book(plan.originalAmount).baseAmount,
+              note: '旧备注',
+              ownership: ownership,
+              sourceKind: SourceKind.manual,
+              isExcludedFromStats: false,
+              isExcludedFromBudget: false,
             ),
-          ],
-          categoryAllocations: const [
-            AccountAmountAllocation(
-              accountId: 'lunch',
-              amount: Money(minorUnits: 30000),
+          );
+          final periodDetail = TransactionReadModel.fromTransaction(
+            transaction: Transaction(
+              bookingRates: rates,
+              id: 'period',
+              businessPurpose: BusinessPurpose.dailyExpense,
+              occurredAt: DateTime(2026, 2, 1),
+              primaryAmount: Money(minorUnits: 10000, currency: currency),
+              ownership: ownership,
+              sourceKind: SourceKind.auto,
+              isExcludedFromStats: false,
+              isExcludedFromBudget: false,
             ),
-          ],
-          originalAmount: const Money(minorUnits: 30000),
-          cadenceUnit: AmortizationCadenceUnit.monthly,
-          cadenceInterval: 1,
-          firstRecognitionAt: DateTime(2026, 2, 1),
-          recognitionCount: 3,
-          initialTransactionId: 'initial',
-        );
-        final ownership = TransactionOwnership(
-          ownerType: orchestrationAmortizationOwnerType,
-          ownerId: plan.id,
-        );
-        final initialDetail = TransactionReadModel.fromTransaction(
-          transaction: Transaction(
-            id: 'initial',
-            businessPurpose: BusinessPurpose.transfer,
-            occurredAt: DateTime(2026, 1, 1),
-            primaryAmount: plan.originalAmount,
-            note: '旧备注',
-            ownership: ownership,
-            sourceKind: SourceKind.manual,
-            isExcludedFromStats: false,
-            isExcludedFromBudget: false,
-          ),
-        );
-        final periodDetail = TransactionReadModel.fromTransaction(
-          transaction: Transaction(
-            id: 'period',
-            businessPurpose: BusinessPurpose.dailyExpense,
-            occurredAt: DateTime(2026, 2, 1),
-            primaryAmount: const Money(minorUnits: 10000),
-            ownership: ownership,
-            sourceKind: SourceKind.auto,
-            isExcludedFromStats: false,
-            isExcludedFromBudget: false,
-          ),
-        );
-        final cash = _account('cash', profileKey: AccountProfileKind.fund.key);
-        final prepaid = _account(
-          'prepaid',
-          profileKey: AccountProfileKind.prepaidExpense.key,
-        );
-        final lunch = _account('lunch', type: AccountType.expense);
-        final container = _container(
-          editTransactionId: 'period',
-          editDetail: periodDetail,
-          amortizationPlan: plan,
-          amortizationInitialDetail: initialDetail,
-          amortizationService: amortizationService,
-          accountsById: {cash.id: cash, prepaid.id: prepaid, lunch.id: lunch},
-          settlementAccounts: [cash],
-          fundAccounts: [cash],
-          prepaidExpenseAccounts: [prepaid],
-          expenseTree: [
-            CategoryNode(
-              account: _account('food', type: AccountType.expense),
-              children: [lunch],
-            ),
-          ],
-        );
-        final provider = _provider(editTransactionId: 'period');
-        final subscription = container.listen(provider, (_, _) {});
-        addTearDown(subscription.close);
-        await pumpEventQueue();
+          );
+          final cash = _account(
+            'cash',
+            currency: currency,
+            profileKey: AccountProfileKind.fund.key,
+          );
+          final prepaid = _account(
+            'prepaid',
+            currency: currency,
+            profileKey: AccountProfileKind.prepaidExpense.key,
+          );
+          final lunch = _account('lunch', type: AccountType.expense);
+          final container = _container(
+            editTransactionId: 'period',
+            editDetail: periodDetail,
+            amortizationPlan: plan,
+            amortizationInitialDetail: initialDetail,
+            amortizationService: amortizationService,
+            accountsById: {cash.id: cash, prepaid.id: prepaid, lunch.id: lunch},
+            settlementAccounts: [cash],
+            fundAccounts: [cash],
+            prepaidExpenseAccounts: [prepaid],
+            expenseTree: [
+              CategoryNode(
+                account: _account('food', type: AccountType.expense),
+                children: [lunch],
+              ),
+            ],
+          );
+          final provider = _provider(editTransactionId: 'period');
+          final subscription = container.listen(provider, (_, _) {});
+          addTearDown(subscription.close);
+          await pumpEventQueue();
 
-        final state = container.read(provider).requireValue!;
-        expect(state.isAmortization, isTrue);
-        expect(state.mode, TransactionFormMode.expense);
-        expect(state.initialValues.amount, '300');
-        expect(state.initialValues.note, '旧备注');
-        expect(
-          state.initialValues.amortizationConfiguration?.recognitionCount,
-          3,
-        );
-        expect(state.expenseCategoryId, 'lunch');
-        expect(state.expenseRootId, 'food');
-        expect(state.fromAccountId, 'cash');
-        expect(state.amortizationDeferralAccountId, 'prepaid');
+          final state = container.read(provider).requireValue!;
+          expect(state.isAmortization, isTrue);
+          expect(state.mode, TransactionFormMode.expense);
+          expect(state.initialValues.amount, '300');
+          expect(state.initialValues.note, '旧备注');
+          expect(
+            state.initialValues.amortizationConfiguration?.recognitionCount,
+            3,
+          );
+          expect(state.expenseCategoryId, 'lunch');
+          expect(state.expenseRootId, 'food');
+          expect(state.fromAccountId, 'cash');
+          expect(state.amortizationDeferralAccountId, 'prepaid');
 
-        final outcome = await container
-            .read(provider.notifier)
-            .submit(
-              amountText: '300',
-              feeText: '',
-              noteText: '新备注',
-              amortizationConfiguration:
-                  state.initialValues.amortizationConfiguration,
-            );
+          final outcome = await container
+              .read(provider.notifier)
+              .submit(
+                amountText: '300',
+                feeText: '',
+                noteText: '新备注',
+                amortizationConfiguration:
+                    state.initialValues.amortizationConfiguration,
+              );
 
-        expect(outcome, isA<SubmitSuccess>());
-        final command = amortizationService.updates.single;
-        expect(command.planId, plan.id);
-        expect(command.total, plan.originalAmount);
-        expect(command.recognitionAllocations, hasLength(1));
-        expect(command.recognitionAllocations.single.accountId, 'lunch');
-        expect(command.note, isA<PatchSet<String?>>());
-        expect(command.tagIds, isEmpty);
-      },
-    );
+          expect(outcome, isA<SubmitSuccess>());
+          final command = amortizationService.updates.single;
+          expect(command.planId, plan.id);
+          expect(command.total, plan.originalAmount);
+          expect(command.recognitionAllocations, hasLength(1));
+          expect(command.recognitionAllocations.single.accountId, 'lunch');
+          expect(
+            command.bookingRates.rateFor(currency),
+            rates.rateFor(currency),
+          );
+          expect(command.note, isA<PatchSet<String?>>());
+          expect(command.tagIds, isEmpty);
+        },
+      );
+    }
 
     test(
       'uses the current transaction date for an omitted configuration',
@@ -1107,25 +1489,27 @@ void main() {
       viewModel
         ..setExpenseCategory(rootId: 'food', categoryId: 'food')
         ..setFromAccountId('cash')
-        ..useAllocatedEntry(const Money(minorUnits: 1000))
+        ..useAllocatedEntry(
+          const Money(minorUnits: 1000, currency: Currency.cny),
+        )
         ..setCategoryAllocations(const [
           AccountAmountAllocation(
             accountId: 'food',
-            amount: Money(minorUnits: 800),
+            amount: Money(minorUnits: 800, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'travel',
-            amount: Money(minorUnits: 700),
+            amount: Money(minorUnits: 700, currency: Currency.cny),
           ),
         ])
         ..setSettlementAllocations(const [
           AccountAmountAllocation(
             accountId: 'cash',
-            amount: Money(minorUnits: 900),
+            amount: Money(minorUnits: 900, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'bank',
-            amount: Money(minorUnits: 600),
+            amount: Money(minorUnits: 600, currency: Currency.cny),
           ),
         ]);
 
@@ -1133,7 +1517,10 @@ void main() {
 
       expect(outcome, isA<SubmitSuccess>());
       final command = orchestration.createSceneCommands.single;
-      expect(command.amount, const Money(minorUnits: 1500));
+      expect(
+        command.amount,
+        const Money(minorUnits: 1500, currency: Currency.cny),
+      );
       expect(
         command.categoryAllocations.map((item) => item.amount.minorUnits),
         [800, 700],
@@ -1157,17 +1544,17 @@ void main() {
         final viewModel = container.read(_provider().notifier);
 
         viewModel
-          ..useAllocatedEntry(Money.zero())
+          ..useAllocatedEntry(Money.zero(Currency.cny))
           ..setCategoryAllocations(const [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money(minorUnits: 1500),
+              amount: Money(minorUnits: 1500, currency: Currency.cny),
             ),
           ])
           ..setSettlementAllocations(const [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money(minorUnits: 1400),
+              amount: Money(minorUnits: 1400, currency: Currency.cny),
             ),
           ]);
 
@@ -1185,7 +1572,9 @@ void main() {
       viewModel
         ..setExpenseCategory(rootId: 'food', categoryId: 'food')
         ..setFromAccountId('cash')
-        ..useAllocatedEntry(const Money(minorUnits: 1000))
+        ..useAllocatedEntry(
+          const Money(minorUnits: 1000, currency: Currency.cny),
+        )
         ..useNormalEntry();
 
       final state = container.read(_provider()).requireValue!;
@@ -1309,7 +1698,10 @@ void main() {
 
       expect(outcome, isA<SubmitSuccess>());
       final command = orchestration.createSceneCommands.single;
-      expect(command.amount, const Money(minorUnits: 2000));
+      expect(
+        command.amount,
+        const Money(minorUnits: 2000, currency: Currency.cny),
+      );
       expect(command.settlementAllocations.single.accountId, 'cash');
       expect(command.categoryAllocations.single.accountId, 'taxi');
       final target = command.target as ItemizedAdvanceSceneTarget;
@@ -1365,7 +1757,10 @@ void main() {
 
           expect(outcome, isA<SubmitSuccess>());
           final command = orchestration.createSceneCommands.single;
-          expect(command.amount, const Money(minorUnits: 2000));
+          expect(
+            command.amount,
+            const Money(minorUnits: 2000, currency: Currency.cny),
+          );
           switch (scenario.$3) {
             case AdvanceTrackingMode.itemized:
               final target = command.target as ItemizedAdvanceSceneTarget;
@@ -1390,21 +1785,23 @@ void main() {
       final viewModel = container.read(_provider().notifier);
 
       viewModel
-        ..useAllocatedEntry(const Money(minorUnits: 30000))
+        ..useAllocatedEntry(
+          const Money(minorUnits: 30000, currency: Currency.cny),
+        )
         ..setCategoryAllocations(const [
           AccountAmountAllocation(
             accountId: 'food',
-            amount: Money(minorUnits: 12000),
+            amount: Money(minorUnits: 12000, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'travel',
-            amount: Money(minorUnits: 18000),
+            amount: Money(minorUnits: 18000, currency: Currency.cny),
           ),
         ])
         ..setSettlementAllocations(const [
           AccountAmountAllocation(
             accountId: 'cash',
-            amount: Money(minorUnits: 30000),
+            amount: Money(minorUnits: 30000, currency: Currency.cny),
           ),
         ])
         ..setAdvanceAccountId('company')
@@ -1465,21 +1862,23 @@ void main() {
         final viewModel = container.read(_provider().notifier);
 
         viewModel
-          ..useAllocatedEntry(const Money(minorUnits: 10000))
+          ..useAllocatedEntry(
+            const Money(minorUnits: 10000, currency: Currency.cny),
+          )
           ..setCategoryAllocations(const [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money(minorUnits: 4000),
+              amount: Money(minorUnits: 4000, currency: Currency.cny),
             ),
             AccountAmountAllocation(
               accountId: 'travel',
-              amount: Money(minorUnits: 6000),
+              amount: Money(minorUnits: 6000, currency: Currency.cny),
             ),
           ])
           ..setSettlementAllocations(const [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money(minorUnits: 10000),
+              amount: Money(minorUnits: 10000, currency: Currency.cny),
             ),
           ])
           ..setAdvanceAccountId('company')
@@ -1494,8 +1893,8 @@ void main() {
         expect(target.aaPeopleCount, 3);
         expect(target.scenario, AdvanceScenario.aa);
         expect(command.categoryAllocations.map((item) => item.amount), [
-          const Money(minorUnits: 4000),
-          const Money(minorUnits: 6000),
+          const Money(minorUnits: 4000, currency: Currency.cny),
+          const Money(minorUnits: 6000, currency: Currency.cny),
         ]);
       },
     );
@@ -1548,7 +1947,10 @@ void main() {
 
       expect(outcome, isA<SubmitSuccess>());
       final command = posting.incomeCommands.single;
-      expect(command.amount, const Money(minorUnits: 8800));
+      expect(
+        command.amount,
+        const Money(minorUnits: 8800, currency: Currency.cny),
+      );
       expect(command.categoryAllocations.single.accountId, 'salary');
       expect(command.settlementAllocations.single.accountId, 'bank');
       expect(command.isExcludedFromStats, true);
@@ -1566,25 +1968,27 @@ void main() {
         ..setMode(TransactionFormMode.income)
         ..setIncomeCategory(rootId: 'salary', categoryId: 'salary')
         ..setToAccountId('bank')
-        ..useAllocatedEntry(const Money(minorUnits: 1000))
+        ..useAllocatedEntry(
+          const Money(minorUnits: 1000, currency: Currency.cny),
+        )
         ..setCategoryAllocations(const [
           AccountAmountAllocation(
             accountId: 'salary',
-            amount: Money(minorUnits: 800),
+            amount: Money(minorUnits: 800, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'bonus',
-            amount: Money(minorUnits: 700),
+            amount: Money(minorUnits: 700, currency: Currency.cny),
           ),
         ])
         ..setSettlementAllocations(const [
           AccountAmountAllocation(
             accountId: 'bank',
-            amount: Money(minorUnits: 900),
+            amount: Money(minorUnits: 900, currency: Currency.cny),
           ),
           AccountAmountAllocation(
             accountId: 'cash',
-            amount: Money(minorUnits: 600),
+            amount: Money(minorUnits: 600, currency: Currency.cny),
           ),
         ]);
 
@@ -1660,10 +2064,139 @@ void main() {
       final command = posting.transferCommands.single;
       expect(command.outgoingAllocations.single.accountId, 'cash');
       expect(command.incomingAllocations.single.accountId, 'bank');
-      expect(command.feeAmount, const Money(minorUnits: 300));
-      expect(command.discountAmount, const Money(minorUnits: 200));
+      expect(
+        command.feeAmount,
+        const Money(minorUnits: 300, currency: Currency.cny),
+      );
+      expect(
+        command.discountAmount,
+        const Money(minorUnits: 200, currency: Currency.cny),
+      );
       expect(command.counterpartyId, 'cp-ziroom');
     });
+
+    test(
+      'editing a cross-currency transfer restores both principals and historical rates',
+      () {
+        final usd = Money.parse('108', currency: Currency.usd);
+        final eur = Money.parse('100', currency: Currency.eur);
+        final rates = BookingRates(Currency.cny, {
+          Currency.usd: BookingRates.decodeRate('361/54'),
+          Currency.eur: BookingRates.decodeRate('723/100'),
+        });
+        final accounts = [
+          _account('cash', currency: Currency.usd),
+          _account('bank', currency: Currency.eur),
+        ];
+        final lines = [
+          TransactionLine(
+            id: 'transfer-out',
+            transactionId: 'transfer-1',
+            lineNo: 1,
+            role: TransactionRole.settlementOut,
+            accountId: 'cash',
+            amount: usd,
+            baseAmount: Money.parse('722', currency: Currency.cny),
+          ),
+          TransactionLine(
+            id: 'transfer-in',
+            transactionId: 'transfer-1',
+            lineNo: 2,
+            role: TransactionRole.settlementIn,
+            accountId: 'bank',
+            amount: eur,
+            baseAmount: Money.parse('723', currency: Currency.cny),
+          ),
+        ];
+        final container = _container(
+          editTransactionId: 'transfer-1',
+          editDetail: _transferTransactionDetail(
+            overrideLines: lines,
+            primaryAmount: usd,
+            baseAmount: Money.parse('722', currency: Currency.cny),
+            bookingRates: rates,
+          ),
+          accountsById: {for (final account in accounts) account.id: account},
+          settlementAccounts: accounts,
+        );
+        addTearDown(container.dispose);
+
+        final state = container
+            .read(_provider(editTransactionId: 'transfer-1'))
+            .requireValue!;
+        expect(state.initialValues.amount, '108');
+        expect(state.incomingPrincipal, eur);
+        expect(state.originalCurrency, Currency.usd);
+        expect(state.transferCurrency(incoming: true), Currency.eur);
+        expect(
+          state.bookingRates.rateFor(Currency.usd),
+          BookingRates.decodeRate('361/54'),
+        );
+        expect(
+          state.bookingRates.rateFor(Currency.eur),
+          BookingRates.decodeRate('723/100'),
+        );
+      },
+    );
+
+    test(
+      'editing a split transfer keeps both sides and rejects a mismatched principal',
+      () async {
+        final editing = _FakeTransactionEditAppService();
+        final accounts = [
+          for (final id in ['cash', 'cash2', 'bank', 'bank2']) _account(id),
+        ];
+        final lines = [
+          for (final (i, id) in accounts.indexed)
+            TransactionLine(
+              id: 'line-$i',
+              transactionId: 'transfer-1',
+              lineNo: i + 1,
+              role: i < 2
+                  ? TransactionRole.settlementOut
+                  : TransactionRole.settlementIn,
+              accountId: id.id,
+              amount: Money(
+                minorUnits: [700, 1300, 1500, 500][i],
+                currency: Currency.cny,
+              ),
+            ),
+        ];
+        final detail = _transferTransactionDetail(overrideLines: lines);
+        final container = _container(
+          editService: editing,
+          editTransactionId: 'transfer-1',
+          editDetail: detail,
+          accountsById: {for (final a in accounts) a.id: a},
+          settlementAccounts: accounts,
+        );
+        final notifier = container.read(
+          _provider(editTransactionId: 'transfer-1').notifier,
+        );
+        expect(
+          await notifier.submit(amountText: '21', noteText: ''),
+          isA<SubmitFailure>(),
+        );
+        expect(editing.transferCommands, isEmpty);
+        expect(
+          await notifier.submit(amountText: '20', noteText: '备注'),
+          isA<SubmitSuccess>(),
+        );
+        final cmd = editing.transferCommands.single;
+        expect(
+          cmd.outgoingAllocations!.map(
+            (a) => (a.accountId, a.amount.minorUnits),
+          ),
+          [('cash', 700), ('cash2', 1300)],
+        );
+        expect(
+          cmd.incomingAllocations!.map(
+            (a) => (a.accountId, a.amount.minorUnits),
+          ),
+          [('bank', 1500), ('bank2', 500)],
+        );
+      },
+    );
 
     test('loads and clears a transfer fee while editing', () async {
       final editService = _FakeTransactionEditAppService();
@@ -1691,8 +2224,8 @@ void main() {
 
       expect(outcome, isA<SubmitSuccess>());
       final command = editService.transferCommands.single;
-      expect(command.feeAmount, Money.zero());
-      expect(command.discountAmount, Money.zero());
+      expect(command.feeAmount, Money.zero(Currency.cny));
+      expect(command.discountAmount, Money.zero(Currency.cny));
     });
 
     test('sets a transfer fee while editing', () async {
@@ -1712,7 +2245,7 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       expect(
         editService.transferCommands.single.feeAmount,
-        const Money(minorUnits: 500),
+        const Money(minorUnits: 500, currency: Currency.cny),
       );
     });
 
@@ -1888,7 +2421,7 @@ void main() {
       expect(command.settlementAllocations.single.accountId, 'deposit');
       expect(
         command.settlementAllocations.single.amount,
-        const Money(minorUnits: 20000),
+        const Money(minorUnits: 20000, currency: Currency.cny),
       );
     });
 
@@ -1920,7 +2453,10 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       final command = editService.lendingCommands.single;
       expect(command.transactionId, 'lending-1');
-      expect(command.amount, const Money(minorUnits: 5000));
+      expect(
+        command.amount,
+        const Money(minorUnits: 5000, currency: Currency.cny),
+      );
       expect(command.paidFromAccountId, 'cash');
       expect(command.receivableAccountId, 'receivable');
       expect(command.note, isA<PatchSet<String?>>());
@@ -2113,7 +2649,10 @@ void main() {
       final command = orchestration.expenseSceneCommands.single;
       expect(command.target, isA<OrdinaryExpenseSceneTarget>());
       expect(command.transactionId, 'tx-1');
-      expect(command.amount, const Money(minorUnits: 1234));
+      expect(
+        command.amount,
+        const Money(minorUnits: 1234, currency: Currency.cny),
+      );
       expect(command.settlementAllocations!.single.accountId, 'cash');
       expect(command.categoryAllocations!.single.accountId, 'food');
       expect(command.note, isA<PatchSet<String?>>());
@@ -2180,6 +2719,7 @@ TransactionFormViewModelProvider _provider({String? editTransactionId}) {
 }
 
 ProviderContainer _container({
+  Stream<ExchangeQuoteSnapshot>? bookingQuotes,
   TransactionPostingAppService? postingService,
   TransactionEditAppService? editService,
   AdvanceOrchestrationAppService? advanceOrchestrationService,
@@ -2207,8 +2747,12 @@ ProviderContainer _container({
 }) {
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
+      bookingQuotesProvider.overrideWith(
+        (ref) => bookingQuotes ?? Stream.value((checkedAt: null, quotes: {})),
+      ),
       transactionPostingAppServiceProvider.overrideWith(
         (ref) => postingService ?? _FakeTransactionPostingAppService(),
       ),
@@ -2300,6 +2844,7 @@ Account _account(
   String id, {
   AccountType type = AccountType.asset,
   String? profileKey,
+  Currency currency = Currency.cny,
 }) {
   final profile = AccountProfileKind.fromKey(profileKey);
   return Account(
@@ -2308,7 +2853,7 @@ Account _account(
     type: type,
     subtype: profile?.accountSubtype,
     profileKey: profileKey,
-    balance: const Money(minorUnits: 0),
+    balance: Money.zero(currency),
   );
 }
 
@@ -2319,17 +2864,18 @@ Account _receivableAccount(String id) {
     type: AccountType.asset,
     subtype: AccountSubtype.receivable,
     profileKey: AccountProfileKind.receivable.key,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 
 TransactionReadModel _transactionDetail({String? counterpartyId}) {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'tx-1',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 2, 8, 30),
-      primaryAmount: const Money(minorUnits: 1234),
+      primaryAmount: const Money(minorUnits: 1234, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -2344,7 +2890,7 @@ TransactionReadModel _transactionDetail({String? counterpartyId}) {
         lineNo: 1,
         role: TransactionRole.category,
         accountId: 'food',
-        amount: Money(minorUnits: 1234),
+        amount: Money(minorUnits: 1234, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'settlement',
@@ -2352,7 +2898,7 @@ TransactionReadModel _transactionDetail({String? counterpartyId}) {
         lineNo: 2,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 1234),
+        amount: Money(minorUnits: 1234, currency: Currency.cny),
       ),
     ],
   );
@@ -2361,10 +2907,11 @@ TransactionReadModel _transactionDetail({String? counterpartyId}) {
 TransactionReadModel _lendingTransactionDetail() {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'lending-1',
       businessPurpose: BusinessPurpose.lending,
       occurredAt: DateTime(2026, 8, 21),
-      primaryAmount: const Money(minorUnits: 5000),
+      primaryAmount: const Money(minorUnits: 5000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -2377,7 +2924,7 @@ TransactionReadModel _lendingTransactionDetail() {
         lineNo: 1,
         role: TransactionRole.receivable,
         accountId: 'receivable',
-        amount: Money(minorUnits: 5000),
+        amount: Money(minorUnits: 5000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'settlement',
@@ -2385,7 +2932,7 @@ TransactionReadModel _lendingTransactionDetail() {
         lineNo: 2,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 5000),
+        amount: Money(minorUnits: 5000, currency: Currency.cny),
       ),
     ],
   );
@@ -2394,10 +2941,11 @@ TransactionReadModel _lendingTransactionDetail() {
 TransactionReadModel _aaAdvanceDetail() {
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
+      bookingRates: testBookingRates(),
       id: 'aa-1',
       businessPurpose: BusinessPurpose.advance,
       occurredAt: DateTime(2026, 1, 2, 8, 30),
-      primaryAmount: const Money(minorUnits: 1000),
+      primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -2415,7 +2963,7 @@ TransactionReadModel _aaAdvanceDetail() {
         lineNo: 1,
         role: TransactionRole.advanceExpenseCategory,
         accountId: 'food',
-        amount: Money(minorUnits: 1000),
+        amount: Money(minorUnits: 1000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'self-borne',
@@ -2423,7 +2971,7 @@ TransactionReadModel _aaAdvanceDetail() {
         lineNo: 2,
         role: TransactionRole.advanceSelfBorne,
         accountId: 'food',
-        amount: Money(minorUnits: 104),
+        amount: Money(minorUnits: 104, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'receivable',
@@ -2431,7 +2979,7 @@ TransactionReadModel _aaAdvanceDetail() {
         lineNo: 3,
         role: TransactionRole.receivable,
         accountId: 'company',
-        amount: Money(minorUnits: 896),
+        amount: Money(minorUnits: 896, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'settlement',
@@ -2439,54 +2987,63 @@ TransactionReadModel _aaAdvanceDetail() {
         lineNo: 4,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 1000),
+        amount: Money(minorUnits: 1000, currency: Currency.cny),
       ),
     ],
   );
 }
 
-TransactionReadModel _transferTransactionDetail() {
-  const amount = Money(minorUnits: 2000);
-  const fee = Money(minorUnits: 300);
-  const discount = Money(minorUnits: 200);
-  const lines = [
-    TransactionLine(
-      id: 'transfer-out',
-      transactionId: 'transfer-1',
-      lineNo: 1,
-      role: TransactionRole.settlementOut,
-      accountId: 'cash',
-      amount: amount,
-    ),
-    TransactionLine(
-      id: 'transfer-in',
-      transactionId: 'transfer-1',
-      lineNo: 2,
-      role: TransactionRole.settlementIn,
-      accountId: 'bank',
-      amount: amount,
-    ),
-    TransactionLine(
-      id: 'transfer-fee',
-      transactionId: 'transfer-1',
-      lineNo: 3,
-      role: TransactionRole.fee,
-      amount: fee,
-    ),
-    TransactionLine(
-      id: 'transfer-discount',
-      transactionId: 'transfer-1',
-      lineNo: 4,
-      role: TransactionRole.discount,
-      amount: discount,
-    ),
-  ];
+TransactionReadModel _transferTransactionDetail({
+  List<TransactionLine>? overrideLines,
+  Money? primaryAmount,
+  Money? baseAmount,
+  BookingRates? bookingRates,
+}) {
+  const amount = Money(minorUnits: 2000, currency: Currency.cny);
+  const fee = Money(minorUnits: 300, currency: Currency.cny);
+  const discount = Money(minorUnits: 200, currency: Currency.cny);
+  final lines =
+      overrideLines ??
+      const [
+        TransactionLine(
+          id: 'transfer-out',
+          transactionId: 'transfer-1',
+          lineNo: 1,
+          role: TransactionRole.settlementOut,
+          accountId: 'cash',
+          amount: amount,
+        ),
+        TransactionLine(
+          id: 'transfer-in',
+          transactionId: 'transfer-1',
+          lineNo: 2,
+          role: TransactionRole.settlementIn,
+          accountId: 'bank',
+          amount: amount,
+        ),
+        TransactionLine(
+          id: 'transfer-fee',
+          transactionId: 'transfer-1',
+          lineNo: 3,
+          role: TransactionRole.fee,
+          amount: fee,
+        ),
+        TransactionLine(
+          id: 'transfer-discount',
+          transactionId: 'transfer-1',
+          lineNo: 4,
+          role: TransactionRole.discount,
+          amount: discount,
+        ),
+      ];
   return TransactionReadModel.fromTransaction(
     transaction: Transaction(
       id: 'transfer-1',
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 8, 22),
-      primaryAmount: amount,
+      primaryAmount: primaryAmount ?? amount,
+      baseAmount: baseAmount,
+      bookingRates: bookingRates ?? testBookingRates(),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,

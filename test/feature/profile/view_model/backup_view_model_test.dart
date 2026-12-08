@@ -1,3 +1,5 @@
+import '../../../helper/ledger_configuration_override.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 
 import '../../../helper/backup_workflow.dart';
@@ -27,6 +29,7 @@ void main() {
   test('maps infrastructure failures to their stable UI error', () async {
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         testAppDatabaseOverride(),
         backupServiceProvider.overrideWithValue(_unusedService()),
         backupArchivePortProvider.overrideWithValue(_FailingBackupArchive()),
@@ -201,6 +204,7 @@ void main() {
 
 BackupService _unusedService() {
   return BackupService(
+    baseCurrency: Currency.cny,
     gateway: MemoryBackupGateway(createBackupSnapshot()),
     transactionRunner: const DirectTransactionRunner(),
   );
@@ -229,6 +233,7 @@ class _AutomaticFixture {
   final stateStore = _AutomaticStateStore();
   final storage = _AutomaticStorage();
   late final backup = BackupService(
+    baseCurrency: Currency.cny,
     gateway: gateway,
     transactionRunner: const DirectTransactionRunner(),
   );
@@ -240,6 +245,7 @@ class _AutomaticFixture {
   );
   late final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       testAppDatabaseOverride(),
       backupServiceProvider.overrideWithValue(backup),
       automaticBackupServiceProvider.overrideWithValue(service),

@@ -1,4 +1,5 @@
 import '../../../../core/money/money.dart';
+import '../../../../core/money/currency.dart';
 import '../recognized_payment.dart';
 import '../screenshot_scene_information.dart';
 
@@ -424,7 +425,7 @@ Money? parseScreenshotAmount(String? value) {
     value,
   ).replaceAll(RegExp(r'[¥￥,\s]'), '');
   if (!RegExp(r'^[+-]?\d+(\.\d{1,2})?$').hasMatch(normalized)) return null;
-  return Money.tryParse(normalized)?.abs();
+  return Money.tryParse(normalized, currency: Currency.cny)?.abs();
 }
 
 final _datePattern = RegExp(

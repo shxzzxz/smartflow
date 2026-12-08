@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'package:flutter/material.dart';
@@ -86,13 +87,13 @@ AmortizationPlan _plan() {
     deferralAccountId: 'prepaid',
     fundingAllocations: singleAllocation(
       accountId: 'cash',
-      amount: const Money(minorUnits: 30000),
+      amount: const Money(minorUnits: 30000, currency: Currency.cny),
     ),
     categoryAllocations: singleAllocation(
       accountId: 'rent',
-      amount: const Money(minorUnits: 30000),
+      amount: const Money(minorUnits: 30000, currency: Currency.cny),
     ),
-    originalAmount: const Money(minorUnits: 30000),
+    originalAmount: const Money(minorUnits: 30000, currency: Currency.cny),
     cadenceUnit: AmortizationCadenceUnit.monthly,
     cadenceInterval: 1,
     firstRecognitionAt: DateTime(2026, 1, 31),

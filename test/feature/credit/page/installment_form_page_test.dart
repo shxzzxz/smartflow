@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +46,7 @@ void main() {
       );
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           installmentProductAppServiceProvider.overrideWithValue(products),
           accountsForSelectionPurposeProvider.overrideWith(
             (ref, purpose) => Stream.value(
@@ -54,7 +57,7 @@ void main() {
                         name: '信用卡',
                         type: AccountType.liability,
                         profileKey: AccountProfileKind.credit.key,
-                        balance: Money.zero(),
+                        balance: Money.zero(Currency.cny),
                       ),
                     ]
                   : <Account>[],
@@ -122,6 +125,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           accountsForSelectionPurposeProvider.overrideWith(
             (ref, purpose) => Stream.value(switch (purpose) {
               AccountSelectionPurpose.repaymentTarget => [_loanAccount()],
@@ -254,6 +258,7 @@ void main() {
     (tester) async {
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           accountsForSelectionPurposeProvider.overrideWith(
             (ref, purpose) => Stream.value(switch (purpose) {
               AccountSelectionPurpose.repaymentTarget => [_loanAccount()],
@@ -295,7 +300,7 @@ Account _loanAccount() {
     name: '贷款账户',
     type: AccountType.liability,
     profileKey: AccountProfileKind.loan.key,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }
 
@@ -304,6 +309,6 @@ Account _fundAccount() {
     id: 'cash',
     name: '现金',
     type: AccountType.asset,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }

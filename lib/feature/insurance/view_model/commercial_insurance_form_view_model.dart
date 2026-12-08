@@ -1,7 +1,9 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../app/provider.dart';
+import '../../../app/ledger_configuration_provider.dart';
 import '../../../application/insurance/insurance_command_api.dart';
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../core/money/money.dart';
@@ -29,9 +31,11 @@ class CommercialInsuranceFormViewModel
     String? initialInsuredPersonId,
   ) async {
     final query = ref.watch(insuranceCoverageQueryServiceProvider);
+    final baseCurrency = ref.watch(ledgerBaseCurrencyProvider);
     final people = await query.listInsuredPeople();
     if (insuranceId == null) {
       return _initializedState ??= CommercialInsuranceFormState.initial(
+        currency: baseCurrency,
         insuredPeople: people,
         initialInsuredPersonId: initialInsuredPersonId,
         today: DateTime.now(),
@@ -41,6 +45,8 @@ class CommercialInsuranceFormViewModel
     if (detail == null) return null;
     return _initializedState ??= CommercialInsuranceFormState.fromInsurance(
       detail.insurance,
+      currency:
+          detail.insurance.coverageAmount?.amount?.currency ?? baseCurrency,
       insuredPeople: people,
     );
   }
@@ -94,7 +100,10 @@ class CommercialInsuranceFormViewModel
       return _invalid('请至少选择一个被保险人');
     }
 
-    final coverageAmount = _coverageAmount(amountText: coverageAmountText);
+    final coverageAmount = _coverageAmount(
+      amountText: coverageAmountText,
+      currency: current.currency,
+    );
     if (coverageAmount.error != null) {
       return _invalid(coverageAmount.error!);
     }
@@ -146,17 +155,20 @@ class CommercialInsuranceFormViewModel
     }
   }
 
-  _MoneyResult _moneyOrNull(String text) {
+  _MoneyResult _moneyOrNull(String text, Currency currency) {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return const _MoneyResult(money: null);
-    final money = Money.tryParse(trimmed);
+    final money = Money.tryParse(trimmed, currency: currency);
     return money == null
         ? const _MoneyResult.invalid()
         : _MoneyResult(money: money);
   }
 
-  _CoverageAmountResult _coverageAmount({required String amountText}) {
-    final amount = _moneyOrNull(amountText);
+  _CoverageAmountResult _coverageAmount({
+    required String amountText,
+    required Currency currency,
+  }) {
+    final amount = _moneyOrNull(amountText, currency);
     if (amount.invalid) {
       return const _CoverageAmountResult(error: '请输入有效的保额');
     }
@@ -187,6 +199,7 @@ class CommercialInsuranceFormViewModel
 
 class CommercialInsuranceFormState {
   CommercialInsuranceFormState({
+    required this.currency,
     required this.initialValues,
     required this.insuredPeople,
     required this.category,
@@ -199,11 +212,13 @@ class CommercialInsuranceFormState {
   }) : insuredPersonIds = List.unmodifiable(insuredPersonIds);
 
   factory CommercialInsuranceFormState.initial({
+    required Currency currency,
     required List<InsuredPerson> insuredPeople,
     required DateTime today,
     String? initialInsuredPersonId,
   }) {
     return CommercialInsuranceFormState(
+      currency: currency,
       initialValues: const CommercialInsuranceFormInitialValues(),
       insuredPeople: List.unmodifiable(insuredPeople),
       category: CommercialInsuranceCategory.medical,
@@ -215,9 +230,11 @@ class CommercialInsuranceFormState {
 
   factory CommercialInsuranceFormState.fromInsurance(
     CommercialInsurance insurance, {
+    required Currency currency,
     required List<InsuredPerson> insuredPeople,
   }) {
     return CommercialInsuranceFormState(
+      currency: currency,
       id: insurance.id,
       initialValues: CommercialInsuranceFormInitialValues.fromInsurance(
         insurance,
@@ -232,6 +249,7 @@ class CommercialInsuranceFormState {
   }
 
   final String? id;
+  final Currency currency;
   final CommercialInsuranceFormInitialValues initialValues;
   final List<InsuredPerson> insuredPeople;
   final CommercialInsuranceCategory category;
@@ -250,6 +268,7 @@ class CommercialInsuranceFormState {
     bool? submitting,
   }) {
     return CommercialInsuranceFormState(
+      currency: currency,
       id: id,
       initialValues: initialValues,
       insuredPeople: insuredPeople,

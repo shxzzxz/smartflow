@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/money/money.dart';
@@ -41,10 +42,20 @@ class DriftSocialInsuranceRepository implements SocialInsuranceRepository {
               period: row.period,
               contributionBase: row.contributionBaseMinor == null
                   ? null
-                  : Money(minorUnits: row.contributionBaseMinor!),
+                  : Money(
+                      minorUnits: row.contributionBaseMinor!,
+                      currency: Currency.parse(
+                        row.contributionBaseCurrencyCode!,
+                      ),
+                    ),
               contributionAmount: row.contributionAmountMinor == null
                   ? null
-                  : Money(minorUnits: row.contributionAmountMinor!),
+                  : Money(
+                      minorUnits: row.contributionAmountMinor!,
+                      currency: Currency.parse(
+                        row.contributionAmountCurrencyCode!,
+                      ),
+                    ),
               note: row.note,
             ),
           );
@@ -99,8 +110,14 @@ class DriftSocialInsuranceRepository implements SocialInsuranceRepository {
               socialInsuranceId: insurance.id,
               period: record.period,
               contributionBaseMinor: Value(record.contributionBase?.minorUnits),
+              contributionBaseCurrencyCode: Value(
+                record.contributionBase?.currency.code,
+              ),
               contributionAmountMinor: Value(
                 record.contributionAmount?.minorUnits,
+              ),
+              contributionAmountCurrencyCode: Value(
+                record.contributionAmount?.currency.code,
               ),
               note: Value(record.note),
             ),

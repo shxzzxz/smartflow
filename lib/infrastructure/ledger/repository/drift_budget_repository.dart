@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/time/month_key.dart';
 import '../../../domain/ledger/entity/budget.dart';
@@ -7,14 +8,15 @@ import '../../../domain/ledger/port/budget_repository.dart';
 import '../../database/app_database.dart';
 
 class DriftBudgetRepository implements BudgetRepository {
-  const DriftBudgetRepository(this._db);
+  const DriftBudgetRepository(this._db, {required this.baseCurrency});
 
   final AppDatabase _db;
+  final Currency baseCurrency;
 
   @override
   Future<Budget?> findById(String id) async {
     final query = _db.select(_db.budgets)..where((row) => row.id.equals(id));
-    return (await query.getSingleOrNull())?.toDomain();
+    return (await query.getSingleOrNull())?.toDomain(baseCurrency);
   }
 
   @override
@@ -22,28 +24,25 @@ class DriftBudgetRepository implements BudgetRepository {
     MonthKey month,
     String? categoryId,
   ) async {
-    final query =
-        _db.select(_db.budgets)
-          ..where((row) => row.monthKey.equals(_encodeMonth(month)))
-          ..where(
-            (row) =>
-                categoryId == null
-                    ? row.accountId.isNull()
-                    : row.accountId.equals(categoryId),
-          );
-    return (await query.getSingleOrNull())?.toDomain();
+    final query = _db.select(_db.budgets)
+      ..where((row) => row.monthKey.equals(_encodeMonth(month)))
+      ..where(
+        (row) => categoryId == null
+            ? row.accountId.isNull()
+            : row.accountId.equals(categoryId),
+      );
+    return (await query.getSingleOrNull())?.toDomain(baseCurrency);
   }
 
   @override
   Future<List<Budget>> findByMonth(MonthKey month) async {
-    final query =
-        _db.select(_db.budgets)
-          ..where((row) => row.monthKey.equals(_encodeMonth(month)))
-          ..orderBy([
-            (row) => OrderingTerm.asc(row.sortOrder),
-            (row) => OrderingTerm.asc(row.id),
-          ]);
-    return [for (final row in await query.get()) row.toDomain()];
+    final query = _db.select(_db.budgets)
+      ..where((row) => row.monthKey.equals(_encodeMonth(month)))
+      ..orderBy([
+        (row) => OrderingTerm.asc(row.sortOrder),
+        (row) => OrderingTerm.asc(row.id),
+      ]);
+    return [for (final row in await query.get()) row.toDomain(baseCurrency)];
   }
 
   @override
@@ -67,18 +66,19 @@ class DriftBudgetRepository implements BudgetRepository {
 
   @override
   Future<void> deleteByMonth(MonthKey month) async {
-    await (_db.delete(_db.budgets)
-      ..where((row) => row.monthKey.equals(_encodeMonth(month)))).go();
+    await (_db.delete(
+      _db.budgets,
+    )..where((row) => row.monthKey.equals(_encodeMonth(month)))).go();
   }
 }
 
 extension on BudgetRow {
-  Budget toDomain() {
+  Budget toDomain(Currency baseCurrency) {
     return Budget(
       id: id,
       month: _decodeMonth(monthKey),
       categoryId: accountId,
-      amount: Money(minorUnits: amountMinor),
+      amount: Money(minorUnits: amountMinor, currency: baseCurrency),
       sortOrder: sortOrder,
     );
   }

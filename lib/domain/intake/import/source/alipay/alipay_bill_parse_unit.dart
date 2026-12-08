@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -11,7 +13,9 @@ import 'alipay_file_type.dart';
 const alipayFingerprintVersion = 1;
 
 class AlipayBillParseUnit implements ParseUnit {
-  const AlipayBillParseUnit();
+  const AlipayBillParseUnit({required this.bookingRates});
+
+  final BookingRates bookingRates;
 
   @override
   String get key => 'alipay.bill';
@@ -63,9 +67,10 @@ class AlipayBillParseUnit implements ParseUnit {
         rowNumber: record.rowNumber,
       );
       final occurredAt = record.occurredAt ?? DateTime(1970);
-      final amount = record.amount ?? Money.zero();
+      final amount = record.amount ?? Money.zero(Currency.cny);
       final topLevel = kind == ImportCategoryKind.income
           ? ImportIncomeDraft(
+              bookingRates: bookingRates,
               amount: amount,
               receiveAccount: account,
               category: category,
@@ -73,6 +78,7 @@ class AlipayBillParseUnit implements ParseUnit {
               note: record.note,
             )
           : ImportExpenseDraft(
+              bookingRates: bookingRates,
               amount: amount,
               paidFrom: account,
               category: category,
@@ -134,6 +140,7 @@ ImportCategoryReference _categoryReference(
       sourceEntityKey: key,
       displayName: display,
       categoryKind: kind,
+      currency: Currency.cny,
     ),
   );
   return ImportCategoryReference(
@@ -181,6 +188,7 @@ ImportAccountReference _accountReference(
       displayName: display,
       allowedTargetDescriptors: allowed,
       preferredTargetDescriptor: preferred,
+      currency: Currency.cny,
     ),
   );
   return ImportAccountReference.source(

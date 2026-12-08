@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../helper/booking_context_fixtures.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_command_api.dart';
@@ -34,22 +36,23 @@ void main() {
 
         final result = await fixture.consumption.create(
           CreateConsumptionInstallmentCommand(
+            bookingRates: testBookingRates(),
             liabilityAccountId: 'credit-liability',
-            amount: const Money(minorUnits: 140000),
+            amount: const Money(minorUnits: 140000, currency: Currency.cny),
             categoryAllocations: const [
               ConsumptionInstallmentAllocation(
                 accountId: 'expense-phone',
-                amount: Money(minorUnits: 140000),
+                amount: Money(minorUnits: 140000, currency: Currency.cny),
               ),
             ],
             settlementAllocations: const [
               ConsumptionInstallmentAllocation(
                 accountId: 'asset-cash',
-                amount: Money(minorUnits: 20000),
+                amount: Money(minorUnits: 20000, currency: Currency.cny),
               ),
               ConsumptionInstallmentAllocation(
                 accountId: 'credit-liability',
-                amount: Money(minorUnits: 120000),
+                amount: Money(minorUnits: 120000, currency: Currency.cny),
               ),
             ],
             borrowingDate: DateTime(2026, 6, 1),
@@ -65,6 +68,7 @@ void main() {
               method: InstallmentRepaymentMethod.equalPrincipal,
               accrual: InterestAccrualMethod.monthly,
               feeMinor: 1200,
+              currency: Currency.cny,
             ),
           ),
         );
@@ -73,7 +77,10 @@ void main() {
         expect(result.purchaseTransactionId, 'tx-expense-1');
         expect(contract.installmentType, InstallmentType.purchase);
         expect(contract.sourceRefId, result.purchaseTransactionId);
-        expect(contract.principal, const Money(minorUnits: 120000));
+        expect(
+          contract.principal,
+          const Money(minorUnits: 120000, currency: Currency.cny),
+        );
         expect(
           fixture.posting.expenseCommands.single.ownership?.ownerId,
           result.contractId,
@@ -108,13 +115,13 @@ void main() {
             id: 'schedule-1',
             contractId: 'purchase-contract',
             periodNo: 1,
-            principal: const Money(minorUnits: 60000),
+            principal: const Money(minorUnits: 60000, currency: Currency.cny),
           ),
           _schedule(
             id: 'schedule-2',
             contractId: 'purchase-contract',
             periodNo: 2,
-            principal: const Money(minorUnits: 60000),
+            principal: const Money(minorUnits: 60000, currency: Currency.cny),
           ),
         ]);
         fixture.refundReductions.reductions['previous'] =
@@ -122,37 +129,41 @@ void main() {
               id: 'previous',
               contractId: 'purchase-contract',
               refundTransactionId: 'refund-previous',
-              principal: const Money(minorUnits: 40000),
+              principal: const Money(minorUnits: 40000, currency: Currency.cny),
               occurredAt: DateTime(2026, 6, 20),
               createdAt: DateTime(2026, 6, 20),
             );
 
         final result = await fixture.consumption.createRefund(
           CreateConsumptionInstallmentRefundCommand(
+            bookingRates: testBookingRates(),
             contractId: 'purchase-contract',
             parentTransactionId: 'purchase-tx',
-            amount: const Money(minorUnits: 100000),
+            amount: const Money(minorUnits: 100000, currency: Currency.cny),
             categoryAllocations: const [
               ConsumptionInstallmentAllocation(
                 accountId: 'expense-phone',
-                amount: Money(minorUnits: 100000),
+                amount: Money(minorUnits: 100000, currency: Currency.cny),
               ),
             ],
             settlementAllocations: const [
               ConsumptionInstallmentAllocation(
                 accountId: 'credit-liability',
-                amount: Money(minorUnits: 80000),
+                amount: Money(minorUnits: 80000, currency: Currency.cny),
               ),
               ConsumptionInstallmentAllocation(
                 accountId: 'asset-cash',
-                amount: Money(minorUnits: 20000),
+                amount: Money(minorUnits: 20000, currency: Currency.cny),
               ),
             ],
             occurredAt: DateTime(2026, 7, 1),
           ),
         );
 
-        expect(result.principalReduction, const Money(minorUnits: 80000));
+        expect(
+          result.principalReduction,
+          const Money(minorUnits: 80000, currency: Currency.cny),
+        );
         expect(
           {
             for (final allocation
@@ -163,7 +174,7 @@ void main() {
         );
         expect(
           fixture.refundReductions.byTransaction('tx-refund-1')!.principal,
-          const Money(minorUnits: 80000),
+          const Money(minorUnits: 80000, currency: Currency.cny),
         );
         expect(
           fixture.installments.contracts['purchase-contract']!.status,
@@ -181,17 +192,17 @@ void main() {
             transactionId: 'tx-refund-1',
             contractId: 'purchase-contract',
             parentTransactionId: 'purchase-tx',
-            amount: const Money(minorUnits: 60000),
+            amount: const Money(minorUnits: 60000, currency: Currency.cny),
             categoryAllocations: const [
               ConsumptionInstallmentAllocation(
                 accountId: 'expense-phone',
-                amount: Money(minorUnits: 60000),
+                amount: Money(minorUnits: 60000, currency: Currency.cny),
               ),
             ],
             settlementAllocations: const [
               ConsumptionInstallmentAllocation(
                 accountId: 'credit-liability',
-                amount: Money(minorUnits: 60000),
+                amount: Money(minorUnits: 60000, currency: Currency.cny),
               ),
             ],
             occurredAt: DateTime(2026, 7, 2),
@@ -199,7 +210,7 @@ void main() {
         );
         expect(
           fixture.refundReductions.byTransaction('tx-refund-1')!.principal,
-          const Money(minorUnits: 60000),
+          const Money(minorUnits: 60000, currency: Currency.cny),
         );
         expect(
           fixture.installments.contracts['purchase-contract']!.status,
@@ -253,14 +264,14 @@ void main() {
           id: 'schedule-1',
           contractId: 'purchase-contract',
           periodNo: 1,
-          principal: const Money(minorUnits: 60000),
+          principal: const Money(minorUnits: 60000, currency: Currency.cny),
           date: DateTime(2026, 7, 10),
         ),
         _schedule(
           id: 'schedule-2',
           contractId: 'purchase-contract',
           periodNo: 2,
-          principal: const Money(minorUnits: 60000),
+          principal: const Money(minorUnits: 60000, currency: Currency.cny),
           date: DateTime(2026, 8, 10),
         ),
       ]);
@@ -270,21 +281,21 @@ void main() {
           contractId: 'purchase-contract',
           refundDate: DateTime(2026, 7, 9),
         ),
-        const Money(minorUnits: 120000),
+        const Money(minorUnits: 120000, currency: Currency.cny),
       );
       expect(
         await fixture.consumption.refundablePrincipal(
           contractId: 'purchase-contract',
           refundDate: DateTime(2026, 7, 10),
         ),
-        const Money(minorUnits: 60000),
+        const Money(minorUnits: 60000, currency: Currency.cny),
       );
       expect(
         await fixture.consumption.refundablePrincipal(
           contractId: 'purchase-contract',
           refundDate: DateTime(2026, 8, 10),
         ),
-        Money.zero(),
+        Money.zero(Currency.cny),
       );
     });
 
@@ -300,14 +311,14 @@ void main() {
             id: 'schedule-1',
             contractId: 'purchase-contract',
             periodNo: 1,
-            principal: const Money(minorUnits: 60000),
+            principal: const Money(minorUnits: 60000, currency: Currency.cny),
             date: DateTime(2026, 7, 10),
           ),
           _schedule(
             id: 'schedule-2',
             contractId: 'purchase-contract',
             periodNo: 2,
-            principal: const Money(minorUnits: 60000),
+            principal: const Money(minorUnits: 60000, currency: Currency.cny),
             date: DateTime(2026, 8, 10),
           ),
         ]);
@@ -315,19 +326,20 @@ void main() {
         await expectLater(
           () => fixture.consumption.createRefund(
             CreateConsumptionInstallmentRefundCommand(
+              bookingRates: testBookingRates(),
               contractId: 'purchase-contract',
               parentTransactionId: 'purchase-tx',
-              amount: const Money(minorUnits: 130000),
+              amount: const Money(minorUnits: 130000, currency: Currency.cny),
               categoryAllocations: const [
                 ConsumptionInstallmentAllocation(
                   accountId: 'expense-phone',
-                  amount: Money(minorUnits: 130000),
+                  amount: Money(minorUnits: 130000, currency: Currency.cny),
                 ),
               ],
               settlementAllocations: const [
                 ConsumptionInstallmentAllocation(
                   accountId: 'credit-liability',
-                  amount: Money(minorUnits: 130000),
+                  amount: Money(minorUnits: 130000, currency: Currency.cny),
                 ),
               ],
               occurredAt: DateTime(2026, 7, 1),
@@ -442,6 +454,7 @@ void main() {
 
         final result = await fixture.disbursement.createBorrowingTransaction(
           CreateDisbursementTransactionCommand(
+            bookingRates: testBookingRates(),
             contractId: created.contractId,
             receiveAccountId: 'asset-cash',
             occurredAt: occurredAt,
@@ -450,7 +463,10 @@ void main() {
 
         expect(result.transactionId, 'tx-borrowing-1');
         final command = fixture.posting.borrowingCommands.single;
-        expect(command.amount, const Money(minorUnits: 120000));
+        expect(
+          command.amount,
+          const Money(minorUnits: 120000, currency: Currency.cny),
+        );
         expect(command.liabilityAccountId, 'loan-liability');
         expect(command.receiveAccountId, 'asset-cash');
         expect(command.occurredAt, occurredAt);
@@ -470,6 +486,7 @@ void main() {
 
       await fixture.disbursement.createBorrowingTransaction(
         CreateDisbursementTransactionCommand(
+          bookingRates: testBookingRates(),
           contractId: created.contractId,
           receiveAccountId: 'asset-cash',
           occurredAt: DateTime(2026, 7, 15),
@@ -478,6 +495,7 @@ void main() {
       await expectLater(
         fixture.disbursement.createBorrowingTransaction(
           CreateDisbursementTransactionCommand(
+            bookingRates: testBookingRates(),
             contractId: created.contractId,
             receiveAccountId: 'asset-bank',
             occurredAt: DateTime(2026, 7, 16),
@@ -499,6 +517,7 @@ void main() {
         await expectLater(
           fixture.disbursement.createBorrowingTransaction(
             CreateDisbursementTransactionCommand(
+              bookingRates: testBookingRates(),
               contractId: 'purchase-contract',
               receiveAccountId: 'asset-cash',
               occurredAt: DateTime(2026, 6, 1),
@@ -575,7 +594,7 @@ void main() {
             id: 'schedule-1',
             contractId: 'contract-1',
             periodNo: 1,
-            principal: const Money(minorUnits: 5000),
+            principal: const Money(minorUnits: 5000, currency: Currency.cny),
             date: DateTime(2026, 7, 10),
           ),
         ]);
@@ -591,6 +610,7 @@ void main() {
               method: InstallmentRepaymentMethod.equalPrincipal,
               accrual: InterestAccrualMethod.monthly,
               feeMinor: 900,
+              currency: Currency.cny,
             ),
           ),
         );
@@ -600,7 +620,10 @@ void main() {
         expect(contract.stageTerms.firstDate, DateTime(2026, 8, 10));
         final schedule = fixture.installments.schedulesFor('contract-1').single;
         expect(schedule.expectedRepaymentDate, DateTime(2026, 7, 10));
-        expect(schedule.expectedPrincipal, const Money(minorUnits: 5000));
+        expect(
+          schedule.expectedPrincipal,
+          const Money(minorUnits: 5000, currency: Currency.cny),
+        );
       },
     );
 
@@ -611,7 +634,7 @@ void main() {
         fixture.installments.putContract(
           _contract(
             id: 'contract-1',
-            principal: const Money(minorUnits: 10000),
+            principal: const Money(minorUnits: 10000, currency: Currency.cny),
             totalFeeMinor: 300,
             repaymentMethod: InstallmentRepaymentMethod.equalPrincipal,
           ),
@@ -622,23 +645,23 @@ void main() {
             contractId: 'contract-1',
             periodNo: 1,
             status: InstallmentScheduleStatus.skipped,
-            principal: const Money(minorUnits: 99),
+            principal: const Money(minorUnits: 99, currency: Currency.cny),
             date: DateTime(2026, 7, 10),
           ),
           _schedule(
             id: 'schedule-2',
             contractId: 'contract-1',
             periodNo: 2,
-            principal: const Money(minorUnits: 1),
-            fee: Money.zero(),
+            principal: const Money(minorUnits: 1, currency: Currency.cny),
+            fee: Money.zero(Currency.cny),
             date: DateTime(2026, 9, 10),
           ),
           _schedule(
             id: 'schedule-3',
             contractId: 'contract-1',
             periodNo: 3,
-            principal: const Money(minorUnits: 1),
-            fee: Money.zero(),
+            principal: const Money(minorUnits: 1, currency: Currency.cny),
+            fee: Money.zero(Currency.cny),
             date: DateTime(2026, 11, 10),
           ),
         ]);
@@ -655,6 +678,7 @@ void main() {
             ratePpm: null,
             accrual: InterestAccrualMethod.monthly,
             feeMinor: 500,
+            currency: Currency.cny,
           ),
         );
         final preview = await fixture.planService.previewContractRecalculation(
@@ -685,7 +709,10 @@ void main() {
           preview.schedules.skip(1).map((row) => row.expectedFee.minorUnits),
           [167, 166],
         );
-        expect(schedules[0].expectedPrincipal, const Money(minorUnits: 3333));
+        expect(
+          schedules[0].expectedPrincipal,
+          const Money(minorUnits: 3333, currency: Currency.cny),
+        );
         expect(schedules[0].status, InstallmentScheduleStatus.skipped);
         expect(
           schedules[1].expectedPrincipal,
@@ -704,7 +731,7 @@ void main() {
         fixture.installments.putContract(
           _contract(
             id: 'contract-1',
-            principal: const Money(minorUnits: 10000),
+            principal: const Money(minorUnits: 10000, currency: Currency.cny),
             repaymentMethod: InstallmentRepaymentMethod.equalPrincipal,
           ),
         );
@@ -713,7 +740,7 @@ void main() {
             id: 'schedule-1',
             contractId: 'contract-1',
             periodNo: 1,
-            principal: const Money(minorUnits: 5000),
+            principal: const Money(minorUnits: 5000, currency: Currency.cny),
             date: DateTime(2026, 7, 10),
           ),
           _schedule(
@@ -721,7 +748,7 @@ void main() {
             contractId: 'contract-1',
             periodNo: 2,
             status: InstallmentScheduleStatus.skipped,
-            principal: const Money(minorUnits: 1000),
+            principal: const Money(minorUnits: 1000, currency: Currency.cny),
             date: DateTime(2026, 8, 10),
           ),
         ]);
@@ -745,8 +772,9 @@ void main() {
         final fixture = _Fixture();
         final result = await fixture.disbursement.create(
           CreateDisbursementInstallmentCommand(
+            bookingRates: testBookingRates(),
             liabilityAccountId: 'loan-liability',
-            principal: const Money(minorUnits: 120000),
+            principal: const Money(minorUnits: 120000, currency: Currency.cny),
             borrowingAt: DateTime(2026, 6, 14),
             stageTerms: InstallmentContractTerms.singleStage(
               id: 'stage-1',
@@ -754,6 +782,7 @@ void main() {
               firstDate: DateTime(2026, 7, 12),
               method: InstallmentRepaymentMethod.interestFirst,
               accrual: InterestAccrualMethod.daily,
+              currency: Currency.cny,
             ),
           ),
         );
@@ -777,6 +806,7 @@ void main() {
               ratePpm: null,
               accrual: InterestAccrualMethod.daily,
               feeMinor: 0,
+              currency: Currency.cny,
             ),
           ),
         );
@@ -813,7 +843,10 @@ void main() {
             schedulePatches: [
               SchedulePendingPatch(
                 periodNo: 1,
-                expectedPrincipal: const Money(minorUnits: 200),
+                expectedPrincipal: const Money(
+                  minorUnits: 200,
+                  currency: Currency.cny,
+                ),
               ),
             ],
           ),
@@ -843,13 +876,13 @@ void main() {
             id: 'schedule-1',
             contractId: 'contract-1',
             periodNo: 1,
-            principal: const Money(minorUnits: 5000),
+            principal: const Money(minorUnits: 5000, currency: Currency.cny),
           ),
           _schedule(
             id: 'schedule-2',
             contractId: 'contract-1',
             periodNo: 2,
-            principal: const Money(minorUnits: 5000),
+            principal: const Money(minorUnits: 5000, currency: Currency.cny),
             status: InstallmentScheduleStatus.skipped,
           ),
         ]);
@@ -861,11 +894,17 @@ void main() {
               schedulePatches: [
                 SchedulePendingPatch(
                   periodNo: 1,
-                  expectedPrincipal: Money(minorUnits: 6000),
+                  expectedPrincipal: Money(
+                    minorUnits: 6000,
+                    currency: Currency.cny,
+                  ),
                 ),
                 SchedulePendingPatch(
                   periodNo: 99,
-                  expectedPrincipal: Money(minorUnits: 4000),
+                  expectedPrincipal: Money(
+                    minorUnits: 4000,
+                    currency: Currency.cny,
+                  ),
                 ),
               ],
             ),
@@ -883,7 +922,7 @@ void main() {
               .schedulesFor('contract-1')
               .first
               .expectedPrincipal,
-          const Money(minorUnits: 5000),
+          const Money(minorUnits: 5000, currency: Currency.cny),
         );
       },
     );
@@ -939,10 +978,10 @@ void main() {
                 id: 'repayment-item-1',
                 repaymentId: 'repayment-1',
                 allocated: const RepaymentAmountBreakdown(
-                  principal: Money(minorUnits: 1000),
-                  interest: Money(minorUnits: 0),
-                  fee: Money(minorUnits: 0),
-                  discount: Money(minorUnits: 0),
+                  principal: Money(minorUnits: 1000, currency: Currency.cny),
+                  interest: Money(minorUnits: 0, currency: Currency.cny),
+                  fee: Money(minorUnits: 0, currency: Currency.cny),
+                  discount: Money(minorUnits: 0, currency: Currency.cny),
                 ),
                 createdAt: DateTime(2026, 6, 1),
               ),
@@ -984,9 +1023,10 @@ CreateDisbursementInstallmentCommand _createDisbursementCommand({
   DateTime? lastRepaymentDate,
 }) {
   return CreateDisbursementInstallmentCommand(
+    bookingRates: testBookingRates(),
     liabilityAccountId: liabilityAccountId,
     disbursementAccountId: disbursementAccountId,
-    principal: const Money(minorUnits: 120000),
+    principal: const Money(minorUnits: 120000, currency: Currency.cny),
     borrowingAt: borrowingDate ?? DateTime(2026, 6, 1),
     stageTerms: InstallmentContractTerms.singleStage(
       id: 'stage-1',
@@ -996,13 +1036,14 @@ CreateDisbursementInstallmentCommand _createDisbursementCommand({
       method: InstallmentRepaymentMethod.equalPrincipal,
       feeMinor: 1200,
       accrual: InterestAccrualMethod.daily,
+      currency: Currency.cny,
     ),
   );
 }
 
 InstallmentContract _contract({
   required String id,
-  Money principal = const Money(minorUnits: 120000),
+  Money principal = const Money(minorUnits: 120000, currency: Currency.cny),
   int totalPeriods = 2,
   int totalFeeMinor = 0,
   InstallmentRepaymentMethod repaymentMethod =
@@ -1027,6 +1068,7 @@ InstallmentContract _contract({
       method: repaymentMethod,
       accrual: InterestAccrualMethod.daily,
       feeMinor: totalFeeMinor,
+      currency: Currency.cny,
     ),
   );
 }
@@ -1037,7 +1079,7 @@ InstallmentContract _purchaseContract({required String id, int? ratePpm}) {
     liabilityAccountId: 'credit-liability',
     installmentType: InstallmentType.purchase,
     sourceRefId: 'purchase-tx',
-    principal: const Money(minorUnits: 120000),
+    principal: const Money(minorUnits: 120000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 6, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 6, 1),
@@ -1050,6 +1092,7 @@ InstallmentContract _purchaseContract({required String id, int? ratePpm}) {
       accrual: InterestAccrualMethod.daily,
       ratePeriod: ratePpm == null ? null : InterestRatePeriod.annual,
       ratePpm: ratePpm,
+      currency: Currency.cny,
     ),
   );
 }
@@ -1059,8 +1102,8 @@ InstallmentSchedule _schedule({
   required String contractId,
   required int periodNo,
   InstallmentScheduleStatus status = InstallmentScheduleStatus.pending,
-  Money principal = const Money(minorUnits: 5000),
-  Money interest = const Money(minorUnits: 50),
+  Money principal = const Money(minorUnits: 5000, currency: Currency.cny),
+  Money interest = const Money(minorUnits: 50, currency: Currency.cny),
   Money? fee,
   DateTime? date,
 }) {
@@ -1071,7 +1114,7 @@ InstallmentSchedule _schedule({
     expectedRepaymentDate: date ?? DateTime(2026, 6 + periodNo, 10),
     expectedPrincipal: principal,
     expectedInterest: interest,
-    expectedFee: fee ?? Money.zero(),
+    expectedFee: fee ?? Money.zero(Currency.cny),
     status: status,
     createdAt: DateTime(2026, 6, 1),
   );
@@ -1422,7 +1465,12 @@ class _FakeRepaymentRepository implements RepaymentRepository {
       final allocations = await listItemsByBillItem(billItemId);
       if (allocations.isEmpty) continue;
       result[billItemId] = allocations.fold(
-        RepaymentAmountBreakdown.zero,
+        const RepaymentAmountBreakdown(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         (sum, item) => sum + item.allocated,
       );
     }
@@ -1545,6 +1593,7 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _posting.createExpense(
       CreateExpenseCommand(
+        bookingRates: testBookingRates(),
         amount: command.amount,
         categoryAllocations: [
           for (final allocation in command.categoryAllocations)
@@ -1602,6 +1651,7 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _posting.createBorrowing(
       CreateBorrowingCommand(
+        bookingRates: testBookingRates(),
         amount: command.amount,
         liabilityAccountId: command.liabilityAccountId,
         receiveAccountId: command.receiveAccountId,
@@ -1669,7 +1719,7 @@ class _FakeCreditLedgerPort implements CreditLedgerPort {
   Future<CreditLedgerAccountSnapshot?> findAccount(String accountId) async {
     return CreditLedgerAccountSnapshot(
       id: accountId,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
       isArchived: false,
       kind: accountId == 'credit-liability'
           ? CreditLedgerAccountKind.liability

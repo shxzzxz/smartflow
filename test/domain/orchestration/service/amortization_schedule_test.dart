@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
 import 'package:smartflow/domain/orchestration/service/amortization_schedule.dart';
@@ -8,7 +9,7 @@ void main() {
   test('monthly cadence is anchored and equal with the remainder last', () {
     final entries = buildAmortizationSchedule(
       planId: 'plan',
-      total: const Money(minorUnits: 100000),
+      total: const Money(minorUnits: 100000, currency: Currency.cny),
       firstRecognitionAt: DateTime(2026, 1, 31, 9, 30),
       cadenceUnit: AmortizationCadenceUnit.monthly,
       cadenceInterval: 1,
@@ -34,7 +35,7 @@ void main() {
   test('daily and yearly cadences preserve the anchor semantics', () {
     final daily = buildAmortizationSchedule(
       planId: 'daily',
-      total: const Money(minorUnits: 3),
+      total: const Money(minorUnits: 3, currency: Currency.cny),
       firstRecognitionAt: DateTime(2026, 1, 1),
       cadenceUnit: AmortizationCadenceUnit.daily,
       cadenceInterval: 7,
@@ -48,7 +49,7 @@ void main() {
 
     final yearly = buildAmortizationSchedule(
       planId: 'yearly',
-      total: const Money(minorUnits: 3),
+      total: const Money(minorUnits: 3, currency: Currency.cny),
       firstRecognitionAt: DateTime(2024, 2, 29),
       cadenceUnit: AmortizationCadenceUnit.yearly,
       cadenceInterval: 1,
@@ -64,7 +65,7 @@ void main() {
   test('schedule allows zero-amount periods below the cent count', () {
     final entries = buildAmortizationSchedule(
       planId: 'plan',
-      total: const Money(minorUnits: 2),
+      total: const Money(minorUnits: 2, currency: Currency.cny),
       firstRecognitionAt: DateTime(2026, 1, 1),
       cadenceUnit: AmortizationCadenceUnit.daily,
       cadenceInterval: 1,
@@ -78,15 +79,15 @@ void main() {
   test('splits each period while preserving category totals', () {
     final entries = buildAmortizationSchedule(
       planId: 'plan',
-      total: const Money(minorUnits: 101),
+      total: const Money(minorUnits: 101, currency: Currency.cny),
       categoryAllocations: const [
         AccountAmountAllocation(
           accountId: 'food',
-          amount: Money(minorUnits: 35),
+          amount: Money(minorUnits: 35, currency: Currency.cny),
         ),
         AccountAmountAllocation(
           accountId: 'travel',
-          amount: Money(minorUnits: 66),
+          amount: Money(minorUnits: 66, currency: Currency.cny),
         ),
       ],
       firstRecognitionAt: DateTime(2026, 1, 1),

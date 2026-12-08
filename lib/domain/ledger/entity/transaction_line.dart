@@ -13,8 +13,9 @@ class TransactionLine {
     required this.lineNo,
     required this.role,
     required this.amount,
+    Money? baseAmount,
     this.accountId,
-  });
+  }) : baseAmount = baseAmount ?? amount;
 
   final String id;
   final String transactionId;
@@ -24,4 +25,5 @@ class TransactionLine {
 
   /// 期初余额与余额调整角色带符号,其余角色恒为正。
   final Money amount;
+  final Money baseAmount;
 }

@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:test/test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/error/app_exception.dart';
@@ -22,7 +24,7 @@ void main() {
     );
     final current = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('100'),
+        amount: Money.parse('100', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -36,7 +38,7 @@ void main() {
     final receipt = engine.createAdvanceCollection(
       instruction: singleAdvanceCollectionInstruction(
         advanceTransactionId: current.id,
-        amount: Money.parse('20'),
+        amount: Money.parse('20', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'bank',
         occurredAt: DateTime(2026, 7, 2),
@@ -45,7 +47,7 @@ void main() {
     );
     final candidate = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('100'),
+        amount: Money.parse('100', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -87,25 +89,26 @@ void main() {
       );
       final current = engine.createAdvance(
         AdvanceInstruction(
-          amount: Money.parse('70'),
-          advanceAmount: Money.parse('46.68'),
+          bookingRates: testBookingRates(),
+          amount: Money.parse('70', currency: Currency.cny),
+          advanceAmount: Money.parse('46.68', currency: Currency.cny),
           receivableAccountId: 'receivable',
           categoryAllocations: [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money.parse('70'),
+              amount: Money.parse('70', currency: Currency.cny),
             ),
           ],
           selfBorneAllocations: [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money.parse('23.32'),
+              amount: Money.parse('23.32', currency: Currency.cny),
             ),
           ],
           settlementAllocations: [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money.parse('70'),
+              amount: Money.parse('70', currency: Currency.cny),
             ),
           ],
           occurredAt: DateTime(2026, 7, 1),
@@ -114,24 +117,25 @@ void main() {
       );
       final refund = engine.createRefund(
         instruction: RefundInstruction(
+          bookingRates: testBookingRates(),
           parentTransactionId: current.id,
-          amount: Money.parse('20'),
+          amount: Money.parse('20', currency: Currency.cny),
           categoryAllocations: [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money.parse('20'),
+              amount: Money.parse('20', currency: Currency.cny),
             ),
           ],
           selfBorneAllocations: [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money.parse('6.66'),
+              amount: Money.parse('6.66', currency: Currency.cny),
             ),
           ],
           settlementAllocations: [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money.parse('20'),
+              amount: Money.parse('20', currency: Currency.cny),
             ),
           ],
           occurredAt: DateTime(2026, 7, 2),
@@ -140,19 +144,20 @@ void main() {
       );
       final candidate = engine.createAdvance(
         AdvanceInstruction(
-          amount: Money.parse('70'),
-          advanceAmount: Money.parse('70'),
+          bookingRates: testBookingRates(),
+          amount: Money.parse('70', currency: Currency.cny),
+          advanceAmount: Money.parse('70', currency: Currency.cny),
           receivableAccountId: 'receivable',
           categoryAllocations: [
             AccountAmountAllocation(
               accountId: 'food',
-              amount: Money.parse('70'),
+              amount: Money.parse('70', currency: Currency.cny),
             ),
           ],
           settlementAllocations: [
             AccountAmountAllocation(
               accountId: 'cash',
-              amount: Money.parse('70'),
+              amount: Money.parse('70', currency: Currency.cny),
             ),
           ],
           occurredAt: current.occurredAt,
@@ -192,7 +197,7 @@ void main() {
       );
       final current = engine.createExpense(
         singleExpenseInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           paidFromAccountId: 'cash',
           expenseAccountId: 'food',
           occurredAt: DateTime(2026, 7, 1),
@@ -201,7 +206,7 @@ void main() {
       );
       final candidate = engine.createExpense(
         singleExpenseInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           paidFromAccountId: 'cash',
           expenseAccountId: 'food',
           occurredAt: current.occurredAt,
@@ -236,7 +241,7 @@ void main() {
       );
       final parent = engine.createExpense(
         singleExpenseInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           paidFromAccountId: 'cash',
           expenseAccountId: 'food',
           occurredAt: DateTime(2026, 7, 1),
@@ -245,7 +250,7 @@ void main() {
       final refund = engine.createRefund(
         instruction: singleRefundInstruction(
           parentTransactionId: parent.id,
-          amount: Money.parse('20.00'),
+          amount: Money.parse('20.00', currency: Currency.cny),
           refundToAccountId: 'cash',
           occurredAt: DateTime(2026, 7, 2),
           postedAt: DateTime(2026, 7, 3),
@@ -254,7 +259,7 @@ void main() {
       );
       final candidate = engine.createExpense(
         singleExpenseInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           paidFromAccountId: 'cash',
           expenseAccountId: 'transport',
           occurredAt: parent.occurredAt,
@@ -301,7 +306,7 @@ void main() {
     );
     final parent = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('100.00'),
+        amount: Money.parse('100.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -311,7 +316,7 @@ void main() {
     final receipt = engine.createAdvanceCollection(
       instruction: singleAdvanceCollectionInstruction(
         advanceTransactionId: parent.id,
-        amount: Money.parse('20.00'),
+        amount: Money.parse('20.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'bank',
         occurredAt: DateTime(2026, 7, 2),
@@ -350,7 +355,7 @@ void main() {
     );
     final parent = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('100.00'),
+        amount: Money.parse('100.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -393,7 +398,7 @@ void main() {
       );
       final parent = engine.createExpense(
         singleExpenseInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           paidFromAccountId: 'cash',
           expenseAccountId: 'travel',
           occurredAt: DateTime(2026, 7, 1),
@@ -404,7 +409,7 @@ void main() {
       final refund = engine.createRefund(
         instruction: singleRefundInstruction(
           parentTransactionId: parent.id,
-          amount: Money.parse('20.00'),
+          amount: Money.parse('20.00', currency: Currency.cny),
           refundToAccountId: 'cash',
           occurredAt: DateTime(2026, 7, 2),
         ),
@@ -455,7 +460,7 @@ void main() {
     );
     final parent = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('100.00'),
+        amount: Money.parse('100.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -465,7 +470,7 @@ void main() {
     final close = engine.createAdvanceSettlement(
       instruction: singleAdvanceSettlementInstruction(
         advanceTransactionId: parent.id,
-        actualReceivedAmount: Money.parse('100.00'),
+        actualReceivedAmount: Money.parse('100.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'bank',
         occurredAt: DateTime(2026, 7, 2),
@@ -476,7 +481,7 @@ void main() {
     );
     final candidate = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('120.00'),
+        amount: Money.parse('120.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -507,7 +512,7 @@ void main() {
     );
     final parent = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('100.00'),
+        amount: Money.parse('100.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -517,7 +522,7 @@ void main() {
     final receipt = engine.createAdvanceCollection(
       instruction: singleAdvanceCollectionInstruction(
         advanceTransactionId: parent.id,
-        amount: Money.parse('60.00'),
+        amount: Money.parse('60.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'bank',
         occurredAt: DateTime(2026, 7, 2),
@@ -526,7 +531,7 @@ void main() {
     );
     final candidate = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('50.00'),
+        amount: Money.parse('50.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -565,7 +570,7 @@ void main() {
       );
       final parent = engine.createAdvance(
         singleAdvanceInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'cash',
           expenseAccountId: 'travel',
@@ -575,7 +580,7 @@ void main() {
       final receipt = engine.createAdvanceCollection(
         instruction: singleAdvanceCollectionInstruction(
           advanceTransactionId: parent.id,
-          amount: Money.parse('60.00'),
+          amount: Money.parse('60.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'bank',
           occurredAt: DateTime(2026, 7, 2),
@@ -585,7 +590,7 @@ void main() {
       final refund = engine.createRefund(
         instruction: singleRefundInstruction(
           parentTransactionId: parent.id,
-          amount: Money.parse('20.00'),
+          amount: Money.parse('20.00', currency: Currency.cny),
           refundToAccountId: 'bank',
           occurredAt: DateTime(2026, 7, 2),
         ),
@@ -593,7 +598,7 @@ void main() {
       );
       final candidate = engine.createAdvance(
         singleAdvanceInstruction(
-          amount: Money.parse('70.00'),
+          amount: Money.parse('70.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           paidFromAccountId: 'cash',
           expenseAccountId: 'travel',
@@ -627,7 +632,7 @@ void main() {
       );
       final parent = engine.createAdvance(
         singleAdvanceInstruction(
-          amount: Money.parse('100.00'),
+          amount: Money.parse('100.00', currency: Currency.cny),
           receivableAccountId: 'receivable-old',
           paidFromAccountId: 'cash',
           expenseAccountId: 'travel',
@@ -637,7 +642,7 @@ void main() {
       final receipt = engine.createAdvanceCollection(
         instruction: singleAdvanceCollectionInstruction(
           advanceTransactionId: parent.id,
-          amount: Money.parse('20.00'),
+          amount: Money.parse('20.00', currency: Currency.cny),
           receivableAccountId: 'receivable-old',
           receiveAccountId: 'bank',
           occurredAt: DateTime(2026, 7, 2),
@@ -694,7 +699,7 @@ void main() {
     );
     final parent = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('100.00'),
+        amount: Money.parse('100.00', currency: Currency.cny),
         receivableAccountId: 'receivable-old',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -704,13 +709,13 @@ void main() {
     final close = engine.createAdvanceSettlement(
       instruction: singleAdvanceSettlementInstruction(
         advanceTransactionId: parent.id,
-        actualReceivedAmount: Money.parse('110.00'),
+        actualReceivedAmount: Money.parse('110.00', currency: Currency.cny),
         receivableAccountId: 'receivable-old',
         receiveAccountId: 'bank',
         occurredAt: DateTime(2026, 7, 2),
       ),
       advance: parent,
-      outstanding: Money.parse('100.00'),
+      outstanding: Money.parse('100.00', currency: Currency.cny),
       gapIncomeAccountId: 'system-gap-income',
     );
     final candidate = engine.createAdvance(
@@ -750,7 +755,7 @@ void main() {
     );
     final parent = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('100.00'),
+        amount: Money.parse('100.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel-old',
@@ -760,13 +765,13 @@ void main() {
     final close = engine.createAdvanceSettlement(
       instruction: singleAdvanceSettlementInstruction(
         advanceTransactionId: parent.id,
-        actualReceivedAmount: Money.parse('90.00'),
+        actualReceivedAmount: Money.parse('90.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'bank',
         occurredAt: DateTime(2026, 7, 2),
         gapExpenseAllocations: singleAllocation(
           accountId: 'travel-old',
-          amount: Money.parse('10.00'),
+          amount: Money.parse('10.00', currency: Currency.cny),
         ),
       ),
       advance: parent,

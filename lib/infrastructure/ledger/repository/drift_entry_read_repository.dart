@@ -1,12 +1,15 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 
-import '../../../core/money/money.dart';
+import '../mapper/entry_mapper.dart';
 import '../../../domain/ledger/entity/entry.dart';
 import '../../../application/ledger/ledger_query_port_api.dart';
 import '../../database/app_database.dart';
 
 class DriftEntryReadRepository implements EntryReadRepository {
-  const DriftEntryReadRepository(this._db);
+  const DriftEntryReadRepository(this._db, {required this.baseCurrency});
+
+  final Currency baseCurrency;
 
   final AppDatabase _db;
 
@@ -26,15 +29,7 @@ class DriftEntryReadRepository implements EntryReadRepository {
     for (final entryRow in rows) {
       result
           .putIfAbsent(entryRow.transactionId, () => <Entry>[])
-          .add(
-            Entry(
-              id: entryRow.id,
-              transactionId: entryRow.transactionId,
-              accountId: entryRow.accountId,
-              direction: entryRow.direction,
-              amount: Money(minorUnits: entryRow.amountMinor),
-            ),
-          );
+          .add(mapEntry(entryRow, baseCurrency: baseCurrency));
     }
     return result;
   }

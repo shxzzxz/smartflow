@@ -5,6 +5,7 @@ import '../../../app/provider.dart';
 import '../../../application/credit/credit_command_api.dart' as credit;
 import '../../../application/credit/credit_query_api.dart' as credit_query;
 import '../../../core/error/app_exception.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/text/text_normalizer.dart';
 import '../../shared/view_model/action_guard.dart';
@@ -76,7 +77,10 @@ class BillConversionInstallmentFormViewModel
     String principalText,
   ) => guardUiAction(_logger, 'Preview bill installment', () async {
     final current = state.requireValue as BillConversionInstallmentLoaded;
-    final principal = _parsePositiveMoney(principalText);
+    final principal = _parsePositiveMoney(
+      principalText,
+      current.convertiblePrincipal.currency,
+    );
     if (principal == null ||
         principal.minorUnits > current.convertiblePrincipal.minorUnits) {
       throw BusinessException(
@@ -87,7 +91,9 @@ class BillConversionInstallmentFormViewModel
     return ref
         .read(loanCalculatorQueryProvider)
         .calculate(
-          current.termsDraft.contractTerms().planTerms(
+          current.termsDraft
+              .contractTerms(currency: current.convertiblePrincipal.currency)
+              .planTerms(
             principal,
             current.borrowingDate,
           ),
@@ -105,7 +111,10 @@ class BillConversionInstallmentFormViewModel
     final current = _loadedOrNull();
     if (current == null) return _invalidAction('账单分期表单尚未加载');
 
-    final principal = _parsePositiveMoney(principalText);
+    final principal = _parsePositiveMoney(
+      principalText,
+      current.convertiblePrincipal.currency,
+    );
     if (principal == null) return _invalidAction('请输入有效本金');
     if (principal.minorUnits > current.convertiblePrincipal.minorUnits) {
       return _invalidAction('分期本金不能超过可分期本金');
@@ -116,9 +125,9 @@ class BillConversionInstallmentFormViewModel
       mode: current.allocationMode,
       amount: credit.RepaymentAmountBreakdown(
         principal: principal,
-        interest: Money.zero(),
-        fee: Money.zero(),
-        discount: Money.zero(),
+        interest: Money.zero(principal.currency),
+        fee: Money.zero(principal.currency),
+        discount: Money.zero(principal.currency),
       ),
     );
     if (review.allocations.isEmpty ||
@@ -142,7 +151,9 @@ class BillConversionInstallmentFormViewModel
                     review.allocations,
                   ),
                   borrowingDate: current.borrowingDate,
-                  stageTerms: current.termsDraft.contractTerms(),
+                  stageTerms: current.termsDraft.contractTerms(
+                    currency: current.convertiblePrincipal.currency,
+                  ),
                   note: trimToNull(noteText),
                 ),
               );
@@ -298,9 +309,9 @@ List<BillRepaymentAllocationLine> _conversionLines(
           label: billItemCompactName(item),
           expected: credit.RepaymentAmountBreakdown(
             principal: item.expectedPrincipal,
-            interest: Money.zero(),
-            fee: Money.zero(),
-            discount: Money.zero(),
+            interest: Money.zero(item.expectedPrincipal.currency),
+            fee: Money.zero(item.expectedPrincipal.currency),
+            discount: Money.zero(item.expectedPrincipal.currency),
           ),
           alreadyAllocated: credit.RepaymentAmountBreakdown(
             principal: item.allocated.principal,
@@ -318,6 +329,7 @@ Money _pendingPrincipal(List<BillRepaymentAllocationLine> lines) {
       0,
       (sum, line) => sum + line.remainingPrincipal,
     ),
+    currency: lines.first.expected.principal.currency,
   );
 }
 
@@ -331,7 +343,7 @@ BillRepaymentAllocationReview _allocationReview({
   ).suggest(mode: mode, amount: amount);
 }
 
-Money? _parsePositiveMoney(String value) {
-  final money = Money.tryParse(value);
+Money? _parsePositiveMoney(String value, Currency currency) {
+  final money = Money.tryParse(value, currency: currency);
   return money != null && money.minorUnits > 0 ? money : null;
 }

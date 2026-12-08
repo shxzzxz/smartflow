@@ -2,6 +2,7 @@ import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../application/shared/app_settings_store.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money_formatter.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/widget/business/finance/finance_tone.dart';
@@ -61,6 +62,7 @@ class CalendarDayPresentation {
     required this.isToday,
     required this.incomeMinor,
     required this.expenseMinor,
+    required this.currency,
     required this.dueItemCount,
     required this.lunarLabel,
     required this.markerLabel,
@@ -73,6 +75,7 @@ class CalendarDayPresentation {
   final bool isToday;
   final int incomeMinor;
   final int expenseMinor;
+  final Currency currency;
   final int dueItemCount;
   final String lunarLabel;
   final String? markerLabel;
@@ -82,9 +85,9 @@ class CalendarDayPresentation {
 
   bool get hasCashflow => incomeMinor != 0 || expenseMinor != 0;
 
-  String get incomeText => _formatCompactMinorAmount(incomeMinor);
+  String get incomeText => _formatCompactMinorAmount(incomeMinor, currency);
 
-  String get expenseText => _formatCompactMinorAmount(expenseMinor);
+  String get expenseText => _formatCompactMinorAmount(expenseMinor, currency);
 }
 
 /// 热力强度按当月该维度的最大绝对值归一化，[intensity] 取 (0, 1]。
@@ -98,9 +101,9 @@ class CalendarDayHeatPresentation {
   final FinanceTone tone;
 }
 
-String _formatCompactMinorAmount(int minorUnits) {
+String _formatCompactMinorAmount(int minorUnits, Currency currency) {
   return formatMoney(
-    Money(minorUnits: minorUnits),
+    Money(minorUnits: minorUnits, currency: currency),
     style: MoneyFormatStyle.compact,
   );
 }
@@ -123,6 +126,7 @@ CalendarMonthPresentation buildCalendarMonthPresentation({
       monthlyBillSummaries: monthlyBillSummaries,
     ),
     days: buildCalendarDayPresentations(
+      currency: summary.income.currency,
       visibleMonth: visibleMonth,
       selectedDate: selectedDate,
       dailySummaries: dailySummaries,
@@ -138,10 +142,13 @@ CalendarMonthlySummaryPresentation buildCalendarMonthlySummaryPresentation(
   CashflowSummary summary, {
   List<MonthlyBillSummaryReadModel> monthlyBillSummaries = const [],
 }) {
-  final billPendingMinor = monthlyBillSummaries.fold<int>(
-    0,
-    (sum, bill) => sum + bill.pendingTotal.minorUnits,
-  );
+  final pendingByCurrency = <Currency, Money>{};
+  for (final bill in monthlyBillSummaries) {
+    final currency = bill.pendingTotal.currency;
+    pendingByCurrency[currency] =
+        (pendingByCurrency[currency] ?? Money.zero(currency)) +
+        bill.pendingTotal;
+  }
   final metrics = [
     CalendarMonthlySummaryMetricPresentation(
       label: '收入',
@@ -154,11 +161,19 @@ CalendarMonthlySummaryPresentation buildCalendarMonthlySummaryPresentation(
       tone: FinanceTone.expense,
     ),
   ];
-  if (monthlyBillSummaries.isNotEmpty) {
+  for (final currency
+      in pendingByCurrency.keys.toList()
+        ..sort((a, b) => a.code.compareTo(b.code))) {
     metrics.add(
       CalendarMonthlySummaryMetricPresentation(
-        label: '待还',
-        amountText: _formatCompactMinorAmount(billPendingMinor),
+        label:
+            pendingByCurrency.length == 1 && currency == summary.income.currency
+            ? '待还'
+            : '待还 ${currency.code}',
+        amountText: formatMoney(
+          pendingByCurrency[currency]!,
+          style: MoneyFormatStyle.compact,
+        ),
         tone: FinanceTone.expense,
       ),
     );
@@ -167,6 +182,7 @@ CalendarMonthlySummaryPresentation buildCalendarMonthlySummaryPresentation(
 }
 
 List<CalendarDayPresentation> buildCalendarDayPresentations({
+  required Currency currency,
   required DateTime visibleMonth,
   required DateTime selectedDate,
   required List<DailyCashflowSummary> dailySummaries,
@@ -181,12 +197,14 @@ List<CalendarDayPresentation> buildCalendarDayPresentations({
   final normalizedToday = normalizeDate(today ?? DateTime.now());
   final totalsByDate = _totalsByDate(dailySummaries);
   final duesByDate = _dueCountsByDate(creditDueItems);
-  final heatScale =
-      heatMetric == null ? null : _HeatScale(heatMetric, totalsByDate.values);
+  final heatScale = heatMetric == null
+      ? null
+      : _HeatScale(heatMetric, totalsByDate.values);
 
   return [
     for (final date in calendarGridDates(month))
       _buildCalendarDay(
+        currency: currency,
         date: date,
         month: month,
         normalizedSelected: normalizedSelected,
@@ -200,6 +218,7 @@ List<CalendarDayPresentation> buildCalendarDayPresentations({
 }
 
 CalendarDayPresentation _buildCalendarDay({
+  required Currency currency,
   required DateTime date,
   required DateTime month,
   required DateTime normalizedSelected,
@@ -210,6 +229,7 @@ CalendarDayPresentation _buildCalendarDay({
   required CalendarDayHeatPresentation? heat,
 }) {
   return CalendarDayPresentation(
+    currency: currency,
     date: date,
     isInVisibleMonth: date.year == month.year && date.month == month.month,
     isSelected: isSameDate(date, normalizedSelected),

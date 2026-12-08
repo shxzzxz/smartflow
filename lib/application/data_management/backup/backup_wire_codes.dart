@@ -1,5 +1,6 @@
 import '../../../domain/shared/financial_data/reference_rate.dart';
 import '../../../core/money/rounding_mode.dart';
+import '../../../core/money/currency.dart';
 import '../../../domain/credit/valobj/bill_enums.dart';
 import '../../../domain/credit/valobj/credit_account_enums.dart';
 import '../../../domain/credit/valobj/in_period_repricing_policy.dart';
@@ -18,6 +19,10 @@ import 'backup_models.dart';
 /// Enum fields in the current backup contract, after historical migrations.
 /// Names match textEnum serialization; explicit codes match their domain codec.
 abstract final class BackupWireCodes {
+  static final _currencyCodes = Currency.values.map(
+    (currency) => currency.code,
+  );
+
   static final _stageFields = [
     _WireCodeField.names(BackupFields.stageKind, InstallmentStageKind.values),
     _WireCodeField.names(
@@ -200,6 +205,8 @@ abstract final class BackupWireCodes {
       ),
     ],
     BackupTables.commercialInsurances: [
+      _WireCodeField('coverageCurrencyCode', _currencyCodes, nullable: true),
+      _WireCodeField('premiumCurrencyCode', _currencyCodes, nullable: true),
       _WireCodeField.names(
         BackupFields.category,
         CommercialInsuranceCategory.values,
@@ -234,6 +241,18 @@ abstract final class BackupWireCodes {
         SocialParticipantType.values,
       ),
     ],
+    BackupTables.socialContributionRecords: [
+      _WireCodeField(
+        'contributionBaseCurrencyCode',
+        _currencyCodes,
+        nullable: true,
+      ),
+      _WireCodeField(
+        'contributionAmountCurrencyCode',
+        _currencyCodes,
+        nullable: true,
+      ),
+    ],
   };
 
   static void validate(BackupSnapshot snapshot) {
@@ -254,9 +273,8 @@ abstract final class BackupWireCodes {
 }
 
 final class _WireCodeField {
-  _WireCodeField(this.name, Iterable<String> codes)
-    : nullable = false,
-      codes = Set.unmodifiable(codes);
+  _WireCodeField(this.name, Iterable<String> codes, {this.nullable = false})
+    : codes = Set.unmodifiable(codes);
 
   _WireCodeField.names(
     this.name,

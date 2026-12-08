@@ -3,6 +3,7 @@ import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/feature/calendar/presentation/calendar_month_presentation.dart';
 import 'package:smartflow/feature/calendar/presentation/lunar_label_resolver.dart';
 import 'package:smartflow/widget/business/finance/finance_tone.dart';
@@ -15,14 +16,14 @@ void main() {
         selectedDate: DateTime(2026, 2, 14),
         today: DateTime(2026, 2, 1),
         summary: const CashflowSummary(
-          income: Money(minorUnits: 5000),
-          expense: Money(minorUnits: 1200),
+          income: Money(minorUnits: 5000, currency: Currency.cny),
+          expense: Money(minorUnits: 1200, currency: Currency.cny),
         ),
         dailySummaries: [
           DailyCashflowSummary(
             date: DateTime(2026, 2, 14),
-            income: Money(minorUnits: 5000),
-            expense: Money(minorUnits: 1200),
+            income: Money(minorUnits: 5000, currency: Currency.cny),
+            expense: Money(minorUnits: 1200, currency: Currency.cny),
           ),
         ],
         lunarLabelResolver: const _FakeLunarResolver(),
@@ -96,11 +97,44 @@ void main() {
       },
     );
 
+    test('keeps pending bill currencies and their precision separate', () {
+      MonthlyBillSummaryReadModel bill(String id, Money amount) =>
+          MonthlyBillSummaryReadModel(
+            accountId: id,
+            billId: id,
+            period: BillPeriod(year: 2026, month: 7),
+            status: BillStatus.open,
+            expectedPrincipal: amount,
+            expectedInterest: Money.zero(amount.currency),
+            expectedFee: Money.zero(amount.currency),
+            pendingPrincipal: amount,
+            pendingTotal: amount,
+            itemCount: 1,
+          );
+      final presentation = buildCalendarMonthlySummaryPresentation(
+        CashflowSummary(
+          income: Money.zero(Currency.cny),
+          expense: Money.zero(Currency.cny),
+        ),
+        monthlyBillSummaries: [
+          bill('yen', Money.parse('10000', currency: Currency.jpy)),
+          bill('usd', Money.parse('100', currency: Currency.usd)),
+          bill('cny', Money.parse('100', currency: Currency.cny)),
+          bill('usd-2', Money.parse('20', currency: Currency.usd)),
+        ],
+      );
+      expect(presentation.metrics.skip(2).map((m) => (m.label, m.amountText)), [
+        ('待还 CNY', '100'),
+        ('待还 JPY', '1万'),
+        ('待还 USD', '120'),
+      ]);
+    });
+
     test('sums the pending total of monthly bills into the 待还 metric', () {
       final presentation = buildCalendarMonthlySummaryPresentation(
         const CashflowSummary(
-          income: Money(minorUnits: 12400 * 100),
-          expense: Money(minorUnits: 20000 * 100),
+          income: Money(minorUnits: 12400 * 100, currency: Currency.cny),
+          expense: Money(minorUnits: 20000 * 100, currency: Currency.cny),
         ),
         monthlyBillSummaries: [
           MonthlyBillSummaryReadModel(
@@ -108,11 +142,26 @@ void main() {
             billId: 'bill',
             period: BillPeriod(year: 2026, month: 7),
             status: BillStatus.open,
-            expectedPrincipal: const Money(minorUnits: 25000 * 100),
-            expectedInterest: const Money(minorUnits: 300 * 100),
-            expectedFee: const Money(minorUnits: 200 * 100),
-            pendingPrincipal: const Money(minorUnits: 25000 * 100),
-            pendingTotal: const Money(minorUnits: 25500 * 100),
+            expectedPrincipal: const Money(
+              minorUnits: 25000 * 100,
+              currency: Currency.cny,
+            ),
+            expectedInterest: const Money(
+              minorUnits: 300 * 100,
+              currency: Currency.cny,
+            ),
+            expectedFee: const Money(
+              minorUnits: 200 * 100,
+              currency: Currency.cny,
+            ),
+            pendingPrincipal: const Money(
+              minorUnits: 25000 * 100,
+              currency: Currency.cny,
+            ),
+            pendingTotal: const Money(
+              minorUnits: 25500 * 100,
+              currency: Currency.cny,
+            ),
             itemCount: 1,
           ),
         ],
@@ -140,6 +189,7 @@ CalendarDayPresentation _day({
     dueItemCount: 0,
     lunarLabel: '',
     markerLabel: null,
+    currency: Currency.cny,
   );
 }
 
@@ -159,6 +209,7 @@ List<CalendarDayPresentation> _daysWithHeat({
       _summary(day: 5, incomeMinor: 0, expenseMinor: -200),
     ],
     lunarLabelResolver: const _FakeLunarResolver(),
+    currency: Currency.cny,
   );
 }
 
@@ -169,8 +220,8 @@ DailyCashflowSummary _summary({
 }) {
   return DailyCashflowSummary(
     date: DateTime(2026, 2, day),
-    income: Money(minorUnits: incomeMinor),
-    expense: Money(minorUnits: expenseMinor),
+    income: Money(minorUnits: incomeMinor, currency: Currency.cny),
+    expense: Money(minorUnits: expenseMinor, currency: Currency.cny),
   );
 }
 

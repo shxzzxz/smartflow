@@ -1,3 +1,6 @@
+import '../../../helper/seed_currency_account.dart';
+import '../../../helper/seed_booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 
 import 'package:drift/drift.dart';
@@ -39,8 +42,9 @@ import '../../../helper/test_app_database.dart';
 void main() {
   late AppDatabase db;
 
-  setUp(() {
+  setUp(() async {
     db = createTestDatabase();
+    await seedCurrencyAccount(db, 'credit-account');
   });
 
   tearDown(() => db.close());
@@ -262,7 +266,10 @@ void main() {
         expect(summary.scenario, AdvanceScenario.aa);
         expect(summary.trackingMode, AdvanceTrackingMode.itemized);
         expect(summary.aaPeopleCount, 3);
-        expect(summary.outstanding, const Money(minorUnits: 4000));
+        expect(
+          summary.outstanding,
+          const Money(minorUnits: 4000, currency: Currency.cny),
+        );
         expect(summary.isClosed, isFalse);
       },
     );
@@ -374,8 +381,11 @@ void main() {
             (await _findSummaries(source, page.candidates))[key]
                 as AmortizationBusinessActivitySummary;
         expect(summary.status, AmortizationStatus.completed);
-        expect(summary.originalAmount, const Money(minorUnits: 10000));
-        expect(summary.remainingAmount, Money.zero());
+        expect(
+          summary.originalAmount,
+          const Money(minorUnits: 10000, currency: Currency.cny),
+        );
+        expect(summary.remainingAmount, Money.zero(Currency.cny));
         expect(summary.totalPeriodCount, 1);
         expect(summary.categoryAccountIds, ['software']);
       },
@@ -635,7 +645,10 @@ void main() {
         expect(creditSummary.installmentType, InstallmentType.purchase);
         expect(creditSummary.completedPeriodCount, 1);
         expect(creditSummary.totalPeriodCount, 2);
-        expect(creditSummary.remainingPrincipal, const Money(minorUnits: 6000));
+        expect(
+          creditSummary.remainingPrincipal,
+          const Money(minorUnits: 6000, currency: Currency.cny),
+        );
         final allKeys = {
           for (final anchor in firstPage.candidates) anchor.activityKey,
         };
@@ -848,7 +861,10 @@ void main() {
           (await _findSummariesForKeys(source, {key}))[key]
               as InstallmentBusinessActivitySummary;
 
-      expect(summary.remainingPrincipal, const Money(minorUnits: 60000));
+      expect(
+        summary.remainingPrincipal,
+        const Money(minorUnits: 60000, currency: Currency.cny),
+      );
     });
 
     test(
@@ -995,13 +1011,16 @@ void main() {
 
         expect(summary.totalPeriodCount, 1);
         expect(summary.completedPeriodCount, 0);
-        expect(summary.remainingPrincipal, const Money(minorUnits: 30000));
+        expect(
+          summary.remainingPrincipal,
+          const Money(minorUnits: 30000, currency: Currency.cny),
+        );
         final installment = await _installmentQuery(
           db,
         ).findInstallment('contract-1');
         expect(
           installment!.repaymentProgress.repaid.principal,
-          const Money(minorUnits: 75000),
+          const Money(minorUnits: 75000, currency: Currency.cny),
         );
       },
     );
@@ -1361,6 +1380,7 @@ LIMIT 21
             occurredAt: start.add(Duration(minutes: index)),
             postedAt: start.add(Duration(minutes: index)),
             primaryAmountMinor: 100,
+            baseAmountMinor: 100,
             sourceKind: SourceKind.manual,
             ownerType: index.isEven
                 ? const Value('orchestration.advance')
@@ -1379,6 +1399,7 @@ LIMIT 21
           ),
       ]);
     });
+    await seedBookingRates(db);
     final service = BusinessActivityQueryServiceImpl(
       transactionRunner: DriftTransactionRunner(db),
       changes: DriftBusinessActivityChangeSource(db),
@@ -1470,8 +1491,14 @@ final class _TransactionBatchQuery implements TransactionBatchQueryService {
     Set<String> ids,
   ) async {
     if (ids.isEmpty) return const [];
-    final transactionRead = DriftTransactionReadRepository(_db);
-    final lineRead = DriftTransactionLineReadRepository(_db);
+    final transactionRead = DriftTransactionReadRepository(
+      _db,
+      baseCurrency: Currency.cny,
+    );
+    final lineRead = DriftTransactionLineReadRepository(
+      _db,
+      baseCurrency: Currency.cny,
+    );
     final transactions = await transactionRead.findByIds(ids);
     final parentIds = {
       for (final transaction in transactions)
@@ -1568,8 +1595,8 @@ Future<void> _insertTransaction(
   String? ownerType,
   String? ownerId,
   String? counterpartyId,
-}) {
-  return db
+}) async {
+  await db
       .into(db.transactions)
       .insert(
         TransactionsCompanion.insert(
@@ -1578,6 +1605,7 @@ Future<void> _insertTransaction(
           occurredAt: occurredAt,
           postedAt: occurredAt,
           primaryAmountMinor: amountMinor,
+          baseAmountMinor: amountMinor,
           sourceKind: SourceKind.manual,
           parentTransactionId: Value(parentTransactionId),
           ownerType: Value(ownerType),
@@ -1585,6 +1613,7 @@ Future<void> _insertTransaction(
           counterpartyId: Value(counterpartyId),
         ),
       );
+  await seedBookingRates(db);
 }
 
 Future<void> _insertRepaymentTransaction(
@@ -1622,6 +1651,7 @@ Future<void> _insertLine(
           role: role,
           accountId: Value(accountId),
           amountMinor: amountMinor,
+          baseAmountMinor: amountMinor,
         ),
       );
 }
@@ -1639,6 +1669,7 @@ Future<void> _insertContract(
     firstDate: DateTime(2026, 11),
     method: InstallmentRepaymentMethod.equalPrincipal,
     accrual: InterestAccrualMethod.monthly,
+    currency: Currency.cny,
   );
   await db.transaction(() async {
     await db

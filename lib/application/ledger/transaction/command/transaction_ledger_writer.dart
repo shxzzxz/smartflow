@@ -14,11 +14,13 @@ import 'package:smartflow/domain/ledger/valobj/ledger_violation_reason.dart';
 
 import 'transaction_command.dart';
 import '../../../../core/error/app_exception.dart';
+import '../../../../core/money/currency.dart';
 import '../../../../domain/ledger/valobj/ledger_error_code.dart';
 import '../../../../domain/ledger/port/book_repository.dart';
 
 class TransactionLedgerWriter {
   const TransactionLedgerWriter({
+    required this.baseCurrency,
     required TransactionRunner transactionRunner,
     required TransactionRepository transactionRepository,
     required TransactionGroupRepository transactionGroupRepository,
@@ -33,6 +35,8 @@ class TransactionLedgerWriter {
        _transactionTagRepository = transactionTagRepository,
        _counterpartyRepository = counterpartyRepository,
        _bookRepository = bookRepository;
+
+  final Currency baseCurrency;
 
   final TransactionRunner _transactionRunner;
   final TransactionRepository _transactionRepository;
@@ -96,9 +100,18 @@ class TransactionLedgerWriter {
     PostingResult posting, {
     Set<String> tagIds = const {},
   }) async {
+    return planAndPersistPosting(() async => posting, tagIds: tagIds);
+  }
+
+  Future<PostedTransactionResult> planAndPersistPosting(
+    Future<PostingResult> Function() plan, {
+    Set<String> tagIds = const {},
+  }) {
     return _transactionRunner.run(() async {
+      final posting = await plan();
       await _assertCounterpartiesExist([posting.transaction]);
       await _assertBooksExist([posting.transaction]);
+      _assertBookingBase([posting.transaction]);
       await _transactionRepository.save(posting.transaction);
       await _accountRepository.saveAll(posting.accounts);
       if (tagIds.isNotEmpty) {
@@ -126,6 +139,7 @@ class TransactionLedgerWriter {
   ) async {
     await _assertCounterpartiesExist(rewrite.currentGroup.transactions);
     await _assertBooksExist(rewrite.currentGroup.transactions);
+    _assertBookingBase(rewrite.currentGroup.transactions);
     await _transactionGroupRepository.applyRewrite(rewrite.plan);
     await _accountRepository.saveAll(rewrite.accounts);
     return PostedTransactionResult(
@@ -152,6 +166,7 @@ class TransactionLedgerWriter {
     return _transactionRunner.run(() async {
       await _assertCounterpartiesExist(update.transactions);
       await _assertBooksExist(update.transactions);
+      _assertBookingBase(update.transactions);
       await _transactionRepository.updateAll(update.transactions);
       await _accountRepository.saveAll(update.accounts);
       return PostedTransactionResult(
@@ -165,6 +180,14 @@ class TransactionLedgerWriter {
         in transactions.map((transaction) => transaction.bookId).toSet()) {
       if (await _bookRepository.findById(id) == null) {
         throw BusinessException(LedgerErrorCode.bookNotFound);
+      }
+    }
+  }
+
+  void _assertBookingBase(Iterable<Transaction> transactions) {
+    for (final tx in transactions) {
+      if (tx.bookingRates.baseCurrency != baseCurrency) {
+        throw ArgumentError('Booking base currency differs from ledger.');
       }
     }
   }

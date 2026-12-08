@@ -1,9 +1,21 @@
+import '../../../../core/money/currency.dart';
 import '../../../../core/money/money.dart';
 
 class InstallmentStatisticsReadModel {
   const InstallmentStatisticsReadModel({
     required this.asOf,
     required this.contracts,
+    required this.currencySummaries,
+  });
+
+  final DateTime asOf;
+  final List<InstallmentContractStatisticsReadModel> contracts;
+  final List<InstallmentCurrencyStatisticsReadModel> currencySummaries;
+}
+
+class InstallmentCurrencyStatisticsReadModel {
+  const InstallmentCurrencyStatisticsReadModel({
+    required this.currency,
     required this.remainingPrincipal,
     required this.remainingInterest,
     required this.remainingTotal,
@@ -11,8 +23,7 @@ class InstallmentStatisticsReadModel {
     required this.monthlyCashflow,
   });
 
-  final DateTime asOf;
-  final List<InstallmentContractStatisticsReadModel> contracts;
+  final Currency currency;
   final Money remainingPrincipal;
   final Money remainingInterest;
   final Money remainingTotal;
@@ -55,6 +66,5 @@ class InstallmentMonthlyStatisticsReadModel {
   final Money fee;
   final Money total;
 
-  Money get interestAndFee =>
-      Money(minorUnits: interest.minorUnits + fee.minorUnits);
+  Money get interestAndFee => interest + fee;
 }

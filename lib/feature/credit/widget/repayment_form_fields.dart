@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../application/ledger/ledger_query_api.dart';
+import '../../../core/money/currency.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_form_section.dart';
 import '../../../design_system/widget/app_plain_form_field.dart';
@@ -37,15 +38,17 @@ class CreditRepaymentAmountFields extends StatelessWidget {
     required this.interestController,
     required this.feeController,
     required this.discountController,
+    required this.currency,
     super.key,
-    this.principalValidator = validateNonNegativeMoneyText,
+    this.principalValidator,
   });
 
   final TextEditingController principalController;
   final TextEditingController interestController;
   final TextEditingController feeController;
   final TextEditingController discountController;
-  final FormFieldValidator<String> principalValidator;
+  final Currency currency;
+  final FormFieldValidator<String>? principalValidator;
 
   @override
   Widget build(BuildContext context) {
@@ -54,26 +57,36 @@ class CreditRepaymentAmountFields extends StatelessWidget {
         MoneyPlainFormRow(
           label: '本金',
           controller: principalController,
+          currency: currency,
           hintText: '请输入还款本金',
-          validator: principalValidator,
+          validator:
+              principalValidator ??
+              (value) =>
+                  validateNonNegativeMoneyText(value, currency: currency),
         ),
         MoneyPlainFormRow(
           label: '利息',
           controller: interestController,
+          currency: currency,
           hintText: '请输入利息（可选）',
-          validator: validateOptionalNonNegativeMoneyText,
+          validator: (value) =>
+              validateOptionalNonNegativeMoneyText(value, currency: currency),
         ),
         MoneyPlainFormRow(
           label: '手续费',
           controller: feeController,
+          currency: currency,
           hintText: '请输入手续费（可选）',
-          validator: validateOptionalNonNegativeMoneyText,
+          validator: (value) =>
+              validateOptionalNonNegativeMoneyText(value, currency: currency),
         ),
         MoneyPlainFormRow(
           label: '优惠',
           controller: discountController,
+          currency: currency,
           hintText: '请输入优惠（可选）',
-          validator: validateOptionalNonNegativeMoneyText,
+          validator: (value) =>
+              validateOptionalNonNegativeMoneyText(value, currency: currency),
         ),
       ],
     );

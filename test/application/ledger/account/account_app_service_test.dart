@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/fake_book_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
@@ -18,10 +20,12 @@ void main() {
 
       await expectLater(
         () => service.createAccount(
-          const CreateAccountCommand(
+          CreateAccountCommand(
+            bookingRates: testBookingRates(),
             name: 'cash',
             type: AccountType.asset,
             subtype: AccountSubtype.fund,
+            openingBalance: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ),
         throwsA(_hasCode(LedgerErrorCode.accountInvalidCommand)),
@@ -35,11 +39,16 @@ void main() {
 
         await expectLater(
           () => service.createAccount(
-            const CreateAccountCommand(
+            CreateAccountCommand(
+              bookingRates: testBookingRates(),
               name: 'receivable',
               type: AccountType.asset,
               subtype: AccountSubtype.receivable,
               profileKey: 'ledger.fund',
+              openingBalance: const Money(
+                minorUnits: 0,
+                currency: Currency.cny,
+              ),
             ),
           ),
           throwsA(_hasCode(LedgerErrorCode.accountInvalidCommand)),
@@ -276,7 +285,7 @@ Account _account(
             : type == AccountType.liability
             ? 'credit.credit'
             : null),
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
     systemKey: systemKey,
     archivedAt: archived ? DateTime(2026) : null,
   );

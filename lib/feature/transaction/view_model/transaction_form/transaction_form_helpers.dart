@@ -26,12 +26,15 @@ List<AccountAmountAllocation> fitAllocationsToTotal(
     return [allocations.single.copyWith(amount: total)];
   }
   final currentTotal = sumAllocations(allocations);
-  final difference = total.minorUnits - currentTotal.minorUnits;
+  final difference = (total - currentTotal).minorUnits;
   final adjusted = [...allocations];
   if (difference >= 0) {
     final last = adjusted.last;
     adjusted[adjusted.length - 1] = last.copyWith(
-      amount: Money(minorUnits: last.amount.minorUnits + difference),
+      amount: Money(
+        currency: total.currency,
+        minorUnits: last.amount.minorUnits + difference,
+      ),
     );
     return adjusted;
   }
@@ -42,7 +45,10 @@ List<AccountAmountAllocation> fitAllocationsToTotal(
         ? remaining
         : allocation.amount.minorUnits;
     adjusted[index] = allocation.copyWith(
-      amount: Money(minorUnits: allocation.amount.minorUnits - reduction),
+      amount: Money(
+        currency: total.currency,
+        minorUnits: allocation.amount.minorUnits - reduction,
+      ),
     );
     remaining -= reduction;
   }

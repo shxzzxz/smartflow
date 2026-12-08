@@ -1,14 +1,20 @@
+import '../../../helper/seed_currency_account.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/installment_contract.dart';
 import 'package:smartflow/domain/credit/entity/installment_refund_reduction.dart';
 import 'package:smartflow/domain/credit/entity/installment_schedule.dart';
+import 'package:smartflow/domain/credit/valobj/equal_installment_amount.dart';
 import 'package:smartflow/domain/credit/valobj/credit_error_code.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
 import 'package:smartflow/domain/credit/valobj/installment_plan_change.dart';
+import 'package:smartflow/domain/credit/valobj/installment_plan_terms.dart';
+import 'package:smartflow/domain/credit/valobj/repayment_dates_strategy.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:smartflow/infrastructure/database/app_database.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_installment_repository.dart';
 
@@ -21,6 +27,8 @@ void main() {
       () async {
         final database = createTestDatabase();
         addTearDown(database.close);
+        await seedCurrencyAccount(database, 'liability');
+        await seedCurrencyAccount(database, 'credit-card');
         final repository = DriftInstallmentRepository(database);
         final contract = _contract();
         await repository.insertAggregate(contract);
@@ -36,6 +44,8 @@ void main() {
     test('maps missing aggregate save to persistence conflict', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
 
       await expectLater(
@@ -53,6 +63,8 @@ void main() {
     test('loads schedules with the contract aggregate', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
       final contract = _contract(
         id: 'aggregate-contract',
@@ -67,11 +79,154 @@ void main() {
       expect(loaded.schedules.single.contractId, loaded.id);
     });
 
+    test('restores foreign currency across the contract aggregate', () async {
+      final database = createTestDatabase();
+      addTearDown(database.close);
+      await database
+          .into(database.accounts)
+          .insert(
+            AccountsCompanion.insert(
+              id: 'usd-liability',
+              name: 'USD loan',
+              accountType: AccountType.liability,
+              accountSubtype: const Value(AccountSubtype.loan),
+              currencyCode: const Value('USD'),
+            ),
+          );
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
+      final repository = DriftInstallmentRepository(database);
+      final contract = InstallmentContract(
+        id: 'usd-contract',
+        liabilityAccountId: 'usd-liability',
+        installmentType: InstallmentType.disbursement,
+        principal: const Money(minorUnits: 120000, currency: Currency.usd),
+        borrowingDate: DateTime(2026, 1, 1),
+        status: InstallmentContractStatus.active,
+        createdAt: DateTime(2026, 1, 1),
+        stageTerms: InstallmentContractTerms(
+          stages: [
+            InstallmentContractStage(
+              id: 'usd-contract:stage:1',
+              terms: AmortizingStage(
+                dates: IntervalRepaymentDates(
+                  firstDate: DateTime(2026, 2, 1),
+                  count: 2,
+                  lastDate: DateTime(2026, 3, 1),
+                ),
+                method: InstallmentRepaymentMethod.equalInstallment,
+                fee: const Money(minorUnits: 300, currency: Currency.usd),
+                endPrincipal: const Money(
+                  minorUnits: 100,
+                  currency: Currency.usd,
+                ),
+                installmentAmount: const EqualInstallmentAmount.fixed(
+                  Money(minorUnits: 500, currency: Currency.usd),
+                ),
+              ),
+            ),
+          ],
+        ),
+        schedules: [
+          _schedule('usd-contract', 'usd-schedule', currency: Currency.usd),
+        ],
+      );
+
+      await repository.insertAggregate(contract);
+      final loaded = (await repository.findContract(contract.id))!;
+      final loadedTerms =
+          loaded.stageTerms.stages.single.terms as AmortizingStage;
+
+      expect(
+        loaded.principal,
+        const Money(minorUnits: 120000, currency: Currency.usd),
+      );
+      expect(
+        loadedTerms.fee,
+        const Money(minorUnits: 300, currency: Currency.usd),
+      );
+      expect(
+        loadedTerms.endPrincipal,
+        const Money(minorUnits: 100, currency: Currency.usd),
+      );
+      expect(
+        (loadedTerms.installmentAmount as FixedInstallmentAmount).amount,
+        const Money(minorUnits: 500, currency: Currency.usd),
+      );
+      expect(
+        loaded.schedules.single.expectedPrincipal,
+        const Money(minorUnits: 1000, currency: Currency.usd),
+      );
+      expect(
+        (await repository.listSchedules(
+          contract.id,
+        )).single.expectedFee.currency,
+        Currency.usd,
+      );
+
+      final occurredAt = DateTime(2026, 3, 8, 10);
+      await database
+          .into(database.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              id: 'usd-refund',
+              businessPurpose: BusinessPurpose.refund,
+              occurredAt: occurredAt,
+              postedAt: DateTime(2026, 3, 9),
+              primaryAmountMinor: 60000,
+              baseAmountMinor: 60000,
+              sourceKind: SourceKind.manual,
+            ),
+          );
+      await repository.save(
+        InstallmentRefundReduction(
+          id: 'usd-reduction',
+          contractId: contract.id,
+          refundTransactionId: 'usd-refund',
+          principal: const Money(minorUnits: 60000, currency: Currency.usd),
+          occurredAt: occurredAt,
+          createdAt: occurredAt,
+        ),
+      );
+
+      final reduction = (await repository.listByContract(contract.id)).single;
+      final byTransaction = (await repository.findByRefundTransaction(
+        'usd-refund',
+      ))!;
+      expect(
+        reduction.principal,
+        const Money(minorUnits: 60000, currency: Currency.usd),
+      );
+      expect(byTransaction.principal.currency, Currency.usd);
+      await (database.delete(
+        database.accounts,
+      )..where((a) => a.id.equals('usd-liability'))).go();
+      await expectLater(repository.findContract(contract.id), throwsStateError);
+      await expectLater(
+        repository.listSchedules(contract.id),
+        throwsStateError,
+      );
+      await expectLater(
+        repository.listByContract(contract.id),
+        throwsStateError,
+      );
+      await database.delete(database.installmentContracts).go();
+      await expectLater(
+        repository.listSchedules(contract.id),
+        throwsStateError,
+      );
+      expect(await repository.listSchedules('missing'), isEmpty);
+
+      expect(byTransaction.occurredAt, occurredAt);
+    });
+
     test(
       'rolls back contract and schedules when aggregate save fails',
       () async {
         final database = createTestDatabase();
         addTearDown(database.close);
+        await seedCurrencyAccount(database, 'liability');
+        await seedCurrencyAccount(database, 'credit-card');
         final repository = DriftInstallmentRepository(database);
         final target = _contract(
           id: 'target',
@@ -93,6 +248,7 @@ void main() {
           method: InstallmentRepaymentMethod.equalPrincipal,
           accrual: InterestAccrualMethod.monthly,
           feeMinor: 100,
+          currency: Currency.cny,
         );
         loaded.applyPlanChange(
           InstallmentPlanChangeSet(
@@ -104,9 +260,12 @@ void main() {
                 stageId: 'target:stage:1',
                 periodNo: 1,
                 date: DateTime(2026, 2, 1),
-                principal: const Money(minorUnits: 1000),
-                interest: Money.zero(),
-                fee: Money.zero(),
+                principal: const Money(
+                  minorUnits: 1000,
+                  currency: Currency.cny,
+                ),
+                interest: Money.zero(Currency.cny),
+                fee: Money.zero(Currency.cny),
                 status: InstallmentScheduleStatus.pending,
               ),
             ],
@@ -126,7 +285,7 @@ void main() {
         expect(restored.schedules.single.id, 'original-schedule');
         expect(
           restored.schedules.single.expectedPrincipal,
-          const Money(minorUnits: 1000),
+          const Money(minorUnits: 1000, currency: Currency.cny),
         );
       },
     );
@@ -134,13 +293,15 @@ void main() {
     test('persists purchase source and transaction reference', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
       final contract = InstallmentContract(
         id: 'purchase-contract',
         liabilityAccountId: 'credit-card',
         installmentType: InstallmentType.purchase,
         sourceRefId: 'purchase-transaction',
-        principal: const Money(minorUnits: 120000),
+        principal: const Money(minorUnits: 120000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         status: InstallmentContractStatus.active,
         createdAt: DateTime(2026, 1, 1),
@@ -151,6 +312,7 @@ void main() {
           method: InstallmentRepaymentMethod.equalPrincipal,
           accrual: InterestAccrualMethod.monthly,
           feeMinor: 0,
+          currency: Currency.cny,
         ),
       );
 
@@ -164,6 +326,8 @@ void main() {
     test('persists a borrowing transaction linked after creation', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
       final contract = _contract(id: 'recorded-contract');
 
@@ -187,6 +351,8 @@ void main() {
     test('rejects a second contract for the same typed source fact', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
 
       await repository.insertAggregate(
@@ -203,13 +369,15 @@ void main() {
     test('reads refund reductions with the refund business time', () async {
       final database = createTestDatabase();
       addTearDown(database.close);
+      await seedCurrencyAccount(database, 'liability');
+      await seedCurrencyAccount(database, 'credit-card');
       final repository = DriftInstallmentRepository(database);
       final contract = InstallmentContract(
         id: 'purchase-contract',
         liabilityAccountId: 'credit-card',
         installmentType: InstallmentType.purchase,
         sourceRefId: 'purchase-transaction',
-        principal: const Money(minorUnits: 120000),
+        principal: const Money(minorUnits: 120000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         status: InstallmentContractStatus.active,
         createdAt: DateTime(2026, 1, 1),
@@ -220,6 +388,7 @@ void main() {
           method: InstallmentRepaymentMethod.equalPrincipal,
           accrual: InterestAccrualMethod.monthly,
           feeMinor: 0,
+          currency: Currency.cny,
         ),
       );
       await repository.insertAggregate(contract);
@@ -232,6 +401,7 @@ void main() {
               occurredAt: DateTime(2026, 3, 8, 10),
               postedAt: DateTime(2026, 3, 9),
               primaryAmountMinor: 60000,
+              baseAmountMinor: 60000,
               sourceKind: SourceKind.manual,
             ),
           );
@@ -240,7 +410,7 @@ void main() {
           id: 'reduction',
           contractId: contract.id,
           refundTransactionId: 'refund',
-          principal: const Money(minorUnits: 60000),
+          principal: const Money(minorUnits: 60000, currency: Currency.cny),
           occurredAt: DateTime(2026, 3, 8, 10),
           createdAt: DateTime(2026, 3, 8, 10),
         ),
@@ -248,7 +418,10 @@ void main() {
 
       final reductions = await repository.listByContract(contract.id);
 
-      expect(reductions.single.principal, const Money(minorUnits: 60000));
+      expect(
+        reductions.single.principal,
+        const Money(minorUnits: 60000, currency: Currency.cny),
+      );
       expect(reductions.single.occurredAt, DateTime(2026, 3, 8, 10));
     });
   });
@@ -262,7 +435,7 @@ InstallmentContract _contract({
     id: id,
     liabilityAccountId: 'liability',
     installmentType: InstallmentType.disbursement,
-    principal: const Money(minorUnits: 1000),
+    principal: const Money(minorUnits: 1000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 1, 1),
@@ -275,19 +448,24 @@ InstallmentContract _contract({
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.monthly,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }
 
-InstallmentSchedule _schedule(String contractId, String id) {
+InstallmentSchedule _schedule(
+  String contractId,
+  String id, {
+  Currency currency = Currency.cny,
+}) {
   return InstallmentSchedule(
     id: id,
     contractId: contractId,
     periodNo: 1,
     expectedRepaymentDate: DateTime(2026, 2, 1),
-    expectedPrincipal: const Money(minorUnits: 1000),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
+    expectedPrincipal: Money(minorUnits: 1000, currency: currency),
+    expectedInterest: Money.zero(currency),
+    expectedFee: Money.zero(currency),
     status: InstallmentScheduleStatus.pending,
     createdAt: DateTime(2026, 1, 1),
   );
@@ -299,7 +477,7 @@ InstallmentContract _purchaseContract(String id, String sourceRefId) {
     liabilityAccountId: 'credit-card',
     installmentType: InstallmentType.purchase,
     sourceRefId: sourceRefId,
-    principal: const Money(minorUnits: 120000),
+    principal: const Money(minorUnits: 120000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 1, 1),
@@ -310,6 +488,7 @@ InstallmentContract _purchaseContract(String id, String sourceRefId) {
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.monthly,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }

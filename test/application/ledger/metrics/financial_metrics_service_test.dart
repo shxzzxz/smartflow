@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -6,6 +7,29 @@ import 'package:smartflow/core/time/month_key.dart';
 import '../../../helper/fake_transaction_tag_repository.dart';
 
 void main() {
+  test('empty statistics retain the configured base currency', () async {
+    final service = _service(
+      _FakeLedgerMetricsSource(accountTypeResults: const [{}, {}]),
+      baseCurrency: Currency.usd,
+    );
+    final report = await service
+        .watchStatisticsRangeReport(
+          StatisticsRangeReportQuery(
+            from: DateTime(2026, 1, 1),
+            until: DateTime(2026, 1, 2),
+          ),
+        )
+        .first;
+
+    expect(report.cashflow.net, Money.zero(Currency.usd));
+    expect(
+      report.balanceTrend.map((point) => point.netAssets),
+      everyElement(Money.zero(Currency.usd)),
+    );
+    expect(report.categories, isEmpty);
+    expect(report.dailySummaries, isEmpty);
+  });
+
   test('returns only dates that contain daily cashflow facts', () async {
     final aggregate = _FakeLedgerMetricsSource(
       accountTypeResults: const [],
@@ -57,7 +81,11 @@ void main() {
           ),
         ],
       );
-      final service = _service(aggregate, categories: [_category('food')]);
+      final service = _service(
+        aggregate,
+        categories: [_category('food')],
+        baseCurrency: Currency.usd,
+      );
 
       final report = await service
           .watchStatisticsRangeReport(
@@ -69,6 +97,21 @@ void main() {
           .first;
 
       expect(report.cashflow.net.minorUnits, 1800);
+      expect(
+        [
+          report.cashflow.income,
+          report.cashflow.expense,
+          report.cashflow.net,
+          ...report.dailySummaries.expand((day) => [day.income, day.expense]),
+          ...report.categories.expand(
+            (group) => [group.total, ...group.items.map((item) => item.amount)],
+          ),
+          ...report.balanceTrend.expand(
+            (point) => [point.assets, point.liabilities, point.netAssets],
+          ),
+        ].map((amount) => amount.currency),
+        everyElement(Currency.usd),
+      );
       expect(report.dailySummaries.map((item) => item.date), [
         DateTime(2026, 1, 2),
       ]);
@@ -211,6 +254,8 @@ void main() {
       metricsSource: aggregate,
       accountQuery: _FakeAccountQueryService(const []),
       tagRepository: tagRepository,
+
+      baseCurrency: Currency.usd,
     );
 
     final report = await service
@@ -222,6 +267,10 @@ void main() {
         )
         .first;
 
+    expect(
+      report.tags.map((item) => item.amount.currency),
+      everyElement(Currency.usd),
+    );
     expect(report.tags.map((tag) => tag.name), ['旅行', '未打标签']);
     expect(report.tags.first.tagId, 'tag-a');
     expect(report.tags.first.amount.minorUnits, 800);
@@ -437,7 +486,7 @@ void main() {
         january: const {AccountType.asset: 1000},
       },
     );
-    final service = _service(aggregate);
+    final service = _service(aggregate, baseCurrency: Currency.usd);
 
     final report = await service
         .watchBalanceReport(
@@ -456,17 +505,30 @@ void main() {
       9000,
     ]);
     expect(report.accounts.map((item) => item.accountId), ['cash', 'card']);
+    expect(
+      report.accounts.map((item) => item.amount.currency),
+      everyElement(Currency.usd),
+    );
+    expect(report.comparison.current.netAssets.currency, Currency.usd);
+    expect(report.comparison.previous.netAssets.currency, Currency.usd);
+    expect(
+      report.trend.map((point) => point.netAssets.currency),
+      everyElement(Currency.usd),
+    );
   });
 }
 
 FinancialMetricsServiceImpl _service(
   LedgerMetricsSource aggregate, {
   List<Account> categories = const [],
+  Currency baseCurrency = Currency.cny,
 }) {
   return FinancialMetricsServiceImpl(
     metricsSource: aggregate,
     accountQuery: _FakeAccountQueryService(categories),
     tagRepository: FakeTransactionTagRepository(),
+
+    baseCurrency: baseCurrency,
   );
 }
 
@@ -480,7 +542,7 @@ Account _category(
     name: id,
     type: type,
     parentId: parentId,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 

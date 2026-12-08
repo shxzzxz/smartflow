@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -13,14 +15,14 @@ void main() {
         lineNo: 1,
         role: TransactionRole.category,
         accountId: 'salary',
-        amount: Money(minorUnits: 10000),
+        amount: Money(minorUnits: 10000, currency: Currency.cny),
       ),
     ]);
     final salary = Account(
       id: 'salary',
       name: '工资',
       type: AccountType.income,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     );
     final hero = transactionDetailHero(
       detail: detail,
@@ -51,7 +53,7 @@ void main() {
           name: '保险',
           type: AccountType.expense,
           iconKey: 'shield',
-          balance: Money.zero(),
+          balance: Money.zero(Currency.cny),
         ),
       }),
     );
@@ -69,7 +71,7 @@ void main() {
         lineNo: 1,
         role: TransactionRole.category,
         accountId: 'food',
-        amount: Money(minorUnits: 6000),
+        amount: Money(minorUnits: 6000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'travel-line',
@@ -77,7 +79,7 @@ void main() {
         lineNo: 2,
         role: TransactionRole.category,
         accountId: 'travel',
-        amount: Money(minorUnits: 4000),
+        amount: Money(minorUnits: 4000, currency: Currency.cny),
       ),
     ]);
     final lookup = AccountLookup({
@@ -86,14 +88,14 @@ void main() {
         name: '餐饮',
         type: AccountType.expense,
         iconKey: 'meal',
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       ),
       'travel': Account(
         id: 'travel',
         name: '交通',
         type: AccountType.expense,
         iconKey: 'taxi',
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       ),
     });
     final hero = transactionDetailHero(detail: detail, accountLookup: lookup);
@@ -122,7 +124,7 @@ void main() {
         lineNo: 1,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 6000),
+        amount: Money(minorUnits: 6000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'bank-line',
@@ -130,7 +132,7 @@ void main() {
         lineNo: 2,
         role: TransactionRole.settlementOut,
         accountId: 'bank',
-        amount: Money(minorUnits: 4000),
+        amount: Money(minorUnits: 4000, currency: Currency.cny),
       ),
     ]);
     final lookup = AccountLookup({
@@ -138,13 +140,13 @@ void main() {
         id: 'cash',
         name: '现金',
         type: AccountType.asset,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       ),
       'bank': Account(
         id: 'bank',
         name: '银行卡',
         type: AccountType.asset,
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
       ),
     });
 
@@ -165,14 +167,14 @@ void main() {
         transactionId: 'tx',
         lineNo: 1,
         role: TransactionRole.fee,
-        amount: Money(minorUnits: 300),
+        amount: Money(minorUnits: 300, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'discount',
         transactionId: 'tx',
         lineNo: 2,
         role: TransactionRole.discount,
-        amount: Money(minorUnits: 200),
+        amount: Money(minorUnits: 200, currency: Currency.cny),
       ),
     ]);
     expect(transactionTransferFee(detail)?.minorUnits, 300);
@@ -185,10 +187,11 @@ TransactionReadModel _detail(
   BusinessPurpose purpose, [
   List<TransactionLine> lines = const [],
 ]) => TransactionReadModel(
+  bookingRates: testBookingRates(),
   id: 'tx',
   businessPurpose: purpose,
   occurredAt: DateTime(2026, 8, 20),
-  primaryAmount: const Money(minorUnits: 10000),
+  primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
   isExcludedFromStats: false,
   isExcludedFromBudget: false,
   lines: lines,

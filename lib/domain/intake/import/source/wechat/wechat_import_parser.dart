@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import '../../import_models.dart';
 import '../../port/import_file_reader.dart';
 import '../../port/import_source_parser.dart';
@@ -8,12 +9,15 @@ import 'wechat_file_type.dart';
 
 class WechatImportParser implements ImportSourceParser {
   const WechatImportParser({
+    required this.bookingRates,
     required ImportFileReader reader,
     WechatBillFileHandler fileHandler = const WechatBillFileHandler(),
     ImportPlanAssembler assembler = const ImportPlanAssembler(),
   }) : _reader = reader,
        _fileHandler = fileHandler,
        _assembler = assembler;
+
+  final BookingRates bookingRates;
 
   final ImportFileReader _reader;
   final WechatBillFileHandler _fileHandler;
@@ -65,8 +69,8 @@ class WechatImportParser implements ImportSourceParser {
       fileName: file.name,
       sheet: sheet,
     );
-    final executions = ParseUnitPlan(const [
-      WechatBillParseUnit(),
+    final executions = ParseUnitPlan([
+      WechatBillParseUnit(bookingRates: bookingRates),
     ]).execute({WechatFileType.bill.descriptor: fact});
     return _assembler.assemble(
       source: source,

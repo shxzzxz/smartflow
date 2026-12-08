@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +54,7 @@ void main() {
     expect(refundItem.refundId, 'refund');
     expect(
       refundProjection.localCategoryAllocations.single.amount,
-      const Money(minorUnits: 1000),
+      const Money(minorUnits: 1000, currency: Currency.cny),
     );
 
     final terminationRecognition = items['termination-recognition-tx']!;
@@ -166,7 +167,7 @@ void main() {
           .localCategoryAllocations
           .single
           .amount,
-      const Money(minorUnits: 500),
+      const Money(minorUnits: 500, currency: Currency.cny),
     );
   });
 }
@@ -180,13 +181,13 @@ AmortizationPlan _planWithRefundAndTermination({
     deferralAccountId: 'prepaid',
     fundingAllocations: singleAllocation(
       accountId: 'cash',
-      amount: const Money(minorUnits: 30000),
+      amount: const Money(minorUnits: 30000, currency: Currency.cny),
     ),
     categoryAllocations: singleAllocation(
       accountId: 'rent',
-      amount: const Money(minorUnits: 30000),
+      amount: const Money(minorUnits: 30000, currency: Currency.cny),
     ),
-    originalAmount: const Money(minorUnits: 30000),
+    originalAmount: const Money(minorUnits: 30000, currency: Currency.cny),
     cadenceUnit: AmortizationCadenceUnit.monthly,
     cadenceInterval: 1,
     firstRecognitionAt: DateTime(2026, 1, 31),
@@ -199,11 +200,11 @@ AmortizationPlan _planWithRefundAndTermination({
       planId: created.id,
       categoryAllocations: singleAllocation(
         accountId: 'rent',
-        amount: const Money(minorUnits: 1000),
+        amount: const Money(minorUnits: 1000, currency: Currency.cny),
       ),
       settlementAllocations: singleAllocation(
         accountId: 'cash',
-        amount: const Money(minorUnits: 1000),
+        amount: const Money(minorUnits: 1000, currency: Currency.cny),
       ),
       transferTransactionId: 'refund-tx',
     ),
@@ -215,14 +216,21 @@ AmortizationPlan _planWithRefundAndTermination({
       terminatedAt: DateTime(2026, 2, 1),
       categoryReturnAllocations: singleAllocation(
         accountId: 'rent',
-        amount: Money(minorUnits: terminationReturnMinor),
+        amount: Money(
+          minorUnits: terminationReturnMinor,
+          currency: Currency.cny,
+        ),
       ),
       settlementAllocations: singleAllocation(
         accountId: 'cash',
-        amount: Money(minorUnits: terminationReturnMinor),
+        amount: Money(
+          minorUnits: terminationReturnMinor,
+          currency: Currency.cny,
+        ),
       ),
       recognitionTransactionId: 'termination-recognition-tx',
       returnTransactionId: 'termination-return-tx',
+      currency: Currency.cny,
     ),
     periods: refunded.periods,
   );

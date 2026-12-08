@@ -1,30 +1,28 @@
-import '../../../application/analytics/asset_view/query/asset_view_read_models.dart';
 import '../../../application/analytics/asset_view/query/port/asset_view_metrics_source.dart';
 import '../../../application/ledger/ledger_query_api.dart';
-import '../../../core/time/month_key.dart';
+import '../../../application/shared/query_streams.dart';
+import '../../../application/shared/financial_data/exchange_rate_app_service.dart';
 
 class LedgerAssetViewMetricsSource implements AssetViewMetricsSource {
-  const LedgerAssetViewMetricsSource(this._metrics);
-  final FinancialMetricsService _metrics;
+  const LedgerAssetViewMetricsSource(this._accounts, this._rates);
+  final AccountQueryService _accounts;
+  final ExchangeRateAppService _rates;
   @override
-  Stream<AssetViewStatistics> watchStatistics({
-    required DateTime asOf,
-    required Set<String>? accountIds,
-  }) => _metrics
-      .watchBalanceSheetComparison(
-        BalanceSheetComparisonQuery(
-          month: MonthKey.fromDate(asOf),
-          asOfExclusive: DateTime(asOf.year, asOf.month, asOf.day + 1),
-          accountIds: accountIds,
-        ),
-      )
-      .map(
-        (comparison) => AssetViewStatistics(
-          assets: comparison.current.assets,
-          liabilities: comparison.current.liabilities,
-          netAssetChange: comparison.netAssetChange.delta,
-          netAssetChangeRatio: comparison.netAssetChange.ratio,
-          isNewNetAssetValue: comparison.netAssetChange.isNewValue,
-        ),
-      );
+  Stream<AssetViewValuationFacts> watchValuationFacts() => switchMapStreams(
+    _accounts.watchAccounts({AccountType.asset, AccountType.liability}),
+    (accounts) => _rates.watchLocal().map(
+      (snapshot) => (
+        accounts: List.unmodifiable([
+          for (final account in accounts)
+            AssetViewAccountBalance(
+              id: account.id,
+              balance: account.balance,
+              isLiability: account.type == AccountType.liability,
+              isArchived: account.isArchived,
+            ),
+        ]),
+        quotes: snapshot.quotes,
+      ),
+    ),
+  );
 }

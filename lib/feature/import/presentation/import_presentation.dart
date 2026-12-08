@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:intl/intl.dart';
 
 import '../../../application/intake/intake_import_api.dart';
@@ -91,6 +92,7 @@ List<TransactionDayGroup> buildImportPreviewGroups(
   bool showSelectionControls = false,
 }) {
   final rowsByDate = <DateTime, List<TransactionRowPresentation>>{};
+  final currenciesByDate = <DateTime, Currency>{};
   final incomeByDate = <DateTime, int>{};
   final expenseByDate = <DateTime, int>{};
 
@@ -101,6 +103,7 @@ List<TransactionDayGroup> buildImportPreviewGroups(
       draft.occurredAt.month,
       draft.occurredAt.day,
     );
+    currenciesByDate[date] = draft.amount.currency;
     rowsByDate
         .putIfAbsent(date, () => [])
         .add(
@@ -130,6 +133,7 @@ List<TransactionDayGroup> buildImportPreviewGroups(
   return [
     for (final date in dates)
       TransactionDayGroup(
+        currency: currenciesByDate[date],
         date: date,
         rows: rowsByDate[date]!,
         incomeMinor: incomeByDate[date] ?? 0,
@@ -150,6 +154,7 @@ List<TransactionDayGroup> takeImportPreviewRows(
     if (rows.isEmpty) continue;
     result.add(
       TransactionDayGroup(
+        currency: group.currency,
         date: group.date,
         rows: rows,
         incomeMinor: group.incomeMinor,

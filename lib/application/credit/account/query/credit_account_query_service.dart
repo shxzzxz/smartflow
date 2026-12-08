@@ -143,7 +143,8 @@ class CreditAccountQueryServiceImpl implements CreditAccountQueryService {
       );
       for (final (:bill, :item) in dueItems) {
         final allocated =
-            allocatedByItemId[item.id] ?? RepaymentAmountBreakdown.zero;
+            allocatedByItemId[item.id] ??
+            RepaymentAmountBreakdown.zeroFor(item.expectedPrincipal.currency);
         final remainingPrincipal = _remaining(
           item.expectedPrincipal.minorUnits,
           allocated.principal.minorUnits,
@@ -168,11 +169,23 @@ class CreditAccountQueryServiceImpl implements CreditAccountQueryService {
             dueDate: item.repaymentDate,
             itemType: item.itemType,
             status: item.status,
-            principal: Money(minorUnits: remainingPrincipal),
-            interest: Money(minorUnits: remainingInterest),
-            fee: Money(minorUnits: remainingFee),
+            principal: Money(
+              minorUnits: remainingPrincipal,
+              currency: item.expectedPrincipal.currency,
+            ),
+            interest: Money(
+              minorUnits: remainingInterest,
+              currency: item.expectedPrincipal.currency,
+            ),
+            fee: Money(
+              minorUnits: remainingFee,
+              currency: item.expectedPrincipal.currency,
+            ),
             discount: allocated.discount,
-            pendingTotal: Money(minorUnits: pendingTotal),
+            pendingTotal: Money(
+              minorUnits: pendingTotal,
+              currency: item.expectedPrincipal.currency,
+            ),
             isOverdue: _dateOnly(item.repaymentDate).isBefore(today),
             contractId: item.contractId,
             scheduleId: item.scheduleId,
@@ -208,7 +221,8 @@ class CreditAccountQueryServiceImpl implements CreditAccountQueryService {
       var pendingTotalMinor = 0;
       for (final item in bill.items) {
         final allocated =
-            allocatedByItemId[item.id] ?? RepaymentAmountBreakdown.zero;
+            allocatedByItemId[item.id] ??
+            RepaymentAmountBreakdown.zeroFor(item.expectedPrincipal.currency);
         pendingPrincipalMinor += _debtBuckets.remainingPrincipalForBillItem(
           item,
           allocatedPrincipalMinor: allocated.principal.minorUnits,
@@ -227,8 +241,14 @@ class CreditAccountQueryServiceImpl implements CreditAccountQueryService {
           expectedPrincipal: bill.expectedPrincipal,
           expectedInterest: bill.expectedInterest,
           expectedFee: bill.expectedFee,
-          pendingPrincipal: Money(minorUnits: pendingPrincipalMinor),
-          pendingTotal: Money(minorUnits: pendingTotalMinor),
+          pendingPrincipal: Money(
+            minorUnits: pendingPrincipalMinor,
+            currency: bill.currency,
+          ),
+          pendingTotal: Money(
+            minorUnits: pendingTotalMinor,
+            currency: bill.currency,
+          ),
           itemCount: bill.items.length,
         ),
       );

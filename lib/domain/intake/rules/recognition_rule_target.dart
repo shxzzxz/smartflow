@@ -1,3 +1,4 @@
+import '../../../core/money/currency.dart';
 import '../import/import_models.dart' show ImportCategoryKind;
 import 'recognition_rule.dart';
 
@@ -5,6 +6,7 @@ class RecognitionRuleTarget {
   RecognitionRuleTarget({
     required this.id,
     required this.kind,
+    required this.currency,
     required List<String> path,
     this.direction,
     this.parentId,
@@ -15,6 +17,7 @@ class RecognitionRuleTarget {
 
   final String id;
   final RecognitionRuleKind kind;
+  final Currency currency;
   final ImportCategoryKind? direction;
   final String? parentId;
   final String? iconKey;

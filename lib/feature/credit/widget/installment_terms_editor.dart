@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../core/time/date_label.dart';
+import '../../../core/money/currency.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/motion.dart';
@@ -40,6 +41,7 @@ class InstallmentTermsEditor extends StatefulWidget {
     this.beforePlanAction,
     this.rulesEditable = true,
     this.showAdvanced = true,
+    required this.currency,
     super.key,
   });
   final InstallmentTermsDraft value;
@@ -53,6 +55,7 @@ class InstallmentTermsEditor extends StatefulWidget {
 
   /// 在基础字段之外展示计算约定和高级策略，不修改草稿或隐藏基础信息。
   final bool showAdvanced;
+  final Currency currency;
 
   @override
   State<InstallmentTermsEditor> createState() => _InstallmentTermsEditorState();
@@ -359,6 +362,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
                       hint: '填写分期约定利率，留空即免息',
                       enabled: true,
                       money: false,
+                      currency: widget.currency,
                       ratePeriod: s.ratePeriod,
                       unitEnabled: rulesEditable,
                       onRatePeriodChanged: (v) =>
@@ -484,21 +488,27 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
     ValueChanged<InstallmentStageDraft> update, {
     bool enabled = true,
     bool money = false,
+    Currency? currency,
     String? hint,
-  }) => _DraftInput(
-    key: ValueKey('${s.id}:${field.name}'),
-    value: s.text(field),
-    label: label,
-    hint: hint,
-    enabled: enabled,
-    money: money,
-    validator: field == StageInput.periods || field == StageInput.interval
-        ? _validatePositiveInt
-        : field == StageInput.fixedAmount
-        ? validatePositiveMoneyText
-        : validateOptionalNonNegativeMoneyText,
-    onChanged: (text) => update(s.setInput(field, text)),
-  );
+  }) {
+    final unit = currency ?? widget.currency;
+    return _DraftInput(
+      key: ValueKey('${s.id}:${field.name}'),
+      value: s.text(field),
+      label: label,
+      hint: hint,
+      enabled: enabled,
+      money: money,
+      currency: unit,
+      validator: field == StageInput.periods || field == StageInput.interval
+          ? _validatePositiveInt
+          : field == StageInput.fixedAmount
+          ? (value) => validatePositiveMoneyText(value, currency: unit)
+          : (value) =>
+                validateOptionalNonNegativeMoneyText(value, currency: unit),
+      onChanged: (text) => update(s.setInput(field, text)),
+    );
+  }
 
   Widget _date(
     BuildContext context,
@@ -584,6 +594,7 @@ class _DraftInput extends StatefulWidget {
     required this.onChanged,
     required this.enabled,
     required this.money,
+    required this.currency,
     this.hint,
     this.validator,
     this.ratePeriod,
@@ -594,6 +605,7 @@ class _DraftInput extends StatefulWidget {
   final String value, label;
   final String? hint;
   final bool enabled, money;
+  final Currency currency;
   final FormFieldValidator<String>? validator;
   final InterestRatePeriod? ratePeriod;
   final ValueChanged<InterestRatePeriod>? onRatePeriodChanged;
@@ -636,6 +648,7 @@ class _DraftInputState extends State<_DraftInput> {
       ? MoneyPlainFormRow(
           label: widget.label,
           controller: controller,
+          currency: widget.currency,
           hintText: widget.hint,
           onChanged: widget.onChanged,
           validator: widget.validator,

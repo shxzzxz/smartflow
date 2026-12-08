@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -41,7 +43,7 @@ void main() {
               localCategoryAllocations: const [
                 AccountAmountAllocation(
                   accountId: 'membership',
-                  amount: Money(minorUnits: 100),
+                  amount: Money(minorUnits: 100, currency: Currency.cny),
                 ),
               ],
             ),
@@ -115,10 +117,11 @@ void main() {
 
 TransactionReadModel _transaction(String id, {String? ownerType}) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyExpense,
     occurredAt: DateTime(2026, 1),
-    primaryAmount: const Money(minorUnits: 100),
+    primaryAmount: const Money(minorUnits: 100, currency: Currency.cny),
     ownership: ownerType == null
         ? null
         : TransactionOwnership(ownerType: ownerType, ownerId: 'plan'),

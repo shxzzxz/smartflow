@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -18,8 +20,14 @@ void main() {
 
   setUp(() async {
     database = createTestDatabase();
-    repository = DriftTransactionReadRepository(database);
-    final posting = DriftPostingRepository(database);
+    repository = DriftTransactionReadRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
+    final posting = DriftPostingRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
     await posting.saveAll([
       _transaction(
         id: 'food-cash',
@@ -84,6 +92,7 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('cat-food'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'food-cash-settlement-fact',
@@ -92,6 +101,7 @@ void main() {
           role: TransactionRole.settlementOut,
           accountId: const Value('acc-cash'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'parent-owned-category-fact',
@@ -100,6 +110,7 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('cat-food'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'parent-owned-settlement-fact',
@@ -108,6 +119,7 @@ void main() {
           role: TransactionRole.settlementOut,
           accountId: const Value('acc-cash'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'food-bank-category-fact',
@@ -116,6 +128,7 @@ void main() {
           role: TransactionRole.advanceExpenseCategory,
           accountId: const Value('cat-line-only'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'food-bank-settlement-fact',
@@ -124,6 +137,7 @@ void main() {
           role: TransactionRole.settlementOut,
           accountId: const Value('acc-line-only'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
         TransactionLinesCompanion.insert(
           id: 'food-bank-bank-fact',
@@ -132,6 +146,7 @@ void main() {
           role: TransactionRole.settlementOut,
           accountId: const Value('acc-bank'),
           amountMinor: 1000,
+          baseAmountMinor: 1000,
         ),
       ]);
     });
@@ -258,8 +273,9 @@ Transaction _transaction({
   String? parentId,
   TransactionOwnership? ownership,
 }) {
-  const amount = Money(minorUnits: 1000);
+  const amount = Money(minorUnits: 1000, currency: Currency.cny);
   return Transaction(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: parentId == null
         ? BusinessPurpose.dailyExpense

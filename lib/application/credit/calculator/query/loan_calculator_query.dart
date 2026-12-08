@@ -1,6 +1,7 @@
 import '../../../../domain/shared/financial_data/reference_rate.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/money/money.dart';
+import '../../../../core/money/currency.dart';
 import '../../../../domain/credit/service/installment/calculator/installment_metrics.dart'
     show InstallmentMetricsCalculator;
 import '../../../../domain/credit/service/installment/installment_plan_engine.dart';
@@ -51,9 +52,17 @@ class LoanCalculatorQueryImpl implements LoanCalculatorQuery {
       ),
       periods: periods,
       stages: _stages(terms, plan),
-      totalPrincipal: _sum(periods, (period) => period.principal),
-      totalInterest: _sum(periods, (period) => period.interest),
-      totalFee: _sum(periods, (period) => period.fee),
+      totalPrincipal: _sum(
+        periods,
+        (period) => period.principal,
+        terms.principal.currency,
+      ),
+      totalInterest: _sum(
+        periods,
+        (period) => period.interest,
+        terms.principal.currency,
+      ),
+      totalFee: _sum(periods, (period) => period.fee, terms.principal.currency),
       metrics: ContractMetrics.fromDomain(
         _metrics.compute(
           principal: terms.principal,
@@ -122,8 +131,12 @@ class LoanCalculatorQueryImpl implements LoanCalculatorQuery {
       operations: operations,
       periods: periods,
       stages: _stages(terms, plan),
-      totalInterest: _sum(periods, (period) => period.interest),
-      totalFee: _sum(periods, (period) => period.fee),
+      totalInterest: _sum(
+        periods,
+        (period) => period.interest,
+        terms.principal.currency,
+      ),
+      totalFee: _sum(periods, (period) => period.fee, terms.principal.currency),
       changedMetrics: changedMetrics,
     );
   }
@@ -179,8 +192,12 @@ class LoanCalculatorQueryImpl implements LoanCalculatorQuery {
     ];
   }
 
-  Money _sum<T>(Iterable<T> items, Money Function(T item) amount) {
-    return items.fold(Money.zero(), (sum, item) => sum + amount(item));
+  Money _sum<T>(
+    Iterable<T> items,
+    Money Function(T item) amount,
+    Currency currency,
+  ) {
+    return items.fold(Money.zero(currency), (sum, item) => sum + amount(item));
   }
 
   Never _invalid(String message) => throw BusinessException(

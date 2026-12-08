@@ -116,6 +116,7 @@ class RepricingHandler {
         allocation: InstallmentAmountAllocation(
           principal: allocation.principal,
           interest: Money(
+            currency: openingPrincipal.currency,
             minorUnits: (Rational.fromInt(openingPrincipal.minorUnits) * factor)
                 .roundToInt(context.rounding),
           ),

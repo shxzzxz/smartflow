@@ -1,18 +1,23 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../../application/ledger/ledger_query_api.dart';
 import '../../../../application/ledger/tag/query/tag_read_models.dart';
 import '../../../../application/orchestration/advance/command/advance_share.dart';
 import '../../../../application/orchestration/orchestration_command_api.dart'
     show AmortizationPlan;
 import '../../../../core/money/money.dart';
+import '../../../../core/money/booking_rates.dart';
+import '../../../../core/money/currency.dart';
 import '../../../../core/money/money_formatter.dart';
 import '../../../../domain/credit/valobj/installment_contract_terms.dart';
 import '../../../../domain/orchestration/valobj/advance_enums.dart';
 import '../../../../domain/orchestration/valobj/amortization_enums.dart';
 import '../../../../shared/account_profile/account_profile_kind.dart';
 import '../../../amortization/presentation/amortization_configuration_draft.dart';
+import '../../../shared/view_model/booking_rate_draft.dart';
 import '../../presentation/transaction_form_presentation.dart';
 import '../../presentation/transaction_form_prefill.dart';
 import 'transaction_account_options.dart';
+import 'transaction_form_helpers.dart';
 
 enum TransactionEntryMode { normal, allocated }
 
@@ -27,7 +32,101 @@ class ConsumptionInstallmentConfiguration {
 }
 
 class TransactionFormState {
+  final BookingRates bookingRates;
+  final BookingRateDraft rateDraft;
+  final Money? incomingPrincipal;
+  final List<AccountAmountAllocation> transferOutgoing;
+  final List<AccountAmountAllocation> transferIncoming;
+  Currency get originalCurrency {
+    if (mode == TransactionFormMode.transfer) {
+      return transferCurrency(incoming: false);
+    }
+    if (mode == TransactionFormMode.expense ||
+        mode == TransactionFormMode.income) {
+      if (entryMode == TransactionEntryMode.allocated &&
+          settlementAllocations.isNotEmpty) {
+        return settlementAllocations.first.amount.currency;
+      }
+      final id = mode == TransactionFormMode.expense
+          ? fromAccountId
+          : toAccountId;
+      final options =
+          mode == TransactionFormMode.expense &&
+              expenseScene == TransactionExpenseScene.consumptionInstallment
+          ? creditAccounts
+          : mode == TransactionFormMode.expense
+          ? expenseSettlementAccounts
+          : settlementAccounts;
+      final selected = effectiveAccountId(id, options);
+      return options
+              .where((a) => a.id == selected)
+              .firstOrNull
+              ?.balance
+              .currency ??
+          defaultInputCurrency;
+    }
+    final options = mode == TransactionFormMode.borrowing
+        ? liabilityAccounts
+        : ordinaryReceivableAccounts;
+    final selected = effectiveAccountId(
+      mode == TransactionFormMode.borrowing
+          ? liabilityAccountId
+          : ordinaryReceivableAccountId,
+      options,
+    );
+    return options
+            .where((a) => a.id == selected)
+            .firstOrNull
+            ?.balance
+            .currency ??
+        defaultInputCurrency;
+  }
+
+  Set<Currency> get bookingCurrencies => {
+    originalCurrency,
+    if (mode == TransactionFormMode.transfer) transferCurrency(incoming: true),
+  };
+
+  Currency transferCurrency({required bool incoming}) {
+    final splits = incoming ? transferIncoming : transferOutgoing;
+    if (splits.isNotEmpty) return splits.first.amount.currency;
+    final id = effectiveAccountId(
+      incoming ? toAccountId : fromAccountId,
+      settlementAccounts,
+    );
+    return settlementAccounts
+            .where((a) => a.id == id)
+            .firstOrNull
+            ?.balance
+            .currency ??
+        defaultInputCurrency;
+  }
+
+  Money? suggestTransferIncoming(Money principal) {
+    final from = principal.currency;
+    final to = transferCurrency(incoming: true);
+    if (from == to) return principal;
+    if (principal.minorUnits <= 0) return null;
+    final rates = rateDraft.resolve({
+      from,
+      to,
+    }, baseCurrency: bookingRates.baseCurrency);
+    if (rates == null) return null;
+    try {
+      final rate = rates.rateFor(from) / rates.rateFor(to);
+      final amount = BookingRates(to, {from: rate}).book(principal).baseAmount;
+      return amount.minorUnits > 0 ? amount : null;
+    } on RangeError {
+      return null;
+    }
+  }
+
   TransactionFormState({
+    required this.bookingRates,
+    BookingRateDraft? rateDraft,
+    this.incomingPrincipal,
+    List<AccountAmountAllocation> transferOutgoing = const [],
+    List<AccountAmountAllocation> transferIncoming = const [],
     this.bookId = Book.dailyId,
     List<Book> bookOptions = const [],
     this.canSelectBook = true,
@@ -62,7 +161,15 @@ class TransactionFormState {
     this.liabilityAccountId,
     List<AccountAmountAllocation> categoryAllocations = const [],
     List<AccountAmountAllocation> settlementAllocations = const [],
-  }) : bookOptions = List.unmodifiable(bookOptions),
+  }) : rateDraft =
+           rateDraft ??
+           BookingRateDraft(
+             confirmed: bookingRates.rates,
+             historical: Set.unmodifiable(bookingRates.rates.keys),
+           ),
+       transferOutgoing = List.unmodifiable(transferOutgoing),
+       transferIncoming = List.unmodifiable(transferIncoming),
+       bookOptions = List.unmodifiable(bookOptions),
        expenseTree = List.unmodifiable(expenseTree),
        incomeTree = List.unmodifiable(incomeTree),
        tags = List.unmodifiable(tags),
@@ -72,6 +179,7 @@ class TransactionFormState {
        settlementAllocations = List.unmodifiable(settlementAllocations);
 
   factory TransactionFormState.initial({
+    required BookingRates bookingRates,
     String bookId = Book.dailyId,
     List<Book> bookOptions = const [],
     bool canSelectBook = true,
@@ -105,6 +213,7 @@ class TransactionFormState {
         ? accountOptions.deferredIncomeAccounts
         : const <Account>[];
     return TransactionFormState(
+      bookingRates: bookingRates,
       bookId: bookId,
       bookOptions: bookOptions,
       canSelectBook: canSelectBook,
@@ -180,6 +289,10 @@ class TransactionFormState {
   }
 
   factory TransactionFormState.fromEditSnapshot({
+    List<AccountAmountAllocation> transferOutgoing = const [],
+    List<AccountAmountAllocation> transferIncoming = const [],
+    required BookingRates bookingRates,
+    Money? incomingPrincipal,
     String bookId = Book.dailyId,
     required TransactionFormEditSnapshot snapshot,
     required TransactionAccountOptions accountOptions,
@@ -198,6 +311,14 @@ class TransactionFormState {
     return TransactionFormState(
       bookId: bookId,
       initialValues: TransactionFormInitialValues.fromSnapshot(snapshot),
+      bookingRates: bookingRates,
+      incomingPrincipal: incomingPrincipal,
+      transferOutgoing: transferOutgoing.length > 1
+          ? transferOutgoing
+          : const [],
+      transferIncoming: transferIncoming.length > 1
+          ? transferIncoming
+          : const [],
       mode: snapshot.mode,
       relationScene: snapshot.relationScene,
       entryMode: usesAllocatedEntry
@@ -220,7 +341,7 @@ class TransactionFormState {
               snapshot.advanceScenario,
               trackingMode: snapshot.advanceTrackingMode,
             ),
-      aaPeopleCount: _aaPeopleCountFromSnapshot(snapshot),
+      aaPeopleCount: _aaPeopleCountFromSnapshot(snapshot, snapshot.currency),
       ordinaryReceivableAccountId: snapshot.ordinaryReceivableAccountId,
       liabilityAccountId: snapshot.liabilityAccountId,
       categoryAllocations: usesAllocatedEntry ? categoryAllocations : const [],
@@ -270,6 +391,7 @@ class TransactionFormState {
     );
     return TransactionFormState(
       bookId: initialTransaction.bookId,
+      bookingRates: initialTransaction.bookingRates,
       initialValues: TransactionFormInitialValues(
         amount: formatMoney(plan.originalAmount, style: MoneyFormatStyle.plain),
         fee: fee.minorUnits == 0
@@ -397,6 +519,11 @@ class TransactionFormState {
       : prepaidExpenseAccounts;
 
   TransactionFormState copyWith({
+    List<AccountAmountAllocation>? transferOutgoing,
+    List<AccountAmountAllocation>? transferIncoming,
+    BookingRates? bookingRates,
+    BookingRateDraft? rateDraft,
+    Money? incomingPrincipal,
     String? bookId,
     List<Book>? bookOptions,
     bool? canSelectBook,
@@ -434,6 +561,11 @@ class TransactionFormState {
   }) {
     return TransactionFormState(
       bookId: bookId ?? this.bookId,
+      bookingRates: bookingRates ?? this.bookingRates,
+      rateDraft: rateDraft ?? this.rateDraft,
+      incomingPrincipal: incomingPrincipal ?? this.incomingPrincipal,
+      transferOutgoing: transferOutgoing ?? this.transferOutgoing,
+      transferIncoming: transferIncoming ?? this.transferIncoming,
       bookOptions: bookOptions ?? this.bookOptions,
       canSelectBook: canSelectBook ?? this.canSelectBook,
       initialValues: initialValues ?? this.initialValues,
@@ -534,13 +666,19 @@ String? _rootCategoryId(List<CategoryNode> tree, String? categoryId) {
   return null;
 }
 
-int _aaPeopleCountFromSnapshot(TransactionFormEditSnapshot snapshot) {
+int _aaPeopleCountFromSnapshot(
+  TransactionFormEditSnapshot snapshot,
+  Currency currency,
+) {
   if (snapshot.advanceScenario != AdvanceScenario.aa) return 2;
   if (snapshot.advanceAaPeopleCount != null) {
     return snapshot.advanceAaPeopleCount!;
   }
-  final total = Money.tryParse(snapshot.amountText);
-  final advance = Money.tryParse(snapshot.advanceAmountText);
+  final total = Money.tryParse(snapshot.amountText, currency: currency);
+  final advance = Money.tryParse(
+    snapshot.advanceAmountText,
+    currency: currency,
+  );
   if (total == null || advance == null) return 2;
   return inferAaPeopleCount(total: total, advanceAmount: advance);
 }

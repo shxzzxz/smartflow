@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -13,10 +15,11 @@ void main() {
       BusinessPurpose.advanceSettlement,
     ]) {
       final transaction = Transaction(
+        bookingRates: testBookingRates(),
         id: purpose.name,
         businessPurpose: purpose,
         occurredAt: DateTime(2026, 10, 28),
-        primaryAmount: const Money(minorUnits: 1000),
+        primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
         sourceKind: SourceKind.manual,
@@ -28,10 +31,11 @@ void main() {
 
   test('amountOf sums every line for the role', () {
     final transaction = Transaction(
+      bookingRates: testBookingRates(),
       id: 'receipt',
       businessPurpose: BusinessPurpose.advanceCollection,
       occurredAt: DateTime(2026, 7, 23),
-      primaryAmount: const Money(minorUnits: 9999),
+      primaryAmount: const Money(minorUnits: 9999, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -40,16 +44,17 @@ void main() {
 
     expect(
       transaction.amountOf(TransactionRole.settlementIn),
-      const Money(minorUnits: 2000),
+      const Money(minorUnits: 2000, currency: Currency.cny),
     );
   });
 
   test('accountAllocationsOf preserves every account-bearing line', () {
     final transaction = Transaction(
+      bookingRates: testBookingRates(),
       id: 'expense',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 7, 23),
-      primaryAmount: const Money(minorUnits: 2000),
+      primaryAmount: const Money(minorUnits: 2000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -60,7 +65,7 @@ void main() {
           lineNo: 1,
           role: TransactionRole.category,
           accountId: 'food',
-          amount: const Money(minorUnits: 1200),
+          amount: const Money(minorUnits: 1200, currency: Currency.cny),
         ),
         TransactionLine(
           id: 'expense-2',
@@ -68,7 +73,7 @@ void main() {
           lineNo: 2,
           role: TransactionRole.category,
           accountId: 'travel',
-          amount: const Money(minorUnits: 800),
+          amount: const Money(minorUnits: 800, currency: Currency.cny),
         ),
       ],
     );
@@ -87,10 +92,11 @@ void main() {
 
   test('accountAllocationsOf rejects a missing account consistently', () {
     final transaction = Transaction(
+      bookingRates: testBookingRates(),
       id: 'expense',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 7, 23),
-      primaryAmount: const Money(minorUnits: 1000),
+      primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
       sourceKind: SourceKind.manual,
@@ -100,7 +106,7 @@ void main() {
           transactionId: 'expense',
           lineNo: 1,
           role: TransactionRole.category,
-          amount: const Money(minorUnits: 1000),
+          amount: const Money(minorUnits: 1000, currency: Currency.cny),
         ),
       ],
     );
@@ -140,19 +146,34 @@ void main() {
         childTransactions: [refund, receipt],
       );
 
-      expect(group.refundedTotal(), const Money(minorUnits: 2000));
-      expect(group.advanceRefundedTotal(), const Money(minorUnits: 2000));
-      expect(group.advanceCollectedTotal(), const Money(minorUnits: 6000));
-      expect(group.refundSummary?.refundedTotal, const Money(minorUnits: 2000));
+      expect(
+        group.refundedTotal(),
+        const Money(minorUnits: 2000, currency: Currency.cny),
+      );
+      expect(
+        group.advanceRefundedTotal(),
+        const Money(minorUnits: 2000, currency: Currency.cny),
+      );
+      expect(
+        group.advanceCollectedTotal(),
+        const Money(minorUnits: 6000, currency: Currency.cny),
+      );
+      expect(
+        group.refundSummary?.refundedTotal,
+        const Money(minorUnits: 2000, currency: Currency.cny),
+      );
       expect(
         group.advanceSummary?.refundedAmount,
-        const Money(minorUnits: 2000),
+        const Money(minorUnits: 2000, currency: Currency.cny),
       );
       expect(
         group.advanceSummary?.receivedAmount,
-        const Money(minorUnits: 6000),
+        const Money(minorUnits: 6000, currency: Currency.cny),
       );
-      expect(group.advanceSummary?.outstanding, const Money(minorUnits: 2000));
+      expect(
+        group.advanceSummary?.outstanding,
+        const Money(minorUnits: 2000, currency: Currency.cny),
+      );
     },
   );
 }
@@ -168,7 +189,7 @@ TransactionLine _line(
   lineNo: lineNo,
   role: TransactionRole.settlementIn,
   accountId: accountId,
-  amount: Money(minorUnits: amount),
+  amount: Money(minorUnits: amount, currency: Currency.cny),
 );
 
 Transaction _transaction({
@@ -179,11 +200,12 @@ Transaction _transaction({
   List<int> settlementAmounts = const [],
   int? receivableAmount,
 }) => Transaction(
+  bookingRates: testBookingRates(),
   id: id,
   parentTransactionId: parentId,
   businessPurpose: purpose,
   occurredAt: DateTime(2026, 7, 23),
-  primaryAmount: Money(minorUnits: primaryAmount),
+  primaryAmount: Money(minorUnits: primaryAmount, currency: Currency.cny),
   isExcludedFromStats: false,
   isExcludedFromBudget: false,
   sourceKind: SourceKind.manual,
@@ -202,7 +224,7 @@ Transaction _transaction({
         lineNo: settlementAmounts.length + 1,
         role: TransactionRole.receivable,
         accountId: 'receivable',
-        amount: Money(minorUnits: receivableAmount),
+        amount: Money(minorUnits: receivableAmount, currency: Currency.cny),
       ),
   ],
 );

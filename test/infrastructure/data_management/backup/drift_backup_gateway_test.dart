@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/backup_workflow.dart';
 import 'package:smartflow/infrastructure/database/drift_transaction_runner.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +21,7 @@ void main() {
 
   setUp(() {
     database = createTestDatabase();
-    gateway = DriftBackupGateway(database);
+    gateway = DriftBackupGateway(database, baseCurrency: Currency.cny);
   });
 
   tearDown(() async => database.close());
@@ -77,6 +78,7 @@ void main() {
       );
       addTearDown(() => directory.delete(recursive: true));
       final service = BackupService(
+        baseCurrency: Currency.cny,
         gateway: gateway,
         transactionRunner: DriftTransactionRunner(database),
       );
@@ -223,11 +225,21 @@ void main() {
             occurredAt: DateTime(2026, 1, 1),
             postedAt: DateTime(2026, 1, 1),
             primaryAmountMinor: 100,
+            baseAmountMinor: 100,
             counterpartyId: const Value('cp-ziroom'),
             sourceKind: SourceKind.manual,
           ),
         );
 
+    await database
+        .into(database.transactionBookingRates)
+        .insert(
+          TransactionBookingRatesCompanion.insert(
+            transactionId: 'tx-1',
+            currencyCode: 'CNY',
+            rate: '1',
+          ),
+        );
     final snapshot = await gateway.readSnapshot();
     await database.delete(database.transactions).go();
     await database.delete(database.counterparties).go();
@@ -249,6 +261,7 @@ void main() {
     );
     addTearDown(() => directory.delete(recursive: true));
     final service = BackupService(
+      baseCurrency: Currency.cny,
       gateway: gateway,
       transactionRunner: DriftTransactionRunner(database),
     );
@@ -289,6 +302,7 @@ void main() {
     );
     addTearDown(() => directory.delete(recursive: true));
     final service = BackupService(
+      baseCurrency: Currency.cny,
       gateway: gateway,
       transactionRunner: DriftTransactionRunner(database),
     );

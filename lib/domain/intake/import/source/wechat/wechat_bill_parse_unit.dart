@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -11,7 +13,9 @@ import 'wechat_file_type.dart';
 const wechatFingerprintVersion = 1;
 
 class WechatBillParseUnit implements ParseUnit {
-  const WechatBillParseUnit();
+  const WechatBillParseUnit({required this.bookingRates});
+
+  final BookingRates bookingRates;
 
   @override
   String get key => 'wechat.bill';
@@ -68,9 +72,10 @@ class WechatBillParseUnit implements ParseUnit {
         entities: entities,
       );
       final occurredAt = record.occurredAt ?? DateTime(1970);
-      final amount = record.amount ?? Money.zero();
+      final amount = record.amount ?? Money.zero(Currency.cny);
       final topLevel = direction == ImportCategoryKind.income
           ? ImportIncomeDraft(
+              bookingRates: bookingRates,
               amount: amount,
               receiveAccount: account,
               category: category,
@@ -78,6 +83,7 @@ class WechatBillParseUnit implements ParseUnit {
               note: record.product,
             )
           : ImportExpenseDraft(
+              bookingRates: bookingRates,
               amount: amount,
               paidFrom: account,
               category: category,
@@ -157,6 +163,7 @@ ImportAccountReference _accountReference(
       preferredTargetDescriptor: isCredit
           ? ImportTargetDescriptor.creditAccount
           : ImportTargetDescriptor.fundAccount,
+      currency: Currency.cny,
     ),
   );
   return ImportAccountReference.source(

@@ -49,6 +49,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _postingService.createExpense(
       ledger_command.CreateExpenseCommand(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         amount: command.amount,
         categoryAllocations: [
@@ -84,6 +85,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _postingService.createRefund(
       ledger_command.CreateRefundCommand(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         parentTransactionId: command.parentTransactionId,
         amount: command.amount,
@@ -116,6 +118,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _editService.editRefund(
       ledger_command.EditRefundCommand(
+        bookingRates: command.bookingRates,
         transactionId: command.transactionId,
         amount: command.amount,
         categoryAllocations: command.categoryAllocations == null
@@ -158,6 +161,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _postingService.createRepayment(
       ledger_command.CreateRepaymentCommand(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         principal: command.amount.principal,
         interest: _positiveOrNull(command.amount.interest),
@@ -181,6 +185,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
   ) async {
     final result = await _postingService.createBorrowing(
       ledger_command.CreateBorrowingCommand(
+        bookingRates: command.bookingRates,
         bookId: command.bookId,
         amount: command.amount,
         liabilityAccountId: command.liabilityAccountId,
@@ -201,6 +206,7 @@ class LedgerCreditLedgerPort implements CreditLedgerPort {
     final amount = command.amount;
     final result = await _editService.editRepayment(
       ledger_command.EditRepaymentCommand(
+        bookingRates: command.bookingRates,
         transactionId: command.transactionId,
         principal: amount?.principal,
         interest: amount == null

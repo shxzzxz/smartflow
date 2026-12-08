@@ -1,3 +1,5 @@
+import '../../../helper/seed_booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -27,6 +29,7 @@ void main() {
             role: TransactionRole.category,
             accountId: const Value('food'),
             amountMinor: 100,
+            baseAmountMinor: 100,
           ),
         );
         batch.insert(
@@ -38,6 +41,7 @@ void main() {
             role: TransactionRole.receivable,
             accountId: const Value('cash'),
             amountMinor: 100,
+            baseAmountMinor: 100,
           ),
         );
         batch.insert(
@@ -45,8 +49,12 @@ void main() {
           _entryCompanion('entry-only-category', 'entry-only', 'food'),
         );
       });
+      await seedBookingRates(database);
 
-      final repository = DriftTransactionReadRepository(database);
+      final repository = DriftTransactionReadRepository(
+        database,
+        baseCurrency: Currency.cny,
+      );
       final factPage = await repository
           .watchPage(
             const TransactionPageQuery(
@@ -105,17 +113,22 @@ void main() {
           _entryCompanion('settlement-cash', 'matches-settlement', 'cash'),
         ]);
       });
+      await seedBookingRates(database);
 
-      final page = await DriftTransactionReadRepository(database)
-          .watchPage(
-            const TransactionPageQuery(
-              match: TransactionImpactMatch(
-                categoryAccountIds: {'food'},
-                settlementAccountIds: {'cash'},
-              ),
-            ),
-          )
-          .first;
+      final page =
+          await DriftTransactionReadRepository(
+                database,
+                baseCurrency: Currency.cny,
+              )
+              .watchPage(
+                const TransactionPageQuery(
+                  match: TransactionImpactMatch(
+                    categoryAccountIds: {'food'},
+                    settlementAccountIds: {'cash'},
+                  ),
+                ),
+              )
+              .first;
 
       expect(page.map((transaction) => transaction.id), ['matches-both']);
     },
@@ -141,18 +154,23 @@ void main() {
         _entryCompanion('old-card', 'old-unmatched', 'card'),
       ]);
     });
+    await seedBookingRates(database);
 
-    final page = await DriftTransactionReadRepository(database)
-        .watchPage(
-          const TransactionPageQuery(
-            match: TransactionImpactMatch(
-              categoryAccountIds: {'food', 'travel'},
-              settlementAccountIds: {'cash', 'bank'},
-            ),
-            limit: 2,
-          ),
-        )
-        .first;
+    final page =
+        await DriftTransactionReadRepository(
+              database,
+              baseCurrency: Currency.cny,
+            )
+            .watchPage(
+              const TransactionPageQuery(
+                match: TransactionImpactMatch(
+                  categoryAccountIds: {'food', 'travel'},
+                  settlementAccountIds: {'cash', 'bank'},
+                ),
+                limit: 2,
+              ),
+            )
+            .first;
 
     expect(page.map((transaction) => transaction.id), [
       'food-cash',
@@ -185,10 +203,17 @@ void main() {
           ),
         ]);
       });
+      await seedBookingRates(database);
 
-      final page = await DriftTransactionReadRepository(database)
-          .watchPage(const TransactionPageQuery(counterpartyId: 'cp-ziroom'))
-          .first;
+      final page =
+          await DriftTransactionReadRepository(
+                database,
+                baseCurrency: Currency.cny,
+              )
+              .watchPage(
+                const TransactionPageQuery(counterpartyId: 'cp-ziroom'),
+              )
+              .first;
 
       expect(page.map((transaction) => transaction.id), ['top-ziroom']);
     },
@@ -236,12 +261,17 @@ void main() {
           role: TransactionRole.advanceExpenseCategory,
           accountId: const Value('food'),
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
       );
     });
+    await seedBookingRates(database);
 
-    final transaction = await DriftTransactionReadRepository(database)
-        .findLatestByCategory(
+    final transaction =
+        await DriftTransactionReadRepository(
+          database,
+          baseCurrency: Currency.cny,
+        ).findLatestByCategory(
           const CategoryTransactionQuery(
             categoryId: 'food',
             hierarchy: TransactionHierarchyFilter.topLevel,
@@ -283,6 +313,7 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('food'),
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
         TransactionLinesCompanion.insert(
           id: 'old-refund-category',
@@ -291,12 +322,17 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('food'),
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
       ]);
     });
+    await seedBookingRates(database);
 
-    final transaction = await DriftTransactionReadRepository(database)
-        .findLatestByCategory(
+    final transaction =
+        await DriftTransactionReadRepository(
+          database,
+          baseCurrency: Currency.cny,
+        ).findLatestByCategory(
           const CategoryTransactionQuery(
             categoryId: 'food',
             hierarchy: TransactionHierarchyFilter.child,
@@ -327,6 +363,7 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('food'),
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
         TransactionLinesCompanion.insert(
           id: 'same-time-z-category',
@@ -335,12 +372,15 @@ void main() {
           role: TransactionRole.category,
           accountId: const Value('food'),
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
       ]);
     });
+    await seedBookingRates(database);
 
     final transaction = await DriftTransactionReadRepository(
       database,
+      baseCurrency: Currency.cny,
     ).findLatestByCategory(const CategoryTransactionQuery(categoryId: 'food'));
 
     expect(transaction?.id, 'same-time-z');
@@ -370,7 +410,11 @@ void main() {
         ),
       ]);
     });
-    final repository = DriftTransactionReadRepository(database);
+    await seedBookingRates(database);
+    final repository = DriftTransactionReadRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
 
     expect(
       await repository.hasChildTransaction(
@@ -404,6 +448,7 @@ TransactionsCompanion _transactionCompanionAt(
   occurredAt: occurredAt,
   postedAt: occurredAt,
   primaryAmountMinor: 100,
+  baseAmountMinor: 100,
   sourceKind: SourceKind.manual,
   parentTransactionId: Value(parentTransactionId),
   counterpartyId: Value(counterpartyId),
@@ -419,4 +464,5 @@ EntriesCompanion _entryCompanion(
   accountId: accountId,
   direction: EntryDirection.debit,
   amountMinor: 100,
+  baseAmountMinor: 100,
 );

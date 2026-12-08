@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,7 @@ import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
 import 'package:smartflow/core/error/app_exception.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_error_code.dart';
@@ -26,12 +29,14 @@ import 'package:smartflow/feature/credit/view_model/installment_repayment_form_v
 import 'package:smartflow/feature/credit/view_model/repayment_form_view_model.dart';
 import 'package:smartflow/feature/credit/view_model/unattributed_repayment_form_view_model.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
+import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_form/refund/refund_form_view_model.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_form/advance/advance_form_view_model.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 import 'package:smartflow/shared/account_profile/account_selection_purpose.dart';
 import 'package:smartflow/feature/shared/provider/tag_providers.dart';
+import 'package:rational/rational.dart';
 
 void main() {
   test('repayment form creates ledger repayment command', () async {
@@ -57,7 +62,7 @@ void main() {
     expect(outcome, isA<SubmitSuccess>());
     expect(
       repayment.posting.repaymentCommands.single.principal,
-      const Money(minorUnits: 1234),
+      const Money(minorUnits: 1234, currency: Currency.cny),
     );
     expect(
       repayment.posting.repaymentCommands.single.liabilityAccountId,
@@ -67,6 +72,84 @@ void main() {
       repayment.posting.repaymentCommands.single.paidFromAccountId,
       'cash',
     );
+  });
+
+  test(
+    'repayment form parses foreign amounts and forwards booking rates',
+    () async {
+      final repayment = _FakeRepaymentAppService();
+      final container = _container(
+        repaymentAppService: repayment,
+        accountCurrency: Currency.usd,
+        sourceCurrency: Currency.usd,
+      );
+      final provider = repaymentFormViewModelProvider(
+        const RepaymentFormArgs(liabilityAccountId: 'payable'),
+      );
+      final subscription = container.listen(provider, (_, _) {});
+      addTearDown(subscription.close);
+      final state = await container.read(provider.future);
+      expect(state.currency, Currency.usd);
+      expect(state.repaymentAccounts.map((account) => account.id), [
+        'cash',
+        'company',
+      ]);
+
+      container
+          .read(container.read(provider.notifier).bookingRateProvider.notifier)
+          .confirm(Rational.fromInt(7));
+
+      final outcome = await container
+          .read(provider.notifier)
+          .submit(
+            principalText: '12.34',
+            interestText: '',
+            feeText: '',
+            discountText: '',
+            noteText: '',
+          );
+
+      expect(outcome, isA<SubmitSuccess>());
+      final command = repayment.posting.repaymentCommands.single;
+      expect(
+        command.principal,
+        const Money(minorUnits: 1234, currency: Currency.usd),
+      );
+      expect(command.bookingRates.rates[Currency.usd], Rational.fromInt(7));
+    },
+  );
+
+  test('repayment form excludes other-currency funding accounts', () async {
+    final repayment = _FakeRepaymentAppService();
+    final container = _container(
+      repaymentAppService: repayment,
+      accountCurrency: Currency.usd,
+      sourceCurrency: Currency.cny,
+    );
+    final provider = repaymentFormViewModelProvider(
+      const RepaymentFormArgs(liabilityAccountId: 'payable'),
+    );
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+    final state = await container.read(provider.future);
+    expect(state.repaymentAccounts, isEmpty);
+
+    container
+        .read(container.read(provider.notifier).bookingRateProvider.notifier)
+        .confirm(Rational.fromInt(7));
+
+    final outcome = await container
+        .read(provider.notifier)
+        .submit(
+          principalText: '1.00',
+          interestText: '',
+          feeText: '',
+          discountText: '',
+          noteText: '',
+        );
+
+    expect(outcome, isA<SubmitFailure>());
+    expect(repayment.posting.repaymentCommands, isEmpty);
   });
 
   test('repayment form allows interest-only payment', () async {
@@ -91,8 +174,11 @@ void main() {
 
     expect(outcome, isA<SubmitSuccess>());
     final command = repayment.posting.repaymentCommands.single;
-    expect(command.principal, Money.zero());
-    expect(command.interest, const Money(minorUnits: 100));
+    expect(command.principal, Money.zero(Currency.cny));
+    expect(
+      command.interest,
+      const Money(minorUnits: 100, currency: Currency.cny),
+    );
   });
 
   test('repayment form rejects zero cash payment', () async {
@@ -204,7 +290,10 @@ void main() {
     expect(outcome, isA<SubmitSuccess>());
     final command = repayment.editing.repaymentCommands.single;
     expect(command.transactionId, 'repayment-transaction');
-    expect(command.principal, const Money(minorUnits: 4000));
+    expect(
+      command.principal,
+      const Money(minorUnits: 4000, currency: Currency.cny),
+    );
     expect(command.paidFromAccountId, 'company');
     expect(command.occurredAt, DateTime(2026, 10, 21, 10));
     expect(command.tagIds, {'tag-trip'});
@@ -213,7 +302,7 @@ void main() {
     expect(command.fee, isA<PatchSet<Money?>>());
     expect(
       (command.fee as PatchSet<Money?>).value,
-      const Money(minorUnits: 100),
+      const Money(minorUnits: 100, currency: Currency.cny),
     );
     expect(command.note, isA<PatchClear<String?>>());
   });
@@ -300,11 +389,11 @@ void main() {
       expect(repayment.prepaymentCommands.single.contractId, 'contract');
       expect(
         repayment.prepaymentCommands.single.amount.principal,
-        const Money(minorUnits: 1000),
+        const Money(minorUnits: 1000, currency: Currency.cny),
       );
       expect(
         repayment.prepaymentCommands.single.amount.discount,
-        const Money(minorUnits: 100),
+        const Money(minorUnits: 100, currency: Currency.cny),
       );
       expect(
         repayment.prepaymentCommands.single.transactionInfo!.paidFromAccountId,
@@ -334,8 +423,11 @@ void main() {
 
     expect(outcome, isA<SubmitSuccess>());
     final amount = repayment.prepaymentCommands.single.amount;
-    expect(amount.principal, Money.zero());
-    expect(amount.interest, const Money(minorUnits: 100));
+    expect(amount.principal, Money.zero(Currency.cny));
+    expect(
+      amount.interest,
+      const Money(minorUnits: 100, currency: Currency.cny),
+    );
   });
 
   test('bill repayment form submits remaining bill allocation', () async {
@@ -361,7 +453,7 @@ void main() {
     expect(state.principalText, '60.00');
     expect(state.interestText, '2.00');
     expect(state.feeText, '1.00');
-    expect(outcome, isA<SubmitSuccess>());
+    expect(outcome, isA<SubmitSuccess>(), reason: outcome.toString());
     final command = repayment.billRepaymentCommands.single;
     expect(command.billId, 'bill');
     expect(command.transactionInfo!.paidFromAccountId, 'cash');
@@ -369,17 +461,69 @@ void main() {
     expect(command.allocations.single.billItemId, 'bill-item');
     expect(
       command.allocations.single.allocated.principal,
-      const Money(minorUnits: 6000),
+      const Money(minorUnits: 6000, currency: Currency.cny),
     );
     expect(
       command.allocations.single.allocated.interest,
-      const Money(minorUnits: 200),
+      const Money(minorUnits: 200, currency: Currency.cny),
     );
     expect(
       command.allocations.single.allocated.fee,
-      const Money(minorUnits: 100),
+      const Money(minorUnits: 100, currency: Currency.cny),
     );
   });
+
+  test(
+    'bill repayment allocates JPY values and includes the current rate',
+    () async {
+      final repayment = _FakeRepaymentAppService();
+      final container = _container(
+        repaymentAppService: repayment,
+        accountCurrency: Currency.jpy,
+        sourceCurrency: Currency.jpy,
+        billDetail: _billDetail(currency: Currency.jpy),
+      );
+      final provider = billRepaymentFormViewModelProvider(
+        const BillRepaymentFormArgs.create('bill'),
+      );
+      final subscription = container.listen(provider, (_, _) {});
+      addTearDown(subscription.close);
+      final state = await container.read(provider.future);
+      final viewModel = container.read(provider.notifier);
+      viewModel.calculateAllocation(
+        principalText: '1000',
+        interestText: '0',
+        feeText: '0',
+        discountText: '0',
+      );
+
+      container
+          .read(container.read(provider.notifier).bookingRateProvider.notifier)
+          .confirm(Rational(BigInt.one, BigInt.from(20)));
+
+      final outcome = await viewModel.submit(
+        principalText: '1000',
+        interestText: '0',
+        feeText: '0',
+        discountText: '0',
+        noteText: '',
+      );
+
+      expect(state.currency, Currency.jpy);
+      expect(state.principalText, '6000');
+      if (outcome case SubmitFailure(:final error)) fail(error.message);
+      expect(outcome, isA<SubmitSuccess>(), reason: outcome.toString());
+      final command = repayment.billRepaymentCommands.single;
+      expect(
+        command.allocations.single.allocated.principal,
+        const Money(minorUnits: 1000, currency: Currency.jpy),
+      );
+      expect(
+        command.transactionInfo!.bookingRates.rates[Currency.jpy],
+        Rational(BigInt.one, BigInt.from(20)),
+      );
+    },
+  );
 
   test(
     'bill repayment form keeps settled bill items for remaining interest',
@@ -413,10 +557,10 @@ void main() {
 
       expect(outcome, isA<SubmitSuccess>());
       final allocation = repayment.billRepaymentCommands.single.allocations;
-      expect(allocation.single.allocated.principal, Money.zero());
+      expect(allocation.single.allocated.principal, Money.zero(Currency.cny));
       expect(
         allocation.single.allocated.interest,
-        const Money(minorUnits: 1000),
+        const Money(minorUnits: 1000, currency: Currency.cny),
       );
     },
   );
@@ -460,9 +604,9 @@ void main() {
     final notifier = container.read(provider.notifier)
       ..setManualAllocationAmount(
         billItemId: 'bill-item',
-        principal: Money.zero(),
-        interest: const Money(minorUnits: 200),
-        fee: Money.zero(),
+        principal: Money.zero(Currency.cny),
+        interest: const Money(minorUnits: 200, currency: Currency.cny),
+        fee: Money.zero(Currency.cny),
       );
     final outcome = await notifier.submit(
       principalText: '0',
@@ -475,8 +619,11 @@ void main() {
     expect(outcome, isA<SubmitSuccess>());
     final allocation =
         repayment.billRepaymentCommands.single.allocations.single;
-    expect(allocation.allocated.principal, Money.zero());
-    expect(allocation.allocated.interest, const Money(minorUnits: 200));
+    expect(allocation.allocated.principal, Money.zero(Currency.cny));
+    expect(
+      allocation.allocated.interest,
+      const Money(minorUnits: 200, currency: Currency.cny),
+    );
   });
 
   test('bill repayment edit form restores discount total', () async {
@@ -489,10 +636,10 @@ void main() {
             id: 'repayment-item',
             billItemId: 'bill-item',
             allocated: const credit.RepaymentAmountDto(
-              principal: Money(minorUnits: 1000),
-              interest: Money(minorUnits: 200),
-              fee: Money(minorUnits: 100),
-              discount: Money(minorUnits: 50),
+              principal: Money(minorUnits: 1000, currency: Currency.cny),
+              interest: Money(minorUnits: 200, currency: Currency.cny),
+              fee: Money(minorUnits: 100, currency: Currency.cny),
+              discount: Money(minorUnits: 50, currency: Currency.cny),
             ),
           ),
         ],
@@ -517,7 +664,7 @@ void main() {
     );
 
     expect(state.discountText, '0.50');
-    expect(review?.unallocated.discount, Money.zero());
+    expect(review?.unallocated.discount, Money.zero(Currency.cny));
   });
 
   test(
@@ -533,30 +680,30 @@ void main() {
               id: 'linked',
               billItemId: 'bill-item',
               allocated: const credit.RepaymentAmountDto(
-                principal: Money(minorUnits: 500),
-                interest: Money(minorUnits: 0),
-                fee: Money(minorUnits: 0),
-                discount: Money(minorUnits: 0),
+                principal: Money(minorUnits: 500, currency: Currency.cny),
+                interest: Money(minorUnits: 0, currency: Currency.cny),
+                fee: Money(minorUnits: 0, currency: Currency.cny),
+                discount: Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
             credit.BillRepaymentEditAllocation(
               id: 'missing-1',
               billItemId: null,
               allocated: const credit.RepaymentAmountDto(
-                principal: Money(minorUnits: 300),
-                interest: Money(minorUnits: 20),
-                fee: Money(minorUnits: 5),
-                discount: Money(minorUnits: 2),
+                principal: Money(minorUnits: 300, currency: Currency.cny),
+                interest: Money(minorUnits: 20, currency: Currency.cny),
+                fee: Money(minorUnits: 5, currency: Currency.cny),
+                discount: Money(minorUnits: 2, currency: Currency.cny),
               ),
             ),
             credit.BillRepaymentEditAllocation(
               id: 'missing-2',
               billItemId: null,
               allocated: const credit.RepaymentAmountDto(
-                principal: Money(minorUnits: 200),
-                interest: Money(minorUnits: 30),
-                fee: Money(minorUnits: 5),
-                discount: Money(minorUnits: 3),
+                principal: Money(minorUnits: 200, currency: Currency.cny),
+                interest: Money(minorUnits: 30, currency: Currency.cny),
+                fee: Money(minorUnits: 5, currency: Currency.cny),
+                discount: Money(minorUnits: 3, currency: Currency.cny),
               ),
             ),
           ],
@@ -612,10 +759,10 @@ void main() {
       notifier.removeMissingAllocation('missing-2');
       notifier.setManualAllocationAmount(
         billItemId: 'bill-item',
-        principal: const Money(minorUnits: 1000),
-        interest: const Money(minorUnits: 50),
-        fee: const Money(minorUnits: 10),
-        discount: const Money(minorUnits: 5),
+        principal: const Money(minorUnits: 1000, currency: Currency.cny),
+        interest: const Money(minorUnits: 50, currency: Currency.cny),
+        fee: const Money(minorUnits: 10, currency: Currency.cny),
+        discount: const Money(minorUnits: 5, currency: Currency.cny),
       );
       expect(await submit(), isA<SubmitSuccess>());
       final allocation = repayment.editBillCommands.single.allocations.single;
@@ -658,9 +805,15 @@ void main() {
     final allocations = repayment.billRepaymentCommands.single.allocations;
     expect(allocations, hasLength(2));
     expect(allocations[0].billItemId, 'bill-item-1');
-    expect(allocations[0].allocated.principal, const Money(minorUnits: 3000));
+    expect(
+      allocations[0].allocated.principal,
+      const Money(minorUnits: 3000, currency: Currency.cny),
+    );
     expect(allocations[1].billItemId, 'bill-item-2');
-    expect(allocations[1].allocated.principal, const Money(minorUnits: 3000));
+    expect(
+      allocations[1].allocated.principal,
+      const Money(minorUnits: 3000, currency: Currency.cny),
+    );
   });
 
   test(
@@ -689,11 +842,11 @@ void main() {
       notifier
         ..setManualAllocationAmount(
           billItemId: 'bill-item-1',
-          principal: const Money(minorUnits: 2000),
+          principal: const Money(minorUnits: 2000, currency: Currency.cny),
         )
         ..setManualAllocationAmount(
           billItemId: 'bill-item-2',
-          principal: const Money(minorUnits: 4000),
+          principal: const Money(minorUnits: 4000, currency: Currency.cny),
         );
       final outcome = await notifier.submit(
         principalText: '60',
@@ -707,9 +860,15 @@ void main() {
       final allocations = repayment.billRepaymentCommands.single.allocations;
       expect(allocations, hasLength(2));
       expect(allocations[0].billItemId, 'bill-item-1');
-      expect(allocations[0].allocated.principal, const Money(minorUnits: 2000));
+      expect(
+        allocations[0].allocated.principal,
+        const Money(minorUnits: 2000, currency: Currency.cny),
+      );
       expect(allocations[1].billItemId, 'bill-item-2');
-      expect(allocations[1].allocated.principal, const Money(minorUnits: 4000));
+      expect(
+        allocations[1].allocated.principal,
+        const Money(minorUnits: 4000, currency: Currency.cny),
+      );
     },
   );
 
@@ -730,11 +889,11 @@ void main() {
       ..setAllocationMode(BillRepaymentAllocationMode.manual)
       ..setManualAllocationAmount(
         billItemId: 'bill-item-1',
-        principal: const Money(minorUnits: 2000),
+        principal: const Money(minorUnits: 2000, currency: Currency.cny),
       )
       ..setManualAllocationAmount(
         billItemId: 'bill-item-2',
-        principal: const Money(minorUnits: 4000),
+        principal: const Money(minorUnits: 4000, currency: Currency.cny),
       );
     final outcome = await notifier.submit(
       principalText: '60',
@@ -748,9 +907,15 @@ void main() {
     final allocations = repayment.billRepaymentCommands.single.allocations;
     expect(allocations, hasLength(2));
     expect(allocations[0].billItemId, 'bill-item-1');
-    expect(allocations[0].allocated.principal, const Money(minorUnits: 2000));
+    expect(
+      allocations[0].allocated.principal,
+      const Money(minorUnits: 2000, currency: Currency.cny),
+    );
     expect(allocations[1].billItemId, 'bill-item-2');
-    expect(allocations[1].allocated.principal, const Money(minorUnits: 4000));
+    expect(
+      allocations[1].allocated.principal,
+      const Money(minorUnits: 4000, currency: Currency.cny),
+    );
   });
 
   test('open bill repayment allocates all selected bill items', () async {
@@ -783,12 +948,12 @@ void main() {
     expect(command.allocations[0].billItemId, 'installment-item');
     expect(
       command.allocations[0].allocated.principal,
-      const Money(minorUnits: 5000),
+      const Money(minorUnits: 5000, currency: Currency.cny),
     );
     expect(command.allocations[1].billItemId, 'consumption-item');
     expect(
       command.allocations[1].allocated.principal,
-      const Money(minorUnits: 3000),
+      const Money(minorUnits: 3000, currency: Currency.cny),
     );
   });
 
@@ -818,7 +983,7 @@ void main() {
     expect(command.allocations.single.billItemId, 'bill-item');
     expect(
       command.allocations.single.allocated.principal,
-      const Money(minorUnits: 6000),
+      const Money(minorUnits: 6000, currency: Currency.cny),
     );
   });
 
@@ -836,7 +1001,8 @@ void main() {
           .read(provider.notifier)
           .applyConfiguration(
             InstallmentConfigurationDraft(
-              principal: const Money(minorUnits: 5000),
+              currency: Currency.cny,
+              principal: const Money(minorUnits: 5000, currency: Currency.cny),
               borrowingDate: DateTime(2026, 9, 10),
               terms: InstallmentTermsDraft.loan(DateTime(2026, 9, 10)),
               productId: 'product-1',
@@ -879,12 +1045,67 @@ void main() {
     expect(outcome, isA<SubmitSuccess>());
     final command = repayment.unattributedCommands.single;
     expect(command.accountId, 'loan');
-    expect(command.amount.principal, const Money(minorUnits: 2500));
-    expect(command.amount.interest, const Money(minorUnits: 100));
-    expect(command.amount.fee, const Money(minorUnits: 200));
-    expect(command.amount.discount, const Money(minorUnits: 50));
+    expect(
+      command.amount.principal,
+      const Money(minorUnits: 2500, currency: Currency.cny),
+    );
+    expect(
+      command.amount.interest,
+      const Money(minorUnits: 100, currency: Currency.cny),
+    );
+    expect(
+      command.amount.fee,
+      const Money(minorUnits: 200, currency: Currency.cny),
+    );
+    expect(
+      command.amount.discount,
+      const Money(minorUnits: 50, currency: Currency.cny),
+    );
     expect(command.transactionInfo.paidFromAccountId, 'cash');
   });
+
+  test(
+    'unattributed repayment uses liability currency and booking rate',
+    () async {
+      final repayment = _FakeRepaymentAppService();
+      final container = _container(
+        repaymentAppService: repayment,
+        accountCurrency: Currency.usd,
+        sourceCurrency: Currency.usd,
+        creditOverview: _creditOverview(currency: Currency.usd),
+      );
+      final provider = unattributedRepaymentFormViewModelProvider('loan');
+      final subscription = container.listen(provider, (_, _) {});
+      addTearDown(subscription.close);
+      final state = await container.read(provider.future);
+
+      container
+          .read(container.read(provider.notifier).bookingRateProvider.notifier)
+          .confirm(Rational.fromInt(7));
+
+      final outcome = await container
+          .read(provider.notifier)
+          .submit(
+            principalText: '10.00',
+            interestText: '1.25',
+            feeText: '',
+            discountText: '',
+            noteText: '',
+          );
+
+      expect(state.currency, Currency.usd);
+      expect(outcome, isA<SubmitSuccess>());
+      final command = repayment.unattributedCommands.single;
+      expect(
+        command.amount.principal,
+        const Money(minorUnits: 1000, currency: Currency.usd),
+      );
+      expect(
+        command.transactionInfo.bookingRates.rates[Currency.usd],
+        Rational.fromInt(7),
+      );
+    },
+  );
 
   test('refund form submits refund command', () async {
     final posting = _FakeAdvanceOrchestrationService();
@@ -900,7 +1121,10 @@ void main() {
 
     expect(outcome, isA<SubmitSuccess>());
     expect(posting.refundCommands.single.parentTransactionId, 'parent');
-    expect(posting.refundCommands.single.amount, const Money(minorUnits: 500));
+    expect(
+      posting.refundCommands.single.amount,
+      const Money(minorUnits: 500, currency: Currency.cny),
+    );
   });
 
   test('advance close form submits close command', () async {
@@ -913,18 +1137,24 @@ void main() {
     final viewModel = container.read(provider.notifier)
       ..setReceiveAccountId('cash');
 
-    final outcome = await viewModel.submit(amountText: '8', noteText: '');
+    final outcome = await viewModel.submit(
+      bookingRates: testBookingRates(),
+      amountText: '8',
+      noteText: '',
+    );
 
     expect(outcome, isA<SubmitSuccess>());
     expect(posting.closeCommands.single.advanceTransactionId, 'parent');
     expect(
       posting.closeCommands.single.actualReceivedAmount,
-      const Money(minorUnits: 800),
+      const Money(minorUnits: 800, currency: Currency.cny),
     );
   });
 }
 
 ProviderContainer _container({
+  Currency accountCurrency = Currency.cny,
+  Currency sourceCurrency = Currency.cny,
   _FakeInstallmentContractAppService? installmentAppService,
   _FakeRepaymentAppService? repaymentAppService,
   _FakeAdvanceOrchestrationService? advanceOrchestration,
@@ -934,27 +1164,34 @@ ProviderContainer _container({
   Set<String> editTagIds = const {},
 }) {
   final accounts = [
-    _account('cash', AccountType.asset),
+    _account('cash', AccountType.asset, currency: sourceCurrency),
     _account(
       'payable',
       AccountType.liability,
       profileKey: AccountProfileKind.payable.key,
+      currency: accountCurrency,
     ),
     _account(
       'loan',
       AccountType.liability,
       profileKey: AccountProfileKind.loan.key,
+      currency: accountCurrency,
     ),
     _account(
       'card',
       AccountType.liability,
       profileKey: AccountProfileKind.credit.key,
+      currency: accountCurrency,
     ),
-    _account('company', AccountType.asset),
+    _account('company', AccountType.asset, currency: sourceCurrency),
   ];
   final repaymentServices = repaymentAppService ?? _FakeRepaymentAppService();
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
+      bookingQuotesProvider.overrideWith(
+        (ref) => Stream.value((checkedAt: null, quotes: const {})),
+      ),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider.overrideWith(
@@ -964,7 +1201,10 @@ ProviderContainer _container({
             accounts[2],
             accounts[3],
           ],
-          AccountSelectionPurpose.repaymentSource => accounts,
+          AccountSelectionPurpose.repaymentSource =>
+            accounts
+                .where((account) => account.type == AccountType.asset)
+                .toList(),
           AccountSelectionPurpose.settlement => [accounts[0]],
           _ => const <Account>[],
         }),
@@ -1214,7 +1454,12 @@ class _FakeAdvanceOrchestrationService
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Account _account(String id, AccountType type, {String? profileKey}) {
+Account _account(
+  String id,
+  AccountType type, {
+  String? profileKey,
+  Currency currency = Currency.cny,
+}) {
   return Account(
     id: id,
     name: id,
@@ -1228,16 +1473,17 @@ Account _account(String id, AccountType type, {String? profileKey}) {
       _ => null,
     },
     profileKey: profileKey,
-    balance: Money.zero(),
+    balance: Money.zero(currency),
   );
 }
 
 TransactionReadModel _repaymentDetail({String liabilityAccountId = 'payable'}) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'repayment-transaction',
     businessPurpose: BusinessPurpose.debtRepayment,
     occurredAt: DateTime(2026, 10, 20, 9),
-    primaryAmount: const Money(minorUnits: 5200),
+    primaryAmount: const Money(minorUnits: 5200, currency: Currency.cny),
     note: '原备注',
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
@@ -1248,14 +1494,14 @@ TransactionReadModel _repaymentDetail({String liabilityAccountId = 'payable'}) {
         lineNo: 1,
         role: TransactionRole.liability,
         accountId: liabilityAccountId,
-        amount: const Money(minorUnits: 5000),
+        amount: const Money(minorUnits: 5000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'repayment-interest',
         transactionId: 'repayment-transaction',
         lineNo: 2,
         role: TransactionRole.interest,
-        amount: const Money(minorUnits: 200),
+        amount: const Money(minorUnits: 200, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'repayment-settlement',
@@ -1263,7 +1509,7 @@ TransactionReadModel _repaymentDetail({String liabilityAccountId = 'payable'}) {
         lineNo: 3,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: const Money(minorUnits: 5200),
+        amount: const Money(minorUnits: 5200, currency: Currency.cny),
       ),
     ],
   );
@@ -1277,15 +1523,20 @@ credit_query.InstallmentDTO _contract() {
     liabilityAccountId: 'loan',
     disbursementAccountId: 'cash',
     installmentType: credit.InstallmentType.disbursement,
-    principal: const Money(minorUnits: 10000),
+    principal: const Money(minorUnits: 10000, currency: Currency.cny),
     borrowingDate: now,
     status: credit.InstallmentContractStatus.active,
     createdAt: now,
     repaymentProgress: const credit_query.InstallmentRepaymentProgressDTO(
       completedPeriodCount: 0,
       totalPeriodCount: 10,
-      remainingPrincipal: Money(minorUnits: 10000),
-      repaid: credit.RepaymentAmountBreakdown.zero,
+      remainingPrincipal: Money(minorUnits: 10000, currency: Currency.cny),
+      repaid: credit.RepaymentAmountBreakdown(
+        principal: Money(minorUnits: 0, currency: Currency.cny),
+        interest: Money(minorUnits: 0, currency: Currency.cny),
+        fee: Money(minorUnits: 0, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
+      ),
     ),
     stageTerms: InstallmentContractTerms.singleStage(
       id: 'contract:stage:1',
@@ -1295,6 +1546,7 @@ credit_query.InstallmentDTO _contract() {
       method: credit.InstallmentRepaymentMethod.equalPrincipal,
       accrual: credit.InterestAccrualMethod.monthly,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }
@@ -1306,21 +1558,23 @@ credit_query.InstallmentScheduleDTO _schedule() {
     contractId: 'contract',
     periodNo: 1,
     expectedRepaymentDate: now,
-    expectedPrincipal: const Money(minorUnits: 1000),
-    expectedInterest: const Money(minorUnits: 100),
-    expectedFee: Money.zero(),
+    expectedPrincipal: const Money(minorUnits: 1000, currency: Currency.cny),
+    expectedInterest: const Money(minorUnits: 100, currency: Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
     status: credit.InstallmentScheduleStatus.pending,
     createdAt: now,
   );
 }
 
-credit_query.BillDetailReadModel _billDetail() {
+credit_query.BillDetailReadModel _billDetail({
+  Currency currency = Currency.cny,
+}) {
   final period = credit_query.BillPeriod(year: 2026, month: 6);
   final allocated = credit_query.RepaymentAmountDto(
-    principal: const Money(minorUnits: 4000),
-    interest: const Money(minorUnits: 100),
-    fee: Money.zero(),
-    discount: Money.zero(),
+    principal: Money(minorUnits: 4000, currency: currency),
+    interest: Money(minorUnits: 100, currency: currency),
+    fee: Money.zero(currency),
+    discount: Money.zero(currency),
   );
   return credit_query.BillDetailReadModel(
     summary: credit_query.BillSummaryReadModel(
@@ -1328,10 +1582,10 @@ credit_query.BillDetailReadModel _billDetail() {
       accountId: 'loan',
       period: period,
       status: credit_query.BillStatus.billed,
-      expectedPrincipal: const Money(minorUnits: 10000),
-      expectedInterest: const Money(minorUnits: 300),
-      expectedFee: const Money(minorUnits: 100),
-      pendingPrincipal: const Money(minorUnits: 6000),
+      expectedPrincipal: Money(minorUnits: 10000, currency: currency),
+      expectedInterest: Money(minorUnits: 300, currency: currency),
+      expectedFee: Money(minorUnits: 100, currency: currency),
+      pendingPrincipal: Money(minorUnits: 6000, currency: currency),
       itemCount: 1,
       overdueItemCount: 0,
       windowRepaymentDate: DateTime(2026, 6, 20),
@@ -1342,9 +1596,9 @@ credit_query.BillDetailReadModel _billDetail() {
         itemType: credit_query.BillItemType.consumption,
         status: credit_query.BillItemStatus.pending,
         repaymentDate: DateTime(2026, 6, 20),
-        expectedPrincipal: const Money(minorUnits: 10000),
-        expectedInterest: const Money(minorUnits: 300),
-        expectedFee: const Money(minorUnits: 100),
+        expectedPrincipal: Money(minorUnits: 10000, currency: currency),
+        expectedInterest: Money(minorUnits: 300, currency: currency),
+        expectedFee: Money(minorUnits: 100, currency: currency),
         allocated: allocated,
         isOverdue: false,
       ),
@@ -1361,10 +1615,10 @@ credit_query.BillDetailReadModel _settledInterestOnlyBillDetail() {
       accountId: 'loan',
       period: period,
       status: credit_query.BillStatus.settled,
-      expectedPrincipal: Money.zero(),
-      expectedInterest: const Money(minorUnits: 2000),
-      expectedFee: Money.zero(),
-      pendingPrincipal: Money.zero(),
+      expectedPrincipal: Money.zero(Currency.cny),
+      expectedInterest: const Money(minorUnits: 2000, currency: Currency.cny),
+      expectedFee: Money.zero(Currency.cny),
+      pendingPrincipal: Money.zero(Currency.cny),
       itemCount: 1,
       overdueItemCount: 0,
     ),
@@ -1374,14 +1628,14 @@ credit_query.BillDetailReadModel _settledInterestOnlyBillDetail() {
         itemType: credit_query.BillItemType.consumption,
         status: credit_query.BillItemStatus.paid,
         repaymentDate: DateTime(2026, 6, 20),
-        expectedPrincipal: Money.zero(),
-        expectedInterest: const Money(minorUnits: 2000),
-        expectedFee: Money.zero(),
+        expectedPrincipal: Money.zero(Currency.cny),
+        expectedInterest: const Money(minorUnits: 2000, currency: Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
         allocated: const credit_query.RepaymentAmountDto(
-          principal: Money(minorUnits: 0),
-          interest: Money(minorUnits: 1000),
-          fee: Money(minorUnits: 0),
-          discount: Money(minorUnits: 0),
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 1000, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
         ),
         isOverdue: false,
       ),
@@ -1397,10 +1651,10 @@ credit_query.BillDetailReadModel _billDetailWithTwoConsumptionItems() {
     accountId: 'loan',
     period: period,
     status: credit_query.BillStatus.billed,
-    expectedPrincipal: const Money(minorUnits: 10000),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
-    pendingPrincipal: const Money(minorUnits: 10000),
+    expectedPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
+    pendingPrincipal: const Money(minorUnits: 10000, currency: Currency.cny),
     itemCount: 2,
     overdueItemCount: 0,
   );
@@ -1412,10 +1666,18 @@ credit_query.BillDetailReadModel _billDetailWithTwoConsumptionItems() {
         itemType: credit_query.BillItemType.consumption,
         status: credit_query.BillItemStatus.pending,
         repaymentDate: DateTime(2026, 6, 20),
-        expectedPrincipal: const Money(minorUnits: 5000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
-        allocated: credit_query.RepaymentAmountDto.zero,
+        expectedPrincipal: const Money(
+          minorUnits: 5000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
+        allocated: const credit_query.RepaymentAmountDto(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         isOverdue: false,
       ),
       credit_query.BillItemReadModel(
@@ -1423,10 +1685,18 @@ credit_query.BillDetailReadModel _billDetailWithTwoConsumptionItems() {
         itemType: credit_query.BillItemType.consumption,
         status: credit_query.BillItemStatus.pending,
         repaymentDate: DateTime(2026, 6, 20),
-        expectedPrincipal: const Money(minorUnits: 5000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
-        allocated: credit_query.RepaymentAmountDto.zero,
+        expectedPrincipal: const Money(
+          minorUnits: 5000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
+        allocated: const credit_query.RepaymentAmountDto(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         isOverdue: false,
       ),
     ],
@@ -1441,10 +1711,10 @@ credit_query.BillDetailReadModel _openBillDetailWithInstallment() {
     accountId: 'loan',
     period: period,
     status: credit_query.BillStatus.open,
-    expectedPrincipal: const Money(minorUnits: 8000),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
-    pendingPrincipal: const Money(minorUnits: 8000),
+    expectedPrincipal: const Money(minorUnits: 8000, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
+    pendingPrincipal: const Money(minorUnits: 8000, currency: Currency.cny),
     itemCount: 2,
     overdueItemCount: 0,
   );
@@ -1458,10 +1728,18 @@ credit_query.BillDetailReadModel _openBillDetailWithInstallment() {
         installmentType: credit_query.InstallmentType.disbursement,
         status: credit_query.BillItemStatus.pending,
         repaymentDate: DateTime(2026, 6, 20),
-        expectedPrincipal: const Money(minorUnits: 5000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
-        allocated: credit_query.RepaymentAmountDto.zero,
+        expectedPrincipal: const Money(
+          minorUnits: 5000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
+        allocated: const credit_query.RepaymentAmountDto(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         isOverdue: false,
       ),
       credit_query.BillItemReadModel(
@@ -1469,10 +1747,18 @@ credit_query.BillDetailReadModel _openBillDetailWithInstallment() {
         itemType: credit_query.BillItemType.consumption,
         status: credit_query.BillItemStatus.pending,
         repaymentDate: DateTime(2026, 6, 20),
-        expectedPrincipal: const Money(minorUnits: 3000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
-        allocated: credit_query.RepaymentAmountDto.zero,
+        expectedPrincipal: const Money(
+          minorUnits: 3000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
+        allocated: const credit_query.RepaymentAmountDto(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         isOverdue: false,
       ),
     ],
@@ -1480,33 +1766,36 @@ credit_query.BillDetailReadModel _openBillDetailWithInstallment() {
   );
 }
 
-credit_query.CreditAccountOverviewReadModel _creditOverview() {
+credit_query.CreditAccountOverviewReadModel _creditOverview({
+  Currency currency = Currency.cny,
+}) {
   return credit_query.CreditAccountOverviewReadModel(
     creditAccount: credit_query.CreditLiabilityAccountReadModel(
       id: 'credit-extension',
       accountId: 'loan',
       kind: credit_query.CreditLiabilityAccountKind.credit,
       billingDayToNext: true,
-      creditLimit: const Money(minorUnits: 100000),
+      creditLimit: Money(minorUnits: 100000, currency: currency),
       billingDay: 5,
       repaymentDay: 25,
     ),
-    liabilityBalance: const Money(minorUnits: 2500),
-    availableCredit: const Money(minorUnits: 97500),
-    buckets: const credit_query.CreditDebtBucketsReadModel(
-      billDebt: Money(minorUnits: 0),
-      futureContractDebt: Money(minorUnits: 0),
-      unattributedDebt: Money(minorUnits: 2500),
+    liabilityBalance: Money(minorUnits: 2500, currency: currency),
+    availableCredit: Money(minorUnits: 97500, currency: currency),
+    buckets: credit_query.CreditDebtBucketsReadModel(
+      billDebt: Money.zero(currency),
+      futureContractDebt: Money.zero(currency),
+      unattributedDebt: Money(minorUnits: 2500, currency: currency),
     ),
   );
 }
 
 TransactionReadModel _detail() {
   final transaction = Transaction(
+    bookingRates: testBookingRates(),
     id: 'parent',
     businessPurpose: BusinessPurpose.advance,
     occurredAt: DateTime(2026),
-    primaryAmount: const Money(minorUnits: 1000),
+    primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
     sourceKind: SourceKind.manual,
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
@@ -1517,7 +1806,7 @@ TransactionReadModel _detail() {
         lineNo: 1,
         role: TransactionRole.advanceExpenseCategory,
         accountId: 'expense',
-        amount: Money(minorUnits: 1000),
+        amount: Money(minorUnits: 1000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'advance-out',
@@ -1525,7 +1814,7 @@ TransactionReadModel _detail() {
         lineNo: 2,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 1000),
+        amount: Money(minorUnits: 1000, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'advance-receivable',
@@ -1533,7 +1822,7 @@ TransactionReadModel _detail() {
         lineNo: 3,
         role: TransactionRole.receivable,
         accountId: 'company',
-        amount: Money(minorUnits: 1000),
+        amount: Money(minorUnits: 1000, currency: Currency.cny),
       ),
     ],
     entries: [
@@ -1542,14 +1831,14 @@ TransactionReadModel _detail() {
         transactionId: 'parent',
         accountId: 'company',
         direction: EntryDirection.debit,
-        amount: const Money(minorUnits: 1000),
+        amount: const Money(minorUnits: 1000, currency: Currency.cny),
       ),
       Entry(
         id: 'entry-2',
         transactionId: 'parent',
         accountId: 'cash',
         direction: EntryDirection.credit,
-        amount: const Money(minorUnits: 1000),
+        amount: const Money(minorUnits: 1000, currency: Currency.cny),
       ),
     ],
   );
@@ -1558,34 +1847,37 @@ TransactionReadModel _detail() {
     createdAt: DateTime(2026),
     lines: transaction.lines,
     refundSummary: const RefundSummary(
-      refundedTotal: Money(minorUnits: 200),
+      refundedTotal: Money(minorUnits: 200, currency: Currency.cny),
       originalCategoryAllocations: [
         AccountAmountAllocation(
           accountId: 'expense',
-          amount: Money(minorUnits: 1000),
+          amount: Money(minorUnits: 1000, currency: Currency.cny),
         ),
       ],
       refundedCategoryAllocations: [
         AccountAmountAllocation(
           accountId: 'expense',
-          amount: Money(minorUnits: 200),
+          amount: Money(minorUnits: 200, currency: Currency.cny),
         ),
       ],
     ),
     advanceSummary: const AdvanceSummary(
-      advanceAmount: Money(minorUnits: 1000),
-      refundedAmount: Money(minorUnits: 200),
-      receivedAmount: Money(minorUnits: 0),
-      outstanding: Money(minorUnits: 800),
+      advanceAmount: Money(minorUnits: 1000, currency: Currency.cny),
+      refundedAmount: Money(minorUnits: 200, currency: Currency.cny),
+      receivedAmount: Money(minorUnits: 0, currency: Currency.cny),
+      outstanding: Money(minorUnits: 800, currency: Currency.cny),
       isClosed: false,
+      advanceRefundedAmount: Money(minorUnits: 0, currency: Currency.cny),
+      gapAmount: Money(minorUnits: 0, currency: Currency.cny),
     ),
     children: [
       TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'refund',
         parentTransactionId: 'parent',
         businessPurpose: BusinessPurpose.refund,
         occurredAt: DateTime(2026),
-        primaryAmount: const Money(minorUnits: 200),
+        primaryAmount: const Money(minorUnits: 200, currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
       ),

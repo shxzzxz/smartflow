@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../../../core/money/money.dart';
 import '../../import_models.dart';
 import '../../port/import_file_reader.dart';
@@ -196,7 +197,7 @@ class AlipayBillFileHandler {
       issues.add(_blocking('alipay_amount_missing', '金额为空。', rowNumber));
       return null;
     }
-    final amount = Money.tryParse(text);
+    final amount = Money.tryParse(text, currency: Currency.cny);
     if (amount == null) {
       issues.add(
         _blocking('alipay_amount_invalid', '无法解析金额：$text。', rowNumber),

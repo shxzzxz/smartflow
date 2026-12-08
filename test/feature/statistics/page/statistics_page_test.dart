@@ -8,6 +8,7 @@ import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/app/router.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/typography.dart';
@@ -250,33 +251,51 @@ void main() {
             id: 'large',
             title: '大额支出',
             accountType: AccountType.expense,
-            amount: const Money(minorUnits: 12345678900),
+            amount: const Money(
+              minorUnits: 12345678900,
+              currency: Currency.cny,
+            ),
             progress: .8,
-            comparisonAmount: const Money(minorUnits: 10000000000),
+            comparisonAmount: const Money(
+              minorUnits: 10000000000,
+              currency: Currency.cny,
+            ),
           ),
           StatisticsBreakdownItem(
             id: 'small',
             title: '一个很长很长的分类名称用于观察省略',
             accountType: AccountType.expense,
-            amount: const Money(minorUnits: 700),
+            amount: const Money(minorUnits: 700, currency: Currency.cny),
             progress: .2,
-            comparisonAmount: const Money(minorUnits: 400),
+            comparisonAmount: const Money(
+              minorUnits: 400,
+              currency: Currency.cny,
+            ),
           ),
           StatisticsBreakdownItem(
             id: 'plain',
             title: '新增分类',
             accountType: AccountType.expense,
-            amount: const Money(minorUnits: 20000000),
+            amount: const Money(minorUnits: 20000000, currency: Currency.cny),
             progress: .1,
-            comparisonAmount: const Money(minorUnits: 0),
+            comparisonAmount: const Money(
+              minorUnits: 0,
+              currency: Currency.cny,
+            ),
           ),
           StatisticsBreakdownItem(
             id: 'huge',
             title: '超大额分类',
             accountType: AccountType.expense,
-            amount: const Money(minorUnits: 123456789000000),
+            amount: const Money(
+              minorUnits: 123456789000000,
+              currency: Currency.cny,
+            ),
             progress: .1,
-            comparisonAmount: const Money(minorUnits: 0),
+            comparisonAmount: const Money(
+              minorUnits: 0,
+              currency: Currency.cny,
+            ),
           ),
         ],
       ),
@@ -630,6 +649,81 @@ void main() {
   });
 
   testWidgets(
+    'renders installment composition and cashflow in separate currency groups',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await _pumpStatisticsPage(
+        tester,
+        installmentsPresentation: _installmentsPresentation(withUsd: true),
+      );
+      await tester.tap(find.text('当前状态'));
+      await tester.pumpAndSettle();
+
+      final compositionCard = find.byKey(
+        const ValueKey('statistics-installment-composition-card'),
+      );
+      final usdAmountFinder = find.byKey(
+        const ValueKey('statistics-installment-value-usd-contract'),
+      );
+      await tester.scrollUntilVisible(
+        usdAmountFinder,
+        240,
+        scrollable: _verticalScrollable().last,
+      );
+      expect(
+        find.descendant(of: compositionCard, matching: find.text('CNY')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: compositionCard, matching: find.text('USD')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<AnalyticsAmountColumn>(
+              find.byKey(
+                const ValueKey('statistics-installment-value-vehicle'),
+              ),
+            )
+            .money
+            .currency,
+        Currency.cny,
+      );
+      expect(
+        tester.widget<AnalyticsAmountColumn>(usdAmountFinder).money.currency,
+        Currency.usd,
+      );
+
+      final cashflowCard = find.byKey(
+        const ValueKey('statistics-installment-cashflow-card'),
+      );
+      await tester.scrollUntilVisible(
+        cashflowCard,
+        240,
+        scrollable: _verticalScrollable().last,
+      );
+      final cashflowCharts = tester
+          .widgetList<StatisticsInstallmentCashflowChart>(
+            find.descendant(
+              of: cashflowCard,
+              matching: find.byType(StatisticsInstallmentCashflowChart),
+            ),
+          )
+          .toList();
+      expect(cashflowCharts, hasLength(2));
+      expect(
+        cashflowCharts.map((chart) => chart.months.first.principal.currency),
+        [Currency.cny, Currency.usd],
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'uses fixed amount columns for current-state asset and liability rows',
     (tester) async {
       tester.view.physicalSize = const Size(360, 1200);
@@ -638,21 +732,24 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final state = StatisticsStatePresentation(
         asOf: DateTime(2026, 1, 15),
-        totalAssets: const Money(minorUnits: 12345778900),
-        totalLiabilities: const Money(minorUnits: 2000),
+        totalAssets: const Money(
+          minorUnits: 12345778900,
+          currency: Currency.cny,
+        ),
+        totalLiabilities: const Money(minorUnits: 2000, currency: Currency.cny),
         assetAccounts: const [
           StatisticsBreakdownItem(
             id: 'cash',
             title: '现金',
             accountType: AccountType.asset,
-            amount: Money(minorUnits: 100000),
+            amount: Money(minorUnits: 100000, currency: Currency.cny),
             progress: .2,
           ),
           StatisticsBreakdownItem(
             id: 'fund',
             title: '基金',
             accountType: AccountType.asset,
-            amount: Money(minorUnits: 12345678900),
+            amount: Money(minorUnits: 12345678900, currency: Currency.cny),
             progress: 1,
           ),
         ],
@@ -661,7 +758,7 @@ void main() {
             id: 'card',
             title: '信用卡',
             accountType: AccountType.liability,
-            amount: Money(minorUnits: 2000),
+            amount: Money(minorUnits: 2000, currency: Currency.cny),
             progress: 1,
           ),
         ],
@@ -708,14 +805,14 @@ void main() {
       tester,
       statePresentation: StatisticsStatePresentation(
         asOf: DateTime(2026, 1, 15),
-        totalAssets: const Money(minorUnits: 10000),
-        totalLiabilities: const Money(minorUnits: 1500),
+        totalAssets: const Money(minorUnits: 10000, currency: Currency.cny),
+        totalLiabilities: const Money(minorUnits: 1500, currency: Currency.cny),
         assetAccounts: const [
           StatisticsBreakdownItem(
             id: 'cash',
             title: '现金',
             accountType: AccountType.asset,
-            amount: Money(minorUnits: 10000),
+            amount: Money(minorUnits: 10000, currency: Currency.cny),
             progress: 1,
           ),
         ],
@@ -724,14 +821,14 @@ void main() {
             id: 'card',
             title: '信用卡',
             accountType: AccountType.liability,
-            amount: Money(minorUnits: 2000),
+            amount: Money(minorUnits: 2000, currency: Currency.cny),
             progress: 1,
           ),
           StatisticsBreakdownItem(
             id: 'overpaid-card',
             title: '超额还款卡',
             accountType: AccountType.liability,
-            amount: Money(minorUnits: -500),
+            amount: Money(minorUnits: -500, currency: Currency.cny),
             progress: .25,
           ),
         ],
@@ -907,8 +1004,8 @@ void main() {
         dailySummaries: [
           DailyCashflowSummary(
             date: DateTime(2026, 1, 5),
-            income: const Money(minorUnits: 0),
-            expense: const Money(minorUnits: 0),
+            income: const Money(minorUnits: 0, currency: Currency.cny),
+            expense: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ],
       ),
@@ -1485,8 +1582,8 @@ StatisticsContentLoaded _loadedContent({
       [
         DailyCashflowSummary(
           date: DateTime(2026, 1, 5),
-          income: const Money(minorUnits: 2000),
-          expense: const Money(minorUnits: 700),
+          income: const Money(minorUnits: 2000, currency: Currency.cny),
+          expense: const Money(minorUnits: 700, currency: Currency.cny),
         ),
       ];
   final cashflow = StatisticsCashflowTrendPresentation(
@@ -1500,14 +1597,14 @@ StatisticsContentLoaded _loadedContent({
           from: DateTime(2025, 12),
           until: DateTime(2025, 12, 16),
           cashflow: const CashflowSummary(
-            income: Money(minorUnits: 1000),
-            expense: Money(minorUnits: 400),
+            income: Money(minorUnits: 1000, currency: Currency.cny),
+            expense: Money(minorUnits: 400, currency: Currency.cny),
           ),
           dailySummaries: [
             DailyCashflowSummary(
               date: DateTime(2025, 12, 5),
-              income: const Money(minorUnits: 1000),
-              expense: const Money(minorUnits: 400),
+              income: const Money(minorUnits: 1000, currency: Currency.cny),
+              expense: const Money(minorUnits: 400, currency: Currency.cny),
             ),
           ],
         )
@@ -1516,19 +1613,19 @@ StatisticsContentLoaded _loadedContent({
     overview: StatisticsOverviewPresentation(
       cashflowComparison: const CashflowComparison(
         current: CashflowSummary(
-          income: Money(minorUnits: 2000),
-          expense: Money(minorUnits: 700),
+          income: Money(minorUnits: 2000, currency: Currency.cny),
+          expense: Money(minorUnits: 700, currency: Currency.cny),
         ),
         previousSamePeriod: CashflowSummary(
-          income: Money(minorUnits: 1000),
-          expense: Money(minorUnits: 400),
+          income: Money(minorUnits: 1000, currency: Currency.cny),
+          expense: Money(minorUnits: 400, currency: Currency.cny),
         ),
         previousFullPeriod: CashflowSummary(
-          income: Money(minorUnits: 1000),
-          expense: Money(minorUnits: 400),
+          income: Money(minorUnits: 1000, currency: Currency.cny),
+          expense: Money(minorUnits: 400, currency: Currency.cny),
         ),
       ),
-      kpis: buildStatisticsCashflowKpis(values),
+      kpis: buildStatisticsCashflowKpis(values, currency: Currency.cny),
     ),
     comparison: comparison,
     cashflow: cashflow,
@@ -1541,17 +1638,17 @@ StatisticsContentLoaded _loadedContent({
           id: 'salary',
           title: '工资',
           accountType: AccountType.income,
-          amount: Money(minorUnits: 2000),
+          amount: Money(minorUnits: 2000, currency: Currency.cny),
           progress: 1,
-          comparisonAmount: Money(minorUnits: 1000),
+          comparisonAmount: Money(minorUnits: 1000, currency: Currency.cny),
           children: [
             StatisticsBreakdownItem(
               id: 'base-salary',
               title: '基本工资',
               accountType: AccountType.income,
-              amount: Money(minorUnits: 2000),
+              amount: Money(minorUnits: 2000, currency: Currency.cny),
               progress: 1,
-              comparisonAmount: Money(minorUnits: 1000),
+              comparisonAmount: Money(minorUnits: 1000, currency: Currency.cny),
             ),
           ],
         ),
@@ -1561,9 +1658,9 @@ StatisticsContentLoaded _loadedContent({
           id: 'food',
           title: '餐饮',
           accountType: AccountType.expense,
-          amount: Money(minorUnits: 700),
+          amount: Money(minorUnits: 700, currency: Currency.cny),
           progress: 1,
-          comparisonAmount: Money(minorUnits: 400),
+          comparisonAmount: Money(minorUnits: 400, currency: Currency.cny),
         ),
       ],
     ),
@@ -1576,9 +1673,9 @@ StatisticsContentLoaded _loadedContent({
           id: 'work',
           title: '工作',
           accountType: AccountType.income,
-          amount: Money(minorUnits: 2000),
+          amount: Money(minorUnits: 2000, currency: Currency.cny),
           progress: 1,
-          comparisonAmount: Money(minorUnits: 1000),
+          comparisonAmount: Money(minorUnits: 1000, currency: Currency.cny),
         ),
       ],
       expenseTags: [
@@ -1586,9 +1683,9 @@ StatisticsContentLoaded _loadedContent({
           id: 'trip',
           title: '旅行',
           accountType: AccountType.expense,
-          amount: Money(minorUnits: 700),
+          amount: Money(minorUnits: 700, currency: Currency.cny),
           progress: 1,
-          comparisonAmount: Money(minorUnits: 200),
+          comparisonAmount: Money(minorUnits: 200, currency: Currency.cny),
         ),
       ],
     ),
@@ -1596,13 +1693,13 @@ StatisticsContentLoaded _loadedContent({
       points: [
         BalanceTrendPoint(
           date: DateTime(2026, 1),
-          assets: const Money(minorUnits: 10000),
-          liabilities: const Money(minorUnits: 2000),
+          assets: const Money(minorUnits: 10000, currency: Currency.cny),
+          liabilities: const Money(minorUnits: 2000, currency: Currency.cny),
         ),
         BalanceTrendPoint(
           date: DateTime(2026, 1, 15),
-          assets: const Money(minorUnits: 11500),
-          liabilities: const Money(minorUnits: 2500),
+          assets: const Money(minorUnits: 11500, currency: Currency.cny),
+          liabilities: const Money(minorUnits: 2500, currency: Currency.cny),
         ),
       ],
     ),
@@ -1617,9 +1714,12 @@ StatisticsContentLoaded _longBreakdownContent() {
         id: 'expense-$index',
         title: '分类 ${index + 1}',
         accountType: AccountType.expense,
-        amount: Money(minorUnits: 600 - index * 50),
+        amount: Money(minorUnits: 600 - index * 50, currency: Currency.cny),
         progress: 1 - index * .1,
-        comparisonAmount: Money(minorUnits: 300 - index * 20),
+        comparisonAmount: Money(
+          minorUnits: 300 - index * 20,
+          currency: Currency.cny,
+        ),
       ),
   ];
   final expenseTags = [
@@ -1628,9 +1728,12 @@ StatisticsContentLoaded _longBreakdownContent() {
         id: 'tag-$index',
         title: '标签 ${index + 1}',
         accountType: AccountType.expense,
-        amount: Money(minorUnits: 600 - index * 50),
+        amount: Money(minorUnits: 600 - index * 50, currency: Currency.cny),
         progress: 1 - index * .1,
-        comparisonAmount: Money(minorUnits: 300 - index * 20),
+        comparisonAmount: Money(
+          minorUnits: 300 - index * 20,
+          currency: Currency.cny,
+        ),
       ),
   ];
   return StatisticsContentLoaded(
@@ -1658,14 +1761,14 @@ StatisticsContentLoaded _longBreakdownContent() {
 StatisticsStatePresentation _statePresentation() {
   return StatisticsStatePresentation(
     asOf: DateTime(2026, 1, 15),
-    totalAssets: const Money(minorUnits: 10000),
-    totalLiabilities: const Money(minorUnits: 2000),
+    totalAssets: const Money(minorUnits: 10000, currency: Currency.cny),
+    totalLiabilities: const Money(minorUnits: 2000, currency: Currency.cny),
     assetAccounts: const [
       StatisticsBreakdownItem(
         id: 'cash',
         title: '现金',
         accountType: AccountType.asset,
-        amount: Money(minorUnits: 10000),
+        amount: Money(minorUnits: 10000, currency: Currency.cny),
         progress: 1,
       ),
     ],
@@ -1674,7 +1777,7 @@ StatisticsStatePresentation _statePresentation() {
         id: 'card',
         title: '信用卡',
         accountType: AccountType.liability,
-        amount: Money(minorUnits: 2000),
+        amount: Money(minorUnits: 2000, currency: Currency.cny),
         progress: 1,
       ),
     ],
@@ -1688,7 +1791,7 @@ StatisticsStatePresentation _longStatePresentation() {
         id: 'asset-$index',
         title: '资产账户 ${index + 1}',
         accountType: AccountType.asset,
-        amount: Money(minorUnits: 6000 - index * 500),
+        amount: Money(minorUnits: 6000 - index * 500, currency: Currency.cny),
         progress: 1 - index * .1,
       ),
   ];
@@ -1698,7 +1801,7 @@ StatisticsStatePresentation _longStatePresentation() {
         id: 'liability-$index',
         title: '负债账户 ${index + 1}',
         accountType: AccountType.liability,
-        amount: Money(minorUnits: 3000 - index * 250),
+        amount: Money(minorUnits: 3000 - index * 250, currency: Currency.cny),
         progress: 1 - index * .1,
       ),
   ];
@@ -1709,12 +1812,14 @@ StatisticsStatePresentation _longStatePresentation() {
         0,
         (sum, item) => sum + item.amount.minorUnits,
       ),
+      currency: Currency.cny,
     ),
     totalLiabilities: Money(
       minorUnits: liabilityAccounts.fold(
         0,
         (sum, item) => sum + item.amount.minorUnits,
       ),
+      currency: Currency.cny,
     ),
     assetAccounts: assetAccounts,
     liabilityAccounts: liabilityAccounts,
@@ -1723,42 +1828,64 @@ StatisticsStatePresentation _longStatePresentation() {
 
 StatisticsInstallmentsPresentation _installmentsPresentation({
   bool withOverflow = false,
+  bool withUsd = false,
 }) {
   final compositionItems = [
     StatisticsInstallmentCompositionItem(
       contractId: 'vehicle',
       contractName: '车辆分期',
       accountName: '贷款账户',
-      remainingPrincipal: const Money(minorUnits: 1800000),
-      remainingInterest: const Money(minorUnits: 90000),
-      remainingTotal: const Money(minorUnits: 1890000),
+      remainingPrincipal: const Money(
+        minorUnits: 1800000,
+        currency: Currency.cny,
+      ),
+      remainingInterest: const Money(minorUnits: 90000, currency: Currency.cny),
+      remainingTotal: const Money(minorUnits: 1890000, currency: Currency.cny),
       xirr: .18,
     ),
     StatisticsInstallmentCompositionItem(
       contractId: 'consumer',
       contractName: '消费贷',
       accountName: '借呗',
-      remainingPrincipal: const Money(minorUnits: 1200000),
-      remainingInterest: const Money(minorUnits: 220000),
-      remainingTotal: const Money(minorUnits: 1420000),
+      remainingPrincipal: const Money(
+        minorUnits: 1200000,
+        currency: Currency.cny,
+      ),
+      remainingInterest: const Money(
+        minorUnits: 220000,
+        currency: Currency.cny,
+      ),
+      remainingTotal: const Money(minorUnits: 1420000, currency: Currency.cny),
       xirr: .12,
     ),
     StatisticsInstallmentCompositionItem(
       contractId: 'bill',
       contractName: '账单分期',
       accountName: '信用卡',
-      remainingPrincipal: const Money(minorUnits: 800000),
-      remainingInterest: const Money(minorUnits: 120000),
-      remainingTotal: const Money(minorUnits: 920000),
+      remainingPrincipal: const Money(
+        minorUnits: 800000,
+        currency: Currency.cny,
+      ),
+      remainingInterest: const Money(
+        minorUnits: 120000,
+        currency: Currency.cny,
+      ),
+      remainingTotal: const Money(minorUnits: 920000, currency: Currency.cny),
       xirr: .08,
     ),
     StatisticsInstallmentCompositionItem(
       contractId: 'installment-card',
       contractName: '分期卡',
       accountName: '信用卡',
-      remainingPrincipal: const Money(minorUnits: 600000),
-      remainingInterest: const Money(minorUnits: 360000),
-      remainingTotal: const Money(minorUnits: 960000),
+      remainingPrincipal: const Money(
+        minorUnits: 600000,
+        currency: Currency.cny,
+      ),
+      remainingInterest: const Money(
+        minorUnits: 360000,
+        currency: Currency.cny,
+      ),
+      remainingTotal: const Money(minorUnits: 960000, currency: Currency.cny),
       xirr: .04,
     ),
     if (withOverflow) ...[
@@ -1766,80 +1893,131 @@ StatisticsInstallmentsPresentation _installmentsPresentation({
         contractId: 'backup-a',
         contractName: '临时分期',
         accountName: '储蓄卡',
-        remainingPrincipal: const Money(minorUnits: 500000),
-        remainingInterest: const Money(minorUnits: 100000),
-        remainingTotal: const Money(minorUnits: 600000),
+        remainingPrincipal: const Money(
+          minorUnits: 500000,
+          currency: Currency.cny,
+        ),
+        remainingInterest: const Money(
+          minorUnits: 100000,
+          currency: Currency.cny,
+        ),
+        remainingTotal: const Money(minorUnits: 600000, currency: Currency.cny),
         xirr: .03,
       ),
       StatisticsInstallmentCompositionItem(
         contractId: 'backup-b',
         contractName: '备用分期',
         accountName: '储蓄卡',
-        remainingPrincipal: const Money(minorUnits: 400000),
-        remainingInterest: const Money(minorUnits: 80000),
-        remainingTotal: const Money(minorUnits: 480000),
+        remainingPrincipal: const Money(
+          minorUnits: 400000,
+          currency: Currency.cny,
+        ),
+        remainingInterest: const Money(
+          minorUnits: 80000,
+          currency: Currency.cny,
+        ),
+        remainingTotal: const Money(minorUnits: 480000, currency: Currency.cny),
         xirr: .02,
       ),
     ],
   ];
   return StatisticsInstallmentsPresentation(
     asOf: DateTime(2026, 1, 15),
-    compositionItems: compositionItems,
-    remainingPrincipal: Money(
-      minorUnits: compositionItems.fold(
-        0,
-        (sum, item) => sum + item.remainingPrincipal.minorUnits,
+    currencyGroups: [
+      StatisticsInstallmentCurrencyPresentation(
+        currency: Currency.cny,
+        compositionItems: compositionItems,
+        remainingPrincipal: Money(
+          minorUnits: compositionItems.fold(
+            0,
+            (sum, item) => sum + item.remainingPrincipal.minorUnits,
+          ),
+          currency: Currency.cny,
+        ),
+        remainingInterest: Money(
+          minorUnits: compositionItems.fold(
+            0,
+            (sum, item) => sum + item.remainingInterest.minorUnits,
+          ),
+          currency: Currency.cny,
+        ),
+        remainingTotal: Money(
+          minorUnits: compositionItems.fold(
+            0,
+            (sum, item) => sum + item.remainingTotal.minorUnits,
+          ),
+          currency: Currency.cny,
+        ),
+        cashflowMonths: [
+          StatisticsInstallmentCashflowMonth(
+            month: DateTime(2026, 1),
+            principal: const Money(minorUnits: 500000, currency: Currency.cny),
+            interest: const Money(minorUnits: 60000, currency: Currency.cny),
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
+            total: const Money(minorUnits: 560000, currency: Currency.cny),
+          ),
+          StatisticsInstallmentCashflowMonth(
+            month: DateTime(2026, 2),
+            principal: const Money(minorUnits: 520000, currency: Currency.cny),
+            interest: const Money(minorUnits: 58000, currency: Currency.cny),
+            fee: const Money(minorUnits: 2000, currency: Currency.cny),
+            total: const Money(minorUnits: 580000, currency: Currency.cny),
+          ),
+          StatisticsInstallmentCashflowMonth(
+            month: DateTime(2026, 3),
+            principal: const Money(minorUnits: 540000, currency: Currency.cny),
+            interest: const Money(minorUnits: 56000, currency: Currency.cny),
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
+            total: const Money(minorUnits: 596000, currency: Currency.cny),
+          ),
+          StatisticsInstallmentCashflowMonth(
+            month: DateTime(2026, 4),
+            principal: const Money(minorUnits: 560000, currency: Currency.cny),
+            interest: const Money(minorUnits: 54000, currency: Currency.cny),
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
+            total: const Money(minorUnits: 614000, currency: Currency.cny),
+          ),
+          StatisticsInstallmentCashflowMonth(
+            month: DateTime(2026, 5),
+            principal: const Money(minorUnits: 580000, currency: Currency.cny),
+            interest: const Money(minorUnits: 52000, currency: Currency.cny),
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
+            total: const Money(minorUnits: 632000, currency: Currency.cny),
+          ),
+        ],
+        overdueTotal: const Money(minorUnits: 30000, currency: Currency.cny),
       ),
-    ),
-    remainingInterest: Money(
-      minorUnits: compositionItems.fold(
-        0,
-        (sum, item) => sum + item.remainingInterest.minorUnits,
-      ),
-    ),
-    remainingTotal: Money(
-      minorUnits: compositionItems.fold(
-        0,
-        (sum, item) => sum + item.remainingTotal.minorUnits,
-      ),
-    ),
-    cashflowMonths: [
-      StatisticsInstallmentCashflowMonth(
-        month: DateTime(2026, 1),
-        principal: const Money(minorUnits: 500000),
-        interest: const Money(minorUnits: 60000),
-        fee: const Money(minorUnits: 0),
-        total: const Money(minorUnits: 560000),
-      ),
-      StatisticsInstallmentCashflowMonth(
-        month: DateTime(2026, 2),
-        principal: const Money(minorUnits: 520000),
-        interest: const Money(minorUnits: 58000),
-        fee: const Money(minorUnits: 2000),
-        total: const Money(minorUnits: 580000),
-      ),
-      StatisticsInstallmentCashflowMonth(
-        month: DateTime(2026, 3),
-        principal: const Money(minorUnits: 540000),
-        interest: const Money(minorUnits: 56000),
-        fee: const Money(minorUnits: 0),
-        total: const Money(minorUnits: 596000),
-      ),
-      StatisticsInstallmentCashflowMonth(
-        month: DateTime(2026, 4),
-        principal: const Money(minorUnits: 560000),
-        interest: const Money(minorUnits: 54000),
-        fee: const Money(minorUnits: 0),
-        total: const Money(minorUnits: 614000),
-      ),
-      StatisticsInstallmentCashflowMonth(
-        month: DateTime(2026, 5),
-        principal: const Money(minorUnits: 580000),
-        interest: const Money(minorUnits: 52000),
-        fee: const Money(minorUnits: 0),
-        total: const Money(minorUnits: 632000),
-      ),
+      if (withUsd)
+        StatisticsInstallmentCurrencyPresentation(
+          currency: Currency.usd,
+          compositionItems: [
+            StatisticsInstallmentCompositionItem(
+              contractId: 'usd-contract',
+              contractName: '美元分期',
+              accountName: '美元账户',
+              remainingPrincipal: Money(
+                minorUnits: 12500,
+                currency: Currency.usd,
+              ),
+              remainingInterest: Money(minorUnits: 250, currency: Currency.usd),
+              remainingTotal: Money(minorUnits: 12750, currency: Currency.usd),
+              xirr: .05,
+            ),
+          ],
+          remainingPrincipal: Money(minorUnits: 12500, currency: Currency.usd),
+          remainingInterest: Money(minorUnits: 250, currency: Currency.usd),
+          remainingTotal: Money(minorUnits: 12750, currency: Currency.usd),
+          cashflowMonths: [
+            StatisticsInstallmentCashflowMonth(
+              month: DateTime(2026, 1),
+              principal: Money(minorUnits: 10000, currency: Currency.usd),
+              interest: Money(minorUnits: 100, currency: Currency.usd),
+              fee: Money.zero(Currency.usd),
+              total: Money(minorUnits: 10100, currency: Currency.usd),
+            ),
+          ],
+          overdueTotal: Money.zero(Currency.usd),
+        ),
     ],
-    overdueTotal: const Money(minorUnits: 30000),
   );
 }

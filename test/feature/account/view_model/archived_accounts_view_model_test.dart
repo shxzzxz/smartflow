@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,7 +87,7 @@ AccountView _account(String id) => AccountView(
   id: id,
   name: id,
   kind: AccountProfileKind.credit,
-  balance: Money.zero(),
+  balance: Money.zero(Currency.cny),
   iconKey: null,
   isArchived: true,
 );

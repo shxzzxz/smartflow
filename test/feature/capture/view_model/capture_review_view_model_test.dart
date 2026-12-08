@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import 'dart:async';
 
 import 'package:smartflow/app/recognition_rules_provider.dart';
@@ -60,7 +63,7 @@ void main() {
         _Recognizer(
           () async => RecognizedPayment(
             scene: PaymentScreenshotScene.unknown,
-            amount: Money.parse('12.35'),
+            amount: Money.parse('12.35', currency: Currency.cny),
             occurredAt: _captureTime,
             paymentMethod: '日常银行卡',
             product: '图书',
@@ -91,7 +94,10 @@ void main() {
       final result = (outcome as UiActionSuccess<CaptureReviewResult>).value;
       expect(result.payment.scene, PaymentScreenshotScene.unknown);
       expect(result.prefill, isNotNull);
-      expect(result.prefill!.amount, Money.parse('12.35'));
+      expect(
+        result.prefill!.amount,
+        Money.parse('12.35', currency: Currency.cny),
+      );
       expect(result.prefill!.occurredAt, _captureTime);
       expect(result.prefill!.settlementAccountId, 'card');
       expect(result.prefill!.categoryId, 'books');
@@ -134,7 +140,7 @@ void main() {
           _Recognizer(
             () async => RecognizedPayment(
               direction: RecognizedPaymentDirection.income,
-              amount: Money.parse('12.35'),
+              amount: Money.parse('12.35', currency: Currency.cny),
               occurredAt: occurredAt,
               needsReview: true,
             ),
@@ -161,7 +167,7 @@ void main() {
         _Recognizer(
           () async => RecognizedPayment(
             scene: PaymentScreenshotScene.transfer,
-            amount: Money.parse('465.75'),
+            amount: Money.parse('465.75', currency: Currency.cny),
             transferToAccount: '虚构银行(7641)',
             needsReview: true,
           ),
@@ -172,7 +178,10 @@ void main() {
           .read(_captureProvider.notifier)
           .recognize('share');
       final result = (outcome as UiActionSuccess<CaptureReviewResult>).value;
-      expect(result.prefill!.amount, Money.parse('465.75'));
+      expect(
+        result.prefill!.amount,
+        Money.parse('465.75', currency: Currency.cny),
+      );
       expect(result.prefill!.occurredAt, _captureTime);
       expect(result.prefill!.fromAccountId, isNull);
       expect(result.prefill!.toAccountId, isNull);
@@ -191,17 +200,17 @@ void main() {
         (
           PaymentScreenshotScene.unpaid,
           CaptureManualAction.chooseScene,
-          Money.parse('12.35'),
+          Money.parse('12.35', currency: Currency.cny),
         ),
         (
           PaymentScreenshotScene.refund,
           CaptureManualAction.transactions,
-          Money.parse('12.35'),
+          Money.parse('12.35', currency: Currency.cny),
         ),
         (
           PaymentScreenshotScene.repayment,
           CaptureManualAction.accounts,
-          Money.parse('12.35'),
+          Money.parse('12.35', currency: Currency.cny),
         ),
       ];
       for (final entry in cases) {
@@ -234,7 +243,7 @@ void main() {
     () async {
       final recognized = RecognizedPayment(
         direction: RecognizedPaymentDirection.expense,
-        amount: Money.parse('8.50'),
+        amount: Money.parse('8.50', currency: Currency.cny),
         occurredAt: DateTime(2026, 4, 5),
         paymentMethod: '零钱',
         accountMatchingText: '零钱',
@@ -301,7 +310,7 @@ void main() {
         _Recognizer(
           () async => RecognizedPayment(
             direction: RecognizedPaymentDirection.expense,
-            amount: Money.parse('12.35'),
+            amount: Money.parse('12.35', currency: Currency.cny),
             categoryName: '食品餐饮',
             paymentMethod: '未知付款方式',
           ),
@@ -324,7 +333,7 @@ void main() {
         _Recognizer(
           () async => RecognizedPayment(
             direction: RecognizedPaymentDirection.expense,
-            amount: Money.parse('12.35'),
+            amount: Money.parse('12.35', currency: Currency.cny),
             categoryName: '食品餐饮',
             paymentMethod: '邮储银行储蓄卡（6620）',
           ),
@@ -348,7 +357,7 @@ void main() {
   final time = DateTime(2026, 3, 4, 12, 5);
   RecognizedPayment payment() => RecognizedPayment(
     direction: RecognizedPaymentDirection.expense,
-    amount: Money.parse('12.35'),
+    amount: Money.parse('12.35', currency: Currency.cny),
     occurredAt: time,
     counterparty: '示例书店',
     product: '图书',
@@ -368,10 +377,11 @@ void main() {
         ),
       ];
       final existing = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'existing',
         businessPurpose: BusinessPurpose.dailyExpense,
         occurredAt: time,
-        primaryAmount: Money.parse('12.35'),
+        primaryAmount: Money.parse('12.35', currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
       );
@@ -399,7 +409,10 @@ void main() {
       expect(result.prefill!.settlementAccountId, 'card');
       expect(result.prefill!.categoryId, 'books');
       expect(result.prefill!.counterpartyId, 'shop');
-      expect(result.prefill!.amount, Money.parse('12.35'));
+      expect(
+        result.prefill!.amount,
+        Money.parse('12.35', currency: Currency.cny),
+      );
       expect(result.prefill!.note, '图书');
       expect(result.prefill!.reviewMessage, contains('可能重复'));
       expect(result.prefill!.reviewMessage.split('\n'), hasLength(1));
@@ -478,6 +491,7 @@ ProviderContainer _container(
   final transactionQuery = _TransactionQuery(transactions, previousAccounts);
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       _captureProvider.overrideWith(
         () => CaptureReviewViewModel('test-capture', now: () => _captureTime),
       ),
@@ -520,7 +534,7 @@ Account _account(
   name: name,
   type: type,
   subtype: type == AccountType.asset ? AccountSubtype.fund : null,
-  balance: Money.zero(),
+  balance: Money.zero(Currency.cny),
 );
 
 class _Recognizer implements RecognizePaymentScreenshot {

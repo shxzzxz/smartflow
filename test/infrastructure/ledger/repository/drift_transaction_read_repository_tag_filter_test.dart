@@ -1,3 +1,5 @@
+import '../../../helper/seed_booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -17,7 +19,10 @@ void main() {
     await _link(database, 'tx-both', 'tag-work');
 
     final page =
-        await DriftTransactionReadRepository(database)
+        await DriftTransactionReadRepository(
+              database,
+              baseCurrency: Currency.cny,
+            )
             .watchPage(
               const TransactionPageQuery(tagIds: {'tag-travel', 'tag-work'}),
             )
@@ -35,7 +40,10 @@ void main() {
       await _link(database, 'tx-travel', 'tag-travel');
 
       final page =
-          await DriftTransactionReadRepository(database)
+          await DriftTransactionReadRepository(
+                database,
+                baseCurrency: Currency.cny,
+              )
               .watchPage(
                 const TransactionPageQuery(
                   tagIds: {'tag-travel'},
@@ -57,10 +65,10 @@ void main() {
     await _seedTransactions(database);
     await _link(database, 'tx-travel', 'tag-travel');
 
-    final page =
-        await DriftTransactionReadRepository(
-          database,
-        ).watchPage(const TransactionPageQuery(untaggedOnly: true)).first;
+    final page = await DriftTransactionReadRepository(
+      database,
+      baseCurrency: Currency.cny,
+    ).watchPage(const TransactionPageQuery(untaggedOnly: true)).first;
 
     expect(page.map((transaction) => transaction.id), [
       'tx-both',
@@ -78,7 +86,10 @@ void main() {
       await _link(database, 'tx-travel', 'tag-travel');
 
       final page =
-          await DriftTransactionReadRepository(database)
+          await DriftTransactionReadRepository(
+                database,
+                baseCurrency: Currency.cny,
+              )
               .watchPage(
                 const TransactionPageQuery(
                   untaggedOnly: true,
@@ -103,12 +114,13 @@ void main() {
     await _link(database, 'tx-untagged-1', 'tag-travel');
 
     final page =
-        await DriftTransactionReadRepository(database)
+        await DriftTransactionReadRepository(
+              database,
+              baseCurrency: Currency.cny,
+            )
             .watchPage(
               const TransactionPageQuery(
-                match: TransactionImpactMatch(
-                  categoryAccountIds: {'travel'},
-                ),
+                match: TransactionImpactMatch(categoryAccountIds: {'travel'}),
                 tagIds: {'tag-travel'},
               ),
             )
@@ -136,6 +148,7 @@ Future<void> _seedTransactions(AppDatabase database) async {
       _entryAt('untagged-2-1', 'tx-untagged-2', 'other'),
     ]);
   });
+  await seedBookingRates(database);
   await database
       .into(database.transactions)
       .insert(
@@ -146,6 +159,7 @@ Future<void> _seedTransactions(AppDatabase database) async {
           parentTransactionId: 'tx-travel',
         ),
       );
+  await seedBookingRates(database);
 }
 
 TransactionsCompanion _transactionAt(
@@ -159,6 +173,7 @@ TransactionsCompanion _transactionAt(
   occurredAt: occurredAt,
   postedAt: occurredAt,
   primaryAmountMinor: 100,
+  baseAmountMinor: 100,
   sourceKind: SourceKind.manual,
   parentTransactionId: Value(parentTransactionId),
 );
@@ -170,6 +185,7 @@ EntriesCompanion _entryAt(String id, String transactionId, String accountId) =>
       accountId: accountId,
       direction: EntryDirection.debit,
       amountMinor: 100,
+      baseAmountMinor: 100,
     );
 
 Future<void> _link(

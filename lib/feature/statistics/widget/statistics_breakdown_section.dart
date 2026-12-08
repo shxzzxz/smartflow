@@ -121,7 +121,12 @@ class _BreakdownAnalysisCard extends StatelessWidget {
       0,
       (sum, item) => sum + statisticsCategoryMagnitude(item),
     );
-    final centerValue = Money(minorUnits: totalMinor).format();
+    final centerValue = items.isEmpty
+        ? '0.00'
+        : Money(
+            minorUnits: totalMinor,
+            currency: items.first.amount.currency,
+          ).format();
     final controls = Wrap(
       spacing: AppSpacing.space6,
       runSpacing: AppSpacing.space6,

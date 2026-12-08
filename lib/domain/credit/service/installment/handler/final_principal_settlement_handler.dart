@@ -24,7 +24,7 @@ class FinalPrincipalSettlementHandler {
           interestSegments: last.interestSegments,
         ),
       ]),
-      remainingPrincipal: Money.zero(),
+      remainingPrincipal: Money.zero(closingPrincipal.currency),
     );
   }
 }

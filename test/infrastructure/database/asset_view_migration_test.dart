@@ -209,7 +209,7 @@ void main() {
     final verifier = SchemaVerifier(GeneratedHelper());
     final db = AppDatabase(await verifier.startAt(60));
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 70);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
     expect(
       (await db.select(db.assetViews).get()).single.id,
       AssetView.defaultId,

@@ -106,6 +106,7 @@ class StatisticsCategoryPage extends ConsumerWidget {
                                 items: children,
                                 centerLabel: '合计',
                                 centerValue: Money(
+                                  currency: primary.amount.currency,
                                   minorUnits: totalMinor,
                                 ).format(),
                               ),

@@ -1,5 +1,7 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:decimal/decimal.dart';
+import '../../../core/money/currency.dart';
 
 import '../../../core/error/app_exception.dart';
 import '../../../core/money/money.dart';
@@ -176,7 +178,9 @@ class InstallmentStageDraft {
     );
   }
 
-  InstallmentContractStage toContractStage() {
+  InstallmentContractStage toContractStage({
+    Currency currency = defaultInputCurrency,
+  }) {
     if (deferment) {
       if (untilDate == null) _invalid('请选择免还结束日');
       return InstallmentContractStage(
@@ -218,8 +222,10 @@ class InstallmentStageDraft {
         inPeriodRepricingPolicy: inPeriodRepricingPolicy,
         tailDifference: tailDifference,
         accrualStartDate: accrualStartDate,
-        endPrincipal: _money(text(StageInput.endPrincipal), '期末本金'),
-        fee: _money(text(StageInput.fee), '手续费') ?? Money.zero(),
+        endPrincipal: _money(text(StageInput.endPrincipal), '期末本金', currency),
+        fee:
+            _money(text(StageInput.fee), '手续费', currency) ??
+            Money.zero(currency),
         installmentAmount: method != InstallmentRepaymentMethod.equalInstallment
             ? const EqualInstallmentAmount.nominalRate()
             : switch (algorithm) {
@@ -229,8 +235,8 @@ class InstallmentStageDraft {
                   const EqualInstallmentAmount.actualRate(),
                 InstallmentAmountAlgorithm.fixed =>
                   EqualInstallmentAmount.fixed(
-                    _money(text(StageInput.fixedAmount), '指定固定额') ??
-                        Money.zero(),
+                    _money(text(StageInput.fixedAmount), '指定固定额', currency) ??
+                        Money.zero(currency),
                   ),
               },
       ),
@@ -243,9 +249,9 @@ class InstallmentStageDraft {
     return parsed;
   }
 
-  static Money? _money(String value, String label) {
+  static Money? _money(String value, String label, Currency currency) {
     if (value.trim().isEmpty) return null;
-    final parsed = Money.tryParse(value.trim());
+    final parsed = Money.tryParse(value.trim(), currency: currency);
     if (parsed == null || parsed.minorUnits < 0) _invalid('$label 必须为非负金额');
     return parsed;
   }
@@ -353,11 +359,13 @@ class InstallmentTermsDraft {
   List<InstallmentStageRule> productRules() => [
     for (final s in stages) s.toRule(),
   ];
-  InstallmentContractTerms contractTerms() {
+  InstallmentContractTerms contractTerms({
+    Currency currency = defaultInputCurrency,
+  }) {
     final terms = InstallmentContractTerms(
       dayCount: dayCount,
       rounding: rounding,
-      stages: [for (final s in stages) s.toContractStage()],
+      stages: [for (final s in stages) s.toContractStage(currency: currency)],
     );
     terms.validate();
     return terms;

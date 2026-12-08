@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/id/id_generator.dart';
 import 'package:smartflow/core/patch/patch.dart';
@@ -30,18 +31,21 @@ class CategoryAppServiceImpl implements CategoryAppService {
     required TransactionRepository transactionRepository,
     required TransactionRunner transactionRunner,
     required IdGenerator idGenerator,
+    required Currency baseCurrency,
     CategoryFactory categoryFactory = const CategoryFactory(),
   }) : _repository = repository,
        _transactionRepository = transactionRepository,
        _runner = transactionRunner,
        _idGenerator = idGenerator,
-       _categoryFactory = categoryFactory;
+       _categoryFactory = categoryFactory,
+       _baseCurrency = baseCurrency;
 
   final AccountRepository _repository;
   final TransactionRepository _transactionRepository;
   final TransactionRunner _runner;
   final IdGenerator _idGenerator;
   final CategoryFactory _categoryFactory;
+  final Currency _baseCurrency;
 
   @override
   Future<Account> createCategory(CreateCategoryCommand command) {
@@ -65,6 +69,7 @@ class CategoryAppServiceImpl implements CategoryAppService {
         id: _idGenerator.newId(),
         name: command.name,
         type: command.type,
+        currency: _baseCurrency,
         parent: parent,
         iconKey: command.iconKey,
         note: command.note,

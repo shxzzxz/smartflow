@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:math' as math;
 
 import '../../../application/ledger/ledger_query_api.dart';
@@ -89,12 +90,14 @@ class StatisticsCashflowBucket {
     required this.label,
     required this.incomeMinor,
     required this.expenseMinor,
+    required this.currency,
   });
 
   final DateTime date;
   final String label;
   final int incomeMinor;
   final int expenseMinor;
+  final Currency currency;
 }
 
 class StatisticsBalanceTrendBucket {
@@ -140,6 +143,7 @@ List<StatisticsCashflowBucket> buildStatisticsCashflowBuckets(
       StatisticsCashflowBucket(
         date: bucket.start,
         label: grouping.labelFor(bucket.start, includeYear: includeYear),
+        currency: items.first.income.currency,
         incomeMinor: bucket.values[_StatisticsSeries.income]!,
         expenseMinor: bucket.values[_StatisticsSeries.expense]!,
       ),
@@ -182,8 +186,12 @@ List<StatisticsBalanceTrendBucket> buildStatisticsBalanceTrendBuckets(
       StatisticsBalanceTrendBucket(
         date: bucket.start,
         label: grouping.labelFor(bucket.start, includeYear: includeYear),
-        assets: Money(minorUnits: bucket.values[_StatisticsSeries.assets]!),
+        assets: Money(
+          minorUnits: bucket.values[_StatisticsSeries.assets]!,
+          currency: items.first.assets.currency,
+        ),
         liabilities: Money(
+          currency: items.first.liabilities.currency,
           minorUnits: bucket.values[_StatisticsSeries.liabilities]!,
         ),
       ),
@@ -210,6 +218,7 @@ List<DailyCashflowSummary> fillStatisticsDailyCashflowDates(
   List<DailyCashflowSummary> items, {
   required DateTime from,
   required DateTime until,
+  required Currency currency,
 }) {
   final byDate = {
     for (final item in items)
@@ -222,8 +231,8 @@ List<DailyCashflowSummary> fillStatisticsDailyCashflowDates(
       byDate[date] ??
           DailyCashflowSummary(
             date: date,
-            income: const Money(minorUnits: 0),
-            expense: const Money(minorUnits: 0),
+            income: Money.zero(currency),
+            expense: Money.zero(currency),
           ),
     );
     date = DateTime(date.year, date.month, date.day + 1);
@@ -273,12 +282,13 @@ const statisticsSeriesSlotCount = 8;
 class StatisticsDonutSlice {
   const StatisticsDonutSlice({
     required this.title,
-    required this.valueMinor,
+    required this.amount,
     this.isOther = false,
   });
 
   final String title;
-  final int valueMinor;
+  final Money amount;
+  int get valueMinor => amount.minorUnits;
   final bool isOther;
 }
 
@@ -290,14 +300,20 @@ List<StatisticsDonutSlice> buildStatisticsDonutSlices(
       for (final item in items)
         StatisticsDonutSlice(
           title: item.title,
-          valueMinor: statisticsCategoryMagnitude(item),
+          amount: Money(
+            minorUnits: statisticsCategoryMagnitude(item),
+            currency: item.amount.currency,
+          ),
         ),
     ],
     maxItems: statisticsSeriesSlotCount,
     compare: (left, right) => right.valueMinor.compareTo(left.valueMinor),
     buildOther: (tail) => StatisticsDonutSlice(
       title: '其他',
-      valueMinor: tail.fold(0, (sum, slice) => sum + slice.valueMinor),
+      amount: tail.fold(
+        Money.zero(tail.first.amount.currency),
+        (sum, slice) => sum + slice.amount,
+      ),
       isOther: true,
     ),
   );
@@ -316,13 +332,14 @@ class StatisticsCashflowKpis {
 }
 
 StatisticsCashflowKpis buildStatisticsCashflowKpis(
-  List<DailyCashflowSummary> items,
-) {
+  List<DailyCashflowSummary> items, {
+  required Currency currency,
+}) {
   if (items.isEmpty) {
-    return const StatisticsCashflowKpis(
-      dailyAverageExpense: Money(minorUnits: 0),
-      dailyAverageIncome: Money(minorUnits: 0),
-      maxDailyExpense: Money(minorUnits: 0),
+    return StatisticsCashflowKpis(
+      dailyAverageExpense: Money.zero(currency),
+      dailyAverageIncome: Money.zero(currency),
+      maxDailyExpense: Money.zero(currency),
     );
   }
   var expenseMinor = 0;
@@ -335,10 +352,14 @@ StatisticsCashflowKpis buildStatisticsCashflowKpis(
   }
   return StatisticsCashflowKpis(
     dailyAverageExpense: Money(
+      currency: currency,
       minorUnits: (expenseMinor / items.length).round(),
     ),
-    dailyAverageIncome: Money(minorUnits: (incomeMinor / items.length).round()),
-    maxDailyExpense: Money(minorUnits: maxExpenseMinor),
+    dailyAverageIncome: Money(
+      minorUnits: (incomeMinor / items.length).round(),
+      currency: currency,
+    ),
+    maxDailyExpense: Money(minorUnits: maxExpenseMinor, currency: currency),
   );
 }
 
@@ -409,7 +430,7 @@ List<StatisticsBreakdownItem> statisticsTagBreakdownItems(
           comparisonAmount: comparisonTags == null
               ? null
               : comparisonAmountById[tag.tagId ?? untaggedTagItemId] ??
-                    const Money(minorUnits: 0),
+                    Money.zero(tag.amount.currency),
         ),
   ];
   return _withProgress(result);
@@ -439,10 +460,10 @@ List<StatisticsBreakdownItem> statisticsCategoryBreakdownItems(
           comparisonAmount: comparisonGroups == null
               ? null
               : comparisonByParentId[group.id]?.values.fold<Money>(
-                      const Money(minorUnits: 0),
+                      Money.zero(group.total.currency),
                       (sum, amount) => sum + amount,
                     ) ??
-                    const Money(minorUnits: 0),
+                    Money.zero(group.total.currency),
           children: List.unmodifiable(
             _withProgress([
               for (final item in group.items)
@@ -456,7 +477,7 @@ List<StatisticsBreakdownItem> statisticsCategoryBreakdownItems(
                   comparisonAmount: comparisonGroups == null
                       ? null
                       : comparisonByParentId[group.id]?[item.id] ??
-                            const Money(minorUnits: 0),
+                            Money.zero(item.amount.currency),
                 ),
             ]),
           ),

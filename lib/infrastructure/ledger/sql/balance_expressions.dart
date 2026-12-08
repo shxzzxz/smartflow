@@ -21,8 +21,9 @@ Expression<int> balanceDeltaExpr({
     AccountType.expense,
   });
   final isDebit = entries.direction.equalsValue(EntryDirection.debit);
-  final amount = entries.amountMinor;
-  final negAmount = -entries.amountMinor;
+  // Reporting aggregates are signed booked contributions, not present-day values.
+  final amount = entries.baseAmountMinor;
+  final negAmount = -amount;
 
   // 正向方向(增加余额)的条件:
   //   (increasesOnDebit && isDebit) || (!increasesOnDebit && !isDebit)

@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -28,8 +30,14 @@ void main() {
         occurredUntil: until,
       );
       expect(payments.map((payment) => (payment.direction, payment.amount)), [
-        (RecognizedPaymentDirection.expense, Money.parse('12.35')),
-        (RecognizedPaymentDirection.income, Money.parse('20.00')),
+        (
+          RecognizedPaymentDirection.expense,
+          Money.parse('12.35', currency: Currency.cny),
+        ),
+        (
+          RecognizedPaymentDirection.income,
+          Money.parse('20.00', currency: Currency.cny),
+        ),
       ]);
       final request = transactions.requests.single;
       expect(request.occurredFrom, from);
@@ -47,10 +55,11 @@ TransactionReadModel _transaction(
   String amount, {
   bool excluded = false,
 }) => TransactionReadModel(
+  bookingRates: testBookingRates(),
   id: purpose.name,
   businessPurpose: purpose,
   occurredAt: time,
-  primaryAmount: Money.parse(amount),
+  primaryAmount: Money.parse(amount, currency: Currency.cny),
   isExcludedFromStats: excluded,
   isExcludedFromBudget: excluded,
 );

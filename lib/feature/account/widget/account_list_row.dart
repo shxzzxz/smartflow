@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/money/money.dart';
@@ -100,7 +102,7 @@ class AccountListRow extends StatelessWidget {
   }
 }
 
-class AccountAmountText extends StatelessWidget {
+class AccountAmountText extends ConsumerWidget {
   const AccountAmountText({
     required this.money,
     required this.semantic,
@@ -115,21 +117,25 @@ class AccountAmountText extends StatelessWidget {
   final bool showSign;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return SizedBox(
       width: AppSpacing.space48 * 2,
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerRight,
-        child:
-            hidden
-                ? Text('¥ ****', style: context.appTextStyles.amountList)
-                : MoneyText(
-                  money: money,
-                  showSign: showSign,
-                  semantic: semantic,
-                  style: context.appTextStyles.amountList,
-                ),
+        child: hidden
+            ? Text(
+                '${money.currency.prefix} ****',
+                style: context.appTextStyles.amountList,
+              )
+            : MoneyText(
+                money: money,
+                showCurrency:
+                    money.currency != ref.read(ledgerBaseCurrencyProvider),
+                showSign: showSign,
+                semantic: semantic,
+                style: context.appTextStyles.amountList,
+              ),
       ),
     );
   }

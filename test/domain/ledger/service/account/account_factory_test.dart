@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/domain/ledger/service/account/account_factory.dart';
@@ -21,6 +22,7 @@ void main() {
         type: type,
         subtype: subtype,
         profileKey: 'opaque-product-metadata',
+        currency: Currency.cny,
       );
       expect(account.type, type);
       expect(account.subtype, subtype);
@@ -34,6 +36,7 @@ void main() {
         id: 'missing',
         name: 'missing',
         type: AccountType.asset,
+        currency: Currency.cny,
       ),
       throwsA(isA<BusinessException>()),
     );

@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -145,10 +147,11 @@ TransactionBatchOperationAppService _service({
 
 Transaction _transaction(String id, BusinessPurpose purpose) {
   return Transaction(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: purpose,
     occurredAt: DateTime(2026, 1, 1),
-    primaryAmount: const Money(minorUnits: 1000),
+    primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
     sourceKind: SourceKind.manual,

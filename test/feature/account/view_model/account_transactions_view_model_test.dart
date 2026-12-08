@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -266,6 +269,7 @@ ProviderContainer _container(
 }) {
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       transactionFeedQueryServiceProvider.overrideWithValue(transactionService),
       accountQueryServiceProvider.overrideWithValue(accountService),
       ...overrides,
@@ -293,10 +297,11 @@ TransactionReadModel _item(
   int settlementDeltaMinor = -1234,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyExpense,
     occurredAt: occurredAt ?? DateTime(2026, 1, 1, 8, 30),
-    primaryAmount: const Money(minorUnits: 1234),
+    primaryAmount: const Money(minorUnits: 1234, currency: Currency.cny),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
     lines: const [
@@ -306,7 +311,7 @@ TransactionReadModel _item(
         lineNo: 1,
         role: TransactionRole.category,
         accountId: 'food',
-        amount: Money(minorUnits: 1234),
+        amount: Money(minorUnits: 1234, currency: Currency.cny),
       ),
       TransactionLine(
         id: 'settlement',
@@ -314,19 +319,25 @@ TransactionReadModel _item(
         lineNo: 2,
         role: TransactionRole.settlementOut,
         accountId: 'cash',
-        amount: Money(minorUnits: 1234),
+        amount: Money(minorUnits: 1234, currency: Currency.cny),
       ),
     ],
     impactsByAccountId: {
       'food': TransactionAccountImpact(
-        debitAmount: Money(minorUnits: 1234),
-        creditAmount: Money(minorUnits: 0),
-        netChange: Money(minorUnits: 1234),
+        debitAmount: Money(minorUnits: 1234, currency: Currency.cny),
+        creditAmount: Money(minorUnits: 0, currency: Currency.cny),
+        netChange: Money(minorUnits: 1234, currency: Currency.cny),
       ),
       'cash': TransactionAccountImpact(
-        debitAmount: Money.zero(),
-        creditAmount: Money(minorUnits: settlementDeltaMinor.abs()),
-        netChange: Money(minorUnits: settlementDeltaMinor),
+        debitAmount: Money.zero(Currency.cny),
+        creditAmount: Money(
+          minorUnits: settlementDeltaMinor.abs(),
+          currency: Currency.cny,
+        ),
+        netChange: Money(
+          minorUnits: settlementDeltaMinor,
+          currency: Currency.cny,
+        ),
       ),
     },
   );
@@ -358,7 +369,7 @@ Account _account(
     name: name,
     type: type,
     iconKey: iconKey,
-    balance: Money(minorUnits: balanceMinor),
+    balance: Money(minorUnits: balanceMinor, currency: Currency.cny),
   );
 }
 

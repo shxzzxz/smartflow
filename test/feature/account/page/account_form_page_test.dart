@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/analytics/analytics_command_api.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/analytics/valobj/initial_asset_view_groups.dart';
 import 'package:smartflow/feature/account/view_model/asset_views_provider.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -17,6 +19,7 @@ import 'package:smartflow/feature/account/view_model/account_view.dart';
 import 'package:smartflow/feature/account/view_model/account_views_provider.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
+import 'package:smartflow/widget/business/finance/money_input.dart';
 import 'package:smartflow/widget/business/icon/icon_catalog_picker.dart';
 
 void main() {
@@ -26,6 +29,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -48,6 +52,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -69,6 +74,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -90,6 +96,7 @@ void main() {
   ) async {
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         ..._assetViewOverrides(),
         bookSelectionTestOverride,
         bookListTestOverride,
@@ -132,6 +139,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -156,6 +164,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -179,6 +188,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -208,6 +218,137 @@ void main() {
     );
   });
 
+  testWidgets('keeps the selected currency when choosing a credit profile', (
+    tester,
+  ) async {
+    final service = _FakeAssetViewAccountAppService();
+    final router = GoRouter(
+      initialLocation: '/accounts/new',
+      routes: [
+        GoRoute(
+          path: '/accounts',
+          builder: (context, state) => const Scaffold(body: Text('账户列表')),
+          routes: [
+            GoRoute(
+              path: 'new',
+              builder: (context, state) => const AccountFormPage(),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.binding.setSurfaceSize(const Size(480, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          testLedgerConfigurationOverride(),
+          ..._assetViewOverrides(),
+          bookSelectionTestOverride,
+          bookListTestOverride,
+          assetViewAccountAppServiceProvider.overrideWithValue(service),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('账户币种'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('美元 (USD)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('贷款'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('美元 (USD)'), findsOneWidget);
+
+    await tester.enterText(
+      find.byWidget(_formTextFields(tester).first),
+      '美元贷款',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.widgetWithText(MoneyPlainFormRow, '信用额度'),
+        matching: find.byType(TextField),
+      ),
+      '1000',
+    );
+    await tester.tap(find.text('保存'));
+    await tester.pumpAndSettle();
+
+    final draft = service.createCommands.single.account;
+    expect(draft.profile, AccountProfileKind.loan);
+    expect(draft.openingBalance, Money.zero(Currency.usd));
+    expect(draft.creditLimit, Money.parse('1000', currency: Currency.usd));
+  });
+
+  testWidgets('changing a new account currency resets its opening amount', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(480, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          testLedgerConfigurationOverride(),
+          ..._assetViewOverrides(),
+          bookSelectionTestOverride,
+          bookListTestOverride,
+          assetViewAccountAppServiceProvider.overrideWith(
+            (ref) => _FakeAssetViewAccountAppService(),
+          ),
+        ],
+        child: const MaterialApp(home: AccountFormPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final openingAmount = find.descendant(
+      of: find.byType(MoneyPlainFormRow).first,
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(openingAmount, '123.45');
+    await tester.tap(find.text('账户币种'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('美元 (USD)'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<TextField>(openingAmount).controller!.text, '0');
+    expect(find.text('美元 (USD)'), findsOneWidget);
+  });
+
+  testWidgets('existing account currency is read-only', (tester) async {
+    final account = AccountView(
+      id: 'account-1',
+      name: '美元账户',
+      kind: AccountProfileKind.fund,
+      balance: Money.parse('12.34', currency: Currency.usd),
+      iconKey: AccountProfileKind.fund.iconKey,
+      isArchived: false,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          testLedgerConfigurationOverride(),
+          ..._assetViewOverrides(),
+          bookSelectionTestOverride,
+          bookListTestOverride,
+          accountViewProvider(
+            'account-1',
+          ).overrideWithValue(AsyncValue.data(account)),
+        ],
+        child: const MaterialApp(home: AccountFormPage(accountId: 'account-1')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('美元 (USD)'), findsOneWidget);
+    await tester.tap(find.text('美元 (USD)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
   testWidgets('saves an account immediately after edit data loads', (
     tester,
   ) async {
@@ -216,7 +357,7 @@ void main() {
       id: 'account-1',
       name: '工资卡',
       kind: AccountProfileKind.fund,
-      balance: const Money(minorUnits: 123400),
+      balance: const Money(minorUnits: 123400, currency: Currency.cny),
       iconKey: AccountProfileKind.fund.iconKey,
       isArchived: false,
       note: '主账户',
@@ -242,6 +383,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -265,7 +407,7 @@ void main() {
     expect(service.editCommands.single.account.name, '工资卡');
     expect(
       service.editCommands.single.account.targetBalance,
-      const Money(minorUnits: 123400),
+      const Money(minorUnits: 123400, currency: Currency.cny),
     );
   });
 
@@ -275,6 +417,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -292,6 +435,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -308,6 +452,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -328,7 +473,7 @@ void main() {
       id: 'account-1',
       name: '工资卡',
       kind: AccountProfileKind.fund,
-      balance: const Money(minorUnits: 123400),
+      balance: const Money(minorUnits: 123400, currency: Currency.cny),
       iconKey: AccountProfileKind.fund.iconKey,
       isArchived: false,
       note: '主账户',
@@ -336,6 +481,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -359,13 +505,14 @@ void main() {
       id: 'account-1',
       name: '应付账户',
       kind: AccountProfileKind.payable,
-      balance: const Money(minorUnits: -12300),
+      balance: const Money(minorUnits: -12300, currency: Currency.cny),
       iconKey: AccountProfileKind.payable.iconKey,
       isArchived: false,
     );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testLedgerConfigurationOverride(),
           ..._assetViewOverrides(),
           bookSelectionTestOverride,
           bookListTestOverride,
@@ -392,7 +539,7 @@ void main() {
       id: 'account-a',
       name: '账户 A',
       kind: AccountProfileKind.fund,
-      balance: const Money(minorUnits: 100),
+      balance: const Money(minorUnits: 100, currency: Currency.cny),
       iconKey: AccountProfileKind.fund.iconKey,
       isArchived: false,
     );
@@ -400,12 +547,13 @@ void main() {
       id: 'account-b',
       name: '账户 B',
       kind: AccountProfileKind.fund,
-      balance: const Money(minorUnits: 200),
+      balance: const Money(minorUnits: 200, currency: Currency.cny),
       iconKey: AccountProfileKind.fund.iconKey,
       isArchived: false,
     );
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         ..._assetViewOverrides(),
         bookSelectionTestOverride,
         bookListTestOverride,
@@ -451,12 +599,13 @@ void main() {
       id: 'account-1',
       name: '原始名称',
       kind: AccountProfileKind.fund,
-      balance: const Money(minorUnits: 100),
+      balance: const Money(minorUnits: 100, currency: Currency.cny),
       iconKey: AccountProfileKind.fund.iconKey,
       isArchived: false,
     );
     final container = ProviderContainer(
       overrides: [
+        testLedgerConfigurationOverride(),
         ..._assetViewOverrides(),
         bookSelectionTestOverride,
         bookListTestOverride,

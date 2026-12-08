@@ -1,4 +1,3 @@
-import '../../../../core/money/money.dart';
 import '../../../../domain/insurance/entity/insured_person.dart';
 import '../../../../domain/insurance/port/commercial_insurance_repository.dart';
 import '../../../../domain/insurance/port/insured_person_repository.dart';
@@ -47,24 +46,15 @@ class InsuranceCoverageQueryServiceImpl
         for (final personId in policy.insurance.insuredPersonIds) personId,
     };
 
-    var coverageAmountTotal = Money.zero();
-    for (final policy in activePolicies) {
-      final amount = policy.insurance.coverageAmount?.amount ?? Money.zero();
-      for (
-        var index = 0;
-        index < policy.insurance.insuredPersonIds.length;
-        index++
-      ) {
-        coverageAmountTotal += amount;
-      }
-    }
-
     return InsuranceOverview(
       members: members,
       commercialInsurances: commercialInsurances,
       activePolicyCount: activePolicies.length,
       coveredMemberCount: coveredPersonIds.length,
-      coverageAmountTotal: coverageAmountTotal,
+      coverageAmountsByCurrency: sumCoverageAmountsByCurrency(
+        activePolicies.map((policy) => policy.insurance),
+        countPerMember: true,
+      ),
     );
   }
 

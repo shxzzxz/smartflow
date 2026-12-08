@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../core/money/currency.dart';
+import '../../../core/money/money.dart';
+import '../../../widget/business/finance/booking_rate_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -141,6 +144,7 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
   late final FocusNode _nameFocusNode;
 
   bool get _isEditMode => widget.accountId != null;
+  Currency get _currency => widget.initialState.currency;
 
   @override
   void initState() {
@@ -242,8 +246,48 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                               ? '请输入账户名称'
                               : null,
                         ),
+                        AppPlainSelectFormRow<Currency>(
+                          label: '账户币种',
+                          placeholder: '选择币种',
+                          showChevron: !_isEditMode,
+                          value: _currency,
+                          valueText: '${_currency.label} (${_currency.code})',
+                          onTap: _isEditMode
+                              ? null
+                              : (select) async {
+                                  final c =
+                                      await showModalBottomSheet<Currency>(
+                                        context: context,
+                                        showDragHandle: true,
+                                        builder: (ctx) => SafeArea(
+                                          child: ListView(
+                                            shrinkWrap: true,
+                                            children: [
+                                              for (final c in Currency.values)
+                                                ListTile(
+                                                  title: Text(
+                                                    '${c.label} (${c.code})',
+                                                  ),
+                                                  onTap: () =>
+                                                      Navigator.pop(ctx, c),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                  if (mounted && c != null) select(c);
+                                },
+                          onChanged: (c) {
+                            if (c != null && !_isEditMode && c != _currency) {
+                              notifier.setCurrency(c);
+                              _openingBalanceController.text = '0';
+                              _creditLimitController.clear();
+                            }
+                          },
+                        ),
                         if (showsManualBalanceField(formState.kind))
                           MoneyPlainFormRow(
+                            currency: _currency,
                             label: manualBalanceLabel(
                               kind: formState.kind,
                               isEdit: _isEditMode,
@@ -253,7 +297,41 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                               kind: formState.kind,
                               isEdit: _isEditMode,
                             ),
-                            validator: validateNonNegativeMoneyText,
+                            validator: (text) => validateNonNegativeMoneyText(
+                              text,
+                              currency: _currency,
+                            ),
+                          ),
+                        if (_currency != formState.bookingRates.baseCurrency &&
+                            showsManualBalanceField(formState.kind))
+                          ValueListenableBuilder(
+                            valueListenable: _openingBalanceController,
+                            builder: (context, v, _) {
+                              final before = _isEditMode
+                                  ? Money.parse(
+                                      formState.initialValues.openingBalance,
+                                      currency: _currency,
+                                    )
+                                  : Money.zero(_currency);
+                              final delta =
+                                  (Money.tryParse(
+                                        v.text,
+                                        currency: _currency,
+                                      ) ??
+                                      before) -
+                                  before;
+                              if (delta.minorUnits == 0) {
+                                return const SizedBox.shrink();
+                              }
+                              return BookingRateField(
+                                original: delta,
+                                base: formState.bookingRates.baseCurrency,
+                                quote: formState.rateDraft.quotes[_currency],
+                                pinned:
+                                    formState.rateDraft.confirmed[_currency],
+                                onChanged: notifier.setBookingRate,
+                              );
+                            },
                           ),
                         if (!_isEditMode || formState.isInView)
                           AppPlainSelectFormRow<String>(
@@ -286,9 +364,14 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                         children: [
                           MoneyPlainFormRow(
                             label: '信用额度',
+                            currency: _currency,
                             controller: _creditLimitController,
                             hintText: '请输入信用额度（可选）',
-                            validator: validateOptionalNonNegativeMoneyText,
+                            validator: (text) =>
+                                validateOptionalNonNegativeMoneyText(
+                                  text,
+                                  currency: _currency,
+                                ),
                           ),
                           if (formState.kind == AccountProfileKind.credit) ...[
                             BillingRepaymentDayPlainFields(
@@ -391,7 +474,6 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
     final iconRef = BusinessIconScope.of(
       context,
     ).canonicalizeIconRef(formState.iconKey, BusinessIconType.account);
-
     final outcome = await ref
         .read(
           accountFormViewModelProvider(

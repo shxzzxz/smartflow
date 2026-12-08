@@ -1,13 +1,16 @@
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
 
 class CreateAccountCommand {
+  final BookingRates bookingRates;
   const CreateAccountCommand({
+    required this.bookingRates,
     this.transactionBookId,
     required this.name,
     required this.type,
-    this.openingBalance = const Money(minorUnits: 0),
+    required this.openingBalance,
     this.subtype,
     this.profileKey,
     this.iconKey,
@@ -27,7 +30,9 @@ class CreateAccountCommand {
 }
 
 class EditAccountCommand {
+  final BookingRates? bookingRates;
   const EditAccountCommand({
+    this.bookingRates,
     this.transactionBookId,
     required this.id,
     this.name,

@@ -3,6 +3,7 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/ledger/ledger_command_api.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money_formatter.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/radius.dart';
@@ -47,18 +48,20 @@ List<AccountAmountAllocation> transactionAllocationFieldValues({
   required List<AccountAmountAllocation>? allocations,
   required String? fallbackAccountId,
   required Money? total,
+  required Currency currency,
 }) {
   if (allocations != null) return allocations;
   if (fallbackAccountId == null) return const [];
   return singleAllocation(
     accountId: fallbackAccountId,
-    amount: total ?? Money.zero(),
+    amount: total ?? Money.zero(currency),
   );
 }
 
 Map<String, Money> transactionAllocationMaximums({
   required Iterable<TransactionAllocationOption> options,
   required Iterable<AccountAmountAllocation> availableAllocations,
+  required Currency currency,
 }) {
   final availableByAccountId = {
     for (final allocation in availableAllocations)
@@ -66,7 +69,8 @@ Map<String, Money> transactionAllocationMaximums({
   };
   return {
     for (final option in options)
-      option.accountId: availableByAccountId[option.accountId] ?? Money.zero(),
+      option.accountId:
+          availableByAccountId[option.accountId] ?? Money.zero(currency),
   };
 }
 
@@ -102,6 +106,7 @@ class TransactionAllocationAmountFields extends StatelessWidget {
   const TransactionAllocationAmountFields({
     required this.title,
     required this.allocations,
+    required this.currency,
     required this.options,
     required this.onChanged,
     super.key,
@@ -112,6 +117,7 @@ class TransactionAllocationAmountFields extends StatelessWidget {
 
   final String title;
   final List<AccountAmountAllocation> allocations;
+  final Currency currency;
   final List<TransactionAllocationOption> options;
   final Money? expectedTotal;
   final Map<String, Money> maximumByAccountId;
@@ -124,7 +130,10 @@ class TransactionAllocationAmountFields extends StatelessWidget {
       for (final allocation in allocations)
         allocation.accountId: allocation.amount,
     };
-    final allocated = sumAllocations(allocations);
+    final unit = currency;
+    final allocated = allocations.isEmpty
+        ? Money.zero(unit)
+        : sumAllocations(allocations, currency: unit);
     return _AllocationSurface(
       title: title,
       itemCount: options.length,
@@ -151,7 +160,7 @@ class TransactionAllocationAmountFields extends StatelessWidget {
                     option: options[index],
                     amount:
                         amountsByAccountId[options[index].accountId] ??
-                        Money.zero(),
+                        Money.zero(unit),
                     maximum: maximumByAccountId[options[index].accountId],
                     amountRequired: false,
                     onAmountChanged: (amount) =>
@@ -193,6 +202,7 @@ class TransactionInlineAllocationColumn extends StatelessWidget {
     required this.onChanged,
     super.key,
     this.expectedTotal,
+    required this.allocationCurrency,
     this.statusInHeader = true,
     this.maximumByAccountId = const {},
   });
@@ -202,6 +212,7 @@ class TransactionInlineAllocationColumn extends StatelessWidget {
   final List<TransactionAllocationOption> options;
   final String addLabel;
   final Money? expectedTotal;
+  final Currency allocationCurrency;
   final bool statusInHeader;
   final Map<String, Money> maximumByAccountId;
   final TransactionAllocationOptionSelector onSelectOption;
@@ -219,7 +230,9 @@ class TransactionInlineAllocationColumn extends StatelessWidget {
     return _AllocationSurface(
       title: title,
       itemCount: allocations.length,
-      allocated: sumAllocations(allocations),
+      allocated: allocations.isEmpty
+          ? Money.zero(allocationCurrency)
+          : sumAllocations(allocations, currency: allocationCurrency),
       expectedTotal: expectedTotal,
       statusInHeader: statusInHeader,
       footer: TextButton.icon(
@@ -290,7 +303,7 @@ class TransactionInlineAllocationColumn extends StatelessWidget {
       ...allocations,
       AccountAmountAllocation(
         accountId: option.accountId,
-        amount: Money.zero(),
+        amount: Money.zero(allocationCurrency),
       ),
     ]);
   }
@@ -469,16 +482,19 @@ class _AllocationAmountRowState extends State<_AllocationAmountRow> {
                 key: ValueKey('allocation-amount-${widget.option.accountId}'),
                 controller: _amountController,
                 focusNode: _amountFocusNode,
-                hintText: '0.00',
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                hintText: Money.zero(widget.amount.currency).format(),
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: widget.amount.currency.digits > 0,
                 ),
-                inputFormatters: [moneyInputFormatter],
+                inputFormatters: [
+                  moneyInputFormatterFor(widget.amount.currency),
+                ],
                 validator: _validateAmount,
                 textAlign: TextAlign.end,
                 style: context.appTextStyles.formValueEmphasis,
                 onChanged: (value) => widget.onAmountChanged(
-                  Money.tryParse(value) ?? Money.zero(),
+                  Money.tryParse(value, currency: widget.amount.currency) ??
+                      Money.zero(widget.amount.currency),
                 ),
               ),
             ),
@@ -535,7 +551,7 @@ class _AllocationAmountRowState extends State<_AllocationAmountRow> {
   String? _validateAmount(String? value) {
     final trimmed = value?.trim() ?? '';
     if (!widget.amountRequired && trimmed.isEmpty) return null;
-    final amount = Money.tryParse(trimmed);
+    final amount = Money.tryParse(trimmed, currency: widget.amount.currency);
     if (amount == null || amount.minorUnits <= 0) {
       return widget.amountRequired ? '请输入有效金额' : null;
     }

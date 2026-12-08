@@ -81,6 +81,7 @@ List<LoanComparisonRowPresentation> presentLoanChangeComparison(
 List<InstallmentScheduleViewItem> loanChangeScheduleItems(
   LoanChangeSimulation simulation,
 ) {
+  final currency = simulation.totalRepayment.currency;
   final originals = {
     for (final period in simulation.original.periods) period.periodNo: period,
   };
@@ -112,8 +113,8 @@ List<InstallmentScheduleViewItem> loanChangeScheduleItems(
         periodLabel: '提',
         date: operations.principalReductions[i].date,
         principal: operations.principalReductions[i].principal,
-        interest: Money.zero(),
-        fee: Money.zero(),
+        interest: Money.zero(currency),
+        fee: Money.zero(currency),
         statusLabel: '提前还款',
       ),
     for (final entry in operations.rateChangesByStage.entries)
@@ -123,9 +124,9 @@ List<InstallmentScheduleViewItem> loanChangeScheduleItems(
           periodNo: 0,
           periodLabel: '调',
           date: entry.value[i].effectiveDate,
-          principal: Money.zero(),
-          interest: Money.zero(),
-          fee: Money.zero(),
+          principal: Money.zero(currency),
+          interest: Money.zero(currency),
+          fee: Money.zero(currency),
           detailsLabel:
               '阶段 ${entry.key + 1} · '
               '执行${repricingRatePeriodLabel(entry.value[i].rate.period)}利率',
@@ -138,9 +139,9 @@ List<InstallmentScheduleViewItem> loanChangeScheduleItems(
         periodNo: 0,
         periodLabel: '息',
         date: operations.interestAdjustments[i].accrualRange.start,
-        principal: Money.zero(),
-        interest: Money.zero(),
-        fee: Money.zero(),
+        principal: Money.zero(currency),
+        interest: Money.zero(currency),
+        fee: Money.zero(currency),
         detailsLabel:
             '至 ${formatDateLabel(operations.interestAdjustments[i].end)} · 原利息比例',
         amountLabel:

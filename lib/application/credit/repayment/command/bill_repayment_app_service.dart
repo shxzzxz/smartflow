@@ -210,6 +210,7 @@ class BillRepaymentAppServiceImpl implements BillRepaymentAppService {
           throw BusinessException(CreditErrorCode.repaymentInvalidCommand);
         }
         await _transactions.editRepayment(
+          bookingRates: info.bookingRates,
           transactionId: transactionId,
           amount: total,
           liabilityAccountId: bill.accountId,

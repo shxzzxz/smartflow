@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/intake/intake_recognition_api.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -5,7 +6,7 @@ import 'package:smartflow/domain/intake/recognition/port/recorded_payment_query.
 
 void main() {
   final time = DateTime(2026, 4, 5, 13, 20, 11);
-  final amount = Money.parse('12.35');
+  final amount = Money.parse('12.35', currency: Currency.cny);
 
   for (final direction in RecognizedPaymentDirection.values) {
     test(
@@ -44,7 +45,7 @@ void main() {
       ),
       RecordedPayment(
         direction: RecognizedPaymentDirection.expense,
-        amount: Money.parse('12.36'),
+        amount: Money.parse('12.36', currency: Currency.cny),
       ),
     ]);
     final service = PaymentDuplicateQueryService(recordedPayments: payments);

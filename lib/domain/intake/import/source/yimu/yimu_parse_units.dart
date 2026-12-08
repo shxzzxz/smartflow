@@ -1,7 +1,9 @@
 part of 'yimu_import_parser.dart';
 
 class YimuBillParseUnit implements ParseUnit {
-  const YimuBillParseUnit();
+  const YimuBillParseUnit({required this.bookingRates});
+
+  final BookingRates bookingRates;
 
   @override
   String get key => 'yimu.bill';
@@ -18,6 +20,7 @@ class YimuBillParseUnit implements ParseUnit {
     final filtered = <ImportFilteredRecord>[];
     _parseBillRows(
       facts[YimuFileType.bill.descriptor]!.records.whereType<YimuBillRecord>(),
+      bookingRates: bookingRates,
       entities: entities,
       groups: groups,
       filtered: filtered,
@@ -32,7 +35,9 @@ class YimuBillParseUnit implements ParseUnit {
 
 /// Default transfer ParseUnit for the Yimu source.
 class YimuTransferParseUnit implements ParseUnit {
-  const YimuTransferParseUnit();
+  const YimuTransferParseUnit({required this.bookingRates});
+
+  final BookingRates bookingRates;
 
   @override
   String get key => 'yimu.transfer';
@@ -50,6 +55,7 @@ class YimuTransferParseUnit implements ParseUnit {
       facts[YimuFileType.transfer.descriptor]!.records
           .whereType<YimuTransferRecord>(),
       role: YimuFileType.transfer,
+      bookingRates: bookingRates,
       entities: entities,
       groups: groups,
     );
@@ -59,7 +65,9 @@ class YimuTransferParseUnit implements ParseUnit {
 
 /// Default debt ParseUnit for the Yimu source.
 class YimuDebtParseUnit implements ParseUnit {
-  const YimuDebtParseUnit();
+  const YimuDebtParseUnit({required this.bookingRates});
+
+  final BookingRates bookingRates;
 
   @override
   String get key => 'yimu.debt';
@@ -76,6 +84,7 @@ class YimuDebtParseUnit implements ParseUnit {
     _parseTransferRows(
       facts[YimuFileType.debt.descriptor]!.records.whereType<YimuDebtRecord>(),
       role: YimuFileType.debt,
+      bookingRates: bookingRates,
       entities: entities,
       groups: groups,
     );

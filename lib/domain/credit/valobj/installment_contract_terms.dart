@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../shared/financial_data/reference_rate.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/money/money.dart';
@@ -53,7 +54,55 @@ class InstallmentContractTerms {
       InstallmentPlanTerms(
         principal: principal,
         borrowingDate: borrowingDate,
-        stages: [for (final stage in stages) stage.terms],
+        stages: [
+          for (final stage in stages)
+            switch (stage.terms) {
+              DefermentStage() => stage.terms,
+              AmortizingStage(
+                :final dates,
+                :final method,
+                :final accrualStartDate,
+                :final rate,
+                :final floatingRate,
+                :final inPeriodRepricingPolicy,
+                :final tailDifference,
+                :final accrual,
+                :final endPrincipal,
+                :final fee,
+                :final installmentAmount,
+              ) =>
+                AmortizingStage(
+                  dates: dates,
+                  method: method,
+                  accrualStartDate: accrualStartDate,
+                  rate: rate,
+                  floatingRate: floatingRate,
+                  inPeriodRepricingPolicy: inPeriodRepricingPolicy,
+                  tailDifference: tailDifference,
+                  accrual: accrual,
+                  endPrincipal: endPrincipal == null
+                      ? null
+                      : Money(
+                          minorUnits: endPrincipal.minorUnits,
+                          currency: principal.currency,
+                        ),
+                  fee: Money(
+                    minorUnits: fee.minorUnits,
+                    currency: principal.currency,
+                  ),
+                  installmentAmount: switch (installmentAmount) {
+                    FixedInstallmentAmount(:final amount) =>
+                      EqualInstallmentAmount.fixed(
+                        Money(
+                          minorUnits: amount.minorUnits,
+                          currency: principal.currency,
+                        ),
+                      ),
+                    _ => installmentAmount,
+                  },
+                ),
+            },
+        ],
         dayCount: dayCount,
         rounding: rounding,
       );
@@ -168,6 +217,7 @@ class InstallmentContractTerms {
   int get totalFeeMinor => repayments.fold(0, (n, s) => n + s.fee.minorUnits);
 
   factory InstallmentContractTerms.singleStage({
+    required Currency currency,
     String id = 'stage-1',
     required int totalPeriods,
     required DateTime firstDate,
@@ -193,10 +243,10 @@ class InstallmentContractTerms {
             method: method,
             accrual: accrual,
             rate: InterestRate.maybe(ratePeriod, ratePpm),
-            fee: Money(minorUnits: feeMinor),
+            fee: Money(minorUnits: feeMinor, currency: currency),
             installmentAmount: fixedAmountMinor != null
                 ? EqualInstallmentAmount.fixed(
-                    Money(minorUnits: fixedAmountMinor),
+                    Money(minorUnits: fixedAmountMinor, currency: currency),
                   )
                 : const EqualInstallmentAmount.actualRate(),
           ),

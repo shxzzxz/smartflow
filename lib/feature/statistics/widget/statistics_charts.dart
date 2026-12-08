@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 
 import '../../../application/ledger/ledger_query_api.dart';
@@ -104,6 +105,7 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
     required this.comparisonFrom,
     required this.comparisonUntil,
     required this.currentDailySummaries,
+    required this.currency,
     required this.comparisonDailySummaries,
     required this.metric,
     required this.comparisonLabel,
@@ -116,6 +118,7 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
   final DateTime comparisonFrom;
   final DateTime comparisonUntil;
   final List<DailyCashflowSummary> currentDailySummaries;
+  final Currency currency;
   final List<DailyCashflowSummary> comparisonDailySummaries;
   final StatisticsComparisonMetric metric;
   final String comparisonLabel;
@@ -133,6 +136,7 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
         );
         final trend = buildStatisticsComparisonCashflowTrend(
           currentItems: currentDailySummaries,
+          currency: currency,
           currentFrom: from,
           currentUntil: until,
           comparisonItems: comparisonDailySummaries,
@@ -161,8 +165,9 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
             for (var index = 0; index < current.length; index++)
               AppChartPoint(
                 x: index.toDouble(),
-                value: valueOf(current[index]) / 100,
+                value: valueOf(current[index]) / current[index].currency.scale,
                 formattedValue: Money(
+                  currency: current[index].currency,
                   minorUnits: valueOf(current[index]),
                 ).format(),
               ),
@@ -176,8 +181,11 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
             for (var index = 0; index < comparison.length; index++)
               AppChartPoint(
                 x: index.toDouble(),
-                value: valueOf(comparison[index]) / 100,
+                value:
+                    valueOf(comparison[index]) /
+                    comparison[index].currency.scale,
                 formattedValue: Money(
+                  currency: comparison[index].currency,
                   minorUnits: valueOf(comparison[index]),
                 ).format(),
               ),
@@ -225,6 +233,7 @@ class StatisticsComparisonCashflowTrend {
 StatisticsComparisonCashflowTrend buildStatisticsComparisonCashflowTrend({
   required List<DailyCashflowSummary> currentItems,
   required DateTime currentFrom,
+  required Currency currency,
   required DateTime currentUntil,
   required List<DailyCashflowSummary> comparisonItems,
   required DateTime comparisonFrom,
@@ -233,6 +242,7 @@ StatisticsComparisonCashflowTrend buildStatisticsComparisonCashflowTrend({
 }) {
   final currentDaily = fillStatisticsDailyCashflowDates(
     currentItems,
+    currency: currency,
     from: currentFrom,
     until: currentUntil,
   );
@@ -262,6 +272,7 @@ StatisticsComparisonCashflowTrend buildStatisticsComparisonCashflowTrend({
       ? const <DailyCashflowSummary>[]
       : fillStatisticsDailyCashflowDates(
           comparisonItems,
+          currency: currency,
           from: comparisonFrom,
           until: comparisonUntil,
         );
@@ -285,6 +296,7 @@ StatisticsComparisonCashflowTrend buildStatisticsComparisonCashflowTrend({
         label: bucket.label,
         incomeMinor: currentCumulative.income[sampleIndex],
         expenseMinor: currentCumulative.expense[sampleIndex],
+        currency: currency,
       ),
     );
     if (comparisonDaily.isNotEmpty) {
@@ -294,6 +306,7 @@ StatisticsComparisonCashflowTrend buildStatisticsComparisonCashflowTrend({
           label: bucket.label,
           incomeMinor: comparisonCumulative.income[sampleIndex],
           expenseMinor: comparisonCumulative.expense[sampleIndex],
+          currency: currency,
         ),
       );
     }
@@ -356,8 +369,9 @@ AppChartSeries _cashflowSeries({
       for (var index = 0; index < buckets.length; index++)
         AppChartPoint(
           x: index.toDouble(),
-          value: valueMinor(buckets[index]) / 100,
+          value: valueMinor(buckets[index]) / buckets[index].currency.scale,
           formattedValue: Money(
+            currency: buckets[index].currency,
             minorUnits: valueMinor(buckets[index]),
           ).format(),
         ),
@@ -399,7 +413,9 @@ class StatisticsInstallmentCashflowChart extends StatelessWidget {
               for (var index = 0; index < months.length; index++)
                 AppChartPoint(
                   x: index.toDouble(),
-                  value: months[index].principal.minorUnits / 100,
+                  value:
+                      months[index].principal.minorUnits /
+                      months[index].principal.currency.scale,
                   formattedValue: months[index].principal.format(),
                 ),
             ],
@@ -411,7 +427,9 @@ class StatisticsInstallmentCashflowChart extends StatelessWidget {
               for (var index = 0; index < months.length; index++)
                 AppChartPoint(
                   x: index.toDouble(),
-                  value: months[index].interest.minorUnits / 100,
+                  value:
+                      months[index].interest.minorUnits /
+                      months[index].interest.currency.scale,
                   formattedValue: months[index].interest.format(),
                 ),
             ],
@@ -572,9 +590,11 @@ class StatisticsWeekdayChart extends StatelessWidget {
               for (var index = 0; index < buckets.length; index++)
                 AppChartPoint(
                   x: index.toDouble(),
-                  value: buckets[index].averageExpenseMinor / 100,
+                  value:
+                      buckets[index].averageExpenseMinor /
+                      dailySummaries.first.expense.currency.scale,
                   formattedValue:
-                      '日均 ${Money(minorUnits: buckets[index].averageExpenseMinor).format()}',
+                      '日均 ${Money(minorUnits: buckets[index].averageExpenseMinor, currency: dailySummaries.first.expense.currency).format()}',
                 ),
             ],
           ),
@@ -614,9 +634,7 @@ class StatisticsDonutChart extends StatelessWidget {
           AppDonutSlice(
             label: slices[index].title,
             value: slices[index].valueMinor.toDouble(),
-            formattedValue: Money(
-              minorUnits: slices[index].valueMinor,
-            ).format(),
+            formattedValue: slices[index].amount.format(),
             color: slices[index].isOther
                 ? statisticsChartOtherColor(context)
                 : statisticsChartSeriesColor(context, index),

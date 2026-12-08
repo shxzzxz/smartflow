@@ -124,6 +124,7 @@ class AdvancePostingService {
         ? const <AccountAmountAllocation>[]
         : instruction.gapExpenseAllocations;
     final normalizedInstruction = AdvanceSettlementInstruction(
+      bookingRates: instruction.bookingRates,
       bookId: instruction.bookId,
       advanceTransactionId: instruction.advanceTransactionId,
       actualReceivedAmount: instruction.actualReceivedAmount,

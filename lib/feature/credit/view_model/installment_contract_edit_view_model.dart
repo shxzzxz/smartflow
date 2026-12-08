@@ -75,7 +75,9 @@ class InstallmentContractEditViewModel
   Future<UiActionOutcome<void>> _recalculateStages(
     InstallmentContractEditLoaded loaded,
   ) => guardUiAction(_logger, 'Preview staged contract', () async {
-    final terms = loaded.stageDraft.contractTerms();
+    final terms = loaded.stageDraft.contractTerms(
+      currency: loaded.installment.principal.currency,
+    );
     final preview = await ref
         .read(installmentPlanAppServiceProvider)
         .previewContractRecalculation(
@@ -115,7 +117,9 @@ class InstallmentContractEditViewModel
     _setLoaded(loaded.copyWith(submitting: true));
     try {
       return await guardSubmit(_logger, 'Save staged contract', () async {
-        final terms = loaded.stageDraft.contractTerms();
+        final terms = loaded.stageDraft.contractTerms(
+          currency: loaded.installment.principal.currency,
+        );
         await ref
             .read(installmentContractEditAppServiceProvider)
             .updateContract(

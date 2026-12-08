@@ -44,7 +44,7 @@ class BasePlanGenerationHandler {
     final requested =
         stage.endPrincipal ??
         (finalStage
-            ? Money.zero()
+            ? Money.zero(openingPrincipal.currency)
             : stage.method == InstallmentRepaymentMethod.interestFirst
             ? openingPrincipal
             : _invalid('非末阶段必须约定期末本金'));

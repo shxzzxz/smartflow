@@ -1,6 +1,8 @@
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/domain/credit/port/credit_ledger_port.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
 import 'package:smartflow/domain/credit/entity/credit_liability_account.dart';
 import 'package:smartflow/domain/credit/entity/installment_contract.dart';
@@ -26,6 +28,52 @@ import '../../../helper/sequential_id_generator.dart';
 
 void main() {
   group('CreditBillGenerationService', () {
+    test('missing currency source cannot fall back to a contract', () async {
+      final fixture = _Fixture();
+      final account = fixture.creditAccount();
+      fixture.creditAccounts.put(account);
+      fixture.ledger.accounts.clear();
+      fixture.installments.putContract(
+        fixture.contract(accountId: account.accountId),
+      );
+      await expectLater(
+        fixture.service.generateBillForPeriod(
+          account: account,
+          period: BillPeriod.fromInt(202606),
+          now: fixture.today,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(fixture.bills.byAccount(account.accountId), isEmpty);
+    });
+
+    test(
+      'consumption bill uses its ledger account currency without a limit',
+      () async {
+        final fixture = _Fixture();
+        final account = fixture.creditAccount();
+        fixture.creditAccounts.put(account);
+        fixture.ledger.accounts[account.accountId] =
+            CreditLedgerAccountSnapshot(
+              id: account.accountId,
+              balance: Money.zero(Currency.jpy),
+              isArchived: false,
+            );
+        await fixture.service.generateBillForPeriod(
+          account: account,
+          period: BillPeriod.fromInt(202606),
+          now: fixture.today,
+        );
+        final item = fixture.bills
+            .byAccount(account.accountId)
+            .single
+            .items
+            .single;
+        expect(item.expectedPrincipal.currency, Currency.jpy);
+        expect(item.expectedInterest, Money.zero(Currency.jpy));
+        expect(item.expectedFee, Money.zero(Currency.jpy));
+      },
+    );
     test(
       'manually extended previous windows close only after their effective end',
       () async {
@@ -108,7 +156,7 @@ void main() {
           final zero = fixture.contract(accountId: account.accountId);
           final zeroSchedule = fixture.schedule(contractId: zero.id)
             ..expectedRepaymentDate = DateTime(2026, 10, 1)
-            ..expectedPrincipal = Money.zero();
+            ..expectedPrincipal = Money.zero(Currency.cny);
           fixture.installments.putContract(zero);
           await fixture.installments.replaceSchedules(zero.id, [zeroSchedule]);
           await fixture.service.generateDueBillsForAccount(
@@ -171,7 +219,7 @@ void main() {
         expect(bill.status, BillStatus.open);
         expect(
           bill.items.single.expectedPrincipal,
-          const Money(minorUnits: 7000),
+          const Money(minorUnits: 7000, currency: Currency.cny),
         );
 
         fixture.billSources.netConsumptionMinorValue = 9000;
@@ -183,7 +231,7 @@ void main() {
         expect(bill.items.single.id, itemId);
         expect(
           bill.items.single.expectedPrincipal,
-          const Money(minorUnits: 9000),
+          const Money(minorUnits: 9000, currency: Currency.cny),
         );
       },
     );
@@ -249,12 +297,16 @@ void main() {
                 billId: 'settled-bill',
                 itemType: BillItemType.consumption,
                 repaymentDate: window.repaymentDate,
-                expectedPrincipal: const Money(minorUnits: 5000),
-                expectedInterest: Money.zero(),
-                expectedFee: Money.zero(),
+                expectedPrincipal: const Money(
+                  minorUnits: 5000,
+                  currency: Currency.cny,
+                ),
+                expectedInterest: Money.zero(Currency.cny),
+                expectedFee: Money.zero(Currency.cny),
                 status: BillItemStatus.paid,
               ),
             ],
+            currency: Currency.cny,
           ),
         );
         fixture.billSources.netConsumptionMinorValue = 9000;
@@ -268,7 +320,7 @@ void main() {
         expect(settled!.status, BillStatus.settled);
         expect(
           settled.items.single.expectedPrincipal,
-          const Money(minorUnits: 5000),
+          const Money(minorUnits: 5000, currency: Currency.cny),
         );
       },
     );
@@ -303,12 +355,16 @@ void main() {
                 contractId: contract.id,
                 scheduleId: schedule.id,
                 repaymentDate: schedule.expectedRepaymentDate,
-                expectedPrincipal: const Money(minorUnits: 60000),
-                expectedInterest: Money.zero(),
-                expectedFee: Money.zero(),
+                expectedPrincipal: const Money(
+                  minorUnits: 60000,
+                  currency: Currency.cny,
+                ),
+                expectedInterest: Money.zero(Currency.cny),
+                expectedFee: Money.zero(Currency.cny),
                 status: BillItemStatus.paid,
               ),
             ],
+            currency: Currency.cny,
           ),
         );
         await fixture.repayments.saveRepayment(
@@ -324,16 +380,19 @@ void main() {
                 repaymentId: 'repayment',
                 billItemId: 'installment-item',
                 allocated: const RepaymentAmountBreakdown(
-                  principal: Money(minorUnits: 60000),
-                  interest: Money(minorUnits: 0),
-                  fee: Money(minorUnits: 0),
-                  discount: Money(minorUnits: 0),
+                  principal: Money(minorUnits: 60000, currency: Currency.cny),
+                  interest: Money(minorUnits: 0, currency: Currency.cny),
+                  fee: Money(minorUnits: 0, currency: Currency.cny),
+                  discount: Money(minorUnits: 0, currency: Currency.cny),
                 ),
               ),
             ],
           ),
         );
-        schedule.expectedPrincipal = const Money(minorUnits: 70000);
+        schedule.expectedPrincipal = const Money(
+          minorUnits: 70000,
+          currency: Currency.cny,
+        );
 
         final result = await fixture.service.refreshBill('loan-bill');
 
@@ -342,7 +401,7 @@ void main() {
         expect(bill.items.single.status, BillItemStatus.partiallyPaid);
         expect(
           bill.items.single.expectedPrincipal,
-          const Money(minorUnits: 70000),
+          const Money(minorUnits: 70000, currency: Currency.cny),
         );
         expect(result.scheduleStatuses, {
           schedule.id: BillItemStatus.partiallyPaid,
@@ -662,10 +721,10 @@ void main() {
               repaymentId: 'repayment',
               billItemId: june.items.first.id,
               allocated: RepaymentAmountBreakdown(
-                principal: const Money(minorUnits: 1),
-                interest: Money.zero(),
-                fee: Money.zero(),
-                discount: Money.zero(),
+                principal: const Money(minorUnits: 1, currency: Currency.cny),
+                interest: Money.zero(Currency.cny),
+                fee: Money.zero(Currency.cny),
+                discount: Money.zero(Currency.cny),
               ),
             ),
           ],
@@ -712,7 +771,7 @@ void main() {
         expect(updated.window!.repaymentDate, originalRepayment);
         expect(
           updated.items.single.expectedPrincipal,
-          const Money(minorUnits: 5000),
+          const Money(minorUnits: 5000, currency: Currency.cny),
         );
       },
     );
@@ -733,6 +792,7 @@ void main() {
           window: mayWindow,
           status: BillStatus.billed,
           items: const [],
+          currency: Currency.cny,
         ),
       );
       await fixture.service.generateDueBillsForAccount(
@@ -822,6 +882,7 @@ class _Fixture {
       bills: bills,
       suppressions: suppressions,
       billSources: billSources,
+      ledger: ledger,
       now: () => today,
       idGenerator: ids,
     );
@@ -835,6 +896,7 @@ class _Fixture {
   final bills = _FakeBillRepository();
   final suppressions = _FakeBillGenerationSuppressionRepository();
   final billSources = _FakeCreditBillSourceRepository();
+  final ledger = _CurrencyLedger();
 
   late final CreditBillGenerationService service;
 
@@ -867,7 +929,7 @@ class _Fixture {
       liabilityAccountId: accountId,
       installmentType: InstallmentType.disbursement,
       sourceRefId: 'tx-borrowing',
-      principal: const Money(minorUnits: 60000),
+      principal: const Money(minorUnits: 60000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 6, 1),
       status: status,
       createdAt: DateTime(2026, 6, 1),
@@ -879,6 +941,7 @@ class _Fixture {
         method: InstallmentRepaymentMethod.equalPrincipal,
         accrual: InterestAccrualMethod.daily,
         feeMinor: 0,
+        currency: Currency.cny,
       ),
     );
   }
@@ -892,13 +955,31 @@ class _Fixture {
       contractId: contractId,
       periodNo: 1,
       expectedRepaymentDate: DateTime(2026, 7, 1),
-      expectedPrincipal: const Money(minorUnits: 60000),
-      expectedInterest: Money.zero(),
-      expectedFee: Money.zero(),
+      expectedPrincipal: const Money(minorUnits: 60000, currency: Currency.cny),
+      expectedInterest: Money.zero(Currency.cny),
+      expectedFee: Money.zero(Currency.cny),
       status: status,
       createdAt: DateTime(2026, 6, 1),
     );
   }
+}
+
+class _CurrencyLedger implements CreditLedgerPort {
+  final accounts = <String, CreditLedgerAccountSnapshot>{
+    for (final id in ['credit-account', 'loan-account'])
+      id: CreditLedgerAccountSnapshot(
+        id: id,
+        balance: Money.zero(Currency.cny),
+        isArchived: false,
+      ),
+  };
+
+  @override
+  Future<CreditLedgerAccountSnapshot?> findAccount(String accountId) async =>
+      accounts[accountId];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeBillGenerationSuppressionRepository
@@ -1025,6 +1106,7 @@ class _FakeBillRepository implements BillRepository {
       status: bill.status,
       items: items,
       createdAt: bill.createdAt,
+      currency: Currency.cny,
     );
   }
 
@@ -1227,7 +1309,12 @@ class _FakeRepaymentRepository implements RepaymentRepository {
       final allocations = await listItemsByBillItem(billItemId);
       if (allocations.isEmpty) continue;
       result[billItemId] = allocations.fold(
-        RepaymentAmountBreakdown.zero,
+        const RepaymentAmountBreakdown(
+          principal: Money(minorUnits: 0, currency: Currency.cny),
+          interest: Money(minorUnits: 0, currency: Currency.cny),
+          fee: Money(minorUnits: 0, currency: Currency.cny),
+          discount: Money(minorUnits: 0, currency: Currency.cny),
+        ),
         (sum, item) => sum + item.allocated,
       );
     }

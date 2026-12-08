@@ -1,13 +1,17 @@
+import '../../helper/seed_currency_account.dart';
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/entity/bill.dart';
 import 'package:smartflow/domain/credit/entity/installment_contract.dart';
 import 'package:smartflow/domain/credit/entity/installment_schedule.dart';
 import 'package:smartflow/domain/credit/entity/repayment.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
+import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_bill_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_installment_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_repayment_repository.dart';
@@ -26,29 +30,52 @@ void main() {
       final report = await fixture.nextReport();
 
       final contract = report.contracts.single;
-      expect(contract.remainingPrincipal, const Money(minorUnits: 160000));
-      expect(contract.remainingInterest, const Money(minorUnits: 2600));
-      expect(contract.remainingTotal, const Money(minorUnits: 162750));
-      expect(report.remainingPrincipal, const Money(minorUnits: 160000));
-      expect(report.remainingInterest, const Money(minorUnits: 2600));
-      expect(report.remainingTotal, const Money(minorUnits: 162750));
-      expect(report.overdueTotal, const Money(minorUnits: 60550));
+      expect(
+        contract.remainingPrincipal,
+        const Money(minorUnits: 160000, currency: Currency.cny),
+      );
+      expect(
+        contract.remainingInterest,
+        const Money(minorUnits: 2600, currency: Currency.cny),
+      );
+      expect(
+        contract.remainingTotal,
+        const Money(minorUnits: 162750, currency: Currency.cny),
+      );
+      final summary = report.currencySummaries.single;
+      expect(summary.currency, Currency.cny);
+      expect(
+        summary.remainingPrincipal,
+        const Money(minorUnits: 160000, currency: Currency.cny),
+      );
+      expect(
+        summary.remainingInterest,
+        const Money(minorUnits: 2600, currency: Currency.cny),
+      );
+      expect(
+        summary.remainingTotal,
+        const Money(minorUnits: 162750, currency: Currency.cny),
+      );
+      expect(
+        summary.overdueTotal,
+        const Money(minorUnits: 60550, currency: Currency.cny),
+      );
 
-      expect(report.monthlyCashflow.map((month) => month.month), [
+      expect(summary.monthlyCashflow.map((month) => month.month), [
         DateTime(2026, 10),
         DateTime(2026, 11),
       ]);
       expect(
-        report.monthlyCashflow.first.principal,
-        const Money(minorUnits: 0),
+        summary.monthlyCashflow.first.principal,
+        const Money(minorUnits: 0, currency: Currency.cny),
       );
       expect(
-        report.monthlyCashflow.last.principal,
-        const Money(minorUnits: 100000),
+        summary.monthlyCashflow.last.principal,
+        const Money(minorUnits: 100000, currency: Currency.cny),
       );
       expect(
-        report.monthlyCashflow.last.interestAndFee,
-        const Money(minorUnits: 2200),
+        summary.monthlyCashflow.last.interestAndFee,
+        const Money(minorUnits: 2200, currency: Currency.cny),
       );
     },
   );
@@ -58,7 +85,10 @@ void main() {
     addTearDown(fixture.close);
 
     final initial = await fixture.nextReport();
-    expect(initial.remainingTotal, const Money(minorUnits: 162750));
+    expect(
+      initial.currencySummaries.single.remainingTotal,
+      const Money(minorUnits: 162750, currency: Currency.cny),
+    );
 
     await fixture.repayments.saveRepayment(
       _repayment(
@@ -70,15 +100,58 @@ void main() {
     );
 
     final refreshed = await fixture.nextReport();
-    expect(refreshed.remainingPrincipal, const Money(minorUnits: 150000));
-    expect(refreshed.remainingInterest, const Money(minorUnits: 2500));
-    expect(refreshed.remainingTotal, const Money(minorUnits: 152650));
-    expect(refreshed.overdueTotal, const Money(minorUnits: 50450));
+    final summary = refreshed.currencySummaries.single;
+    expect(
+      summary.remainingPrincipal,
+      const Money(minorUnits: 150000, currency: Currency.cny),
+    );
+    expect(
+      summary.remainingInterest,
+      const Money(minorUnits: 2500, currency: Currency.cny),
+    );
+    expect(
+      summary.remainingTotal,
+      const Money(minorUnits: 152650, currency: Currency.cny),
+    );
+    expect(
+      summary.overdueTotal,
+      const Money(minorUnits: 50450, currency: Currency.cny),
+    );
   });
+
+  test(
+    'keeps installment totals and cashflows separated by currency',
+    () async {
+      final fixture = await _StatisticsFixture.create(includeUsd: true);
+      addTearDown(fixture.close);
+
+      final report = await fixture.nextReport();
+
+      expect(report.currencySummaries.map((summary) => summary.currency), [
+        Currency.cny,
+        Currency.usd,
+      ]);
+      final usd = report.currencySummaries.firstWhere(
+        (summary) => summary.currency == Currency.usd,
+      );
+      expect(
+        usd.remainingPrincipal,
+        const Money(minorUnits: 50000, currency: Currency.usd),
+      );
+      expect(
+        usd.remainingTotal,
+        const Money(minorUnits: 50250, currency: Currency.usd),
+      );
+      expect(
+        usd.monthlyCashflow.last.principal,
+        const Money(minorUnits: 50000, currency: Currency.usd),
+      );
+    },
+  );
 }
 
 class _StatisticsFixture {
-  _StatisticsFixture._(this.database)
+  _StatisticsFixture._(this.database, {required this.includeUsd})
     : installments = DriftInstallmentRepository(database),
       bills = DriftBillRepository(database),
       repayments = DriftRepaymentRepository(database);
@@ -95,15 +168,20 @@ class _StatisticsFixture {
         changes: DriftInstallmentStatisticsChangeSource(database),
       ).watchStatistics(
         asOf: DateTime(2026, 10, 18),
-        liabilityAccountIds: const {'loan-account'},
+        liabilityAccountIds: {
+          'loan-account',
+          if (includeUsd) 'usd-loan-account',
+        },
       );
   late final StreamIterator<InstallmentStatisticsReadModel> _iterator =
       StreamIterator(_reports);
 
-  static Future<_StatisticsFixture> create() async {
+  final bool includeUsd;
+
+  static Future<_StatisticsFixture> create({bool includeUsd = false}) async {
     final database = createTestDatabase();
-    final fixture = _StatisticsFixture._(database);
-    await fixture._seed();
+    final fixture = _StatisticsFixture._(database, includeUsd: includeUsd);
+    await fixture._seed(includeUsd: includeUsd);
     return fixture;
   }
 
@@ -120,14 +198,15 @@ class _StatisticsFixture {
     await database.close();
   }
 
-  Future<void> _seed() async {
+  Future<void> _seed({required bool includeUsd}) async {
+    await seedCurrencyAccount(database, 'loan-account');
     await installments.insertAggregate(
       InstallmentContract(
         id: 'contract',
         name: '消费贷',
         liabilityAccountId: 'loan-account',
         installmentType: InstallmentType.disbursement,
-        principal: const Money(minorUnits: 220000),
+        principal: const Money(minorUnits: 220000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         status: InstallmentContractStatus.active,
         createdAt: DateTime(2026, 1, 1),
@@ -141,6 +220,7 @@ class _StatisticsFixture {
                   count: 2,
                 ),
                 method: InstallmentRepaymentMethod.interestFirst,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
               ),
             ),
           ],
@@ -151,9 +231,15 @@ class _StatisticsFixture {
             contractId: 'contract',
             periodNo: 1,
             expectedRepaymentDate: DateTime(2026, 9, 10),
-            expectedPrincipal: const Money(minorUnits: 20000),
-            expectedInterest: const Money(minorUnits: 200),
-            expectedFee: const Money(minorUnits: 0),
+            expectedPrincipal: const Money(
+              minorUnits: 20000,
+              currency: Currency.cny,
+            ),
+            expectedInterest: const Money(
+              minorUnits: 200,
+              currency: Currency.cny,
+            ),
+            expectedFee: const Money(minorUnits: 0, currency: Currency.cny),
             status: InstallmentScheduleStatus.paid,
             createdAt: DateTime(2026, 1, 1),
           ),
@@ -162,9 +248,15 @@ class _StatisticsFixture {
             contractId: 'contract',
             periodNo: 2,
             expectedRepaymentDate: DateTime(2026, 10, 10),
-            expectedPrincipal: const Money(minorUnits: 100000),
-            expectedInterest: const Money(minorUnits: 1000),
-            expectedFee: const Money(minorUnits: 100),
+            expectedPrincipal: const Money(
+              minorUnits: 100000,
+              currency: Currency.cny,
+            ),
+            expectedInterest: const Money(
+              minorUnits: 1000,
+              currency: Currency.cny,
+            ),
+            expectedFee: const Money(minorUnits: 100, currency: Currency.cny),
             status: InstallmentScheduleStatus.partiallyPaid,
             createdAt: DateTime(2026, 1, 1),
           ),
@@ -173,9 +265,15 @@ class _StatisticsFixture {
             contractId: 'contract',
             periodNo: 3,
             expectedRepaymentDate: DateTime(2026, 11, 10),
-            expectedPrincipal: const Money(minorUnits: 100000),
-            expectedInterest: const Money(minorUnits: 2000),
-            expectedFee: const Money(minorUnits: 200),
+            expectedPrincipal: const Money(
+              minorUnits: 100000,
+              currency: Currency.cny,
+            ),
+            expectedInterest: const Money(
+              minorUnits: 2000,
+              currency: Currency.cny,
+            ),
+            expectedFee: const Money(minorUnits: 200, currency: Currency.cny),
             status: InstallmentScheduleStatus.pending,
             createdAt: DateTime(2026, 1, 1),
           ),
@@ -190,6 +288,7 @@ class _StatisticsFixture {
       status: BillStatus.billed,
       items: const [],
       createdAt: DateTime(2026, 9, 1),
+      currency: Currency.cny,
     );
     await bills.saveBill(bill);
     await bills.replaceBillItems('october-bill', [
@@ -198,9 +297,12 @@ class _StatisticsFixture {
         billId: 'october-bill',
         itemType: BillItemType.installment,
         repaymentDate: DateTime(2026, 10, 10),
-        expectedPrincipal: const Money(minorUnits: 100000),
-        expectedInterest: const Money(minorUnits: 1000),
-        expectedFee: const Money(minorUnits: 100),
+        expectedPrincipal: const Money(
+          minorUnits: 100000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: const Money(minorUnits: 1000, currency: Currency.cny),
+        expectedFee: const Money(minorUnits: 100, currency: Currency.cny),
         status: BillItemStatus.partiallyPaid,
         contractId: 'contract',
         scheduleId: 'october',
@@ -214,6 +316,63 @@ class _StatisticsFixture {
         interestMinor: 400,
         feeMinor: 100,
         discountMinor: 50,
+      ),
+    );
+    if (!includeUsd) return;
+    await database
+        .into(database.accounts)
+        .insert(
+          AccountsCompanion.insert(
+            id: 'usd-loan-account',
+            name: 'USD loan',
+            accountType: AccountType.liability,
+            currencyCode: const Value('USD'),
+          ),
+        );
+    await installments.insertAggregate(
+      InstallmentContract(
+        id: 'usd-contract',
+        name: 'USD loan',
+        liabilityAccountId: 'usd-loan-account',
+        installmentType: InstallmentType.disbursement,
+        principal: const Money(minorUnits: 50000, currency: Currency.usd),
+        borrowingDate: DateTime(2026, 1, 1),
+        status: InstallmentContractStatus.active,
+        createdAt: DateTime(2026, 1, 1),
+        stageTerms: InstallmentContractTerms(
+          stages: [
+            InstallmentContractStage(
+              id: 'usd-stage',
+              terms: AmortizingStage(
+                dates: IntervalRepaymentDates(
+                  firstDate: DateTime(2026, 11, 10),
+                  count: 1,
+                ),
+                method: InstallmentRepaymentMethod.equalPrincipal,
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
+              ),
+            ),
+          ],
+        ),
+        schedules: [
+          InstallmentSchedule(
+            id: 'usd-schedule',
+            contractId: 'usd-contract',
+            periodNo: 1,
+            expectedRepaymentDate: DateTime(2026, 11, 10),
+            expectedPrincipal: const Money(
+              minorUnits: 50000,
+              currency: Currency.usd,
+            ),
+            expectedInterest: const Money(
+              minorUnits: 250,
+              currency: Currency.usd,
+            ),
+            expectedFee: Money.zero(Currency.usd),
+            status: InstallmentScheduleStatus.pending,
+            createdAt: DateTime(2026, 1, 1),
+          ),
+        ],
       ),
     );
   }
@@ -239,10 +398,10 @@ Repayment _repayment({
         repaymentId: id,
         billItemId: billItemId,
         allocated: RepaymentAmountBreakdown(
-          principal: Money(minorUnits: principalMinor),
-          interest: Money(minorUnits: interestMinor),
-          fee: Money(minorUnits: feeMinor),
-          discount: Money(minorUnits: discountMinor),
+          principal: Money(minorUnits: principalMinor, currency: Currency.cny),
+          interest: Money(minorUnits: interestMinor, currency: Currency.cny),
+          fee: Money(minorUnits: feeMinor, currency: Currency.cny),
+          discount: Money(minorUnits: discountMinor, currency: Currency.cny),
         ),
       ),
     ],

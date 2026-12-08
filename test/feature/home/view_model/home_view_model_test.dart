@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import '../../../helper/fake_book_repository.dart';
 import 'dart:async';
@@ -23,6 +26,7 @@ void main() {
       final container = ProviderContainer(
         retry: (_, _) => null,
         overrides: [
+          testLedgerConfigurationOverride(),
           currentDateTimeProvider.overrideWith((ref) => DateTime(2026, 1, 15)),
           appSettingsStoreProvider.overrideWithValue(_MemorySettingsStore()),
           bookListProvider.overrideWith(
@@ -80,8 +84,8 @@ void main() {
             (ref) => Stream.value([
               DailyCashflowSummary(
                 date: DateTime(2026, 1, 1),
-                income: const Money(minorUnits: 10000),
-                expense: const Money(minorUnits: 2500),
+                income: const Money(minorUnits: 10000, currency: Currency.cny),
+                expense: const Money(minorUnits: 2500, currency: Currency.cny),
               ),
             ]),
           ),
@@ -122,7 +126,7 @@ void main() {
       final loaded = content as HomeContentLoaded;
       expect(
         loaded.summary.metrics.first.amount,
-        const Money(minorUnits: 10000),
+        const Money(minorUnits: 10000, currency: Currency.cny),
       );
       expect(loaded.groups.single.incomeMinor, 10000);
       expect(loaded.groups.single.rows.single.transactionId, 'tx-1');
@@ -195,8 +199,8 @@ void main() {
         metricsService.emitDaily([
           DailyCashflowSummary(
             date: DateTime(2026, 1, 1),
-            income: const Money(minorUnits: 10000),
-            expense: const Money(minorUnits: 2500),
+            income: const Money(minorUnits: 10000, currency: Currency.cny),
+            expense: const Money(minorUnits: 2500, currency: Currency.cny),
           ),
         ]);
         final loaded = await ready.future.timeout(const Duration(seconds: 10));
@@ -281,8 +285,8 @@ void main() {
             (ref) => Stream.value([
               DailyCashflowSummary(
                 date: DateTime(2026, 1, 1),
-                income: const Money(minorUnits: 10000),
-                expense: const Money(minorUnits: 2500),
+                income: const Money(minorUnits: 10000, currency: Currency.cny),
+                expense: const Money(minorUnits: 2500, currency: Currency.cny),
               ),
             ]),
           ),
@@ -331,17 +335,18 @@ void main() {
             id: 'food',
             name: '餐饮',
             type: AccountType.expense,
-            balance: Money.zero(),
+            balance: Money.zero(Currency.cny),
             iconKey: 'meal',
           ),
         },
       );
       final visibleMonth = DateTime(2026, 1);
       final transaction = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'amortization',
         businessPurpose: BusinessPurpose.transfer,
         occurredAt: DateTime(2026, 1, 1, 8),
-        primaryAmount: const Money(minorUnits: 12000),
+        primaryAmount: const Money(minorUnits: 12000, currency: Currency.cny),
         isExcludedFromStats: false,
         isExcludedFromBudget: false,
         ownership: const TransactionOwnership(
@@ -355,7 +360,7 @@ void main() {
             lineNo: 1,
             role: TransactionRole.category,
             accountId: 'food',
-            amount: Money(minorUnits: 12000),
+            amount: Money(minorUnits: 12000, currency: Currency.cny),
           ),
         ],
       );
@@ -364,9 +369,9 @@ void main() {
         summary: const AmortizationBusinessActivitySummary(
           kind: AmortizationKind.prepaidExpense,
           status: AmortizationStatus.active,
-          originalAmount: Money(minorUnits: 12000),
-          recognizedAmount: Money(minorUnits: 2400),
-          remainingAmount: Money(minorUnits: 9600),
+          originalAmount: Money(minorUnits: 12000, currency: Currency.cny),
+          recognizedAmount: Money(minorUnits: 2400, currency: Currency.cny),
+          remainingAmount: Money(minorUnits: 9600, currency: Currency.cny),
           postedPeriodCount: 2,
           totalPeriodCount: 10,
         ),
@@ -396,8 +401,8 @@ void main() {
             (ref) => Stream.value([
               DailyCashflowSummary(
                 date: DateTime(2026, 1, 1),
-                income: Money.zero(),
-                expense: Money.zero(),
+                income: Money.zero(Currency.cny),
+                expense: Money.zero(Currency.cny),
               ),
             ]),
           ),
@@ -711,7 +716,9 @@ void main() {
     test(
       'ignores exit calls on an auto-disposed batch mode notifier',
       () async {
-        final container = ProviderContainer();
+        final container = ProviderContainer(
+          overrides: [testLedgerConfigurationOverride()],
+        );
         addTearDown(container.dispose);
 
         final subscription = container.listen(homeBatchModeProvider, (_, _) {});
@@ -735,6 +742,7 @@ ProviderContainer _container(
 }) {
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       if (!useRealBookSelection) bookSelectionTestOverride,
       bookListTestOverride,
       currentDateTimeProvider.overrideWith((ref) => DateTime(2026, 1, 15, 9)),
@@ -789,10 +797,11 @@ Future<void> _flush() async {
 
 TransactionReadModel _item({String id = 'tx-1', DateTime? occurredAt}) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.dailyIncome,
     occurredAt: occurredAt ?? DateTime(2026, 1, 1, 8),
-    primaryAmount: const Money(minorUnits: 10000),
+    primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
     impactsByAccountId: const {},
@@ -833,16 +842,16 @@ BusinessActivityPage _page(
 CashflowComparison _comparison() {
   return const CashflowComparison(
     current: CashflowSummary(
-      income: Money(minorUnits: 10000),
-      expense: Money(minorUnits: 2500),
+      income: Money(minorUnits: 10000, currency: Currency.cny),
+      expense: Money(minorUnits: 2500, currency: Currency.cny),
     ),
     previousSamePeriod: CashflowSummary(
-      income: Money(minorUnits: 5000),
-      expense: Money(minorUnits: 2000),
+      income: Money(minorUnits: 5000, currency: Currency.cny),
+      expense: Money(minorUnits: 2000, currency: Currency.cny),
     ),
     previousFullPeriod: CashflowSummary(
-      income: Money(minorUnits: 10000),
-      expense: Money(minorUnits: 4000),
+      income: Money(minorUnits: 10000, currency: Currency.cny),
+      expense: Money(minorUnits: 4000, currency: Currency.cny),
     ),
   );
 }

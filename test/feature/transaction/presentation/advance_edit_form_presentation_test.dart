@@ -1,10 +1,11 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/transaction/presentation/advance_edit_form_presentation.dart';
 
 void main() {
   group('advanceSettlementGapMessage', () {
-    const outstanding = Money(minorUnits: 6000);
+    const outstanding = Money(minorUnits: 6000, currency: Currency.cny);
 
     test('describes advance gap income', () {
       expect(
@@ -51,6 +52,7 @@ void main() {
           isClose: true,
           amountText: '0',
           accountId: null,
+          currency: Currency.cny,
         ),
         isNull,
       );
@@ -59,6 +61,7 @@ void main() {
           isClose: true,
           amountText: '1',
           accountId: null,
+          currency: Currency.cny,
         ),
         '请选择账户',
       );
@@ -67,6 +70,7 @@ void main() {
           isClose: false,
           amountText: '1',
           accountId: null,
+          currency: Currency.cny,
         ),
         '请选择账户',
       );

@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 import 'package:smartflow/application/analytics/analytics_command_api.dart';
 import 'package:smartflow/application/analytics/analytics_query_api.dart';
@@ -46,15 +47,17 @@ class FakeAssetViewQueryService implements AssetViewQueryService {
   }
 
   @override
-  Stream<AssetViewStatistics> watchStatistics(AssetView view, DateTime asOf) =>
-      Stream.value(
-        statistics?.call(view) ??
-            const AssetViewStatistics(
-              assets: Money(minorUnits: 0),
-              liabilities: Money(minorUnits: 0),
-              netAssetChange: Money(minorUnits: 0),
-            ),
-      );
+  Stream<AssetViewStatistics> watchCurrentStatistics(
+    AssetView view, {
+    required DateTime quoteDate,
+  }) => Stream.value(
+    statistics?.call(view) ??
+        const AssetViewValuation(
+          baseCurrency: Currency.cny,
+          assets: Money(minorUnits: 0, currency: Currency.cny),
+          liabilities: Money(minorUnits: 0, currency: Currency.cny),
+        ),
+  );
 }
 
 class MemoryAssetViewPreferences implements AssetViewPreferencesStore {

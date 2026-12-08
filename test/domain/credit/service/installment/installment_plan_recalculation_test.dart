@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -17,7 +18,7 @@ void main() {
     InstallmentRepaymentMethod method =
         InstallmentRepaymentMethod.equalPrincipal,
   }) => InstallmentPlanTerms(
-    principal: Money(minorUnits: principal),
+    principal: Money(minorUnits: principal, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 8),
     stages: [
       AmortizingStage(
@@ -26,6 +27,7 @@ void main() {
           count: count,
         ),
         method: method,
+        fee: const Money(minorUnits: 0, currency: Currency.cny),
       ),
     ],
   );
@@ -40,7 +42,7 @@ void main() {
           principalReductions: [
             PrincipalReduction(
               date: DateTime(2026, 3, 20),
-              principal: const Money(minorUnits: 2000),
+              principal: const Money(minorUnits: 2000, currency: Currency.cny),
             ),
           ],
         ),
@@ -66,7 +68,7 @@ void main() {
         principalReductions: [
           PrincipalReduction(
             date: DateTime(2026, 2, 8),
-            principal: const Money(minorUnits: 3000),
+            principal: const Money(minorUnits: 3000, currency: Currency.cny),
           ),
         ],
       ),
@@ -77,7 +79,7 @@ void main() {
         principalReductions: [
           PrincipalReduction(
             date: DateTime(2026, 3, 8),
-            principal: const Money(minorUnits: 2000),
+            principal: const Money(minorUnits: 2000, currency: Currency.cny),
           ),
         ],
       ),
@@ -130,7 +132,10 @@ void main() {
             principalReductions: [
               PrincipalReduction(
                 date: DateTime(2026, 4, 1),
-                principal: const Money(minorUnits: 6000),
+                principal: const Money(
+                  minorUnits: 6000,
+                  currency: Currency.cny,
+                ),
               ),
             ],
           ),
@@ -144,7 +149,10 @@ void main() {
             principalReductions: [
               PrincipalReduction(
                 date: DateTime(2026, 1, 1),
-                principal: const Money(minorUnits: 1000),
+                principal: const Money(
+                  minorUnits: 1000,
+                  currency: Currency.cny,
+                ),
               ),
             ],
           ),
@@ -158,7 +166,7 @@ void main() {
     'deferment advances dates and consumes a reduction only once at the following stage',
     () {
       final input = InstallmentPlanTerms(
-        principal: const Money(minorUnits: 100000),
+        principal: const Money(minorUnits: 100000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 8),
         stages: [
           DefermentStage(until: DateTime(2026, 4, 8)),
@@ -172,6 +180,7 @@ void main() {
               ppm: 120000,
               period: InterestRatePeriod.annual,
             ),
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ],
       );
@@ -181,7 +190,7 @@ void main() {
           principalReductions: [
             PrincipalReduction(
               date: DateTime(2026, 2, 8),
-              principal: const Money(minorUnits: 40000),
+              principal: const Money(minorUnits: 40000, currency: Currency.cny),
             ),
           ],
         ),
@@ -234,7 +243,7 @@ void main() {
     'annual accrual requires a full interest year even with monthly repayments',
     () {
       final input = InstallmentPlanTerms(
-        principal: const Money(minorUnits: 100000),
+        principal: const Money(minorUnits: 100000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 8),
         stages: [
           AmortizingStage(
@@ -248,6 +257,7 @@ void main() {
               ppm: 120000,
               period: InterestRatePeriod.annual,
             ),
+            fee: const Money(minorUnits: 0, currency: Currency.cny),
           ),
         ],
       );
@@ -287,7 +297,7 @@ void main() {
 
   group('interest units follow the configured first and final dates', () {
     final input = InstallmentPlanTerms(
-      principal: const Money(minorUnits: 100000),
+      principal: const Money(minorUnits: 100000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 1, 8),
       stages: [
         AmortizingStage(
@@ -302,6 +312,7 @@ void main() {
             ppm: 120000,
             period: InterestRatePeriod.annual,
           ),
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ],
     );
@@ -375,7 +386,7 @@ void main() {
       'a broad monthly adjustment still rejects partial coverage of the next unit',
       () {
         final monthly = InstallmentPlanTerms(
-          principal: const Money(minorUnits: 100000),
+          principal: const Money(minorUnits: 100000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 1, 8),
           stages: [
             AmortizingStage(
@@ -388,6 +399,7 @@ void main() {
                 ppm: 120000,
                 period: InterestRatePeriod.annual,
               ),
+              fee: const Money(minorUnits: 0, currency: Currency.cny),
             ),
           ],
         );
@@ -428,7 +440,7 @@ void main() {
 
   test('partial monthly units cannot be introduced by interest adjustment', () {
     final input = InstallmentPlanTerms(
-      principal: const Money(minorUnits: 100000),
+      principal: const Money(minorUnits: 100000, currency: Currency.cny),
       borrowingDate: DateTime(2026, 1, 8),
       stages: [
         AmortizingStage(
@@ -442,6 +454,7 @@ void main() {
             ppm: 120000,
             period: InterestRatePeriod.annual,
           ),
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ],
     );
@@ -462,7 +475,7 @@ void main() {
 
   test('adjustment sums exact interest before rounding the period', () {
     final input = InstallmentPlanTerms(
-      principal: const Money(minorUnits: 100),
+      principal: const Money(minorUnits: 100, currency: Currency.cny),
       borrowingDate: DateTime(2026, 1, 1),
       stages: [
         AmortizingStage(
@@ -470,6 +483,7 @@ void main() {
           method: InstallmentRepaymentMethod.interestFirst,
           accrual: InterestAccrualMethod.daily,
           rate: const InterestRate(ppm: 6000, period: InterestRatePeriod.daily),
+          fee: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       ],
     );

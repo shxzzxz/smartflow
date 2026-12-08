@@ -1,3 +1,6 @@
+import '../../../../helper/booking_context_fixtures.dart';
+import '../../../../helper/credit_ledger_account_lookup.dart';
+import '../../../../helper/ledger_configuration_override.dart';
 import '../../../../helper/book_selection_override.dart';
 import '../../../../helper/fake_book_repository.dart';
 import 'package:smartflow/infrastructure/credit/repository/drift_credit_bill_source_repository.dart';
@@ -17,6 +20,9 @@ import 'package:smartflow/application/ledger/transaction/command/transaction_led
 import 'package:smartflow/application/ledger/transaction/command/transaction_posting_app_service.dart';
 import 'package:smartflow/application/ledger/transaction/query/transaction_query_service.dart';
 import 'package:smartflow/application/orchestration/advance/command/advance_orchestration_app_service.dart';
+import 'package:rational/rational.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/patch/patch.dart';
@@ -61,6 +67,223 @@ import '../../../../helper/fake_counterparty_repository.dart';
 import '../../../../helper/fake_transaction_tag_repository.dart';
 
 void main() {
+  test('does not invent a currency for an import account creation', () async {
+    final fixture = await _Fixture.create();
+    addTearDown(fixture.database.close);
+    const account = ImportSourceEntity(
+      source: ImportSource.wechat,
+      kind: ImportEntityKind.account,
+      sourceEntityKey: 'account:unknown-currency',
+      displayName: '币种未确定的来源账户',
+      currency: null,
+    );
+
+    final review = await fixture.service.review(
+      _singleExpensePlan(account: account),
+    );
+
+    expect(
+      review.plannedCreations.containsKey(ImportMappingKey.fromEntity(account)),
+      isFalse,
+    );
+    expect(review.groups.single.isBlocked, isTrue);
+  });
+
+  for (final repayment in [true, false]) {
+    test(
+      'imports USD ${repayment ? 'repayment' : 'receivable collection'} with omitted optional amounts',
+      () async {
+        final fixture = await _Fixture.create();
+        addTearDown(fixture.database.close);
+        for (final (id, type, profile) in [
+          ('usd-cash', AccountType.asset, 'ledger.fund'),
+          (
+            'usd-debt',
+            repayment ? AccountType.liability : AccountType.asset,
+            repayment ? 'ledger.payable' : 'ledger.receivable',
+          ),
+        ]) {
+          await _insertAccount(
+            fixture.database,
+            id,
+            id,
+            type,
+            profileKey: profile,
+            currencyCode: Currency.usd.code,
+          );
+        }
+        final rates = BookingRates(Currency.cny, {
+          Currency.usd: Rational.fromInt(7),
+        });
+        final principal = Money.parse('10', currency: Currency.usd);
+        final occurredAt = DateTime(2026, 12, 7);
+        final draft = repayment
+            ? ImportRepaymentDraft(
+                bookingRates: rates,
+                principal: principal,
+                liabilityAccount: _accountReference('usd-debt'),
+                paidFrom: _accountReference('usd-cash'),
+                occurredAt: occurredAt,
+              )
+            : ImportReceivableCollectionDraft(
+                bookingRates: rates,
+                principal: principal,
+                receivableAccount: _accountReference('usd-debt'),
+                receiveAccount: _accountReference('usd-cash'),
+                occurredAt: occurredAt,
+              );
+        final entities = [
+          for (final id in ['usd-cash', 'usd-debt'])
+            ImportSourceEntity(
+              source: ImportSource.yimu,
+              kind: ImportEntityKind.account,
+              sourceEntityKey: 'account:$id',
+              displayName: id,
+              currency: Currency.usd,
+            ),
+        ];
+        final plan = ImportParseResult(
+          source: ImportSource.yimu,
+          sourceEntities: entities,
+          groups: [
+            ImportTransactionGroupDraft(
+              topLevel: draft,
+              sourceOperationFingerprint: 'usd-$repayment',
+              fingerprintVersion: 1,
+            ),
+          ],
+        );
+        final review = await fixture.service.review(plan);
+        expect(review.groups.single.isBlocked, isFalse);
+        await fixture.service.commit(
+          ImportCommitCommand(
+            plan: plan,
+            mappings: review.effectiveMappings,
+            selectedGroupIndexes: const {0},
+          ),
+        );
+        final transaction =
+            (await fixture.database.select(fixture.database.transactions).get())
+                .single;
+        expect(transaction.currencyCode, Currency.usd.code);
+        expect(transaction.primaryAmountMinor, 1000);
+        expect(transaction.baseAmountMinor, 7000);
+        final cash = await fixture.accounts.findById('usd-cash');
+        expect(
+          cash!.balance,
+          Money.parse(repayment ? '-10' : '10', currency: Currency.usd),
+        );
+      },
+    );
+  }
+
+  test(
+    'imports explicit USD with its rate and blocks the same draft without it',
+    () async {
+      final fixture = await _Fixture.create();
+      addTearDown(fixture.database.close);
+      await _insertAccount(
+        fixture.database,
+        'cash-usd',
+        '美元账户',
+        AccountType.asset,
+        currencyCode: Currency.usd.code,
+      );
+
+      const sourceAccount = ImportSourceEntity(
+        source: ImportSource.alipay,
+        kind: ImportEntityKind.account,
+        sourceEntityKey: 'account:cash-usd',
+        displayName: '美元账户',
+        currency: Currency.usd,
+      );
+      const sourceCategory = ImportSourceEntity(
+        source: ImportSource.alipay,
+        kind: ImportEntityKind.category,
+        sourceEntityKey: 'category:expense:food',
+        displayName: '餐饮',
+        categoryKind: ImportCategoryKind.expense,
+        currency: Currency.cny,
+      );
+      const category = ImportCategoryReference(
+        sourceEntityKey: 'category:expense:food',
+        path: '餐饮',
+        kind: ImportCategoryKind.expense,
+      );
+      final plan = ImportParseResult(
+        source: ImportSource.alipay,
+        sourceEntities: const [sourceAccount, sourceCategory],
+        groups: [
+          ImportTransactionGroupDraft(
+            topLevel: ImportExpenseDraft(
+              bookingRates: testBookingRates(),
+              amount: Money.parse('10.00', currency: Currency.usd),
+              paidFrom: const ImportAccountReference.source(
+                sourceEntityKey: 'account:cash-usd',
+                displayName: '美元账户',
+              ),
+              category: category,
+              occurredAt: DateTime(2026, 4, 5),
+            ),
+            sourceOperationFingerprint: 'usd-expense',
+            fingerprintVersion: 1,
+          ),
+        ],
+      );
+      await fixture.seedMapping(
+        entity: sourceAccount,
+        targetAccountId: 'cash-usd',
+      );
+      await fixture.seedMapping(
+        entity: sourceCategory,
+        targetAccountId: 'food',
+      );
+
+      final missingRateReview = await fixture.service.review(plan);
+      expect(missingRateReview.groups.single.isBlocked, isTrue);
+      expect(
+        missingRateReview.groups.single.issues.any(
+          (issue) => issue.message.contains('USD→CNY'),
+        ),
+        isTrue,
+      );
+
+      final rates = BookingRates(Currency.cny, {
+        Currency.usd: Rational.fromInt(7),
+      });
+      final editedDraft = applyImportDraftEdit(
+        plan.groups.single.topLevel,
+        ImportDraftEdit(bookingRates: rates),
+      );
+      final pricedPlan = plan.copyWith(
+        groups: [plan.groups.single.copyWith(topLevel: editedDraft)],
+      );
+      final pricedReview = await fixture.service.review(pricedPlan);
+      expect(pricedReview.groups.single.isBlocked, isFalse);
+      await fixture.service.commit(
+        ImportCommitCommand(
+          plan: pricedPlan,
+          mappings: pricedReview.effectiveMappings,
+          selectedGroupIndexes: const {0},
+        ),
+      );
+
+      final transaction =
+          (await fixture.database.select(fixture.database.transactions).get())
+              .single;
+      expect(transaction.currencyCode, Currency.usd.code);
+      expect(transaction.primaryAmountMinor, 1000);
+      expect(transaction.baseAmountMinor, 7000);
+      final storedRate =
+          (await fixture.database
+                  .select(fixture.database.transactionBookingRates)
+                  .get())
+              .singleWhere((rate) => rate.currencyCode == Currency.usd.code);
+      expect(storedRate.currencyCode, Currency.usd.code);
+      expect(storedRate.rate, '7');
+    },
+  );
+
   test(
     'source account mappings precede shared exact-name, keyword and alias parsing',
     () async {
@@ -91,6 +314,7 @@ void main() {
         kind: ImportEntityKind.account,
         sourceEntityKey: 'account:exact',
         displayName: '中国工商银行(6620)',
+        currency: Currency.cny,
       );
       final exactPlan = _singleExpensePlan(account: exact);
       final exactKey = ImportMappingKey.fromEntity(exact);
@@ -191,6 +415,7 @@ void main() {
           sourceEntityKey: category.referenceKey,
           displayName: '旧来源分类',
           categoryKind: ImportCategoryKind.expense,
+          currency: Currency.cny,
         ),
         targetAccountId: 'legacy-category',
       );
@@ -454,6 +679,7 @@ void main() {
         displayName: '来源信用卡',
         allowedTargetDescriptors: {ImportTargetDescriptor.creditAccount},
         preferredTargetDescriptor: ImportTargetDescriptor.creditAccount,
+        currency: Currency.cny,
       );
       final plan = ImportParseResult(
         source: ImportSource.yimu,
@@ -461,7 +687,8 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportOpeningBalanceDraft(
-              amount: Money.parse('500'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('500', currency: Currency.cny),
               account: const ImportAccountReference.source(
                 sourceEntityKey: 'account:来源信用卡',
                 displayName: '来源信用卡',
@@ -512,6 +739,7 @@ void main() {
         displayName: '来源贷款',
         allowedTargetDescriptors: {ImportTargetDescriptor.loanAccount},
         preferredTargetDescriptor: ImportTargetDescriptor.loanAccount,
+        currency: Currency.cny,
       );
       final plan = ImportParseResult(
         source: ImportSource.yimu,
@@ -519,7 +747,8 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportOpeningBalanceDraft(
-              amount: Money.parse('1000'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('1000', currency: Currency.cny),
               account: const ImportAccountReference.source(
                 sourceEntityKey: 'account:来源贷款',
                 displayName: '来源贷款',
@@ -587,6 +816,7 @@ void main() {
         kind: ImportEntityKind.account,
         sourceEntityKey: 'account:cash',
         displayName: '现金',
+        currency: Currency.cny,
       );
       const category = ImportSourceEntity(
         source: ImportSource.yimu,
@@ -594,6 +824,7 @@ void main() {
         sourceEntityKey: 'category:expense:临时食品 / 临时午餐',
         displayName: '临时食品 / 临时午餐',
         categoryKind: ImportCategoryKind.expense,
+        currency: Currency.cny,
       );
       final plan = ImportParseResult(
         source: ImportSource.yimu,
@@ -601,7 +832,8 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
-              amount: Money.parse('12'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('12', currency: Currency.cny),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:cash',
                 displayName: '现金',
@@ -650,6 +882,7 @@ void main() {
         kind: ImportEntityKind.account,
         sourceEntityKey: 'account:new-wallet',
         displayName: '新钱包',
+        currency: Currency.cny,
       );
       const categoryEntity = ImportSourceEntity(
         source: ImportSource.yimu,
@@ -657,6 +890,7 @@ void main() {
         sourceEntityKey: 'category:expense:new-food',
         displayName: '新餐饮',
         categoryKind: ImportCategoryKind.expense,
+        currency: Currency.cny,
       );
       final plan = ImportParseResult(
         source: ImportSource.yimu,
@@ -664,7 +898,8 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
-              amount: Money.parse('25.00'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('25.00', currency: Currency.cny),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:new-wallet',
                 displayName: '新钱包',
@@ -695,10 +930,12 @@ void main() {
         accountKey: const ImportMappingCreation(
           name: '新钱包',
           descriptor: ImportTargetDescriptor.fundAccount,
+          currency: Currency.cny,
         ),
         categoryKey: const ImportMappingCreation(
           name: '新餐饮',
           descriptor: ImportTargetDescriptor.expenseCategory,
+          currency: Currency.cny,
         ),
       };
 
@@ -762,6 +999,7 @@ void main() {
             kind: ImportEntityKind.account,
             sourceEntityKey: sharedSourceKey,
             displayName: '新结算账户',
+            currency: Currency.cny,
           ),
           ImportSourceEntity(
             source: ImportSource.yimu,
@@ -769,12 +1007,14 @@ void main() {
             sourceEntityKey: sharedSourceKey,
             displayName: '未使用分类',
             categoryKind: ImportCategoryKind.expense,
+            currency: Currency.cny,
           ),
         ],
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportInterestExpenseDraft(
-              amount: Money.parse('2.00'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('2.00', currency: Currency.cny),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: sharedSourceKey,
                 displayName: '新结算账户',
@@ -790,10 +1030,12 @@ void main() {
         accountKey: const ImportMappingCreation(
           name: '新结算账户',
           descriptor: ImportTargetDescriptor.fundAccount,
+          currency: Currency.cny,
         ),
         categoryKey: const ImportMappingCreation(
           name: '未使用分类',
           descriptor: ImportTargetDescriptor.expenseCategory,
+          currency: Currency.cny,
         ),
       };
       final review = await fixture.service.review(
@@ -830,6 +1072,7 @@ void main() {
         kind: ImportEntityKind.account,
         sourceEntityKey: 'account:import-wallet',
         displayName: '导入钱包',
+        currency: Currency.cny,
       );
       const category = ImportSourceEntity(
         source: ImportSource.yimu,
@@ -837,6 +1080,7 @@ void main() {
         sourceEntityKey: 'category:expense:导入餐饮',
         displayName: '导入餐饮',
         categoryKind: ImportCategoryKind.expense,
+        currency: Currency.cny,
       );
       const accountKey = ImportMappingKey(
         source: ImportSource.yimu,
@@ -854,7 +1098,8 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
-              amount: Money.parse('18.00'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('18.00', currency: Currency.cny),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:import-wallet',
                 displayName: '导入钱包',
@@ -894,7 +1139,8 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
-              amount: Money.parse('20.00'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('20.00', currency: Currency.cny),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:import-wallet',
                 displayName: '导入钱包',
@@ -931,6 +1177,7 @@ void main() {
       sourceEntityKey: 'category:expense:餐饮 / 生鲜',
       displayName: '餐饮 / 生鲜',
       categoryKind: ImportCategoryKind.expense,
+      currency: Currency.cny,
     );
     const missing = ImportSourceEntity(
       source: ImportSource.yimu,
@@ -938,6 +1185,7 @@ void main() {
       sourceEntityKey: missingKey,
       displayName: '缺失账户（账单文件第 2 行）',
       isReviewPlaceholder: true,
+      currency: Currency.cny,
     );
     final plan = ImportParseResult(
       source: ImportSource.yimu,
@@ -945,7 +1193,8 @@ void main() {
       groups: [
         ImportTransactionGroupDraft(
           topLevel: ImportExpenseDraft(
-            amount: Money.parse('12.00'),
+            bookingRates: testBookingRates(),
+            amount: Money.parse('12.00', currency: Currency.cny),
             paidFrom: const ImportAccountReference.unresolved(
               sourceEntityKey: missingKey,
               displayName: '缺失账户（账单文件第 2 行）',
@@ -996,6 +1245,7 @@ void main() {
         kind: ImportEntityKind.account,
         sourceEntityKey: 'account:regular',
         displayName: '普通账户',
+        currency: Currency.cny,
       );
       const category = ImportSourceEntity(
         source: ImportSource.yimu,
@@ -1003,6 +1253,7 @@ void main() {
         sourceEntityKey: 'category:expense:餐饮 / 生鲜',
         displayName: '餐饮 / 生鲜',
         categoryKind: ImportCategoryKind.expense,
+        currency: Currency.cny,
       );
       final plan = ImportParseResult(
         source: ImportSource.yimu,
@@ -1010,7 +1261,8 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportExpenseDraft(
-              amount: Money.parse('12.00'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('12.00', currency: Currency.cny),
               paidFrom: const ImportAccountReference.source(
                 sourceEntityKey: 'account:regular',
                 displayName: '普通账户',
@@ -1068,6 +1320,7 @@ void main() {
       sourceEntityKey: missingKey,
       displayName: '缺失债务账户（债务文件第 2 行）',
       isReviewPlaceholder: true,
+      currency: Currency.cny,
     );
     final plan = ImportParseResult(
       source: ImportSource.yimu,
@@ -1075,7 +1328,8 @@ void main() {
       groups: [
         ImportTransactionGroupDraft(
           topLevel: ImportOpeningBalanceDraft(
-            amount: Money.parse('100.00'),
+            bookingRates: testBookingRates(),
+            amount: Money.parse('100.00', currency: Currency.cny),
             account: const ImportAccountReference.unresolved(
               sourceEntityKey: missingKey,
               displayName: '缺失债务账户（债务文件第 2 行）',
@@ -1174,7 +1428,10 @@ void main() {
         await fixture.database.select(fixture.database.transactions).get(),
         isEmpty,
       );
-      expect((await fixture.accounts.findById('cash'))?.balance, Money.zero());
+      expect(
+        (await fixture.accounts.findById('cash'))?.balance,
+        Money.zero(Currency.cny),
+      );
 
       final repeated = await fixture.service.revertBatch(batchId);
       expect(repeated.status, ImportBatchStatus.reverted);
@@ -1237,6 +1494,7 @@ void main() {
         displayName: '现金',
         allowedTargetDescriptors: {ImportTargetDescriptor.fundAccount},
         preferredTargetDescriptor: ImportTargetDescriptor.fundAccount,
+        currency: Currency.cny,
       );
       const toEntity = ImportSourceEntity(
         source: ImportSource.yimu,
@@ -1245,6 +1503,7 @@ void main() {
         displayName: '银行卡',
         allowedTargetDescriptors: {ImportTargetDescriptor.fundAccount},
         preferredTargetDescriptor: ImportTargetDescriptor.fundAccount,
+        currency: Currency.cny,
       );
       final plan = ImportParseResult(
         source: ImportSource.yimu,
@@ -1252,8 +1511,9 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
-              amount: Money.parse('27.00'),
-              feeAmount: Money.parse('3.00'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('27.00', currency: Currency.cny),
+              feeAmount: Money.parse('3.00', currency: Currency.cny),
               fromAccount: const ImportAccountReference.source(
                 sourceEntityKey: 'account:cash',
                 displayName: '现金',
@@ -1306,11 +1566,11 @@ void main() {
       );
       expect(
         (await fixture.accounts.findById('cash'))?.balance,
-        Money.parse('-30'),
+        Money.parse('-30', currency: Currency.cny),
       );
       expect(
         (await fixture.accounts.findById('bank'))?.balance,
-        Money.parse('27'),
+        Money.parse('27', currency: Currency.cny),
       );
     },
   );
@@ -1328,7 +1588,8 @@ void main() {
           base.groups.first,
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
-              amount: Money.parse('10'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('10', currency: Currency.cny),
               fromAccount: _accountReference('cash'),
               toAccount: _accountReference('cash'),
               occurredAt: DateTime(2026, 4, 6),
@@ -1395,7 +1656,10 @@ void main() {
         await fixture.database.select(fixture.database.importBatches).get(),
         isEmpty,
       );
-      expect((await fixture.accounts.findById('cash'))?.balance, Money.zero());
+      expect(
+        (await fixture.accounts.findById('cash'))?.balance,
+        Money.zero(Currency.cny),
+      );
     },
   );
 
@@ -1411,7 +1675,7 @@ void main() {
         topLevel: applyImportDraftEdit(
           original.topLevel,
           ImportDraftEdit(
-            amount: Money.parse('80'),
+            amount: Money.parse('80', currency: Currency.cny),
             occurredAt: DateTime(2026, 4, 9, 8, 30),
             postedAt: DateTime(2026, 4, 10),
             note: const Patch.set('审阅后修正'),
@@ -1443,10 +1707,13 @@ void main() {
       );
 
       expect(result.batch?.importedGroupCount, 1);
-      expect((await fixture.accounts.findById('cash'))?.balance, Money.zero());
+      expect(
+        (await fixture.accounts.findById('cash'))?.balance,
+        Money.zero(Currency.cny),
+      );
       expect(
         (await fixture.accounts.findById('card'))?.balance,
-        Money.parse('-80'),
+        Money.parse('-80', currency: Currency.cny),
       );
       final transaction =
           (await fixture.database.select(fixture.database.transactions).get())
@@ -1601,18 +1868,21 @@ void main() {
           kind: ImportEntityKind.account,
           sourceEntityKey: receiveKey,
           displayName: '同名账户',
+          currency: Currency.cny,
         ),
         ImportSourceEntity(
           source: ImportSource.yimu,
           kind: ImportEntityKind.account,
           sourceEntityKey: liabilityKey,
           displayName: '债务账户',
+          currency: Currency.cny,
         ),
       ],
       groups: [
         ImportTransactionGroupDraft(
           topLevel: ImportBorrowingDraft(
-            amount: Money.parse('100'),
+            bookingRates: testBookingRates(),
+            amount: Money.parse('100', currency: Currency.cny),
             liabilityAccount: const ImportAccountReference.source(
               sourceEntityKey: liabilityKey,
               displayName: '债务账户',
@@ -1668,6 +1938,7 @@ void main() {
           sourceEntityKey: missingKey,
           displayName: '缺失转出账户（转账文件第 2 行）',
           isReviewPlaceholder: true,
+          currency: Currency.cny,
         ),
         ImportSourceEntity(
           source: ImportSource.yimu,
@@ -1675,12 +1946,14 @@ void main() {
           sourceEntityKey: categoryKey,
           displayName: '餐饮 / 生鲜',
           categoryKind: ImportCategoryKind.expense,
+          currency: Currency.cny,
         ),
       ],
       groups: [
         ImportTransactionGroupDraft(
           topLevel: ImportExpenseDraft(
-            amount: Money.parse('25.00'),
+            bookingRates: testBookingRates(),
+            amount: Money.parse('25.00', currency: Currency.cny),
             paidFrom: const ImportAccountReference.unresolved(
               sourceEntityKey: missingKey,
               displayName: '缺失转出账户（转账文件第 2 行）',
@@ -1735,6 +2008,7 @@ void main() {
         kind: ImportEntityKind.account,
         sourceEntityKey: 'account:cash',
         displayName: '现金',
+        currency: Currency.cny,
       );
       await fixture.seedMapping(entity: entity, targetAccountId: 'cash');
       final cash = await fixture.accounts.findById('cash');
@@ -1752,7 +2026,8 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
-              amount: Money.parse('10.00'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('10.00', currency: Currency.cny),
               fromAccount: const ImportAccountReference.source(
                 sourceEntityKey: 'account:cash',
                 displayName: '现金',
@@ -1798,6 +2073,7 @@ void main() {
         sourceEntityKey: 'account:conflicted',
         displayName: '冲突账户',
         hasTargetDescriptorConflict: true,
+        currency: Currency.cny,
       );
       final plan = ImportParseResult(
         source: ImportSource.yimu,
@@ -1805,7 +2081,8 @@ void main() {
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
-              amount: Money.parse('10'),
+              bookingRates: testBookingRates(),
+              amount: Money.parse('10', currency: Currency.cny),
               fromAccount: const ImportAccountReference.source(
                 sourceEntityKey: 'account:conflicted',
                 displayName: '冲突账户',
@@ -1847,6 +2124,7 @@ ImportViewModel _preparedViewModel(_Fixture fixture, ImportPlanReview review) {
   );
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       importWorkflowAppServiceProvider.overrideWithValue(fixture.service),
@@ -1892,9 +2170,13 @@ class _Fixture {
     final ids = SequentialIdGenerator(prefix: 'import');
     final runner = DriftTransactionRunner(database);
     final accounts = DriftAccountRepository(database);
-    final postings = DriftPostingRepository(database);
+    final postings = DriftPostingRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
     final systemAccounts = DriftSystemAccountResolver(database);
     final writer = TransactionLedgerWriter(
+      baseCurrency: Currency.cny,
       bookRepository: FakeBookRepository(),
       transactionRunner: runner,
       transactionRepository: postings,
@@ -1921,9 +2203,16 @@ class _Fixture {
       accounts: DriftAccountQueryRepository(database),
     );
     final transactionQuery = TransactionQueryServiceImpl(
-      transactionRead: DriftTransactionReadRepository(database),
-      entryRead: DriftEntryReadRepository(database),
-      lineRead: DriftTransactionLineReadRepository(database),
+      baseCurrency: Currency.cny,
+      transactionRead: DriftTransactionReadRepository(
+        database,
+        baseCurrency: Currency.cny,
+      ),
+      entryRead: DriftEntryReadRepository(database, baseCurrency: Currency.cny),
+      lineRead: DriftTransactionLineReadRepository(
+        database,
+        baseCurrency: Currency.cny,
+      ),
       accountQuery: accountQuery,
       counterpartyRepository: FakeCounterpartyRepository(),
       metricsSource: DriftLedgerMetricsSource(database),
@@ -1948,6 +2237,7 @@ class _Fixture {
       transactionRepository: postings,
       transactionRunner: runner,
       idGenerator: ids,
+      baseCurrency: Currency.cny,
     );
     final advances = AdvanceOrchestrationAppServiceImpl(
       cases: DriftAdvanceCaseRepository(database),
@@ -1960,6 +2250,7 @@ class _Fixture {
       idGenerator: ids,
     );
     final ledger = LedgerImportPort(
+      baseCurrency: Currency.cny,
       posting: posting,
       editing: editing,
       transactions: transactionQuery,
@@ -1969,6 +2260,7 @@ class _Fixture {
       systemAccounts: systemAccounts,
       advances: advances,
       creditAccounts: CreditAccountAppServiceImpl(
+        ledgerForCurrency: CreditLedgerAccountLookup(accounts.findById),
         ledger: LedgerCreditAccountPort(
           accountCommands,
           accountDeletion: accountCommands,
@@ -1989,6 +2281,7 @@ class _Fixture {
       accounts: accounts,
       mappings: mappings,
       service: ImportWorkflowAppServiceImpl(
+        baseCurrency: Currency.cny,
         loadRules: loadRules,
         mappings: mappings,
         batches: DriftImportBatchRepository(database),
@@ -2037,6 +2330,7 @@ ImportParseResult _singleExpensePlan({
     kind: ImportEntityKind.account,
     sourceEntityKey: 'account:cash',
     displayName: '现金',
+    currency: Currency.cny,
   ),
   ImportCategoryReference category = _expenseCategory,
   String? note,
@@ -2051,12 +2345,14 @@ ImportParseResult _singleExpensePlan({
         sourceEntityKey: category.sourceEntityKey!,
         displayName: category.path,
         categoryKind: category.kind,
+        currency: Currency.cny,
       ),
   ],
   groups: [
     ImportTransactionGroupDraft(
       topLevel: ImportExpenseDraft(
-        amount: Money.parse('25'),
+        bookingRates: testBookingRates(),
+        amount: Money.parse('25', currency: Currency.cny),
         paidFrom: ImportAccountReference.source(
           sourceEntityKey: account.sourceEntityKey,
           displayName: account.displayName,
@@ -2081,6 +2377,7 @@ ImportParseResult _expenseRefundAndNoAccountIncomePlan() {
         kind: ImportEntityKind.account,
         sourceEntityKey: 'account:cash',
         displayName: '现金',
+        currency: Currency.cny,
       ),
       ImportSourceEntity(
         source: ImportSource.yimu,
@@ -2088,6 +2385,7 @@ ImportParseResult _expenseRefundAndNoAccountIncomePlan() {
         sourceEntityKey: 'category:expense:餐饮 / 生鲜',
         displayName: '餐饮 / 生鲜',
         categoryKind: ImportCategoryKind.expense,
+        currency: Currency.cny,
       ),
       ImportSourceEntity(
         source: ImportSource.yimu,
@@ -2095,12 +2393,14 @@ ImportParseResult _expenseRefundAndNoAccountIncomePlan() {
         sourceEntityKey: 'category:income:收入 / 工资',
         displayName: '收入 / 工资',
         categoryKind: ImportCategoryKind.income,
+        currency: Currency.cny,
       ),
     ],
     groups: [
       ImportTransactionGroupDraft(
         topLevel: ImportExpenseDraft(
-          amount: Money.parse('70'),
+          bookingRates: testBookingRates(),
+          amount: Money.parse('70', currency: Currency.cny),
           paidFrom: _accountReference('cash'),
           category: _expenseCategory,
           occurredAt: DateTime(2026, 4, 4, 12, 55),
@@ -2109,7 +2409,8 @@ ImportParseResult _expenseRefundAndNoAccountIncomePlan() {
         ),
         children: [
           ImportRefundDraft(
-            amount: Money.parse('2'),
+            bookingRates: testBookingRates(),
+            amount: Money.parse('2', currency: Currency.cny),
             refundTo: _accountReference('cash'),
             occurredAt: DateTime(2026, 4, 4, 13),
           ),
@@ -2120,7 +2421,8 @@ ImportParseResult _expenseRefundAndNoAccountIncomePlan() {
       ),
       ImportTransactionGroupDraft(
         topLevel: ImportIncomeDraft(
-          amount: Money.parse('1500'),
+          bookingRates: testBookingRates(),
+          amount: Money.parse('1500', currency: Currency.cny),
           receiveAccount: const ImportAccountReference.explicitNone(),
           category: _incomeCategory,
           occurredAt: DateTime(2026, 3, 11, 10, 19),
@@ -2159,6 +2461,7 @@ Future<void> _insertAccount(
   String name,
   AccountType type, {
   String? profileKey,
+  String currencyCode = 'CNY',
 }) {
   final effectiveProfileKey =
       profileKey ??
@@ -2179,6 +2482,7 @@ Future<void> _insertAccount(
       .insert(
         AccountsCompanion.insert(
           id: id,
+          currencyCode: Value(currencyCode),
           name: name,
           accountType: type,
           accountSubtype: Value(subtype),

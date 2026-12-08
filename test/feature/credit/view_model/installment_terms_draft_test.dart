@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
@@ -119,7 +120,7 @@ void main() {
               method: InstallmentRepaymentMethod.equalInstallment,
               accrual: InterestAccrualMethod.daily,
               rate: InterestRate(ppm: 2900, period: InterestRatePeriod.monthly),
-              fee: const Money(minorUnits: 123),
+              fee: const Money(minorUnits: 123, currency: Currency.cny),
               installmentAmount: const EqualInstallmentAmount.actualRate(),
             ),
           ),

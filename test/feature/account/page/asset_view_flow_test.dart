@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/ledger_configuration_override.dart';
 // The harness isolates each flow by overriding app-wide providers in its test scope.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 import 'dart:async';
@@ -47,9 +49,11 @@ void main() {
       expect(find.text('范围外账户'), findsNothing);
       await tester.tap(_type('资产'));
       await tester.pumpAndSettle();
-      final statistics = tester
-          .widget<AssetSummaryCard>(find.byType(AssetSummaryCard))
-          .statistics;
+      final statistics =
+          tester
+                  .widget<AssetSummaryCard>(find.byType(AssetSummaryCard))
+                  .statistics
+              as AssetViewValuation;
       expect(statistics.assets.minorUnits, 10000);
       expect(statistics.liabilities.minorUnits, 5000);
       expect(find.byType(AccountSectionCard), findsOneWidget);
@@ -518,10 +522,17 @@ class _Harness {
             }
           }
         }
-        return AssetViewStatistics(
-          assets: Money(minorUnits: assets),
-          liabilities: Money(minorUnits: liabilities),
-          netAssetChange: const Money(minorUnits: 0),
+        return AssetViewValuation(
+          baseCurrency: Currency.cny,
+          assets: Money(minorUnits: assets, currency: Currency.cny),
+          liabilities: Money(minorUnits: liabilities, currency: Currency.cny),
+          accountNetValues: {
+            for (final account in accounts)
+              if (view.includesAccount(account.id))
+                account.id: account.isLiability
+                    ? -account.balance
+                    : account.balance,
+          },
         );
       },
     );
@@ -569,7 +580,7 @@ class _Harness {
       id: 'cash',
       name: '账户A',
       kind: AccountProfileKind.fund,
-      balance: Money(minorUnits: 10000),
+      balance: Money(minorUnits: 10000, currency: Currency.cny),
       iconKey: null,
       isArchived: false,
     ),
@@ -577,7 +588,7 @@ class _Harness {
       id: 'outside',
       name: '范围外账户',
       kind: AccountProfileKind.fund,
-      balance: Money(minorUnits: 20000),
+      balance: Money(minorUnits: 20000, currency: Currency.cny),
       iconKey: null,
       isArchived: false,
     ),
@@ -585,7 +596,7 @@ class _Harness {
       id: 'debt',
       name: '信用账户B',
       kind: AccountProfileKind.credit,
-      balance: Money(minorUnits: 5000),
+      balance: Money(minorUnits: 5000, currency: Currency.cny),
       iconKey: null,
       isArchived: false,
     ),
@@ -597,6 +608,7 @@ class _Harness {
   late final GoRouter router;
   Widget app({double textScale = 1}) => ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       assetViewQueryServiceProvider.overrideWithValue(queries),

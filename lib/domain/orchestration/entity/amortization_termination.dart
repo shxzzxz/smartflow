@@ -1,5 +1,6 @@
 import '../../../core/error/app_exception.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 import '../../ledger/valobj/account_amount_allocation.dart';
 import '../valobj/amortization_error_code.dart';
 
@@ -8,6 +9,7 @@ class AmortizationTermination {
     required this.id,
     required this.planId,
     required this.terminatedAt,
+    required this.currency,
     required Iterable<AccountAmountAllocation> categoryReturnAllocations,
     required Iterable<AccountAmountAllocation> settlementAllocations,
     this.recognitionTransactionId,
@@ -20,12 +22,15 @@ class AmortizationTermination {
   final String id;
   final String planId;
   final DateTime terminatedAt;
+  final Currency currency;
   final List<AccountAmountAllocation> categoryReturnAllocations;
   final List<AccountAmountAllocation> settlementAllocations;
   final String? recognitionTransactionId;
   final String? returnTransactionId;
 
-  Money get returnAmount => sumAllocations(categoryReturnAllocations);
+  Money get returnAmount => categoryReturnAllocations.isEmpty
+      ? Money.zero(currency)
+      : sumAllocations(categoryReturnAllocations, currency: currency);
 
   void _validate() {
     if (id.trim().isEmpty || planId.trim().isEmpty) {
@@ -33,11 +38,13 @@ class AmortizationTermination {
     }
     _validateAllocations(categoryReturnAllocations);
     _validateAllocations(settlementAllocations);
-    if (sumAllocations(categoryReturnAllocations) !=
-        sumAllocations(settlementAllocations)) {
+    if (categoryReturnAllocations.isEmpty != settlementAllocations.isEmpty ||
+        (settlementAllocations.isNotEmpty &&
+            returnAmount !=
+                sumAllocations(settlementAllocations, currency: currency))) {
       throw _invalid('Termination category and settlement totals must match.');
     }
-    if (returnAmount.minorUnits > 0 && returnTransactionId == null) {
+    if (categoryReturnAllocations.isNotEmpty && returnTransactionId == null) {
       throw _invalid('Termination return transaction is required.');
     }
     if (recognitionTransactionId == null && returnTransactionId == null) {

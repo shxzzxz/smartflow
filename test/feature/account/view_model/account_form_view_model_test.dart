@@ -1,3 +1,4 @@
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,9 @@ import 'package:smartflow/infrastructure/analytics/adapter/financial_asset_view_
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/valobj/ledger_error_code.dart';
 import 'package:smartflow/domain/credit/port/credit_ledger_port.dart';
@@ -21,6 +25,56 @@ import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 
 void main() {
   group('AccountFormViewModel', () {
+    test(
+      'owns the selected currency and manual rate and clears obsolete confirmation',
+      () async {
+        final service = _FakeAccountAppService();
+        final container = _container(service);
+        final model = container.read(
+          accountFormViewModelProvider(null).notifier,
+        );
+        model.setCurrency(Currency.usd);
+        expect(
+          await model.submit(
+            nameText: 'USD',
+            openingBalanceText: '10',
+            creditLimitText: '',
+            noteText: '',
+          ),
+          isA<SubmitFailure>(),
+        );
+        model.setBookingRate(BookingRates.decodeRate('7'));
+        expect(
+          await model.submit(
+            nameText: 'USD',
+            openingBalanceText: '10',
+            creditLimitText: '',
+            noteText: '',
+          ),
+          isA<SubmitSuccess>(),
+        );
+        final command = service.createCommands.single;
+        expect(
+          command.openingBalance,
+          Money.parse('10', currency: Currency.usd),
+        );
+        expect(
+          command.bookingRates.rateFor(Currency.usd),
+          BookingRates.decodeRate('7'),
+        );
+        model.setCurrency(Currency.jpy);
+        expect(model.state.requireValue!.rateDraft.confirmed, isEmpty);
+        expect(
+          await model.submit(
+            nameText: 'JPY',
+            openingBalanceText: '10',
+            creditLimitText: '',
+            noteText: '',
+          ),
+          isA<SubmitFailure>(),
+        );
+      },
+    );
     test('uses amount wording for prepaid and deferred accounts', () {
       expect(
         manualBalanceLabel(
@@ -102,7 +156,7 @@ void main() {
           id: 'account-1',
           name: '原始名称',
           kind: AccountProfileKind.fund,
-          balance: const Money(minorUnits: 100),
+          balance: const Money(minorUnits: 100, currency: Currency.cny),
           iconKey: AccountProfileKind.fund.iconKey,
           isArchived: false,
         );
@@ -110,7 +164,7 @@ void main() {
           id: 'account-1',
           name: '外部更新名称',
           kind: AccountProfileKind.fund,
-          balance: const Money(minorUnits: 200),
+          balance: const Money(minorUnits: 200, currency: Currency.cny),
           iconKey: 'external-icon',
           isArchived: false,
         );
@@ -120,6 +174,7 @@ void main() {
         );
         final container = ProviderContainer(
           overrides: [
+            testLedgerConfigurationOverride(),
             ..._viewOverrides(),
             bookSelectionTestOverride,
             bookListTestOverride,
@@ -180,7 +235,10 @@ void main() {
         initialAssetViewGroupIdForProfile(AccountProfileKind.fund),
       );
       expect(command.type, AccountType.asset);
-      expect(command.openingBalance, const Money(minorUnits: 1234));
+      expect(
+        command.openingBalance,
+        const Money(minorUnits: 1234, currency: Currency.cny),
+      );
       expect(command.note, 'daily account');
       expect(command.iconKey, 'builtin:account:rounded-line:bank-account');
     });
@@ -236,7 +294,10 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       final command = creditAppService.createCommands.single;
       expect(command.kind, CreditLiabilityAccountKind.credit);
-      expect(command.creditLimit, const Money(minorUnits: 100000));
+      expect(
+        command.creditLimit,
+        const Money(minorUnits: 100000, currency: Currency.cny),
+      );
       expect(command.billingDay, 5);
       expect(command.repaymentDay, 25);
       expect(command.iconKey, 'builtin:account:rounded-line:cmb_credit_card');
@@ -262,7 +323,10 @@ void main() {
       expect(outcome, isA<SubmitSuccess>());
       final command = creditAppService.createCommands.single;
       expect(command.kind, CreditLiabilityAccountKind.loan);
-      expect(command.creditLimit, const Money(minorUnits: 300000));
+      expect(
+        command.creditLimit,
+        const Money(minorUnits: 300000, currency: Currency.cny),
+      );
       expect(command.billingDay, isNull);
       expect(command.repaymentDay, isNull);
     });
@@ -273,7 +337,7 @@ void main() {
         id: 'account-1',
         name: 'Old',
         kind: AccountProfileKind.fund,
-        balance: const Money(minorUnits: 1000),
+        balance: const Money(minorUnits: 1000, currency: Currency.cny),
         iconKey: AccountProfileKind.fund.iconKey,
         isArchived: false,
       );
@@ -301,7 +365,10 @@ void main() {
       final command = service.editCommands.single;
       expect(command.id, 'account-1');
       expect(command.name, 'New');
-      expect(command.targetBalance, const Money(minorUnits: 2000));
+      expect(
+        command.targetBalance,
+        const Money(minorUnits: 2000, currency: Currency.cny),
+      );
     });
 
     test(
@@ -312,11 +379,11 @@ void main() {
           id: 'credit-1',
           name: '信用卡',
           kind: AccountProfileKind.credit,
-          balance: const Money(minorUnits: 250000),
+          balance: const Money(minorUnits: 250000, currency: Currency.cny),
           iconKey: 'custom-credit',
           isArchived: false,
           note: '账单账户',
-          creditLimit: const Money(minorUnits: 1000000),
+          creditLimit: const Money(minorUnits: 1000000, currency: Currency.cny),
           billingDay: 5,
           repaymentDay: 20,
           billingDayToNext: false,
@@ -351,12 +418,15 @@ void main() {
         expect(command.accountId, 'credit-1');
         expect(
           command.creditLimit.applyTo(null),
-          const Money(minorUnits: 1000000),
+          const Money(minorUnits: 1000000, currency: Currency.cny),
         );
         expect(command.billingDay.applyTo(null), 5);
         expect(command.repaymentDay.applyTo(null), 20);
         expect(command.billingDayToNext, false);
-        expect(command.targetBalance, const Money(minorUnits: 250000));
+        expect(
+          command.targetBalance,
+          const Money(minorUnits: 250000, currency: Currency.cny),
+        );
       },
     );
 
@@ -458,9 +528,13 @@ ProviderContainer _container(
 }) {
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       ..._viewOverrides(),
       bookSelectionTestOverride,
       bookListTestOverride,
+      bookingQuotesProvider.overrideWith(
+        (ref) => Stream.value((checkedAt: null, quotes: {})),
+      ),
       accountAppServiceProvider.overrideWith((ref) => service),
       assetViewAccountAppServiceProvider.overrideWithValue(
         _ViewAccountService(
@@ -494,7 +568,7 @@ class _FakeCreditAccountAppService implements CreditAccountAppService {
     createCommands.add(command);
     return const CreditLedgerAccountSnapshot(
       id: 'credit-created',
-      balance: Money(minorUnits: 0),
+      balance: Money(minorUnits: 0, currency: Currency.cny),
       isArchived: false,
     );
   }
@@ -513,7 +587,7 @@ class _FakeCreditAccountAppService implements CreditAccountAppService {
 Account _account(
   String id, {
   String? name,
-  Money balance = const Money(minorUnits: 0),
+  Money balance = const Money(minorUnits: 0, currency: Currency.cny),
 }) {
   return Account(
     id: id,

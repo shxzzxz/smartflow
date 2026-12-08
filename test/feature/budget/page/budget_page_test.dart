@@ -8,6 +8,7 @@ import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/time/month_key.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/feature/budget/page/budget_page.dart';
@@ -33,8 +34,8 @@ void main() {
       trend: [
         BudgetTrendPoint(
           date: DateTime(2026, 8, 5),
-          spent: const Money(minorUnits: 60000),
-          remaining: const Money(minorUnits: 140000),
+          spent: const Money(minorUnits: 60000, currency: Currency.cny),
+          remaining: const Money(minorUnits: 140000, currency: Currency.cny),
         ),
       ],
     );
@@ -84,12 +85,9 @@ void main() {
           routes: [
             GoRoute(
               path: ':id',
-              builder:
-                  (context, state) => Scaffold(
-                    body: Text(
-                      'budget-detail:${state.pathParameters['id']}',
-                    ),
-                  ),
+              builder: (context, state) => Scaffold(
+                body: Text('budget-detail:${state.pathParameters['id']}'),
+              ),
             ),
           ],
         ),
@@ -252,11 +250,13 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final month = DateTime(2026, 8);
+    final budgetService = _RecordingBudgetAppService();
     final total = _progress(
       id: 'total-budget',
       name: '总预算',
       budget: 200000,
       spent: 60000,
+      currency: Currency.usd,
     );
     final report = MonthlyBudgetReport(
       month: MonthKey.fromDate(month),
@@ -267,12 +267,13 @@ void main() {
       id: 'food',
       name: '餐饮',
       type: AccountType.expense,
-      balance: Money.zero(),
+      balance: Money.zero(Currency.cny),
     );
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          budgetAppServiceProvider.overrideWithValue(budgetService),
           monthlyBudgetReportProvider(
             month,
           ).overrideWith((ref) => Stream.value(report)),
@@ -296,13 +297,36 @@ void main() {
     expect(find.text('预算交易'), findsOneWidget);
     expect(find.text('本月暂无计入预算的交易'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('编辑总预算'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '2500.25');
+    await tester.tap(find.text('保存'));
+    await tester.pumpAndSettle();
+    expect(
+      budgetService.setCommands.single.amount,
+      const Money(minorUnits: 250025, currency: Currency.usd),
+    );
   });
 }
 
 class _RecordingBudgetAppService implements BudgetAppService {
+  final setCommands = <SetBudgetCommand>[];
   final reorderCommands = <ReorderCategoryBudgetsCommand>[];
   final clearCommands = <ClearMonthBudgetsCommand>[];
   final copyCommands = <CopyPreviousMonthBudgetsCommand>[];
+
+  @override
+  Future<Budget> setBudget(SetBudgetCommand command) async {
+    setCommands.add(command);
+    return Budget(
+      id: 'saved-budget',
+      month: command.month,
+      categoryId: command.categoryId,
+      amount: command.amount,
+      sortOrder: 0,
+    );
+  }
 
   @override
   Future<void> clearMonthBudgets(ClearMonthBudgetsCommand command) {
@@ -348,13 +372,14 @@ BudgetProgress _progress({
   String? categoryId,
   int sortOrder = 0,
   List<BudgetTrendPoint> trend = const [],
+  Currency currency = Currency.cny,
 }) {
   return BudgetProgress(
     id: id,
     categoryId: categoryId,
     name: name,
-    budget: Money(minorUnits: budget),
-    spent: Money(minorUnits: spent),
+    budget: Money(minorUnits: budget, currency: currency),
+    spent: Money(minorUnits: spent, currency: currency),
     sortOrder: sortOrder,
     trend: trend,
   );

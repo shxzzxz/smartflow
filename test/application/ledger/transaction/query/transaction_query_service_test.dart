@@ -1,3 +1,5 @@
+import '../../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_port_api.dart';
@@ -52,7 +54,7 @@ void main() {
     expect(detail.advanceSummary?.refundedAmount.minorUnits, 2000);
     expect(detail.advanceSummary?.advanceRefundedAmount.minorUnits, 2000);
     expect(detail.advanceSummary?.receivedAmount.minorUnits, 6000);
-    expect(detail.advanceSummary?.gapAmount, Money.zero());
+    expect(detail.advanceSummary?.gapAmount, Money.zero(Currency.cny));
     expect(detail.advanceSummary?.outstanding.minorUnits, 2000);
   });
 
@@ -73,7 +75,7 @@ void main() {
 
     final detail = await service.findTransactionDetail(parent.id);
 
-    expect(detail!.advanceSummary?.receivedAmount, Money.zero());
+    expect(detail!.advanceSummary?.receivedAmount, Money.zero(Currency.cny));
     expect(detail.advanceSummary?.isClosed, isTrue);
   });
 
@@ -175,6 +177,7 @@ TransactionQueryServiceImpl _service({
   List<Account> accounts = const [],
   List<CounterpartyView> counterparties = const [],
 }) => TransactionQueryServiceImpl(
+  baseCurrency: Currency.cny,
   transactionRead: _FakeTransactionReadRepository(transactions),
   lineRead: _FakeLineReadRepository(lines),
   entryRead: _FakeEntryReadRepository(entries),
@@ -190,11 +193,12 @@ Transaction _transaction(
   String? parentId,
   String? counterpartyId,
 }) => Transaction(
+  bookingRates: testBookingRates(),
   id: id,
   parentTransactionId: parentId,
   businessPurpose: purpose,
   occurredAt: DateTime(2026, 7, 23),
-  primaryAmount: Money(minorUnits: amount),
+  primaryAmount: Money(minorUnits: amount, currency: Currency.cny),
   counterpartyId: counterpartyId,
   isExcludedFromStats: false,
   isExcludedFromBudget: false,
@@ -213,7 +217,7 @@ TransactionLine _line(
   lineNo: lineNo,
   role: role,
   accountId: accountId,
-  amount: Money(minorUnits: amount),
+  amount: Money(minorUnits: amount, currency: Currency.cny),
 );
 
 Entry _entry(
@@ -225,11 +229,15 @@ Entry _entry(
   transactionId: transactionId,
   accountId: accountId,
   direction: direction,
-  amount: const Money(minorUnits: 1000),
+  amount: const Money(minorUnits: 1000, currency: Currency.cny),
 );
 
-Account _account(String id) =>
-    Account(id: id, name: id, type: AccountType.asset, balance: Money.zero());
+Account _account(String id) => Account(
+  id: id,
+  name: id,
+  type: AccountType.asset,
+  balance: Money.zero(Currency.cny),
+);
 
 class _FakeTransactionReadRepository implements TransactionReadRepository {
   _FakeTransactionReadRepository(this.transactions);

@@ -133,8 +133,8 @@ class AmortizationActivity {
     required this.occurredAt,
     required this.amount,
     this.refundId,
-    this.terminationReturnAmount = const Money(minorUnits: 0),
-    this.terminationRecognitionAmount = const Money(minorUnits: 0),
+    required this.terminationReturnAmount,
+    required this.terminationRecognitionAmount,
   });
 
   final String id;
@@ -161,6 +161,8 @@ List<AmortizationActivity> _activitiesFor(
         transactionId: plan.initialTransactionId,
         occurredAt: initial.occurredAt,
         amount: plan.originalAmount,
+        terminationReturnAmount: Money.zero(plan.originalAmount.currency),
+        terminationRecognitionAmount: Money.zero(plan.originalAmount.currency),
       ),
     );
   }
@@ -175,6 +177,8 @@ List<AmortizationActivity> _activitiesFor(
         refundId: refund.id,
         occurredAt: transaction.occurredAt,
         amount: refund.amount,
+        terminationReturnAmount: Money.zero(plan.originalAmount.currency),
+        terminationRecognitionAmount: Money.zero(plan.originalAmount.currency),
       ),
     );
   }
@@ -197,7 +201,12 @@ List<AmortizationActivity> _activitiesFor(
           amount: termination.returnAmount,
           terminationReturnAmount: termination.returnAmount,
           terminationRecognitionAmount:
-              sumAllocations(remainingBeforeTermination) -
+              (remainingBeforeTermination.isEmpty
+                  ? Money.zero(plan.originalAmount.currency)
+                  : sumAllocations(
+                      remainingBeforeTermination,
+                      currency: plan.originalAmount.currency,
+                    )) -
               termination.returnAmount,
         ),
       );

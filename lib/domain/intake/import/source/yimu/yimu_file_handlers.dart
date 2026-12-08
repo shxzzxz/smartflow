@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import '../../../../../core/money/money.dart';
 import '../../import_models.dart';
 import '../../port/import_file_reader.dart';

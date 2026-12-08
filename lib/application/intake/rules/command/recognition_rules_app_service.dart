@@ -1,6 +1,7 @@
 import '../../../shared/transaction_runner.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/id/id_generator.dart';
+import '../../../../core/money/currency.dart';
 import '../../../../domain/intake/import/import_models.dart'
     show ImportCategoryKind;
 import '../../../../domain/intake/recognition/recognized_payment.dart';
@@ -239,7 +240,11 @@ class RecognitionRulesAppService {
     final targets = await _targets.findAvailableTargets();
     final resolver = IntakeTargetResolver(
       rules: await _loadCatalog(targets),
-      targets: targets.where((target) => target.isFundAccount).toList(),
+      targets: targets
+          .where(
+            (target) => target.isFundAccount && target.currency == Currency.cny,
+          )
+          .toList(),
     );
     final from = resolver.resolveUniqueAccount(payment.transferFromAccount!);
     final to = resolver.resolveUniqueAccount(payment.transferToAccount!);
@@ -261,7 +266,16 @@ class RecognitionRulesAppService {
     }
     final targets = await _targets.findAvailableTargets();
     final catalog = await _loadCatalog(targets);
-    final resolver = IntakeTargetResolver(rules: catalog, targets: targets);
+    final resolver = IntakeTargetResolver(
+      rules: catalog,
+      targets: targets
+          .where(
+            (target) =>
+                target.kind != RecognitionRuleKind.account ||
+                target.currency == Currency.cny,
+          )
+          .toList(),
+    );
     return RecognizedPaymentMapping(
       settlementAccountId: resolver.resolveAccount(
         accountName: payment.paymentMethodReliable
@@ -288,7 +302,11 @@ class RecognitionRulesAppService {
     final catalog = await _loadCatalog(targets);
     final resolver = IntakeTargetResolver(
       rules: catalog,
-      targets: targets.where((target) => target.isFundAccount).toList(),
+      targets: targets
+          .where(
+            (target) => target.isFundAccount && target.currency == Currency.cny,
+          )
+          .toList(),
     );
     final from = payment.transferFromAccountReliable
         ? payment.transferFromAccount

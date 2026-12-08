@@ -1,10 +1,12 @@
 import 'package:smartflow/core/patch/patch.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 
 import 'repayment_amount_dto.dart';
 
 class RepaymentTransactionInfo {
   const RepaymentTransactionInfo({
+    required this.bookingRates,
     this.bookId,
     required this.paidFromAccountId,
     required this.occurredAt,
@@ -12,6 +14,7 @@ class RepaymentTransactionInfo {
     this.note,
   });
 
+  final BookingRates bookingRates;
   final String? bookId;
   final String paidFromAccountId;
   final DateTime occurredAt;
@@ -170,6 +173,7 @@ class DeleteCreditRepaymentCommand {
 
 class EditCreditRepaymentTransactionCommand {
   const EditCreditRepaymentTransactionCommand({
+    this.bookingRates,
     this.repaymentId,
     this.transactionId,
     this.paidFromAccountId,
@@ -177,6 +181,7 @@ class EditCreditRepaymentTransactionCommand {
     this.note,
   });
 
+  final BookingRates? bookingRates;
   final String? repaymentId;
   final String? transactionId;
   final String? paidFromAccountId;

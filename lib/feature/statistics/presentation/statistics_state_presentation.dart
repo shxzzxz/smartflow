@@ -1,5 +1,6 @@
 import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import 'statistics_presentation.dart';
 
@@ -26,15 +27,25 @@ enum StatisticsInstallmentCashflowHorizon { sixMonths, oneYear, all }
 class StatisticsInstallmentsPresentation {
   const StatisticsInstallmentsPresentation({
     required this.asOf,
+    required this.currencyGroups,
+  });
+
+  final DateTime asOf;
+  final List<StatisticsInstallmentCurrencyPresentation> currencyGroups;
+}
+
+class StatisticsInstallmentCurrencyPresentation {
+  const StatisticsInstallmentCurrencyPresentation({
+    required this.currency,
     required this.compositionItems,
     required this.remainingPrincipal,
     required this.remainingInterest,
     required this.remainingTotal,
-    required this.cashflowMonths,
     required this.overdueTotal,
+    required this.cashflowMonths,
   });
 
-  final DateTime asOf;
+  final Currency currency;
   final List<StatisticsInstallmentCompositionItem> compositionItems;
   final Money remainingPrincipal;
   final Money remainingInterest;
@@ -78,8 +89,7 @@ class StatisticsInstallmentCashflowMonth {
   final Money fee;
   final Money total;
 
-  Money get interestAndFee =>
-      Money(minorUnits: interest.minorUnits + fee.minorUnits);
+  Money get interestAndFee => interest + fee;
 }
 
 List<StatisticsInstallmentCompositionItem>
@@ -132,35 +142,42 @@ StatisticsInstallmentsPresentation buildStatisticsInstallmentsPresentation({
   required InstallmentStatisticsReadModel statistics,
   required Map<String, Account> accountsById,
 }) {
-  final sortedCompositionItems = sortStatisticsInstallmentCompositionItems([
-    for (final contract in statistics.contracts)
-      StatisticsInstallmentCompositionItem(
-        contractId: contract.contractId,
-        contractName: contract.contractName,
-        accountName: accountsById[contract.liabilityAccountId]?.name ?? '未知账户',
-        remainingPrincipal: contract.remainingPrincipal,
-        remainingInterest: contract.remainingInterest,
-        remainingTotal: contract.remainingTotal,
-        xirr: contract.xirr,
-      ),
-  ], StatisticsInstallmentCompositionMetric.principal);
   return StatisticsInstallmentsPresentation(
     asOf: statistics.asOf,
-    compositionItems: sortedCompositionItems,
-    remainingPrincipal: statistics.remainingPrincipal,
-    remainingInterest: statistics.remainingInterest,
-    remainingTotal: statistics.remainingTotal,
-    cashflowMonths: List.unmodifiable([
-      for (final month in statistics.monthlyCashflow)
-        StatisticsInstallmentCashflowMonth(
-          month: month.month,
-          principal: month.principal,
-          interest: month.interest,
-          fee: month.fee,
-          total: month.total,
+    currencyGroups: [
+      for (final summary in statistics.currencySummaries)
+        StatisticsInstallmentCurrencyPresentation(
+          currency: summary.currency,
+          compositionItems: sortStatisticsInstallmentCompositionItems([
+            for (final contract in statistics.contracts)
+              if (contract.remainingPrincipal.currency == summary.currency)
+                StatisticsInstallmentCompositionItem(
+                  contractId: contract.contractId,
+                  contractName: contract.contractName,
+                  accountName:
+                      accountsById[contract.liabilityAccountId]?.name ?? '未知账户',
+                  remainingPrincipal: contract.remainingPrincipal,
+                  remainingInterest: contract.remainingInterest,
+                  remainingTotal: contract.remainingTotal,
+                  xirr: contract.xirr,
+                ),
+          ], StatisticsInstallmentCompositionMetric.principal),
+          remainingPrincipal: summary.remainingPrincipal,
+          remainingInterest: summary.remainingInterest,
+          remainingTotal: summary.remainingTotal,
+          overdueTotal: summary.overdueTotal,
+          cashflowMonths: List.unmodifiable([
+            for (final month in summary.monthlyCashflow)
+              StatisticsInstallmentCashflowMonth(
+                month: month.month,
+                principal: month.principal,
+                interest: month.interest,
+                fee: month.fee,
+                total: month.total,
+              ),
+          ]),
         ),
-    ]),
-    overdueTotal: statistics.overdueTotal,
+    ],
   );
 }
 

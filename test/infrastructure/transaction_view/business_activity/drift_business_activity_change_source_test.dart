@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -60,7 +61,7 @@ void main() {
           name: '现金',
           type: AccountType.asset,
           subtype: AccountSubtype.fund,
-          balance: const Money(minorUnits: 0),
+          balance: const Money(minorUnits: 0, currency: Currency.cny),
         ),
       );
       await database

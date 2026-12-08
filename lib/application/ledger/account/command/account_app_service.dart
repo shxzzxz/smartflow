@@ -77,6 +77,7 @@ class AccountAppServiceImpl
       subtype: command.subtype,
       profileKey: command.profileKey,
       iconKey: command.iconKey,
+      currency: command.openingBalance.currency,
       note: command.note,
       isHidden: command.isHidden,
     );
@@ -91,6 +92,7 @@ class AccountAppServiceImpl
     final posting = await _ledgerPostingService.postOpeningBalanceForAccount(
       account: account,
       instruction: OpeningBalanceInstruction(
+        bookingRates: command.bookingRates,
         bookId: command.transactionBookId,
         accountId: account.id,
         amount: command.openingBalance,
@@ -115,22 +117,21 @@ class AccountAppServiceImpl
 
   @override
   Future<void> editAccount(EditAccountCommand command) async {
-    final account = await _repository.findById(command.id);
-    if (account == null) {
-      throw BusinessException(LedgerErrorCode.accountNotFound);
-    }
-    final targetBalance = command.targetBalance;
-    account.changeProfile(
-      AccountProfilePatch(
-        name: command.name,
-        isHidden: command.isHidden,
-        iconKey: command.iconKey,
-        note: command.note,
-      ),
-    );
     await _runner.run<void>(() async {
-      if (targetBalance == null ||
-          targetBalance.minorUnits == account.balance.minorUnits) {
+      final account = await _repository.findById(command.id);
+      if (account == null) {
+        throw BusinessException(LedgerErrorCode.accountNotFound);
+      }
+      final targetBalance = command.targetBalance;
+      account.changeProfile(
+        AccountProfilePatch(
+          name: command.name,
+          isHidden: command.isHidden,
+          iconKey: command.iconKey,
+          note: command.note,
+        ),
+      );
+      if (targetBalance == null || targetBalance == account.balance) {
         await _repository.save(account);
         return;
       }
@@ -138,6 +139,11 @@ class AccountAppServiceImpl
           .postBalanceAdjustmentForAccount(
             account: account,
             instruction: BalanceAdjustmentInstruction(
+              bookingRates:
+                  command.bookingRates ??
+                  (throw ArgumentError(
+                    'Booking rates are required for a balance adjustment.',
+                  )),
               bookId: command.transactionBookId,
               accountId: command.id,
               targetBalance: targetBalance,

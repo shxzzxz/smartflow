@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -771,19 +772,19 @@ const _sampleCashflowSummary = CashflowSummaryPresentation(
   metrics: [
     CashflowSummaryMetricPresentation(
       label: '本月收入',
-      amount: Money(minorUnits: 800000),
+      amount: Money(minorUnits: 800000, currency: Currency.cny),
       caption: '+1.2千/18%/12%',
       tone: FinanceTone.income,
     ),
     CashflowSummaryMetricPresentation(
       label: '本月支出',
-      amount: Money(minorUnits: 620000),
+      amount: Money(minorUnits: 620000, currency: Currency.cny),
       caption: '-680/-9%/-5%',
       tone: FinanceTone.expense,
     ),
     CashflowSummaryMetricPresentation(
       label: '本月预算',
-      amount: Money(minorUnits: 1000000),
+      amount: Money(minorUnits: 1000000, currency: Currency.cny),
       caption: '62%/10000',
       tone: FinanceTone.primary,
     ),
@@ -795,7 +796,7 @@ Account _sampleCategory(String id, String name, String iconKey) {
     id: id,
     name: name,
     type: AccountType.expense,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
     iconKey: iconKey,
   );
 }
@@ -829,21 +830,21 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
       id: 'acc-cash',
       name: '现金账户',
       type: AccountType.asset,
-      balance: const Money(minorUnits: 128000),
+      balance: const Money(minorUnits: 128000, currency: Currency.cny),
       iconKey: 'cash',
     ),
     Account(
       id: 'acc-salary',
       name: '工资卡',
       type: AccountType.asset,
-      balance: const Money(minorUnits: 8000000),
+      balance: const Money(minorUnits: 8000000, currency: Currency.cny),
       iconKey: 'boc_debit_card',
     ),
     Account(
       id: 'acc-alipay',
       name: '支付宝',
       type: AccountType.asset,
-      balance: const Money(minorUnits: 52000),
+      balance: const Money(minorUnits: 52000, currency: Currency.cny),
       iconKey: 'alipay',
     ),
   ];
@@ -1659,12 +1660,14 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
           controller: _moneyController,
           requiredIndicator: true,
           hintText: '0.00',
+          currency: Currency.cny,
         ),
         MoneyPlainFormRow(
           label: '辅助说明',
           controller: _moneyHintController,
           hintText: '0.00',
           supportingText: '仅允许数字与两位小数',
+          currency: Currency.cny,
         ),
       ],
     );
@@ -1725,7 +1728,9 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
           amountController: _panelAmountController,
           noteController: _panelNoteController,
           semantic: MoneySemantic.expense,
-          amountValidator: validatePositiveMoneyText,
+          amountValidator: (value) =>
+              validatePositiveMoneyText(value, currency: Currency.cny),
+          currency: Currency.cny,
         ),
       ),
     );
@@ -2446,7 +2451,7 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
           inline: true,
           label: '收入状态',
           child: MoneyText(
-            money: const Money(minorUnits: 128000),
+            money: const Money(minorUnits: 128000, currency: Currency.cny),
             semantic: MoneySemantic.income,
             showSign: true,
             style: context.appTextStyles.amountPrimary,
@@ -2456,7 +2461,7 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
           inline: true,
           label: '支出状态',
           child: MoneyText(
-            money: const Money(minorUnits: -6800),
+            money: const Money(minorUnits: -6800, currency: Currency.cny),
             semantic: MoneySemantic.expense,
             showSign: true,
             style: context.appTextStyles.amountPrimary,
@@ -2466,7 +2471,7 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
           inline: true,
           label: '中性状态',
           child: MoneyText(
-            money: Money.zero(),
+            money: Money.zero(Currency.cny),
             semantic: MoneySemantic.neutral,
             style: context.appTextStyles.amountPrimary,
           ),
@@ -2477,7 +2482,7 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
 
   Widget _adaptiveMoneyTextPreview() {
     final textStyles = context.appTextStyles;
-    const sampleMoney = Money(minorUnits: 1234567890);
+    const sampleMoney = Money(minorUnits: 1234567890, currency: Currency.cny);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.space12,
@@ -2526,7 +2531,7 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
     const summary = FinanceSummaryRowPresentation(
       id: 'bill',
       title: '2026年07月',
-      amount: Money(minorUnits: 320000),
+      amount: Money(minorUnits: 320000, currency: Currency.cny),
       supportingTexts: [AppSupportingText('2 条明细')],
       status: AppStatusBadgePresentation(
         label: '已出账',
@@ -2538,7 +2543,7 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
       leadingIcon: RemixIcons.shopping_bag_3_line,
       title: '消费',
       supportingTexts: [AppSupportingText('还款 2026-07-25')],
-      amount: Money(minorUnits: 120000),
+      amount: Money(minorUnits: 120000, currency: Currency.cny),
       status: AppStatusBadgePresentation(
         label: '待还',
         tone: AppStatusTone.warning,
@@ -2895,6 +2900,7 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
           rows: _sampleTransactionRows,
           incomeMinor: 800000,
           expenseMinor: 6800,
+          currency: Currency.cny,
         ),
         onRowTap: (_) => _showMessage('打开交易详情'),
         onRowQuickEdit: (_) => _showMessage('打开快捷编辑'),
@@ -2912,6 +2918,7 @@ class _DesignSystemShowcasePageState extends State<DesignSystemShowcasePage>
             rows: _sampleTransactionRows,
             incomeMinor: 800000,
             expenseMinor: 6800,
+            currency: Currency.cny,
           ),
         ],
         hasMore: true,

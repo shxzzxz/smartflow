@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/intake/import/import_models.dart';
@@ -7,7 +9,8 @@ void main() {
   test('ordinary transfers require fund accounts on both sides', () {
     final requirements = ImportTargetCompatibilityPolicy.requirementsForDraft(
       ImportTransferDraft(
-        amount: Money.parse('1'),
+        bookingRates: testBookingRates(),
+        amount: Money.parse('1', currency: Currency.cny),
         fromAccount: const ImportAccountReference.source(
           sourceEntityKey: 'account:from',
           displayName: 'From',
@@ -71,7 +74,8 @@ void main() {
     );
     final requirements = ImportTargetCompatibilityPolicy.requirementsForDraft(
       ImportExpenseDraft(
-        amount: Money.parse('10'),
+        bookingRates: testBookingRates(),
+        amount: Money.parse('10', currency: Currency.cny),
         paidFrom: const ImportAccountReference.source(
           sourceEntityKey: 'account:先享后付',
           displayName: '先享后付',

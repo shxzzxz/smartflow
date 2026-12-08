@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
@@ -336,6 +339,7 @@ void main() {
         groups: [
           base.groups.single.copyWith(
             topLevel: ImportExpenseDraft(
+              bookingRates: testBookingRates(),
               amount: expense.amount,
               paidFrom: expense.paidFrom,
               category: category,
@@ -778,6 +782,7 @@ void main() {
         categoryKey: const ImportMappingCreation(
           name: '缺失收入分类（账单文件第 2 行）',
           descriptor: ImportTargetDescriptor.incomeCategory,
+          currency: Currency.cny,
         ),
       },
       targets: const [
@@ -813,12 +818,14 @@ void main() {
             const ImportMappingCreation(
               name: '缺失收入分类（账单文件第 2 行）',
               descriptor: ImportTargetDescriptor.incomeCategory,
+              currency: Currency.cny,
             ),
           ],
           decision: const PlannedCreationDecision(
             ImportMappingCreation(
               name: '缺失收入分类（账单文件第 2 行）',
               descriptor: ImportTargetDescriptor.incomeCategory,
+              currency: Currency.cny,
             ),
           ),
         ),
@@ -957,6 +964,7 @@ Widget _app({
 }) {
   return ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       importPlanAppServiceProvider.overrideWithValue(
@@ -978,6 +986,7 @@ Widget _pushedApp({
 }) {
   return ProviderScope(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       importPlanAppServiceProvider.overrideWithValue(planService),
@@ -1055,6 +1064,7 @@ ImportPlanReview _mappingReview(ImportParseResult plan) {
         ): ImportMappingCreation(
           name: '来源账户$index',
           descriptor: ImportTargetDescriptor.fundAccount,
+          currency: Currency.cny,
         ),
     },
     targets: const [
@@ -1104,12 +1114,14 @@ ImportPlanReview _mappingReview(ImportParseResult plan) {
             ImportMappingCreation(
               name: '来源账户$index',
               descriptor: ImportTargetDescriptor.fundAccount,
+              currency: Currency.cny,
             ),
           ],
           decision: PlannedCreationDecision(
             ImportMappingCreation(
               name: '来源账户$index',
               descriptor: ImportTargetDescriptor.fundAccount,
+              currency: Currency.cny,
             ),
           ),
         ),
@@ -1166,7 +1178,8 @@ ImportParseResult _plan() {
     groups: [
       ImportTransactionGroupDraft(
         topLevel: ImportExpenseDraft(
-          amount: const Money(minorUnits: 1200),
+          bookingRates: testBookingRates(),
+          amount: const Money(minorUnits: 1200, currency: Currency.cny),
           paidFrom: const ImportAccountReference.source(
             sourceEntityKey: 'account:cash',
             displayName: '现金',

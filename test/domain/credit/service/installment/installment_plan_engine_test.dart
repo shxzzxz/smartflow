@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/credit/valobj/installment_plan_terms.dart';
 import 'package:smartflow/domain/credit/valobj/repayment_dates_strategy.dart';
 import 'package:smartflow/domain/credit/valobj/equal_installment_amount.dart';
@@ -18,7 +19,7 @@ void main() {
       'first accrual excludes $from and includes $through for $days days',
       () {
         final entries = _generateWithExplicitDates(
-          principal: const Money(minorUnits: 10000000),
+          principal: const Money(minorUnits: 10000000, currency: Currency.cny),
           borrowingDate: from,
           dates: [through],
           method: InstallmentRepaymentMethod.interestFirst,
@@ -37,7 +38,7 @@ void main() {
   group('InstallmentPlanEngine.generate (整体)', () {
     test('equalInstallment：本金累计等于合同本金', () {
       final drafts = _generate(
-        principal: const Money(minorUnits: 1200000),
+        principal: const Money(minorUnits: 1200000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 5, 10),
         firstRepaymentDate: DateTime(2026, 6, 10),
         lastRepaymentDate: DateTime(2027, 5, 10),
@@ -57,7 +58,7 @@ void main() {
 
     test('equalInstallment 零利率退化为等额本金', () {
       final drafts = _generate(
-        principal: const Money(minorUnits: 1000),
+        principal: const Money(minorUnits: 1000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         firstRepaymentDate: DateTime(2026, 2, 1),
         lastRepaymentDate: DateTime(2026, 5, 1),
@@ -77,7 +78,7 @@ void main() {
 
     test('equalPrincipal 本金均分，末期吸收误差', () {
       final drafts = _generate(
-        principal: const Money(minorUnits: 1000),
+        principal: const Money(minorUnits: 1000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         firstRepaymentDate: DateTime(2026, 2, 1),
         lastRepaymentDate: DateTime(2026, 4, 1),
@@ -94,7 +95,7 @@ void main() {
 
     test('interestFirst 前 N-1 期只付息，末期付本金', () {
       final drafts = _generate(
-        principal: const Money(minorUnits: 100000),
+        principal: const Money(minorUnits: 100000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         firstRepaymentDate: DateTime(2026, 2, 1),
         lastRepaymentDate: DateTime(2026, 5, 1),
@@ -112,7 +113,7 @@ void main() {
 
     test('flatFee 本金 + 手续费均分', () {
       final drafts = _generate(
-        principal: const Money(minorUnits: 500000),
+        principal: const Money(minorUnits: 500000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 5, 9),
         firstRepaymentDate: DateTime(2026, 6, 9),
         lastRepaymentDate: DateTime(2027, 5, 9),
@@ -135,7 +136,7 @@ void main() {
 
     test('custom 按阶段日期生成全零草稿', () {
       final drafts = _generate(
-        principal: const Money(minorUnits: 9999),
+        principal: const Money(minorUnits: 9999, currency: Currency.cny),
         borrowingDate: DateTime(2025, 12, 15),
         firstRepaymentDate: DateTime(2026, 1, 15),
         lastRepaymentDate: DateTime(2026, 5, 15),
@@ -155,7 +156,7 @@ void main() {
       // 借款 2026-01-01，首期 2026-02-15（45 天），末期 2026-05-15
       // 首期天数比 30 天多 15 天，利息应明显大于标准月供利息
       final drafts = _generate(
-        principal: const Money(minorUnits: 1000000),
+        principal: const Money(minorUnits: 1000000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         firstRepaymentDate: DateTime(2026, 2, 15),
         lastRepaymentDate: DateTime(2026, 5, 15),
@@ -175,7 +176,7 @@ void main() {
     test('daily + interestFirst 不规则末期：末期天数缩短，利息按比例缩小', () {
       // 借款 2026-01-01，首期 2026-02-01，末期 2026-04-15（仅 14 天 vs 30 天）
       final drafts = _generate(
-        principal: const Money(minorUnits: 1000000),
+        principal: const Money(minorUnits: 1000000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         firstRepaymentDate: DateTime(2026, 2, 1),
         lastRepaymentDate: DateTime(2026, 4, 15),
@@ -197,7 +198,7 @@ void main() {
 
     test('monthly + equalInstallment：各期 total 严格相等（末期容差 ≤ 10 minor）', () {
       final drafts = _generate(
-        principal: const Money(minorUnits: 1200000),
+        principal: const Money(minorUnits: 1200000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 5, 10),
         firstRepaymentDate: DateTime(2026, 6, 10),
         lastRepaymentDate: DateTime(2027, 5, 10),
@@ -234,7 +235,7 @@ void main() {
     test('monthly + equalPrincipal：不规则天数不影响利息', () {
       // 借款 2026-01-01，首期 2026-02-15（45 天），中间 2026-03-15（28 天），末期 2026-04-15（31 天）
       final drafts = _generate(
-        principal: const Money(minorUnits: 1000000),
+        principal: const Money(minorUnits: 1000000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         firstRepaymentDate: DateTime(2026, 2, 15),
         lastRepaymentDate: DateTime(2026, 4, 15),
@@ -256,7 +257,7 @@ void main() {
 
     test('monthly + interestFirst：各期利息严格相等 = P × r', () {
       final drafts = _generate(
-        principal: const Money(minorUnits: 100000),
+        principal: const Money(minorUnits: 100000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         firstRepaymentDate: DateTime(2026, 2, 15), // 不规则首期
         lastRepaymentDate: DateTime(2026, 5, 1),
@@ -279,7 +280,7 @@ void main() {
   group('InstallmentPlanEngine.generate with explicit dates', () {
     test('按借款日和明确期次日期分配等额本金', () {
       final allocs = _generateWithExplicitDates(
-        principal: const Money(minorUnits: 600000),
+        principal: const Money(minorUnits: 600000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 3, 10),
         dates: [
           DateTime(2026, 4, 10),
@@ -302,7 +303,7 @@ void main() {
     test('期次日期为空时拒绝生成计划', () {
       expect(
         () => _generateWithExplicitDates(
-          principal: const Money(minorUnits: 1000),
+          principal: const Money(minorUnits: 1000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 1, 1),
           dates: const [],
           method: InstallmentRepaymentMethod.equalPrincipal,
@@ -325,7 +326,7 @@ void main() {
       // Period 3 (last): principal = 10000 - 3267 - 3350 = 3383
       //                  interest = round(3383·0.01·30/30) = 34
       final allocs = _generateWithExplicitDates(
-        principal: const Money(minorUnits: 10000),
+        principal: const Money(minorUnits: 10000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         dates: [
           DateTime(2026, 2, 15), // +45 days
@@ -355,7 +356,7 @@ void main() {
         for (var i = 1; i <= 12; i++) borrowingDate.add(Duration(days: 30 * i)),
       ];
       final dailyAllocs = _generateWithExplicitDates(
-        principal: const Money(minorUnits: 1200000),
+        principal: const Money(minorUnits: 1200000, currency: Currency.cny),
         borrowingDate: borrowingDate,
         dates: dates,
         method: InstallmentRepaymentMethod.equalInstallment,
@@ -364,7 +365,7 @@ void main() {
         ratePpm: 10000,
       );
       final monthlyAllocs = _generateWithExplicitDates(
-        principal: const Money(minorUnits: 1200000),
+        principal: const Money(minorUnits: 1200000, currency: Currency.cny),
         borrowingDate: borrowingDate,
         dates: dates,
         method: InstallmentRepaymentMethod.equalInstallment,
@@ -462,9 +463,11 @@ InstallmentPlanTerms _terms({
       method: method,
       accrual: accrual,
       rate: InterestRate.maybe(ratePeriod, ratePpm),
-      fee: Money(minorUnits: fee),
+      fee: Money(minorUnits: fee, currency: Currency.cny),
       installmentAmount: fixed != null && fixed > 0
-          ? EqualInstallmentAmount.fixed(Money(minorUnits: fixed))
+          ? EqualInstallmentAmount.fixed(
+              Money(minorUnits: fixed, currency: Currency.cny),
+            )
           : const EqualInstallmentAmount.actualRate(),
     ),
   ],

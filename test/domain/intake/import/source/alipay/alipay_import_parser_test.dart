@@ -1,12 +1,22 @@
+import '../../../../../helper/booking_context_fixtures.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/intake/import/import_models.dart';
 import 'package:smartflow/domain/intake/import/port/import_file_reader.dart';
 import 'package:smartflow/domain/intake/import/source/alipay/alipay_import_parser.dart';
 
 void main() {
+  test('interprets the Alipay amount column as CNY', () {
+    final result = _parser([_expenseRow()]).parse(_bundle());
+
+    final draft = result.groups.single.topLevel as ImportExpenseDraft;
+    expect(draft.amount, Money.parse('25.00', currency: Currency.cny));
+    expect(result.sourceAccounts.single.currency, Currency.cny);
+  });
+
   test('maps successful expenses and income while filtering other rows', () {
     final result = _parser([
       _expenseRow(),
@@ -55,14 +65,14 @@ void main() {
     expect(result.issues.single.code, 'alipay_direction_unknown');
 
     final expense = result.groups[0].topLevel as ImportExpenseDraft;
-    expect(expense.amount, Money.parse('25.00'));
+    expect(expense.amount, Money.parse('25.00', currency: Currency.cny));
     expect(expense.category.path, '餐饮美食');
     expect(expense.note, '交易对方：示例早餐店；商品说明：虚构早餐套餐');
     expect(result.groups[0].sourceOperationKey, 'expense-1');
     expect(result.groups[0].sourceOperationFingerprint, hasLength(64));
 
     final income = result.groups[1].topLevel as ImportIncomeDraft;
-    expect(income.amount, Money.parse('23.22'));
+    expect(income.amount, Money.parse('23.22', currency: Currency.cny));
     expect(income.receiveAccount.isExplicitNone, isTrue);
     expect(income.receiveAccount.sourceEntityKey, isNull);
     expect(income.category.path, '转账红包');
@@ -229,6 +239,7 @@ void main() {
 
 AlipayImportParser _parser(List<Map<String, Object?>> rows) {
   return AlipayImportParser(
+    bookingRates: testBookingRates(),
     reader: _FakeReader(
       ImportTabularFile(
         sheets: [

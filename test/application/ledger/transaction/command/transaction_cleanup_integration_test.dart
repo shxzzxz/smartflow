@@ -1,3 +1,5 @@
+import '../../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import '../../../../helper/fake_book_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
@@ -25,13 +27,17 @@ void main() {
   setUp(() async {
     database = createTestDatabase();
     final runner = DriftTransactionRunner(database);
-    final postingRepository = DriftPostingRepository(database);
+    final postingRepository = DriftPostingRepository(
+      database,
+      baseCurrency: Currency.cny,
+    );
     accounts = DriftAccountRepository(database);
     final editService = TransactionEditAppServiceImpl(
       accountRepository: accounts,
       transactionGroupRepository: postingRepository,
       systemAccountResolver: DriftSystemAccountResolver(database),
       ledgerWriter: TransactionLedgerWriter(
+        baseCurrency: Currency.cny,
         bookRepository: FakeBookRepository(),
         transactionRunner: runner,
         transactionRepository: postingRepository,
@@ -44,7 +50,10 @@ void main() {
     );
     service = TransactionCleanupAppServiceImpl(
       transactionRunner: runner,
-      transactionReadRepository: DriftTransactionReadRepository(database),
+      transactionReadRepository: DriftTransactionReadRepository(
+        database,
+        baseCurrency: Currency.cny,
+      ),
       editService: editService,
     );
 
@@ -52,19 +61,19 @@ void main() {
       id: 'acc-cash',
       name: '现金',
       type: AccountType.asset,
-      balance: const Money(minorUnits: 10000),
+      balance: const Money(minorUnits: 10000, currency: Currency.cny),
     );
     final bank = Account(
       id: 'acc-bank',
       name: '银行卡',
       type: AccountType.liability,
-      balance: const Money(minorUnits: 5000),
+      balance: const Money(minorUnits: 5000, currency: Currency.cny),
     );
     final food = Account(
       id: 'cat-food',
       name: '餐饮',
       type: AccountType.expense,
-      balance: const Money(minorUnits: 3000),
+      balance: const Money(minorUnits: 3000, currency: Currency.cny),
     );
     await accounts.create(cash);
     await accounts.create(bank);
@@ -135,15 +144,15 @@ void main() {
     // 餐饮（支出）：-1000 -2000 +300。
     expect(
       (await accounts.findById('acc-cash'))!.balance,
-      const Money(minorUnits: 10700),
+      const Money(minorUnits: 10700, currency: Currency.cny),
     );
     expect(
       (await accounts.findById('acc-bank'))!.balance,
-      const Money(minorUnits: 3000),
+      const Money(minorUnits: 3000, currency: Currency.cny),
     );
     expect(
       (await accounts.findById('cat-food'))!.balance,
-      const Money(minorUnits: 300),
+      const Money(minorUnits: 300, currency: Currency.cny),
     );
   });
 
@@ -161,7 +170,7 @@ void main() {
     expect(remaining.map((row) => row.read<String>('id')), ['owned-transfer']);
     expect(
       (await accounts.findById('acc-cash'))!.balance,
-      const Money(minorUnits: 10700),
+      const Money(minorUnits: 10700, currency: Currency.cny),
     );
   });
 }
@@ -176,13 +185,14 @@ Transaction _transaction({
   String? parentId,
   TransactionOwnership? ownership,
 }) {
-  final amount = Money(minorUnits: amountMinor);
+  final amount = Money(minorUnits: amountMinor, currency: Currency.cny);
   final purpose =
       businessPurpose ??
       (parentId == null
           ? BusinessPurpose.dailyExpense
           : BusinessPurpose.refund);
   return Transaction(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: purpose,
     occurredAt: occurredAt,

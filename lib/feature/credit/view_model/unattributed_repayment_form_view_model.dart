@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../shared/provider/book_providers.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -6,6 +7,7 @@ import '../../../app/provider.dart';
 import '../../../application/credit/credit_command_api.dart' as credit;
 import '../../../application/credit/credit_query_api.dart' as credit_query;
 import '../../../application/ledger/ledger_query_api.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/text/text_normalizer.dart';
 import '../../../domain/ledger/valobj/ledger_error_code.dart';
@@ -14,6 +16,7 @@ import '../../shared/provider/ledger_query_providers.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../provider/credit_account_query_providers.dart';
+import '../../shared/view_model/booking_rate_view_model.dart';
 
 part 'unattributed_repayment_form_view_model.g.dart';
 
@@ -22,6 +25,15 @@ final _logger = Logger('feature.credit.unattributed_repayment_form');
 @riverpod
 class UnattributedRepaymentFormViewModel
     extends _$UnattributedRepaymentFormViewModel {
+  BookingRateViewModelProvider _ratesFor(Currency currency) =>
+      bookingRateViewModelProvider(
+        scope: ('unattributed-repayment', accountId),
+        currency: currency,
+      );
+
+  BookingRateViewModelProvider get bookingRateProvider =>
+      _ratesFor(state.requireValue.currency);
+
   @override
   Future<UnattributedRepaymentFormState> build(String accountId) async {
     final overview = await ref.watch(
@@ -44,10 +56,12 @@ class UnattributedRepaymentFormViewModel
         repaymentSourceAccounts: repaymentSourceAccounts,
       );
     }
+    ref.watch(_ratesFor(overview.liabilityBalance.currency).notifier);
 
     final repaymentAccounts = _repaymentAccounts(
       repaymentSourceAccounts,
       accountId,
+      overview.liabilityBalance.currency,
     );
     return UnattributedRepaymentFormState.loaded(
       overview: overview,
@@ -75,13 +89,15 @@ class UnattributedRepaymentFormViewModel
     if (current == null || !current.isLoaded || current.overview == null) {
       return _invalidCommand('未归属还款表单尚未加载');
     }
-    final principal = _parsePositiveMoney(principalText);
+    final currency = current.currency;
+    final bookingRates = ref.read(bookingRateProvider).bookingRates;
+    final principal = _parsePositiveMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
-    final interest = _parseOptionalNonNegativeMoney(interestText);
+    final interest = _parseOptionalNonNegativeMoney(interestText, currency);
     if (interest == null) return _invalidCommand('请输入有效利息');
-    final fee = _parseOptionalNonNegativeMoney(feeText);
+    final fee = _parseOptionalNonNegativeMoney(feeText, currency);
     if (fee == null) return _invalidCommand('请输入有效手续费');
-    final discount = _parseOptionalNonNegativeMoney(discountText);
+    final discount = _parseOptionalNonNegativeMoney(discountText, currency);
     if (discount == null) return _invalidCommand('请输入有效优惠');
     final cashPaid = principal + interest + fee - discount;
     if (cashPaid.minorUnits <= 0) {
@@ -98,6 +114,9 @@ class UnattributedRepaymentFormViewModel
     );
     if (paidFromAccountId == null) {
       return _invalidCommand('请选择还款账户');
+    }
+    if (bookingRates == null) {
+      return _invalidCommand('请补充 ${currency.code} 入账汇率');
     }
 
     _update((state) => state.copyWith(submitting: true));
@@ -118,6 +137,7 @@ class UnattributedRepaymentFormViewModel
                     discount: discount,
                   ),
                   transactionInfo: credit.RepaymentTransactionInfo(
+                    bookingRates: bookingRates,
                     bookId:
                         (await ref
                                 .read(bookSelectionViewModelProvider.notifier)
@@ -263,8 +283,12 @@ class UnattributedRepaymentFormState {
     return _repaymentAccounts(
       repaymentSourceAccounts,
       overview?.creditAccount.accountId,
+      currency,
     );
   }
+
+  Currency get currency =>
+      overview?.liabilityBalance.currency ?? defaultInputCurrency;
 
   UnattributedRepaymentFormState copyWith({
     String? principalText,
@@ -294,8 +318,17 @@ class UnattributedRepaymentFormState {
   }
 }
 
-List<Account> _repaymentAccounts(List<Account> accounts, String? liabilityId) {
-  return accounts.where((account) => account.id != liabilityId).toList();
+List<Account> _repaymentAccounts(
+  List<Account> accounts,
+  String? liabilityId,
+  Currency currency,
+) {
+  return accounts
+      .where(
+        (account) =>
+            account.id != liabilityId && account.balance.currency == currency,
+      )
+      .toList();
 }
 
 String? _selectedId(String? id, List<Account> accounts) {
@@ -303,15 +336,15 @@ String? _selectedId(String? id, List<Account> accounts) {
   return accounts.isEmpty ? null : accounts.first.id;
 }
 
-Money? _parsePositiveMoney(String value) {
-  final money = Money.tryParse(value);
+Money? _parsePositiveMoney(String value, Currency currency) {
+  final money = Money.tryParse(value, currency: currency);
   return money != null && money.minorUnits > 0 ? money : null;
 }
 
-Money? _parseOptionalNonNegativeMoney(String value) {
+Money? _parseOptionalNonNegativeMoney(String value, Currency currency) {
   final trimmed = value.trim();
-  if (trimmed.isEmpty) return Money.zero();
-  final money = Money.tryParse(trimmed);
+  if (trimmed.isEmpty) return Money.zero(currency);
+  final money = Money.tryParse(trimmed, currency: currency);
   return money != null && money.minorUnits >= 0 ? money : null;
 }
 

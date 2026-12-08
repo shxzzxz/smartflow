@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../app/provider.dart';
@@ -33,12 +35,14 @@ class InstallmentProductsViewModel extends _$InstallmentProductsViewModel {
 
 class InstallmentProductEditState {
   const InstallmentProductEditState({
+    this.currency = defaultInputCurrency,
     required this.terms,
     this.name = '',
     this.saving = false,
   });
   final String name;
   final InstallmentTermsDraft terms;
+  final Currency currency;
   final bool saving;
 
   InstallmentProductEditState copyWith({
@@ -47,6 +51,7 @@ class InstallmentProductEditState {
     bool? saving,
   }) => InstallmentProductEditState(
     name: name ?? this.name,
+    currency: currency,
     terms: terms ?? this.terms,
     saving: saving ?? this.saving,
   );

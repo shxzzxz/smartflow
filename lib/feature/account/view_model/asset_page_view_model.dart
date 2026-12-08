@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../app/provider.dart';
 import '../../../application/analytics/analytics_query_api.dart';
+import '../../../core/money/money.dart';
 import '../../shared/provider/current_date_time_provider.dart';
 import '../../shared/provider/ledger_query_providers.dart';
 import '../../shared/view_model/action_guard.dart';
@@ -23,7 +24,10 @@ final _logger = Logger('feature.asset_view');
 @riverpod
 Stream<AssetViewStatistics> assetViewStatistics(Ref ref, AssetView view) => ref
     .watch(assetViewQueryServiceProvider)
-    .watchStatistics(view, ref.watch(currentDateTimeProvider));
+    .watchCurrentStatistics(
+      view,
+      quoteDate: ref.watch(currentDateTimeProvider),
+    );
 
 class AssetViewContentState {
   const AssetViewContentState({
@@ -32,6 +36,7 @@ class AssetViewContentState {
     required this.archivedAccounts,
     required this.statistics,
     required this.layout,
+    required this.sectionValuations,
   });
   final AssetView view;
   final List<AccountView> accounts;
@@ -39,6 +44,7 @@ class AssetViewContentState {
   final List<AccountView> archivedAccounts;
   final AssetViewStatistics statistics;
   final AssetViewLayoutPresentation layout;
+  final Map<String, Money?> sectionValuations;
 }
 
 @riverpod
@@ -56,20 +62,28 @@ AsyncValue<AssetViewContentState> assetViewContent(
   if (!accounts.hasValue || !archived.hasValue || !statistics.hasValue) {
     return const AsyncLoading();
   }
+  final layout = buildAssetViewLayout(view, accounts.requireValue, filter);
+  final values = statistics.requireValue;
   return AsyncData(
     AssetViewContentState(
       view: view,
       accounts: accounts.requireValue
           .where((account) => view.includesAccount(account.id))
           .toList(),
-      statistics: statistics.requireValue,
+      statistics: values,
       archivedAccounts: archived.requireValue
           .where(
             (account) =>
                 view.includesAccount(account.id) && filter.matches(account),
           )
           .toList(),
-      layout: buildAssetViewLayout(view, accounts.requireValue, filter),
+      layout: layout,
+      sectionValuations: Map.unmodifiable({
+        for (final section in layout.sections)
+          section.id: values.netValueForAccounts(
+            section.accounts.map((account) => account.id),
+          ),
+      }),
     ),
   );
 }

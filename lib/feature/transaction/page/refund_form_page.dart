@@ -1,8 +1,13 @@
+import '../../credit/widget/repayment_booking_rate_input.dart';
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
+import '../../shared/provider/booking_quote_provider.dart';
+import '../../shared/provider/ledger_query_providers.dart';
 import '../../../core/money/money_formatter.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
@@ -19,6 +24,36 @@ import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/transaction_form/refund/refund_form_view_model.dart';
 import '../../../widget/business/transaction/transaction_allocation_fields.dart';
 import '../../../design_system/widget/app_scaffold.dart';
+
+class _RefundQuoteRow extends ConsumerWidget {
+  const _RefundQuoteRow({required this.unit, required this.historicalId});
+  final Currency unit;
+  final String? historicalId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = historicalId;
+    final pair = '${unit.code}→${ref.read(ledgerBaseCurrencyProvider).code}';
+    final quote = id == null ? ref.watch(refundQuoteProvider(unit)) : null;
+    final historical = id == null
+        ? null
+        : ref.watch(transactionDetailProvider(id));
+    final rate = id == null
+        ? quote?.value?.rate
+        : historical?.value?.bookingRates.rates[unit];
+    final date = quote?.value?.originalDate;
+    return AppPlainValueRow(
+      label: id == null ? '退款参考汇率' : '历史入账汇率',
+      child: Text(
+        rate != null
+            ? '$pair $rate${date == null ? '' : ' · ${date.toIso8601String().split('T').first}'}'
+            : (quote?.isLoading ?? historical?.isLoading ?? false)
+            ? '获取中'
+            : '缺少 $pair 汇率',
+      ),
+    );
+  }
+}
 
 class RefundFormPage extends ConsumerWidget {
   const RefundFormPage({required String parentTransactionId, Key? key})
@@ -164,12 +199,19 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                   title: termination ? '终止信息' : '退款信息',
                   children: [
                     MoneyPlainFormRow(
+                      currency: state.currency,
                       label: termination ? '退还金额' : '退款金额',
                       controller: _amountController,
                       hintText: termination ? '可为 0，剩余部分将立即确认' : '请输入退款金额',
                       validator: termination
-                          ? validateOptionalNonNegativeMoneyText
-                          : validatePositiveMoneyText,
+                          ? (value) => validateOptionalNonNegativeMoneyText(
+                              value,
+                              currency: state.currency,
+                            )
+                          : (value) => validatePositiveMoneyText(
+                              value,
+                              currency: state.currency,
+                            ),
                     ),
                     DateTimePlainFormRow(
                       label: termination ? '终止时间' : '退款时间',
@@ -183,6 +225,36 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                         }
                       },
                     ),
+                    if (state.editing && state.amortizationPlanId == null)
+                      RepaymentBookingRateInput(
+                        provider: ref
+                            .read(provider.notifier)
+                            .bookingRateProvider,
+                        amountControllers: [_amountController],
+                      )
+                    else if (state.currency !=
+                            ref.read(ledgerBaseCurrencyProvider) &&
+                        state.installmentContractId == null)
+                      ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: _amountController,
+                        builder: (context, value, _) {
+                          if (termination &&
+                              (Money.tryParse(
+                                        value.text,
+                                        currency: state.currency,
+                                      )?.minorUnits ??
+                                      0) ==
+                                  0) {
+                            return const SizedBox.shrink();
+                          }
+                          return _RefundQuoteRow(
+                            unit: state.currency,
+                            historicalId: ref
+                                .read(provider.notifier)
+                                .historicalRefundId(state),
+                          );
+                        },
+                      ),
                     if (!termination)
                       NotePlainFormRow(controller: _noteController),
                   ],
@@ -209,7 +281,9 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                             style: context.appTextStyles.listSupporting,
                           )
                         : MoneyText(
-                            money: state.refundablePrincipal ?? Money.zero(),
+                            money:
+                                state.refundablePrincipal ??
+                                Money.zero(state.currency),
                             style: context.appTextStyles.formValue,
                           ),
                   ),
@@ -223,7 +297,12 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                   ValueListenableBuilder<TextEditingValue>(
                     valueListenable: _amountController,
                     builder: (context, value, _) {
-                      final amount = Money.tryParse(value.text) ?? Money.zero();
+                      final amount =
+                          Money.tryParse(
+                            value.text,
+                            currency: state.currency,
+                          ) ??
+                          Money.zero(state.currency);
                       return _AmountSummaryCard(
                         key: const ValueKey('refund-termination-confirmation'),
                         label: '终止确认',
@@ -257,7 +336,9 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _amountController,
       builder: (context, value, _) {
-        final amount = Money.tryParse(value.text);
+        final amount =
+            Money.tryParse(value.text, currency: state.currency) ??
+            Money.zero(state.currency);
         final fallbackCategoryId =
             state.availableCategoryAllocations.length == 1
             ? state.availableCategoryAllocations.single.accountId
@@ -269,6 +350,7 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
             allocations: state.categoryAllocations,
             fallbackAccountId: fallbackCategoryId,
             total: amount,
+            currency: state.currency,
           ),
           options: transactionAllocationOptionsForAccounts(
             state.categoryAccounts,
@@ -279,8 +361,10 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
               state.categoryAccounts,
             ),
             availableAllocations: state.availableCategoryAllocations,
+            currency: state.currency,
           ),
           onChanged: ref.read(provider.notifier).setCategoryAllocations,
+          currency: state.currency,
         );
       },
     );
@@ -293,7 +377,9 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _amountController,
       builder: (context, value, _) {
-        final amount = Money.tryParse(value.text);
+        final amount =
+            Money.tryParse(value.text, currency: state.currency) ??
+            Money.zero(state.currency);
         return TransactionInlineAllocationColumn(
           key: const ValueKey('refund-settlement-allocations'),
           title: '到账账户',
@@ -301,13 +387,14 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
             allocations: state.settlementAllocations,
             fallbackAccountId: state.refundToAccountId,
             total: amount,
+            currency: state.currency,
           ),
           options: transactionAllocationOptionsForAccounts(state.accounts),
           addLabel: '添加账户',
           expectedTotal: amount,
           maximumByAccountId: {
             ?state.installmentLiabilityAccountId:
-                state.refundablePrincipal ?? Money.zero(),
+                state.refundablePrincipal ?? Money.zero(state.currency),
           },
           onSelectOption: (context, selectedId, options) =>
               selectTransactionAllocationAccount(
@@ -317,6 +404,7 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                 options: options,
               ),
           onChanged: ref.read(provider.notifier).setSettlementAllocations,
+          allocationCurrency: state.currency,
         );
       },
     );
@@ -337,6 +425,7 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
 
   Future<void> _submit(RefundFormViewModelProvider provider) async {
     if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
     final outcome = await ref
         .read(provider.notifier)
         .submit(

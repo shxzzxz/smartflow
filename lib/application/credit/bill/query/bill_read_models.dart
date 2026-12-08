@@ -120,19 +120,25 @@ class BillItemReadModel {
   /// expected amount components.
   Money get remainingTotal {
     if (status == BillItemStatus.paid || status == BillItemStatus.overpaid) {
-      return Money.zero();
+      return Money.zero(expectedPrincipal.currency);
     }
     final remaining =
         remainingPrincipal.minorUnits +
         remainingInterest.minorUnits +
         remainingFee.minorUnits -
         allocated.discount.minorUnits;
-    return Money(minorUnits: remaining < 0 ? 0 : remaining);
+    return Money(
+      minorUnits: remaining < 0 ? 0 : remaining,
+      currency: expectedPrincipal.currency,
+    );
   }
 
   static Money _remaining(Money expected, Money allocated) {
     final remaining = expected.minorUnits - allocated.minorUnits;
-    return Money(minorUnits: remaining < 0 ? 0 : remaining);
+    return Money(
+      minorUnits: remaining < 0 ? 0 : remaining,
+      currency: expected.currency,
+    );
   }
 }
 

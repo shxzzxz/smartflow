@@ -31,6 +31,7 @@ class LedgerRecognitionRuleTargetQuery implements RecognitionRuleTargetQuery {
         RecognitionRuleTarget(
           id: account.id,
           kind: RecognitionRuleKind.account,
+          currency: account.balance.currency,
           path: [account.name],
           iconKey: account.iconKey,
           profileKey: account.profileKey,
@@ -51,6 +52,7 @@ class LedgerRecognitionRuleTargetQuery implements RecognitionRuleTargetQuery {
           RecognitionRuleTarget(
             id: root.account.id,
             kind: RecognitionRuleKind.category,
+            currency: root.account.balance.currency,
             direction: direction,
             path: [root.account.name],
             iconKey: root.account.iconKey,
@@ -61,6 +63,7 @@ class LedgerRecognitionRuleTargetQuery implements RecognitionRuleTargetQuery {
             RecognitionRuleTarget(
               id: child.id,
               kind: RecognitionRuleKind.category,
+              currency: child.balance.currency,
               direction: direction,
               path: [root.account.name, child.name],
               parentId: root.account.id,

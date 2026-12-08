@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -41,8 +42,9 @@ void main() {
       pickImage: () async =>
           PickedUserBusinessIcon(name: pickedName, bytes: await _pngBytes()),
     );
-    gateway = DriftBackupGateway(database);
+    gateway = DriftBackupGateway(database, baseCurrency: Currency.cny);
     service = BackupService(
+      baseCurrency: Currency.cny,
       gateway: gateway,
       transactionRunner: DriftTransactionRunner(database),
       assets: icons,
@@ -127,7 +129,16 @@ void main() {
           occurredAt: DateTime.utc(2026, 1, 1),
           postedAt: DateTime.utc(2026, 1, 1),
           primaryAmountMinor: 100,
+          baseAmountMinor: 100,
           sourceKind: SourceKind.manual,
+        ),
+      );
+      batch.insert(
+        database.transactionBookingRates,
+        TransactionBookingRatesCompanion.insert(
+          transactionId: 'transaction-1',
+          currencyCode: 'CNY',
+          rate: '1',
         ),
       );
       batch.insert(
@@ -138,6 +149,7 @@ void main() {
           accountId: 'cash',
           direction: EntryDirection.credit,
           amountMinor: 100,
+          baseAmountMinor: 100,
         ),
       );
       batch.insert(
@@ -253,6 +265,14 @@ void main() {
         BooksCompanion.insert(id: 'book-b', name: 'Beta'),
       ]);
       batch.insert(
+        database.transactionBookingRates,
+        TransactionBookingRatesCompanion.insert(
+          transactionId: 'transaction-1',
+          currencyCode: 'CNY',
+          rate: '1',
+        ),
+      );
+      batch.insert(
         database.transactions,
         TransactionsCompanion.insert(
           id: 'transaction-1',
@@ -261,6 +281,7 @@ void main() {
           occurredAt: DateTime.utc(2026, 1, 1),
           postedAt: DateTime.utc(2026, 1, 1),
           primaryAmountMinor: 100,
+          baseAmountMinor: 100,
           sourceKind: SourceKind.manual,
         ),
       );
@@ -302,6 +323,14 @@ void main() {
       );
       await database.batch((batch) {
         batch.insert(
+          database.transactionBookingRates,
+          TransactionBookingRatesCompanion.insert(
+            transactionId: 'recorded-transaction',
+            currencyCode: 'CNY',
+            rate: '1',
+          ),
+        );
+        batch.insert(
           database.transactions,
           TransactionsCompanion.insert(
             id: 'recorded-transaction',
@@ -310,6 +339,7 @@ void main() {
             occurredAt: DateTime.utc(2026, 1, 1),
             postedAt: DateTime.utc(2026, 1, 1),
             primaryAmountMinor: 100,
+            baseAmountMinor: 100,
             sourceKind: SourceKind.manual,
           ),
         );
@@ -321,6 +351,7 @@ void main() {
             accountId: 'recorded-account',
             direction: EntryDirection.debit,
             amountMinor: 100,
+            baseAmountMinor: 100,
           ),
         );
         batch.insert(
@@ -345,8 +376,12 @@ void main() {
       final package = await service.export();
       final target = createTestDatabase();
       addTearDown(target.close);
-      final targetGateway = DriftBackupGateway(target);
+      final targetGateway = DriftBackupGateway(
+        target,
+        baseCurrency: Currency.cny,
+      );
       final targetService = BackupService(
+        baseCurrency: Currency.cny,
         gateway: targetGateway,
         transactionRunner: DriftTransactionRunner(target),
       );
@@ -508,6 +543,7 @@ void main() {
         if (!controlled.release.isCompleted) controlled.release.complete();
       });
       final restoringService = BackupService(
+        baseCurrency: Currency.cny,
         gateway: gateway,
         transactionRunner: DriftTransactionRunner(database),
         assets: controlled,
@@ -586,6 +622,7 @@ void main() {
         );
         final runner = _FailingCommitRunner(database);
         final restoringService = BackupService(
+          baseCurrency: Currency.cny,
           gateway: gateway,
           transactionRunner: runner,
           assets: icons,

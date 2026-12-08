@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +37,11 @@ void main() {
       expect(loaded.shortfallKind, AdvanceShortfallKind.selfBorne);
       expect(viewModel.state.value?.status, AdvanceFormStatus.loaded);
 
-      var outcome = await viewModel.submit(amountText: '30', noteText: '');
+      var outcome = await viewModel.submit(
+        bookingRates: testBookingRates(),
+        amountText: '30',
+        noteText: '',
+      );
 
       expect(
         outcome,
@@ -51,7 +58,11 @@ void main() {
       );
 
       viewModel.setSelfBorne(false);
-      outcome = await viewModel.submit(amountText: '30', noteText: '');
+      outcome = await viewModel.submit(
+        bookingRates: testBookingRates(),
+        amountText: '30',
+        noteText: '',
+      );
 
       expect(
         outcome,
@@ -170,7 +181,7 @@ ProviderContainer _container(
     id: 'cash',
     name: '现金',
     type: AccountType.asset,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
   final receivable = Account(
     id: 'receivable',
@@ -178,17 +189,18 @@ ProviderContainer _container(
     type: AccountType.asset,
     subtype: AccountSubtype.receivable,
     profileKey: AccountProfileKind.reimbursement.key,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
   final food = Account(
     id: 'food',
     name: '餐饮',
     type: AccountType.expense,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
   final accounts = {cash.id: cash, receivable.id: receivable, food.id: food};
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider(
@@ -214,8 +226,12 @@ TransactionReadModel _advanceDetail({
   TransactionOwnership? ownership,
   int outstandingMinorUnits = 4000,
 }) {
-  final outstanding = Money(minorUnits: outstandingMinorUnits);
+  final outstanding = Money(
+    minorUnits: outstandingMinorUnits,
+    currency: Currency.cny,
+  );
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'advance',
     businessPurpose: BusinessPurpose.advance,
     occurredAt: DateTime(2026, 10, 23),
@@ -251,7 +267,7 @@ TransactionReadModel _advanceDetail({
       ),
     ],
     refundSummary: RefundSummary(
-      refundedTotal: Money.zero(),
+      refundedTotal: Money.zero(Currency.cny),
       originalCategoryAllocations: [
         AccountAmountAllocation(accountId: 'food', amount: outstanding),
       ],
@@ -259,9 +275,12 @@ TransactionReadModel _advanceDetail({
     ),
     advanceSummary: AdvanceSummary(
       advanceAmount: outstanding,
-      receivedAmount: Money(minorUnits: 0),
+      receivedAmount: Money(minorUnits: 0, currency: Currency.cny),
       outstanding: outstanding,
       isClosed: false,
+      refundedAmount: const Money(minorUnits: 0, currency: Currency.cny),
+      advanceRefundedAmount: const Money(minorUnits: 0, currency: Currency.cny),
+      gapAmount: const Money(minorUnits: 0, currency: Currency.cny),
     ),
   );
 }

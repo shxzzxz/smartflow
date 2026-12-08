@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:smartflow/application/insurance/attachment/port/insurance_attachment_storage.dart';
@@ -356,7 +357,7 @@ void main() {
       const plan = PremiumPlan(
         frequency: PremiumFrequency.annual,
         termCount: 20,
-        amount: Money(minorUnits: 120000),
+        amount: Money(minorUnits: 120000, currency: Currency.cny),
       );
       await commercialService.updatePremiumPlan(
         insuranceId: insuranceId,
@@ -412,7 +413,7 @@ void main() {
     );
     const plan = PremiumPlan(
       frequency: PremiumFrequency.annual,
-      amount: Money(minorUnits: 120000),
+      amount: Money(minorUnits: 120000, currency: Currency.cny),
     );
     await commercialService.updatePremiumPlan(
       insuranceId: insuranceId,
@@ -422,7 +423,7 @@ void main() {
       PremiumPlan(frequency: PremiumFrequency.annual, termCount: 0),
       PremiumPlan(
         frequency: PremiumFrequency.monthly,
-        amount: Money(minorUnits: -1),
+        amount: Money(minorUnits: -1, currency: Currency.cny),
       ),
     ]) {
       await expectLater(
@@ -467,7 +468,7 @@ void main() {
       _commercialCommand(
         [first],
         coverageAmount: CoverageAmount(
-          amount: const Money(minorUnits: 10000000),
+          amount: const Money(minorUnits: 10000000, currency: Currency.cny),
         ),
       ),
     );
@@ -475,7 +476,7 @@ void main() {
       _commercialCommand(
         [first, second],
         coverageAmount: CoverageAmount(
-          amount: const Money(minorUnits: 20000000),
+          amount: const Money(minorUnits: 20000000, currency: Currency.jpy),
         ),
       ),
     );
@@ -487,7 +488,7 @@ void main() {
           endDate: DateTime(2025, 12, 31),
         ),
         coverageAmount: CoverageAmount(
-          amount: const Money(minorUnits: 99999999),
+          amount: const Money(minorUnits: 99999999, currency: Currency.cny),
         ),
       ),
     );
@@ -505,13 +506,16 @@ void main() {
 
     expect(overview.activePolicyCount, 3);
     expect(overview.coveredMemberCount, 3);
-    expect(overview.coverageAmountTotal, const Money(minorUnits: 50000000));
+    expect(overview.coverageAmountsByCurrency, const {
+      Currency.cny: Money(minorUnits: 10000000, currency: Currency.cny),
+      Currency.jpy: Money(minorUnits: 40000000, currency: Currency.jpy),
+    });
     final firstCoverage = await queryService.memberCoverage(first);
     expect(firstCoverage!.activeCommercialInsuranceCount, 2);
-    expect(
-      firstCoverage.activeCoverageAmountTotal,
-      const Money(minorUnits: 30000000),
-    );
+    expect(firstCoverage.activeCoverageAmountsByCurrency, const {
+      Currency.cny: Money(minorUnits: 10000000, currency: Currency.cny),
+      Currency.jpy: Money(minorUnits: 20000000, currency: Currency.jpy),
+    });
     expect(
       overview.commercialInsurances.map((item) => item.status),
       containsAll([
@@ -593,8 +597,8 @@ void main() {
     final contribution = SocialContributionRecord(
       year: 2026,
       month: 1,
-      contributionBase: Money(minorUnits: 800000),
-      contributionAmount: Money(minorUnits: 160000),
+      contributionBase: Money(minorUnits: 800000, currency: Currency.cny),
+      contributionAmount: Money(minorUnits: 160000, currency: Currency.cny),
       note: '正常缴费',
     );
     final id = await socialService.save(
@@ -638,8 +642,8 @@ void main() {
       final contribution = SocialContributionRecord(
         year: 2026,
         month: 1,
-        contributionBase: Money(minorUnits: 800000),
-        contributionAmount: Money(minorUnits: 160000),
+        contributionBase: Money(minorUnits: 800000, currency: Currency.cny),
+        contributionAmount: Money(minorUnits: 160000, currency: Currency.cny),
       );
       final medicalId = await socialService.save(
         SaveSocialInsuranceCommand(

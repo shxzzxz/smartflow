@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../helper/seed_currency_account.dart';
+import '../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_command_api.dart' as credit;
 import 'package:smartflow/application/credit/credit_query_api.dart'
@@ -131,7 +134,7 @@ void main() {
       expect(detail.repayments.single.displayTime, DateTime(2026, 6, 21));
       expect(
         detail.repayments.single.allocated.principal,
-        const Money(minorUnits: 1000),
+        const Money(minorUnits: 1000, currency: Currency.cny),
       );
       expect(detail.repayments.single.paidFromAccountId, isNull);
     },
@@ -164,7 +167,10 @@ void main() {
 
       final detail = await fixture.query.findBillDetail('bill-1');
 
-      expect(detail!.summary.expectedPrincipal, const Money(minorUnits: 1000));
+      expect(
+        detail!.summary.expectedPrincipal,
+        const Money(minorUnits: 1000, currency: Currency.cny),
+      );
       expect(detail.summary.status, credit.BillStatus.billed);
     },
   );
@@ -214,6 +220,7 @@ class _Fixture {
         credit.CreditLiabilityAccountKind.credit,
     Set<int> settledPeriods = const {},
   }) async {
+    await seedCurrencyAccount(database, 'credit-1');
     final isCredit = kind == credit.CreditLiabilityAccountKind.credit;
     await creditAccounts.insert(
       CreditLiabilityAccountDraft(
@@ -238,6 +245,7 @@ class _Fixture {
               ? credit.BillStatus.settled
               : credit.BillStatus.billed,
           items: const [],
+          currency: Currency.cny,
         ),
       );
       await bills.replaceBillItems(id, [
@@ -255,9 +263,12 @@ class _Fixture {
               ? DateTime(period.year, period.month, 4)
               : null,
           repaymentDate: DateTime(period.year, period.month, 25),
-          expectedPrincipal: const Money(minorUnits: 1000),
-          expectedInterest: Money.zero(),
-          expectedFee: Money.zero(),
+          expectedPrincipal: const Money(
+            minorUnits: 1000,
+            currency: Currency.cny,
+          ),
+          expectedInterest: Money.zero(Currency.cny),
+          expectedFee: Money.zero(Currency.cny),
           status: settled
               ? credit.BillItemStatus.paid
               : credit.BillItemStatus.pending,
@@ -269,6 +280,7 @@ class _Fixture {
   }
 
   Future<void> seedBill() async {
+    await seedCurrencyAccount(database, 'credit-1');
     await bills.saveBill(
       Bill(
         id: 'bill-1',
@@ -276,6 +288,7 @@ class _Fixture {
         period: credit.BillPeriod.fromInt(202606),
         status: credit.BillStatus.billed,
         items: const [],
+        currency: Currency.cny,
       ),
     );
     await bills.replaceBillItems('bill-1', [
@@ -284,9 +297,12 @@ class _Fixture {
         billId: 'bill-1',
         itemType: credit.BillItemType.consumption,
         repaymentDate: DateTime(2026, 6, 25),
-        expectedPrincipal: const Money(minorUnits: 1000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
+        expectedPrincipal: const Money(
+          minorUnits: 1000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
         status: credit.BillItemStatus.pending,
       ),
     ]);
@@ -307,10 +323,10 @@ class _Fixture {
             repaymentId: 'repayment-1',
             billItemId: 'bill-item-1',
             allocated: credit.RepaymentAmountBreakdown(
-              principal: const Money(minorUnits: 1000),
-              interest: Money.zero(),
-              fee: Money.zero(),
-              discount: Money.zero(),
+              principal: const Money(minorUnits: 1000, currency: Currency.cny),
+              interest: Money.zero(Currency.cny),
+              fee: Money.zero(Currency.cny),
+              discount: Money.zero(Currency.cny),
             ),
           ),
         ],
@@ -319,14 +335,15 @@ class _Fixture {
   }
 
   Future<void> seedInstallmentBill() async {
+    await seedCurrencyAccount(database, 'credit-1');
     final schedule = InstallmentSchedule(
       id: 'schedule-1',
       contractId: 'contract-1',
       periodNo: 3,
       expectedRepaymentDate: DateTime(2026, 6, 25),
-      expectedPrincipal: const Money(minorUnits: 1000),
-      expectedInterest: Money.zero(),
-      expectedFee: Money.zero(),
+      expectedPrincipal: const Money(minorUnits: 1000, currency: Currency.cny),
+      expectedInterest: Money.zero(Currency.cny),
+      expectedFee: Money.zero(Currency.cny),
       status: credit.InstallmentScheduleStatus.pending,
       createdAt: DateTime(2026, 1, 1),
     );
@@ -336,7 +353,7 @@ class _Fixture {
         name: '借呗',
         liabilityAccountId: 'credit-1',
         installmentType: credit.InstallmentType.disbursement,
-        principal: const Money(minorUnits: 3000),
+        principal: const Money(minorUnits: 3000, currency: Currency.cny),
         borrowingDate: DateTime(2026, 1, 1),
         status: credit.InstallmentContractStatus.active,
         createdAt: DateTime(2026, 1, 1),
@@ -348,6 +365,7 @@ class _Fixture {
           method: credit.InstallmentRepaymentMethod.equalPrincipal,
           accrual: credit.InterestAccrualMethod.monthly,
           feeMinor: 0,
+          currency: Currency.cny,
         ),
         schedules: [schedule],
       ),
@@ -359,6 +377,7 @@ class _Fixture {
         period: credit.BillPeriod.fromInt(202606),
         status: credit.BillStatus.billed,
         items: const [],
+        currency: Currency.cny,
       ),
     );
     await bills.replaceBillItems('bill-1', [
@@ -367,9 +386,12 @@ class _Fixture {
         billId: 'bill-1',
         itemType: credit.BillItemType.installment,
         repaymentDate: DateTime(2026, 6, 25),
-        expectedPrincipal: const Money(minorUnits: 1000),
-        expectedInterest: Money.zero(),
-        expectedFee: Money.zero(),
+        expectedPrincipal: const Money(
+          minorUnits: 1000,
+          currency: Currency.cny,
+        ),
+        expectedInterest: Money.zero(Currency.cny),
+        expectedFee: Money.zero(Currency.cny),
         status: credit.BillItemStatus.pending,
         contractId: 'contract-1',
         scheduleId: 'schedule-1',
@@ -382,10 +404,11 @@ class _Fixture {
 
 ledger.TransactionReadModel _transactionDetail() {
   final transaction = ledger.Transaction(
+    bookingRates: testBookingRates(),
     id: 'tx-root',
     businessPurpose: ledger.BusinessPurpose.debtRepayment,
     occurredAt: DateTime(2026, 6, 20),
-    primaryAmount: const Money(minorUnits: 1000),
+    primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
     isExcludedFromStats: false,
     isExcludedFromBudget: false,
     sourceKind: ledger.SourceKind.manual,
@@ -400,7 +423,7 @@ ledger.TransactionReadModel _transactionDetail() {
         lineNo: 1,
         role: ledger.TransactionRole.liability,
         accountId: 'credit-1',
-        amount: Money(minorUnits: 1000),
+        amount: Money(minorUnits: 1000, currency: Currency.cny),
       ),
       ledger.TransactionLine(
         id: 'line-2',
@@ -408,7 +431,7 @@ ledger.TransactionReadModel _transactionDetail() {
         lineNo: 2,
         role: ledger.TransactionRole.settlementOut,
         accountId: 'cash-1',
-        amount: Money(minorUnits: 1000),
+        amount: Money(minorUnits: 1000, currency: Currency.cny),
       ),
     ],
   );

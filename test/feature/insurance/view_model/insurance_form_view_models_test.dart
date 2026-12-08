@@ -9,6 +9,8 @@ import 'package:smartflow/feature/insurance/view_model/commercial_insurance_form
 import 'package:smartflow/feature/insurance/view_model/insured_person_form_view_model.dart';
 import 'package:smartflow/feature/insurance/view_model/social_insurance_form_view_model.dart';
 
+import '../../../helper/ledger_configuration_override.dart';
+
 void main() {
   test(
     'form view models retain edits when the query source refreshes',
@@ -26,6 +28,7 @@ void main() {
       );
       final container = ProviderContainer(
         overrides: [
+          testLedgerConfigurationOverride(),
           insuranceCoverageQueryServiceProvider.overrideWith(
             (ref) => ref.watch(querySource),
           ),

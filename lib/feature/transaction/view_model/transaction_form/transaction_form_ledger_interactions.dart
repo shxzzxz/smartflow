@@ -14,6 +14,8 @@ extension LedgerTransactionFormInteractions on TransactionFormViewModel {
         entryMode: TransactionEntryMode.normal,
         categoryAllocations: const [],
         settlementAllocations: const [],
+        transferOutgoing: const [],
+        transferIncoming: const [],
         advanceReceivableAccountId: null,
         advanceScenario: AdvanceScenario.reimbursement,
         expenseScene: TransactionExpenseScene.ordinary,
@@ -35,6 +37,23 @@ extension LedgerTransactionFormInteractions on TransactionFormViewModel {
 
   void setOccurredAt(DateTime value) {
     _update((current) => current.copyWith(occurredAt: value));
+  }
+
+  void setTransferSplit(
+    List<AccountAmountAllocation> rows, {
+    required bool incoming,
+  }) {
+    _update(
+      (state) => incoming
+          ? state.copyWith(
+              transferIncoming: rows,
+              toAccountId: rows.firstOrNull?.accountId ?? state.toAccountId,
+            )
+          : state.copyWith(
+              transferOutgoing: rows,
+              fromAccountId: rows.firstOrNull?.accountId ?? state.fromAccountId,
+            ),
+    );
   }
 
   Future<void> setExpenseCategory({
@@ -122,6 +141,12 @@ extension LedgerTransactionFormInteractions on TransactionFormViewModel {
   void setToAccountId(String? value) {
     _defaultAccountRequestRevision += 1;
     _update((current) => current.copyWith(toAccountId: value));
+  }
+
+  void swapTransferAccounts({required String fromId, required String toId}) {
+    _update(
+      (current) => current.copyWith(fromAccountId: toId, toAccountId: fromId),
+    );
   }
 
   void setRelationScene(TransactionRelationScene value) {

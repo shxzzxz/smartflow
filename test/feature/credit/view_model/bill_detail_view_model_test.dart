@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -166,10 +167,10 @@ BillDetailReadModel _detail(int amount) => BillDetailReadModel(
     accountId: 'card',
     period: BillPeriod.fromInt(202506),
     status: BillStatus.billed,
-    expectedPrincipal: Money(minorUnits: amount),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
-    pendingPrincipal: Money(minorUnits: amount),
+    expectedPrincipal: Money(minorUnits: amount, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
+    pendingPrincipal: Money(minorUnits: amount, currency: Currency.cny),
     itemCount: 1,
     overdueItemCount: 1,
   ),
@@ -181,10 +182,15 @@ BillDetailReadModel _detail(int amount) => BillDetailReadModel(
       repaymentDate: DateTime(2025, 6, 25),
       startInclusive: DateTime(2025, 5, 5),
       endInclusive: DateTime(2025, 6, 4),
-      expectedPrincipal: Money(minorUnits: amount),
-      expectedInterest: Money.zero(),
-      expectedFee: Money.zero(),
-      allocated: RepaymentAmountDto.zero,
+      expectedPrincipal: Money(minorUnits: amount, currency: Currency.cny),
+      expectedInterest: Money.zero(Currency.cny),
+      expectedFee: Money.zero(Currency.cny),
+      allocated: const RepaymentAmountDto(
+        principal: Money(minorUnits: 0, currency: Currency.cny),
+        interest: Money(minorUnits: 0, currency: Currency.cny),
+        fee: Money(minorUnits: 0, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
+      ),
       isOverdue: true,
     ),
   ],

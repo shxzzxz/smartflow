@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../helper/booking_context_fixtures.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +22,7 @@ void main() {
       key: AdvanceBusinessActivitySummary(
         scenario: AdvanceScenario.reimbursement,
         trackingMode: AdvanceTrackingMode.itemized,
-        outstanding: const Money(minorUnits: 900),
+        outstanding: const Money(minorUnits: 900, currency: Currency.cny),
         isClosed: false,
       ),
     };
@@ -58,13 +60,13 @@ void main() {
     expect(
       (pages.last.items.single.summary as AdvanceBusinessActivitySummary)
           .outstanding,
-      const Money(minorUnits: 900),
+      const Money(minorUnits: 900, currency: Currency.cny),
     );
 
     summaries[key] = AdvanceBusinessActivitySummary(
       scenario: AdvanceScenario.reimbursement,
       trackingMode: AdvanceTrackingMode.itemized,
-      outstanding: const Money(minorUnits: 700),
+      outstanding: const Money(minorUnits: 700, currency: Currency.cny),
       isClosed: false,
     );
     changes.controller.add(null);
@@ -74,7 +76,7 @@ void main() {
     expect(
       (pages.last.items.single.summary as AdvanceBusinessActivitySummary)
           .outstanding,
-      const Money(minorUnits: 700),
+      const Money(minorUnits: 700, currency: Currency.cny),
     );
   });
 
@@ -426,7 +428,7 @@ void main() {
       expect(
         (events.last.values.single.summary as AdvanceBusinessActivitySummary)
             .outstanding,
-        const Money(minorUnits: 900),
+        const Money(minorUnits: 900, currency: Currency.cny),
       );
 
       source.emit(
@@ -437,7 +439,7 @@ void main() {
         AdvanceBusinessActivitySummary(
           scenario: AdvanceScenario.reimbursement,
           trackingMode: AdvanceTrackingMode.itemized,
-          outstanding: const Money(minorUnits: 700),
+          outstanding: const Money(minorUnits: 700, currency: Currency.cny),
           isClosed: false,
         ),
       );
@@ -447,7 +449,7 @@ void main() {
       expect(
         (events.last.values.single.summary as AdvanceBusinessActivitySummary)
             .outstanding,
-        const Money(minorUnits: 700),
+        const Money(minorUnits: 700, currency: Currency.cny),
       );
     },
   );
@@ -483,7 +485,7 @@ void main() {
       expect(
         (events.last.values.single.summary as AdvanceBusinessActivitySummary)
             .outstanding,
-        const Money(minorUnits: 900),
+        const Money(minorUnits: 900, currency: Currency.cny),
       );
 
       source.emit(
@@ -491,7 +493,7 @@ void main() {
         AdvanceBusinessActivitySummary(
           scenario: AdvanceScenario.reimbursement,
           trackingMode: AdvanceTrackingMode.itemized,
-          outstanding: const Money(minorUnits: 700),
+          outstanding: const Money(minorUnits: 700, currency: Currency.cny),
           isClosed: false,
         ),
       );
@@ -502,7 +504,7 @@ void main() {
       expect(
         (events.last.values.single.summary as AdvanceBusinessActivitySummary)
             .outstanding,
-        const Money(minorUnits: 700),
+        const Money(minorUnits: 700, currency: Currency.cny),
       );
     },
   );
@@ -541,7 +543,7 @@ final class _WatchingSource implements BusinessActivitySource {
     : _summary = AdvanceBusinessActivitySummary(
         scenario: AdvanceScenario.reimbursement,
         trackingMode: AdvanceTrackingMode.itemized,
-        outstanding: const Money(minorUnits: 900),
+        outstanding: const Money(minorUnits: 900, currency: Currency.cny),
         isClosed: false,
       );
 
@@ -688,11 +690,12 @@ TransactionReadModel _transaction({
   TransactionOwnership? ownership,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     parentTransactionId: parentTransactionId,
     businessPurpose: BusinessPurpose.dailyExpense,
     occurredAt: occurredAt,
-    primaryAmount: Money(minorUnits: 100),
+    primaryAmount: Money(minorUnits: 100, currency: Currency.cny),
     ownership: ownership,
     isExcludedFromStats: false,
     isExcludedFromBudget: false,

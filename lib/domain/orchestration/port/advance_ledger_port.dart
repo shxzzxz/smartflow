@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/ledger/entity/transaction_group.dart';
@@ -7,6 +8,7 @@ import 'package:smartflow/domain/ledger/valobj/transaction_ownership.dart';
 
 abstract interface class AdvanceLedgerPort {
   Future<String> postExpense({
+    required BookingRates bookingRates,
     String? bookId,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -22,6 +24,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> postAdvance({
+    required BookingRates bookingRates,
     String? bookId,
     required Money amount,
     required Money advanceAmount,
@@ -41,6 +44,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> postAdvanceCollection({
+    required BookingRates bookingRates,
     String? bookId,
     required Money amount,
     required String advanceTransactionId,
@@ -54,6 +58,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> postAdvanceSettlement({
+    required BookingRates bookingRates,
     String? bookId,
     required Money actualReceivedAmount,
     required String advanceTransactionId,
@@ -69,6 +74,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> rewriteAdvance({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required Money advanceAmount,
@@ -88,6 +94,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> rewriteExpense({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -103,6 +110,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> postRefund({
+    required BookingRates bookingRates,
     String? bookId,
     required String parentTransactionId,
     required Money amount,
@@ -116,6 +124,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> rewriteRefund({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
@@ -127,6 +136,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> rewriteAdvanceCollection({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required String receivableAccountId,
@@ -138,6 +148,7 @@ abstract interface class AdvanceLedgerPort {
   });
 
   Future<String> rewriteAdvanceSettlement({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money actualReceivedAmount,
     required String receivableAccountId,

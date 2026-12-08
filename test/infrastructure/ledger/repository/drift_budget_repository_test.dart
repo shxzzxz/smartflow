@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/budget/query/budget_query_service.dart';
@@ -15,14 +16,17 @@ void main() {
   test('persists total and category budgets with month-local order', () async {
     final database = createTestDatabase();
     addTearDown(database.close);
-    final repository = DriftBudgetRepository(database);
+    final repository = DriftBudgetRepository(
+      database,
+      baseCurrency: Currency.usd,
+    );
     final month = MonthKey(year: 2026, month: 8);
 
     await repository.save(
       Budget(
         id: 'total',
         month: month,
-        amount: const Money(minorUnits: 200000),
+        amount: const Money(minorUnits: 200000, currency: Currency.usd),
         sortOrder: 0,
       ),
     );
@@ -31,7 +35,7 @@ void main() {
         id: 'food',
         month: month,
         categoryId: 'food-category',
-        amount: const Money(minorUnits: 100000),
+        amount: const Money(minorUnits: 100000, currency: Currency.usd),
         sortOrder: 1,
       ),
     );
@@ -39,8 +43,16 @@ void main() {
     final saved = await repository.findByMonth(month);
     expect(saved.map((item) => item.id), ['total', 'food']);
     expect(
+      saved.map((item) => item.amount.currency),
+      everyElement(Currency.usd),
+    );
+    expect(
+      (await repository.findById('food'))?.amount,
+      const Money(minorUnits: 100000, currency: Currency.usd),
+    );
+    expect(
       (await repository.findByMonthAndCategory(month, null))?.amount,
-      const Money(minorUnits: 200000),
+      const Money(minorUnits: 200000, currency: Currency.usd),
     );
   });
 
@@ -109,10 +121,9 @@ void main() {
         excludedFromBudget: true,
       );
 
-      final snapshot =
-          await DriftBudgetQuerySource(
-            database,
-          ).watchMonth(MonthKey(year: 2026, month: 8)).first;
+      final snapshot = await DriftBudgetQuerySource(
+        database,
+      ).watchMonth(MonthKey(year: 2026, month: 8)).first;
 
       expect(snapshot.budgets, hasLength(2));
       expect(
@@ -208,6 +219,8 @@ void main() {
 
       final report = await BudgetQueryServiceImpl(
         source,
+
+        baseCurrency: Currency.cny,
       ).watchMonthlyReport(MonthKey(year: 2026, month: 8)).first;
       expect(report.totalBudget?.spent.minorUnits, 1234);
       final group = report.categoryGroups.single;
@@ -237,6 +250,7 @@ Future<void> _insertExpense(
           occurredAt: effectiveOccurredAt,
           postedAt: effectiveOccurredAt,
           primaryAmountMinor: amount,
+          baseAmountMinor: amount,
           isExcludedFromStats: Value(excludedFromStats),
           isExcludedFromBudget: Value(excludedFromBudget),
           sourceKind: SourceKind.manual,
@@ -250,6 +264,7 @@ Future<void> _insertExpense(
         accountId: 'lunch',
         direction: EntryDirection.debit,
         amountMinor: amount,
+        baseAmountMinor: amount,
       ),
       EntriesCompanion.insert(
         id: '$id-cash',
@@ -257,6 +272,7 @@ Future<void> _insertExpense(
         accountId: 'cash',
         direction: EntryDirection.credit,
         amountMinor: amount,
+        baseAmountMinor: amount,
       ),
     ]);
   });
@@ -279,6 +295,7 @@ Future<void> _insertDebtRepayment(
           occurredAt: occurredAt,
           postedAt: occurredAt,
           primaryAmountMinor: principal + interest,
+          baseAmountMinor: principal + interest,
           sourceKind: SourceKind.manual,
         ),
       );
@@ -290,6 +307,7 @@ Future<void> _insertDebtRepayment(
         accountId: 'test-loan',
         direction: EntryDirection.debit,
         amountMinor: principal,
+        baseAmountMinor: principal,
       ),
       EntriesCompanion.insert(
         id: '$id-interest',
@@ -297,6 +315,7 @@ Future<void> _insertDebtRepayment(
         accountId: interestAccountId,
         direction: EntryDirection.debit,
         amountMinor: interest,
+        baseAmountMinor: interest,
       ),
       EntriesCompanion.insert(
         id: '$id-cash',
@@ -304,6 +323,7 @@ Future<void> _insertDebtRepayment(
         accountId: 'test-cash',
         direction: EntryDirection.credit,
         amountMinor: principal + interest,
+        baseAmountMinor: principal + interest,
       ),
     ]);
   });

@@ -40,6 +40,8 @@ class CommercialInsurances extends Table {
       dateTime().named('created_at').withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt =>
       dateTime().named('updated_at').withDefault(currentDateAndTime)();
+  TextColumn get coverageCurrencyCode => text().nullable()();
+  TextColumn get premiumCurrencyCode => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -53,6 +55,8 @@ class CommercialInsurances extends Table {
     'CHECK (lifetime = 0 OR coverage_end_date IS NULL)',
     'CHECK (coverage_amount_minor IS NULL OR coverage_amount_minor >= 0)',
     'CHECK (premium_amount_minor IS NULL OR premium_amount_minor >= 0)',
+    'CHECK ((coverage_amount_minor IS NULL) = (coverage_currency_code IS NULL))',
+    'CHECK ((premium_amount_minor IS NULL) = (premium_currency_code IS NULL))',
     'CHECK (premium_term_count IS NULL OR premium_term_count > 0)',
   ];
 }

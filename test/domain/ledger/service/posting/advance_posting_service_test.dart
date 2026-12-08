@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:test/test.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -26,7 +27,7 @@ void main() {
       () => fixture.service.postCollection(
         singleAdvanceCollectionInstruction(
           advanceTransactionId: fixture.advance.id,
-          amount: Money.parse('40.01'),
+          amount: Money.parse('40.01', currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'cash',
           occurredAt: DateTime(2026, 7, 3),
@@ -37,12 +38,14 @@ void main() {
   });
 
   test('close settles only the outstanding left after refunds', () async {
-    final fixture = _Fixture(refundAmount: Money.parse('20.00'));
+    final fixture = _Fixture(
+      refundAmount: Money.parse('20.00', currency: Currency.cny),
+    );
 
     final result = await fixture.service.settle(
       singleAdvanceSettlementInstruction(
         advanceTransactionId: fixture.advance.id,
-        actualReceivedAmount: Money.parse('80.00'),
+        actualReceivedAmount: Money.parse('80.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'cash',
         occurredAt: DateTime(2026, 7, 3),
@@ -53,7 +56,7 @@ void main() {
       result.transaction.lines
           .singleWhere((detail) => detail.role == TransactionRole.receivable)
           .amount,
-      Money.parse('80.00'),
+      Money.parse('80.00', currency: Currency.cny),
     );
     expect(
       result.transaction.lines.where(
@@ -71,7 +74,7 @@ void main() {
                 entry.direction == EntryDirection.credit,
           )
           .amount,
-      Money.parse('80.00'),
+      Money.parse('80.00', currency: Currency.cny),
     );
   });
 
@@ -82,7 +85,7 @@ void main() {
       () => fixture.service.settle(
         singleAdvanceSettlementInstruction(
           advanceTransactionId: fixture.advance.id,
-          actualReceivedAmount: Money.parse('20.00'),
+          actualReceivedAmount: Money.parse('20.00', currency: Currency.cny),
           receivableAccountId: 'receivable',
           receiveAccountId: 'cash',
           occurredAt: DateTime(2026, 7, 3),
@@ -98,13 +101,13 @@ void main() {
     final result = await fixture.service.settle(
       singleAdvanceSettlementInstruction(
         advanceTransactionId: fixture.advance.id,
-        actualReceivedAmount: Money.parse('20.00'),
+        actualReceivedAmount: Money.parse('20.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'cash',
         occurredAt: DateTime(2026, 7, 3),
         gapExpenseAllocations: singleAllocation(
           accountId: 'travel',
-          amount: Money.parse('20.00'),
+          amount: Money.parse('20.00', currency: Currency.cny),
         ),
       ),
     );
@@ -113,7 +116,7 @@ void main() {
       result.transaction.lines
           .singleWhere((line) => line.role == TransactionRole.advanceSelfBorne)
           .amount,
-      Money.parse('20.00'),
+      Money.parse('20.00', currency: Currency.cny),
     );
   });
 
@@ -123,7 +126,7 @@ void main() {
     final result = await fixture.service.settle(
       singleAdvanceSettlementInstruction(
         advanceTransactionId: fixture.advance.id,
-        actualReceivedAmount: Money.parse('20.00'),
+        actualReceivedAmount: Money.parse('20.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'cash',
         occurredAt: DateTime(2026, 7, 3),
@@ -135,7 +138,7 @@ void main() {
       (line) => line.role == TransactionRole.advanceBadDebtExpense,
     );
     expect(line.accountId, isNull);
-    expect(line.amount, Money.parse('20.00'));
+    expect(line.amount, Money.parse('20.00', currency: Currency.cny));
     expect(
       result.transaction.entries
           .singleWhere(
@@ -144,7 +147,7 @@ void main() {
                 entry.direction == EntryDirection.debit,
           )
           .amount,
-      Money.parse('20.00'),
+      Money.parse('20.00', currency: Currency.cny),
     );
   });
 
@@ -154,13 +157,13 @@ void main() {
     final result = await fixture.service.settle(
       singleAdvanceSettlementInstruction(
         advanceTransactionId: fixture.advance.id,
-        actualReceivedAmount: Money.parse('20.00'),
+        actualReceivedAmount: Money.parse('20.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'cash',
         occurredAt: DateTime(2026, 7, 3),
         gapExpenseAllocations: singleAllocation(
           accountId: 'other-expense',
-          amount: Money.parse('20.00'),
+          amount: Money.parse('20.00', currency: Currency.cny),
         ),
       ),
     );
@@ -180,7 +183,7 @@ void main() {
       () => fixture.service.postCollection(
         singleAdvanceCollectionInstruction(
           advanceTransactionId: fixture.advance.id,
-          amount: Money.parse('20.00'),
+          amount: Money.parse('20.00', currency: Currency.cny),
           receivableAccountId: 'other-receivable',
           receiveAccountId: 'cash',
           occurredAt: DateTime(2026, 7, 3),
@@ -199,13 +202,13 @@ void main() {
         () => fixture.service.settle(
           singleAdvanceSettlementInstruction(
             advanceTransactionId: fixture.advance.id,
-            actualReceivedAmount: Money.parse('20.00'),
+            actualReceivedAmount: Money.parse('20.00', currency: Currency.cny),
             receivableAccountId: 'receivable',
             receiveAccountId: 'cash',
             occurredAt: DateTime(2026, 7, 3),
             gapExpenseAllocations: singleAllocation(
               accountId: 'travel',
-              amount: Money.parse('101.00'),
+              amount: Money.parse('101.00', currency: Currency.cny),
             ),
           ),
         ),
@@ -219,7 +222,7 @@ class _Fixture {
   _Fixture({Money? refundAmount}) {
     advance = engine.createAdvance(
       singleAdvanceInstruction(
-        amount: Money.parse('100.00'),
+        amount: Money.parse('100.00', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'cash',
         expenseAccountId: 'travel',
@@ -229,7 +232,7 @@ class _Fixture {
     final refund = engine.createRefund(
       instruction: singleRefundInstruction(
         parentTransactionId: advance.id,
-        amount: refundAmount ?? Money.parse('60.00'),
+        amount: refundAmount ?? Money.parse('60.00', currency: Currency.cny),
         refundToAccountId: 'cash',
         occurredAt: DateTime(2026, 7, 2),
       ),
@@ -281,7 +284,7 @@ Account _account(String id, AccountType type, {AccountSubtype? subtype}) {
     name: id,
     type: type,
     subtype: subtype,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }
 

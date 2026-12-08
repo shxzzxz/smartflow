@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,7 +23,10 @@ void main() {
         contract: _contract(),
         schedules: [
           _schedule(1, status: InstallmentScheduleStatus.paid),
-          _schedule(2, principal: const Money(minorUnits: 6000)),
+          _schedule(
+            2,
+            principal: const Money(minorUnits: 6000, currency: Currency.cny),
+          ),
         ],
         activities: [_repaymentActivity(), _refundReductionActivity()],
       );
@@ -328,6 +333,7 @@ ProviderContainer _container({
   final planService = service?.planService ?? _FakeInstallmentPlanAppService();
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       accountsForSelectionPurposeProvider.overrideWith(
@@ -338,7 +344,7 @@ ProviderContainer _container({
                     id: 'cash',
                     name: '现金',
                     type: AccountType.asset,
-                    balance: Money.zero(),
+                    balance: Money.zero(Currency.cny),
                   ),
                 ]
               : const <Account>[],
@@ -392,19 +398,19 @@ InstallmentDTO _contract({
         type == InstallmentType.disbursement && sourceRefId != null
         ? 'cash'
         : null,
-    principal: const Money(minorUnits: 10000),
+    principal: const Money(minorUnits: 10000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 1, 1),
     repaymentProgress: const InstallmentRepaymentProgressDTO(
       completedPeriodCount: 1,
       totalPeriodCount: 2,
-      remainingPrincipal: Money(minorUnits: 6000),
+      remainingPrincipal: Money(minorUnits: 6000, currency: Currency.cny),
       repaid: RepaymentAmountBreakdown(
-        principal: Money(minorUnits: 4000),
-        interest: Money(minorUnits: 200),
-        fee: Money(minorUnits: 30),
-        discount: Money(minorUnits: 0),
+        principal: Money(minorUnits: 4000, currency: Currency.cny),
+        interest: Money(minorUnits: 200, currency: Currency.cny),
+        fee: Money(minorUnits: 30, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
       ),
     ),
     stageTerms: InstallmentContractTerms.singleStage(
@@ -415,13 +421,14 @@ InstallmentDTO _contract({
       method: InstallmentRepaymentMethod.equalPrincipal,
       accrual: InterestAccrualMethod.daily,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }
 
 InstallmentScheduleDTO _schedule(
   int periodNo, {
-  Money principal = const Money(minorUnits: 4000),
+  Money principal = const Money(minorUnits: 4000, currency: Currency.cny),
   InstallmentScheduleStatus status = InstallmentScheduleStatus.pending,
 }) {
   return InstallmentScheduleDTO(
@@ -430,8 +437,8 @@ InstallmentScheduleDTO _schedule(
     periodNo: periodNo,
     expectedRepaymentDate: DateTime(2026, periodNo + 1, 1),
     expectedPrincipal: principal,
-    expectedInterest: const Money(minorUnits: 50),
-    expectedFee: Money.zero(),
+    expectedInterest: const Money(minorUnits: 50, currency: Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
     status: status,
     createdAt: DateTime(2026, 1, 1),
   );
@@ -443,9 +450,9 @@ ContractRepaymentActivity _repaymentActivity() {
     transactionId: 'tx-repay',
     repaymentType: RepaymentType.prepayment,
     occurredAt: DateTime(2026, 2, 1),
-    principal: const Money(minorUnits: 4000),
-    interest: const Money(minorUnits: 200),
-    fee: const Money(minorUnits: 30),
+    principal: const Money(minorUnits: 4000, currency: Currency.cny),
+    interest: const Money(minorUnits: 200, currency: Currency.cny),
+    fee: const Money(minorUnits: 30, currency: Currency.cny),
   );
 }
 
@@ -453,7 +460,7 @@ ContractRefundReductionActivity _refundReductionActivity() {
   return ContractRefundReductionActivity(
     id: 'refund-reduction-1',
     occurredAt: DateTime(2026, 3, 1),
-    principal: const Money(minorUnits: 3000),
+    principal: const Money(minorUnits: 3000, currency: Currency.cny),
     refundTransactionId: 'tx-refund',
   );
 }

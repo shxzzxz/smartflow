@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smartflow/application/credit/credit_command_api.dart';
@@ -108,10 +110,11 @@ void main() {
     'advance ownership routes account edits through orchestration',
     () async {
       final transaction = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'advance',
         businessPurpose: BusinessPurpose.advance,
         occurredAt: DateTime(2026, 10, 23),
-        primaryAmount: const Money(minorUnits: 10000),
+        primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
         ownership: advanceOwnership(
           management: AdvanceTrackingMode.itemized,
           ownerId: 'advance',
@@ -147,10 +150,11 @@ void main() {
 
   test('amortization business fields update the ledger transaction', () async {
     final transaction = TransactionReadModel(
+      bookingRates: testBookingRates(),
       id: 'amortization-entry',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 31),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       ownership: const TransactionOwnership(
         ownerType: orchestrationAmortizationOwnerType,
         ownerId: 'plan',
@@ -200,10 +204,11 @@ void main() {
 
   test('amortization deletion routes through the plan orchestration', () async {
     final transaction = TransactionReadModel(
+      bookingRates: testBookingRates(),
       id: 'amortization-entry',
       businessPurpose: BusinessPurpose.dailyExpense,
       occurredAt: DateTime(2026, 1, 31),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       ownership: const TransactionOwnership(
         ownerType: orchestrationAmortizationOwnerType,
         ownerId: 'plan',
@@ -239,10 +244,11 @@ void main() {
 
   test('amortization refund deletion targets only the refund fact', () async {
     final transaction = TransactionReadModel(
+      bookingRates: testBookingRates(),
       id: 'refund',
       businessPurpose: BusinessPurpose.transfer,
       occurredAt: DateTime(2026, 1, 31),
-      primaryAmount: const Money(minorUnits: 2000),
+      primaryAmount: const Money(minorUnits: 2000, currency: Currency.cny),
       ownership: const TransactionOwnership(
         ownerType: orchestrationAmortizationOwnerType,
         ownerId: 'plan',
@@ -293,10 +299,11 @@ void main() {
       'amortization ${factKind.name} deletion targets the termination fact',
       () async {
         final transaction = TransactionReadModel(
+          bookingRates: testBookingRates(),
           id: 'termination-entry',
           businessPurpose: BusinessPurpose.dailyExpense,
           occurredAt: DateTime(2026, 2, 1),
-          primaryAmount: const Money(minorUnits: 5000),
+          primaryAmount: const Money(minorUnits: 5000, currency: Currency.cny),
           ownership: const TransactionOwnership(
             ownerType: orchestrationAmortizationOwnerType,
             ownerId: 'plan',
@@ -344,11 +351,12 @@ void main() {
     'advance refund inheritance routes account edits through orchestration',
     () async {
       final transaction = TransactionReadModel(
+        bookingRates: testBookingRates(),
         id: 'refund',
         parentTransactionId: 'advance',
         businessPurpose: BusinessPurpose.refund,
         occurredAt: DateTime(2026, 10, 23),
-        primaryAmount: const Money(minorUnits: 2000),
+        primaryAmount: const Money(minorUnits: 2000, currency: Currency.cny),
         ownership: advanceOwnership(
           management: AdvanceTrackingMode.itemized,
           ownerId: 'advance',
@@ -384,10 +392,11 @@ void main() {
 
   test('plain debt repayment routes account edits through ledger', () async {
     final transaction = TransactionReadModel(
+      bookingRates: testBookingRates(),
       id: 'repayment-transaction',
       businessPurpose: BusinessPurpose.debtRepayment,
       occurredAt: DateTime(2026, 10, 23),
-      primaryAmount: const Money(minorUnits: 10000),
+      primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
       isExcludedFromStats: false,
       isExcludedFromBudget: false,
     );
@@ -645,10 +654,11 @@ RepaymentBusinessActivityItem _repaymentOwner(RepaymentType type) {
 
 TransactionReadModel _creditRepaymentTransaction(String repaymentId) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'repayment-transaction',
     businessPurpose: BusinessPurpose.debtRepayment,
     occurredAt: DateTime(2026, 10, 23),
-    primaryAmount: const Money(minorUnits: 10000),
+    primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
     ownership: TransactionOwnership(
       ownerType: creditRepaymentOwnerType,
       ownerId: repaymentId,

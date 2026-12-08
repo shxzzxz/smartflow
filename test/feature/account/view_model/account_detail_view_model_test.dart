@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'dart:async';
 
@@ -321,7 +322,7 @@ void main() {
         type: AccountType.liability,
         subtype: AccountSubtype.payable,
         profileKey: 'credit.credit',
-        balance: Money.zero(),
+        balance: Money.zero(Currency.cny),
         archivedAt: DateTime(2026),
       );
       final container = _deleteContainer(
@@ -415,7 +416,7 @@ AccountView _accountView(
   id: id,
   name: id,
   kind: kind,
-  balance: Money.zero(),
+  balance: Money.zero(Currency.cny),
   iconKey: kind.iconKey,
   isArchived: isArchived,
 );
@@ -445,7 +446,7 @@ Account _account(
     profileKey: profileKey,
     iconKey: iconKey,
     archivedAt: archivedAt,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 
@@ -470,10 +471,10 @@ BillSummaryReadModel _bill({
     accountId: 'card',
     period: BillPeriod(year: year, month: month),
     status: BillStatus.billed,
-    expectedPrincipal: Money(minorUnits: amount),
-    expectedInterest: Money.zero(),
-    expectedFee: Money.zero(),
-    pendingPrincipal: Money(minorUnits: amount),
+    expectedPrincipal: Money(minorUnits: amount, currency: Currency.cny),
+    expectedInterest: Money.zero(Currency.cny),
+    expectedFee: Money.zero(Currency.cny),
+    pendingPrincipal: Money(minorUnits: amount, currency: Currency.cny),
     itemCount: 0,
     overdueItemCount: 0,
   );
@@ -485,15 +486,20 @@ InstallmentDTO _contract() {
     name: '账单分期',
     liabilityAccountId: 'card',
     installmentType: InstallmentType.billConversion,
-    principal: const Money(minorUnits: 10000),
+    principal: const Money(minorUnits: 10000, currency: Currency.cny),
     borrowingDate: DateTime(2026, 1, 1),
     status: InstallmentContractStatus.active,
     createdAt: DateTime(2026, 1, 1),
     repaymentProgress: const InstallmentRepaymentProgressDTO(
       completedPeriodCount: 1,
       totalPeriodCount: 3,
-      remainingPrincipal: Money(minorUnits: 6000),
-      repaid: RepaymentAmountBreakdown.zero,
+      remainingPrincipal: Money(minorUnits: 6000, currency: Currency.cny),
+      repaid: RepaymentAmountBreakdown(
+        principal: Money(minorUnits: 0, currency: Currency.cny),
+        interest: Money(minorUnits: 0, currency: Currency.cny),
+        fee: Money(minorUnits: 0, currency: Currency.cny),
+        discount: Money(minorUnits: 0, currency: Currency.cny),
+      ),
     ),
     stageTerms: InstallmentContractTerms.singleStage(
       id: 'contract-1:stage:1',
@@ -503,6 +509,7 @@ InstallmentDTO _contract() {
       method: InstallmentRepaymentMethod.equalInstallment,
       accrual: InterestAccrualMethod.monthly,
       feeMinor: 0,
+      currency: Currency.cny,
     ),
   );
 }

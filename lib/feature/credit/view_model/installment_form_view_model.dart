@@ -7,6 +7,8 @@ import '../../../application/credit/credit_command_api.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_command_api.dart';
 import '../../../core/error/app_exception.dart';
+import '../../../core/money/booking_rates.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/text/text_normalizer.dart';
 import '../../../shared/account_profile/account_selection_purpose.dart';
@@ -17,6 +19,7 @@ import '../provider/credit_account_query_providers.dart';
 import '../provider/installment_query_providers.dart';
 import 'installment_terms_draft.dart';
 import 'loan_configuration_view_model.dart';
+import '../../shared/view_model/booking_rate_view_model.dart';
 
 part 'installment_form_view_model.g.dart';
 
@@ -24,6 +27,15 @@ final _logger = Logger('feature.credit.installment_form');
 
 @riverpod
 class InstallmentFormViewModel extends _$InstallmentFormViewModel {
+  BookingRateViewModelProvider _ratesFor(Currency currency) =>
+      bookingRateViewModelProvider(
+        scope: ('disbursement-installment', args),
+        currency: currency,
+      );
+
+  BookingRateViewModelProvider get bookingRateProvider =>
+      _ratesFor((state.requireValue as InstallmentFormLoaded).currency);
+
   @override
   Future<InstallmentFormState> build(InstallmentFormArgs args) async {
     final liabilityAccounts = await ref.watch(
@@ -31,11 +43,17 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
         AccountSelectionPurpose.repaymentTarget,
       ).future,
     );
-    final fundAccounts = await ref.watch(
+    final selectedFundAccounts = await ref.watch(
       accountsForSelectionPurposeProvider(AccountSelectionPurpose.fund).future,
     );
     final liability = _findAccount(liabilityAccounts, args.liabilityAccountId);
     if (liability == null) return const InstallmentFormNotFound();
+    ref.watch(_ratesFor(liability.balance.currency).notifier);
+    final fundAccounts = selectedFundAccounts
+        .where(
+          (account) => account.balance.currency == liability.balance.currency,
+        )
+        .toList();
     final now = DateTime.now();
     return InstallmentFormLoaded(
       liability: liability,
@@ -112,7 +130,7 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
   Future<UiActionOutcome<LoanCalculation>> preview(String principalText) =>
       guardUiAction(_logger, 'Preview loan stages', () async {
         final current = state.requireValue as InstallmentFormLoaded;
-        final principal = _parsePositiveMoney(principalText);
+        final principal = _parsePositiveMoney(principalText, current.currency);
         if (principal == null) {
           throw BusinessException(
             CreditErrorCode.contractInvalidCommand,
@@ -122,10 +140,9 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
         return ref
             .read(loanCalculatorQueryProvider)
             .calculate(
-              current.termsDraft.contractTerms().planTerms(
-                principal,
-                current.borrowingAt,
-              ),
+              current.termsDraft
+                  .contractTerms(currency: current.currency)
+                  .planTerms(principal, current.borrowingAt),
             );
       });
 
@@ -136,11 +153,16 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
   }) async {
     final current = state.asData?.value;
     if (current is! InstallmentFormLoaded) return _invalidAction('分期表单尚未加载');
-    final principal = _parsePositiveMoney(principalText);
+    final rateState = ref.read(bookingRateProvider);
+    final bookingRates = rateState.bookingRates;
+    final principal = _parsePositiveMoney(principalText, current.currency);
     if (principal == null) return _invalidAction('请输入有效本金');
     if (current.createDisbursementTransaction &&
         current.disbursementAccountId == null) {
       return _invalidAction('请选择放款入账账户');
+    }
+    if (current.createDisbursementTransaction && bookingRates == null) {
+      return _invalidAction('请补充 ${current.currency.code} 入账汇率');
     }
     state = AsyncData(current.copyWith(submitting: true));
     try {
@@ -152,6 +174,9 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
               .read(disbursementInstallmentAppServiceProvider)
               .create(
                 CreateDisbursementInstallmentCommand(
+                  bookingRates:
+                      bookingRates ??
+                      BookingRates.baseOnly(rateState.baseCurrency),
                   bookId:
                       (await ref
                               .read(bookSelectionViewModelProvider.notifier)
@@ -166,7 +191,9 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
                   principal: principal,
                   borrowingAt: current.borrowingAt,
                   note: trimToNull(noteText),
-                  stageTerms: current.termsDraft.contractTerms(),
+                  stageTerms: current.termsDraft.contractTerms(
+                    currency: current.currency,
+                  ),
                 ),
               );
           ref.invalidate(installmentsByAccountProvider(current.liability.id));
@@ -241,6 +268,7 @@ class InstallmentFormLoaded extends InstallmentFormState {
   final InstallmentTermsDraft termsDraft;
   final String? disbursementAccountId, productId, productName;
   final bool createDisbursementTransaction, submitting;
+  Currency get currency => liability.balance.currency;
   bool get isDisbursement => true;
   InstallmentFormLoaded copyWith({
     DateTime? borrowingAt,
@@ -276,7 +304,7 @@ Account? _findAccount(List<Account> accounts, String? id) {
   return null;
 }
 
-Money? _parsePositiveMoney(String value) {
-  final money = Money.tryParse(value);
+Money? _parsePositiveMoney(String value, Currency currency) {
+  final money = Money.tryParse(value, currency: currency);
   return money != null && money.minorUnits > 0 ? money : null;
 }

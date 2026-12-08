@@ -62,6 +62,7 @@ class InstallmentMetricsCalculator {
     required List<InstallmentSchedulePlanEntry> plan,
     List<PrincipalReduction> principalReductions = const [],
   }) {
+    final currency = principal.currency;
     var totalRepayMinor = 0;
     var totalInterestMinor = 0;
     var totalFeeMinor = 0;
@@ -84,9 +85,12 @@ class InstallmentMetricsCalculator {
       return ContractMetrics.unavailable(
         unavailableReason:
             ContractMetricsUnavailableReason.principalNotConserved,
-        totalRepayment: Money(minorUnits: totalRepayMinor),
-        totalInterest: Money(minorUnits: totalInterestMinor),
-        totalFee: Money(minorUnits: totalFeeMinor),
+        totalRepayment: Money(minorUnits: totalRepayMinor, currency: currency),
+        totalInterest: Money(
+          minorUnits: totalInterestMinor,
+          currency: currency,
+        ),
+        totalFee: Money(minorUnits: totalFeeMinor, currency: currency),
       );
     }
 
@@ -102,9 +106,12 @@ class InstallmentMetricsCalculator {
       return ContractMetrics.unavailable(
         unavailableReason:
             ContractMetricsUnavailableReason.insufficientCashflows,
-        totalRepayment: Money(minorUnits: totalRepayMinor),
-        totalInterest: Money(minorUnits: totalInterestMinor),
-        totalFee: Money(minorUnits: totalFeeMinor),
+        totalRepayment: Money(minorUnits: totalRepayMinor, currency: currency),
+        totalInterest: Money(
+          minorUnits: totalInterestMinor,
+          currency: currency,
+        ),
+        totalFee: Money(minorUnits: totalFeeMinor, currency: currency),
       );
     }
 
@@ -112,9 +119,12 @@ class InstallmentMetricsCalculator {
     if (!xirrResult.converged) {
       return ContractMetrics.unavailable(
         unavailableReason: ContractMetricsUnavailableReason.noRateSolution,
-        totalRepayment: Money(minorUnits: totalRepayMinor),
-        totalInterest: Money(minorUnits: totalInterestMinor),
-        totalFee: Money(minorUnits: totalFeeMinor),
+        totalRepayment: Money(minorUnits: totalRepayMinor, currency: currency),
+        totalInterest: Money(
+          minorUnits: totalInterestMinor,
+          currency: currency,
+        ),
+        totalFee: Money(minorUnits: totalFeeMinor, currency: currency),
       );
     }
     final xirr = xirrResult.rate;
@@ -125,9 +135,9 @@ class InstallmentMetricsCalculator {
       monthlyIrr: monthlyIrr.toDouble(),
       nominalApr: nominalApr.toDouble(),
       xirr: xirr,
-      totalRepayment: Money(minorUnits: totalRepayMinor),
-      totalInterest: Money(minorUnits: totalInterestMinor),
-      totalFee: Money(minorUnits: totalFeeMinor),
+      totalRepayment: Money(minorUnits: totalRepayMinor, currency: currency),
+      totalInterest: Money(minorUnits: totalInterestMinor, currency: currency),
+      totalFee: Money(minorUnits: totalFeeMinor, currency: currency),
       converged: xirrResult.converged,
     );
   }

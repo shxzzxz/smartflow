@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/intake/import/import_models.dart';
@@ -86,7 +88,8 @@ void main() {
     );
     final group = ImportTransactionGroupDraft(
       topLevel: ImportOpeningBalanceDraft(
-        amount: Money.parse('1'),
+        bookingRates: testBookingRates(),
+        amount: Money.parse('1', currency: Currency.cny),
         account: const ImportAccountReference.source(
           sourceEntityKey: 'account:loan',
           displayName: 'Loan',
@@ -123,7 +126,8 @@ void main() {
     );
     final group = ImportTransactionGroupDraft(
       topLevel: ImportOpeningBalanceDraft(
-        amount: Money.parse('1'),
+        bookingRates: testBookingRates(),
+        amount: Money.parse('1', currency: Currency.cny),
         account: const ImportAccountReference.source(
           sourceEntityKey: 'account:loan',
           displayName: 'Loan',
@@ -213,7 +217,8 @@ void main() {
       for (var index = 0; index < 3; index++)
         ImportTransactionGroupDraft(
           topLevel: ImportOpeningBalanceDraft(
-            amount: Money.parse('1'),
+            bookingRates: testBookingRates(),
+            amount: Money.parse('1', currency: Currency.cny),
             account: const ImportAccountReference.source(
               sourceEntityKey: 'account:loan',
               displayName: 'Loan',

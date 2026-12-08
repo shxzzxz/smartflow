@@ -3,6 +3,7 @@ import 'package:logging/logging.dart';
 import '../../../shared/transaction_runner.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/id/id_generator.dart';
+import '../../../../core/money/currency.dart';
 import '../../../../domain/intake/import/import_error_code.dart';
 import '../../../../domain/intake/import/import_models.dart';
 import '../../../../domain/intake/import/import_persistence_models.dart';
@@ -38,6 +39,7 @@ abstract interface class ImportWorkflowAppService {
 
 class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
   ImportWorkflowAppServiceImpl({
+    required this.baseCurrency,
     required ImportMappingRepository mappings,
     required ImportBatchRepository batches,
     required ImportLedgerPort ledger,
@@ -55,6 +57,8 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
        _loadRules = loadRules,
        _accountCreationDefaults = accountCreationDefaults,
        _now = now ?? DateTime.now;
+
+  final Currency baseCurrency;
 
   final ImportMappingRepository _mappings;
   final ImportBatchRepository _batches;
@@ -703,6 +707,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     };
     return RecognitionRuleTarget(
       id: target.id,
+      currency: target.currency,
       kind: direction == null
           ? RecognitionRuleKind.account
           : RecognitionRuleKind.category,
@@ -762,7 +767,11 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     };
     result.removeWhere((key, creation) {
       final entity = entitiesByKey[key];
-      if (entity == null || entity.hasTargetDescriptorConflict) return true;
+      if (entity == null ||
+          entity.hasTargetDescriptorConflict ||
+          entity.hasCurrencyConflict) {
+        return true;
+      }
       final allowedDescriptors = compatibleTargetDescriptors[key];
       if (allowedDescriptors != null &&
           !allowedDescriptors.contains(creation.descriptor)) {
@@ -772,7 +781,9 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     });
     for (final entity in plan.sourceEntities) {
       if (entity.isMissingAccountPlaceholder) continue;
-      if (entity.hasTargetDescriptorConflict) continue;
+      if (entity.hasTargetDescriptorConflict || entity.hasCurrencyConflict) {
+        continue;
+      }
       final key = ImportMappingKey.fromEntity(entity);
       if (effectiveMappings.containsKey(key) || result.containsKey(key)) {
         continue;
@@ -781,9 +792,12 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       if (allowedDescriptors != null && allowedDescriptors.isEmpty) continue;
       final descriptor = _defaultCreationDescriptor(entity, allowedDescriptors);
       if (descriptor == null) continue;
+      final currency = entity.currency;
+      if (currency == null) continue;
       result[key] = ImportMappingCreation(
         name: entity.displayName,
         descriptor: descriptor,
+        currency: currency,
         pathSegments: entity.kind == ImportEntityKind.category
             ? entity.displayName
                   .split('/')
@@ -807,6 +821,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     return ImportTargetCompatibilityPolicy.supportsEntity(
       entity,
       creation.descriptor,
+      targetCurrency: creation.currency,
     );
   }
 
@@ -892,13 +907,20 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
               : importTargetDescription(target.descriptor),
           existingTargetOptions: options,
           creationOptions: creationOptions,
-          issues: entity.hasTargetDescriptorConflict || hasCompatibilityConflict
+          issues:
+              entity.hasTargetDescriptorConflict ||
+                  entity.hasCurrencyConflict ||
+                  hasCompatibilityConflict
               ? [
                   ImportIssue(
-                    code: entity.hasTargetDescriptorConflict
+                    code: entity.hasCurrencyConflict
+                        ? 'import_account_currency_conflict'
+                        : entity.hasTargetDescriptorConflict
                         ? 'source_entity_target_descriptor_conflict'
                         : 'mapping_target_descriptor_conflict',
-                    message: entity.hasTargetDescriptorConflict
+                    message: entity.hasCurrencyConflict
+                        ? '${entity.displayName} 在不同交易中的币种不一致。'
+                        : entity.hasTargetDescriptorConflict
                         ? '${entity.displayName} 的目标账户画像要求互相冲突。'
                         : '${entity.displayName} 在不同交易中的目标角色要求互相冲突。',
                     severity: ImportIssueSeverity.blocking,
@@ -959,7 +981,12 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     ImportSourceEntity entity,
     Set<ImportTargetDescriptor>? allowed,
   ) {
-    if (entity.hasTargetDescriptorConflict) return const [];
+    final currency = entity.currency;
+    if (entity.hasTargetDescriptorConflict ||
+        entity.hasCurrencyConflict ||
+        currency == null) {
+      return const [];
+    }
     final descriptors = entity.kind == ImportEntityKind.category
         ? [
             switch (entity.categoryKind) {
@@ -985,6 +1012,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
           ImportMappingCreation(
             name: entity.displayName,
             descriptor: descriptor,
+            currency: currency,
             pathSegments: entity.kind == ImportEntityKind.category
                 ? entity.displayName
                       .split('/')
@@ -1004,7 +1032,9 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     ImportSourceEntity entity,
     Set<ImportTargetDescriptor>? allowedDescriptors,
   ) {
-    if (entity.hasTargetDescriptorConflict) return null;
+    if (entity.hasTargetDescriptorConflict || entity.hasCurrencyConflict) {
+      return null;
+    }
     if (allowedDescriptors != null && allowedDescriptors.isEmpty) return null;
     final allowed = allowedDescriptors;
     if (entity.kind == ImportEntityKind.category) {
@@ -1172,6 +1202,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     return ImportLedgerTargetCreation(
       name: creation.name,
       descriptor: descriptor,
+      currency: creation.currency,
       pathSegments: creation.pathSegments,
       billingDay: isCredit ? _accountCreationDefaults.creditBillingDay : null,
       repaymentDay: isCredit
@@ -1218,6 +1249,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
         ImportLedgerTargetCreation(
           name: segment,
           descriptor: descriptor,
+          currency: creation.currency,
           pathSegments: path,
           parentTargetId: parentId,
         ),
@@ -1317,6 +1349,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     return ImportTargetCompatibilityPolicy.supportsEntity(
       entity,
       target.descriptor,
+      targetCurrency: target.currency,
     );
   }
 
@@ -1554,6 +1587,42 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
   }
 
   void _validateDraftValues(ImportTransactionDraft draft, int groupIndex) {
+    final currencies = <Currency>{draft.amount.currency};
+    switch (draft) {
+      case ImportTransferDraft(:final feeAmount?):
+        currencies.add(feeAmount.currency);
+      case ImportRepaymentDraft(:final interest, :final fee, :final discount):
+        if (interest != null) currencies.add(interest.currency);
+        if (fee != null) currencies.add(fee.currency);
+        if (discount != null) currencies.add(discount.currency);
+      case ImportReceivableCollectionDraft(:final interest?):
+        currencies.add(interest.currency);
+      default:
+        break;
+    }
+    if (currencies.length != 1) {
+      throw ImportWorkflowException(
+        ImportErrorCode.invalidDraftValue,
+        message: '一笔导入交易中的金额必须使用同一币种。',
+        groupIndex: groupIndex,
+      );
+    }
+    final currency = currencies.single;
+    final rates = draft.bookingRates;
+    if (rates.baseCurrency != baseCurrency) {
+      throw ImportWorkflowException(
+        ImportErrorCode.invalidDraftValue,
+        message: '导入汇率的本位币与账务配置不一致。',
+        groupIndex: groupIndex,
+      );
+    }
+    if (!rates.rates.containsKey(currency)) {
+      throw ImportWorkflowException(
+        ImportErrorCode.invalidDraftValue,
+        message: '缺少 ${currency.code}→${baseCurrency.code} 入账汇率。',
+        groupIndex: groupIndex,
+      );
+    }
     final invalid = switch (draft) {
       ImportAdvanceSettlementDraft draft =>
         draft.actualReceivedAmount.minorUnits < 0,
@@ -1612,6 +1681,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     return switch (draft) {
       ImportExpenseDraft draft => _ledger.createExpense(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         amount: draft.amount,
         paidFromAccountId: await context.account(
           draft.paidFrom,
@@ -1631,6 +1701,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       ),
       ImportIncomeDraft draft => _ledger.createIncome(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         amount: draft.amount,
         receiveAccountId: await context.account(
           draft.receiveAccount,
@@ -1650,6 +1721,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       ),
       ImportTransferDraft draft => _ledger.createTransfer(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         amount: draft.amount,
         fromAccountId: await context.account(
           draft.fromAccount,
@@ -1668,6 +1740,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       ),
       ImportAdvanceDraft draft => _ledger.createAdvance(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         amount: draft.amount,
         receivableAccountId: await context.account(
           draft.receivableAccount,
@@ -1692,6 +1765,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       ),
       ImportRepaymentDraft draft => _ledger.createRepayment(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         principal: draft.principal,
         liabilityAccountId: await context.account(
           draft.liabilityAccount,
@@ -1712,6 +1786,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       ),
       ImportInterestExpenseDraft draft => _ledger.createInterestExpense(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         amount: draft.amount,
         paidFromAccountId: await context.account(
           draft.paidFrom,
@@ -1724,6 +1799,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       ),
       ImportBorrowingDraft draft => _ledger.createBorrowing(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         amount: draft.amount,
         liabilityAccountId: await context.account(
           draft.liabilityAccount,
@@ -1741,6 +1817,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       ),
       ImportLendingDraft draft => _ledger.createLending(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         amount: draft.amount,
         receivableAccountId: await context.account(
           draft.receivableAccount,
@@ -1759,6 +1836,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       ImportReceivableCollectionDraft draft =>
         _ledger.createReceivableCollection(
           bookId: context.bookId,
+          bookingRates: draft.bookingRates,
           principal: draft.principal,
           interest: draft.interest,
           receivableAccountId: await context.account(
@@ -1777,6 +1855,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
         ),
       ImportOpeningBalanceDraft draft => _ledger.createOpeningBalance(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         amount: draft.amount,
         accountId: await context.account(
           draft.account,
@@ -1806,6 +1885,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
     return switch (draft) {
       ImportRefundDraft draft => _ledger.createRefund(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         topLevelTransactionId: topLevelId,
         amount: draft.amount,
         refundToAccountId: await context.account(
@@ -1820,6 +1900,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       ),
       ImportAdvanceCollectionDraft draft => _ledger.createAdvanceCollection(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         topLevelTransactionId: topLevelId,
         amount: draft.amount,
         receivableAccountId: await context.account(
@@ -1838,6 +1919,7 @@ class ImportWorkflowAppServiceImpl implements ImportWorkflowAppService {
       ),
       ImportAdvanceSettlementDraft draft => _ledger.settleAdvance(
         bookId: context.bookId,
+        bookingRates: draft.bookingRates,
         topLevelTransactionId: topLevelId,
         actualReceivedAmount: draft.actualReceivedAmount,
         receivableAccountId: await context.account(
@@ -1968,6 +2050,13 @@ class _ResolutionContext {
           );
         }
         final entity = sourceEntities[key];
+        if (entity != null && entity.hasCurrencyConflict) {
+          throw ImportWorkflowException(
+            ImportErrorCode.mappingTargetRoleInvalid,
+            message: '${entity.displayName} 在来源记录中的币种不一致。',
+            groupIndex: groupIndex,
+          );
+        }
         if (entity != null && entity.hasTargetDescriptorConflict) {
           throw ImportWorkflowException(
             ImportErrorCode.mappingTargetRoleInvalid,
@@ -1979,6 +2068,7 @@ class _ResolutionContext {
             !ImportTargetCompatibilityPolicy.supportsEntity(
               entity,
               creation.descriptor,
+              targetCurrency: creation.currency,
             )) {
           throw ImportWorkflowException(
             ImportErrorCode.mappingTargetRoleInvalid,
@@ -2038,6 +2128,10 @@ class _ResolutionContext {
       return false;
     }
     return entity == null ||
-        ImportTargetCompatibilityPolicy.supportsEntity(entity, descriptor);
+        ImportTargetCompatibilityPolicy.supportsEntity(
+          entity,
+          descriptor,
+          targetCurrency: target.currency,
+        );
   }
 }

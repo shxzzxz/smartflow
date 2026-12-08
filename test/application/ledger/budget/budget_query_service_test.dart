@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/budget/query/budget_query_service.dart';
 import 'package:smartflow/application/ledger/budget/query/port/budget_query_source.dart';
@@ -53,11 +54,32 @@ void main() {
           ],
         ),
       ),
+
+      baseCurrency: Currency.usd,
     );
 
     final report = await service.watchMonthlyReport(month).first;
 
     expect(report.totalBudget?.spent.minorUnits, 60000);
+    for (final budget in [
+      report.totalBudget!,
+      ...report.categoryGroups.expand((group) => group.budgets),
+    ]) {
+      expect(
+        [
+          budget.budget,
+          budget.spent,
+          budget.remaining,
+        ].map((amount) => amount.currency),
+        everyElement(Currency.usd),
+      );
+      expect(
+        budget.trend.expand(
+          (point) => [point.spent.currency, point.remaining.currency],
+        ),
+        everyElement(Currency.usd),
+      );
+    }
     expect(report.totalBudget?.remaining.minorUnits, 140000);
     expect(report.totalBudget?.trend.map((point) => point.spent.minorUnits), [
       10000,
@@ -117,6 +139,8 @@ void main() {
           dailyUsage: [],
         ),
       ),
+
+      baseCurrency: Currency.usd,
     );
 
     final report = await service.watchMonthlyReport(month).first;
@@ -187,12 +211,24 @@ void main() {
           ],
         ),
       ),
+
+      baseCurrency: Currency.usd,
     );
 
     final report = await service.watchMonthlyReport(month).first;
     final total = report.totalBudget!;
     final food = report.categoryGroups.single.rootBudget!;
     final lunch = report.categoryGroups.single.childBudgets.single;
+    expect(total.spent.currency, Currency.usd);
+    expect(total.spent.minorUnits, 0);
+    expect(total.remaining.currency, Currency.usd);
+    expect(
+      [
+        ...total.previousMonthTrend,
+        ...total.previousYearTrend,
+      ].expand((point) => [point.spent.currency, point.remaining.currency]),
+      everyElement(Currency.usd),
+    );
 
     expect(total.previousMonthTrend.map((point) => point.spent.minorUnits), [
       10000,

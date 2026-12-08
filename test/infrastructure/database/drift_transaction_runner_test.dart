@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/error/app_error_code.dart';
 import 'package:smartflow/core/error/app_exception.dart';
@@ -68,7 +69,7 @@ Account _account(String id) {
     id: id,
     name: id,
     type: AccountType.asset,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
   );
 }
 

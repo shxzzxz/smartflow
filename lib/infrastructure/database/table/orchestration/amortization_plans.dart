@@ -4,6 +4,7 @@ import '../../../../domain/orchestration/valobj/amortization_enums.dart';
 
 @DataClassName('AmortizationPlanRow')
 class AmortizationPlans extends Table {
+  TextColumn get currencyCode => text().withDefault(const Constant('CNY'))();
   TextColumn get id => text()();
   TextColumn get kind => textEnum<AmortizationKind>()();
   TextColumn get deferralAccountId => text().named('deferral_account_id')();

@@ -1,13 +1,16 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/credit/valobj/credit_account_enums.dart';
 
 class CreateCreditLiabilityAccountCommand {
+  final BookingRates bookingRates;
   const CreateCreditLiabilityAccountCommand({
+    required this.bookingRates,
     this.transactionBookId,
     required this.name,
     required this.kind,
-    this.openingBalance = const Money(minorUnits: 0),
+    required this.openingBalance,
     this.creditLimit,
     this.billingDay,
     this.repaymentDay,
@@ -31,7 +34,9 @@ class CreateCreditLiabilityAccountCommand {
 }
 
 class EditCreditLiabilityAccountCommand {
+  final BookingRates? bookingRates;
   const EditCreditLiabilityAccountCommand({
+    this.bookingRates,
     this.transactionBookId,
     required this.accountId,
     this.name,

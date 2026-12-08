@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../helper/seed_currency_account.dart';
+import '../../helper/booking_context_fixtures.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +23,7 @@ void main() {
   test(
     'links the borrowing transaction and contract in one transaction',
     () async {
-      final database = _database();
+      final database = await _database();
       addTearDown(database.close);
       final repository = DriftInstallmentRepository(database);
       await _insertRecordedContract(repository);
@@ -32,6 +35,7 @@ void main() {
 
       final result = await service.createBorrowingTransaction(
         CreateDisbursementTransactionCommand(
+          bookingRates: testBookingRates(),
           contractId: 'contract-1',
           receiveAccountId: 'cash',
           occurredAt: DateTime(2026, 8, 20, 14, 30),
@@ -49,7 +53,7 @@ void main() {
   );
 
   test('contract save failure rolls back the borrowing transaction', () async {
-    final database = _database();
+    final database = await _database();
     addTearDown(database.close);
     final repository = DriftInstallmentRepository(database);
     await _insertRecordedContract(repository);
@@ -62,6 +66,7 @@ void main() {
     await expectLater(
       () => service.createBorrowingTransaction(
         CreateDisbursementTransactionCommand(
+          bookingRates: testBookingRates(),
           contractId: 'contract-1',
           receiveAccountId: 'cash',
           occurredAt: DateTime(2026, 6, 1),
@@ -76,9 +81,16 @@ void main() {
   });
 }
 
-AppDatabase _database() => AppDatabase(
-  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
-);
+Future<AppDatabase> _database() async {
+  final database = AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+  );
+  await seedCurrencyAccount(database, 'loan');
+  return database;
+}
 
 Future<void> _insertRecordedContract(InstallmentRepository repository) {
   var scheduleId = 1;
@@ -87,7 +99,7 @@ Future<void> _insertRecordedContract(InstallmentRepository repository) {
         contractId: 'contract-1',
         liabilityAccountId: 'loan',
         terms: InstallmentOriginationTerms(
-          principal: const Money(minorUnits: 120000),
+          principal: const Money(minorUnits: 120000, currency: Currency.cny),
           borrowingDate: DateTime(2026, 6, 1),
           note: '历史贷款',
           stageTerms: InstallmentContractTerms.singleStage(
@@ -96,6 +108,7 @@ Future<void> _insertRecordedContract(InstallmentRepository repository) {
             lastDate: DateTime(2026, 8, 1),
             method: InstallmentRepaymentMethod.equalPrincipal,
             accrual: InterestAccrualMethod.daily,
+            currency: Currency.cny,
           ),
         ),
         createdAt: DateTime(2026, 6, 1),
@@ -134,6 +147,19 @@ class _DatabaseWritingLedger implements CreditLedgerPort {
   _DatabaseWritingLedger(this.database);
 
   final AppDatabase database;
+
+  @override
+  Future<CreditLedgerAccountSnapshot?> findAccount(String accountId) async {
+    if (accountId != 'loan' && accountId != 'cash') return null;
+    return CreditLedgerAccountSnapshot(
+      id: accountId,
+      balance: Money.zero(Currency.cny),
+      isArchived: false,
+      kind: accountId == 'loan'
+          ? CreditLedgerAccountKind.liability
+          : CreditLedgerAccountKind.asset,
+    );
+  }
 
   @override
   Future<CreditLedgerPostedTransaction> postBorrowing(

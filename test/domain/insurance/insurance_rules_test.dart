@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:test/test.dart';
 
 import 'package:smartflow/core/money/money.dart';
@@ -81,13 +82,15 @@ void main() {
   group('coverage amounts and responsibilities', () {
     test('rejects negative coverage and premium amounts', () {
       expect(
-        () => CoverageAmount(amount: Money(minorUnits: -1)).validate(),
+        () => CoverageAmount(
+          amount: Money(minorUnits: -1, currency: Currency.cny),
+        ).validate(),
         throwsArgumentError,
       );
       expect(
         () => PremiumPlan(
           frequency: PremiumFrequency.monthly,
-          amount: Money(minorUnits: -1),
+          amount: Money(minorUnits: -1, currency: Currency.cny),
         ).validate(),
         throwsArgumentError,
       );
@@ -151,12 +154,18 @@ void main() {
         contributionRecords: const [
           SocialContributionRecord(
             year: 2026,
-            contributionAmount: Money(minorUnits: 10000),
+            contributionAmount: Money(
+              minorUnits: 10000,
+              currency: Currency.cny,
+            ),
           ),
           SocialContributionRecord(
             year: 2026,
             month: 1,
-            contributionAmount: Money(minorUnits: 20000),
+            contributionAmount: Money(
+              minorUnits: 20000,
+              currency: Currency.cny,
+            ),
           ),
         ],
         createdAt: DateTime(2026, 1, 1),
@@ -177,7 +186,7 @@ void main() {
         SocialContributionRecord(year: 2026, month: 13),
         SocialContributionRecord(
           year: 2026,
-          contributionAmount: Money(minorUnits: -1),
+          contributionAmount: Money(minorUnits: -1, currency: Currency.cny),
         ),
       ];
       for (final record in invalid) {
@@ -188,7 +197,7 @@ void main() {
       final record = SocialContributionRecord(
         year: 2026,
         month: 1,
-        contributionBase: Money(minorUnits: 800000),
+        contributionBase: Money(minorUnits: 800000, currency: Currency.cny),
       );
       final insurance = SocialInsurance(
         id: 'medical',
@@ -208,7 +217,7 @@ void main() {
       final invalid = SocialContributionRecord(
         year: 2026,
         month: 1,
-        contributionBase: Money(minorUnits: -1),
+        contributionBase: Money(minorUnits: -1, currency: Currency.cny),
       );
 
       expect(invalid.validate, throwsArgumentError);

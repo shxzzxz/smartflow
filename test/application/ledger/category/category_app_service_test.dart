@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
@@ -292,7 +293,7 @@ Account _category(
     name: id,
     type: type,
     parentId: parentId,
-    balance: const Money(minorUnits: 0),
+    balance: const Money(minorUnits: 0, currency: Currency.cny),
     archivedAt: archived ? DateTime(2026) : null,
     systemKey: systemKey,
     sortOrder: sortOrder,
@@ -313,6 +314,7 @@ CategoryAppServiceImpl _service({
     ),
     transactionRunner: _PassthroughTransactionRunner(),
     idGenerator: SequentialIdGenerator(),
+    baseCurrency: Currency.cny,
   );
 }
 

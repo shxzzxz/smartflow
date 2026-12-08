@@ -1,3 +1,6 @@
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
+import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/service/posting/posting_engine.dart';
@@ -17,7 +20,8 @@ void main() {
   test('lending moves principal from fund to receivable', () {
     final transaction = engine.createLending(
       LendingInstruction(
-        amount: Money.parse('200'),
+        bookingRates: testBookingRates(),
+        amount: Money.parse('200', currency: Currency.cny),
         receivableAccountId: 'receivable',
         paidFromAccountId: 'fund',
         occurredAt: DateTime(2026, 8, 20),
@@ -25,7 +29,10 @@ void main() {
     );
 
     expect(transaction.businessPurpose, BusinessPurpose.lending);
-    expect(transaction.primaryAmount, Money.parse('200'));
+    expect(
+      transaction.primaryAmount,
+      Money.parse('200', currency: Currency.cny),
+    );
     expect(transaction.isExcludedFromBudget, isFalse);
     expect(transaction.lines.map((line) => line.role), [
       TransactionRole.receivable,
@@ -41,18 +48,50 @@ void main() {
     );
   });
 
+  test(
+    'foreign collection defaults zero interest to its principal currency across a rewrite',
+    () {
+      final rates = BookingRates(Currency.cny, {
+        Currency.usd: BookingRates.decodeRate('7'),
+      });
+      final tx = engine.createReceivableCollection(
+        ReceivableCollectionInstruction(
+          bookingRates: rates,
+          principal: Money.parse('10', currency: Currency.usd),
+          receivableAccountId: 'receivable',
+          receiveAccountId: 'fund',
+          occurredAt: DateTime(2026),
+        ),
+      );
+      final resolved = const DefaultPostingInstructionResolver().resolve(tx);
+      final rewritten = engine.createReceivableCollection(
+        const ReceivableCollectionEditPatch().applyTo(resolved),
+      );
+      expect(
+        rewritten.primaryAmount,
+        Money.parse('10', currency: Currency.usd),
+      );
+      expect(rewritten.baseAmount, Money.parse('70', currency: Currency.cny));
+      expect(entriesAreBalanced(rewritten.entries), isTrue);
+    },
+  );
+
   test('collection records principal and interest without empty lines', () {
     final transaction = engine.createReceivableCollection(
       ReceivableCollectionInstruction(
-        principal: Money.parse('80'),
-        interest: Money.parse('5'),
+        bookingRates: testBookingRates(),
+        principal: Money.parse('80', currency: Currency.cny),
+        interest: Money.parse('5', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'fund',
         occurredAt: DateTime(2026, 8, 20),
       ),
       systemAccountIds: const {SystemKey.interestIncome: 'interest-income'},
     );
-    expect(transaction.primaryAmount, Money.parse('85'));
+    expect(
+      transaction.primaryAmount,
+      Money.parse('85', currency: Currency.cny),
+    );
     expect(transaction.isExcludedFromBudget, isFalse);
     expect(transaction.lines.map((line) => line.role), [
       TransactionRole.receivable,
@@ -63,7 +102,8 @@ void main() {
 
     final withoutInterest = engine.createReceivableCollection(
       ReceivableCollectionInstruction(
-        principal: Money.parse('80'),
+        bookingRates: testBookingRates(),
+        principal: Money.parse('80', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'fund',
         occurredAt: DateTime(2026, 8, 20),
@@ -76,8 +116,9 @@ void main() {
   test('collection resolution reads lines, not entry order', () {
     final transaction = engine.createReceivableCollection(
       ReceivableCollectionInstruction(
-        principal: Money.parse('50'),
-        interest: Money.parse('50'),
+        bookingRates: testBookingRates(),
+        principal: Money.parse('50', currency: Currency.cny),
+        interest: Money.parse('50', currency: Currency.cny),
         receivableAccountId: 'receivable',
         receiveAccountId: 'fund',
         occurredAt: DateTime(2026, 8, 20),
@@ -94,14 +135,15 @@ void main() {
 
     expect(resolved.receivableAccountId, 'receivable');
     expect(resolved.receiveAccountId, 'fund');
-    expect(resolved.principal, Money.parse('50'));
-    expect(resolved.interest, Money.parse('50'));
+    expect(resolved.principal, Money.parse('50', currency: Currency.cny));
+    expect(resolved.interest, Money.parse('50', currency: Currency.cny));
   });
 
   test('bad debt and debt relief use expense and income counterparts', () {
     final badDebt = engine.createBadDebt(
       BadDebtInstruction(
-        amount: Money.parse('20'),
+        bookingRates: testBookingRates(),
+        amount: Money.parse('20', currency: Currency.cny),
         receivableAccountId: 'receivable',
         occurredAt: DateTime(2026, 8, 20),
       ),
@@ -109,7 +151,8 @@ void main() {
     );
     final relief = engine.createDebtRelief(
       DebtReliefInstruction(
-        amount: Money.parse('30'),
+        bookingRates: testBookingRates(),
+        amount: Money.parse('30', currency: Currency.cny),
         liabilityAccountId: 'payable',
         occurredAt: DateTime(2026, 8, 20),
       ),
@@ -127,7 +170,8 @@ void main() {
   test('bad debt reporting flags can be edited like an expense', () {
     final badDebt = engine.createBadDebt(
       BadDebtInstruction(
-        amount: Money.parse('20'),
+        bookingRates: testBookingRates(),
+        amount: Money.parse('20', currency: Currency.cny),
         receivableAccountId: 'receivable',
         occurredAt: DateTime(2026, 8, 20),
       ),
@@ -144,7 +188,8 @@ void main() {
   test('debt relief keeps independent reporting flags', () {
     final relief = engine.createDebtRelief(
       DebtReliefInstruction(
-        amount: Money.parse('30'),
+        bookingRates: testBookingRates(),
+        amount: Money.parse('30', currency: Currency.cny),
         liabilityAccountId: 'payable',
         occurredAt: DateTime(2026, 8, 20),
       ),

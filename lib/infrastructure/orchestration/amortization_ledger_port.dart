@@ -4,6 +4,7 @@ import '../../application/ledger/transaction/command/transaction_edit_app_servic
 import '../../application/ledger/transaction/command/transaction_posting_app_service.dart';
 import '../../core/error/app_exception.dart';
 import '../../core/money/money.dart';
+import '../../core/money/booking_rates.dart';
 import '../../core/patch/patch.dart';
 import '../../domain/ledger/port/account_repository.dart';
 import '../../domain/ledger/valobj/account_amount_allocation.dart';
@@ -30,8 +31,18 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
   final TransactionRepository _transactions;
 
   @override
-  Future<String?> findTransactionBookId(String id) async =>
-      (await _transactions.findById(id))?.bookId;
+  Future<({String? bookId, BookingRates rates})> postingContext(
+    String id,
+  ) async {
+    final transaction = await _transactions.findById(id);
+    if (transaction == null) {
+      throw BusinessException(
+        AmortizationErrorCode.invalidCommand,
+        message: 'Amortization transaction not found: $id',
+      );
+    }
+    return (bookId: transaction.bookId, rates: transaction.bookingRates);
+  }
 
   @override
   Future<void> validatePlanAccounts({
@@ -119,6 +130,7 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
   @override
   Future<String> postTransfer({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> outgoingAllocations,
     required List<AccountAmountAllocation> incomingAllocations,
@@ -136,6 +148,7 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
     final result = await _posting.createTransfer(
       CreateTransferCommand(
         bookId: bookId,
+        bookingRates: bookingRates,
         amount: amount,
         outgoingAllocations: outgoingAllocations,
         incomingAllocations: incomingAllocations,
@@ -157,6 +170,7 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
   @override
   Future<String> postExpense({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
     required List<AccountAmountAllocation> settlementAllocations,
@@ -172,6 +186,7 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
     final result = await _posting.createExpense(
       CreateExpenseCommand(
         bookId: bookId,
+        bookingRates: bookingRates,
         amount: amount,
         categoryAllocations: categoryAllocations,
         settlementAllocations: settlementAllocations,
@@ -191,6 +206,7 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
   @override
   Future<String> postIncome({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required List<AccountAmountAllocation> categoryAllocations,
     required List<AccountAmountAllocation> settlementAllocations,
@@ -206,6 +222,7 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
     final result = await _posting.createIncome(
       CreateIncomeCommand(
         bookId: bookId,
+        bookingRates: bookingRates,
         amount: amount,
         categoryAllocations: categoryAllocations,
         settlementAllocations: settlementAllocations,
@@ -224,6 +241,7 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
 
   @override
   Future<void> rewriteTransfer({
+    BookingRates? bookingRates,
     required String transactionId,
     required Money amount,
     required List<AccountAmountAllocation> outgoingAllocations,
@@ -238,6 +256,7 @@ class LedgerAmortizationPort implements AmortizationLedgerPort {
   }) async {
     await _editing.editTransfer(
       EditTransferCommand(
+        bookingRates: bookingRates,
         transactionId: transactionId,
         amount: amount,
         outgoingAllocations: outgoingAllocations,

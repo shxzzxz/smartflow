@@ -1,3 +1,4 @@
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/patch/patch.dart';
 import 'package:smartflow/domain/credit/valobj/credit_account_enums.dart';
@@ -20,7 +21,9 @@ class CreditLedgerExpenseAllocation {
 }
 
 class CreditLedgerPostExpenseCommand {
+  final BookingRates bookingRates;
   CreditLedgerPostExpenseCommand({
+    required this.bookingRates,
     this.bookId,
     required this.amount,
     required List<CreditLedgerExpenseAllocation> categoryAllocations,
@@ -51,7 +54,9 @@ class CreditLedgerPostExpenseCommand {
 }
 
 class CreditLedgerPostRefundCommand {
+  final BookingRates bookingRates;
   CreditLedgerPostRefundCommand({
+    required this.bookingRates,
     this.bookId,
     required this.parentTransactionId,
     required this.amount,
@@ -77,6 +82,7 @@ class CreditLedgerPostRefundCommand {
 
 class CreditLedgerEditRefundCommand {
   CreditLedgerEditRefundCommand({
+    this.bookingRates,
     required this.transactionId,
     this.amount,
     List<CreditLedgerExpenseAllocation>? categoryAllocations,
@@ -92,6 +98,7 @@ class CreditLedgerEditRefundCommand {
            ? null
            : List.unmodifiable(settlementAllocations);
 
+  final BookingRates? bookingRates;
   final String transactionId;
   final Money? amount;
   final List<CreditLedgerExpenseAllocation>? categoryAllocations;
@@ -187,7 +194,9 @@ class CreditLedgerOwnership {
 }
 
 class CreditLedgerCreateLiabilityAccountCommand {
+  final BookingRates bookingRates;
   const CreditLedgerCreateLiabilityAccountCommand({
+    required this.bookingRates,
     this.transactionBookId,
     required this.name,
     required this.kind,
@@ -207,7 +216,9 @@ class CreditLedgerCreateLiabilityAccountCommand {
 }
 
 class CreditLedgerEditLiabilityAccountCommand {
+  final BookingRates? bookingRates;
   const CreditLedgerEditLiabilityAccountCommand({
+    this.bookingRates,
     this.transactionBookId,
     required this.accountId,
     this.name,
@@ -226,6 +237,7 @@ class CreditLedgerEditLiabilityAccountCommand {
 
 class CreditLedgerPostRepaymentCommand {
   const CreditLedgerPostRepaymentCommand({
+    required this.bookingRates,
     this.bookId,
     required this.liabilityAccountId,
     required this.paidFromAccountId,
@@ -237,6 +249,7 @@ class CreditLedgerPostRepaymentCommand {
     this.tagIds = const {},
   });
 
+  final BookingRates bookingRates;
   final String? bookId;
   final String liabilityAccountId;
   final String paidFromAccountId;
@@ -250,6 +263,7 @@ class CreditLedgerPostRepaymentCommand {
 
 class CreditLedgerPostBorrowingCommand {
   const CreditLedgerPostBorrowingCommand({
+    required this.bookingRates,
     this.bookId,
     required this.liabilityAccountId,
     required this.receiveAccountId,
@@ -260,6 +274,7 @@ class CreditLedgerPostBorrowingCommand {
     this.ownership,
   });
 
+  final BookingRates bookingRates;
   final String? bookId;
   final String liabilityAccountId;
   final String receiveAccountId;
@@ -272,6 +287,7 @@ class CreditLedgerPostBorrowingCommand {
 
 class CreditLedgerEditRepaymentCommand {
   const CreditLedgerEditRepaymentCommand({
+    this.bookingRates,
     required this.transactionId,
     this.liabilityAccountId,
     this.paidFromAccountId,
@@ -281,6 +297,7 @@ class CreditLedgerEditRepaymentCommand {
     this.tagIds,
   });
 
+  final BookingRates? bookingRates;
   final String transactionId;
   final String? liabilityAccountId;
   final String? paidFromAccountId;

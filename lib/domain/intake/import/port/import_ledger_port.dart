@@ -1,3 +1,5 @@
+import '../../../../core/money/currency.dart';
+import '../../../../core/money/booking_rates.dart';
 import '../../../../core/money/money.dart';
 import '../import_models.dart';
 
@@ -8,6 +10,7 @@ class ImportLedgerTarget {
     required this.displayPath,
     required this.descriptor,
     required this.isArchived,
+    required this.currency,
     this.iconKey,
     this.parentId,
   });
@@ -17,6 +20,7 @@ class ImportLedgerTarget {
   final String displayPath;
   final ImportTargetDescriptor descriptor;
   final bool isArchived;
+  final Currency currency;
   final String? iconKey;
   final String? parentId;
 }
@@ -25,6 +29,7 @@ class ImportLedgerTargetCreation {
   const ImportLedgerTargetCreation({
     required this.name,
     required this.descriptor,
+    required this.currency,
     this.pathSegments = const [],
     this.parentTargetId,
     this.billingDay,
@@ -34,6 +39,7 @@ class ImportLedgerTargetCreation {
 
   final String name;
   final ImportTargetDescriptor descriptor;
+  final Currency currency;
   final List<String> pathSegments;
   final String? parentTargetId;
   final int? billingDay;
@@ -56,6 +62,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createExpense({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required String paidFromAccountId,
     required String expenseCategoryId,
@@ -68,6 +75,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createIncome({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required String receiveAccountId,
     required String incomeCategoryId,
@@ -80,6 +88,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createTransfer({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required String fromAccountId,
     required String toAccountId,
@@ -91,6 +100,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createRefund({
     String? bookId,
+    required BookingRates bookingRates,
     required String topLevelTransactionId,
     required Money amount,
     required String refundToAccountId,
@@ -101,6 +111,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createAdvance({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required String receivableAccountId,
     required String paidFromAccountId,
@@ -114,6 +125,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createAdvanceCollection({
     String? bookId,
+    required BookingRates bookingRates,
     required String topLevelTransactionId,
     required Money amount,
     required String receivableAccountId,
@@ -125,6 +137,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> settleAdvance({
     String? bookId,
+    required BookingRates bookingRates,
     required String topLevelTransactionId,
     required Money actualReceivedAmount,
     required String receivableAccountId,
@@ -141,6 +154,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createRepayment({
     String? bookId,
+    required BookingRates bookingRates,
     required Money principal,
     required String liabilityAccountId,
     required String paidFromAccountId,
@@ -154,6 +168,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createInterestExpense({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required String paidFromAccountId,
     required DateTime occurredAt,
@@ -163,6 +178,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createBorrowing({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required String liabilityAccountId,
     required String receiveAccountId,
@@ -173,6 +189,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createLending({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required String receivableAccountId,
     required String paidFromAccountId,
@@ -183,6 +200,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createReceivableCollection({
     String? bookId,
+    required BookingRates bookingRates,
     required Money principal,
     required String receivableAccountId,
     required String receiveAccountId,
@@ -194,6 +212,7 @@ abstract interface class ImportLedgerPort {
 
   Future<String> createOpeningBalance({
     String? bookId,
+    required BookingRates bookingRates,
     required Money amount,
     required String accountId,
     required DateTime occurredAt,

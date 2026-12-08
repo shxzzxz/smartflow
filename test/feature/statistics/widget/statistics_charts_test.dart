@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/chart.dart';
@@ -10,8 +11,39 @@ import 'package:smartflow/feature/statistics/view_model/statistics_view_model.da
 import 'package:smartflow/feature/statistics/widget/statistics_charts.dart';
 import 'package:smartflow/widget/business/analytics/chart/app_cartesian_chart.dart';
 import 'package:smartflow/widget/business/analytics/chart/app_chart_scale.dart';
+import 'package:smartflow/widget/business/analytics/chart/app_donut_chart.dart';
 
 void main() {
+  for (final currency in [Currency.jpy, Currency.krw, Currency.usd]) {
+    testWidgets('preserves ${currency.code} precision in donut tooltips', (
+      tester,
+    ) async {
+      final amount = Money(minorUnits: 1000, currency: currency);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: StatisticsDonutChart(
+              items: [
+                StatisticsBreakdownItem(
+                  id: 'contract',
+                  title: '分期',
+                  accountType: AccountType.liability,
+                  amount: amount,
+                  progress: 1,
+                ),
+              ],
+              centerLabel: '待还本金',
+              centerValue: amount.format(),
+            ),
+          ),
+        ),
+      );
+      final chart = tester.widget<AppDonutChart>(find.byType(AppDonutChart));
+      expect(chart.slices.single.formattedValue, amount.format());
+    });
+  }
+
   test('snaps chart range to clean tick multiples', () {
     final scale = AppChartScale.fromValues([120, 840, 1160], includeZero: true);
 
@@ -64,6 +96,7 @@ void main() {
       comparisonFrom: DateTime(2026, 6, 1),
       comparisonUntil: DateTime(2026, 7, 1),
       grouping: StatisticsTimeGrouping.day,
+      currency: Currency.cny,
     );
 
     expect(trend.current, hasLength(31));
@@ -90,6 +123,7 @@ void main() {
       comparisonFrom: DateTime(2025, 6, 2),
       comparisonUntil: DateTime(2026, 1, 31),
       grouping: StatisticsTimeGrouping.month,
+      currency: Currency.cny,
     );
 
     expect(trend.current, hasLength(9));
@@ -119,6 +153,7 @@ void main() {
         comparisonFrom: DateTime(2026, 3, 1),
         comparisonUntil: DateTime(2026, 4, 1),
         grouping: StatisticsTimeGrouping.day,
+        currency: Currency.cny,
       );
 
       expect(trend.current.last.expenseMinor, 30);
@@ -141,8 +176,11 @@ void main() {
       for (var index = 0; index < 365; index++)
         DailyCashflowSummary(
           date: DateTime(2026, 1, 1).add(Duration(days: index)),
-          income: Money(minorUnits: index == 0 ? 100 : 0),
-          expense: const Money(minorUnits: 0),
+          income: Money(
+            minorUnits: index == 0 ? 100 : 0,
+            currency: Currency.cny,
+          ),
+          expense: const Money(minorUnits: 0, currency: Currency.cny),
         ),
     ];
 
@@ -193,8 +231,11 @@ void main() {
       for (var index = 0; index < 365; index++)
         DailyCashflowSummary(
           date: DateTime(2026, 1, 1).add(Duration(days: index)),
-          income: Money(minorUnits: index == 0 ? 100 : 0),
-          expense: const Money(minorUnits: 0),
+          income: Money(
+            minorUnits: index == 0 ? 100 : 0,
+            currency: Currency.cny,
+          ),
+          expense: const Money(minorUnits: 0, currency: Currency.cny),
         ),
     ];
 
@@ -307,6 +348,7 @@ void main() {
                 ),
                 metric: StatisticsComparisonMetric.expense,
                 comparisonLabel: '环比',
+                currency: Currency.cny,
               ),
             ),
           ),
@@ -334,10 +376,13 @@ void main() {
             months: [
               StatisticsInstallmentCashflowMonth(
                 month: DateTime(2026, 1),
-                principal: const Money(minorUnits: 10000),
-                interest: const Money(minorUnits: 1200),
-                fee: const Money(minorUnits: 0),
-                total: const Money(minorUnits: 11200),
+                principal: const Money(
+                  minorUnits: 10000,
+                  currency: Currency.cny,
+                ),
+                interest: const Money(minorUnits: 1200, currency: Currency.cny),
+                fee: const Money(minorUnits: 0, currency: Currency.cny),
+                total: const Money(minorUnits: 11200, currency: Currency.cny),
               ),
             ],
           ),
@@ -365,8 +410,8 @@ List<DailyCashflowSummary> _dailyCashflow(
     for (var index = 0; index < dayCount; index++)
       DailyCashflowSummary(
         date: DateTime(from.year, from.month, from.day + index),
-        income: Money(minorUnits: incomeMinor),
-        expense: Money(minorUnits: expenseMinor),
+        income: Money(minorUnits: incomeMinor, currency: Currency.cny),
+        expense: Money(minorUnits: expenseMinor, currency: Currency.cny),
       ),
   ];
 }

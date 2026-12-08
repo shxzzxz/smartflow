@@ -14,7 +14,7 @@ void main() {
       final db = createTestDatabase();
       addTearDown(db.close);
       final store = DriftExchangeQuoteStore(db),
-          backup = DriftBackupGateway(db);
+          backup = DriftBackupGateway(db, baseCurrency: Currency.cny);
       final before = await backup.readSnapshot();
       const c = Currency.krw;
       final date = DateTime.utc(2026, 12, 1);

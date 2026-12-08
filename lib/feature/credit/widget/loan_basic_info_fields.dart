@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/time/date_label.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
 import '../../../design_system/widget/app_plain_form_row.dart';
@@ -14,6 +15,7 @@ class LoanBasicInfoFields extends StatelessWidget {
     required this.borrowingDate,
     required ValueChanged<DateTime> onBorrowingDateChanged,
     this.onPrincipalChanged,
+    required this.currency,
     this.selectTime = false,
     super.key,
   }) : principalController = principalController,
@@ -23,6 +25,7 @@ class LoanBasicInfoFields extends StatelessWidget {
   const LoanBasicInfoFields.readOnly({
     required Money principal,
     required this.borrowingDate,
+    required this.currency,
     super.key,
   }) : principal = principal,
        principalController = null,
@@ -35,6 +38,7 @@ class LoanBasicInfoFields extends StatelessWidget {
   final DateTime borrowingDate;
   final ValueChanged<DateTime>? onBorrowingDateChanged;
   final ValueChanged<String>? onPrincipalChanged;
+  final Currency currency;
   final bool selectTime;
 
   @override
@@ -44,8 +48,10 @@ class LoanBasicInfoFields extends StatelessWidget {
         MoneyPlainFormRow(
           label: '本金',
           controller: controller,
+          currency: currency,
           hintText: '请输入借款本金',
-          validator: validatePositiveMoneyText,
+          validator: (value) =>
+              validatePositiveMoneyText(value, currency: currency),
           onChanged: onPrincipalChanged,
         )
       else

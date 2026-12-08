@@ -16,6 +16,7 @@ import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 import 'package:smartflow/widget/business/tag/tag_multi_select_sheet.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/repayment_form_view_model.dart';
+import '../widget/repayment_booking_rate_input.dart';
 import '../../../design_system/widget/app_scaffold.dart';
 
 class RepaymentFormPage extends ConsumerStatefulWidget {
@@ -130,26 +131,51 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
               MoneyPlainFormRow(
                 label: '本金',
                 controller: _principalController,
+                currency: state.currency,
                 hintText: '请输入还款本金',
-                validator: validateNonNegativeMoneyText,
+                validator: (value) => validateNonNegativeMoneyText(
+                  value,
+                  currency: state.currency,
+                ),
               ),
               MoneyPlainFormRow(
                 label: '利息',
                 controller: _interestController,
+                currency: state.currency,
                 hintText: '请输入利息（可选）',
-                validator: validateOptionalNonNegativeMoneyText,
+                validator: (value) => validateOptionalNonNegativeMoneyText(
+                  value,
+                  currency: state.currency,
+                ),
               ),
               MoneyPlainFormRow(
                 label: '手续费',
                 controller: _feeController,
+                currency: state.currency,
                 hintText: '请输入手续费（可选）',
-                validator: validateOptionalNonNegativeMoneyText,
+                validator: (value) => validateOptionalNonNegativeMoneyText(
+                  value,
+                  currency: state.currency,
+                ),
               ),
               MoneyPlainFormRow(
                 label: '优惠',
                 controller: _discountController,
+                currency: state.currency,
                 hintText: '请输入优惠（可选）',
-                validator: validateOptionalNonNegativeMoneyText,
+                validator: (value) => validateOptionalNonNegativeMoneyText(
+                  value,
+                  currency: state.currency,
+                ),
+              ),
+              RepaymentBookingRateInput(
+                provider: ref.read(provider.notifier).bookingRateProvider,
+                amountControllers: [
+                  _principalController,
+                  _interestController,
+                  _feeController,
+                ],
+                discountController: _discountController,
               ),
               DateTimePlainFormRow(
                 label: '还款日期',
@@ -191,7 +217,7 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
           AppSubmitButton(
             label: '保存',
             loading: state.submitting,
-            onPressed: () => _submit(provider),
+            onPressed: () => _submit(provider, state),
           ),
         ],
       ),
@@ -247,7 +273,10 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
     onSelected(selected);
   }
 
-  Future<void> _submit(RepaymentFormViewModelProvider provider) async {
+  Future<void> _submit(
+    RepaymentFormViewModelProvider provider,
+    RepaymentFormState state,
+  ) async {
     if (!_formKey.currentState!.validate()) return;
     final viewModel = ref.read(provider.notifier);
     final confirmation = viewModel.balanceCrossingConfirmation(
@@ -256,6 +285,7 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
     if (confirmation != null && !await _confirmNegativeBalance(confirmation)) {
       return;
     }
+    _formKey.currentState!.save();
     final outcome = await viewModel.submit(
       principalText: _principalController.text,
       interestText: _interestController.text,

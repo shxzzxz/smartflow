@@ -58,6 +58,7 @@ List<AmortizationPeriod> buildAmortizationSchedule({
     for (var index = 0; index < recognitionCount; index++)
       () {
         final amount = Money(
+          currency: total.currency,
           minorUnits:
               baseAmount + (index == recognitionCount - 1 ? remainder : 0),
         );
@@ -124,7 +125,7 @@ List<AccountAmountAllocation> _allocatePeriod({
       if (amounts[index] > 0)
         AccountAmountAllocation(
           accountId: remaining[index].accountId,
-          amount: Money(minorUnits: amounts[index]),
+          amount: Money(currency: amount.currency, minorUnits: amounts[index]),
         ),
   ];
 }

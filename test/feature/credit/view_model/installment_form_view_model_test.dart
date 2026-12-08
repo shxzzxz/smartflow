@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -124,7 +126,10 @@ void main() {
       expect(command.name, '家庭贷款');
       expect(command.liabilityAccountId, 'loan');
       expect(command.disbursementAccountId, 'cash');
-      expect(command.principal, const Money(minorUnits: 1234));
+      expect(
+        command.principal,
+        const Money(minorUnits: 1234, currency: Currency.cny),
+      );
       expect(command.borrowingAt, DateTime(2026, 7, 12, 14, 30));
       expect(command.stageTerms.totalPeriods, 12);
       expect(command.stageTerms.firstDate, DateTime(2026, 8, 12));
@@ -213,7 +218,10 @@ void main() {
         final command = service.disbursementCommands.single;
         expect(command.liabilityAccountId, 'card');
         expect(command.disbursementAccountId, 'cash');
-        expect(command.principal, const Money(minorUnits: 10000));
+        expect(
+          command.principal,
+          const Money(minorUnits: 10000, currency: Currency.cny),
+        );
         expect(command.stageTerms.totalFeeMinor, 300);
         expect(
           command.stageTerms.repayments.first.rate?.period,
@@ -364,6 +372,7 @@ ProviderContainer _container({
   final funds = [_account('cash', AccountType.asset)];
   final container = ProviderContainer(
     overrides: [
+      testLedgerConfigurationOverride(),
       bookSelectionTestOverride,
       bookListTestOverride,
       if (products != null)
@@ -413,7 +422,7 @@ Account _account(
     type: type,
     subtype: subtype,
     profileKey: profileKey,
-    balance: Money.zero(),
+    balance: Money.zero(Currency.cny),
   );
 }
 

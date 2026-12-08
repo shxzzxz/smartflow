@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/error/app_exception.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/credit/entity/installment_contract.dart';
 import '../../../domain/credit/entity/installment_schedule.dart';
@@ -50,7 +51,9 @@ class DriftInstallmentRepository
               ..where((s) => s.contractId.equals(contractId))
               ..orderBy([(s) => OrderingTerm.asc(s.periodNo)]))
             .get();
-    return rows.map(_mapSchedule).toList();
+    if (rows.isEmpty) return [];
+    final currency = await _currencyForContract(contractId);
+    return rows.map((row) => _mapSchedule(row, currency)).toList();
   }
 
   @override
@@ -78,9 +81,11 @@ class DriftInstallmentRepository
                 OrderingTerm.asc(_database.installmentSchedules.periodNo),
               ]))
             .get();
+    if (rows.isEmpty) return [];
+    final currency = await _currencyForLiabilityAccount(liabilityAccountId);
     return [
       for (final row in rows)
-        _mapSchedule(row.readTable(_database.installmentSchedules)),
+        _mapSchedule(row.readTable(_database.installmentSchedules), currency),
     ];
   }
 
@@ -89,7 +94,8 @@ class DriftInstallmentRepository
     final row = await (_database.select(
       _database.installmentSchedules,
     )..where((s) => s.id.equals(scheduleId))).getSingleOrNull();
-    return row == null ? null : _mapSchedule(row);
+    if (row == null) return null;
+    return _mapSchedule(row, await _currencyForContract(row.contractId));
   }
 
   @override
@@ -285,11 +291,14 @@ class DriftInstallmentRepository
                 OrderingTerm.asc(_database.installmentRefundReductions.id),
               ]))
             .get();
+    if (rows.isEmpty) return [];
+    final currency = await _currencyForContract(contractId);
     return [
       for (final row in rows)
         _mapRefundReduction(
           row.readTable(_database.installmentRefundReductions),
           row.readTable(_database.transactions).occurredAt,
+          currency,
         ),
     ];
   }
@@ -313,9 +322,11 @@ class DriftInstallmentRepository
             ))
             .getSingleOrNull();
     if (row == null) return null;
+    final reduction = row.readTable(_database.installmentRefundReductions);
     return _mapRefundReduction(
-      row.readTable(_database.installmentRefundReductions),
+      reduction,
       row.readTable(_database.transactions).occurredAt,
+      await _currencyForContract(reduction.contractId),
     );
   }
 
@@ -352,12 +363,13 @@ class DriftInstallmentRepository
   InstallmentRefundReduction _mapRefundReduction(
     InstallmentRefundReductionRow row,
     DateTime occurredAt,
+    Currency currency,
   ) {
     return InstallmentRefundReduction(
       id: row.id,
       contractId: row.contractId,
       refundTransactionId: row.refundTransactionId,
-      principal: Money(minorUnits: row.principalMinor),
+      principal: Money(minorUnits: row.principalMinor, currency: currency),
       occurredAt: occurredAt,
       createdAt: row.createdAt,
     );
@@ -382,6 +394,7 @@ class DriftInstallmentRepository
   }
 
   Future<InstallmentContract> _mapContract(InstallmentContractRow row) async {
+    final currency = await _currencyForLiabilityAccount(row.liabilityAccountId);
     final stages =
         await (_database.select(_database.installmentStageConfigs)
               ..where((s) => s.contractId.equals(row.id))
@@ -403,7 +416,7 @@ class DriftInstallmentRepository
       liabilityAccountId: row.liabilityAccountId,
       installmentType: row.installmentType,
       sourceRefId: row.sourceRefId,
-      principal: Money(minorUnits: row.principalMinor),
+      principal: Money(minorUnits: row.principalMinor, currency: currency),
       name: row.name,
       borrowingDate: row.borrowingDate,
       status: row.status,
@@ -449,12 +462,18 @@ class DriftInstallmentRepository
         stages,
         dayCount: row.dayCount,
         rounding: row.rounding,
+        currency: currency,
       ),
-      schedules: schedules.map(_mapSchedule).toList(),
+      schedules: schedules
+          .map((schedule) => _mapSchedule(schedule, currency))
+          .toList(),
     );
   }
 
-  InstallmentSchedule _mapSchedule(InstallmentScheduleRow row) {
+  InstallmentSchedule _mapSchedule(
+    InstallmentScheduleRow row,
+    Currency currency,
+  ) {
     return InstallmentSchedule(
       id: row.id,
       contractId: row.contractId,
@@ -462,12 +481,38 @@ class DriftInstallmentRepository
       manuallyAdjusted: row.manuallyAdjusted,
       periodNo: row.periodNo,
       expectedRepaymentDate: row.expectedRepaymentDate,
-      expectedPrincipal: Money(minorUnits: row.expectedPrincipalMinor),
-      expectedInterest: Money(minorUnits: row.expectedInterestMinor),
-      expectedFee: Money(minorUnits: row.expectedFeeMinor),
+      expectedPrincipal: Money(
+        minorUnits: row.expectedPrincipalMinor,
+        currency: currency,
+      ),
+      expectedInterest: Money(
+        minorUnits: row.expectedInterestMinor,
+        currency: currency,
+      ),
+      expectedFee: Money(minorUnits: row.expectedFeeMinor, currency: currency),
       status: row.status,
       note: row.note,
       createdAt: row.createdAt,
     );
+  }
+
+  Future<Currency> _currencyForContract(String contractId) async {
+    final row = await (_database.select(
+      _database.installmentContracts,
+    )..where((contract) => contract.id.equals(contractId))).getSingleOrNull();
+    if (row == null) {
+      throw StateError('Missing currency source contract: $contractId');
+    }
+    return _currencyForLiabilityAccount(row.liabilityAccountId);
+  }
+
+  Future<Currency> _currencyForLiabilityAccount(String accountId) async {
+    final row = await (_database.select(
+      _database.accounts,
+    )..where((account) => account.id.equals(accountId))).getSingleOrNull();
+    if (row == null) {
+      throw StateError('Missing currency source account: $accountId');
+    }
+    return Currency.parse(row.currencyCode);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/ledger/entity/account.dart';
 import 'package:smartflow/domain/ledger/entity/entry.dart';
 import 'package:smartflow/domain/ledger/entity/transaction.dart';
@@ -74,6 +75,7 @@ abstract interface class TransactionQueryService
 
 class TransactionQueryServiceImpl implements TransactionQueryService {
   const TransactionQueryServiceImpl({
+    required this.baseCurrency,
     required TransactionReadRepository transactionRead,
     required EntryReadRepository entryRead,
     required TransactionLineReadRepository lineRead,
@@ -86,6 +88,8 @@ class TransactionQueryServiceImpl implements TransactionQueryService {
        _accountQuery = accountQuery,
        _counterpartyRepository = counterpartyRepository,
        _metricsSource = metricsSource;
+
+  final Currency baseCurrency;
 
   final TransactionReadRepository _txRead;
   final EntryReadRepository _entryRead;
@@ -289,6 +293,8 @@ class TransactionQueryServiceImpl implements TransactionQueryService {
         occurredAt: transaction.occurredAt,
         postedAt: transaction.postedAt,
         primaryAmount: transaction.primaryAmount,
+        baseAmount: transaction.baseAmount,
+        bookingRates: transaction.bookingRates,
         counterpartyId: transaction.counterpartyId,
         counterpartyName: counterpartiesById[transaction.counterpartyId]?.name,
         note: transaction.note,
@@ -336,16 +342,31 @@ class TransactionQueryServiceImpl implements TransactionQueryService {
           ? debitByAccountId
           : creditByAccountId;
       amounts[entry.accountId] =
-          (amounts[entry.accountId] ?? 0) + entry.amount.minorUnits;
+          (amounts[entry.accountId] ?? 0) +
+          (account.type.isUserAccount ? entry.amount : entry.baseAmount)
+              .minorUnits;
     }
     final accountIds = {...debitByAccountId.keys, ...creditByAccountId.keys};
     return Map.unmodifiable({
       for (final accountId in accountIds)
         if (accountsById[accountId] case final account?)
           accountId: TransactionAccountImpact(
-            debitAmount: Money(minorUnits: debitByAccountId[accountId] ?? 0),
-            creditAmount: Money(minorUnits: creditByAccountId[accountId] ?? 0),
+            debitAmount: Money(
+              currency: account.type.isUserAccount
+                  ? account.balance.currency
+                  : baseCurrency,
+              minorUnits: debitByAccountId[accountId] ?? 0,
+            ),
+            creditAmount: Money(
+              currency: account.type.isUserAccount
+                  ? account.balance.currency
+                  : baseCurrency,
+              minorUnits: creditByAccountId[accountId] ?? 0,
+            ),
             netChange: Money(
+              currency: account.type.isUserAccount
+                  ? account.balance.currency
+                  : baseCurrency,
               minorUnits:
                   balanceDeltaMinor(
                     accountType: account.type,
@@ -379,8 +400,14 @@ class TransactionQueryServiceImpl implements TransactionQueryService {
       ),
     );
     return CashflowSummary(
-      income: Money(minorUnits: result[AccountType.income] ?? 0),
-      expense: Money(minorUnits: result[AccountType.expense] ?? 0),
+      income: Money(
+        currency: baseCurrency,
+        minorUnits: result[AccountType.income] ?? 0,
+      ),
+      expense: Money(
+        currency: baseCurrency,
+        minorUnits: result[AccountType.expense] ?? 0,
+      ),
     );
   }
 

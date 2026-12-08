@@ -1,9 +1,12 @@
+import 'package:smartflow/app/ledger_configuration_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/money/money_formatter.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/booking_rates.dart';
+import '../widget/advance_booking_rate_input.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
@@ -83,6 +86,9 @@ class _AdvanceEditFormContent extends ConsumerStatefulWidget {
 class _AdvanceEditFormContentState
     extends ConsumerState<_AdvanceEditFormContent> {
   final _formKey = GlobalKey<FormState>();
+  late BookingRates _bookingRates = BookingRates.baseOnly(
+    ref.read(ledgerBaseCurrencyProvider),
+  );
   late final TextEditingController _amountController;
   late final TextEditingController _noteController;
 
@@ -137,11 +143,27 @@ class _AdvanceEditFormContentState
                     MoneyPlainFormRow(
                       label: isClose ? '实收金额' : '到账金额',
                       controller: _amountController,
+                      currency: state.currency,
                       hintText: isClose ? '请输入实收金额' : '请输入到账金额',
                       validator: isClose
-                          ? validateNonNegativeMoneyText
-                          : validatePositiveMoneyText,
+                          ? (value) => validateNonNegativeMoneyText(
+                              value,
+                              currency: state.currency,
+                            )
+                          : (value) => validatePositiveMoneyText(
+                              value,
+                              currency: state.currency,
+                            ),
                     ),
+                    if (state.outstandingBeforeTransaction
+                        case final outstanding?)
+                      AdvanceBookingRateInput(
+                        outstanding: outstanding,
+                        controller: _amountController,
+                        closing: isClose,
+                        historicalRates: state.historicalRates,
+                        onSaved: (rates) => _bookingRates = rates,
+                      ),
                     DateTimePlainFormRow(
                       label: isClose ? '结清时间' : '到账时间',
                       dateTime: state.occurredAt,
@@ -184,7 +206,9 @@ class _AdvanceEditFormContentState
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _amountController,
       builder: (context, value, _) {
-        final amount = Money.tryParse(value.text);
+        final amount =
+            (Money.tryParse(value.text, currency: state.currency) ??
+            Money.zero(state.currency));
         return TransactionInlineAllocationColumn(
           key: const ValueKey('advance-edit-settlement-allocations'),
           title: '到账账户',
@@ -192,6 +216,7 @@ class _AdvanceEditFormContentState
             allocations: state.settlementAllocations,
             fallbackAccountId: state.receiveAccountId,
             total: amount,
+            currency: state.currency,
           ),
           options: transactionAllocationOptionsForAccounts(state.accounts),
           addLabel: '添加账户',
@@ -204,6 +229,7 @@ class _AdvanceEditFormContentState
                 options: options,
               ),
           onChanged: ref.read(provider.notifier).setSettlementAllocations,
+          allocationCurrency: state.currency,
         );
       },
     );
@@ -216,7 +242,7 @@ class _AdvanceEditFormContentState
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _amountController,
       builder: (context, value, _) {
-        final actual = Money.tryParse(value.text);
+        final actual = Money.tryParse(value.text, currency: state.currency);
         final outstanding = state.outstandingBeforeTransaction;
         if (actual == null ||
             outstanding == null ||
@@ -251,6 +277,7 @@ class _AdvanceEditFormContentState
                     allocations: state.gapExpenseAllocations,
                     fallbackAccountId: fallbackCategoryId,
                     total: shortfall,
+                    currency: state.currency,
                   ),
                   options: transactionAllocationOptionsForAccounts(
                     state.categoryAccounts,
@@ -261,10 +288,12 @@ class _AdvanceEditFormContentState
                       state.categoryAccounts,
                     ),
                     availableAllocations: state.availableCategoryAllocations,
+                    currency: state.currency,
                   ),
                   onChanged: ref
                       .read(provider.notifier)
                       .setGapExpenseAllocations,
+                  currency: state.currency,
                 ),
               ] else
                 Padding(
@@ -295,9 +324,11 @@ class _AdvanceEditFormContentState
 
   Future<void> _submit(AdvanceEditFormViewModelProvider provider) async {
     if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
     final outcome = await ref
         .read(provider.notifier)
         .submit(
+          bookingRates: _bookingRates,
           amountText: _amountController.text,
           noteText: _noteController.text,
         );

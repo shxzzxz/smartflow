@@ -1,3 +1,5 @@
+import '../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
@@ -17,7 +19,10 @@ void main() {
     () async {
       final database = createTestDatabase();
       addTearDown(database.close);
-      final repository = DriftPostingRepository(database);
+      final repository = DriftPostingRepository(
+        database,
+        baseCurrency: Currency.cny,
+      );
       final parent = _transaction('parent');
       final childA = _transaction('child-a', parentTransactionId: parent.id);
       final childB = _transaction('child-b', parentTransactionId: parent.id);
@@ -55,8 +60,9 @@ void main() {
 }
 
 Transaction _transaction(String id, {String? parentTransactionId}) {
-  const amount = Money(minorUnits: 1000);
+  const amount = Money(minorUnits: 1000, currency: Currency.cny);
   return Transaction(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: parentTransactionId == null
         ? BusinessPurpose.dailyExpense

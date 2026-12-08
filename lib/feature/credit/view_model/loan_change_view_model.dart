@@ -1,3 +1,4 @@
+import 'package:smartflow/feature/shared/view_model/input_currency.dart';
 import '../../../domain/shared/financial_data/reference_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:logging/logging.dart';
@@ -44,7 +45,9 @@ class LoanChangeViewModel extends _$LoanChangeViewModel {
     required DateTime date,
     required String principalText,
   }) => guardUiAction(_logger, 'Set simulated prepayment', () async {
-    final principal = Money.tryParse(principalText.trim());
+    final currency =
+        state.configuration?.principal.currency ?? defaultInputCurrency;
+    final principal = Money.tryParse(principalText.trim(), currency: currency);
     if (principal == null || principal.minorUnits <= 0) {
       _invalid('请输入有效提前还本金');
     }
@@ -181,10 +184,12 @@ class LoanChangeViewModel extends _$LoanChangeViewModel {
         .read(loanCalculatorQueryProvider)
         .simulateChanges(
           LoanChangeSimulationRequest(
-            terms: configuration.terms.contractTerms().planTerms(
-              configuration.principal,
-              configuration.borrowingDate,
-            ),
+            terms: configuration.terms
+                .contractTerms(currency: configuration.principal.currency)
+                .planTerms(
+                  configuration.principal,
+                  configuration.borrowingDate,
+                ),
             operations: InstallmentPlanOperations(
               principalReductions: reductions,
               rateChangesByStage: changes,

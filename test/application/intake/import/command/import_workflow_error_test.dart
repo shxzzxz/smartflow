@@ -1,7 +1,10 @@
+import '../../../../helper/booking_context_fixtures.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/intake/intake_import_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/error/app_exception.dart';
+import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/intake/import/port/import_batch_repository.dart';
 import 'package:smartflow/domain/intake/import/port/import_ledger_port.dart';
@@ -67,6 +70,7 @@ Future<void> _runFailure(
 ) async {
   void fail() => Error.throwWithStackTrace(error, stack);
   final service = ImportWorkflowAppServiceImpl(
+    baseCurrency: Currency.cny,
     mappings: _UnusedMappings(),
     batches: _Batches(stage, fail),
     ledger: _Ledger(stage, fail),
@@ -86,7 +90,8 @@ Future<void> _runFailure(
         groups: [
           ImportTransactionGroupDraft(
             topLevel: ImportTransferDraft(
-              amount: const Money(minorUnits: 1000),
+              bookingRates: testBookingRates(),
+              amount: const Money(minorUnits: 1000, currency: Currency.cny),
               fromAccount: const ImportAccountReference.source(
                 sourceEntityKey: 'from',
                 displayName: 'From',
@@ -184,12 +189,14 @@ class _Ledger implements ImportLedgerPort {
       displayPath: targetId,
       descriptor: ImportTargetDescriptor.fundAccount,
       isArchived: false,
+      currency: Currency.cny,
     );
   }
 
   @override
   Future<String> createTransfer({
     String? bookId,
+    BookingRates? bookingRates,
     required Money amount,
     required String fromAccountId,
     required String toAccountId,

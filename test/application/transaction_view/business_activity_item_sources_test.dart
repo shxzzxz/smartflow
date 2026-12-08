@@ -1,3 +1,5 @@
+import 'package:smartflow/core/money/currency.dart';
+import '../../helper/booking_context_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
@@ -93,7 +95,7 @@ void main() {
                     localCategoryAllocations: const [
                       AccountAmountAllocation(
                         accountId: 'rent',
-                        amount: Money(minorUnits: 1000),
+                        amount: Money(minorUnits: 1000, currency: Currency.cny),
                       ),
                     ],
                     terminationId: 'termination',
@@ -111,7 +113,7 @@ void main() {
                     localCategoryAllocations: const [
                       AccountAmountAllocation(
                         accountId: 'rent',
-                        amount: Money(minorUnits: 500),
+                        amount: Money(minorUnits: 500, currency: Currency.cny),
                       ),
                     ],
                     terminationId: 'termination',
@@ -142,7 +144,7 @@ void main() {
                 localCategoryAllocations: const [
                   AccountAmountAllocation(
                     accountId: 'rent',
-                    amount: Money(minorUnits: 1000),
+                    amount: Money(minorUnits: 1000, currency: Currency.cny),
                   ),
                 ],
                 terminationId: 'termination',
@@ -160,7 +162,7 @@ void main() {
                 localCategoryAllocations: const [
                   AccountAmountAllocation(
                     accountId: 'rent',
-                    amount: Money(minorUnits: 500),
+                    amount: Money(minorUnits: 500, currency: Currency.cny),
                   ),
                 ],
                 terminationId: 'termination',
@@ -316,11 +318,12 @@ void main() {
 
 TransactionReadModel _childTransaction() {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'refund-1',
     parentTransactionId: 'advance-tx',
     businessPurpose: BusinessPurpose.refund,
     occurredAt: DateTime(2026, 1, 2),
-    primaryAmount: const Money(minorUnits: 1000),
+    primaryAmount: const Money(minorUnits: 1000, currency: Currency.cny),
     ownership: const TransactionOwnership(
       ownerType: orchestrationAdvanceOwnerType,
       ownerId: 'advance-1',
@@ -332,10 +335,11 @@ TransactionReadModel _childTransaction() {
 
 TransactionReadModel _amortizationTransaction(String id) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.transfer,
     occurredAt: DateTime(2026, 1, 15),
-    primaryAmount: const Money(minorUnits: 10000),
+    primaryAmount: const Money(minorUnits: 10000, currency: Currency.cny),
     ownership: const TransactionOwnership(
       ownerType: orchestrationAmortizationOwnerType,
       ownerId: 'plan',
@@ -347,10 +351,11 @@ TransactionReadModel _amortizationTransaction(String id) {
 
 TransactionReadModel _installmentTransaction(BusinessPurpose purpose) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: 'tx-1',
     businessPurpose: purpose,
     occurredAt: DateTime(2026, 1, 15),
-    primaryAmount: const Money(minorUnits: 1200),
+    primaryAmount: const Money(minorUnits: 1200, currency: Currency.cny),
     ownership: const TransactionOwnership(
       ownerType: installmentOwnerType,
       ownerId: 'contract-1',
@@ -365,10 +370,11 @@ TransactionReadModel _repaymentTransaction({
   required String repaymentId,
 }) {
   return TransactionReadModel(
+    bookingRates: testBookingRates(),
     id: id,
     businessPurpose: BusinessPurpose.debtRepayment,
     occurredAt: DateTime(2026, 1, 15),
-    primaryAmount: const Money(minorUnits: 1200),
+    primaryAmount: const Money(minorUnits: 1200, currency: Currency.cny),
     ownership: TransactionOwnership(
       ownerType: creditRepaymentOwnerType,
       ownerId: repaymentId,
