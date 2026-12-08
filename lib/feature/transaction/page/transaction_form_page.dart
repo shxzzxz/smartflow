@@ -16,6 +16,7 @@ import '../../../design_system/token/spacing.dart';
 import '../../../design_system/widget/app_datetime_picker.dart';
 import '../../../design_system/widget/app_form_field.dart';
 import '../../../design_system/widget/app_grouped_choice_grid.dart';
+import '../../../design_system/widget/app_list_divider.dart';
 import '../../../design_system/widget/app_page_header.dart';
 import '../../../design_system/widget/app_sliding_segmented_control.dart';
 import '../../../design_system/widget/app_submit_button.dart';
@@ -48,6 +49,7 @@ import '../../../design_system/widget/app_scaffold.dart';
 
 part 'transaction_form_chrome.dart';
 part 'transaction_form_entry_sections.dart';
+part 'transaction_form_account_flow.dart';
 part 'transaction_form_input_sections.dart';
 part 'transaction_form_keypad.dart';
 part 'transaction_form_options.dart';
@@ -189,6 +191,9 @@ class _TransactionFormContentState
   late final TextEditingController _noteController;
   InstallmentConfigurationDraft? _installmentConfiguration;
   AmortizationConfigurationDraft? _amortizationConfiguration;
+  bool _reverseRelationAccountOrder = false;
+  ({String fromId, String toId, String principal, String incoming})?
+  _transferSwap;
 
   @override
   void initState() {
@@ -218,17 +223,13 @@ class _TransactionFormContentState
   Widget build(BuildContext context) {
     final formState = widget.formState;
     final transfer = formState.mode == TransactionFormMode.transfer;
+    final relations =
+        _modeTabFor(formState.mode) == _TransactionModeTab.relations;
     final unit = formState.originalCurrency;
-    final other = transfer ? formState.transferCurrency(incoming: true) : unit;
-    final foreign =
-        unit != widget.formState.bookingRates.baseCurrency ||
-        other != widget.formState.bookingRates.baseCurrency;
+    final foreign = unit != formState.bookingRates.baseCurrency;
     final settlementAccounts = formState.settlementAccounts;
     final expenseSettlementAccounts = formState.expenseSettlementAccounts;
-    final fundAccounts = formState.fundAccounts;
-    final liabilityAccounts = formState.liabilityAccounts;
     final advanceReceivableAccounts = formState.advanceReceivableAccounts;
-    final ordinaryReceivableAccounts = formState.ordinaryReceivableAccounts;
     final consumptionInstallment =
         formState.mode == TransactionFormMode.expense &&
         formState.expenseScene ==
@@ -343,129 +344,10 @@ class _TransactionFormContentState
                           onSettlementAllocationsChanged:
                               _setSettlementAllocations,
                         ),
-                      if (!transfer && foreign)
+                      if (!transfer && !relations && foreign)
                         _rateField(unit, _amountController),
-                      if (formState.mode == TransactionFormMode.transfer)
-                        _MainAccountPickerSection(
-                          key: const ValueKey('transfer-account-card'),
-                          children: [
-                            _transferSide(
-                              incoming: false,
-                              picker: _MainAccountPickerTile(
-                                label: '转出账户',
-                                accounts: settlementAccounts,
-                                selectedId: formState.fromAccountId,
-                                fallbackToFirst: widget.prefill == null,
-                                validator: (value) =>
-                                    value == null ? '请选择转出账户' : null,
-                                onChanged: (value) => ref
-                                    .read(_formProvider.notifier)
-                                    .setFromAccountId(value),
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.space8),
-                            _transferSide(
-                              incoming: true,
-                              picker: _MainAccountPickerTile(
-                                key: const ValueKey('transfer-to-account-tile'),
-                                label: '转入账户',
-                                accounts: settlementAccounts,
-                                selectedId: formState.toAccountId,
-                                fallbackToFirst: widget.prefill == null,
-                                validator: (value) =>
-                                    value == null ? '请选择转入账户' : null,
-                                onChanged: (value) => ref
-                                    .read(_formProvider.notifier)
-                                    .setToAccountId(value),
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.space8),
-                            _MainTransferAdjustmentTile(
-                              key: const ValueKey('transfer-fee-input'),
-                              label: '手续费',
-                              icon: RemixIcons.swap_box_line,
-                              controller: _feeController,
-                              validator: (value) =>
-                                  validateOptionalNonNegativeMoneyText(
-                                    value,
-                                    currency: unit,
-                                  ),
-                              currency: unit,
-                            ),
-                            const SizedBox(height: AppSpacing.space8),
-                            _MainTransferAdjustmentTile(
-                              key: const ValueKey('transfer-discount-input'),
-                              label: '优惠',
-                              icon: RemixIcons.price_tag_3_line,
-                              controller: _discountController,
-                              validator: (value) =>
-                                  _validateTransferDiscountValue(
-                                    value,
-                                    currency: unit,
-                                    amountText: _amountController.text,
-                                    feeText: _feeController.text,
-                                  ),
-                              currency: unit,
-                            ),
-                          ],
-                        ),
-                      if (formState.mode == TransactionFormMode.borrowing)
-                        _MainAccountPickerSection(
-                          children: [
-                            _MainAccountPickerTile(
-                              label: '负债账户',
-                              accounts: liabilityAccounts,
-                              selectedId: formState.liabilityAccountId,
-                              validator: (value) =>
-                                  value == null ? '请选择负债账户' : null,
-                              onChanged: (value) => ref
-                                  .read(_formProvider.notifier)
-                                  .setLiabilityAccountId(value),
-                            ),
-                            const SizedBox(height: AppSpacing.space8),
-                            _MainAccountPickerTile(
-                              label: formState.relationScene.cashAccountLabel,
-                              accounts: fundAccounts,
-                              selectedId: formState.toAccountId,
-                              validator: (value) => value == null
-                                  ? '请选择${formState.relationScene.cashAccountLabel}'
-                                  : null,
-                              onChanged: (value) => ref
-                                  .read(_formProvider.notifier)
-                                  .setToAccountId(value),
-                            ),
-                          ],
-                        ),
-                      if (formState.mode == TransactionFormMode.lending)
-                        _MainAccountPickerSection(
-                          children: [
-                            _MainAccountPickerTile(
-                              label: formState.relationScene.cashAccountLabel,
-                              accounts: fundAccounts,
-                              selectedId: formState.fromAccountId,
-                              validator: (value) => value == null
-                                  ? '请选择${formState.relationScene.cashAccountLabel}'
-                                  : null,
-                              onChanged: (value) => ref
-                                  .read(_formProvider.notifier)
-                                  .setFromAccountId(value),
-                            ),
-                            const SizedBox(height: AppSpacing.space8),
-                            _MainAccountPickerTile(
-                              label: formState
-                                  .relationScene
-                                  .receivableAccountLabel,
-                              accounts: ordinaryReceivableAccounts,
-                              selectedId: formState.ordinaryReceivableAccountId,
-                              validator: (value) => value == null
-                                  ? '请选择${formState.relationScene.receivableAccountLabel}'
-                                  : null,
-                              onChanged: (value) => ref
-                                  .read(_formProvider.notifier)
-                                  .setOrdinaryReceivableAccountId(value),
-                            ),
-                          ],
-                        ),
+                      if (transfer) _transferAccountFlow(),
+                      if (relations) _relationAccountFlow(),
                     ],
                   ),
                 ),
@@ -541,6 +423,12 @@ class _TransactionFormContentState
                             TransactionEntryMode.allocated,
                         excludeStats: formState.excludeStats,
                         excludeBudget: formState.excludeBudget,
+                        transferAdjustments: transfer
+                            ? [
+                                _transferAdjustment(),
+                                _transferAdjustment(discount: true),
+                              ]
+                            : const [],
                         onPickDate: _pickDate,
                         onFromAccountChanged: (value) => ref
                             .read(_formProvider.notifier)
@@ -566,13 +454,6 @@ class _TransactionFormContentState
                             .read(_formProvider.notifier)
                             .setExcludeBudget(value),
                       ),
-                      if (formState.mode == TransactionFormMode.transfer)
-                        _TransferActualOutflowSummary(
-                          amountController: _amountController,
-                          feeController: _feeController,
-                          discountController: _discountController,
-                          currency: unit,
-                        ),
                       if (formState.mode == TransactionFormMode.expense &&
                           formState.expenseScene.isAdvance &&
                           formState.advanceReceivableAccountId != null)
@@ -634,6 +515,16 @@ class _TransactionFormContentState
     if (unit(oldWidget.formState, true) != unit(widget.formState, true)) {
       _incomingController.clear();
     }
+    final swap = _transferSwap;
+    final form = widget.formState;
+    if (swap != null &&
+        form.mode == TransactionFormMode.transfer &&
+        form.fromAccountId == swap.fromId &&
+        form.toAccountId == swap.toId) {
+      _transferSwap = null;
+      syncTextControllerText(_amountController, swap.principal);
+      syncTextControllerText(_incomingController, swap.incoming);
+    }
   }
 
   Future<void> _pickDate() async {
@@ -645,6 +536,10 @@ class _TransactionFormContentState
     if (picked == null || !mounted) return;
     ref.read(_formProvider.notifier).setOccurredAt(picked);
   }
+
+  void _swapRelationAccountOrder() => setState(() {
+    _reverseRelationAccountOrder = !_reverseRelationAccountOrder;
+  });
 
   List<String> _selectedTagNames(TransactionFormState formState) {
     final nameById = {for (final tag in formState.tags) tag.id: tag.name};
@@ -859,29 +754,6 @@ class _TransactionFormContentState
     );
   }
 
-  Widget _transferSide({required bool incoming, required Widget picker}) {
-    final form = widget.formState;
-    final unit = form.transferCurrency(incoming: incoming);
-    final separateAmount = incoming && unit != form.originalCurrency;
-    final controller = separateAmount ? _incomingController : _amountController;
-    return Column(
-      children: [
-        picker,
-        if (separateAmount)
-          MoneyPlainFormRow(
-            label: '实际到账（${unit.code}）',
-            currency: unit,
-            controller: _incomingController,
-            validator: (value) =>
-                validatePositiveMoneyText(value, currency: unit),
-          ),
-        if ((!incoming || separateAmount) &&
-            unit != widget.formState.bookingRates.baseCurrency)
-          _rateField(unit, controller),
-      ],
-    );
-  }
-
   Widget _rateField(Currency currency, TextEditingController controller) =>
       ValueListenableBuilder<TextEditingValue>(
         valueListenable: controller,
@@ -1052,7 +924,9 @@ class _TransactionFormContentState
     final outcome = await ref
         .read(_formProvider.notifier)
         .submit(
-          incomingText: _incomingController.text,
+          incomingText: formState.mode == TransactionFormMode.transfer
+              ? _transferIncomingAmount(formState)?.format()
+              : null,
           amountText: _amountController.text,
           feeText: _feeController.text,
           discountText: _discountController.text,

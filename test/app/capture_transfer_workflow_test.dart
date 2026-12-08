@@ -311,12 +311,13 @@ void main() {
         expect(posting.commands, isEmpty);
 
         if (!completed) {
-          expect(find.text('转出账户为空'), findsOneWidget);
+          final selectAccount = find.text('选择账户');
+          expect(selectAccount, findsOneWidget);
           await tester.tap(find.text('完成'));
           await tester.pumpAndSettle();
           expect(find.text('请选择转出账户'), findsOneWidget);
           expect(posting.commands, isEmpty);
-          await tester.tap(find.text('转出账户'));
+          await tester.tap(selectAccount);
           await tester.pumpAndSettle();
           await tester.tap(find.text('零钱通'));
           await tester.pumpAndSettle();

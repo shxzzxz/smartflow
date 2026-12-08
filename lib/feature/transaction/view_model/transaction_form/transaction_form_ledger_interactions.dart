@@ -143,6 +143,12 @@ extension LedgerTransactionFormInteractions on TransactionFormViewModel {
     _update((current) => current.copyWith(toAccountId: value));
   }
 
+  void swapTransferAccounts({required String fromId, required String toId}) {
+    _update(
+      (current) => current.copyWith(fromAccountId: toId, toAccountId: fromId),
+    );
+  }
+
   void setRelationScene(TransactionRelationScene value) {
     _update((current) {
       final changingMode = current.mode != value.mode;

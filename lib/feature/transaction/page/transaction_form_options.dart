@@ -7,6 +7,7 @@ class _TransactionOptionsPanel extends StatelessWidget {
     this.canSelectBook = true,
     this.onBookChanged,
     this.requireAccountSelection = false,
+    this.transferAdjustments = const [],
     required this.mode,
     required this.occurredAt,
     required this.moneyAccounts,
@@ -43,6 +44,7 @@ class _TransactionOptionsPanel extends StatelessWidget {
   final ValueChanged<String>? onBookChanged;
   final TransactionFormMode mode;
   final bool requireAccountSelection;
+  final List<Widget> transferAdjustments;
   final DateTime occurredAt;
   final List<Account> moneyAccounts;
   final List<Account> installmentAccounts;
@@ -120,6 +122,7 @@ class _TransactionOptionsPanel extends StatelessWidget {
                       enabled: canSelectBook,
                       onChanged: onBookChanged!,
                     ),
+                  ...transferAdjustments,
                   if (showPrimaryAccount)
                     _AccountSelectorChip(
                       fallbackToFirst: !requireAccountSelection,

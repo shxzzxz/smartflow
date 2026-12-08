@@ -102,6 +102,25 @@ class TransactionFormState {
         defaultInputCurrency;
   }
 
+  Money? suggestTransferIncoming(Money principal) {
+    final from = principal.currency;
+    final to = transferCurrency(incoming: true);
+    if (from == to) return principal;
+    if (principal.minorUnits <= 0) return null;
+    final rates = rateDraft.resolve({
+      from,
+      to,
+    }, baseCurrency: bookingRates.baseCurrency);
+    if (rates == null) return null;
+    try {
+      final rate = rates.rateFor(from) / rates.rateFor(to);
+      final amount = BookingRates(to, {from: rate}).book(principal).baseAmount;
+      return amount.minorUnits > 0 ? amount : null;
+    } on RangeError {
+      return null;
+    }
+  }
+
   TransactionFormState({
     required this.bookingRates,
     BookingRateDraft? rateDraft,

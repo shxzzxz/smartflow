@@ -13,16 +13,20 @@ import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/orchestration/orchestration_command_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
+import 'package:smartflow/application/shared/financial_data/exchange_rate_app_service.dart';
+import 'package:smartflow/application/shared/financial_data/observation.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/design_system/widget/app_list_divider.dart';
 import 'package:smartflow/design_system/widget/app_page_header.dart';
 import 'package:smartflow/design_system/widget/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/app_status_banner.dart';
 import 'package:smartflow/design_system/widget/app_tab_swipe_region.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
+import 'package:smartflow/feature/shared/provider/booking_quote_provider.dart';
 import 'package:smartflow/feature/shared/provider/book_providers.dart';
 import 'package:smartflow/feature/shared/provider/counterparty_providers.dart';
 import 'package:smartflow/feature/shared/provider/tag_providers.dart';
@@ -36,7 +40,6 @@ import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 import 'package:smartflow/widget/business/category/category_grid_picker.dart';
 import 'package:smartflow/widget/business/transaction/transaction_amount_input.dart';
 import 'package:smartflow/widget/business/finance/booking_rate_field.dart';
-import 'package:smartflow/widget/business/finance/money_input.dart';
 import '../../../helper/fake_counterparty_repository.dart';
 import '../../../helper/sequential_id_generator.dart';
 import '../../../helper/test_app_database.dart';
@@ -313,6 +316,18 @@ void main() {
     expect(find.text('付款账户'), findsOneWidget);
     expect(find.text('押金账户'), findsOneWidget);
     expect(find.text('应收账户'), findsNothing);
+    final swap = find.byKey(const ValueKey('swap-relation-accounts'));
+    final divider = find.byType(AppListDivider);
+    expect(tester.getCenter(swap), tester.getCenter(divider));
+    await tester.tap(swap);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('押金账户')).dy,
+      lessThan(tester.getTopLeft(find.text('付款账户')).dy),
+    );
+    expect(find.text('负债账户'), findsNothing);
+    await tester.tap(swap);
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('场景'));
     await tester.pumpAndSettle();
@@ -324,6 +339,20 @@ void main() {
     expect(find.text('付款账户'), findsOneWidget);
     expect(find.text('应收账户'), findsOneWidget);
     expect(find.text('押金账户'), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('付款账户')).dy,
+      lessThan(tester.getTopLeft(find.text('应收账户')).dy),
+    );
+    await tester.tap(find.text('1'));
+    await tester.pump();
+    expect(find.text('¥1.00'), findsNWidgets(2));
+    await tester.tap(swap);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('应收账户')).dy,
+      lessThan(tester.getTopLeft(find.text('付款账户')).dy),
+    );
+    expect(find.text('¥1.00'), findsNWidgets(2));
   });
 
   testWidgets('offers only receivable-profile accounts as expense accounts', (
@@ -506,14 +535,9 @@ void main() {
         find.byType(TransactionAmountInput),
       );
       outgoing.amountController.text = '108';
-      final incoming = tester.widget<MoneyPlainFormRow>(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is MoneyPlainFormRow && widget.label == '实际到账（EUR）',
-        ),
-      );
-      incoming.controller.text = '100';
       await tester.pump();
+      final incoming = find.byKey(const ValueKey('transfer-incoming-amount'));
+      await _editFlowAmount(tester, incoming, '100');
 
       final rates = find.byType(BookingRateField);
       expect(rates, findsNWidgets(2));
@@ -533,19 +557,18 @@ void main() {
       );
       await tester.ensureVisible(transferToAccount);
       await tester.pumpAndSettle();
-      await tester.tap(transferToAccount);
+      await tester.tap(
+        find.descendant(of: transferToAccount, matching: find.text('eur-bank')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('gbp-bank').last);
       await tester.pumpAndSettle();
 
       expect(outgoing.amountController.text, '108');
-      final changedIncoming = tester.widget<MoneyPlainFormRow>(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is MoneyPlainFormRow && widget.label == '实际到账（GBP）',
-        ),
+      expect(
+        find.descendant(of: incoming, matching: find.text('£—')),
+        findsOneWidget,
       );
-      expect(changedIncoming.controller.text, isEmpty);
       final changedRates = find.byType(BookingRateField);
       expect(changedRates, findsNWidgets(2));
       expect(
@@ -557,8 +580,7 @@ void main() {
         isNull,
       );
 
-      changedIncoming.controller.text = '100';
-      await tester.pump();
+      await _editFlowAmount(tester, incoming, '100');
       await _setBookingRate(tester, changedRates.at(1), '8');
       await tester.tap(find.text('完成'));
       await tester.pumpAndSettle();
@@ -581,6 +603,91 @@ void main() {
     },
   );
 
+  testWidgets(
+    'prefills cross-currency arrival and swaps accounts with their currencies',
+    (tester) async {
+      final service = _FakeTransactionPostingAppService();
+      await _pumpTransactionForm(
+        tester,
+        service,
+        settlementAccounts: [
+          _account('usd-cash', currency: Currency.usd),
+          _account('cny-bank'),
+        ],
+        exchangeQuotes: {
+          Currency.usd: (
+            currency: Currency.usd,
+            cnyPerUnit: Decimal.parse('7').toRational(),
+            date: DateTime.now(),
+            source: DataProvider.safe,
+          ),
+        },
+        formPage: const TransactionFormPage(
+          initialMode: TransactionFormInitialMode.transfer,
+          initialFromAccountId: 'usd-cash',
+          initialToAccountId: 'cny-bank',
+        ),
+      );
+
+      final mainAmount = find.byType(TransactionAmountInput);
+      final incoming = find.byKey(const ValueKey('transfer-incoming-amount'));
+      final outgoing = find.byKey(const ValueKey('transfer-outflow'));
+      final swap = find.byKey(const ValueKey('swap-transfer-accounts'));
+      final divider = find.descendant(
+        of: find.byKey(const ValueKey('transfer-account-card')),
+        matching: find.byType(AppListDivider),
+      );
+      expect(tester.getCenter(swap), tester.getCenter(divider));
+      final controller = tester
+          .widget<TransactionAmountInput>(mainAmount)
+          .amountController;
+      controller.text = '30';
+      await tester.pump();
+      expect(
+        find.descendant(of: incoming, matching: find.text('¥210.00')),
+        findsOneWidget,
+      );
+      final bookingAmount = find.descendant(
+        of: find.byType(BookingRateField),
+        matching: find.text('¥210.00'),
+      );
+      expect(
+        tester.widget<Text>(bookingAmount).style,
+        tester.widget<Text>(find.text('转出账户')).style,
+      );
+
+      await _editFlowAmount(tester, incoming, '203');
+      controller.text = '31';
+      await tester.pump();
+      expect(
+        find.descendant(of: incoming, matching: find.text('¥203.00')),
+        findsOneWidget,
+      );
+
+      await tester.tap(swap);
+      await tester.pumpAndSettle();
+      expect(controller.text, '203.00');
+      expect(
+        find.descendant(of: outgoing, matching: find.text('¥203.00')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: incoming, matching: find.text(r'$31.00')),
+        findsOneWidget,
+      );
+      final toCard = find.byKey(const ValueKey('transfer-to-account-tile'));
+      expect(
+        find.descendant(of: toCard, matching: find.text('usd-cash')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('完成'));
+      await tester.pumpAndSettle();
+      final command = service.transferCommands.single;
+      expect(command.amount, Money.parse('203', currency: Currency.cny));
+      expect(command.incomingAmount, Money.parse('31', currency: Currency.usd));
+    },
+  );
+
   testWidgets('same-currency transfer uses one shared booking rate', (
     tester,
   ) async {
@@ -599,20 +706,26 @@ void main() {
       ),
     );
 
-    expect(find.byType(BookingRateField), findsOneWidget);
+    final rateFields = find.byType(BookingRateField);
+    expect(rateFields, findsNWidgets(2));
     expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is MoneyPlainFormRow && widget.label.startsWith('实际到账'),
-      ),
-      findsNothing,
+      tester
+          .widget<InkWell>(
+            find.byKey(const ValueKey('transfer-incoming-amount')),
+          )
+          .onTap,
+      isNull,
     );
     final amount = tester.widget<TransactionAmountInput>(
       find.byType(TransactionAmountInput),
     );
     amount.amountController.text = '20';
     await tester.pump();
-    await _setBookingRate(tester, find.byType(BookingRateField), '7.2');
+    await _setBookingRate(tester, rateFields.first, '7.2');
+    expect(
+      tester.widget<BookingRateField>(rateFields.last).pinned,
+      BookingRates.decodeRate('36/5'),
+    );
     await tester.tap(find.text('完成'));
     await tester.pumpAndSettle();
 
@@ -692,18 +805,7 @@ void main() {
           .text,
       '108',
     );
-    expect(
-      tester
-          .widget<MoneyPlainFormRow>(
-            find.byWidgetPredicate(
-              (widget) =>
-                  widget is MoneyPlainFormRow && widget.label == '实际到账（EUR）',
-            ),
-          )
-          .controller
-          .text,
-      '100.00',
-    );
+    expect(find.text('€100.00'), findsOneWidget);
     final rateFields = tester.widgetList<BookingRateField>(
       find.byType(BookingRateField),
     );
@@ -1627,7 +1729,7 @@ void main() {
   });
 
   testWidgets(
-    'places transfer fee and discount under destination and actual outflow below options',
+    'places transfer adjustments in the horizontally scrolling options and updates outflow',
     (tester) async {
       // Pin this geometry assertion to the target phone viewport instead of the
       // default 800x600 test view.
@@ -1651,32 +1753,21 @@ void main() {
       final discountInput = find.byKey(
         const ValueKey('transfer-discount-input'),
       );
-      final actualOutflowSummary = find.byKey(
-        const ValueKey('transfer-actual-outflow-summary'),
-      );
-
-      expect(actualOutflowSummary, findsNothing);
       expect(accountCard, findsOneWidget);
       expect(toAccountTile, findsOneWidget);
       expect(feeInput, findsOneWidget);
       expect(discountInput, findsOneWidget);
       expect(find.text('转出账户'), findsOneWidget);
       expect(find.text('转入账户'), findsOneWidget);
-      expect(
-        find.descendant(of: accountCard, matching: feeInput),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: accountCard, matching: discountInput),
-        findsOneWidget,
-      );
+      final book = find.byKey(const ValueKey('transaction-book-option'));
+      expect(tester.getTopLeft(feeInput).dy, tester.getTopLeft(book).dy);
       expect(
         tester.getRect(feeInput).top,
         greaterThanOrEqualTo(tester.getRect(toAccountTile).bottom),
       );
       expect(
-        tester.getRect(discountInput).top,
-        greaterThanOrEqualTo(tester.getRect(feeInput).bottom),
+        tester.getRect(discountInput).left,
+        greaterThanOrEqualTo(tester.getRect(feeInput).right),
       );
 
       tester
@@ -1687,25 +1778,31 @@ void main() {
               .text =
           '100';
       await tester.pump();
-      await tester.enterText(
-        find.descendant(of: feeInput, matching: find.byType(TextFormField)),
-        '5',
-      );
-      await tester.enterText(
-        find.descendant(
-          of: discountInput,
-          matching: find.byType(TextFormField),
-        ),
-        '2',
-      );
-      await tester.pump();
-
-      expect(actualOutflowSummary, findsOneWidget);
-      expect(find.text('实际扣款 103.00'), findsOneWidget);
+      await _editFlowAmount(tester, feeInput, '5');
+      await _editFlowAmount(tester, discountInput, '2');
       expect(
-        tester.getTopLeft(actualOutflowSummary).dy,
-        greaterThan(tester.getTopLeft(find.text('不计收支')).dy),
+        find.descendant(
+          of: find.byKey(const ValueKey('transfer-outflow')),
+          matching: find.text('¥103.00'),
+        ),
+        findsOneWidget,
       );
+      final optionScroll = find.ancestor(
+        of: book,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is SingleChildScrollView &&
+              widget.scrollDirection == Axis.horizontal,
+        ),
+      );
+      final budget = find.text('不计预算');
+      final keypad = find.text('完成');
+      final keypadTop = tester.getTopLeft(keypad).dy;
+      await tester.drag(optionScroll, const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      expect(budget.hitTestable(), findsOneWidget);
+      expect(tester.getTopLeft(keypad).dy, keypadTop);
+      expect(find.text('转账'), findsOneWidget);
     },
   );
 
@@ -2116,6 +2213,7 @@ Future<void> _pumpTransactionForm(
   List<CounterpartyView> counterparties = const [],
   BookSelectionViewModel Function()? bookSelection,
   List<Account>? settlementAccounts,
+  Map<Currency, ExchangeQuote> exchangeQuotes = const {},
   List<Account> fundAccounts = const [],
   List<Account> advanceReceivableAccounts = const [],
   List<Account> ordinaryReceivableAccounts = const [],
@@ -2157,6 +2255,9 @@ Future<void> _pumpTransactionForm(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        bookingQuotesProvider.overrideWith(
+          (ref) => Stream.value((checkedAt: null, quotes: exchangeQuotes)),
+        ),
         testLedgerConfigurationOverride(),
         bookSelection == null
             ? bookSelectionTestOverride
@@ -2280,6 +2381,24 @@ Future<void> _setBookingRate(
   await tester.enterText(
     find.descendant(of: dialog, matching: find.byType(TextFormField)),
     baseAmount.format(),
+  );
+  await tester.tap(find.descendant(of: dialog, matching: find.text('确认')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _editFlowAmount(
+  WidgetTester tester,
+  Finder target,
+  String value,
+) async {
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+  final dialog = find.byType(AlertDialog);
+  await tester.enterText(
+    find.descendant(of: dialog, matching: find.byType(TextFormField)),
+    value,
   );
   await tester.tap(find.descendant(of: dialog, matching: find.text('确认')));
   await tester.pumpAndSettle();
