@@ -7,7 +7,7 @@ SmartFlow 是一款基于**复式记账法**的个人财务管理系统
 ## 核心文档
 
 - `docs/01. 项目概述.md` - 项目概览与快速参考
-- `CONTEXT.md` - 项目领域语言与术语表
+- `GLOSSARY.md` - 项目领域语言与术语表
 - `docs/02. 核心功能.md` - 核心模块与功能说明
 - `docs/03.业务域领域文档.md` - 业务域领域文档总入口与编写规则；涉及领域规则或领域文档时先读，再按索引阅读对应域
 - `docs/05. 设计系统.md` - 设计系统、视觉语义与组件分层规则
@@ -45,4 +45,4 @@ Use the default five-label triage vocabulary. See `docs/agents/triage-labels.md`
 
 ### Domain docs
 
-Single-context repo: root `CONTEXT.md` and `docs/adr/`. See `docs/agents/domain.md`.
+Single-context repo: root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.

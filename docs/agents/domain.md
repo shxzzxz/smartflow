@@ -2,51 +2,34 @@
 
 How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
-This is a single-context repo: use the root `CONTEXT.md` as the shared glossary and `docs/adr/` for architecture decisions. There is no root `CONTEXT-MAP.md` at the moment.
+This is a single-context repo: use the root `GLOSSARY.md` as the shared glossary and `docs/adr/` for architecture decisions.
 
 ## Before exploring, read these
 
-- **`CONTEXT.md`** at the repo root, or
-- **`CONTEXT-MAP.md`** at the repo root if it exists — it points at one `CONTEXT.md` per context. Read each one relevant to the topic.
-- **[docs/03.业务域领域文档.md](../03.业务域领域文档.md)** — read before exploring domain behavior or creating or updating domain docs. Follow its authoring rules and index to the relevant domain documents.
-- **`docs/adr/`** — read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
+- **`GLOSSARY.md`** at the repo root: read the shared domain vocabulary before exploring the codebase.
+- **[docs/03.业务域领域文档.md](../03.业务域领域文档.md)**: read before exploring domain behavior or creating or updating domain docs. Follow its authoring rules and index to the relevant domain documents.
+- **`docs/adr/`**: read ADRs that touch the area you're about to work in.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The producer skill (`/grill-with-docs`) creates them lazily when terms or decisions actually get resolved.
+If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates glossary and ADR files lazily when terms or decisions actually get resolved.
 
 ## File structure
 
-Single-context repo:
-
 ```text
 /
-├── CONTEXT.md
+├── GLOSSARY.md
 └── docs/
     ├── 03.业务域领域文档.md
     ├── adr/
     └── domains/
-        ├── credit/
-        ├── intake/
-        └── ledger/
 ```
 
-Multi-context repo:
-
-```text
-/
-├── CONTEXT-MAP.md
-├── docs/adr/                          ← system-wide decisions
-└── src/
-    ├── <context>/
-    │   ├── CONTEXT.md
-    │   └── docs/adr/                  ← context-specific decisions
-    └── ...
-```
+Use the domain documentation index for the current list of business domains.
 
 ## Use the glossary's vocabulary
 
-When output names a domain concept in an issue title, refactor proposal, hypothesis, test name, or implementation note, use the terms from the project docs. Do not drift to synonyms that the docs avoid.
+When output names a domain concept in an issue title, refactor proposal, hypothesis, test name, or implementation note, use the terms defined in `GLOSSARY.md`. Do not drift to synonyms the glossary explicitly avoids.
 
-If the concept you need is not in the glossary yet, that's a signal — either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/grill-with-docs`).
+If the concept you need is not in the glossary yet, reconsider whether it belongs to the project's domain language. Note a real gap for `/domain-modeling`.
 
 ## Flag ADR conflicts
 
