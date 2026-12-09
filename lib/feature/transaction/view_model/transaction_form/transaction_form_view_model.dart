@@ -356,20 +356,6 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
     }
     final currencyError = _accountCurrencyError(current);
     if (currencyError != null) return _invalidCommand(currencyError);
-    final rates = current.rateDraft.resolve(
-      current.bookingCurrencies,
-      baseCurrency: current.bookingRates.baseCurrency,
-    );
-    if (rates == null) {
-      final missing = current.rateDraft.missing(
-        current.bookingCurrencies,
-        baseCurrency: current.bookingRates.baseCurrency,
-      )!;
-      return _invalidCommand(
-        '缺少 ${missing.code}→${current.bookingRates.baseCurrency.code} 汇率',
-      );
-    }
-    current = current.copyWith(bookingRates: rates);
     if (current.mode == TransactionFormMode.transfer) {
       final other = current.transferCurrency(incoming: true);
       final incoming = other == unit
@@ -394,18 +380,33 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
           );
         }
       }
-      for (final c in {unit, other}) {
-        if (rates.rates[c] == null) {
-          return _invalidCommand(
-            '缺少 ${c.code}→${current.bookingRates.baseCurrency.code} 汇率',
-          );
-        }
+      final base = current.bookingRates.baseCurrency;
+      if (unit != other && (unit == base || other == base)) {
+        final original = unit == base ? incoming : amount;
+        final baseAmount = unit == base ? amount : incoming;
+        current = current.copyWith(
+          rateDraft: current.rateDraft.confirm(
+            original.currency,
+            BookingRates.confirmedRate(original, baseAmount),
+          ),
+        );
       }
-      current = current.copyWith(
-        bookingRates: rates,
-        incomingPrincipal: incoming,
+      current = current.copyWith(incomingPrincipal: incoming);
+    }
+    final rates = current.rateDraft.resolve(
+      current.bookingCurrencies,
+      baseCurrency: current.bookingRates.baseCurrency,
+    );
+    if (rates == null) {
+      final missing = current.rateDraft.missing(
+        current.bookingCurrencies,
+        baseCurrency: current.bookingRates.baseCurrency,
+      )!;
+      return _invalidCommand(
+        '缺少 ${missing.code}→${current.bookingRates.baseCurrency.code} 汇率',
       );
     }
+    current = current.copyWith(bookingRates: rates);
     final effectiveAmortizationConfiguration = current.isAmortization
         ? amortizationConfiguration ??
               current.initialValues.amortizationConfiguration ??

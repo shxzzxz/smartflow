@@ -2075,9 +2075,219 @@ void main() {
       expect(command.counterpartyId, 'cp-ziroom');
     });
 
+    for (final baseOutgoing in [true, false]) {
+      for (final hasQuote in [true, false]) {
+        test(
+          'base-currency transfer derives its rate from principals baseOutgoing=$baseOutgoing hasQuote=$hasQuote',
+          () async {
+            final posting = _FakeTransactionPostingAppService();
+            final container = _container(
+              postingService: posting,
+              settlementAccounts: [
+                _account('cash'),
+                _account('bank', currency: Currency.usd),
+              ],
+              bookingQuotes: Stream.value((
+                checkedAt: null,
+                quotes: {
+                  if (hasQuote)
+                    Currency.usd: (
+                      currency: Currency.usd,
+                      date: DateTime(2026),
+                      source: DataProvider.safe,
+                      cnyPerUnit: BookingRates.decodeRate('7'),
+                    ),
+                },
+              )),
+            );
+            final provider = _provider();
+            final subscription = container.listen(provider, (_, _) {});
+            addTearDown(subscription.close);
+            final model = container.read(provider.notifier)
+              ..setMode(TransactionFormMode.transfer)
+              ..setFromAccountId(baseOutgoing ? 'cash' : 'bank')
+              ..setToAccountId(baseOutgoing ? 'bank' : 'cash');
+            await container.pump();
+            await container.read(bookingQuotesProvider.future);
+            await container.pump();
+            if (hasQuote) {
+              expect(
+                container
+                    .read(provider)
+                    .requireValue!
+                    .rateDraft
+                    .quotes[Currency.usd]!
+                    .rate,
+                BookingRates.decodeRate('7'),
+              );
+            }
+
+            final outcome = await model.submit(
+              amountText: baseOutgoing ? '720' : '100',
+              incomingText: baseOutgoing ? '100' : '720',
+              feeText: '3',
+              discountText: '2',
+              noteText: '',
+            );
+
+            expect(outcome, isA<SubmitSuccess>());
+            final command = posting.transferCommands.single;
+            expect(
+              command.bookingRates.rateFor(Currency.usd),
+              BookingRates.decodeRate('36/5'),
+            );
+            expect(
+              command.bookingRates.book(command.amount).baseAmount,
+              Money.parse('720', currency: Currency.cny),
+            );
+            expect(
+              command.bookingRates.book(command.incomingAmount!).baseAmount,
+              Money.parse('720', currency: Currency.cny),
+            );
+
+            expect(
+              await model.submit(
+                amountText: baseOutgoing ? '735' : '100',
+                incomingText: baseOutgoing ? '100' : '735',
+                noteText: '',
+              ),
+              isA<SubmitSuccess>(),
+            );
+            expect(
+              posting.transferCommands.last.bookingRates.rateFor(Currency.usd),
+              BookingRates.decodeRate('147/20'),
+            );
+          },
+        );
+      }
+    }
+
+    test(
+      'derives a transfer rate for a non-CNY base and zero-decimal foreign currency',
+      () async {
+        final posting = _FakeTransactionPostingAppService();
+        final container = _container(
+          baseCurrency: Currency.usd,
+          postingService: posting,
+          settlementAccounts: [
+            _account('cash', currency: Currency.jpy),
+            _account('bank', currency: Currency.usd),
+          ],
+        );
+        final model = container.read(_provider().notifier)
+          ..setMode(TransactionFormMode.transfer)
+          ..setFromAccountId('cash')
+          ..setToAccountId('bank');
+
+        expect(
+          await model.submit(
+            amountText: '10800',
+            incomingText: '72',
+            noteText: '',
+          ),
+          isA<SubmitSuccess>(),
+        );
+        final rates = posting.transferCommands.single.bookingRates;
+        expect(rates.rateFor(Currency.usd), BookingRates.decodeRate('1'));
+        expect(rates.rateFor(Currency.jpy), BookingRates.decodeRate('1/150'));
+      },
+    );
+
+    test(
+      'base-currency transfer rejects invalid incoming amounts before deriving a rate',
+      () async {
+        final posting = _FakeTransactionPostingAppService();
+        final container = _container(
+          postingService: posting,
+          settlementAccounts: [
+            _account('cash'),
+            _account('bank', currency: Currency.usd),
+          ],
+        );
+        final model = container.read(_provider().notifier)
+          ..setMode(TransactionFormMode.transfer)
+          ..setFromAccountId('cash')
+          ..setToAccountId('bank');
+        for (final incoming in [null, '', 'invalid', '0', '-100']) {
+          expect(
+            await model.submit(
+              amountText: '720',
+              incomingText: incoming,
+              noteText: '',
+            ),
+            isA<SubmitFailure>(),
+          );
+        }
+        expect(posting.transferCommands, isEmpty);
+      },
+    );
+
+    test(
+      'editing a base-currency transfer derives its rate from the edited principals',
+      () async {
+        final editing = _FakeTransactionEditAppService();
+        final cny = Money.parse('700', currency: Currency.cny);
+        final usd = Money.parse('100', currency: Currency.usd);
+        final accounts = [
+          _account('cash'),
+          _account('bank', currency: Currency.usd),
+        ];
+        final container = _container(
+          editService: editing,
+          editTransactionId: 'transfer-1',
+          settlementAccounts: accounts,
+          accountsById: {for (final account in accounts) account.id: account},
+          editDetail: _transferTransactionDetail(
+            primaryAmount: cny,
+            bookingRates: BookingRates(Currency.cny, {
+              Currency.usd: BookingRates.decodeRate('7'),
+            }),
+            overrideLines: [
+              TransactionLine(
+                id: 'transfer-out',
+                transactionId: 'transfer-1',
+                lineNo: 1,
+                role: TransactionRole.settlementOut,
+                accountId: 'cash',
+                amount: cny,
+                baseAmount: cny,
+              ),
+              TransactionLine(
+                id: 'transfer-in',
+                transactionId: 'transfer-1',
+                lineNo: 2,
+                role: TransactionRole.settlementIn,
+                accountId: 'bank',
+                amount: usd,
+                baseAmount: cny,
+              ),
+            ],
+          ),
+        );
+        final model = container.read(
+          _provider(editTransactionId: 'transfer-1').notifier,
+        );
+        model.setBookingRate(Currency.usd, BookingRates.decodeRate('8'));
+
+        expect(
+          await model.submit(
+            amountText: '720',
+            incomingText: '100',
+            noteText: '',
+          ),
+          isA<SubmitSuccess>(),
+        );
+        expect(
+          editing.transferCommands.single.bookingRates!.rateFor(Currency.usd),
+          BookingRates.decodeRate('36/5'),
+        );
+      },
+    );
+
     test(
       'editing a cross-currency transfer restores both principals and historical rates',
-      () {
+      () async {
+        final editing = _FakeTransactionEditAppService();
         final usd = Money.parse('108', currency: Currency.usd);
         final eur = Money.parse('100', currency: Currency.eur);
         final rates = BookingRates(Currency.cny, {
@@ -2109,6 +2319,7 @@ void main() {
           ),
         ];
         final container = _container(
+          editService: editing,
           editTransactionId: 'transfer-1',
           editDetail: _transferTransactionDetail(
             overrideLines: lines,
@@ -2136,6 +2347,11 @@ void main() {
           state.bookingRates.rateFor(Currency.eur),
           BookingRates.decodeRate('723/100'),
         );
+        final outcome = await container
+            .read(_provider(editTransactionId: 'transfer-1').notifier)
+            .submit(amountText: '108', incomingText: '100', noteText: '');
+        expect(outcome, isA<SubmitSuccess>());
+        expect(editing.transferCommands.single.bookingRates!.rates, rates.rates);
       },
     );
 
@@ -2719,6 +2935,7 @@ TransactionFormViewModelProvider _provider({String? editTransactionId}) {
 }
 
 ProviderContainer _container({
+  Currency baseCurrency = Currency.cny,
   Stream<ExchangeQuoteSnapshot>? bookingQuotes,
   TransactionPostingAppService? postingService,
   TransactionEditAppService? editService,
@@ -2747,7 +2964,7 @@ ProviderContainer _container({
 }) {
   final container = ProviderContainer(
     overrides: [
-      testLedgerConfigurationOverride(),
+      testLedgerConfigurationOverride(baseCurrency),
       bookSelectionTestOverride,
       bookListTestOverride,
       bookingQuotesProvider.overrideWith(

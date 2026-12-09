@@ -46,7 +46,9 @@ extension on _TransactionFormContentState {
             currency: unit,
             amount: outflow,
             amountKey: const ValueKey('transfer-outflow'),
-            bookingAmount: _flowBookingAmount(unit, outflow),
+            bookingAmount: form.showTransferBookingAmounts
+                ? _flowBookingAmount(unit, outflow)
+                : null,
           ),
           second: _FlowAccountCard(
             key: const ValueKey('transfer-to-account-tile'),
@@ -58,7 +60,9 @@ extension on _TransactionFormContentState {
             currency: other,
             amount: incoming,
             amountKey: const ValueKey('transfer-incoming-amount'),
-            bookingAmount: _flowBookingAmount(other, incoming),
+            bookingAmount: form.showTransferBookingAmounts
+                ? _flowBookingAmount(other, incoming)
+                : null,
             onAmountPressed:
                 unit != other &&
                     to != null &&

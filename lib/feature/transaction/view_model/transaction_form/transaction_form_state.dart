@@ -87,6 +87,10 @@ class TransactionFormState {
     if (mode == TransactionFormMode.transfer) transferCurrency(incoming: true),
   };
 
+  bool get showTransferBookingAmounts =>
+      mode == TransactionFormMode.transfer &&
+      !bookingCurrencies.contains(bookingRates.baseCurrency);
+
   Currency transferCurrency({required bool incoming}) {
     final splits = incoming ? transferIncoming : transferOutgoing;
     if (splits.isNotEmpty) return splits.first.amount.currency;
@@ -107,10 +111,10 @@ class TransactionFormState {
     final to = transferCurrency(incoming: true);
     if (from == to) return principal;
     if (principal.minorUnits <= 0) return null;
-    final rates = rateDraft.resolve({
-      from,
-      to,
-    }, baseCurrency: bookingRates.baseCurrency);
+    // Arrival suggestions use market quotes independently of booking choices.
+    final rates = BookingRateDraft(
+      quotes: rateDraft.quotes,
+    ).resolve({from, to}, baseCurrency: bookingRates.baseCurrency);
     if (rates == null) return null;
     try {
       final rate = rates.rateFor(from) / rates.rateFor(to);

@@ -647,14 +647,7 @@ void main() {
         find.descendant(of: incoming, matching: find.text('¥210.00')),
         findsOneWidget,
       );
-      final bookingAmount = find.descendant(
-        of: find.byType(BookingRateField),
-        matching: find.text('¥210.00'),
-      );
-      expect(
-        tester.widget<Text>(bookingAmount).style,
-        tester.widget<Text>(find.text('转出账户')).style,
-      );
+      expect(find.byType(BookingRateField), findsNothing);
 
       await _editFlowAmount(tester, incoming, '203');
       controller.text = '31';
@@ -685,6 +678,154 @@ void main() {
       final command = service.transferCommands.single;
       expect(command.amount, Money.parse('203', currency: Currency.cny));
       expect(command.incomingAmount, Money.parse('31', currency: Currency.usd));
+      expect(
+        command.bookingRates.rateFor(Currency.usd),
+        BookingRates.decodeRate('203/31'),
+      );
+    },
+  );
+
+  testWidgets(
+    'base-currency transfer hides rounded base estimates and books the entered arrival',
+    (tester) async {
+      final service = _FakeTransactionPostingAppService();
+      await _pumpTransactionForm(
+        tester,
+        service,
+        settlementAccounts: [
+          _account('cash'),
+          _account('usd', currency: Currency.usd),
+        ],
+        exchangeQuotes: {
+          Currency.usd: (
+            currency: Currency.usd,
+            cnyPerUnit: BookingRates.decodeRate('3353/500'),
+            date: DateTime.now(),
+            source: DataProvider.safe,
+          ),
+        },
+        formPage: const TransactionFormPage(
+          initialMode: TransactionFormInitialMode.transfer,
+          initialFromAccountId: 'cash',
+          initialToAccountId: 'usd',
+        ),
+      );
+      final controller = tester
+          .widget<TransactionAmountInput>(find.byType(TransactionAmountInput))
+          .amountController;
+      controller.text = '100';
+      await tester.pump();
+      final incoming = find.byKey(const ValueKey('transfer-incoming-amount'));
+      expect(
+        find.descendant(of: incoming, matching: find.text(r'$14.91')),
+        findsOneWidget,
+      );
+      expect(find.byType(BookingRateField), findsNothing);
+      expect(find.text('¥99.99'), findsNothing);
+
+      controller.text = '720';
+      await tester.pump();
+      await _editFlowAmount(tester, incoming, '102');
+      controller.text = '721';
+      await tester.pump();
+      expect(
+        find.descendant(of: incoming, matching: find.text(r'$102.00')),
+        findsOneWidget,
+      );
+      controller.text = '720';
+      await tester.pump();
+      await tester.tap(find.text('完成'));
+      await tester.pumpAndSettle();
+      final command = service.transferCommands.single;
+      expect(
+        command.incomingAmount,
+        Money.parse('102', currency: Currency.usd),
+      );
+      expect(
+        command.bookingRates.rateFor(Currency.usd),
+        BookingRates.decodeRate('120/17'),
+      );
+      expect(
+        command.bookingRates.book(command.incomingAmount!).baseAmount,
+        Money.parse('720', currency: Currency.cny),
+      );
+    },
+  );
+
+  testWidgets(
+    'foreign transfer prefills arrival from quotes independently of confirmed booking amounts',
+    (tester) async {
+      final service = _FakeTransactionPostingAppService();
+      await _pumpTransactionForm(
+        tester,
+        service,
+        settlementAccounts: [
+          _account('usd', currency: Currency.usd),
+          _account('eur', currency: Currency.eur),
+        ],
+        exchangeQuotes: {
+          for (final (currency, rate) in [
+            (Currency.usd, '36/5'),
+            (Currency.eur, '8'),
+          ])
+            currency: (
+              currency: currency,
+              cnyPerUnit: BookingRates.decodeRate(rate),
+              date: DateTime.now(),
+              source: DataProvider.safe,
+            ),
+        },
+        formPage: const TransactionFormPage(
+          initialMode: TransactionFormInitialMode.transfer,
+          initialFromAccountId: 'usd',
+          initialToAccountId: 'eur',
+        ),
+      );
+      final controller = tester
+          .widget<TransactionAmountInput>(find.byType(TransactionAmountInput))
+          .amountController;
+      controller.text = '80';
+      await tester.pump();
+      final incoming = find.byKey(const ValueKey('transfer-incoming-amount'));
+      expect(
+        find.descendant(of: incoming, matching: find.text('€72.00')),
+        findsOneWidget,
+      );
+      final rates = find.byType(BookingRateField);
+      expect(rates, findsNWidgets(2));
+      await _setBookingRate(tester, rates.first, '10');
+      expect(
+        find.descendant(of: incoming, matching: find.text('€72.00')),
+        findsOneWidget,
+      );
+      await _setBookingRate(tester, rates.last, '9');
+      expect(
+        find.descendant(of: incoming, matching: find.text('€72.00')),
+        findsOneWidget,
+      );
+      await _editFlowAmount(tester, incoming, '75');
+      await _setBookingRate(tester, rates.last, '9.2');
+      expect(
+        find.descendant(of: rates.first, matching: find.text('¥800.00')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: rates.last, matching: find.text('¥690.00')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('完成'));
+      await tester.pumpAndSettle();
+      final command = service.transferCommands.single;
+      expect(command.amount, Money.parse('80', currency: Currency.usd));
+      expect(command.incomingAmount, Money.parse('75', currency: Currency.eur));
+      expect(
+        command.bookingRates.rateFor(Currency.usd),
+        BookingRates.decodeRate('10'),
+      );
+      expect(
+        command.bookingRates.rateFor(Currency.eur),
+        BookingRates.decodeRate('46/5'),
+      );
     },
   );
 
