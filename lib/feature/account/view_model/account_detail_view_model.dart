@@ -134,6 +134,21 @@ List<AccountDetailAction> accountDetailActions(AccountView account) {
   if (account.isArchived) return const [];
 
   return switch (account.kind) {
+    AccountProfileKind.investment => [
+      const AccountDetailAction(
+        label: '理财',
+        iconKey: 'investment-account',
+        route: '/investment',
+      ),
+      AccountDetailAction(
+        label: '转账',
+        iconKey: 'transfer',
+        route: _transactionRoute(
+          mode: 'transfer',
+          queryParameters: {'fromAccountId': account.id},
+        ),
+      ),
+    ],
     AccountProfileKind.receivable => [
       AccountDetailAction(
         label: '记应收',

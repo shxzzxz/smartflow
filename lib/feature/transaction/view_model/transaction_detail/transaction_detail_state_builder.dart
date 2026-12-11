@@ -53,7 +53,9 @@ TransactionDetailUiState buildTransactionDetailLoadedState({
     refund: ledger.refund,
     advance: business.advance,
     businessModules: business.modules,
-    canEditReportingFlags: shell.canEditReportingFlags,
+    canEditReportingFlags:
+        shell.canEditReportingFlags &&
+        context.transaction.ownership?.ownerType != 'investment',
     showExcludeStats: shell.showExcludeStats,
     showExcludeBudget: shell.showExcludeBudget,
     excludeStats: shell.excludeStats,

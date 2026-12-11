@@ -25,6 +25,43 @@ import 'package:smartflow/shared/account_profile/account_selection_purpose.dart'
 
 void main() {
   group('TransactionDetailViewModel', () {
+    test(
+      'investment profiles are selectable for transfers and excluded from income and expense edits',
+      () async {
+        for (final purpose in [
+          BusinessPurpose.transfer,
+          BusinessPurpose.dailyIncome,
+          BusinessPurpose.dailyExpense,
+        ]) {
+          final container = _container(
+            detail: _detail(purpose: purpose),
+            additionalAccounts: {
+              'investment': Account(
+                id: 'investment',
+                name: '投资账户',
+                type: AccountType.asset,
+                subtype: AccountSubtype.investment,
+                profileKey: 'investment.account',
+                balance: Money.zero(Currency.cny),
+              ),
+            },
+          );
+          await _readState(container);
+          final options = await container
+              .read(transactionDetailViewModelProvider('tx-1').notifier)
+              .accountOptions(
+                purpose == BusinessPurpose.dailyExpense
+                    ? AccountSelectionPurpose.expenseSettlement
+                    : AccountSelectionPurpose.settlement,
+                currentAccountId: 'cash',
+              );
+          expect(
+            options.any((account) => account.id == 'investment'),
+            purpose == BusinessPurpose.transfer,
+          );
+        }
+      },
+    );
     test('derives dynamic state for daily expense', () async {
       final detail = _detail(
         purpose: BusinessPurpose.dailyExpense,
@@ -1501,6 +1538,11 @@ class _FakeTransactionPostingAppService
   Future<PostedTransactionResult> adjustBalance(AdjustBalanceCommand command) {
     throw UnimplementedError();
   }
+
+  @override
+  Future<PostedTransactionResult> adjustBalanceBy(
+    AdjustBalanceByCommand command,
+  ) => throw UnimplementedError();
 
   @override
   Future<PostedTransactionResult> createBorrowing(

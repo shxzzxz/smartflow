@@ -56,7 +56,7 @@ final class TransactionDetailViewModelProvider
 }
 
 String _$transactionDetailViewModelHash() =>
-    r'23e0f8ac72ec9267a0455658ced46c4cf8e47d0b';
+    r'8bc79d63bcac7441c8f0915354bd0fe2b3c2195c';
 
 final class TransactionDetailViewModelFamily extends $Family
     with

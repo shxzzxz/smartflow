@@ -418,7 +418,7 @@ final class YimuImportParserProvider
   }
 }
 
-String _$yimuImportParserHash() => r'fd35fe9c35468bb7305d9e2ebc2654350abfed63';
+String _$yimuImportParserHash() => r'92dbf3f573026b361fbac54009fe9b4d9607b445';
 
 @ProviderFor(alipayImportParser)
 final alipayImportParserProvider = AlipayImportParserProvider._();
@@ -466,7 +466,7 @@ final class AlipayImportParserProvider
 }
 
 String _$alipayImportParserHash() =>
-    r'ec8f3f124510527c18e075e07bca87c078f6b46a';
+    r'1d1e7311b1db13f5ddcca9605113efbe8aac9398';
 
 @ProviderFor(wechatImportParser)
 final wechatImportParserProvider = WechatImportParserProvider._();
@@ -514,7 +514,7 @@ final class WechatImportParserProvider
 }
 
 String _$wechatImportParserHash() =>
-    r'618ca4fe39a14441063aaaceaa9f728b1a6b57e7';
+    r'5aef03aaa64654213c99073ecab237a5404e71db';
 
 @ProviderFor(jdImportParser)
 final jdImportParserProvider = JdImportParserProvider._();
@@ -555,7 +555,7 @@ final class JdImportParserProvider
   }
 }
 
-String _$jdImportParserHash() => r'2eaf94e48bf79743e3eac241ce983346d84eec5b';
+String _$jdImportParserHash() => r'1486f0c86627e0f3e2273892fda8a27b9e146f07';
 
 @ProviderFor(importPlanAppService)
 final importPlanAppServiceProvider = ImportPlanAppServiceProvider._();
@@ -745,7 +745,7 @@ final class ImportLedgerPortProvider
   }
 }
 
-String _$importLedgerPortHash() => r'5a6c9eda520c710c33831aedf91051669f949540';
+String _$importLedgerPortHash() => r'579dadb17626e1ccaac6e17576be8a3840fcd751';
 
 @ProviderFor(importWorkflowAppService)
 final importWorkflowAppServiceProvider = ImportWorkflowAppServiceProvider._();
@@ -793,7 +793,7 @@ final class ImportWorkflowAppServiceProvider
 }
 
 String _$importWorkflowAppServiceHash() =>
-    r'ee4fce73c7527b5312b614242dba5d9a8a176ffe';
+    r'804d53f49cb5028275d84924fbe5a1dd85b879aa';
 
 @ProviderFor(idGenerator)
 final idGeneratorProvider = IdGeneratorProvider._();
@@ -1369,7 +1369,7 @@ final class BudgetRepositoryProvider
   }
 }
 
-String _$budgetRepositoryHash() => r'38985ea0be3bf5158581d19df3e54fe0a4d39714';
+String _$budgetRepositoryHash() => r'43dded5eef8210b8b277628103f7d9ff6fcdf564';
 
 @ProviderFor(budgetQuerySource)
 final budgetQuerySourceProvider = BudgetQuerySourceProvider._();
@@ -1510,7 +1510,7 @@ final class BudgetQueryServiceProvider
 }
 
 String _$budgetQueryServiceHash() =>
-    r'dde1d8b8150ca6f7f01a069c2b7d977dc113657d';
+    r'89b472e6a799f20c42404e3ff3cfb443e797e126';
 
 @ProviderFor(accountQueryRepository)
 final accountQueryRepositoryProvider = AccountQueryRepositoryProvider._();
@@ -1653,7 +1653,7 @@ final class LedgerRepositoryProvider
   }
 }
 
-String _$ledgerRepositoryHash() => r'18965b95482a5f4fe039ea90243451edea89725d';
+String _$ledgerRepositoryHash() => r'7036de0c506d07d7720a3beab231d37d8060959f';
 
 @ProviderFor(transactionReadRepository)
 final transactionReadRepositoryProvider = TransactionReadRepositoryProvider._();
@@ -1701,7 +1701,7 @@ final class TransactionReadRepositoryProvider
 }
 
 String _$transactionReadRepositoryHash() =>
-    r'6309935e65b9cef7d535b751f6e258921f5ee1cc';
+    r'05d91e51956aeadfa39e3c395692bf2802a675de';
 
 @ProviderFor(transactionTagRepository)
 final transactionTagRepositoryProvider = TransactionTagRepositoryProvider._();
@@ -1944,7 +1944,7 @@ final class EntryReadRepositoryProvider
 }
 
 String _$entryReadRepositoryHash() =>
-    r'd442bce4570560b2547b35040221f47281dcb923';
+    r'4dcfb5c48dc1c6aeda1c87686372a218aa929609';
 
 @ProviderFor(transactionLineReadRepository)
 final transactionLineReadRepositoryProvider =
@@ -1995,7 +1995,7 @@ final class TransactionLineReadRepositoryProvider
 }
 
 String _$transactionLineReadRepositoryHash() =>
-    r'6c40011961d6ffaf5d0d633e7d8f24514669d39f';
+    r'ae069e9bcc3674508696d84452ddf114a13501c1';
 
 @ProviderFor(ledgerMetricsSource)
 final ledgerMetricsSourceProvider = LedgerMetricsSourceProvider._();
@@ -2528,7 +2528,7 @@ final class CategoryAppServiceProvider
 }
 
 String _$categoryAppServiceHash() =>
-    r'ee7f98bec771a991658af07a78255034deb0497f';
+    r'568f8c8a9b852397c44dd220f566b46b00f186d4';
 
 @ProviderFor(categoryQueryService)
 final categoryQueryServiceProvider = CategoryQueryServiceProvider._();
@@ -2624,7 +2624,7 @@ final class TransactionLedgerWriterProvider
 }
 
 String _$transactionLedgerWriterHash() =>
-    r'b6162773d06b549428df3a6304006197215ca1b9';
+    r'a01f9cf0100cc459d68cb7e68a5d074c91c0777a';
 
 @ProviderFor(advanceCaseRepository)
 final advanceCaseRepositoryProvider = AdvanceCaseRepositoryProvider._();
@@ -3461,7 +3461,7 @@ final class TransactionQueryServiceProvider
 }
 
 String _$transactionQueryServiceHash() =>
-    r'63baf97bb16ba02a1cc8ad1dd0c13870e5d0462b';
+    r'7ba6c1d7983b3147374039ec5dfcf61b1e591189';
 
 @ProviderFor(transactionFeedQueryService)
 final transactionFeedQueryServiceProvider =
@@ -3909,7 +3909,7 @@ final class FinancialMetricsServiceProvider
 }
 
 String _$financialMetricsServiceHash() =>
-    r'9be42565e4dc9becb91bf377ba6e39bc1f76f5dd';
+    r'fffda6b9cdd68e014ffc150a05d1438179c8877b';
 
 @ProviderFor(assetViewAppService)
 final assetViewAppServiceProvider = AssetViewAppServiceProvider._();
@@ -4054,7 +4054,7 @@ final class AssetViewQueryServiceProvider
 }
 
 String _$assetViewQueryServiceHash() =>
-    r'db83815f58fd4612e9551cde72d628641ffbd894';
+    r'664a26e2594bc93d8b01d082fbecac030c7307d0';
 
 @ProviderFor(assetViewPreferencesStore)
 final assetViewPreferencesStoreProvider = AssetViewPreferencesStoreProvider._();
@@ -4340,7 +4340,7 @@ final class CreditAccountAppServiceProvider
 }
 
 String _$creditAccountAppServiceHash() =>
-    r'b65ef79d5f6989958901e7f7ac76749c0d7f7c73';
+    r'd44984f7d64294318910b2acb7b83363858c388f';
 
 @ProviderFor(creditAccountQueryService)
 final creditAccountQueryServiceProvider = CreditAccountQueryServiceProvider._();

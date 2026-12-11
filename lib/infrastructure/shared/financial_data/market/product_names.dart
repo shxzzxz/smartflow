@@ -28,13 +28,13 @@ class SecurityProductNames implements ProductNameSource {
   Future<String?> lookupName(ProductMarket venue, String input) async {
     final code = input.trim().toUpperCase();
     final valid = switch (venue) {
-      ProductMarket.mainland => RegExp(r'^(?:6\d{5}|[03]\d{5})$'),
+      ProductMarket.mainland => RegExp(r'^[0123569]\d{5}$'),
       ProductMarket.hongKong => RegExp(r'^\d{5}$'),
       _ => RegExp(r'^[A-Z][A-Z0-9.-]{0,9}$'),
     };
     if (!valid.hasMatch(code)) return null;
     final ids = switch (venue) {
-      ProductMarket.mainland => [code.startsWith('6') ? '1' : '0'],
+      ProductMarket.mainland => [RegExp(r'^[569]').hasMatch(code) ? '1' : '0'],
       ProductMarket.hongKong => ['116'],
       _ => ['105', '106', '107'],
     };

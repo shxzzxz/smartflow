@@ -58,7 +58,7 @@ final class InstallmentContractEditViewModelProvider
 }
 
 String _$installmentContractEditViewModelHash() =>
-    r'a21683d2d38a88bcb5f33ddc73b86748a0f21d8a';
+    r'bd8f8beedfb3032bad88e6260a2127dcb3eb8bd4';
 
 final class InstallmentContractEditViewModelFamily extends $Family
     with

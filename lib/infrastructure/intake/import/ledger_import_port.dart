@@ -718,6 +718,7 @@ class LedgerImportPort implements ImportLedgerPort {
     final profile = AccountProfileKind.fromKey(account.profileKey);
     if (profile != null) {
       return switch (profile) {
+        AccountProfileKind.investment => ImportTargetDescriptor.unsupported,
         AccountProfileKind.fund => ImportTargetDescriptor.fundAccount,
         AccountProfileKind.reimbursement =>
           ImportTargetDescriptor.advanceAccount,

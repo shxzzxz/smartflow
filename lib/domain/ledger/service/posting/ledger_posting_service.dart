@@ -254,6 +254,28 @@ class LedgerPostingService {
     );
   }
 
+  Future<PostingResult> postBalanceAdjustmentBy(
+    BalanceAdjustmentByInstruction instruction,
+  ) async {
+    final account = await _accountRepository.findById(instruction.accountId);
+    if (account == null) {
+      LedgerViolationReason.accountNotFound.throwException();
+    }
+    return postBalanceAdjustmentForAccount(
+      account: account,
+      instruction: BalanceAdjustmentInstruction(
+        bookingRates: instruction.bookingRates,
+        bookId: instruction.bookId,
+        accountId: instruction.accountId,
+        targetBalance: account.balance + instruction.delta,
+        occurredAt: instruction.occurredAt,
+        counterpartyId: instruction.counterpartyId,
+        note: instruction.note,
+        ownership: instruction.ownership,
+      ),
+    );
+  }
+
   Future<PostingResult> postBalanceAdjustmentForAccount({
     required Account account,
     required BalanceAdjustmentInstruction instruction,

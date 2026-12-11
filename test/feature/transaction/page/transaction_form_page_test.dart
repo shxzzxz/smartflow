@@ -2648,6 +2648,11 @@ class _FakeTransactionPostingAppService
   }
 
   @override
+  Future<PostedTransactionResult> adjustBalanceBy(
+    AdjustBalanceByCommand command,
+  ) => throw UnimplementedError();
+
+  @override
   Future<PostedTransactionResult> settleAdvance(
     CreateAdvanceSettlementCommand command,
   ) {

@@ -7,7 +7,7 @@ import 'package:smartflow/design_system/showcase/design_system_showcase_page.dar
 import 'package:smartflow/design_system/theme/app_theme.dart';
 
 void main() {
-  test('shell contains only the five primary destinations', () {
+  test('shell contains only the six primary destinations', () {
     final shell = appRouter.configuration.routes.whereType<ShellRoute>().single;
 
     expect(
@@ -16,6 +16,7 @@ void main() {
         '/',
         '/calendar',
         '/account',
+        '/investment',
         '/statistics',
         '/profile',
       ]),

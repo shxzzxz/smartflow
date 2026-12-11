@@ -67,7 +67,7 @@ final class AssetViewStatisticsProvider
 }
 
 String _$assetViewStatisticsHash() =>
-    r'300c906ae6d6f032ad19c68472708cfca036242f';
+    r'bcc85dd5623639926ddee9f05a9b262c9f7599bb';
 
 final class AssetViewStatisticsFamily extends $Family
     with $FunctionalFamilyOverride<Stream<AssetViewStatistics>, AssetView> {
@@ -152,7 +152,7 @@ final class AssetViewContentProvider
   }
 }
 
-String _$assetViewContentHash() => r'b93d05bec473511acd87ac5c36fa6c6ff33b8413';
+String _$assetViewContentHash() => r'39b5e0f2704cf3f5dd39adae990077884a07e4e8';
 
 final class AssetViewContentFamily extends $Family
     with

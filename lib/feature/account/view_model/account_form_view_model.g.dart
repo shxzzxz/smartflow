@@ -62,7 +62,7 @@ final class AccountFormViewModelProvider
 }
 
 String _$accountFormViewModelHash() =>
-    r'cfe226b7b76f12f1855420e85ac0d470b1f64477';
+    r'ed054d9287fbb49dadd47da3cdf74aaaa65e9c62';
 
 final class AccountFormViewModelFamily extends $Family
     with

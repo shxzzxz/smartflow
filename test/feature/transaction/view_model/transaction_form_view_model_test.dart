@@ -2351,7 +2351,10 @@ void main() {
             .read(_provider(editTransactionId: 'transfer-1').notifier)
             .submit(amountText: '108', incomingText: '100', noteText: '');
         expect(outcome, isA<SubmitSuccess>());
-        expect(editing.transferCommands.single.bookingRates!.rates, rates.rates);
+        expect(
+          editing.transferCommands.single.bookingRates!.rates,
+          rates.rates,
+        );
       },
     );
 
@@ -3457,6 +3460,11 @@ class _FakeTransactionPostingAppService
   Future<PostedTransactionResult> adjustBalance(AdjustBalanceCommand command) {
     throw UnimplementedError();
   }
+
+  @override
+  Future<PostedTransactionResult> adjustBalanceBy(
+    AdjustBalanceByCommand command,
+  ) => throw UnimplementedError();
 
   @override
   Future<PostedTransactionResult> settleAdvance(

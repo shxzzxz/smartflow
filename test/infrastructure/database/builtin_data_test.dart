@@ -15,6 +15,61 @@ import 'package:smartflow/domain/credit/valobj/installment_stage_rule.dart';
 import '../../helper/test_app_database.dart';
 
 void main() {
+  test(
+    'investment categories are second-level children on fresh databases and v21 upgrades',
+    () async {
+      final database = createTestDatabase();
+      addTearDown(database.close);
+      final keys = [
+        SystemKey.capitalGain,
+        SystemKey.capitalLoss,
+        SystemKey.investmentDividend,
+        SystemKey.investmentExpense,
+      ];
+      Future<void> checkParents() async {
+        final children = await (database.select(
+          database.accounts,
+        )..where((row) => row.systemKey.isInValues(keys))).get();
+        expect(children, hasLength(4));
+        for (final child in children) {
+          final parent = await (database.select(
+            database.accounts,
+          )..where((row) => row.id.equals(child.parentId!))).getSingle();
+          expect(
+            parent.name,
+            child.accountType == AccountType.income ? '投资收益' : '投资理财',
+          );
+          expect(parent.accountType, child.accountType);
+          expect(parent.parentId, isNull);
+          expect(parent.systemKey, isNull);
+        }
+      }
+
+      await checkParents();
+      final ids =
+          (await (database.select(
+                database.accounts,
+              )..where((row) => row.systemKey.isInValues(keys))).get())
+              .map((row) => row.id)
+              .toSet();
+      await (database.update(database.accounts)
+            ..where((row) => row.systemKey.isInValues(keys)))
+          .write(const AccountsCompanion(parentId: Value(null)));
+      await (database.update(database.appMetadata)
+            ..where((row) => row.key.equals(builtinDataVersionKey)))
+          .write(const AppMetadataCompanion(value: Value('21')));
+      await ensureBuiltinData(database);
+      await checkParents();
+      expect(
+        (await (database.select(
+              database.accounts,
+            )..where((row) => row.systemKey.isInValues(keys))).get())
+            .map((row) => row.id)
+            .toSet(),
+        ids,
+      );
+    },
+  );
   test('seeds haircut and beauty as ordinary children of home life', () async {
     final database = createTestDatabase();
     addTearDown(database.close);

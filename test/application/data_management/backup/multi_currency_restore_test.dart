@@ -16,6 +16,38 @@ import '../../../helper/sequential_id_generator.dart';
 import '../../../helper/test_app_database.dart';
 
 void main() {
+  test('investment category migration reuses ordinary top-level parents', () {
+    final upgraded = BackupMigration.upgrade(
+      BackupSnapshot(
+        tables: {
+          'accounts': [
+            {
+              'id': 'income-root',
+              'name': '投资收益',
+              'accountType': 'income',
+              'parentId': null,
+            },
+            {
+              'id': 'expense-root',
+              'name': '投资理财',
+              'accountType': 'expense',
+              'parentId': null,
+            },
+          ],
+        },
+        preferences: const {},
+      ),
+      fromVersion: 21,
+    );
+    final categories = upgraded.rows('accounts');
+    expect(categories, hasLength(6));
+    for (final child in categories.where((row) => row['systemKey'] != null)) {
+      expect(
+        child['parentId'],
+        child['accountType'] == 'income' ? 'income-root' : 'expense-root',
+      );
+    }
+  });
   test(
     'v20 upgrades all single-currency facts directly to the final contract',
     () {
@@ -66,7 +98,7 @@ void main() {
         },
       );
       final upgraded = BackupMigration.upgrade(snapshot, fromVersion: 20);
-      expect(upgraded.rows('accounts'), [
+      expect(upgraded.rows('accounts').where((row) => row['id'] == 'cash'), [
         {
           'id': 'cash',
           'balanceMinor': -1234,
@@ -74,6 +106,20 @@ void main() {
           'currencyCode': 'CNY',
         },
       ]);
+      expect(
+        upgraded
+            .rows('accounts')
+            .where(
+              (row) => const {
+                'capitalGain',
+                'capitalLoss',
+                'investmentDividend',
+                'investmentExpense',
+              }.contains(row['systemKey']),
+            ),
+        hasLength(4),
+      );
+      expect(upgraded.rows('investment_activities'), isEmpty);
       expect(upgraded.rows('amortization_plans'), [
         {
           'id': 'plan',

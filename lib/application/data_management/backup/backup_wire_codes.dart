@@ -15,6 +15,7 @@ import '../../../domain/ledger/valobj/ledger_enum.dart';
 import '../../../domain/orchestration/valobj/advance_enums.dart';
 import '../../../domain/orchestration/valobj/amortization_enums.dart';
 import 'backup_models.dart';
+import '../../../domain/investment/valobj/investment_enum.dart';
 
 /// Enum fields in the current backup contract, after historical migrations.
 /// Names match textEnum serialization; explicit codes match their domain codec.
@@ -58,6 +59,21 @@ abstract final class BackupWireCodes {
   ];
 
   static final _fieldsByTable = <String, List<_WireCodeField>>{
+    BackupTables.investmentProducts: [
+      _WireCodeField.names('kind', InvestmentProductKind.values),
+      _WireCodeField('currencyCode', _currencyCodes),
+    ],
+    BackupTables.investmentPlatformAccounts: [
+      _WireCodeField('currencyCode', _currencyCodes),
+    ],
+    BackupTables.investmentHoldings: [
+      _WireCodeField.names('venue', HoldingVenue.values),
+      _WireCodeField('currencyCode', _currencyCodes),
+    ],
+    BackupTables.investmentActivities: [
+      _WireCodeField.names('kind', InvestmentActivityKind.values),
+      _WireCodeField('currencyCode', _currencyCodes),
+    ],
     BackupTables.accounts: [
       _WireCodeField.names(BackupFields.accountType, AccountType.values),
       _WireCodeField.names(

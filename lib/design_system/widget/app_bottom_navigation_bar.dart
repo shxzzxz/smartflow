@@ -60,6 +60,16 @@ class AppBottomNavigationBar extends StatelessWidget {
               : () => onDestinationSelected!(2),
         ),
         _BottomNavItem(
+          icon: RemixIcons.line_chart_line,
+          selectedIcon: RemixIcons.line_chart_fill,
+          label: '理财',
+          showLabel: showLabels,
+          selected: selectedIndex == 5,
+          onTap: onDestinationSelected == null
+              ? null
+              : () => onDestinationSelected!(5),
+        ),
+        _BottomNavItem(
           icon: RemixIcons.pie_chart_line,
           selectedIcon: RemixIcons.pie_chart_fill,
           label: '统计',

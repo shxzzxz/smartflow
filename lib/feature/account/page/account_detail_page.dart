@@ -396,6 +396,7 @@ class _AccountTypePill extends StatelessWidget {
 
 String _balanceTitle(AccountView account) {
   return switch (account.kind) {
+    AccountProfileKind.investment => '账面余额',
     AccountProfileKind.receivable => '当前应收',
     AccountProfileKind.payable => '当前应付',
     AccountProfileKind.credit || AccountProfileKind.loan => '当前欠款',

@@ -26,6 +26,8 @@ abstract final class BackupMigration {
         18 => _upgradeBackupV18ToV19(upgraded),
         19 => _upgradeBackupV19ToV20(upgraded),
         20 => _upgradeBackupV20ToV21(upgraded),
+        21 => _upgradeBackupV21ToV22(upgraded),
+        22 => _upgradeBackupV22ToV23(upgraded),
         _ => throw BackupValidationException(
           '备份 backupSchemaVersion $version 到当前 '
           '${BackupManifest.currentBackupSchemaVersion} 的迁移尚未实现。',
@@ -51,6 +53,152 @@ abstract final class BackupMigration {
         Map<String, Object?>.from(row)..['bookId'] = 'builtin-daily-book',
     ];
     return snapshot.copyWith(tables: tables);
+  }
+
+  static BackupSnapshot _upgradeBackupV21ToV22(BackupSnapshot snapshot) {
+    final tables = {...snapshot.tables};
+    for (final table in const [
+      'investment_platforms',
+      'investment_platform_accounts',
+      'investment_products',
+      'investment_platform_products',
+      'investment_holdings',
+      'investment_activities',
+      'investment_projections',
+    ]) {
+      tables[table] = const [];
+    }
+    final accounts = [...snapshot.rows('accounts')];
+    BackupJson categoryRow(
+      String id,
+      String name,
+      String type, {
+      String? parentId,
+      String? systemKey,
+      int sortOrder = 0,
+    }) => {
+      'id': id,
+      'name': name,
+      'accountType': type,
+      'accountSubtype': null,
+      'accountProfileKey': null,
+      'currencyCode': 'CNY',
+      'parentId': parentId,
+      'balanceMinor': 0,
+      'iconKey': null,
+      'note': null,
+      'sortOrder': sortOrder,
+      'isHidden': false,
+      'archivedAt': null,
+      'systemKey': systemKey,
+      'source': 'builtin',
+      'version': 0,
+      'createdAt': 0,
+      'updatedAt': 0,
+    };
+    final parents = <String, String>{};
+    for (final group in const [
+      (id: 'builtin-investment-income-category', name: '投资收益', type: 'income'),
+      (
+        id: 'builtin-investment-expense-category',
+        name: '投资理财',
+        type: 'expense',
+      ),
+    ]) {
+      final existing = accounts
+          .where(
+            (row) =>
+                row['name'] == group.name &&
+                row['accountType'] == group.type &&
+                row['parentId'] == null,
+          )
+          .firstOrNull;
+      parents[group.type] = existing?['id'] as String? ?? group.id;
+      if (existing == null) {
+        accounts.add(categoryRow(group.id, group.name, group.type));
+      }
+    }
+    for (final definition in const [
+      (key: 'capitalGain', name: '资本利得', type: 'income'),
+      (key: 'capitalLoss', name: '资本损失', type: 'expense'),
+      (key: 'investmentDividend', name: '分红派息', type: 'income'),
+      (key: 'investmentExpense', name: '投资费用', type: 'expense'),
+    ]) {
+      final index = accounts.indexWhere(
+        (a) => a['systemKey'] == definition.key,
+      );
+      if (index >= 0) {
+        accounts[index] = {
+          ...accounts[index],
+          'parentId': parents[definition.type],
+        };
+      } else {
+        accounts.add(
+          categoryRow(
+            'builtin-${definition.key}',
+            definition.name,
+            definition.type,
+            parentId: parents[definition.type],
+            systemKey: definition.key,
+            sortOrder:
+                definition.key == 'capitalGain' ||
+                    definition.key == 'capitalLoss'
+                ? 10
+                : 20,
+          ),
+        );
+      }
+    }
+    tables['accounts'] = accounts;
+    return BackupSnapshot(tables: tables, preferences: snapshot.preferences);
+  }
+
+  static BackupSnapshot _upgradeBackupV22ToV23(BackupSnapshot snapshot) {
+    final tables = {...snapshot.tables};
+    String holdingId(String platformId, String productId, String venue) =>
+        '${platformId.runes.length}:$platformId'
+        '${productId.runes.length}:$productId:$venue';
+
+    final products = [
+      for (final row in snapshot.rows('investment_products'))
+        Map<String, Object?>.from(row)..remove('market'),
+    ];
+    final productsById = {for (final row in products) row['id']: row};
+    final linksByKey = {
+      for (final row in snapshot.rows('investment_platform_products'))
+        '${row['platformId']}\u0000${row['productId']}': row,
+    };
+    final holdings = <BackupJson>[];
+    for (final source in snapshot.rows('investment_holdings')) {
+      final row = Map<String, Object?>.from(source);
+      final platformId = row['platformId'] as String;
+      final productId = row['productId'] as String;
+      final venue = row['venue'] as String;
+      final product = productsById[productId];
+      if (product == null) {
+        throw const BackupValidationException('持仓引用的产品不存在。');
+      }
+      final link = linksByKey['$platformId\u0000$productId'];
+      row['id'] = holdingId(platformId, productId, venue);
+      row['currencyCode'] = product['currencyCode'];
+      row['archived'] = link?['archived'] ?? false;
+      holdings.add(row);
+    }
+    final activities = <BackupJson>[];
+    for (final source in snapshot.rows('investment_activities')) {
+      final row = Map<String, Object?>.from(source);
+      row['holdingId'] = holdingId(
+        row.remove('platformId') as String,
+        row.remove('productId') as String,
+        row.remove('venue') as String,
+      );
+      activities.add(row);
+    }
+    tables.remove('investment_platform_products');
+    tables['investment_products'] = products;
+    tables['investment_holdings'] = holdings;
+    tables['investment_activities'] = activities;
+    return BackupSnapshot(tables: tables, preferences: snapshot.preferences);
   }
 
   static BackupSnapshot _upgradeBackupV18ToV19(BackupSnapshot snapshot) =>
@@ -403,6 +551,18 @@ abstract final class BackupMigration {
     if (version >= 18) tables.add('books');
     if (version >= 19) tables.add('asset_views');
     if (version >= 20) tables.remove('account_groups');
+    if (version >= 21) tables.add('transaction_booking_rates');
+    if (version >= 22) {
+      tables.addAll(const [
+        'investment_platforms',
+        'investment_platform_accounts',
+        'investment_products',
+        'investment_platform_products',
+        'investment_holdings',
+        'investment_activities',
+        'investment_projections',
+      ]);
+    }
     return tables;
   }
 }

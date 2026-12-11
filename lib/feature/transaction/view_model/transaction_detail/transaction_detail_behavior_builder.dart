@@ -4,6 +4,18 @@ DetailBehaviorConfig _buildTransactionDetailBehavior(
   TransactionDetailContext context,
 ) {
   final transaction = context.transaction;
+  if (transaction.ownership?.ownerType == 'investment') {
+    const permission = DetailEditPermission.denied(reason: '请通过来源投资活动更正或撤销。');
+    return DetailBehaviorConfig(
+      editRoute: '/investment/activity/${transaction.ownership!.ownerId}/edit',
+      canEditOccurredAt: permission,
+      canEditPostedAt: permission,
+      canEditNote: permission,
+      canEditSettlementAccount: permission,
+      canEditTags: permission,
+      deletePermission: permission,
+    );
+  }
   final item = context.businessItem;
   final amortizationFactKind = _amortizationFactKind(context);
   const postedAtPermission = DetailEditPermission.allowed();
@@ -182,6 +194,17 @@ List<DetailActionButton> _buildTransactionDetailActionButtons(
   BusinessActivityReadModel? businessActivity,
 ) {
   final transaction = context.transaction;
+  if (transaction.ownership?.ownerType == 'investment') {
+    return [
+      DetailActionButton(
+        kind: DetailActionKind.edit,
+        label: '查看投资活动',
+        primary: true,
+        enabled: true,
+        route: behavior.editRoute,
+      ),
+    ];
+  }
   final item = context.businessItem;
   final editLocked = _isEarlierAdvanceChildLocked(context);
   final result = <DetailActionButton>[];

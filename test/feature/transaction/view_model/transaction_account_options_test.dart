@@ -6,11 +6,45 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/ledger/entity/account.dart';
+import 'package:smartflow/domain/ledger/valobj/account_usage.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_form/transaction_account_options.dart';
+import 'package:smartflow/feature/transaction/view_model/transaction_form/transaction_form_state.dart';
+import 'package:smartflow/feature/transaction/presentation/transaction_form_presentation.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
+import '../../../helper/booking_context_fixtures.dart';
 
 void main() {
+  test(
+    'ledger accepts investment settlements while ordinary forms exclude their profile',
+    () {
+      final account = _account('investment', AccountProfileKind.investment);
+      expect(accountMatchesUsage(account, AccountUsage.settlement), isTrue);
+      expect(
+        accountMatchesUsage(account, AccountUsage.expenseSettlement),
+        isTrue,
+      );
+      expect(accountMatchesUsage(account, AccountUsage.transfer), isTrue);
+      final options = TransactionAccountOptions.fromAccounts([account]);
+      expect(options.settlementAccounts, isEmpty);
+      expect(options.expenseSettlementAccounts, isEmpty);
+      expect(_ids(options.transferAccounts), ['investment']);
+      final form = TransactionFormState.initial(
+        bookingRates: testBookingRates(),
+        mode: TransactionFormMode.transfer,
+        accountOptions: options,
+        expenseTree: const [],
+        incomeTree: const [],
+        tags: const [],
+        counterparties: const [],
+      );
+      expect(_ids(form.settlementAccounts), ['investment']);
+      expect(
+        form.copyWith(mode: TransactionFormMode.income).settlementAccounts,
+        isEmpty,
+      );
+    },
+  );
   test('derives every transaction account option from one account list', () {
     final options = TransactionAccountOptions.fromAccounts([
       _account('fund', AccountProfileKind.fund),

@@ -13,7 +13,7 @@ import '../credit/repository/drift_installment_product_repository.dart';
 import 'app_database.dart';
 
 const builtinDataVersionKey = 'builtin_data_version';
-const currentBuiltinDataVersion = 20;
+const currentBuiltinDataVersion = 22;
 
 const _accountIconStyleSettingKey = 'settings.account_icon_style';
 const _categoryIconStyleSettingKey = 'settings.category_icon_style';
@@ -148,8 +148,75 @@ Future<void> ensureBuiltinData(AppDatabase database) async {
       }
       await _seedDefaultAssetView(database);
     }
+    if (version < 21) {
+      final tables = await database
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'investment_platforms'",
+          )
+          .get();
+      if (tables.isEmpty) {
+        await _writeBuiltinDataVersion(database, 20);
+        return;
+      }
+    }
+    if (version < 22) {
+      await _seedInvestmentCategories(database);
+    }
     await _writeBuiltinDataVersion(database, currentBuiltinDataVersion);
   });
+}
+
+Future<void> _seedInvestmentCategories(AppDatabase database) async {
+  for (final group in const [
+    (
+      name: '投资收益',
+      type: AccountType.income,
+      icon: 'builtin:category:rounded-line:funds-line',
+      children: [
+        (key: SystemKey.capitalGain, name: '资本利得'),
+        (key: SystemKey.investmentDividend, name: '分红派息'),
+      ],
+    ),
+    (
+      name: '投资理财',
+      type: AccountType.expense,
+      icon: 'builtin:category:rounded-line:funds-line',
+      children: [
+        (key: SystemKey.capitalLoss, name: '资本损失'),
+        (key: SystemKey.investmentExpense, name: '投资费用'),
+      ],
+    ),
+  ]) {
+    final parentId =
+        await _findParentId(database, name: group.name, type: group.type) ??
+        await _ensureCategory(
+          database,
+          _BuiltinCategory(
+            name: group.name,
+            type: group.type,
+            iconKey: group.icon,
+          ),
+        );
+    for (final (index, child) in group.children.indexed) {
+      await database
+          .into(database.accounts)
+          .insert(
+            AccountsCompanion.insert(
+              id: 'builtin-${child.key.name}',
+              name: child.name,
+              accountType: group.type,
+              parentId: Value(parentId),
+              sortOrder: Value((index + 1) * 10),
+              systemKey: Value(child.key),
+              source: const Value(AccountSource.builtin),
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+      await (database.update(database.accounts)
+            ..where((row) => row.systemKey.equalsValue(child.key)))
+          .write(AccountsCompanion(parentId: Value(parentId)));
+    }
+  }
 }
 
 Future<void> _seedDefaultAssetView(AppDatabase database) async {

@@ -1,8 +1,16 @@
 import 'package:smartflow/domain/ledger/valobj/ledger_enum.dart';
 
-enum AccountProfileOwner { ledger, credit }
+enum AccountProfileOwner { ledger, credit, investment }
 
 enum AccountProfileKind {
+  investment(
+    key: 'investment.account',
+    label: '投资账户',
+    iconKey: 'investment-account',
+    owner: AccountProfileOwner.investment,
+    accountType: AccountType.asset,
+    accountSubtype: AccountSubtype.investment,
+  ),
   fund(
     key: 'ledger.fund',
     label: '资金账户',

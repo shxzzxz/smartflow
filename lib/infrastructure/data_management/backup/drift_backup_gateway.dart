@@ -70,6 +70,36 @@ class DriftBackupGateway implements BackupSnapshotGateway {
 
 final List<_BackupTable<DataClass>> _tables = [
   _BackupTable(
+    BackupTables.investmentPlatforms,
+    (db) => db.investmentPlatforms,
+    InvestmentPlatformRow.fromJson,
+  ),
+  _BackupTable(
+    BackupTables.investmentPlatformAccounts,
+    (db) => db.investmentPlatformAccounts,
+    InvestmentPlatformAccountRow.fromJson,
+  ),
+  _BackupTable(
+    BackupTables.investmentProducts,
+    (db) => db.investmentProducts,
+    InvestmentProductRow.fromJson,
+  ),
+  _BackupTable(
+    BackupTables.investmentHoldings,
+    (db) => db.investmentHoldings,
+    InvestmentHoldingRow.fromJson,
+  ),
+  _BackupTable(
+    BackupTables.investmentActivities,
+    (db) => db.investmentActivities,
+    InvestmentActivityRow.fromJson,
+  ),
+  _BackupTable(
+    BackupTables.investmentProjections,
+    (db) => db.investmentProjections,
+    InvestmentProjectionRow.fromJson,
+  ),
+  _BackupTable(
     BackupTables.transactionBookingRates,
     (db) => db.transactionBookingRates,
     TransactionBookingRateRow.fromJson,

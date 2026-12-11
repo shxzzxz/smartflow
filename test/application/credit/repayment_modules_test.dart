@@ -2643,6 +2643,11 @@ class _FakePostingService implements ledger.TransactionPostingAppService {
   }
 
   @override
+  Future<ledger.PostedTransactionResult> adjustBalanceBy(
+    ledger.AdjustBalanceByCommand command,
+  ) => throw UnimplementedError();
+
+  @override
   Future<ledger.PostedTransactionResult> settleAdvance(
     ledger.CreateAdvanceSettlementCommand command,
   ) {

@@ -12,12 +12,14 @@ bool accountMatchesSelectionPurpose(
   return switch (purpose) {
     AccountSelectionPurpose.settlement =>
       accountMatchesUsage(account, AccountUsage.settlement) &&
+          account.profileKey != AccountProfileKind.investment.key &&
           account.profileKey != AccountProfileKind.loan.key &&
           account.profileKey != AccountProfileKind.deferredIncome.key,
     // Ledger accepts every receivable subtype as an expense settlement role.
     // The product form exposes only the ordinary receivable profile.
     AccountSelectionPurpose.expenseSettlement =>
       (accountMatchesUsage(account, AccountUsage.settlement) &&
+              account.profileKey != AccountProfileKind.investment.key &&
               account.profileKey != AccountProfileKind.loan.key &&
               account.profileKey != AccountProfileKind.deferredIncome.key) ||
           (accountMatchesUsage(account, AccountUsage.receivable) &&
@@ -53,6 +55,14 @@ bool accountMatchesSelectionPurpose(
           account.subtype == AccountSubtype.deferredIncome,
   };
 }
+
+bool accountMatchesTransferSelection(Account account) =>
+    accountMatchesSelectionPurpose(
+      account,
+      AccountSelectionPurpose.settlement,
+    ) ||
+    (account.profileKey == AccountProfileKind.investment.key &&
+        accountMatchesUsage(account, AccountUsage.transfer));
 
 List<Account> accountsMatchingSelectionPurpose(
   Iterable<Account> accounts,

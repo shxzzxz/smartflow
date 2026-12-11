@@ -418,6 +418,94 @@ END
           "VALUES ('ledger.base_currency', 'CNY')",
         );
       },
+      from71To72: (migration, schema) async {
+        await migration.createTable(schema.investmentPlatforms);
+        await migration.createTable(schema.investmentPlatformAccounts);
+        await migration.createTable(schema.investmentProducts);
+        await migration.createTable(schema.investmentPlatformProducts);
+        await migration.createTable(schema.investmentHoldings);
+        await migration.createTable(schema.investmentActivities);
+        await migration.createTable(schema.investmentProjections);
+        await migration.database.customStatement(
+          'CREATE INDEX investment_activities_holding_order ON investment_activities '
+          '(platform_id, product_id, venue, occurred_at, id)',
+        );
+      },
+      from72To73: (migration, schema) async {
+        await migration.database.customStatement(
+          'CREATE TABLE investment_products_v72 AS '
+          'SELECT id, code, name, currency_code, kind '
+          'FROM investment_products',
+        );
+        await migration.database.customStatement(
+          'CREATE TABLE investment_holdings_v72 AS '
+          'SELECT * FROM investment_holdings',
+        );
+        await migration.database.customStatement(
+          'CREATE TABLE investment_activities_v72 AS '
+          'SELECT * FROM investment_activities',
+        );
+        await migration.database.customStatement(
+          'CREATE TABLE investment_platform_products_v72 AS '
+          'SELECT * FROM investment_platform_products',
+        );
+        await migration.deleteTable('investment_activities');
+        await migration.deleteTable('investment_holdings');
+        await migration.deleteTable('investment_platform_products');
+        await migration.deleteTable('investment_products');
+        await migration.createTable(schema.investmentProducts);
+        await migration.createTable(schema.investmentHoldings);
+        await migration.createTable(schema.investmentActivities);
+        await migration.database.customStatement(
+          'INSERT INTO investment_products '
+          '(id, code, name, currency_code, kind) '
+          'SELECT id, code, name, currency_code, kind '
+          'FROM investment_products_v72',
+        );
+        await migration.database.customStatement('''
+INSERT INTO investment_holdings
+  (id, platform_id, product_id, venue, quantity, cost, currency_code, archived)
+SELECT
+  CAST(length(h.platform_id) AS TEXT) || ':' || h.platform_id ||
+  CAST(length(h.product_id) AS TEXT) || ':' || h.product_id || ':' || h.venue,
+  h.platform_id, h.product_id, h.venue, h.quantity, h.cost,
+  p.currency_code, COALESCE(link.archived, 0)
+FROM investment_holdings_v72 h
+JOIN investment_products_v72 p ON p.id = h.product_id
+LEFT JOIN investment_platform_products_v72 link
+  ON link.platform_id = h.platform_id AND link.product_id = h.product_id
+''');
+        await migration.database.customStatement('''
+INSERT INTO investment_activities
+  (id, holding_id, book_id, kind, occurred_at, quantity, amount_minor,
+   fee_minor, currency_code, rates_json, settlement_json, note, version,
+   carried_cost)
+SELECT
+  a.id,
+  CAST(length(a.platform_id) AS TEXT) || ':' || a.platform_id ||
+  CAST(length(a.product_id) AS TEXT) || ':' || a.product_id || ':' || a.venue,
+  a.book_id, a.kind, a.occurred_at, a.quantity, a.amount_minor, a.fee_minor,
+  a.currency_code, a.rates_json, a.settlement_json, a.note, a.version,
+  a.carried_cost
+FROM investment_activities_v72 a
+''');
+        await migration.database.customStatement(
+          'DROP TABLE investment_products_v72',
+        );
+        await migration.database.customStatement(
+          'DROP TABLE investment_holdings_v72',
+        );
+        await migration.database.customStatement(
+          'DROP TABLE investment_activities_v72',
+        );
+        await migration.database.customStatement(
+          'DROP TABLE investment_platform_products_v72',
+        );
+        await migration.database.customStatement(
+          'CREATE INDEX investment_activities_holding_order '
+          'ON investment_activities (holding_id, occurred_at, id)',
+        );
+      },
     )(migrator, from, to);
   });
 }

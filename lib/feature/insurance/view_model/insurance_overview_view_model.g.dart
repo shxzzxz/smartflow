@@ -39,7 +39,7 @@ final class InsuranceOverviewViewModelProvider
 }
 
 String _$insuranceOverviewViewModelHash() =>
-    r'cf0bafa8bb6461f1d3c206be19edcec15e05dc9d';
+    r'6610c0b78f336ef1703307d635950783997849b0';
 
 abstract class _$InsuranceOverviewViewModel
     extends $AsyncNotifier<InsuranceOverviewViewState> {

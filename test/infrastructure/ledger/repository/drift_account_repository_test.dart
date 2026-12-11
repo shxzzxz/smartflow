@@ -76,10 +76,12 @@ void main() {
         parentId: null,
       );
 
-      expect(siblings.take(2).map((account) => account.id), [
-        'first',
-        'second',
-      ]);
+      expect(
+        siblings
+            .where((account) => account.id == 'first' || account.id == 'second')
+            .map((account) => account.id),
+        ['first', 'second'],
+      );
     });
   });
 }

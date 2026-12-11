@@ -514,6 +514,7 @@ class AdjustBalanceCommand {
     required this.occurredAt,
     this.counterpartyId,
     this.note,
+    this.ownership,
   });
 
   final String? bookId;
@@ -522,6 +523,30 @@ class AdjustBalanceCommand {
   final DateTime occurredAt;
   final String? counterpartyId;
   final String? note;
+  final TransactionOwnership? ownership;
+}
+
+/// Adjusts the current balance by a signed amount inside the posting transaction.
+class AdjustBalanceByCommand {
+  const AdjustBalanceByCommand({
+    required this.bookingRates,
+    this.bookId,
+    required this.accountId,
+    required this.delta,
+    required this.occurredAt,
+    this.counterpartyId,
+    this.note,
+    this.ownership,
+  });
+
+  final BookingRates bookingRates;
+  final String? bookId;
+  final String accountId;
+  final Money delta;
+  final DateTime occurredAt;
+  final String? counterpartyId;
+  final String? note;
+  final TransactionOwnership? ownership;
 }
 
 class EditExpenseCommand {

@@ -1055,6 +1055,7 @@ class PostingEngine {
         bookId: instruction.bookId,
         id: transactionId,
         businessPurpose: BusinessPurpose.balanceAdjustment,
+        ownership: instruction.ownership,
         bookingRates: instruction.bookingRates,
         occurredAt: instruction.occurredAt,
         primaryAmount: signedDelta.abs(),

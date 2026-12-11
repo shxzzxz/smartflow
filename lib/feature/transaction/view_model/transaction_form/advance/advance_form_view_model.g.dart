@@ -57,7 +57,7 @@ final class AdvanceCollectionFormViewModelProvider
 }
 
 String _$advanceCollectionFormViewModelHash() =>
-    r'14ccb7c07c9c81359171475c8efd8a820a836fef';
+    r'6651a470916092dfee8f00d1e5470aa7f2cf5e98';
 
 final class AdvanceCollectionFormViewModelFamily extends $Family
     with
@@ -165,7 +165,7 @@ final class AdvanceSettlementFormViewModelProvider
 }
 
 String _$advanceSettlementFormViewModelHash() =>
-    r'7501a52c47ca6280c086471bbfcc3de607f61f23';
+    r'23d0d935616b41889d2a128ebc224c92c8c86f3c';
 
 final class AdvanceSettlementFormViewModelFamily extends $Family
     with
@@ -267,7 +267,7 @@ final class AdvanceFormViewModelProvider
 }
 
 String _$advanceFormViewModelHash() =>
-    r'15c0918e0dddaa12dc145b4837d7cec0734b65ff';
+    r'7c34b9866686c2df830eb99dd0ba7ff08ee61407';
 
 final class AdvanceFormViewModelFamily extends $Family
     with

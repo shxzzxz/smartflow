@@ -63,6 +63,7 @@ class AppShell extends ConsumerWidget {
                   '/account',
                   '/statistics',
                   '/profile',
+                  '/investment',
                 ][index],
               ),
             ),
@@ -71,6 +72,7 @@ class AppShell extends ConsumerWidget {
 
   int _selectedIndex(BuildContext context) {
     final path = GoRouterState.of(context).uri.path;
+    if (path.startsWith('/investment')) return 5;
     if (path.startsWith('/calendar')) {
       return 1;
     }

@@ -702,7 +702,13 @@ class _PrimaryMetaCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return _RowCard(
       rows: [
-        AppPlainValueRow(label: '账本', value: state.bookName, onTap: onBookTap),
+        AppPlainValueRow(
+          label: '账本',
+          value: state.bookName,
+          onTap: state.detail.ownership?.ownerType == 'investment'
+              ? null
+              : onBookTap,
+        ),
         AppPlainValueRow(
           label: '交易时间',
           value: state.occurredAtText,

@@ -14,7 +14,7 @@ class FinancialAssetViewAccounts implements AssetViewAccountPort {
 
   @override
   Future<String> createAccount(AssetViewAccountDraft draft) async {
-    if (draft.profile.owner == AccountProfileOwner.ledger) {
+    if (draft.profile.owner != AccountProfileOwner.credit) {
       return (await _ledger.createAccount(
         CreateAccountCommand(
           transactionBookId: draft.transactionBookId,
@@ -50,7 +50,7 @@ class FinancialAssetViewAccounts implements AssetViewAccountPort {
 
   @override
   Future<void> editAccount(AssetViewAccountEdit edit) {
-    if (edit.profile.owner == AccountProfileOwner.ledger) {
+    if (edit.profile.owner != AccountProfileOwner.credit) {
       return _ledger.editAccount(
         EditAccountCommand(
           transactionBookId: edit.transactionBookId,

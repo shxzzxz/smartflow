@@ -58,7 +58,7 @@ final class CommercialInsuranceFormViewModelProvider
 }
 
 String _$commercialInsuranceFormViewModelHash() =>
-    r'5d01c82b1cdcf794cbd4e90beadb5fcd81d05609';
+    r'f00a7e271d23726ce53eab59be9944e40dd883df';
 
 final class CommercialInsuranceFormViewModelFamily extends $Family
     with

@@ -5,6 +5,12 @@ import '../../../core/persistence/persistence_baseline.dart';
 
 /// Stable logical table names and their package sections.
 class BackupTables {
+  static const investmentPlatforms = 'investment_platforms';
+  static const investmentPlatformAccounts = 'investment_platform_accounts';
+  static const investmentProducts = 'investment_products';
+  static const investmentHoldings = 'investment_holdings';
+  static const investmentActivities = 'investment_activities';
+  static const investmentProjections = 'investment_projections';
   static const transactionBookingRates = 'transaction_booking_rates';
   BackupTables._();
 
@@ -59,6 +65,12 @@ class BackupTables {
   static const preferences = 'preferences';
 
   static const _sectionByTable = <String, String>{
+    investmentPlatforms: 'investment',
+    investmentPlatformAccounts: 'investment',
+    investmentProducts: 'investment',
+    investmentHoldings: 'investment',
+    investmentActivities: 'investment',
+    investmentProjections: 'investment',
     books: 'ledger',
     accounts: 'ledger',
     assetViews: 'analytics',
@@ -107,6 +119,15 @@ class BackupTables {
   };
 
   static const _primaryKeys = <String, List<_BackupKeyColumn>>{
+    investmentPlatformAccounts: [
+      _BackupKeyColumn('platformId'),
+      _BackupKeyColumn('currencyCode'),
+    ],
+    investmentHoldings: [_BackupKeyColumn('id')],
+    investmentProjections: [
+      _BackupKeyColumn('activityId'),
+      _BackupKeyColumn('role'),
+    ],
     transactionBookingRates: [
       _BackupKeyColumn('transactionId'),
       _BackupKeyColumn('currencyCode'),
@@ -161,6 +182,7 @@ class BackupTables {
   static bool accepts(String table) =>
       table == preferences ||
       table == 'account_groups' ||
+      table == 'investment_platform_products' ||
       _sectionByTable.containsKey(table) ||
       insuranceV9.contains(table);
 
@@ -403,7 +425,7 @@ class BackupManifest {
   ///
   /// This is independent from the database schema version and only changes
   /// when exported tables, fields or wire codes change.
-  static const currentBackupSchemaVersion = 21;
+  static const currentBackupSchemaVersion = 23;
   static const minimumSupportedBackupSchemaVersion =
       PersistenceBaseline.backupSchemaVersion;
 

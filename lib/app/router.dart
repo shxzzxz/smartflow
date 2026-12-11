@@ -4,6 +4,12 @@ import '../feature/credit/page/installment_product_edit_page.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app_shell.dart';
+import '../feature/investment/page/investment_page.dart';
+import '../feature/investment/page/holding_detail_page.dart';
+import '../feature/investment/page/investment_form_page.dart';
+import '../feature/investment/page/investment_platforms_page.dart';
+import '../feature/investment/view_model/investment_form_view_model.dart';
+import '../application/investment/investment_query_api.dart';
 import '../application/ledger/ledger_query_api.dart';
 import '../application/orchestration/orchestration_command_api.dart';
 import '../core/time/month_key.dart';
@@ -98,6 +104,10 @@ final appRouter = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (context, state) => const HomePage()),
         GoRoute(
+          path: '/investment',
+          builder: (context, state) => const InvestmentPage(),
+        ),
+        GoRoute(
           path: '/account',
           builder: (context, state) => const AccountsPage(),
         ),
@@ -114,6 +124,100 @@ final appRouter = GoRouter(
           builder: (context, state) => const ProfilePage(),
         ),
       ],
+    ),
+    GoRoute(
+      path: '/investment/archived',
+      builder: (context, state) => const InvestmentPage(archived: true),
+    ),
+    GoRoute(
+      path: '/investment/platforms',
+      builder: (context, state) => const InvestmentPlatformsPage(),
+    ),
+    GoRoute(
+      path: '/investment/platforms/archived',
+      builder: (context, state) =>
+          const InvestmentPlatformsPage(archived: true),
+    ),
+    GoRoute(
+      path: '/investment/platform/new',
+      builder: (context, state) => InvestmentFormPage(
+        target: _investmentFormTarget(InvestmentFormMode.platform),
+      ),
+    ),
+    GoRoute(
+      path: '/investment/platform/:platformId/edit',
+      builder: (context, state) => InvestmentFormPage(
+        target: _investmentFormTarget(
+          InvestmentFormMode.platform,
+          platformId: state.pathParameters['platformId'],
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/investment/platform/:platformId/account',
+      builder: (context, state) => InvestmentFormPage(
+        target: _investmentFormTarget(
+          InvestmentFormMode.account,
+          platformId: state.pathParameters['platformId'],
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/investment/holding/new',
+      builder: (context, state) => InvestmentFormPage(
+        target: _investmentFormTarget(InvestmentFormMode.holding),
+      ),
+    ),
+    GoRoute(
+      path: '/investment/platform/:platformId/holding/new',
+      builder: (context, state) => InvestmentFormPage(
+        target: _investmentFormTarget(
+          InvestmentFormMode.holding,
+          platformId: state.pathParameters['platformId'],
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/investment/holding/:platformId/:productId/:venue',
+      builder: (context, state) => HoldingDetailPage(
+        holdingKey: (
+          platformId: state.pathParameters['platformId']!,
+          productId: state.pathParameters['productId']!,
+          venue: HoldingVenue.values.byName(state.pathParameters['venue']!),
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/investment/holding/:platformId/:productId/:venue/activity/:kind',
+      builder: (context, state) => InvestmentFormPage(
+        target: _investmentFormTarget(
+          InvestmentFormMode.activity,
+          platformId: state.pathParameters['platformId'],
+          productId: state.pathParameters['productId'],
+          venue: HoldingVenue.values.byName(state.pathParameters['venue']!),
+          kind: InvestmentActivityKind.values.byName(
+            state.pathParameters['kind']!,
+          ),
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/investment/activity/:id/edit',
+      builder: (context, state) => InvestmentFormPage(
+        target: _investmentFormTarget(
+          InvestmentFormMode.activity,
+          activityId: state.pathParameters['id'],
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/investment/product/:id/edit',
+      builder: (context, state) => InvestmentFormPage(
+        target: _investmentFormTarget(
+          InvestmentFormMode.product,
+          productId: state.pathParameters['id'],
+        ),
+      ),
     ),
     GoRoute(
       path: '/budget',
@@ -763,6 +867,22 @@ final appRouter = GoRouter(
       ),
     ),
   ],
+);
+
+InvestmentFormTarget _investmentFormTarget(
+  InvestmentFormMode mode, {
+  String? platformId,
+  String? productId,
+  HoldingVenue? venue,
+  String? activityId,
+  InvestmentActivityKind? kind,
+}) => (
+  mode: mode,
+  platformId: platformId,
+  productId: productId,
+  venue: venue,
+  activityId: activityId,
+  kind: kind,
 );
 
 DateTime? _monthFromQuery(Map<String, String> query) {

@@ -1,4 +1,7 @@
 import 'package:drift/drift.dart';
+
+import 'table/investment/investment_tables.dart';
+import '../../domain/investment/valobj/investment_enum.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -64,6 +67,12 @@ part 'app_database.g.dart';
 
 @DriftDatabase(
   tables: [
+    InvestmentPlatforms,
+    InvestmentPlatformAccounts,
+    InvestmentProducts,
+    InvestmentHoldings,
+    InvestmentActivities,
+    InvestmentProjections,
     Accounts,
     Books,
     AssetViews,
@@ -117,7 +126,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The first supported schema is defined by `PersistenceBaseline`.
   @override
-  int get schemaVersion => 71;
+  int get schemaVersion => 73;
 
   @override
   MigrationStrategy get migration => buildMigrationStrategy(this);

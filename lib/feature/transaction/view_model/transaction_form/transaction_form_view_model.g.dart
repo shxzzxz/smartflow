@@ -152,7 +152,7 @@ final class TransactionFormViewModelProvider
 }
 
 String _$transactionFormViewModelHash() =>
-    r'57acbab6274fef7614185e68cfdcfef9b110e56d';
+    r'90b64efb81a5381f5986814aecaa14e64d36335a';
 
 final class TransactionFormViewModelFamily extends $Family
     with

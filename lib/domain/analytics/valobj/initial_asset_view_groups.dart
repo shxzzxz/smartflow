@@ -10,6 +10,11 @@ const _definitions = [
     profile: AccountProfileKind.fund,
   ),
   (
+    id: 'builtin-account-group-investment',
+    name: '投资',
+    profile: AccountProfileKind.investment,
+  ),
+  (
     id: 'builtin-account-group-receivable',
     name: '应收账户',
     profile: AccountProfileKind.receivable,

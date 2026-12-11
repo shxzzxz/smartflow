@@ -28,6 +28,8 @@ bool accountMatchesUsage(Account account, AccountUsage usage) {
   return switch (usage) {
     AccountUsage.settlement =>
       accountMatchesUsage(account, AccountUsage.fund) ||
+          (account.type == AccountType.asset &&
+              account.subtype == AccountSubtype.investment) ||
           account.type == AccountType.liability,
     AccountUsage.transfer =>
       accountMatchesUsage(account, AccountUsage.settlement) ||

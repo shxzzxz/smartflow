@@ -120,10 +120,16 @@ class TransactionDetailViewModel extends _$TransactionDetailViewModel {
       loaded is TransactionDetailLoaded ? loaded : null,
       currentAccountId,
     );
+    final isTransfer =
+        purpose == AccountSelectionPurpose.settlement &&
+        loaded is TransactionDetailLoaded &&
+        loaded.detail.businessPurpose == BusinessPurpose.transfer;
     return accounts
         .where(
           (account) =>
-              accountMatchesSelectionPurpose(account, purpose) &&
+              (isTransfer
+                  ? accountMatchesTransferSelection(account)
+                  : accountMatchesSelectionPurpose(account, purpose)) &&
               (expectedCurrency == null ||
                   account.balance.currency == expectedCurrency),
         )
@@ -395,6 +401,9 @@ class TransactionDetailViewModel extends _$TransactionDetailViewModel {
     final loaded = state.asData?.value;
     if (loaded is! TransactionDetailLoaded) {
       return detailInvalidCommand('交易详情尚未加载');
+    }
+    if (loaded.detail.ownership?.ownerType == 'investment') {
+      return detailNotEditable('请通过来源投资活动更正或撤销。');
     }
     _setSubmitting(true);
     try {

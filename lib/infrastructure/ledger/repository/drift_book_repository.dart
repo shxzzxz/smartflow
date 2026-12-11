@@ -40,6 +40,12 @@ class DriftBookRepository implements BookRepository {
                 ..where(_db.transactions.bookId.equals(id))
                 ..limit(1))
               .get())
+          .isNotEmpty ||
+      (await (_db.selectOnly(_db.investmentActivities)
+                ..addColumns([_db.investmentActivities.id])
+                ..where(_db.investmentActivities.bookId.equals(id))
+                ..limit(1))
+              .get())
           .isNotEmpty;
 
   @override

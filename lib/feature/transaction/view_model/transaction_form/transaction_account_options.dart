@@ -11,6 +11,7 @@ part 'transaction_account_options.g.dart';
 class TransactionAccountOptions {
   TransactionAccountOptions({
     Iterable<Account> settlementAccounts = const <Account>[],
+    Iterable<Account>? transferAccounts,
     Iterable<Account> fundAccounts = const <Account>[],
     Iterable<Account> liabilityAccounts = const <Account>[],
     Iterable<Account> advanceReceivableAccounts = const <Account>[],
@@ -19,6 +20,9 @@ class TransactionAccountOptions {
     Iterable<Account> prepaidExpenseAccounts = const <Account>[],
     Iterable<Account> deferredIncomeAccounts = const <Account>[],
   }) : settlementAccounts = List.unmodifiable(settlementAccounts),
+       transferAccounts = List.unmodifiable(
+         transferAccounts ?? settlementAccounts,
+       ),
        fundAccounts = List.unmodifiable(fundAccounts),
        liabilityAccounts = List.unmodifiable(liabilityAccounts),
        advanceReceivableAccounts = List.unmodifiable(advanceReceivableAccounts),
@@ -40,6 +44,7 @@ class TransactionAccountOptions {
         source,
         AccountSelectionPurpose.settlement,
       ),
+      transferAccounts: source.where(accountMatchesTransferSelection),
       fundAccounts: accountsMatchingSelectionPurpose(
         source,
         AccountSelectionPurpose.fund,
@@ -74,6 +79,7 @@ class TransactionAccountOptions {
         accounts.where((account) => account.balance.currency == currency);
     return TransactionAccountOptions(
       settlementAccounts: matching(settlementAccounts),
+      transferAccounts: matching(transferAccounts),
       fundAccounts: matching(fundAccounts),
       liabilityAccounts: matching(liabilityAccounts),
       advanceReceivableAccounts: matching(advanceReceivableAccounts),
@@ -85,6 +91,7 @@ class TransactionAccountOptions {
   }
 
   final List<Account> settlementAccounts;
+  final List<Account> transferAccounts;
   final List<Account> fundAccounts;
   final List<Account> liabilityAccounts;
   final List<Account> advanceReceivableAccounts;

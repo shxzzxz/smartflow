@@ -46,6 +46,10 @@ abstract interface class TransactionPostingAppService {
   );
 
   Future<PostedTransactionResult> adjustBalance(AdjustBalanceCommand command);
+
+  Future<PostedTransactionResult> adjustBalanceBy(
+    AdjustBalanceByCommand command,
+  );
 }
 
 abstract interface class ReceivableTransactionPostingAppService {
@@ -499,6 +503,7 @@ class TransactionPostingAppServiceImpl
           bookId: command.bookId,
           accountId: command.accountId,
           targetBalance: command.targetBalance,
+          ownership: command.ownership,
           occurredAt: command.occurredAt,
           counterpartyId: command.counterpartyId,
           note: command.note,
@@ -506,4 +511,22 @@ class TransactionPostingAppServiceImpl
       ),
     );
   }
+
+  @override
+  Future<PostedTransactionResult> adjustBalanceBy(
+    AdjustBalanceByCommand command,
+  ) => _ledgerWriter.planAndPersistPosting(
+    () => _ledgerPostingService.postBalanceAdjustmentBy(
+      BalanceAdjustmentByInstruction(
+        bookingRates: command.bookingRates,
+        bookId: command.bookId,
+        accountId: command.accountId,
+        delta: command.delta,
+        occurredAt: command.occurredAt,
+        counterpartyId: command.counterpartyId,
+        note: command.note,
+        ownership: command.ownership,
+      ),
+    ),
+  );
 }

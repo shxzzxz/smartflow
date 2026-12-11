@@ -803,6 +803,7 @@ class BalanceAdjustmentInstruction {
     required this.occurredAt,
     this.counterpartyId,
     this.note,
+    this.ownership,
   });
 
   final String? bookId;
@@ -811,6 +812,29 @@ class BalanceAdjustmentInstruction {
   final DateTime occurredAt;
   final String? counterpartyId;
   final String? note;
+  final TransactionOwnership? ownership;
+}
+
+class BalanceAdjustmentByInstruction {
+  const BalanceAdjustmentByInstruction({
+    required this.bookingRates,
+    this.bookId,
+    required this.accountId,
+    required this.delta,
+    required this.occurredAt,
+    this.counterpartyId,
+    this.note,
+    this.ownership,
+  });
+
+  final BookingRates bookingRates;
+  final String? bookId;
+  final String accountId;
+  final Money delta;
+  final DateTime occurredAt;
+  final String? counterpartyId;
+  final String? note;
+  final TransactionOwnership? ownership;
 }
 
 class EditParentTransactionInstruction {

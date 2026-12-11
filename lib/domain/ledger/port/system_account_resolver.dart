@@ -52,6 +52,9 @@ extension SystemAccountResolution on SystemAccountResolver {
       SystemKey.interestIncome => _receivable.resolveInterestIncome(),
       SystemKey.badDebtExpense => _receivable.resolveBadDebtExpense(),
       SystemKey.debtReliefIncome => _receivable.resolveDebtReliefIncome(),
+      SystemKey.capitalGain || SystemKey.capitalLoss ||
+      SystemKey.investmentDividend || SystemKey.investmentExpense =>
+        throw StateError('Investment categories are resolved by their application adapter.'),
     };
   }
 
