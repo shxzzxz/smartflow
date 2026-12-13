@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../application/investment/investment_query_api.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/widget/app_inline_action_button.dart';
 import '../../../design_system/widget/app_popup_menu_button.dart';
@@ -19,6 +18,7 @@ import '../../../widget/business/finance/finance_activity_row.dart';
 import '../presentation/investment_labels.dart';
 import '../view_model/holding_detail_view_model.dart';
 import '../presentation/investment_cost_price.dart';
+import '../presentation/investment_quote_description.dart';
 import 'investment_page.dart';
 
 class HoldingDetailPage extends ConsumerStatefulWidget {
@@ -183,16 +183,29 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                               value: holding.product.code,
                             ),
                             AppDetailSummaryCardItem(
+                              label: '交易所',
+                              value: holding.product.exchange?.label ?? '未填写',
+                            ),
+                            AppDetailSummaryCardItem(
                               label: '报价口径／来源／时间',
                               value: holding.quote == null
                                   ? '行情暂缺，仍可查动态和记账'
-                                  : '${holding.quote!.basis} · ${holding.quote!.price.source.label} · ${formatDateTimeLabel(holding.quote!.price.time.toLocal())}',
+                                  : investmentQuoteDescription(holding.quote!),
                               span: 2,
                               maxLines: 3,
                             ),
                           ],
                         ),
                         const SizedBox(height: AppSpacing.space16),
+                        if (holding.product.exchange == null &&
+                            !(holding.product.kind ==
+                                    InvestmentProductKind.fund &&
+                                holding.holding.key.venue ==
+                                    HoldingVenue.offExchange))
+                          const AppStatusBanner(
+                            message: '请在产品资料中补充交易所，以便自动查询行情。',
+                            tone: AppStatusBannerTone.info,
+                          ),
                         if (holding.quoteFailed)
                           const AppStatusBanner(
                             message: '行情暂不可用，已有报价按标注时间保留。',

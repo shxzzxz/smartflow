@@ -1,13 +1,21 @@
 import '../../../../core/money/money.dart';
+import '../../../../core/money/currency.dart';
 import '../../../../domain/investment/entity/investment_activity.dart';
 import '../../../../domain/investment/entity/investment_product.dart';
 import '../../../../domain/investment/valobj/holding_state.dart';
-import '../../../shared/financial_data/market.dart';
+import 'package:decimal/decimal.dart';
+import '../../../shared/financial_data/security_data.dart';
 import '../../platform/query/investment_platform_read_models.dart';
 
 class InvestmentQuote {
   const InvestmentQuote(this.price, this.basis);
-  final MarketPrice price;
+  final ({
+    Decimal price,
+    Currency currency,
+    DateTime? time,
+    DataProvider source,
+  })
+  price;
   final String basis;
 }
 

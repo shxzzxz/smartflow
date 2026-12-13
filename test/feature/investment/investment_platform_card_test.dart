@@ -2,8 +2,9 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/investment/investment_api.dart';
-import 'package:smartflow/application/shared/financial_data/market.dart';
+import 'package:smartflow/application/shared/financial_data/security_data.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/widget/business/finance/adaptive_money_text.dart';
 import 'package:smartflow/design_system/widget/app_popup_menu_button.dart';
@@ -15,36 +16,70 @@ const holdingKey = (
   venue: HoldingVenue.exchange,
 );
 
-ValuedHolding holding({bool missingQuote = false, bool historical = false}) =>
-    ValuedHolding(
-      holding: HoldingState(
-        holdingKey,
-        quantity: historical ? 0 : 100000000,
-        cost: historical ? 0 : 100000,
-      ),
-      product: const InvestmentProduct(
-        id: 'stock',
-        code: '600000',
-        name: '测试股票',
-        currency: Currency.cny,
-        kind: InvestmentProductKind.stock,
-      ),
-      archived: false,
-      quote: missingQuote || historical
-          ? null
-          : InvestmentQuote((
-              price: Decimal.parse('12.345'),
-              time: DateTime.utc(2026, 12, 10),
-              currency: Currency.cny,
-              source: DataProvider.eastmoney,
-            ), '最新成交价'),
-      value: missingQuote
-          ? null
-          : Money(minorUnits: historical ? 0 : 123450, currency: Currency.cny),
-      quoteFailed: missingQuote,
-    );
+ValuedHolding holding({
+  bool missingQuote = false,
+  bool historical = false,
+  bool missingTime = false,
+}) => ValuedHolding(
+  holding: HoldingState(
+    holdingKey,
+    quantity: historical ? 0 : 100000000,
+    cost: historical ? 0 : 100000,
+  ),
+  product: const InvestmentProduct(
+    id: 'stock',
+    code: '600000',
+    name: '测试股票',
+    currency: Currency.cny,
+    kind: InvestmentProductKind.stock,
+  ),
+  archived: false,
+  quote: missingQuote || historical
+      ? null
+      : InvestmentQuote((
+          price: Decimal.parse('12.345'),
+          time: missingTime ? null : DateTime.utc(2026, 12, 10),
+          currency: Currency.cny,
+          source: DataProvider.eastmoney,
+        ), '最新成交价'),
+  value: missingQuote
+      ? null
+      : Money(minorUnits: historical ? 0 : 123450, currency: Currency.cny),
+  quoteFailed: missingQuote,
+);
 
 void main() {
+  testWidgets(
+    'valid price without source time remains visible with an explicit time label',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: InvestmentPlatformCard(
+              platform: const InvestmentPlatformSummary(id: 'p', name: '测试券商'),
+              marketValue: null,
+              baseCurrency: Currency.cny,
+              holdings: [holding(missingTime: true)],
+              collapsed: false,
+              onToggleCollapsed: () {},
+              onHoldingTap: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(find.text('12.345'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Tooltip &&
+              (widget.message?.contains('来源未提供时间') ?? false),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets(
     'platform header toggles holdings and column headings while menu stays independent',
     (tester) async {

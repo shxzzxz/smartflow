@@ -8,9 +8,10 @@ import '../../../app/provider.dart' show idGeneratorProvider;
 import '../../../application/investment/investment_command_api.dart';
 import '../../../application/investment/investment_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
-import '../../../application/shared/financial_data/market.dart';
+import '../../../application/shared/financial_data/security_data.dart';
 import '../../../core/money/booking_rates.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/currency.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/book_selection_view_model.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -63,6 +64,7 @@ class InvestmentFormState {
     this.initialValues = const InvestmentFormInitialValues(),
     this.productKind = InvestmentProductKind.stock,
     this.currency = Currency.cny,
+    this.exchange,
     this.venue = HoldingVenue.exchange,
     this.occurredAt,
     this.platformId,
@@ -85,6 +87,7 @@ class InvestmentFormState {
   final InvestmentFormInitialValues initialValues;
   final InvestmentProductKind productKind;
   final Currency currency;
+  final SecurityExchange? exchange;
   final HoldingVenue venue;
   final DateTime? occurredAt;
   final String? platformId, selectedProductId, settlementAccountId;
@@ -131,6 +134,7 @@ class InvestmentFormState {
     InvestmentProductKind? productKind,
     Currency? currency,
     HoldingVenue? venue,
+    SecurityExchange? Function()? exchange,
     DateTime? occurredAt,
     String? Function()? platformId,
     String? Function()? selectedProductId,
@@ -150,6 +154,7 @@ class InvestmentFormState {
     initialValues: initialValues,
     productKind: productKind ?? this.productKind,
     currency: currency ?? this.currency,
+    exchange: exchange == null ? this.exchange : exchange(),
     venue: venue ?? this.venue,
     occurredAt: occurredAt ?? this.occurredAt,
     platformId: platformId == null ? this.platformId : platformId(),
@@ -278,6 +283,7 @@ class InvestmentFormViewModel extends Notifier<InvestmentFormState> {
           ),
           productKind: product?.kind ?? InvestmentProductKind.stock,
           currency: product?.currency ?? Currency.cny,
+          exchange: product?.exchange,
           venue: activity?.key.venue ?? target.venue ?? HoldingVenue.exchange,
           occurredAt: activity?.occurredAt.toLocal() ?? state.occurredAt,
           platformId: activity?.key.platformId ?? target.platformId,
@@ -309,6 +315,7 @@ class InvestmentFormViewModel extends Notifier<InvestmentFormState> {
       selectedProductId: () => product?.id,
       productKind: product?.kind,
       currency: product?.currency,
+      exchange: () => product?.exchange,
       venue: product?.kind == InvestmentProductKind.stock
           ? HoldingVenue.exchange
           : null,
@@ -316,14 +323,24 @@ class InvestmentFormViewModel extends Notifier<InvestmentFormState> {
     _suggestCurrentRates();
   }
 
+  void changeExchange(SecurityExchange? exchange) {
+    cancelNameLookup();
+    _lastLookupKey = null;
+    state = state.copy(exchange: () => exchange);
+  }
+
   void changeProductKind(InvestmentProductKind kind) {
+    cancelNameLookup();
     state = state.copy(
       productKind: kind,
       venue: kind == InvestmentProductKind.stock ? HoldingVenue.exchange : null,
     );
   }
 
-  void changeVenue(HoldingVenue venue) => state = state.copy(venue: venue);
+  void changeVenue(HoldingVenue venue) {
+    cancelNameLookup();
+    state = state.copy(venue: venue);
+  }
 
   void changeCurrency(Currency currency) {
     state = state.copy(currency: currency);
@@ -340,38 +357,41 @@ class InvestmentFormViewModel extends Notifier<InvestmentFormState> {
   void _suggestCurrentRates() => suggestRates(state.rateCurrencies);
 
   Future<void> lookupName(String code) async {
-    final market = _nameLookupMarket(code);
-    final key = '${market.name}:${state.productKind.name}:${code.trim()}';
+    final normalized = code.trim().toUpperCase();
+    final offExchange =
+        state.productKind == InvestmentProductKind.fund &&
+        state.venue == HoldingVenue.offExchange;
+    final exchange = state.exchange;
+    final key =
+        '${state.productKind.name}:$normalized:${offExchange ? 'off_exchange' : exchange?.code}';
     if (_lastLookupKey == key) return;
     _lastLookupKey = key;
     final version = ++_nameVersion;
     state = state.copy(nameLookupFailed: false);
-    if (code.trim().isEmpty) return;
-    final result = await ref
-        .read(marketDataAppServiceProvider)
-        .lookupProductName(switch (market) {
-          InvestmentMarket.sh || InvestmentMarket.sz => ProductMarket.mainland,
-          InvestmentMarket.hk => ProductMarket.hongKong,
-          InvestmentMarket.us => ProductMarket.usa,
-          InvestmentMarket.fund => ProductMarket.fund,
-        }, code.trim());
+    if (normalized.isEmpty || !offExchange && exchange == null) return;
+    final service = ref.read(marketDataAppServiceProvider);
+    final Observation<Object> result;
+    if (state.productKind == InvestmentProductKind.stock) {
+      result = await service.getStockInfo(
+        StockRef(code: normalized, exchange: exchange!),
+      );
+    } else {
+      result = await service.getFundInfo(
+        offExchange
+            ? OffExchangeFundRef(code: normalized)
+            : ExchangeFundRef(code: normalized, exchange: exchange!),
+      );
+    }
     if (ref.mounted && version == _nameVersion) {
       state = state.copy(
-        nameSuggestion: result.value?.name,
+        nameSuggestion: switch (result.value) {
+          StockInfo info => info.name,
+          FundInfo info => info.name,
+          _ => null,
+        },
         nameLookupFailed: result.status == ObservationStatus.unavailable,
       );
     }
-  }
-
-  InvestmentMarket _nameLookupMarket(String code) {
-    if (state.productKind == InvestmentProductKind.fund &&
-        state.venue == HoldingVenue.offExchange) {
-      return InvestmentMarket.fund;
-    }
-    if (state.currency == Currency.hkd) return InvestmentMarket.hk;
-    if (state.currency == Currency.usd) return InvestmentMarket.us;
-    if (RegExp(r'^(0|1|2|3)').hasMatch(code.trim())) return InvestmentMarket.sz;
-    return InvestmentMarket.sh;
   }
 
   void cancelNameLookup() {
@@ -515,6 +535,7 @@ class InvestmentFormViewModel extends Notifier<InvestmentFormState> {
               id: old.id,
               code: input.code,
               name: input.name,
+              exchange: state.exchange,
             ),
           );
           return old.id;
@@ -532,6 +553,7 @@ class InvestmentFormViewModel extends Notifier<InvestmentFormState> {
               name: input.name,
               currency: state.currency,
               kind: state.productKind,
+              exchange: state.exchange,
             );
         final currency = product.currency;
         final kind = old?.kind ?? target.kind ?? InvestmentActivityKind.opening;
@@ -618,6 +640,7 @@ class InvestmentFormViewModel extends Notifier<InvestmentFormState> {
                 name: product.name,
                 currency: product.currency,
                 kind: product.kind,
+                exchange: product.exchange,
               ),
               venue: venue,
               activityId: _id,

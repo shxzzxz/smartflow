@@ -129,6 +129,7 @@ SELECT
   product.code AS product_code,
   product.currency_code AS product_currency,
   product.kind AS product_kind,
+  product.exchange AS product_exchange,
   holding.quantity AS holding_quantity,
   holding.cost AS holding_cost,
   holding.archived AS holding_archived,
@@ -384,15 +385,19 @@ ORDER BY activity.occurred_at, activity.id
   Future<InvestmentProduct?> findProduct(
     String code,
     Currency currency,
-    InvestmentProductKind kind,
-  ) async {
+    InvestmentProductKind kind, {
+    SecurityExchange? exchange,
+  }) async {
     final row =
         await (db.select(db.investmentProducts)
               ..where(
                 (r) =>
                     r.code.equals(code) &
                     r.currencyCode.equals(currency.code) &
-                    r.kind.equalsValue(kind),
+                    r.kind.equalsValue(kind) &
+                    (exchange == null
+                        ? r.exchange.isNull()
+                        : r.exchange.equals(exchange.code)),
               )
               ..limit(1))
             .getSingleOrNull();
@@ -405,6 +410,7 @@ ORDER BY activity.occurred_at, activity.id
     name: r.name,
     currency: Currency.parse(r.currencyCode),
     kind: r.kind,
+    exchange: r.exchange == null ? null : SecurityExchange.parse(r.exchange!),
   );
 
   @override
@@ -417,6 +423,7 @@ ORDER BY activity.occurred_at, activity.id
           name: p.name,
           currencyCode: p.currency.code,
           kind: p.kind,
+          exchange: Value(p.exchange?.code),
         ),
       );
 

@@ -8,12 +8,14 @@ class InvestmentProductDraft {
     required this.name,
     required this.currency,
     required this.kind,
+    this.exchange,
   });
   final String id;
   final String code;
   final String name;
   final Currency currency;
   final InvestmentProductKind kind;
+  final SecurityExchange? exchange;
 }
 
 class ReviseInvestmentProductCommand {
@@ -21,8 +23,10 @@ class ReviseInvestmentProductCommand {
     required this.id,
     required this.code,
     required this.name,
+    this.exchange,
   });
   final String id;
   final String code;
   final String name;
+  final SecurityExchange? exchange;
 }

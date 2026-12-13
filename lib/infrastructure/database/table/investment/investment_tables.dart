@@ -26,6 +26,7 @@ class InvestmentProducts extends Table {
   TextColumn get name => text()();
   TextColumn get currencyCode => text()();
   TextColumn get kind => textEnum<InvestmentProductKind>()();
+  TextColumn get exchange => text().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }

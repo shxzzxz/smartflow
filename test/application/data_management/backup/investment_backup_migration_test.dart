@@ -4,6 +4,31 @@ import 'package:smartflow/application/data_management/backup/backup_models.dart'
 
 void main() {
   test(
+    'backup v23 to v24 preserves product facts without inferring exchange',
+    () {
+      final product = {
+        'id': 'p',
+        'code': '600000',
+        'name': '浦发银行',
+        'currencyCode': 'CNY',
+        'kind': 'stock',
+      };
+      final upgraded = BackupMigration.upgrade(
+        BackupSnapshot(
+          tables: {
+            'investment_products': [product],
+          },
+          preferences: {},
+        ),
+        fromVersion: 23,
+      );
+      expect(upgraded.rows('investment_products'), [
+        {...product, 'exchange': null},
+      ]);
+      expect(product.containsKey('exchange'), false);
+    },
+  );
+  test(
     'backup v22 to v23 migrates product, holding and activity relations',
     () {
       final snapshot = BackupSnapshot(
@@ -75,6 +100,7 @@ void main() {
           'name': '浦发银行',
           'currencyCode': 'CNY',
           'kind': 'stock',
+          'exchange': null,
         },
       ]);
       expect(upgraded.rows('investment_platform_products'), isEmpty);

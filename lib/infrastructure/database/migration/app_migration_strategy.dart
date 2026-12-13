@@ -506,6 +506,17 @@ FROM investment_activities_v72 a
           'ON investment_activities (holding_id, occurred_at, id)',
         );
       },
+      from73To74: (migration, schema) async {
+        await migration.alterTable(
+          TableMigration(
+            schema.investmentProducts,
+            newColumns: [schema.investmentProducts.exchange],
+            columnTransformer: {
+              schema.investmentProducts.exchange: const Constant(null),
+            },
+          ),
+        );
+      },
     )(migrator, from, to);
   });
 }

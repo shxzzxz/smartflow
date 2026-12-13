@@ -126,7 +126,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The first supported schema is defined by `PersistenceBaseline`.
   @override
-  int get schemaVersion => 73;
+  int get schemaVersion => 74;
 
   @override
   MigrationStrategy get migration => buildMigrationStrategy(this);

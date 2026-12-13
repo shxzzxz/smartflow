@@ -12,22 +12,38 @@ class QueryTarget {
 enum ObservationStatus { found, absent, unavailable, unsupported }
 
 class Observation<T extends Object> {
-  const Observation.found(T this.value, {ReadMethod method = ReadMethod.online})
-    : readMethod = method,
-      status = ObservationStatus.found;
+  const Observation.found(
+    T this.value, {
+    ReadMethod method = ReadMethod.online,
+    this.source,
+    this.fetchedAt,
+  }) : readMethod = method,
+       reason = null,
+       status = ObservationStatus.found;
   const Observation.absent()
     : value = null,
+      source = null,
+      fetchedAt = null,
+      reason = null,
       readMethod = null,
       status = ObservationStatus.absent;
   const Observation.unsupported()
     : value = null,
+      source = null,
+      fetchedAt = null,
+      reason = null,
       readMethod = null,
       status = ObservationStatus.unsupported;
-  const Observation.unavailable()
+  const Observation.unavailable({this.reason})
     : value = null,
+      source = null,
+      fetchedAt = null,
       readMethod = null,
       status = ObservationStatus.unavailable;
   final ReadMethod? readMethod;
   final T? value;
   final ObservationStatus status;
+  final DataProvider? source;
+  final DateTime? fetchedAt;
+  final String? reason;
 }

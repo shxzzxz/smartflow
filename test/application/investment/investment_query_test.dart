@@ -4,8 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rational/rational.dart';
 import 'package:smartflow/application/investment/investment_api.dart';
 import 'package:smartflow/application/shared/financial_data/exchange_rate_app_service.dart';
-import 'package:smartflow/application/shared/financial_data/market.dart';
+import 'package:smartflow/application/shared/financial_data/security_data.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/application/investment/portfolio/query/port/investment_portfolio_query_source.dart';
 import 'package:smartflow/application/investment/portfolio/query/investment_quote_coordinator.dart';
 import 'package:smartflow/application/investment/holding/query/port/investment_holding_query_source.dart';
@@ -25,6 +26,11 @@ InvestmentProduct product({
   name: '测试',
   currency: currency,
   kind: kind,
+  exchange: switch (currency) {
+    Currency.hkd => SecurityExchange.hkex,
+    Currency.usd => SecurityExchange.nasdaq,
+    _ => SecurityExchange.sse,
+  },
 );
 InvestmentSnapshot snapshot({
   List<InvestmentProduct>? products,
@@ -55,7 +61,7 @@ InvestmentSnapshot snapshot({
     ),
   ],
 );
-MarketPrice quote(
+({Decimal price, Currency currency, DateTime time, DataProvider source}) quote(
   String price, {
   Currency currency = Currency.cny,
   DateTime? time,
@@ -75,7 +81,7 @@ void main() {
   void build({DateTime? now}) {
     final exchange = ExchangeRateAppService(rates, (_) async => {});
     final quotes = InvestmentQuoteCoordinator(
-      market: market,
+      securityData: market,
       exchange: exchange,
       now: () => now ?? noon,
     );
@@ -102,6 +108,80 @@ void main() {
   tearDown(() async => repository.changes.close());
 
   test(
+    'missing exchange prevents queries and exchange correction changes cached identity',
+    () async {
+      market.trade = quote('12');
+      build();
+      await query.refresh();
+      expect((await query.read()).holdings.single.quote, isNotNull);
+      repository.value = snapshot(
+        products: [
+          const InvestmentProduct(
+            id: 'stock',
+            code: '600000',
+            name: '测试',
+            currency: Currency.cny,
+            kind: InvestmentProductKind.stock,
+          ),
+        ],
+      );
+      await query.refresh();
+      expect(market.tradeCalls, 1);
+      expect((await query.read()).holdings.single.quote, isNull);
+      repository.value = snapshot(
+        products: [
+          const InvestmentProduct(
+            id: 'stock',
+            code: '600000',
+            name: '测试',
+            currency: Currency.cny,
+            kind: InvestmentProductKind.stock,
+            exchange: SecurityExchange.szse,
+          ),
+        ],
+      );
+      expect((await query.read()).holdings.single.quote, isNull);
+      await query.refresh();
+      expect(market.tradeCalls, 2);
+      expect((await query.read()).holdings.single.quote, isNotNull);
+    },
+  );
+
+  test(
+    'missing currency and time remain usable; refresh accepts source data without date gating',
+    () async {
+      market.trade = quote('12');
+      market.omitQuoteTime = true;
+      market.omitQuoteCurrency = true;
+      build(now: DateTime.utc(2026, 12, 12)); // Saturday, outside market hours.
+      await query.refresh();
+      var holding = (await query.read()).holdings.single;
+      expect(holding.value!.minorUnits, 120000);
+      expect(holding.quote!.price.time, isNull);
+      expect(holding.quote!.price.currency, Currency.cny);
+      market.omitQuoteTime = false;
+      market.trade = quote('11', time: DateTime.utc(2026, 12, 1));
+      await query.refresh();
+      holding = (await query.read()).holdings.single;
+      expect(holding.value!.minorUnits, 110000);
+      expect(holding.quote!.price.time, DateTime.utc(2026, 12, 1));
+    },
+  );
+
+  test(
+    'previous close is used explicitly when latest price is missing',
+    () async {
+      market.close = quote('11');
+      build();
+      await query.refresh();
+      final holding = (await query.read()).holdings.single;
+      expect(holding.value!.minorUnits, 110000);
+      expect(holding.quote!.basis, '昨收价');
+      expect(holding.quote!.price.time, isNull);
+    },
+  );
+
+  test(
     'portfolio stream publishes local facts and quote changes without fetching on read',
     () async {
       build();
@@ -112,7 +192,7 @@ void main() {
         true,
       );
       expect(iterator.current.cashByAccount['a']!.minorUnits, 100000);
-      expect(market.tradeCalls + market.closeCalls + market.navCalls, 0);
+      expect(market.tradeCalls + market.navCalls, 0);
 
       repository.value = snapshot(balance: 250000);
       repository.changes.add(null);
@@ -140,7 +220,7 @@ void main() {
       expect(detail!.holding.holding.key, key);
       expect(detail.holding.value, isNull);
       expect(repository.snapshotReads, 0);
-      expect(market.tradeCalls + market.closeCalls + market.navCalls, 0);
+      expect(market.tradeCalls + market.navCalls, 0);
       market.trade = quote('12');
       await holdingQuery.refresh(key);
       expect(repository.snapshotReads, 0);
@@ -171,7 +251,7 @@ void main() {
       expect(investmentCostPrice(result.holdings.single), '—');
       expect(result.platformMarketValues['p']!.minorUnits, 0);
       await query.refresh();
-      expect(market.tradeCalls + market.closeCalls + market.navCalls, 0);
+      expect(market.tradeCalls + market.navCalls, 0);
     },
   );
 
@@ -193,28 +273,26 @@ void main() {
   );
 
   test(
-    'fallback filters unfinished daily prices, retains old valid quotes on failure',
+    'failures and explicit currency conflicts retain the existing quote',
     () async {
-      market.close = quote('11', time: DateTime.utc(2026, 12, 8));
+      market.trade = quote('11');
       build();
       await query.refresh();
-      expect(market.through, DateTime.utc(2026, 12, 8));
-      expect((await query.read()).holdings.single.value!.minorUnits, 110000);
       market.trade = quote('99', currency: Currency.usd);
-      market.close = quote('100', time: DateTime.utc(2026, 12, 9));
       await query.refresh();
       var holding = (await query.read()).holdings.single;
       expect(holding.value!.minorUnits, 110000);
       expect(holding.quoteFailed, true);
-      market.close = quote('9', time: DateTime.utc(2026, 12, 7));
+      market.trade = null;
       await query.refresh();
       holding = (await query.read()).holdings.single;
-      expect(holding.quote!.price.time, DateTime.utc(2026, 12, 8));
+      expect(holding.value!.minorUnits, 110000);
+      expect(holding.quoteFailed, true);
     },
   );
 
   test(
-    'shared instrument refreshes merge in flight; venue selects close or unit NAV',
+    'shared instrument refreshes merge in flight; venue selects exchange quote or unit NAV',
     () async {
       final fund = product(kind: InvestmentProductKind.fund);
       const off = (
@@ -254,7 +332,7 @@ void main() {
         products: [product(currency: Currency.usd)],
         currency: Currency.usd,
       );
-      market.close = quote(
+      market.overseas = quote(
         '12',
         currency: Currency.usd,
         time: DateTime.utc(2026, 12, 8),
@@ -279,7 +357,7 @@ void main() {
       result = await query.read();
       expect(result.baseTotal!.minorUnits, 1540000);
       expect(result.platformMarketValues['p']!.minorUnits, 840000);
-      expect(market.tradeCalls, 0);
+      expect(market.tradeCalls, 1);
     },
   );
 
@@ -327,7 +405,7 @@ void main() {
         accounts: initial.accounts,
       );
       market.trade = quote('12');
-      market.close = quote(
+      market.overseas = quote(
         '12',
         currency: Currency.usd,
         time: DateTime.utc(2026, 12, 8),
@@ -416,45 +494,87 @@ class _Rates implements ExchangeQuoteStore {
   Future<void> merge(List<ExchangeQuote> quotes, DateTime checkedAt) async {}
 }
 
-class _Market implements SecurityMarketData {
-  MarketPrice? trade, close, nav;
-  int tradeCalls = 0, closeCalls = 0, navCalls = 0;
-  DateTime? through;
-  Completer<void>? gate;
+class _Market implements SecurityData {
+  bool omitQuoteTime = false, omitQuoteCurrency = false;
   @override
-  Future<Map<QuoteInstrument, Observation<MarketPrice>>> latestTrades(
-    Iterable<QuoteInstrument> instruments,
-    DateTime day,
+  Future<Observation<StockInfo>> getStockInfo(
+    StockRef ref, {
+    DataProvider? source,
+  }) async => const Observation.unsupported();
+  @override
+  Future<Observation<FundInfo>> getFundInfo(
+    FundRef ref, {
+    DataProvider? source,
+  }) async => const Observation.unsupported();
+  @override
+  Future<Observation<SecurityQuote<StockRef>>> getStockQuote(
+    StockRef ref, {
+    DataProvider? source,
+  }) => _quote(ref);
+  @override
+  Future<Observation<SecurityQuote<ExchangeFundRef>>> getExchangeFundQuote(
+    ExchangeFundRef ref, {
+    DataProvider? source,
+  }) => _quote(ref);
+  Future<Observation<SecurityQuote<R>>> _quote<R extends SecurityRef>(
+    R ref,
   ) async {
     tradeCalls++;
     await gate?.future;
-    return {
-      for (final i in instruments)
-        i: trade == null
-            ? const Observation.absent()
-            : Observation.found(trade!),
-    };
-  }
-
-  @override
-  Future<Observation<MarketPrice>> latestClose(
-    QuoteInstrument instrument,
-    DateTime through,
-  ) async {
-    closeCalls++;
-    this.through = through;
-    return close == null
+    final value = ref.exchange == SecurityExchange.nasdaq
+        ? overseas
+        : trade ?? close;
+    return value == null
         ? const Observation.absent()
-        : Observation.found(close!);
+        : Observation.found(
+            SecurityQuote(
+              ref: ref,
+              lastPrice:
+                  trade == null &&
+                      close != null &&
+                      ref.exchange != SecurityExchange.nasdaq
+                  ? null
+                  : value.price.toString(),
+              previousClose: close?.price.toString(),
+              currency: omitQuoteCurrency ? null : value.currency.code,
+              time: omitQuoteTime
+                  ? null
+                  : (at: value.time, kind: QuoteTimeKind.trade),
+            ),
+            source: value.source,
+          );
   }
 
   @override
-  Future<Observation<MarketPrice>> latestUnitNav(
-    String code,
-    DateTime through,
-  ) async {
+  Future<Observation<OffExchangeFundNav>> getLatestOffExchangeFundNav(
+    OffExchangeFundRef ref, {
+    DataProvider? source,
+  }) async {
     navCalls++;
     await gate?.future;
-    return nav == null ? const Observation.absent() : Observation.found(nav!);
+    final value = nav;
+    return value == null
+        ? const Observation.absent()
+        : Observation.found(
+            OffExchangeFundNav(
+              ref: ref,
+              unitNav: value.price.toString(),
+              navDate: value.time.toIso8601String().substring(0, 10),
+              currency: value.currency.code,
+            ),
+            source: value.source,
+          );
   }
+
+  ({
+    Decimal price,
+    Currency currency,
+    DateTime time,
+    DataProvider source,
+  })? trade,
+      close,
+      nav,
+      overseas;
+  int tradeCalls = 0, navCalls = 0;
+  Completer<void>? gate;
 }

@@ -51,7 +51,7 @@ final investmentHoldingAppServiceProvider = Provider(
 
 final _investmentQuotesProvider = Provider((ref) {
   final quotes = InvestmentQuoteCoordinator(
-    market: ref.watch(marketDataAppServiceProvider),
+    securityData: ref.watch(marketDataAppServiceProvider),
     exchange: ref.watch(exchangeRateAppServiceProvider),
   );
   ref.onDispose(quotes.dispose);

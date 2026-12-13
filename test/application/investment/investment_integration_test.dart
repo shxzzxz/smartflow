@@ -123,6 +123,79 @@ void main() {
           .read<int>('n');
 
   test(
+    'explicit exchanges isolate products; revisions reject duplicates without changing facts',
+    () async {
+      final products = container.read(investmentProductAppServiceProvider);
+      await products.reviseProduct(
+        ReviseInvestmentProductCommand(
+          id: product.id,
+          code: product.code,
+          name: product.name,
+          exchange: SecurityExchange.sse,
+        ),
+      );
+      expect(
+        (await repository.product(product.id))!.exchange,
+        SecurityExchange.sse,
+      );
+      expect(
+        await repository.findProduct(
+          product.code,
+          product.currency,
+          product.kind,
+        ),
+        isNull,
+      );
+      await service.openHolding(
+        OpenInvestmentHoldingCommand(
+          platformId: platformId,
+          product: InvestmentProductDraft(
+            id: 'other',
+            code: product.code,
+            name: '另一交易所产品',
+            currency: product.currency,
+            kind: product.kind,
+            exchange: SecurityExchange.szse,
+          ),
+          venue: HoldingVenue.exchange,
+          activityId: 'other-opening',
+          bookId: Book.dailyId,
+          occurredAt: DateTime(2026, 1, 1),
+          quantity: 0,
+          cost: cash(0),
+          rates: rates(),
+        ),
+      );
+      expect(
+        (await repository.findProduct(
+          product.code,
+          product.currency,
+          product.kind,
+          exchange: SecurityExchange.szse,
+        ))!.id,
+        'other',
+      );
+      await expectLater(
+        products.reviseProduct(
+          ReviseInvestmentProductCommand(
+            id: product.id,
+            code: product.code,
+            name: product.name,
+            exchange: SecurityExchange.szse,
+          ),
+        ),
+        throwsA(isA<BusinessException>()),
+      );
+      expect(
+        (await repository.product(product.id))!.exchange,
+        SecurityExchange.sse,
+      );
+      expect((await repository.activities(key)).single.id, 'opening');
+      expect(await balance(), 200000);
+    },
+  );
+
+  test(
     'holding stream and form initialization return current scoped facts',
     () async {
       final query = container.read(investmentHoldingQueryServiceProvider);
@@ -465,6 +538,16 @@ void main() {
         container.read(appDatabaseProvider),
         baseCurrency: Currency.cny,
       );
+      await container
+          .read(investmentProductAppServiceProvider)
+          .reviseProduct(
+            ReviseInvestmentProductCommand(
+              id: product.id,
+              code: product.code,
+              name: product.name,
+              exchange: SecurityExchange.sse,
+            ),
+          );
       final snapshot = await gateway.readSnapshot();
       final replacement = await gateway.prepareSnapshot(snapshot);
       final projectionIds = (await repository.projections(
@@ -477,6 +560,10 @@ void main() {
       await container
           .read(transactionRunnerProvider)
           .run(() => replacement.apply(BackupTables.all.toSet()));
+      expect(
+        (await repository.product(product.id))!.exchange,
+        SecurityExchange.sse,
+      );
       expect(
         (await repository.projections(
           input.id,

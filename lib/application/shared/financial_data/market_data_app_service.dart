@@ -1,280 +1,188 @@
-import 'dart:async';
-import 'dart:math' as math;
 import 'package:decimal/decimal.dart';
-import 'market.dart';
+import 'security_data.dart';
 import 'query_budget.dart';
-import 'market_sources.dart';
 
-typedef _TradeKey = ({
-  QuoteInstrument instrument,
-  DateTime day,
-  DataProvider? only,
-});
-
-class MarketDataAppService implements SecurityMarketData {
-  MarketDataAppService(this._sources, {DateTime Function()? now})
-    : _now = now ?? DateTime.now;
-  final List<MarketSource> _sources;
+class MarketDataAppService implements SecurityData {
+  MarketDataAppService(
+    this._securitySources, {
+    DateTime Function()? now,
+    DataProvider? defaultSecuritySource,
+  }) : _defaultSecuritySource = defaultSecuritySource,
+       _now = now ?? DateTime.now;
+  final List<SecurityDataSource> _securitySources;
+  final DataProvider? _defaultSecuritySource;
   final DateTime Function() _now;
+  final _securityPending =
+      <
+        ({String method, SecurityRef ref, DataProvider? source}),
+        Future<Observation<Object>>
+      >{};
 
-  Future<Observation<ProductName>> lookupProductName(
-    ProductMarket market,
-    String code,
-  ) => _name(market, code, null);
-
-  Future<Observation<ProductName>> lookupProductNameFrom(
-    QueryTarget target,
-    ProductMarket market,
-    String code,
-  ) => _name(market, code, target);
-
-  Future<Observation<ProductName>> _name(
-    ProductMarket market,
-    String code,
-    QueryTarget? target,
-  ) => financialQuery(() async {
-    final sources = _sources.whereType<ProductNameSource>().where(
-      (s) =>
-          s.coversNames(market) &&
-          (target == null || target.provider == s.provider),
-    );
-    if (sources.isEmpty) return const Observation.unsupported();
-    var failed = false;
-    for (final source in sources) {
-      try {
-        final value = await source.lookupName(market, code);
-        if (value != null) {
-          return Observation.found((name: value, source: source.provider));
-        }
-      } on Exception {
-        failed = true;
-      }
-    }
-    return failed
-        ? const Observation.unavailable()
-        : const Observation.absent();
-  });
-  final _pending = <_TradeKey, Future<Observation<MarketPrice>>>{};
-  final _batches = <TradeSource, Map<QuoteInstrument, Completer<LastTrade?>>>{};
-
-  @override
-  Future<Map<QuoteInstrument, Observation<MarketPrice>>> latestTrades(
-    Iterable<QuoteInstrument> instruments,
-    DateTime tradingDay,
-  ) => _trades(instruments, tradingDay, null);
-
-  Future<Map<QuoteInstrument, Observation<MarketPrice>>> latestTradesFrom(
-    QueryTarget target,
-    Iterable<QuoteInstrument> instruments,
-    DateTime tradingDay,
-  ) => target.provider == null
-      ? Future.value({
-          for (final i in instruments) i: const Observation.unsupported(),
-        })
-      : _trades(instruments, tradingDay, target.provider);
-
-  Future<Map<QuoteInstrument, Observation<MarketPrice>>> _trades(
-    Iterable<QuoteInstrument> instruments,
-    DateTime tradingDay,
-    DataProvider? only,
-  ) async => Map.fromEntries(
-    await Future.wait(
-      instruments.toSet().map((i) async {
-        final key = (instrument: i, day: tradingDay, only: only);
-        return MapEntry(
-          i,
-          await _pending.putIfAbsent(
-            key,
-            () => financialQuery(() => _latestTrade(i, tradingDay, only))
-                .whenComplete(() {
-                  _pending.remove(key);
-                }),
-          ),
-        );
-      }),
-    ),
-  );
-
-  Future<Observation<MarketPrice>> _latestTrade(
-    QuoteInstrument i,
-    DateTime day,
-    DataProvider? only,
+  Future<Observation<T>> _securityQuery<T extends Object>(
+    String method,
+    SecurityRef ref,
+    DataProvider? requested,
+    Future<Observation<T>> Function(SecurityDataSource) fetch,
   ) async {
-    final sources = _sources.whereType<TradeSource>().where(
-      (s) => only == null || s.provider == only,
-    );
-    if (sources.isEmpty || i.market != 'sh' && i.market != 'sz') {
+    final pinned = requested ?? _defaultSecuritySource;
+    final providers = _providers(method, ref, pinned);
+    final adapters = [
+      for (final provider in providers)
+        ..._securitySources.where((s) => s.provider == provider).take(1),
+    ];
+    if (adapters.isEmpty) {
       return const Observation.unsupported();
     }
-    var failed = false;
-    for (final source in sources) {
-      try {
-        final trade = await _trade(source, i);
-        if (trade == null) continue;
-        final local = trade.tradedAt.toUtc().add(const Duration(hours: 8));
-        if (DateTime.utc(local.year, local.month, local.day) != day ||
-            trade.price <= Decimal.zero ||
-            trade.tradedAt.isAfter(_now().add(const Duration(minutes: 5)))) {
-          continue;
-        }
-        return Observation.found((
-          price: trade.price,
-          time: trade.tradedAt,
-          source: source.provider,
-          currency: Currency.cny,
-        ));
-      } on Exception {
-        failed = true;
-      }
-    }
-    return failed
-        ? const Observation.unavailable()
-        : const Observation.absent();
-  }
-
-  Future<LastTrade?> _trade(TradeSource source, QuoteInstrument i) {
-    final batch = _batches.putIfAbsent(source, () => {});
-    if (batch.isEmpty) {
-      scheduleMicrotask(() {
-        _batches.remove(source);
-        final keys = batch.keys.toList();
-        for (var k = 0; k < keys.length; k += source.batchSize) {
-          final chunk = keys.sublist(
-            k,
-            math.min(k + source.batchSize, keys.length),
-          );
-          Future.sync(() => source.latestTrades(chunk)).then(
-            (rows) {
-              for (final symbol in chunk) {
-                if (rows.containsKey(symbol) && rows[symbol] == null) {
-                  batch[symbol]!.completeError(
-                    const FormatException('Malformed trade observation'),
+    final key = (method: method, ref: ref, source: pinned);
+    final result = await _securityPending.putIfAbsent(
+      key,
+      () =>
+          financialQuery(() async {
+            var supported = false;
+            Observation<T>? failure;
+            for (final adapter in adapters) {
+              try {
+                final observation = await fetch(adapter);
+                if (observation.value case final value?) {
+                  _validate(ref, value);
+                  return Observation<T>.found(
+                    value,
+                    source: adapter.provider,
+                    fetchedAt: _now().toUtc(),
                   );
-                } else {
-                  batch[symbol]!.complete(rows[symbol]);
                 }
+                supported |=
+                    observation.status != ObservationStatus.unsupported;
+                if (observation.status == ObservationStatus.unavailable) {
+                  failure = observation;
+                }
+              } on FormatException {
+                failure = Observation<T>.unavailable(
+                  reason: 'source_response_invalid',
+                );
+              } on Exception {
+                failure = Observation<T>.unavailable(
+                  reason: 'source_unavailable',
+                );
               }
-            },
-            onError: (Object error, StackTrace stack) {
-              for (final symbol in chunk) {
-                batch[symbol]!.completeError(error, stack);
-              }
-            },
-          );
-        }
-      });
-    }
-    return batch.putIfAbsent(i, Completer<LastTrade?>.new).future;
+            }
+            return failure ??
+                (supported
+                    ? Observation<T>.absent()
+                    : Observation<T>.unsupported());
+          }).whenComplete(() {
+            _securityPending.remove(key);
+          }),
+    );
+    return switch (result.status) {
+      ObservationStatus.found => Observation<T>.found(
+        result.value! as T,
+        source: result.source,
+        fetchedAt: result.fetchedAt,
+      ),
+      ObservationStatus.absent => const Observation.absent(),
+      ObservationStatus.unsupported => const Observation.unsupported(),
+      ObservationStatus.unavailable => Observation.unavailable(
+        reason: result.reason,
+      ),
+    };
   }
 
-  @override
-  Future<Observation<MarketPrice>> latestClose(
-    QuoteInstrument i,
-    DateTime through,
-  ) => _close(i, through, null);
-
-  Future<Observation<MarketPrice>> latestCloseFrom(
-    QueryTarget target,
-    QuoteInstrument i,
-    DateTime through,
-  ) => _close(i, through, target);
-
-  Future<Observation<MarketPrice>> _close(
-    QuoteInstrument i,
-    DateTime through,
-    QueryTarget? target,
+  List<DataProvider> _providers(
+    String method,
+    SecurityRef ref,
+    DataProvider? pinned,
   ) {
-    final overseas = i.market == 'hk' || i.market == 'us';
-    final local = _now().toUtc().add(
-      Duration(
-        hours: switch (i.market) {
-          'us' => -5,
-          _ => 8,
-        },
-      ),
-    );
-    final complete = DateTime.utc(
-      local.year,
-      local.month,
-      local.day - (local.hour >= (overseas ? 17 : 15) ? 0 : 1),
-    );
-    final end = through.isBefore(complete) ? through : complete;
-    return _daily(
-      i,
-      end,
-      _sources.whereType<CloseSource>().where(
-        (s) =>
-            (target == null || s.provider == target.provider) &&
-            s.coversClose(i.market),
-      ),
-      (s, range) => s.dailyCloses(i, range),
-    );
+    if (pinned != null) return [pinned];
+    final quote = method == 'stock_quote' || method == 'exchange_fund_quote';
+    if (!quote) return const [DataProvider.eastmoney];
+    return switch (ref.exchange) {
+      SecurityExchange.sse || SecurityExchange.szse => const [
+        DataProvider.tencent,
+        DataProvider.eastmoney,
+      ],
+      SecurityExchange.hkex ||
+      SecurityExchange.nasdaq ||
+      SecurityExchange.nyse ||
+      SecurityExchange.amex => const [DataProvider.yahoo],
+      _ => const [DataProvider.eastmoney],
+    };
+  }
+
+  void _validate(SecurityRef ref, Object value) {
+    final SecurityRef returned;
+    switch (value) {
+      case StockInfo info:
+        returned = info.ref;
+        if (info.name.trim().isEmpty) {
+          throw const FormatException('Missing stock name');
+        }
+      case FundInfo info:
+        returned = info.ref;
+        if (info.name.trim().isEmpty) {
+          throw const FormatException('Missing fund name');
+        }
+      case SecurityQuote quote:
+        returned = quote.ref;
+        if (quote.lastPrice != null && !_positive(quote.lastPrice) ||
+            quote.previousClose != null && !_positive(quote.previousClose) ||
+            quote.lastPrice == null && quote.previousClose == null) {
+          throw const FormatException('Missing quote price');
+        }
+      case OffExchangeFundNav nav:
+        returned = nav.ref;
+        final date = DateTime.tryParse('${nav.navDate}T00:00:00Z');
+        if (!_positive(nav.unitNav) ||
+            !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(nav.navDate) ||
+            date?.toIso8601String().substring(0, 10) != nav.navDate) {
+          throw const FormatException('Invalid NAV');
+        }
+      default:
+        throw const FormatException('Unknown security response');
+    }
+    if (returned != ref) {
+      throw const FormatException('Security identity mismatch');
+    }
+  }
+
+  bool _positive(String? value) {
+    final price = value == null ? null : Decimal.tryParse(value);
+    return price != null && price > Decimal.zero;
   }
 
   @override
-  Future<Observation<MarketPrice>> latestUnitNav(
-    String shareCode,
-    DateTime through,
-  ) => _nav(shareCode, through, null);
-
-  Future<Observation<MarketPrice>> latestUnitNavFrom(
-    QueryTarget target,
-    String shareCode,
-    DateTime through,
-  ) => _nav(shareCode, through, target);
-
-  Future<Observation<MarketPrice>> _nav(
-    String shareCode,
-    DateTime through,
-    QueryTarget? target,
-  ) => _daily(
-    (market: 'fund', code: shareCode),
-    through,
-    _sources.whereType<NavSource>().where(
-      (s) => target == null || s.provider == target.provider,
-    ),
-    (s, range) => s.unitNavs(shareCode, range),
+  Future<Observation<StockInfo>> getStockInfo(
+    StockRef ref, {
+    DataProvider? source,
+  }) => _securityQuery('stock_info', ref, source, (s) => s.getStockInfo(ref));
+  @override
+  Future<Observation<FundInfo>> getFundInfo(
+    FundRef ref, {
+    DataProvider? source,
+  }) => _securityQuery('fund_info', ref, source, (s) => s.getFundInfo(ref));
+  @override
+  Future<Observation<SecurityQuote<StockRef>>> getStockQuote(
+    StockRef ref, {
+    DataProvider? source,
+  }) => _securityQuery('stock_quote', ref, source, (s) => s.getStockQuote(ref));
+  @override
+  Future<Observation<SecurityQuote<ExchangeFundRef>>> getExchangeFundQuote(
+    ExchangeFundRef ref, {
+    DataProvider? source,
+  }) => _securityQuery(
+    'exchange_fund_quote',
+    ref,
+    source,
+    (s) => s.getExchangeFundQuote(ref),
   );
-
-  Future<Observation<MarketPrice>> _daily<S extends MarketSource>(
-    QuoteInstrument i,
-    DateTime end,
-    Iterable<S> sources,
-    Future<List<DailyPrice>> Function(S, DateRange) read,
-  ) => financialQuery(() async {
-    if (sources.isEmpty) return const Observation.unsupported();
-    final range = (start: end.subtract(const Duration(days: 365)), end: end);
-    MarketPrice? best;
-    var failed = false;
-    for (final source in sources) {
-      try {
-        for (final row in await read(source, range)) {
-          if (row.price <= Decimal.zero ||
-              row.day.isBefore(range.start) ||
-              row.day.isAfter(end) ||
-              best != null && !row.day.isAfter(best.time)) {
-            continue;
-          }
-          best = (
-            price: row.price,
-            time: row.day,
-            source: source.provider,
-            currency: switch (i.market) {
-              'hk' => Currency.hkd,
-              'us' => Currency.usd,
-              _ => Currency.cny,
-            },
-          );
-        }
-        if (best?.time == end) break;
-      } on Exception {
-        failed = true;
-      }
-    }
-    return best != null
-        ? Observation.found(best)
-        : failed
-        ? const Observation.unavailable()
-        : const Observation.absent();
-  });
+  @override
+  Future<Observation<OffExchangeFundNav>> getLatestOffExchangeFundNav(
+    OffExchangeFundRef ref, {
+    DataProvider? source,
+  }) => _securityQuery(
+    'off_exchange_fund_nav',
+    ref,
+    source,
+    (s) => s.getLatestOffExchangeFundNav(ref),
+  );
 }

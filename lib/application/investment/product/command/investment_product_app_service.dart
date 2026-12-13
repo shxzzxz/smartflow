@@ -25,11 +25,13 @@ class InvestmentProductAppService {
           name: command.name,
           currency: previous.currency,
           kind: previous.kind,
+          exchange: command.exchange,
         );
         final match = await repository.findProduct(
           product.code,
           product.currency,
           product.kind,
+          exchange: product.exchange,
         );
         product.ensureRevisionOf(previous, match);
         await repository.saveProduct(product);

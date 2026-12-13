@@ -9,20 +9,23 @@ class InvestmentProduct {
     required this.name,
     required this.currency,
     required this.kind,
+    this.exchange,
   });
   final String id;
   final String code;
   final String name;
   final Currency currency;
   final InvestmentProductKind kind;
+  final SecurityExchange? exchange;
 
   InvestmentProduct resolveExisting(InvestmentProduct? existing) {
     validate();
     if (existing != null &&
         (existing.currency != currency ||
             existing.kind != kind ||
-            existing.code != code)) {
-      invalidInvestment('产品代码、币种或类别与已有产品资料不一致。');
+            existing.code != code ||
+            existing.exchange != exchange)) {
+      invalidInvestment('产品代码、币种、类别或交易所与已有产品资料不一致。');
     }
     return existing ?? this;
   }
@@ -35,7 +38,7 @@ class InvestmentProduct {
       invalidInvestment('更正产品资料不能改变交易币种或类别。');
     }
     if (match != null && match.id != id) {
-      invalidInvestment('该代码、币种及类别已有其他产品。');
+      invalidInvestment('该代码、币种、类别及交易所已有其他产品。');
     }
   }
 

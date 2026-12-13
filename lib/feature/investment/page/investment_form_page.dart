@@ -337,6 +337,32 @@ class _InvestmentFormContentState
                                           },
                                         ),
                                       if (_selectedProduct == null) ...[
+                                        AppPlainSelectMenuFormRow<String>(
+                                          label: '交易所',
+                                          value: state.exchange?.code ?? '',
+                                          options: [
+                                            const AppSelectOption(
+                                              value: '',
+                                              label: '未填写',
+                                            ),
+                                            for (final exchange
+                                                in SecurityExchange.values)
+                                              AppSelectOption(
+                                                value: exchange.code,
+                                                label: exchange.label,
+                                              ),
+                                          ],
+                                          onChanged: (value) {
+                                            _notifier.changeExchange(
+                                              value.isEmpty
+                                                  ? null
+                                                  : SecurityExchange.parse(
+                                                      value,
+                                                    ),
+                                            );
+                                            _lookup();
+                                          },
+                                        ),
                                         AppPlainSelectMenuFormRow<
                                           InvestmentProductKind
                                         >(
@@ -386,6 +412,14 @@ class _InvestmentFormContentState
                                               ),
                                           supportingText: state.nameLookupFailed
                                               ? '网络获取失败'
+                                              : state.exchange == null &&
+                                                    !(_kind ==
+                                                            InvestmentProductKind
+                                                                .fund &&
+                                                        _venue ==
+                                                            HoldingVenue
+                                                                .offExchange)
+                                              ? '填写交易所后可自动查询资料和报价'
                                               : null,
                                           onChanged: (_) {
                                             _typedName = true;

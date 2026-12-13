@@ -21,8 +21,11 @@ enum QuotaGroup {
     'query1.finance.yahoo.com' => yahoo,
     'www.chinamoney.com.cn' => chinamoney,
     'datacenter-web.eastmoney.com' => eastmoneyRates,
-    'push2.eastmoney.com' || 'push2his.eastmoney.com' => eastmoneyQuotes,
-    'fund.eastmoney.com' => fundProfile,
+    'push2.eastmoney.com' ||
+    'push2his.eastmoney.com' ||
+    'push2delay.eastmoney.com' ||
+    '88.push2.eastmoney.com' => eastmoneyQuotes,
+    'fund.eastmoney.com' || 'fundf10.eastmoney.com' => fundProfile,
     'qt.gtimg.cn' || 'proxy.finance.qq.com' => tencent,
     _ => throw ArgumentError('Unknown financial data source: ${uri.host}'),
   };
@@ -44,6 +47,7 @@ class SourceThrottled implements Exception {
 
 typedef FinancialRequest = ({Uri uri, String? form, String? accept});
 typedef FinancialTransport = Future<List<int>> Function(FinancialRequest);
+typedef FinancialReadBytes = Future<List<int>> Function(Uri);
 
 /// One per application. Only concurrent identical reads are shared; no data cache.
 class FinancialDataClient {

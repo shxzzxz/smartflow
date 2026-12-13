@@ -174,7 +174,7 @@ void main() {
         );
       },
       oldVersion: 60,
-      newVersion: 71,
+      newVersion: 74,
     );
   });
 

@@ -61,6 +61,11 @@ abstract final class BackupWireCodes {
   static final _fieldsByTable = <String, List<_WireCodeField>>{
     BackupTables.investmentProducts: [
       _WireCodeField.names('kind', InvestmentProductKind.values),
+      _WireCodeField(
+        'exchange',
+        SecurityExchange.values.map((exchange) => exchange.code),
+        nullable: true,
+      ),
       _WireCodeField('currencyCode', _currencyCodes),
     ],
     BackupTables.investmentPlatformAccounts: [

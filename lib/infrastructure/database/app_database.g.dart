@@ -609,8 +609,26 @@ class $InvestmentProductsTable extends InvestmentProducts
       ).withConverter<InvestmentProductKind>(
         $InvestmentProductsTable.$converterkind,
       );
+  static const VerificationMeta _exchangeMeta = const VerificationMeta(
+    'exchange',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, code, name, currencyCode, kind];
+  late final GeneratedColumn<String> exchange = GeneratedColumn<String>(
+    'exchange',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    code,
+    name,
+    currencyCode,
+    kind,
+    exchange,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -655,15 +673,17 @@ class $InvestmentProductsTable extends InvestmentProducts
     } else if (isInserting) {
       context.missing(_currencyCodeMeta);
     }
+    if (data.containsKey('exchange')) {
+      context.handle(
+        _exchangeMeta,
+        exchange.isAcceptableOrUnknown(data['exchange']!, _exchangeMeta),
+      );
+    }
     return context;
   }
 
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {code, currencyCode, kind},
-  ];
   @override
   InvestmentProductRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -690,6 +710,10 @@ class $InvestmentProductsTable extends InvestmentProducts
           data['${effectivePrefix}kind'],
         )!,
       ),
+      exchange: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exchange'],
+      ),
     );
   }
 
@@ -711,12 +735,14 @@ class InvestmentProductRow extends DataClass
   final String name;
   final String currencyCode;
   final InvestmentProductKind kind;
+  final String? exchange;
   const InvestmentProductRow({
     required this.id,
     required this.code,
     required this.name,
     required this.currencyCode,
     required this.kind,
+    this.exchange,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -730,6 +756,9 @@ class InvestmentProductRow extends DataClass
         $InvestmentProductsTable.$converterkind.toSql(kind),
       );
     }
+    if (!nullToAbsent || exchange != null) {
+      map['exchange'] = Variable<String>(exchange);
+    }
     return map;
   }
 
@@ -740,6 +769,9 @@ class InvestmentProductRow extends DataClass
       name: Value(name),
       currencyCode: Value(currencyCode),
       kind: Value(kind),
+      exchange: exchange == null && nullToAbsent
+          ? const Value.absent()
+          : Value(exchange),
     );
   }
 
@@ -756,6 +788,7 @@ class InvestmentProductRow extends DataClass
       kind: $InvestmentProductsTable.$converterkind.fromJson(
         serializer.fromJson<String>(json['kind']),
       ),
+      exchange: serializer.fromJson<String?>(json['exchange']),
     );
   }
   @override
@@ -769,6 +802,7 @@ class InvestmentProductRow extends DataClass
       'kind': serializer.toJson<String>(
         $InvestmentProductsTable.$converterkind.toJson(kind),
       ),
+      'exchange': serializer.toJson<String?>(exchange),
     };
   }
 
@@ -778,12 +812,14 @@ class InvestmentProductRow extends DataClass
     String? name,
     String? currencyCode,
     InvestmentProductKind? kind,
+    Value<String?> exchange = const Value.absent(),
   }) => InvestmentProductRow(
     id: id ?? this.id,
     code: code ?? this.code,
     name: name ?? this.name,
     currencyCode: currencyCode ?? this.currencyCode,
     kind: kind ?? this.kind,
+    exchange: exchange.present ? exchange.value : this.exchange,
   );
   InvestmentProductRow copyWithCompanion(InvestmentProductsCompanion data) {
     return InvestmentProductRow(
@@ -794,6 +830,7 @@ class InvestmentProductRow extends DataClass
           ? data.currencyCode.value
           : this.currencyCode,
       kind: data.kind.present ? data.kind.value : this.kind,
+      exchange: data.exchange.present ? data.exchange.value : this.exchange,
     );
   }
 
@@ -804,13 +841,14 @@ class InvestmentProductRow extends DataClass
           ..write('code: $code, ')
           ..write('name: $name, ')
           ..write('currencyCode: $currencyCode, ')
-          ..write('kind: $kind')
+          ..write('kind: $kind, ')
+          ..write('exchange: $exchange')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, code, name, currencyCode, kind);
+  int get hashCode => Object.hash(id, code, name, currencyCode, kind, exchange);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -819,7 +857,8 @@ class InvestmentProductRow extends DataClass
           other.code == this.code &&
           other.name == this.name &&
           other.currencyCode == this.currencyCode &&
-          other.kind == this.kind);
+          other.kind == this.kind &&
+          other.exchange == this.exchange);
 }
 
 class InvestmentProductsCompanion
@@ -829,6 +868,7 @@ class InvestmentProductsCompanion
   final Value<String> name;
   final Value<String> currencyCode;
   final Value<InvestmentProductKind> kind;
+  final Value<String?> exchange;
   final Value<int> rowid;
   const InvestmentProductsCompanion({
     this.id = const Value.absent(),
@@ -836,6 +876,7 @@ class InvestmentProductsCompanion
     this.name = const Value.absent(),
     this.currencyCode = const Value.absent(),
     this.kind = const Value.absent(),
+    this.exchange = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   InvestmentProductsCompanion.insert({
@@ -844,6 +885,7 @@ class InvestmentProductsCompanion
     required String name,
     required String currencyCode,
     required InvestmentProductKind kind,
+    this.exchange = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        code = Value(code),
@@ -856,6 +898,7 @@ class InvestmentProductsCompanion
     Expression<String>? name,
     Expression<String>? currencyCode,
     Expression<String>? kind,
+    Expression<String>? exchange,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -864,6 +907,7 @@ class InvestmentProductsCompanion
       if (name != null) 'name': name,
       if (currencyCode != null) 'currency_code': currencyCode,
       if (kind != null) 'kind': kind,
+      if (exchange != null) 'exchange': exchange,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -874,6 +918,7 @@ class InvestmentProductsCompanion
     Value<String>? name,
     Value<String>? currencyCode,
     Value<InvestmentProductKind>? kind,
+    Value<String?>? exchange,
     Value<int>? rowid,
   }) {
     return InvestmentProductsCompanion(
@@ -882,6 +927,7 @@ class InvestmentProductsCompanion
       name: name ?? this.name,
       currencyCode: currencyCode ?? this.currencyCode,
       kind: kind ?? this.kind,
+      exchange: exchange ?? this.exchange,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -906,6 +952,9 @@ class InvestmentProductsCompanion
         $InvestmentProductsTable.$converterkind.toSql(kind.value),
       );
     }
+    if (exchange.present) {
+      map['exchange'] = Variable<String>(exchange.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -920,6 +969,7 @@ class InvestmentProductsCompanion
           ..write('name: $name, ')
           ..write('currencyCode: $currencyCode, ')
           ..write('kind: $kind, ')
+          ..write('exchange: $exchange, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -29774,6 +29824,7 @@ typedef $$InvestmentProductsTableCreateCompanionBuilder =
       required String name,
       required String currencyCode,
       required InvestmentProductKind kind,
+      Value<String?> exchange,
       Value<int> rowid,
     });
 typedef $$InvestmentProductsTableUpdateCompanionBuilder =
@@ -29783,6 +29834,7 @@ typedef $$InvestmentProductsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String> currencyCode,
       Value<InvestmentProductKind> kind,
+      Value<String?> exchange,
       Value<int> rowid,
     });
 
@@ -29824,6 +29876,11 @@ class $$InvestmentProductsTableFilterComposer
     column: $table.kind,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnFilters<String> get exchange => $composableBuilder(
+    column: $table.exchange,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$InvestmentProductsTableOrderingComposer
@@ -29859,6 +29916,11 @@ class $$InvestmentProductsTableOrderingComposer
     column: $table.kind,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get exchange => $composableBuilder(
+    column: $table.exchange,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$InvestmentProductsTableAnnotationComposer
@@ -29886,6 +29948,9 @@ class $$InvestmentProductsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<InvestmentProductKind, String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get exchange =>
+      $composableBuilder(column: $table.exchange, builder: (column) => column);
 }
 
 class $$InvestmentProductsTableTableManager
@@ -29933,6 +29998,7 @@ class $$InvestmentProductsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> currencyCode = const Value.absent(),
                 Value<InvestmentProductKind> kind = const Value.absent(),
+                Value<String?> exchange = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => InvestmentProductsCompanion(
                 id: id,
@@ -29940,6 +30006,7 @@ class $$InvestmentProductsTableTableManager
                 name: name,
                 currencyCode: currencyCode,
                 kind: kind,
+                exchange: exchange,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -29949,6 +30016,7 @@ class $$InvestmentProductsTableTableManager
                 required String name,
                 required String currencyCode,
                 required InvestmentProductKind kind,
+                Value<String?> exchange = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => InvestmentProductsCompanion.insert(
                 id: id,
@@ -29956,6 +30024,7 @@ class $$InvestmentProductsTableTableManager
                 name: name,
                 currencyCode: currencyCode,
                 kind: kind,
+                exchange: exchange,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

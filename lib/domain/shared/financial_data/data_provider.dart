@@ -1,5 +1,7 @@
 enum DataProvider {
   eastmoney('eastmoney', '东方财富'),
+  xueqiu('xueqiu', '雪球'),
+  sina('sina', '新浪财经'),
   eastmoneyFund('eastmoney_fund', '天天基金'),
   tencent('tencent', '腾讯财经'),
   yahoo('yahoo', 'Yahoo Finance'),

@@ -28,6 +28,7 @@ abstract final class BackupMigration {
         20 => _upgradeBackupV20ToV21(upgraded),
         21 => _upgradeBackupV21ToV22(upgraded),
         22 => _upgradeBackupV22ToV23(upgraded),
+        23 => _upgradeBackupV23ToV24(upgraded),
         _ => throw BackupValidationException(
           '备份 backupSchemaVersion $version 到当前 '
           '${BackupManifest.currentBackupSchemaVersion} 的迁移尚未实现。',
@@ -36,6 +37,15 @@ abstract final class BackupMigration {
     }
     return upgraded;
   }
+
+  static BackupSnapshot _upgradeBackupV23ToV24(BackupSnapshot snapshot) =>
+      snapshot.copyWith(tables: {
+        ...snapshot.tables,
+        'investment_products': [
+          for (final row in snapshot.rows('investment_products'))
+            {...row, 'exchange': null},
+        ],
+      });
 
   static BackupSnapshot _upgradeBackupV17ToV18(BackupSnapshot snapshot) {
     final tables = {...snapshot.tables};

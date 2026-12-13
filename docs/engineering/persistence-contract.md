@@ -13,7 +13,7 @@
 
 基线是随发布边界调整的兼容状态，不属于稳定的架构决策。调整基线时同步更新 `PersistenceBaseline`、本表、结构快照、生成迁移与测试，并删除不再承诺兼容的旧链路；不要求为每次基线调整新增或修改 ADR。ADR 只记录长期有效的兼容原则和取舍，[ADR-0021](../adr/0021-发布前持久化基线契约.md) 仅作为历史背景。
 
-当前实现数据库 schema 为 v73，备份 format 为 4，逻辑备份契约为 `backupSchemaVersion` 23；上表仍定义最低兼容基线。
+当前实现数据库 schema 为 v74，备份 format 为 4，逻辑备份契约为 `backupSchemaVersion` 24；上表仍定义最低兼容基线。
 
 ## 支持范围
 
@@ -68,6 +68,8 @@ fvm dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
 - 当前逻辑表名称与包内分区集中定义，导出、校验和恢复共用；历史迁移保留当时固定的表名、字段名与 wire code。
 
 ## 备份格式变更
+
+数据库 v73→v74 重建理财产品表，移除仅按代码、币种和类别定义的旧唯一约束，并增加可空的交易所字段；产品身份和持仓关联保持不变。逻辑备份 v23→v24 增加对应字段。已有产品保留未知交易所，不根据代码、币种或历史已删除的市场字段推断回填。
 
 商业保单只保留统一除外责任。数据库 v65→v66 在固定迁移中将既往症与除外责任的非空文本按换行合并，完全相同的内容只保留一份，并移除 `pre_existing_condition_description` 列。逻辑备份 v15→v16 在恢复升级时执行同样的转换，并移除 `preExistingConditionDescription` 字段。转换只发生在版本升级步骤，模型、存储和日常读写均只使用 `exclusionsDescription`。
 

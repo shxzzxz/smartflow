@@ -44,11 +44,13 @@ class InvestmentHoldingAppService {
       name: draft.name,
       currency: draft.currency,
       kind: draft.kind,
+      exchange: draft.exchange,
     );
     final existing = await repository.findProduct(
       product.code,
       product.currency,
       product.kind,
+      exchange: product.exchange,
     );
     final resolved = product.resolveExisting(existing);
     if (existing == null) await repository.saveProduct(resolved);

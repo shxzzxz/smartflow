@@ -14,8 +14,9 @@ abstract interface class InvestmentRepository {
   Future<InvestmentProduct?> findProduct(
     String code,
     Currency currency,
-    InvestmentProductKind kind,
-  );
+    InvestmentProductKind kind, {
+    SecurityExchange? exchange,
+  });
   Future<void> saveProduct(InvestmentProduct product);
   Future<InvestmentHolding> holding(HoldingKey key);
   Future<void> saveHolding(InvestmentHolding holding);

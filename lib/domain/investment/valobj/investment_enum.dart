@@ -1,4 +1,4 @@
-enum InvestmentMarket { sh, sz, hk, us, fund }
+export '../../shared/financial_data/security_exchange.dart';
 
 enum InvestmentProductKind { stock, fund }
 

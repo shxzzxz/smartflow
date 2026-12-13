@@ -4,8 +4,96 @@ import 'package:smartflow/infrastructure/database/app_database.dart';
 import '../../generated_migrations/schema.dart';
 import '../../generated_migrations/schema_v71.dart' as v71;
 import '../../generated_migrations/schema_v72.dart' as v72;
+import '../../generated_migrations/schema_v73.dart' as v73;
 
 void main() {
+  test('v73 runtime uniqueness is removed without losing holdings', () async {
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final schema = await verifier.schemaAt(73);
+    final old = v73.DatabaseAtV73(schema.newConnection());
+    // The v73 snapshot omitted a constraint present in fresh runtime databases.
+    await old.customStatement('DROP TABLE investment_products');
+    await old.customStatement('''
+CREATE TABLE investment_products (
+  id TEXT NOT NULL,
+  code TEXT NOT NULL,
+  name TEXT NOT NULL,
+  currency_code TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE (code, currency_code, kind)
+)
+''');
+    await old.customStatement(
+      "INSERT INTO investment_products VALUES "
+      "('p', '000001', 'Original name', 'CNY', 'stock')",
+    );
+    await old.customStatement(
+      "INSERT INTO investment_holdings "
+      "(id, platform_id, product_id, venue, quantity, cost, currency_code, archived) "
+      "VALUES ('h', 'platform', 'p', 'exchange', 12000000, 3400, 'CNY', 1)",
+    );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 74);
+    final product = await db.select(db.investmentProducts).getSingle();
+    expect(
+      (product.id, product.code, product.name, product.currencyCode),
+      ('p', '000001', 'Original name', 'CNY'),
+    );
+    expect(product.exchange, isNull);
+    final holding = await db.select(db.investmentHoldings).getSingle();
+    expect(
+      (
+        holding.id,
+        holding.productId,
+        holding.quantity,
+        holding.cost,
+        holding.archived,
+      ),
+      ('h', 'p', 12000000, 3400, true),
+    );
+    await db.customStatement(
+      "INSERT INTO investment_products VALUES "
+      "('sse', '000001', 'SSE product', 'CNY', 'stock', 'SSE'), "
+      "('szse', '000001', 'SZSE product', 'CNY', 'stock', 'SZSE')",
+    );
+    expect(await db.select(db.investmentProducts).get(), hasLength(3));
+    expect(
+      await db
+          .customSelect('PRAGMA foreign_key_list(investment_products)')
+          .get(),
+      isEmpty,
+    );
+  });
+
+  test(
+    'v73 to v74 preserves product facts and leaves exchange unknown',
+    () async {
+      final verifier = SchemaVerifier(GeneratedHelper());
+      final schema = await verifier.schemaAt(73);
+      final old = v73.DatabaseAtV73(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO investment_products (id, code, name, currency_code, kind) VALUES ('p', '000001', '平安银行', 'CNY', 'stock')",
+      );
+      await old.close();
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 74);
+      final product = await db.select(db.investmentProducts).getSingle();
+      expect(product.code, '000001');
+      expect(product.name, '平安银行');
+      expect(product.exchange, isNull);
+      expect(
+        (await db
+            .customSelect('PRAGMA foreign_key_list(investment_products)')
+            .get()),
+        isEmpty,
+      );
+    },
+  );
   test(
     'v71 to v72 creates empty investment tables without changing ledger facts',
     () async {

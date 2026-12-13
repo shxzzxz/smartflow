@@ -10,44 +10,44 @@ import 'package:smartflow/domain/investment/entity/investment_product.dart';
 void main() {
   for (final scenario in [
     (
-      market: InvestmentMarket.sh,
+      exchange: SecurityExchange.sse,
       kind: InvestmentProductKind.stock,
       venue: HoldingVenue.exchange,
       currency: Currency.cny,
     ),
     (
-      market: InvestmentMarket.sz,
+      exchange: SecurityExchange.szse,
       kind: InvestmentProductKind.stock,
       venue: HoldingVenue.exchange,
       currency: Currency.cny,
     ),
     (
-      market: InvestmentMarket.hk,
+      exchange: SecurityExchange.hkex,
       kind: InvestmentProductKind.stock,
       venue: HoldingVenue.exchange,
       currency: Currency.hkd,
     ),
     (
-      market: InvestmentMarket.us,
+      exchange: SecurityExchange.nasdaq,
       kind: InvestmentProductKind.stock,
       venue: HoldingVenue.exchange,
       currency: Currency.usd,
     ),
     (
-      market: InvestmentMarket.sh,
+      exchange: SecurityExchange.sse,
       kind: InvestmentProductKind.fund,
       venue: HoldingVenue.exchange,
       currency: Currency.cny,
     ),
     (
-      market: InvestmentMarket.fund,
+      exchange: null,
       kind: InvestmentProductKind.fund,
       venue: HoldingVenue.offExchange,
       currency: Currency.cny,
     ),
   ]) {
     test(
-      'moving weighted average ${scenario.market} ${scenario.kind} ${scenario.venue}',
+      'moving weighted average ${scenario.exchange} ${scenario.kind} ${scenario.venue}',
       () {
         final p = InvestmentProduct(
           id: 'p',
@@ -55,6 +55,7 @@ void main() {
           name: '测试',
           currency: scenario.currency,
           kind: scenario.kind,
+          exchange: scenario.exchange,
         );
         final key = (
           platformId: 'platform',

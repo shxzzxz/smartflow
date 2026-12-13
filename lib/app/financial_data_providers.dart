@@ -6,9 +6,9 @@ import '../application/shared/financial_data/task/exchange_rates_task.dart';
 import '../infrastructure/shared/financial_data/local/drift_exchange_quote_store.dart';
 import '../infrastructure/shared/financial_data/parities/safe_exchange_rates.dart';
 import '../application/shared/financial_data/market_data_app_service.dart';
-import '../infrastructure/shared/financial_data/market/overseas_closes.dart';
-import '../infrastructure/shared/financial_data/market/product_names.dart';
-import '../infrastructure/shared/financial_data/market/security_quotes.dart';
+import '../infrastructure/shared/financial_data/market/yahoo_security_data.dart';
+import '../infrastructure/shared/financial_data/market/eastmoney_security_data.dart';
+import '../infrastructure/shared/financial_data/market/tencent_security_data.dart';
 import '../application/shared/financial_data/reference_rate_app_service.dart';
 import '../application/shared/financial_data/task/reference_rates_task.dart';
 import '../infrastructure/database/database_provider.dart';
@@ -34,15 +34,10 @@ final exchangeRatesTaskProvider = Provider(
 
 final marketDataAppServiceProvider = Provider((ref) {
   final read = ref.watch(financialDataClientProvider).getBytes;
-  final securities = EastmoneyPrices(getBytes: read);
-  final funds = EastmoneyFundProfile(getBytes: read);
   return MarketDataAppService([
-    TencentPrices(getBytes: read),
-    securities,
-    OverseasCloses(getBytes: read),
-    funds,
-    SecurityProductNames(securities),
-    FundProductNames(funds),
+    TencentSecurityData(getBytes: read),
+    EastmoneySecurityData(getBytes: read),
+    YahooSecurityData(getBytes: read),
   ]);
 });
 
