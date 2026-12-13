@@ -11,10 +11,22 @@ class FinancialQueryBudget {
       FinancialQueryBudget(const Duration(seconds: 20));
   final Duration limit;
   final watch = Stopwatch()..start();
+  bool _expired = false;
   Duration get remaining => limit - watch.elapsed;
   void check([Duration wait = Duration.zero]) {
-    if (remaining <= wait) throw TimeoutException('Financial query deadline');
+    if (_expired || remaining <= wait) {
+      throw TimeoutException('Financial query deadline');
+    }
   }
+
+  Future<T> timeout<T>(Future<T> work) => work.timeout(
+    remaining,
+    onTimeout: () {
+      // Timer precision can leave time on the clock after a timeout fires.
+      _expired = true;
+      throw TimeoutException('Financial query deadline');
+    },
+  );
 }
 
 Future<T> financialQuery<T>(

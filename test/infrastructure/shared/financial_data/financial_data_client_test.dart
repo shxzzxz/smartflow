@@ -65,9 +65,21 @@ void main() {
       expect(calls, [a.host, 'datacenter-web.eastmoney.com', b.host]);
     },
   );
-  test(
-    'expired queue entries do not issue requests after the quota is released',
-    () async {
+  for (final scenario in [
+    (
+      name:
+          'expired queue entries do not issue requests after the quota is released',
+      budget: const Duration(milliseconds: 20),
+      fireTimeoutEarly: false,
+    ),
+    (
+      name:
+          'timed-out queue entries do not issue requests before the clock deadline',
+      budget: const Duration(minutes: 1),
+      fireTimeoutEarly: true,
+    ),
+  ]) {
+    test(scenario.name, () async {
       final started = Completer<void>(), gate = Completer<List<int>>();
       final calls = <String>[];
       final client = FinancialDataClient(
@@ -86,9 +98,15 @@ void main() {
       final busy = read('/busy');
       await started.future;
       await expectLater(
-        financialQuery(
-          () => read('/expired'),
-          budget: const Duration(milliseconds: 20),
+        runZoned(
+          () => financialQuery(() => read('/expired'), budget: scenario.budget),
+          // Keep the clock deadline in the future while firing the timeout.
+          zoneSpecification: scenario.fireTimeoutEarly
+              ? ZoneSpecification(
+                  createTimer: (self, parent, zone, duration, callback) =>
+                      parent.createTimer(zone, Duration.zero, callback),
+                )
+              : null,
         ),
         throwsA(isA<TimeoutException>()),
       );
@@ -96,6 +114,40 @@ void main() {
       await busy;
       await read('/fresh');
       expect(calls, ['/busy', '/fresh']);
+    });
+  }
+  test(
+    'one query timing out does not cancel an independent in-flight shared read',
+    () async {
+      final started = Completer<void>(), response = Completer<List<int>>();
+      var hits = 0;
+      final client = FinancialDataClient(
+        spacing: Duration.zero,
+        transport: (_) {
+          hits++;
+          started.complete();
+          return response.future;
+        },
+      );
+      final uri = Uri.https('qt.gtimg.cn', '/shared');
+      final reading = financialQuery(() => client.getBytes(uri));
+      await started.future;
+      await expectLater(
+        runZoned(
+          () => financialQuery(
+            () => client.getBytes(uri),
+            budget: const Duration(minutes: 1),
+          ),
+          zoneSpecification: ZoneSpecification(
+            createTimer: (self, parent, zone, duration, callback) =>
+                parent.createTimer(zone, Duration.zero, callback),
+          ),
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+      response.complete([1, 2, 3]);
+      expect(await reading, [1, 2, 3]);
+      expect(hits, 1);
     },
   );
 }

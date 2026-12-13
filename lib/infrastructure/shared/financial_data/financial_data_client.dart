@@ -127,7 +127,7 @@ class FinancialDataClient {
         _pending.remove(request);
       });
     });
-    return work.timeout(budget.remaining);
+    return budget.timeout(work);
   }
 }
 
