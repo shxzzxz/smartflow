@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_datetime_picker.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_plain_form_field.dart';
-import '../../../design_system/widget/app_sliding_segmented_control.dart';
-import '../../../design_system/widget/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../../domain/orchestration/valobj/amortization_enums.dart';
 import '../../../widget/business/form/plain_transaction_fields.dart';
 import '../presentation/amortization_configuration_draft.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AmortizationConfigurationPage extends StatefulWidget {
   const AmortizationConfigurationPage({

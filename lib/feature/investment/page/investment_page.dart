@@ -5,13 +5,13 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/investment/investment_query_api.dart';
 import '../../../app/ledger_configuration_provider.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_bottom_navigation_layout_scope.dart';
-import '../../../design_system/widget/app_detail_summary_card.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_popup_menu_button.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_scaffold.dart';
-import '../../../design_system/widget/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
+import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/investment_labels.dart';
 import '../view_model/investment_view_model.dart';
@@ -98,7 +98,7 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
             if (state.error case final error?)
               AppStatusBanner(
                 message: error,
-                tone: AppStatusBannerTone.warning,
+                tone: AppStatusTone.warning,
                 action: TextButton(
                   onPressed: () =>
                       ref.read(investmentViewModelProvider.notifier).load(),

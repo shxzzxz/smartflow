@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/app_swipe_action.dart';
+import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/widget/business/finance/finance_tone.dart';
 import 'package:smartflow/widget/business/transaction/transaction_feed.dart';

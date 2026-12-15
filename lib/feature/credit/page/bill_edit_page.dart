@@ -5,14 +5,14 @@ import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
 
 import '../../../core/time/date_label.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_datetime_picker.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/bill_edit_form_state.dart';
 import '../view_model/bill_edit_view_model.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class BillEditPage extends ConsumerStatefulWidget {
   const BillEditPage({required this.billId, super.key});

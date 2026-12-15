@@ -5,15 +5,15 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/investment/investment_query_api.dart';
 import '../../../design_system/token/spacing.dart';
 import '../../../design_system/theme/app_theme_extension.dart';
-import '../../../design_system/widget/app_inline_action_button.dart';
-import '../../../design_system/widget/app_popup_menu_button.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_section_header.dart';
-import '../../../design_system/widget/app_detail_summary_card.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_scaffold.dart';
-import '../../../design_system/widget/app_list_section.dart';
-import '../../../design_system/widget/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
+import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
+import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import '../../../widget/business/finance/finance_activity_row.dart';
 import '../presentation/investment_labels.dart';
 import '../view_model/holding_detail_view_model.dart';
@@ -110,7 +110,7 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
             if (state.error != null && holding != null)
               AppStatusBanner(
                 message: state.error!,
-                tone: AppStatusBannerTone.warning,
+                tone: AppStatusTone.warning,
               ),
             Expanded(
               child: holding == null
@@ -204,17 +204,17 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                                     HoldingVenue.offExchange))
                           const AppStatusBanner(
                             message: '请在产品资料中补充交易所，以便自动查询行情。',
-                            tone: AppStatusBannerTone.info,
+                            tone: AppStatusTone.info,
                           ),
                         if (holding.quoteFailed)
                           const AppStatusBanner(
                             message: '行情暂不可用，已有报价按标注时间保留。',
-                            tone: AppStatusBannerTone.warning,
+                            tone: AppStatusTone.warning,
                           ),
                         if (holding.archived) ...[
                           const AppStatusBanner(
                             message: '已归档，仅供查阅。恢复后可继续记录投资活动。',
-                            tone: AppStatusBannerTone.info,
+                            tone: AppStatusTone.info,
                           ),
                           TextButton(
                             onPressed: state.detail!.platform.archived

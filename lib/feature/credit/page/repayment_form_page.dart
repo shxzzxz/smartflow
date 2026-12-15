@@ -4,12 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../application/ledger/ledger_command_api.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_datetime_picker.dart';
-import '../../../design_system/widget/app_form_field.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_plain_form_row.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/form/app_form_field.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/widget/business/finance/money_input.dart';
 import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
 import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
@@ -17,7 +17,7 @@ import 'package:smartflow/widget/business/tag/tag_multi_select_sheet.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/repayment_form_view_model.dart';
 import '../widget/repayment_booking_rate_input.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class RepaymentFormPage extends ConsumerStatefulWidget {
   const RepaymentFormPage({required this.liabilityAccountId, super.key})

@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_popup_menu_button.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/insurance_members_view_model.dart';
 import '../widget/member/insurance_member_tile.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class InsuranceMembersPage extends ConsumerWidget {
   const InsuranceMembersPage({super.key});

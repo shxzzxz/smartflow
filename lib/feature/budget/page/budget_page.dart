@@ -11,10 +11,11 @@ import '../../../core/time/month_key.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_popup_menu_button.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/token/component.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../../feature/shared/presentation/account_lookup.dart';
 import '../../../feature/shared/presentation/transaction_list_presentation.dart';
 import '../../../widget/business/finance/cashflow_summary_card.dart';
@@ -24,15 +25,15 @@ import '../../../widget/business/finance/money_text.dart';
 import '../../../widget/business/icon/business_icon.dart';
 import '../../../widget/business/icon/business_icon_bubble.dart';
 import '../../../widget/business/transaction/transaction_feed.dart';
-import '../../../widget/business/analytics/analysis_chart_card.dart';
+import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
 import '../../../widget/business/analytics/category_progress_list_item.dart';
-import '../../../widget/business/category/tree_select.dart';
+import 'package:smartflow/design_system/widget/picker/tree_select/app_tree_select.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../../shared/view_model/app_settings_view_model.dart';
 import '../presentation/budget_transaction_presentation.dart';
 import '../view_model/budget_view_model.dart';
 import '../widget/budget_trend_chart.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class BudgetPage extends ConsumerStatefulWidget {
   const BudgetPage({this.initialMonth, super.key});
@@ -250,7 +251,53 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => TreeSelect(nodes: available, disabledIds: budgetedIds),
+      builder: (sheetContext) => SafeArea(
+        child: FractionallySizedBox(
+          heightFactor: AppComponentTokens.selectionSheetMaxHeightFactor,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.space16),
+                child: Text(
+                  '选择支出分类',
+                  style: sheetContext.appTextStyles.sectionTitleStrong,
+                ),
+              ),
+              Expanded(
+                child: AppTreeSelect<Account>(
+                  nodes: [
+                    for (final node in available)
+                      TreeNode(
+                        key: node.account.id,
+                        label: node.account.name,
+                        data: node.account,
+                        children: [
+                          for (final child in node.children)
+                            TreeNode(
+                              key: child.id,
+                              label: child.name,
+                              data: child,
+                            ),
+                        ],
+                      ),
+                  ],
+                  isEnabled: (node) => !budgetedIds.contains(node.key),
+                  leadingBuilder: (_, node) => BusinessIconBubble(
+                    size: AppSpacing.space40,
+                    child: BusinessIcon(
+                      iconRef: node.data.iconKey,
+                      size: AppSpacing.space24,
+                    ),
+                  ),
+                  onSelected: (node) =>
+                      Navigator.of(sheetContext).pop(node.data),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
     if (selected == null || !context.mounted) return;
     await _editBudget(
@@ -552,7 +599,7 @@ class _TrendSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnalysisChartCard(
+    return AppChartCard(
       title: '预算趋势',
       chart: BudgetTrendChart(month: month, progress: progress),
       expandedReservedHeight: AppChartGeometry.interactiveLegendReservedHeight,

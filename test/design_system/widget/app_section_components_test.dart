@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
-import 'package:smartflow/design_system/widget/app_form_section.dart';
-import 'package:smartflow/design_system/widget/app_list_divider.dart';
-import 'package:smartflow/design_system/widget/app_list_section.dart';
-import 'package:smartflow/design_system/widget/app_section_header.dart';
-import 'package:smartflow/design_system/widget/app_status_badge.dart';
-import 'package:smartflow/design_system/widget/app_supporting_items.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
+import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
 
 void main() {
   group('AppFormSection', () {

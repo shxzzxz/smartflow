@@ -7,7 +7,7 @@ import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/credit/product/installment_product_app_service.dart';
 import 'package:smartflow/core/money/rounding_mode.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/app_tab_swipe_region.dart';
+import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import 'package:smartflow/domain/credit/valobj/installment_stage_rule.dart';
 import 'package:smartflow/feature/credit/page/loan_calculator_page.dart';
 import 'package:smartflow/feature/credit/page/loan_configuration_page.dart';

@@ -5,7 +5,7 @@ import 'package:remixicon/remixicon.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_bottom_navigation_layout_scope.dart';
+import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
 import '../view_model/statistics_view_model.dart';
 import '../widget/statistics_analysis_sections.dart';
 import '../widget/statistics_breakdown_section.dart';

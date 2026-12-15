@@ -5,7 +5,7 @@ import '../../../../design_system/theme/app_text_styles.dart';
 import '../../../../design_system/token/component.dart';
 import '../../../../design_system/token/radius.dart';
 import '../../../../design_system/token/spacing.dart';
-import '../../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../member_avatar_view.dart';
 
 class InsuranceMemberStrip extends StatelessWidget {
@@ -21,7 +21,7 @@ class InsuranceMemberStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppSurface(
-      border: true,
+      variant: AppSurfaceVariant.outlined,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.space12,

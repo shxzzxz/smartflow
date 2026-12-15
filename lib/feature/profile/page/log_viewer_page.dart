@@ -7,18 +7,18 @@ import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_sliding_segmented_control.dart';
-import '../../../design_system/widget/app_status_banner.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/log_viewer_presentation.dart';
 import '../view_model/log_viewer_view_model.dart';
 import '../widget/log_entry_detail_sheet.dart';
 import '../widget/log_level_badge.dart';
 import '../widget/log_retention_settings_sheet.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class LogViewerPage extends ConsumerWidget {
   const LogViewerPage({super.key});
@@ -231,7 +231,7 @@ class _LogEntryList extends StatelessWidget {
           child: Align(
             alignment: Alignment.topCenter,
             child: AppStatusBanner(
-              tone: AppStatusBannerTone.warning,
+              tone: AppStatusTone.warning,
               message: '日志读取失败，请刷新重试。',
             ),
           ),

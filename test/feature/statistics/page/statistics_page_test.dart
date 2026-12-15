@@ -12,10 +12,10 @@ import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/typography.dart';
-import 'package:smartflow/design_system/widget/app_date_picker_panel.dart';
-import 'package:smartflow/design_system/widget/app_page_header.dart';
-import 'package:smartflow/design_system/widget/app_sliding_segmented_control.dart';
-import 'package:smartflow/design_system/widget/app_tab_swipe_region.dart';
+import 'package:smartflow/design_system/widget/picker/app_date_picker_panel.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import 'package:smartflow/feature/shared/provider/current_date_time_provider.dart';
 import 'package:smartflow/feature/statistics/page/statistics_page.dart';
 import 'package:smartflow/feature/statistics/presentation/statistics_period_presentation.dart';
@@ -28,7 +28,7 @@ import 'package:smartflow/feature/statistics/view_model/statistics_view_model.da
 import 'package:smartflow/feature/statistics/widget/statistics_charts.dart';
 import 'package:smartflow/feature/statistics/widget/statistics_composition_list.dart';
 import 'package:smartflow/widget/business/analytics/analytics_amount_column.dart';
-import 'package:smartflow/widget/business/analytics/chart/app_cartesian_chart.dart';
+import 'package:smartflow/design_system/widget/chart/app_cartesian_chart.dart';
 import 'package:smartflow/widget/business/analytics/category_progress_list_item.dart';
 
 void main() {

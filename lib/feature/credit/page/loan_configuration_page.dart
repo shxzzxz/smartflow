@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_plain_form_field.dart';
-import '../../../design_system/widget/app_submit_button.dart';
-import '../../../design_system/widget/app_tab_swipe_region.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/loan_configuration_view_model.dart';
 import '../widget/installment_terms_editor.dart';
@@ -17,7 +17,7 @@ import '../widget/loan_calculator_action_button.dart';
 import 'loan_comparison_page.dart';
 import 'loan_change_page.dart';
 import 'loan_plan_page.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class LoanConfigurationPage extends ConsumerStatefulWidget {
   const LoanConfigurationPage({

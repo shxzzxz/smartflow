@@ -284,7 +284,7 @@ class _AccountFlow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AppSurface(
-      border: true,
+      variant: AppSurfaceVariant.outlined,
       child: Stack(
         alignment: Alignment.center,
         children: [

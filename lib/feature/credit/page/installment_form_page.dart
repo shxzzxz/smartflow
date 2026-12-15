@@ -8,18 +8,18 @@ import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_plain_form_row.dart';
-import '../../../design_system/widget/app_plain_form_field.dart';
-import '../../../design_system/widget/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/installment_form_view_model.dart';
 import '../widget/repayment_booking_rate_input.dart';
 import '../view_model/loan_configuration_view_model.dart';
 import 'loan_configuration_page.dart';
 import '../widget/loan_basic_info_fields.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 const _installmentSectionPadding = EdgeInsets.symmetric(
   horizontal: AppSpacing.space16,

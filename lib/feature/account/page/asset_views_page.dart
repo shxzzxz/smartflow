@@ -4,10 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../application/analytics/analytics_query_api.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_popup_menu_button.dart';
-import '../../../design_system/widget/app_scaffold.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../view_model/asset_page_view_model.dart';
 import '../widget/asset_view_editor_actions.dart';
 

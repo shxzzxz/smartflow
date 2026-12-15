@@ -1,6 +1,6 @@
 import 'package:remixicon/remixicon.dart';
 
-import '../../../design_system/widget/app_page_header.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 
 class LoanCalculatorActionButton extends AppHeaderIconButton {
   const LoanCalculatorActionButton.compare({

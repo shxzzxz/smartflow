@@ -1,5 +1,5 @@
 import '../../../application/shared/app_settings_store.dart';
-import '../../../design_system/widget/app_choice_chip_group.dart';
+import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 
 const bottomNavigationStyleOptions =
     <AppChoiceChipOption<BottomNavigationStyle>>[

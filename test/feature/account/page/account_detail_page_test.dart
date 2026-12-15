@@ -11,7 +11,7 @@ import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/app_swipe_action.dart';
+import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/feature/account/page/account_bills_page.dart';
 import 'package:smartflow/feature/account/page/account_detail_page.dart';
 import 'package:smartflow/feature/account/page/account_installments_page.dart';

@@ -3,7 +3,7 @@ import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/app_plain_form_field.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
 import 'package:smartflow/domain/credit/valobj/floating_rate.dart';
 import 'package:smartflow/feature/credit/view_model/installment_terms_draft.dart';

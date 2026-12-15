@@ -1,0 +1,405 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/design_system/showcase/design_system_showcase_page.dart';
+import 'package:smartflow/design_system/showcase/catalog/showcase_catalog.dart';
+import 'package:smartflow/design_system/showcase/page/showcase_detail_page.dart';
+import 'package:smartflow/design_system/showcase/framework/showcase_environment.dart';
+import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/design_system/theme/app_theme_extension.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
+import 'package:smartflow/widget/business/icon/business_icon.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late BusinessIconRegistry registry;
+  setUpAll(() async => registry = await BusinessIconRegistry.load(rootBundle));
+
+  test('registers unique component families in populated categories', () {
+    expect(showcaseExamples, isNotEmpty);
+    expect(
+      showcaseExamples.map((example) => example.id).toSet(),
+      hasLength(showcaseExamples.length),
+    );
+    expect(
+      showcaseExamples.map((example) => example.category).toSet(),
+      unorderedEquals(
+        showcaseCategoryEntries.map((category) => category.title),
+      ),
+    );
+    expect(
+      showcaseCategoryEntries.map((category) => category.id).toSet(),
+      hasLength(showcaseCategoryEntries.length),
+    );
+    expect(
+      showcaseExamples.any((example) => example.id == 'emptyTransaction'),
+      isFalse,
+    );
+    expect(
+      showcaseExamples
+          .singleWhere((example) => example.id == 'treeSelect')
+          .category,
+      '选择器',
+    );
+    expect(
+      showcaseExamples
+          .singleWhere((example) => example.id == 'categoryTreeSelect')
+          .category,
+      '业务对象选择',
+    );
+  });
+
+  Future<void> pump(
+    WidgetTester tester, {
+    TextScaler scaler = TextScaler.noScaling,
+    ThemeMode mode = ThemeMode.light,
+  }) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: mode,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: scaler),
+          child: child!,
+        ),
+        home: BusinessIconScope(
+          registry: registry,
+          child: const DesignSystemShowcasePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> open(WidgetTester tester, String id) async {
+    if (find.byType(ShowcaseDetailPage).evaluate().isNotEmpty) {
+      Navigator.of(tester.element(find.byType(ShowcaseDetailPage))).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+    }
+    final example = showcaseExamples.singleWhere((example) => example.id == id);
+    await tester.enterText(find.byType(SearchBar), example.title);
+    await tester.pump();
+    final entry = find.byKey(ValueKey('showcase-entry-$id'));
+    await tester.ensureVisible(entry);
+    await tester.pump();
+    await tester.tap(entry);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+  }
+
+  Future<void> choose<T>(WidgetTester tester, String key, String label) async {
+    final dropdown = find.byKey(ValueKey(key));
+    await tester.ensureVisible(dropdown);
+    await tester.pump();
+    await tester.tap(dropdown);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    await tester.tap(find.text(label).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+  }
+
+  testWidgets(
+    'opens every registered preview without eagerly mounting previews in the catalog',
+    (tester) async {
+      await pump(tester);
+      expect(find.byType(AppSubmitButton), findsNothing);
+      for (final example in showcaseExamples) {
+        await open(tester, example.id);
+        expect(
+          find.byType(ShowcaseDetailPage),
+          findsOneWidget,
+          reason: example.id,
+        );
+        expect(tester.takeException(), isNull, reason: example.id);
+      }
+    },
+  );
+
+  testWidgets(
+    'returns to the same search and scroll position from a component detail',
+    (tester) async {
+      await pump(tester);
+      await tester.enterText(find.byType(SearchBar), '表单');
+      await tester.pump();
+      final entry = find.byKey(
+        const ValueKey('showcase-entry-choiceFormRows'),
+      );
+      await tester.ensureVisible(entry);
+      await tester.pump();
+      final position = tester.getTopLeft(entry);
+      await tester.tap(entry);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      await tester.tap(find.byTooltip('返回').first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      expect(
+        tester.widget<SearchBar>(find.byType(SearchBar)).controller!.text,
+        '表单',
+      );
+      expect(tester.getTopLeft(entry).dy, closeTo(position.dy, 1));
+    },
+  );
+
+  testWidgets('drives surface variants and restores the selected parameters', (
+    tester,
+  ) async {
+    await pump(tester);
+    await open(tester, 'surface');
+    await choose<AppSurfaceVariant>(tester, 'playground-variant', 'outlined');
+    expect(
+      tester
+          .widget<AppSurface>(find.byKey(const ValueKey('playground-surface')))
+          .variant,
+      AppSurfaceVariant.outlined,
+    );
+    final reset = find.text('恢复默认');
+    await tester.ensureVisible(reset);
+    await tester.pump();
+    await tester.tap(reset);
+    await tester.pump();
+    expect(
+      tester
+          .widget<AppSurface>(find.byKey(const ValueKey('playground-surface')))
+          .variant,
+      AppSurfaceVariant.filled,
+    );
+  });
+
+  testWidgets(
+    'keeps category search and both browsing positions when returning through three levels',
+    (tester) async {
+      await pump(tester);
+      final category = find.byKey(const ValueKey('showcase-category-credit'));
+      await tester.scrollUntilVisible(
+        category,
+        150,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      final categoryPosition = tester.getTopLeft(category);
+      await tester.tap(category);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(SearchBar), '贷款');
+      await tester.pump();
+      final entry = find.byKey(
+        const ValueKey('showcase-entry-installmentSummary'),
+      );
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
+      final entryPosition = tester.getTopLeft(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<SearchBar>(find.byType(SearchBar)).controller!.text,
+        '贷款',
+      );
+      expect(tester.getTopLeft(entry).dy, closeTo(entryPosition.dy, 1));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(category).dy, closeTo(categoryPosition.dy, 1));
+      expect(find.text('搜索组件'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'previews the card first and updates its radius through the slider',
+    (tester) async {
+      await pump(tester);
+      await open(tester, 'surface');
+      final card = find.byKey(const ValueKey('playground-surface'));
+      final slider = find.byKey(const ValueKey('playground-radius'));
+      expect(card.hitTestable(), findsOneWidget);
+      expect(slider.hitTestable(), findsOneWidget);
+      expect(
+        find.byType(AppSettingsSelectRow<AppSurfaceVariant>),
+        findsOneWidget,
+      );
+      final cardElement = tester.element(card);
+      final before = tester.widget<AppSurface>(card).borderRadius;
+      await tester.drag(slider, const Offset(70, 0));
+      await tester.pumpAndSettle();
+      final after = tester.widget<AppSurface>(card).borderRadius;
+      expect(after, greaterThan(before));
+      expect(tester.element(card), same(cardElement));
+      expect(find.text('${after.round()} dp'), findsOneWidget);
+      expect(
+        tester.getTopLeft(card).dy,
+        lessThan(tester.getTopLeft(find.text('典型示例')).dy),
+      );
+      await tester.tap(find.text('恢复默认'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppSurface>(card).borderRadius, before);
+    },
+  );
+
+  testWidgets(
+    'keeps loading and disabled previews from triggering actions and resets fixture state',
+    (tester) async {
+      await pump(tester);
+      await open(tester, 'submitButton');
+      final button = find.byKey(const ValueKey('playground-button'));
+      await tester.ensureVisible(button);
+      await tester.pump();
+      await tester.tap(button);
+      await tester.pump();
+      expect(find.text('已触发 1 次'), findsOneWidget);
+      final loading = find.byKey(const ValueKey('playground-loading'));
+      await tester.ensureVisible(loading);
+      await tester.pump();
+      await tester.tap(loading);
+      await tester.pump(const Duration(milliseconds: 200));
+      final preview = tester.widget<AppSubmitButton>(button);
+      expect(preview.loading, isTrue);
+      final filled = tester.widget<FilledButton>(
+        find.descendant(of: button, matching: find.byType(FilledButton)),
+      );
+      expect(filled.onPressed, isNull);
+      final reset = find.text('恢复默认');
+      await tester.ensureVisible(reset);
+      await tester.pump();
+      await tester.tap(reset);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.widget<AppSubmitButton>(button).loading, isFalse);
+      expect(find.text('已触发 0 次'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'preserves preview theme and text scaling in a root-navigator date dialog and restores the app environment',
+    (tester) async {
+      await pump(tester);
+      await open(tester, 'datePicker');
+      await tester.tap(find.byTooltip('预览环境'));
+      await tester.pumpAndSettle();
+      await choose<ThemeMode>(tester, 'showcase-theme-mode', '暗色');
+      expect(
+        Theme.of(
+          tester.element(find.byKey(const ValueKey('showcase-theme-mode'))),
+        ).brightness,
+        Brightness.dark,
+      );
+      await choose<String>(tester, 'showcase-primary-color', '绿色');
+      await choose<double>(tester, 'showcase-text-scale', '1.5×');
+      Navigator.of(
+        tester.element(find.byType(ShowcaseEnvironmentControls)),
+      ).pop();
+      await tester.pumpAndSettle();
+      final detailContext = tester.element(find.byType(ShowcaseDetailPage));
+      expect(Theme.of(detailContext).brightness, Brightness.dark);
+      expect(
+        Theme.of(detailContext).colorScheme.primary,
+        AppTheme.light().extension<AppThemeExtension>()!.success,
+      );
+      expect(MediaQuery.textScalerOf(detailContext).scale(20), 30);
+      await tester.tap(find.text('选择日期'));
+      await tester.pumpAndSettle();
+      final dialogContext = tester.element(find.byType(AppDatePickerDialog));
+      expect(Theme.of(dialogContext).brightness, Brightness.dark);
+      expect(MediaQuery.textScalerOf(dialogContext).scale(20), 30);
+      Navigator.of(dialogContext).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('预览环境'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ShowcaseEnvironmentControls),
+          matching: find.text('恢复默认'),
+        ),
+      );
+      await tester.pump();
+      Navigator.of(
+        tester.element(find.byType(ShowcaseEnvironmentControls)),
+      ).pop();
+      await tester.pumpAndSettle();
+      expect(Theme.of(detailContext).brightness, Brightness.light);
+      expect(MediaQuery.textScalerOf(detailContext).scale(20), 20);
+      expect(
+        Theme.of(
+          tester.element(find.byType(DesignSystemShowcasePage)),
+        ).brightness,
+        Brightness.light,
+      );
+    },
+  );
+
+  testWidgets(
+    'keeps representative component details usable at large text in dark mode',
+    (tester) async {
+      await pump(
+        tester,
+        scaler: const TextScaler.linear(2),
+        mode: ThemeMode.dark,
+      );
+      for (final id in [
+        'surface',
+        'buttons',
+        'submitButton',
+        'segmentedControl',
+        'statusBadge',
+        'statusFeedback',
+        'listSection',
+      ]) {
+        await open(tester, id);
+        expect(tester.takeException(), isNull, reason: id);
+      }
+    },
+  );
+
+  testWidgets(
+    'keeps the app return button and gives system back to the component detail first',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => BusinessIconScope(
+                      registry: registry,
+                      child: const DesignSystemShowcasePage(),
+                    ),
+                  ),
+                ),
+                child: const Text('打开示例'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('打开示例'));
+      await tester.pumpAndSettle();
+      await open(tester, 'surface');
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      expect(find.byType(ShowcaseDetailPage), findsNothing);
+      expect(find.byType(SearchBar), findsOneWidget);
+      await tester.tap(find.byTooltip('返回'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DesignSystemShowcasePage), findsNothing);
+      expect(find.text('打开示例'), findsOneWidget);
+    },
+  );
+}

@@ -5,9 +5,9 @@ import '../view_model/statistics_view_model.dart';
 import '../view/statistics_period_view.dart';
 import '../view/statistics_state_view.dart';
 import '../view/statistics_view_switcher.dart';
-import '../../../design_system/widget/app_scaffold.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_tab_swipe_region.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 
 class StatisticsPage extends ConsumerWidget {
   const StatisticsPage({super.key});

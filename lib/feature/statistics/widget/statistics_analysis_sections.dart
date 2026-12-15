@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design_system/token/chart.dart';
-import '../../../design_system/widget/app_sliding_segmented_control.dart';
-import '../../../widget/business/analytics/analysis_chart_card.dart';
+import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
 import '../presentation/statistics_period_presentation.dart';
 import '../view_model/statistics_view_model.dart';
 import 'statistics_charts.dart';
@@ -23,7 +23,7 @@ class StatisticsComparisonSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(statisticsViewModelProvider.notifier);
-    return AnalysisChartCard(
+    return AppChartCard(
       title: '对比趋势',
       showExpandIcon: true,
       expandedReservedHeight: AppChartGeometry.interactiveLegendReservedHeight,
@@ -77,7 +77,7 @@ class StatisticsCashflowSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(statisticsViewModelProvider.notifier);
-    return AnalysisChartCard(
+    return AppChartCard(
       title: '收支统计',
       showExpandIcon: true,
       expandedReservedHeight: AppChartGeometry.interactiveLegendReservedHeight,
@@ -115,7 +115,7 @@ class StatisticsBalanceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnalysisChartCard(
+    return AppChartCard(
       title: '资产走势',
       showExpandIcon: true,
       expandedReservedHeight: AppChartGeometry.interactiveLegendReservedHeight,
@@ -133,7 +133,7 @@ class StatisticsWeekdaySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnalysisChartCard(
+    return AppChartCard(
       title: '支出习惯',
       subtitle: '按星期 · 日均支出',
       chart: StatisticsWeekdayChart(dailySummaries: cashflow.dailySummaries),

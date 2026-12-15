@@ -5,7 +5,7 @@ import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 import 'package:smartflow/feature/profile/page/theme_appearance_page.dart';
 
 void main() {

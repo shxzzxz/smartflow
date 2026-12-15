@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/time/date_label.dart';
-import '../../../design_system/widget/app_datetime_picker.dart';
-import '../../../design_system/widget/app_plain_form_row.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import '../../../widget/business/finance/money_input.dart';
 import '../../../widget/business/form/plain_transaction_fields.dart';
 

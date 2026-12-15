@@ -2,7 +2,7 @@ import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/widget/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/feature/credit/presentation/bill_item_presentation.dart';
 
 void main() {

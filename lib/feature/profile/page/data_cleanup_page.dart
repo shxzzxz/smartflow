@@ -5,19 +5,19 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_datetime_picker.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_plain_form_row.dart';
-import '../../../design_system/widget/app_status_banner.dart';
-import '../../../design_system/widget/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/provider/current_date_time_provider.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/data_cleanup_presentation.dart';
 import '../view_model/data_cleanup_view_model.dart';
 import '../widget/cleanup_account_filter_sheet.dart';
 import '../widget/cleanup_category_filter_sheet.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class DataCleanupPage extends ConsumerWidget {
   const DataCleanupPage({super.key});
@@ -60,7 +60,7 @@ class DataCleanupPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.space24),
                   const AppStatusBanner(
-                    tone: AppStatusBannerTone.danger,
+                    tone: AppStatusTone.danger,
                     message: '清理会永久删除匹配的交易组及其账务记录，无法恢复。',
                   ),
                   const SizedBox(height: AppSpacing.space12),
@@ -300,7 +300,7 @@ class _PreviewContent extends StatelessWidget {
             if (value.ownedGroupCount > 0) ...[
               const SizedBox(height: AppSpacing.space8),
               AppStatusBanner(
-                tone: AppStatusBannerTone.info,
+                tone: AppStatusTone.info,
                 message:
                     '另有 ${value.ownedGroupCount} 组信贷关联交易不会被清理，'
                     '请在信贷模块中处理。',
@@ -310,7 +310,7 @@ class _PreviewContent extends StatelessWidget {
         );
       case AsyncError():
         return const AppStatusBanner(
-          tone: AppStatusBannerTone.warning,
+          tone: AppStatusTone.warning,
           message: '预览加载失败，请返回后重试。',
         );
       default:

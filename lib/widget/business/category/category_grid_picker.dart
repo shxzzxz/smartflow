@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 
 import '../icon/business_icon.dart';
@@ -39,7 +39,7 @@ class CategoryGridPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     if (nodes.isEmpty) {
       return AppSurface(
-        border: true,
+        variant: AppSurfaceVariant.outlined,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.space20),
           child: Row(

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../application/credit/credit_query_api.dart';
 import '../../../core/money/money.dart';
-import '../../../design_system/widget/app_detail_summary_card.dart';
-import '../../../design_system/widget/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import '../presentation/loan_calculator_presentation.dart';
 import '../presentation/contract_status_presentation.dart';
 

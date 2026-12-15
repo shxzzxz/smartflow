@@ -1,6 +1,6 @@
 import 'package:smartflow/application/credit/credit_query_api.dart';
-import 'package:smartflow/design_system/widget/app_status_badge.dart';
-import 'package:smartflow/design_system/widget/app_supporting_items.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 import 'package:smartflow/widget/business/finance/finance_summary_row.dart';
 

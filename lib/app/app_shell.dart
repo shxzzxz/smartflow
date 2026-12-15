@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../application/shared/app_settings_store.dart';
 import '../design_system/token/component.dart';
-import '../design_system/widget/app_bottom_navigation_bar.dart';
-import '../design_system/widget/app_bottom_navigation_layout_scope.dart';
+import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_bar.dart';
+import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
 import '../feature/home/view_model/home_view_model.dart';
 import '../feature/shared/view_model/app_settings_view_model.dart';
-import '../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AppShell extends ConsumerWidget {
   const AppShell({required this.child, super.key});

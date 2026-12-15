@@ -8,7 +8,7 @@ import '../../../core/time/month_key.dart';
 import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../widget/business/analytics/chart/app_cartesian_chart.dart';
+import 'package:smartflow/design_system/widget/chart/app_cartesian_chart.dart';
 
 enum _BudgetTrendMetric { remaining, spent }
 

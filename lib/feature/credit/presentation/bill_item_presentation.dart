@@ -2,8 +2,8 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/credit/credit_query_api.dart';
 import '../../../core/time/date_label.dart';
-import '../../../design_system/widget/app_status_badge.dart';
-import '../../../design_system/widget/app_supporting_items.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
 import '../../../widget/business/finance/bill_item_row.dart';
 
 String billItemLabel(BillItemReadModel item) {

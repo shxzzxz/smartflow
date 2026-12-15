@@ -1,6 +1,6 @@
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/rounding_mode.dart';
-import 'package:smartflow/design_system/widget/app_select.dart';
+import 'package:smartflow/design_system/widget/menu/app_select.dart';
 
 import '../../../domain/credit/valobj/installment_stage_rule.dart';
 

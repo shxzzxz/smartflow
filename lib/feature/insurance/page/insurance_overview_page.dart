@@ -5,16 +5,16 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_section_header.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../presentation/insurance_presentation.dart';
 import '../view_model/insurance_overview_view_model.dart';
 import '../widget/insurance/insurance_metric_strip.dart';
 import '../widget/insurance/insurance_overview_hero.dart';
 import '../widget/member/insurance_member_strip.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class InsuranceOverviewPage extends ConsumerWidget {
   const InsuranceOverviewPage({super.key});
@@ -67,7 +67,7 @@ class InsuranceOverviewPage extends ConsumerWidget {
                     const AppSectionHeader(title: '家庭保障概况'),
                     const SizedBox(height: AppSpacing.space8),
                     AppSurface(
-                      border: false,
+                      variant: AppSurfaceVariant.filled,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.space8,
@@ -109,7 +109,7 @@ class InsuranceOverviewPage extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.space8),
                     if (state.overview.members.isEmpty)
                       AppSurface(
-                        border: true,
+                        variant: AppSurfaceVariant.outlined,
                         child: AppEmptyState(
                           title: '还没有家庭成员',
                           message: '先添加成员，再为家人记录商业保险和社保信息。',

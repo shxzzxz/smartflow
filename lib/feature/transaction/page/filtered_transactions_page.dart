@@ -7,13 +7,13 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/ledger/ledger_command_api.dart';
 import '../../../design_system/token/motion.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_page_header.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import '../../../widget/business/tag/tag_multi_select_sheet.dart';
 import '../../../widget/business/transaction/transaction_batch_action_bar.dart';
 import '../../../widget/business/transaction/transaction_batch_tag_action_sheet.dart';
 import '../../../widget/business/transaction/transaction_feed.dart';
 import '../view_model/filtered_transactions/filtered_transactions_view_model.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 final _logger = Logger('feature.transaction');
 

@@ -9,11 +9,11 @@ import '../../../core/money/booking_rates.dart';
 import '../widget/advance_booking_rate_input.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_datetime_picker.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_plain_form_row.dart';
-import '../../../design_system/widget/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../../domain/ledger/valobj/ledger_enum.dart';
 import 'package:smartflow/widget/business/finance/money_input.dart';
 import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
@@ -21,7 +21,7 @@ import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/advance_edit_form_presentation.dart';
 import '../view_model/transaction_form/advance/advance_form_view_model.dart';
 import '../../../widget/business/transaction/transaction_allocation_fields.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AdvanceFormPage extends ConsumerWidget {
   const AdvanceFormPage({required this.advanceTransactionId, super.key});

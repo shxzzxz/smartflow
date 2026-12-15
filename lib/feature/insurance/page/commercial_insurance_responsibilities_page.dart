@@ -6,11 +6,11 @@ import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_choice_chip_group.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_list_divider.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/insurance_coverage_field.dart';
 import '../view_model/commercial_insurance_responsibilities_view_model.dart';
@@ -18,7 +18,7 @@ import '../widget/insurance/insurance_category_icon.dart';
 import '../widget/insurance/insurance_coverage_overview_card.dart';
 import '../widget/insurance_coverage_overview_editor.dart';
 import '../widget/insurance_responsibility_editor.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
   const CommercialInsuranceResponsibilitiesPage({
@@ -122,7 +122,7 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.space12),
                         if (visible.isEmpty)
                           AppSurface(
-                            border: true,
+                            variant: AppSurfaceVariant.outlined,
                             child: AppEmptyState(
                               title: '还没有保障责任',
                               message: '新增卡片后填写责任类型和名称，要点可在卡片中补充。',
@@ -363,7 +363,7 @@ class _ResponsibilityCard extends StatelessWidget {
     final styles = context.appTextStyles;
     return AppSurface(
       key: ValueKey('manage-responsibility-${responsibility.id}'),
-      border: true,
+      variant: AppSurfaceVariant.outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

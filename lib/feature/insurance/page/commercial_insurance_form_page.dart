@@ -5,20 +5,20 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_choice_chip_group.dart';
-import '../../../design_system/widget/app_datetime_picker.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_list_divider.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_plain_form_field.dart';
-import '../../../design_system/widget/app_plain_form_row.dart';
-import '../../../design_system/widget/app_plain_text_area_form_row.dart';
+import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_text_area_form_row.dart';
 import '../../../widget/business/finance/money_input.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/insurance_presentation.dart';
 import '../view_model/commercial_insurance_form_view_model.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class CommercialInsuranceFormPage extends ConsumerStatefulWidget {
   const CommercialInsuranceFormPage({

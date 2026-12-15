@@ -5,10 +5,10 @@ import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../widget/business/analytics/analysis_section_card.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/display/app_section_card.dart';
 import '../../../widget/business/analytics/analytics_amount_column.dart';
-import '../../../widget/business/analytics/chart/app_chart_empty_state.dart';
+import 'package:smartflow/design_system/widget/chart/app_chart_empty_state.dart';
 import '../../../widget/business/finance/money_text.dart';
 import '../navigation/statistics_drilldown_routes.dart';
 import '../presentation/statistics_period_presentation.dart';
@@ -17,7 +17,7 @@ import '../view_model/statistics_view_model.dart';
 import '../widget/statistics_category_row.dart';
 import '../widget/statistics_charts.dart';
 import '../widget/statistics_composition_list.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class StatisticsCategoryPage extends ConsumerWidget {
   const StatisticsCategoryPage({
@@ -96,7 +96,7 @@ class StatisticsCategoryPage extends ConsumerWidget {
                   AppSpacing.space24,
                 ),
                 children: [
-                  AnalysisSectionCard(
+                  AppSectionCard(
                     title: '分类构成',
                     child: children.isEmpty
                         ? const AppChartEmptyState(message: '该分类暂无二级分类数据')

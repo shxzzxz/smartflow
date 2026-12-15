@@ -12,11 +12,11 @@ import '../../../design_system/token/list.dart';
 import '../../../design_system/token/progress_indicator.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_plain_form_row.dart';
-import '../../../design_system/widget/app_status_banner.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../../shared/account_profile/account_profile_kind.dart';
 import '../../../widget/business/account/account_picker_sheet.dart';
 import '../../../widget/business/category/category_picker_sheet.dart';
@@ -27,7 +27,7 @@ import '../view_model/import_view_model.dart';
 import '../widget/import_analysis_card.dart';
 import '../widget/import_mapping_item.dart';
 import '../widget/import_source_icon.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class ImportPage extends ConsumerStatefulWidget {
   const ImportPage({super.key});
@@ -807,7 +807,7 @@ class _ImportLandingPageState extends ConsumerState<ImportPage> {
                     if (state.error case final error?) ...[
                       AppStatusBanner(
                         message: error.message,
-                        tone: AppStatusBannerTone.danger,
+                        tone: AppStatusTone.danger,
                         action: IconButton(
                           onPressed: ref
                               .read(importViewModelProvider.notifier)
@@ -1098,7 +1098,7 @@ class _ImportReviewTab extends StatelessWidget {
             if (state.error case final error?) ...[
               AppStatusBanner(
                 message: error.message,
-                tone: AppStatusBannerTone.danger,
+                tone: AppStatusTone.danger,
                 action: IconButton(
                   onPressed: onClearError,
                   icon: const Icon(RemixIcons.close_line),
@@ -1108,7 +1108,7 @@ class _ImportReviewTab extends StatelessWidget {
               const SizedBox(height: AppSpacing.space16),
             ],
             if (source.importHint case final hint?) ...[
-              AppStatusBanner(message: hint, tone: AppStatusBannerTone.info),
+              AppStatusBanner(message: hint, tone: AppStatusTone.info),
               const SizedBox(height: AppSpacing.space16),
             ],
             _ImportFilesSection(
@@ -1451,7 +1451,7 @@ class _FatalIssuesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppSurface(
-      border: true,
+      variant: AppSurfaceVariant.outlined,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.space16),
         child: Column(
@@ -1481,7 +1481,7 @@ class _PlanIssuesCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final hasBlocking = issues.any((issue) => issue.isBlocking);
     return AppSurface(
-      border: true,
+      variant: AppSurfaceVariant.outlined,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.space16),
         child: Column(
@@ -1518,9 +1518,7 @@ class _CommitResultBanner extends StatelessWidget {
           : '已导入 ${batch.importedGroupCount} 个交易组，创建 '
                 '${batch.createdTransactionCount} 条交易，跳过 '
                 '${batch.skippedGroupCount} 个交易组。',
-      tone: batch == null
-          ? AppStatusBannerTone.info
-          : AppStatusBannerTone.success,
+      tone: batch == null ? AppStatusTone.info : AppStatusTone.success,
     );
   }
 }
@@ -2093,7 +2091,7 @@ class _ImportHistoryTab extends StatelessWidget {
           if (state.error case final error?) ...[
             AppStatusBanner(
               message: error.message,
-              tone: AppStatusBannerTone.danger,
+              tone: AppStatusTone.danger,
               action: IconButton(
                 onPressed: onClearError,
                 icon: const Icon(RemixIcons.close_line),

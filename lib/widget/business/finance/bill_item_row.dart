@@ -5,8 +5,8 @@ import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/list.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/app_status_badge.dart';
-import 'package:smartflow/design_system/widget/app_supporting_items.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
 
 import 'money_text.dart';
 

@@ -13,16 +13,16 @@ import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_datetime_picker.dart';
-import '../../../design_system/widget/app_form_field.dart';
-import '../../../design_system/widget/app_grouped_choice_grid.dart';
-import '../../../design_system/widget/app_list_divider.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_sliding_segmented_control.dart';
-import '../../../design_system/widget/app_submit_button.dart';
-import '../../../design_system/widget/app_surface.dart';
-import '../../../design_system/widget/app_status_banner.dart';
-import '../../../design_system/widget/app_tab_swipe_region.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/form/app_form_field.dart';
+import 'package:smartflow/design_system/widget/selection/app_grouped_choice_grid.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import 'package:smartflow/widget/business/icon/business_icon.dart';
 import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
 import 'package:smartflow/widget/business/category/category_grid_picker.dart';
@@ -45,7 +45,7 @@ import '../presentation/transaction_form_presentation.dart';
 import '../presentation/transaction_form_prefill.dart';
 import '../view_model/transaction_form/transaction_form_view_model.dart';
 import '../../../widget/business/transaction/transaction_allocation_fields.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 part 'transaction_form_chrome.dart';
 part 'transaction_form_entry_sections.dart';
@@ -292,7 +292,7 @@ class _TransactionFormContentState
                       if (widget.prefill?.reviewMessage.isNotEmpty == true) ...[
                         AppStatusBanner(
                           message: widget.prefill!.reviewMessage,
-                          tone: AppStatusBannerTone.info,
+                          tone: AppStatusTone.info,
                         ),
                         const SizedBox(height: AppSpacing.space12),
                       ],

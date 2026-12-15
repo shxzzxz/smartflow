@@ -6,7 +6,7 @@ import '../../../core/money/money_formatter.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../../feature/shared/presentation/transaction_list_presentation.dart';
 import '../../../widget/business/finance/adaptive_money_text.dart';
 import '../../../widget/business/finance/finance_tone.dart';

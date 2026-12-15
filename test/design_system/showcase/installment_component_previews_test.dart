@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartflow/design_system/showcase/installment_component_previews.dart';
+import 'package:smartflow/design_system/showcase/example/feature/credit/installment_component_previews.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 
 void main() {

@@ -10,9 +10,9 @@ import '../presentation/investment_quote_description.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/motion.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_list_section.dart';
-import '../../../design_system/widget/app_section_header.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
+import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
 import '../../../widget/business/finance/adaptive_money_text.dart';
 import '../presentation/investment_labels.dart';
 

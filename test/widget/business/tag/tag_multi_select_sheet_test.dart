@@ -7,7 +7,7 @@ import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
 import 'package:smartflow/core/id/id_generator.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/widget/business/tag/tag_multi_select_sheet.dart';
 
 import '../../../helper/fake_transaction_tag_repository.dart';

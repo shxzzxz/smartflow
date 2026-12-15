@@ -4,7 +4,7 @@ import '../../../application/ledger/ledger_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../icon/business_icon.dart';
 
 Future<Set<String>?> showAccountMultiSelectSheet({

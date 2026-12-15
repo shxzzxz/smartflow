@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../application/shared/log_retention_store.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import '../view_model/log_viewer_view_model.dart';
 
 Future<void> showLogRetentionSettingsSheet({required BuildContext context}) {

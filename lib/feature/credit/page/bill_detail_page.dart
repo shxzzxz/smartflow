@@ -7,19 +7,19 @@ import '../../../application/credit/credit_query_api.dart';
 import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_surface.dart';
-import '../../../design_system/widget/app_swipe_action.dart';
-import '../../../design_system/widget/app_detail_summary_card.dart';
-import '../../../design_system/widget/app_inline_action_button.dart';
-import '../../../design_system/widget/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
+import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import '../../../widget/business/finance/bill_item_row.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/bill_item_presentation.dart';
 import '../presentation/bill_repayment_presentation.dart';
 import '../presentation/bill_status_presentation.dart';
 import '../view_model/bill_detail_view_model.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class BillDetailPage extends ConsumerWidget {
   const BillDetailPage({required this.billId, super.key});

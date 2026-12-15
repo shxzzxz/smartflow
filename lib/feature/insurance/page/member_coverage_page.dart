@@ -6,14 +6,14 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_choice_chip_group.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_list_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_scaffold.dart';
-import '../../../design_system/widget/app_sliding_segmented_control.dart';
-import '../../../design_system/widget/app_surface.dart';
-import '../../../design_system/widget/app_tab_swipe_region.dart';
+import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import '../presentation/insurance_presentation.dart';
 import '../view_model/member_coverage_view_model.dart';
 import '../widget/insurance/insurance_category_icon.dart';
@@ -144,7 +144,7 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
         InsuranceMemberHeader(overview: overview),
         const SizedBox(height: AppSpacing.space12),
         AppSurface(
-          border: true,
+          variant: AppSurfaceVariant.outlined,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.space16),
             child: InsuranceMetricStrip(
@@ -200,7 +200,7 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
         const SizedBox(height: AppSpacing.space12),
         if (rows.isEmpty)
           AppSurface(
-            border: true,
+            variant: AppSurfaceVariant.outlined,
             child: AppEmptyState(
               title: emptyMessage,
               layout: AppEmptyStateLayout.inline,

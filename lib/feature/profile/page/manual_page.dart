@@ -4,15 +4,15 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_list_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_section_header.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../data/manual_catalog.dart';
 import '../model/manual_article.dart';
 import '../widget/manual_widgets.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class ManualPage extends StatefulWidget {
   const ManualPage({super.key});
@@ -138,7 +138,7 @@ class _ManualEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppSurface(
-      border: true,
+      variant: AppSurfaceVariant.outlined,
       child: AppEmptyState(
         icon: const Icon(RemixIcons.search_eye_line, size: 32),
         title: '没有找到相关内容',

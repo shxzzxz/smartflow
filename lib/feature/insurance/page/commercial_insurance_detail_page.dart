@@ -8,20 +8,20 @@ import '../../../application/insurance/insurance_command_api.dart'
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_detail_summary_card.dart';
-import '../../../design_system/widget/app_inline_action_button.dart';
-import '../../../design_system/widget/app_list_divider.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_popup_menu_button.dart';
-import '../../../design_system/widget/app_status_badge.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/insurance_presentation.dart';
 import '../view_model/commercial_insurance_detail_view_model.dart';
 import '../widget/insurance/insurance_coverage_overview_card.dart';
 import '../widget/insurance_premium_plan_editor.dart';
 import '../../../app/ledger_configuration_provider.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class CommercialInsuranceDetailPage extends ConsumerWidget {
   const CommercialInsuranceDetailPage({required this.insuranceId, super.key});
@@ -388,7 +388,7 @@ class _AttachmentSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSurface(
       key: const ValueKey('commercial-attachments'),
-      border: true,
+      variant: AppSurfaceVariant.outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../application/intake/intake_recognition_api.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/capture_review_view_model.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class CaptureReviewPage extends ConsumerStatefulWidget {
   const CaptureReviewPage({this.shareId, super.key});
@@ -107,13 +107,13 @@ class _CaptureReviewPageState extends ConsumerState<CaptureReviewPage> {
                         if (state.error case final error?)
                           AppStatusBanner(
                             message: error.message,
-                            tone: AppStatusBannerTone.warning,
+                            tone: AppStatusTone.warning,
                           )
                         else if (state.review case final review?
                             when review.reviewMessage.isNotEmpty)
                           AppStatusBanner(
                             message: review.reviewMessage,
-                            tone: AppStatusBannerTone.warning,
+                            tone: AppStatusTone.warning,
                           )
                         else
                           const Text('选择单笔支付或收款截图。'),

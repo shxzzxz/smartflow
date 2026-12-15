@@ -6,14 +6,14 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../data/manual_catalog.dart';
 import '../model/manual_article.dart';
 import '../widget/manual_markdown.dart';
 import '../widget/manual_sheets.dart';
 import '../widget/manual_widgets.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 final _logger = Logger('feature.profile.manual');
 

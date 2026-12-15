@@ -5,14 +5,14 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_choice_chip_group.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_list_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
+import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import '../presentation/insurance_presentation.dart';
 import '../view_model/commercial_insurance_list_view_model.dart';
 import '../widget/insurance/insurance_policy_tile.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class CommercialInsuranceListPage extends ConsumerStatefulWidget {
   const CommercialInsuranceListPage({super.key});

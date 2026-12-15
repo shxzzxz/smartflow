@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import '../../../core/money/money.dart';
 import '../../../core/money/money_formatter.dart';
-import '../../../design_system/widget/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import '../../../domain/insurance/valobj/coverage_term.dart';
 import '../../../domain/insurance/valobj/insurance_enums.dart';
 import '../../../domain/insurance/valobj/premium_plan.dart';

@@ -10,18 +10,18 @@ import '../../../core/money/money.dart';
 import '../../../design_system/theme/app_appearance_values.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_list_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_section_header.dart';
-import '../../../design_system/widget/app_settings_row.dart';
-import '../../../design_system/widget/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
+import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import '../../shared/presentation/pull_to_create_sensitivity_options.dart';
 import '../../shared/presentation/transaction_list_display_mode_options.dart';
 import '../../shared/view_model/app_settings_view_model.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../widget/settings_color_row.dart';
 import '../../../widget/business/finance/money_text.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});

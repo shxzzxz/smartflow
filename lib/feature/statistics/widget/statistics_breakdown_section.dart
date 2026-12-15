@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_sliding_segmented_control.dart';
-import '../../../widget/business/analytics/analysis_chart_card.dart';
+import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
 import '../../../widget/business/analytics/analytics_amount_column.dart';
-import '../../../widget/business/analytics/chart/app_chart_empty_state.dart';
+import 'package:smartflow/design_system/widget/chart/app_chart_empty_state.dart';
 import '../../../widget/business/finance/money_text.dart';
 import '../navigation/statistics_drilldown_routes.dart';
 import '../presentation/statistics_period_presentation.dart';
@@ -155,7 +155,7 @@ class _BreakdownAnalysisCard extends StatelessWidget {
           ),
       ],
     );
-    return AnalysisChartCard(
+    return AppChartCard(
       title: title,
       trailing: controls,
       chart: Column(

@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../core/money/money.dart';
-import '../../../design_system/widget/app_plain_form_field.dart';
-import '../../../design_system/widget/app_plain_text_area_form_row.dart';
-import '../../../design_system/widget/app_select.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_text_area_form_row.dart';
+import 'package:smartflow/design_system/widget/menu/app_select.dart';
 import '../../../widget/business/finance/money_input.dart';
 import '../presentation/insurance_presentation.dart';
 

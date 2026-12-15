@@ -9,18 +9,19 @@ import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_bottom_navigation_layout_scope.dart';
-import '../../../design_system/widget/app_month_picker.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_popup_menu_button.dart';
-import '../../../design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
+import 'package:smartflow/design_system/widget/picker/app_month_picker.dart';
+import 'package:smartflow/design_system/widget/navigation/app_month_selector.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/widget/business/finance/finance_tone_color.dart';
 import 'package:smartflow/widget/business/transaction/transaction_feed.dart';
 import '../../shared/view_model/app_settings_view_model.dart';
 import '../presentation/calendar_heat_metric_options.dart';
 import '../presentation/calendar_month_presentation.dart';
 import '../view_model/calendar_view_model.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class CalendarPage extends ConsumerStatefulWidget {
   const CalendarPage({super.key});
@@ -323,7 +324,7 @@ class _DueBillItemsPrompt extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AppSurface(
-      border: true,
+      variant: AppSurfaceVariant.outlined,
       child: InkWell(
         onTap: onPressed,
         child: Padding(

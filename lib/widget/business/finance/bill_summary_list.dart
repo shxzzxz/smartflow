@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/design_system/widget/app_empty_state.dart';
-import 'package:smartflow/design_system/widget/app_list_section.dart';
-import 'package:smartflow/design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 
 import 'finance_summary_row.dart';
 

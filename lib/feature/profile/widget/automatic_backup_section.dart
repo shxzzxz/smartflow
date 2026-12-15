@@ -4,10 +4,10 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/data_management/backup/automatic_backup_models.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_plain_form_field.dart';
-import '../../../design_system/widget/app_settings_row.dart';
-import '../../../design_system/widget/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import '../presentation/backup_presentation.dart';
 import '../view_model/backup_view_model.dart';
 import 'automatic_backup_records_sheet.dart';
@@ -111,8 +111,8 @@ class AutomaticBackupSection extends ConsumerWidget {
           AppStatusBanner(
             message: failureMessage,
             tone: failureCode == AutomaticBackupErrorCode.cleanupFailed.code
-                ? AppStatusBannerTone.warning
-                : AppStatusBannerTone.danger,
+                ? AppStatusTone.warning
+                : AppStatusTone.danger,
           ),
         ],
       ],

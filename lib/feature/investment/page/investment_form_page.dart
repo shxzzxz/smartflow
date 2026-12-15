@@ -8,14 +8,14 @@ import '../../../core/time/date_label.dart';
 import '../presentation/investment_trade_input.dart';
 import '../presentation/investment_form_validation.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_datetime_picker.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_plain_form_field.dart';
-import '../../../design_system/widget/app_plain_form_row.dart';
-import '../../../design_system/widget/app_select.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_scaffold.dart';
-import '../../../design_system/widget/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
+import 'package:smartflow/design_system/widget/menu/app_select.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import '../../../widget/business/account/account_picker_sheet.dart';
 import '../../../widget/business/finance/money_input.dart';
 import '../../../widget/business/form/plain_transaction_fields.dart';
@@ -48,7 +48,7 @@ class InvestmentFormPage extends ConsumerWidget {
                     ? const CircularProgressIndicator()
                     : AppStatusBanner(
                         message: state.error ?? '投资表单加载失败。',
-                        tone: AppStatusBannerTone.danger,
+                        tone: AppStatusTone.danger,
                       ),
               ),
             ),
@@ -237,14 +237,14 @@ class _InvestmentFormContentState
                           if (state.readOnly) ...[
                             const AppStatusBanner(
                               message: '归档持仓只读，请先恢复后再更正。',
-                              tone: AppStatusBannerTone.warning,
+                              tone: AppStatusTone.warning,
                             ),
                             const SizedBox(height: AppSpacing.space16),
                           ],
                           if (state.error case final error?) ...[
                             AppStatusBanner(
                               message: error,
-                              tone: AppStatusBannerTone.danger,
+                              tone: AppStatusTone.danger,
                             ),
                             const SizedBox(height: AppSpacing.space16),
                           ],
@@ -533,7 +533,7 @@ class _InvestmentFormContentState
                                         ),
                                         AppStatusBanner(
                                           message: _tradePreview(activityKind),
-                                          tone: AppStatusBannerTone.info,
+                                          tone: AppStatusTone.info,
                                         ),
                                       ],
                                       if ([

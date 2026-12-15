@@ -6,19 +6,19 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_choice_chip_group.dart';
-import '../../../design_system/widget/app_empty_state.dart';
-import '../../../design_system/widget/app_form_section.dart';
-import '../../../design_system/widget/app_page_header.dart';
-import '../../../design_system/widget/app_plain_form_field.dart';
-import '../../../design_system/widget/app_region_picker.dart';
-import '../../../design_system/widget/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/widget/picker/app_region_picker.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/presentation/china_region_data.dart';
 import '../view_model/social_insurance_form_view_model.dart';
 import '../widget/insured_person_picker_sheet.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class SocialInsuranceFormPage extends ConsumerWidget {
   const SocialInsuranceFormPage({

@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_page_header.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import '../presentation/account_credit_summary_presentation.dart';
 import '../view_model/account_installments_view_model.dart';
 import '../widget/account_credit_summary_list.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AccountInstallmentsPage extends ConsumerWidget {
   const AccountInstallmentsPage({required this.accountId, super.key});

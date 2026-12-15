@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../feature/credit/page/installment_operations_page.dart';
 import '../feature/credit/page/installment_products_page.dart';
 import '../feature/credit/page/installment_product_edit_page.dart';
@@ -369,10 +370,11 @@ final appRouter = GoRouter(
       path: '/profile/import-history',
       builder: (context, state) => const ImportHistoryPage(),
     ),
-    GoRoute(
-      path: '/dev/design-system',
-      builder: (context, state) => const DesignSystemShowcasePage(),
-    ),
+    if (kDebugMode)
+      GoRoute(
+        path: '/dev/design-system',
+        builder: (context, state) => const DesignSystemShowcasePage(),
+      ),
     GoRoute(
       path: '/dev/logs',
       builder: (context, state) => const LogViewerPage(),

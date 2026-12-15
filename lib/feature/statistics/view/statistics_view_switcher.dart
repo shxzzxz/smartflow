@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../design_system/widget/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import '../view_model/statistics_view_model.dart';
 
 /// 统计页头中间的受控 Tab，跟随顶部外观并表达页面级视图切换。

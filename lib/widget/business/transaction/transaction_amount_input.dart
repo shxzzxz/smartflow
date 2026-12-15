@@ -6,8 +6,8 @@ import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/token/form.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/app_form_field.dart';
-import 'package:smartflow/design_system/widget/app_surface.dart';
+import 'package:smartflow/design_system/widget/form/app_form_field.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/widget/business/finance/money_input.dart';
 import 'package:smartflow/widget/business/finance/money_text.dart';
 

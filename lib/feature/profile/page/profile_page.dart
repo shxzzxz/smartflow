@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,11 +10,11 @@ import 'package:go_router/go_router.dart';
 import '../../../core/update/app_version_info.dart';
 import '../../../core/update/app_version_reader.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_bottom_navigation_layout_scope.dart';
-import '../../../design_system/widget/app_page_header.dart';
+import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import '../presentation/profile_menu.dart';
 import '../widget/profile_group_card.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 final _logger = Logger('feature.profile');
 
@@ -233,11 +234,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         title: '开发工具',
         layout: ProfileGroupLayout.list,
         entries: [
-          ProfileMenuEntry(
-            title: '组件示例',
-            iconKey: 'components',
-            onTap: () => context.push('/dev/design-system'),
-          ),
+          if (kDebugMode)
+            ProfileMenuEntry(
+              title: '组件示例',
+              iconKey: 'components',
+              onTap: () => context.push('/dev/design-system'),
+            ),
           ProfileMenuEntry(
             title: '日志',
             iconKey: 'logs',

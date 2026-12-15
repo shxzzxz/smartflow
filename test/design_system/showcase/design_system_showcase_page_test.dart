@@ -3,26 +3,27 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/showcase/design_system_showcase_page.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/app_empty_state.dart';
-import 'package:smartflow/design_system/widget/app_form_section.dart';
-import 'package:smartflow/design_system/widget/app_grouped_choice_grid.dart';
-import 'package:smartflow/design_system/widget/app_inline_action_button.dart';
-import 'package:smartflow/design_system/widget/app_list_divider.dart';
-import 'package:smartflow/design_system/widget/app_list_section.dart';
-import 'package:smartflow/design_system/widget/app_page_header.dart';
-import 'package:smartflow/design_system/widget/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/app_sliding_segmented_control.dart';
-import 'package:smartflow/design_system/widget/app_status_badge.dart';
-import 'package:smartflow/design_system/widget/app_status_banner.dart';
-import 'package:smartflow/design_system/widget/app_supporting_items.dart';
-import 'package:smartflow/design_system/widget/app_submit_button.dart';
-import 'package:smartflow/design_system/widget/app_surface.dart';
-import 'package:smartflow/design_system/widget/app_swipe_action.dart';
+import 'package:smartflow/design_system/showcase/catalog/showcase_catalog.dart';
+import 'package:smartflow/design_system/showcase/page/showcase_detail_page.dart';
+import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
+import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
+import 'package:smartflow/design_system/widget/form/app_form_section.dart';
+import 'package:smartflow/design_system/widget/selection/app_grouped_choice_grid.dart';
+import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
+import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
+import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/widget/business/finance/adaptive_money_text.dart';
 import 'package:smartflow/widget/business/finance/cashflow_summary_card.dart';
 import 'package:smartflow/widget/business/finance/money_input.dart';
-import 'package:smartflow/widget/business/finance/money_text.dart';
 import 'package:smartflow/widget/business/icon/business_icon.dart';
 import 'package:smartflow/widget/business/icon/icon_catalog_picker.dart';
 import 'package:smartflow/widget/business/icon/icon_choice_grid.dart';
@@ -30,19 +31,6 @@ import 'package:smartflow/widget/business/transaction/transaction_amount_input.d
 import 'package:smartflow/widget/business/transaction/transaction_progress_badges.dart';
 import 'package:smartflow/widget/business/transaction/empty_transaction_card.dart';
 import 'package:smartflow/widget/business/transaction/transaction_row.dart';
-
-const _showcaseCategoryLabels = [
-  '设计基础',
-  '基础控件',
-  '表单与输入',
-  '选择器与弹层',
-  '反馈与状态',
-  '布局与容器',
-  '数据展示',
-  '财务表达',
-  '业务图标',
-  '交易与列表',
-];
 
 // Component suites cover states and layout; this suite covers showcase
 // navigation, search, preview registration, and example callbacks.
@@ -79,6 +67,28 @@ void main() {
     );
   }
 
+  Future<void> searchAndOpen(WidgetTester tester, String query) async {
+    if (find.byType(ShowcaseDetailPage).evaluate().isNotEmpty) {
+      Navigator.of(tester.element(find.byType(ShowcaseDetailPage))).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+    }
+    await tester.enterText(find.byType(SearchBar), query);
+    await tester.pump();
+    final example = showcaseExamples.firstWhere(
+      (example) => example.matches(query),
+    );
+    final entry = find.byKey(ValueKey('showcase-entry-${example.id}'));
+    await tester.ensureVisible(entry);
+    await tester.pump();
+    await tester.tap(entry);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+  }
+
   testWidgets('supports dark mode and large text across component categories', (
     tester,
   ) async {
@@ -89,30 +99,25 @@ void main() {
       themeMode: ThemeMode.dark,
     );
 
-    final tabBar = find.byType(TabBar);
-    final categoryController = tester.widget<TabBar>(tabBar).controller!;
-    for (final category in _showcaseCategoryLabels) {
-      final categoryTab = find.text(category);
-      for (var attempt = 0; attempt < 10; attempt++) {
-        if (categoryTab.hitTestable().evaluate().isNotEmpty) break;
-        await tester.drag(tabBar, const Offset(-80, 0));
-        await tester.pump(const Duration(milliseconds: 200));
-      }
-      expect(categoryTab.hitTestable(), findsOneWidget, reason: category);
-      await tester.tap(categoryTab.hitTestable());
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(
-        categoryController.index,
-        _showcaseCategoryLabels.indexOf(category),
-        reason: category,
+    for (final category in showcaseCategoryEntries) {
+      final entry = find.byKey(ValueKey('showcase-category-${category.id}'));
+      await tester.scrollUntilVisible(
+        entry,
+        150,
+        scrollable: find.byType(Scrollable).last,
       );
-      if (category == '基础控件') {
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(find.text(category.title), findsOneWidget, reason: category.id);
+      if (category.id == 'actions') {
         expect(
           find.text('FilledButton / OutlinedButton / TextButton'),
           findsOneWidget,
         );
       }
-      expect(tester.takeException(), isNull, reason: category);
+      expect(tester.takeException(), isNull, reason: category.id);
+      await tester.tap(find.byTooltip('返回').first);
+      await tester.pumpAndSettle();
     }
 
     expect(
@@ -123,26 +128,43 @@ void main() {
     );
   });
 
-  testWidgets('shows mobile categories and switches the visible examples', (
+  testWidgets('browses categories before opening their component list', (
     tester,
   ) async {
     await pumpShowcase(tester);
 
-    expect(find.text('组件示例'), findsOneWidget);
+    expect(find.text('组件'), findsOneWidget);
     expect(find.text('搜索组件'), findsOneWidget);
-    expect(find.byType(TabBar), findsOneWidget);
-    expect(find.byType(ChoiceChip), findsNothing);
-    for (final category in _showcaseCategoryLabels) {
-      expect(find.text(category), findsOneWidget);
-    }
+    expect(find.byType(TabBar), findsNothing);
+    expect(find.byKey(const ValueKey('showcase-entry-surface')), findsNothing);
 
-    final financeCategory = find.text('财务表达');
-    await tester.ensureVisible(financeCategory);
+    final financeCategory = find.byKey(
+      const ValueKey('showcase-category-finance'),
+    );
+    await tester.scrollUntilVisible(
+      financeCategory,
+      150,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(financeCategory);
     await tester.pumpAndSettle();
 
     expect(find.text('金额文本'), findsOneWidget);
     expect(find.text('色彩语义'), findsNothing);
+    expect(find.text('搜索金额与财务信息'), findsOneWidget);
+
+    await tester.enterText(find.byType(SearchBar), 'AppSurface');
+    await tester.pump();
+    expect(find.text('未找到匹配组件'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('返回').first);
+    await tester.pumpAndSettle();
+    expect(find.text('搜索组件'), findsOneWidget);
+    expect(
+      tester.widget<SearchBar>(find.byType(SearchBar)).controller!.text,
+      '',
+    );
   });
 
   testWidgets('finds component families and replaces the previous search', (
@@ -163,7 +185,7 @@ void main() {
       'AppSpacing': ('间距', null, null),
       'AppRadius': ('圆角', null, null),
       'TransactionRow': ('交易行', TransactionRow, EmptyTransactionCard),
-      'EmptyTransactionCard': ('空状态', EmptyTransactionCard, TransactionRow),
+      'EmptyTransactionCard': ('交易 Feed', EmptyTransactionCard, null),
       'AppEmptyState': ('空状态面板', AppEmptyState, null),
       'AppPlainTextFormRow': ('文本输入行', AppPlainTextFormRow, AppSubmitButton),
       'MoneyPlainFormRow': ('金额输入行', MoneyPlainFormRow, null),
@@ -171,8 +193,8 @@ void main() {
       'BusinessIconBubble': ('图标展示', BusinessIcon, IconChoiceGrid),
       'IconChoiceGrid': ('图标选择网格', IconChoiceGrid, null),
       'IconCatalogPicker': ('图标目录选择', IconCatalogPicker, null),
-      'SummaryMoneyText': ('自适应金额文本', SummaryMoneyText, MoneyText),
-      'ComparedMoneyText': ('自适应金额文本', ComparedMoneyText, MoneyText),
+      'SummaryMoneyText': ('金额文本', SummaryMoneyText, null),
+      'ComparedMoneyText': ('金额文本', ComparedMoneyText, null),
       'CashflowSummaryCard': ('现金流汇总卡', CashflowSummaryCard, null),
       'AppSlidingSegmentedControl': (
         '分段控件',
@@ -196,6 +218,17 @@ void main() {
       await tester.pump();
 
       final (title, componentType, excludedType) = entry.value;
+      final example = showcaseExamples.firstWhere(
+        (example) => example.title == title,
+      );
+      final catalogEntry = find.byKey(ValueKey('showcase-entry-${example.id}'));
+      await tester.ensureVisible(catalogEntry);
+      await tester.pump();
+      await tester.tap(catalogEntry);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
       expect(find.text(title), findsOneWidget, reason: entry.key);
       if (componentType != null) {
         expect(find.byType(componentType), findsWidgets, reason: entry.key);
@@ -208,6 +241,10 @@ void main() {
       }
       expect(tester.takeException(), isNull, reason: entry.key);
       previousTitle = title;
+      Navigator.of(tester.element(find.byType(ShowcaseDetailPage))).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
     }
   });
 
@@ -227,14 +264,57 @@ void main() {
     await tester.pump();
 
     expect(find.byTooltip('清除搜索'), findsNothing);
-    expect(find.text('色彩语义'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('showcase-category-display')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('showcase-entry-colorSemantics')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('separates generic tree selection from category customization', (
+    tester,
+  ) async {
+    await pumpShowcase(tester);
+    await searchAndOpen(tester, '树形选择');
+    expect(find.text('文档'), findsWidgets);
+    expect(find.text('餐饮'), findsNothing);
+    await searchAndOpen(tester, '分类树选择');
+    expect(find.text('餐饮'), findsOneWidget);
+    expect(find.text('文档'), findsNothing);
+    await tester.tap(find.text('午餐'));
+    await tester.pump();
+    expect(
+      tester
+          .widget<ListTile>(
+            find.ancestor(of: find.text('午餐'), matching: find.byType(ListTile)),
+          )
+          .selected,
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('previews confirmation dialogs and returns their result', (
+    tester,
+  ) async {
+    await pumpShowcase(tester);
+    await searchAndOpen(tester, '确认对话框');
+    await tester.tap(find.text('打开示例'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('确认'));
+    await tester.pumpAndSettle();
+    expect(find.text('结果：已确认'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('opens the cascade multi-select example', (tester) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'AppCascadeMultiSelect');
-    await tester.pumpAndSettle();
+    await searchAndOpen(tester, 'AppCascadeMultiSelect');
     expect(find.text('级联多选'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(OutlinedButton, '打开'));
@@ -258,8 +338,7 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'AppDatePicker');
-    await tester.pumpAndSettle();
+    await searchAndOpen(tester, 'AppDatePicker');
     expect(find.text('日期选择器'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, '选择日期'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, '选择时间'), findsNothing);
@@ -276,8 +355,7 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'AccountPlainFormRow');
-    await tester.pump();
+    await searchAndOpen(tester, 'AccountPlainFormRow');
 
     expect(find.text('业务字段行'), findsOneWidget);
     expect(find.text('现金账户'), findsOneWidget);
@@ -305,8 +383,7 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'AppGroupedChoiceGrid');
-    await tester.pumpAndSettle();
+    await searchAndOpen(tester, 'AppGroupedChoiceGrid');
 
     expect(find.text('分组选择网格'), findsOneWidget);
     expect(
@@ -332,8 +409,7 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'CategoryGridPicker');
-    await tester.pumpAndSettle();
+    await searchAndOpen(tester, 'CategoryGridPicker');
 
     expect(find.text('分类网格选择'), findsOneWidget);
     expect(find.text('早餐'), findsOneWidget);
@@ -351,8 +427,7 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'CategoryPickerSheet');
-    await tester.pumpAndSettle();
+    await searchAndOpen(tester, 'CategoryPickerSheet');
 
     expect(find.text('分类分级单选'), findsOneWidget);
     expect(find.text('午餐'), findsOneWidget);
@@ -370,8 +445,7 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'TransactionProgressBadges');
-    await tester.pump();
+    await searchAndOpen(tester, 'TransactionProgressBadges');
 
     expect(find.text('交易进度徽章'), findsOneWidget);
     expect(find.byType(TransactionProgressBadges), findsNWidgets(2));
@@ -383,8 +457,7 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'TransactionDayCard');
-    await tester.pump();
+    await searchAndOpen(tester, 'TransactionDayCard');
 
     expect(find.text('交易日卡片'), findsOneWidget);
     expect(find.text('5月20日'), findsOneWidget);
@@ -404,11 +477,16 @@ void main() {
     (tester) async {
       await pumpShowcase(tester);
 
-      await tester.enterText(find.byType(SearchBar), 'AppInlineActionButton');
-      await tester.pumpAndSettle();
+      await searchAndOpen(tester, 'AppInlineActionButton');
 
       expect(find.text('行内操作按钮'), findsOneWidget);
-      expect(find.byType(AppInlineActionButton), findsNWidgets(2));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('showcase-fixed-inlineActionButton')),
+          matching: find.byType(AppInlineActionButton),
+        ),
+        findsNWidgets(2),
+      );
 
       await tester.tap(find.text('刷新'));
       await tester.pump();
@@ -422,8 +500,7 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'AppSettingsSelectRow');
-    await tester.pumpAndSettle();
+    await searchAndOpen(tester, 'AppSettingsSelectRow');
 
     expect(find.text('设置行'), findsOneWidget);
     expect(find.text('显示余额'), findsOneWidget);
@@ -438,13 +515,24 @@ void main() {
   testWidgets('shows submit button states with generic labels', (tester) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'AppSubmitButton');
-    await tester.pump();
+    await searchAndOpen(tester, 'AppSubmitButton');
 
     expect(find.text('提交按钮'), findsOneWidget);
-    expect(find.byType(AppSubmitButton), findsNWidgets(4));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('showcase-fixed-submitButton')),
+        matching: find.byType(AppSubmitButton),
+      ),
+      findsNWidgets(4),
+    );
     expect(find.text('默认状态'), findsOneWidget);
-    expect(find.text('危险操作'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('showcase-fixed-submitButton')),
+        matching: find.text('危险操作'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('加载状态'), findsOneWidget);
     expect(find.text('禁用状态'), findsOneWidget);
     expect(find.text('主要按钮'), findsOneWidget);
@@ -462,24 +550,27 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await tester.enterText(find.byType(SearchBar), 'AppSwipeAction');
-    await tester.pump();
+    await searchAndOpen(tester, 'AppSwipeAction');
 
     expect(find.text('滑动操作'), findsOneWidget);
     expect(find.byType(AppSwipeAction), findsOneWidget);
     expect(find.widgetWithText(FilledButton, '显示成功提示'), findsNothing);
 
-    await tester.enterText(find.byType(SearchBar), 'AppStatusBanner');
-    await tester.pump();
+    await searchAndOpen(tester, 'AppStatusBanner');
 
     expect(find.text('状态提示'), findsOneWidget);
-    expect(find.byType(AppStatusBanner), findsNWidgets(4));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('showcase-fixed-statusFeedback')),
+        matching: find.byType(AppStatusBanner),
+      ),
+      findsNWidgets(4),
+    );
     expect(find.text('操作成功的提示文案'), findsOneWidget);
     expect(find.text('操作失败的提示文案'), findsOneWidget);
     expect(find.byType(AppSwipeAction), findsNothing);
 
-    await tester.enterText(find.byType(SearchBar), 'SnackBar');
-    await tester.pump();
+    await searchAndOpen(tester, 'SnackBar');
 
     expect(find.text('消息提示'), findsOneWidget);
     expect(find.byType(AppSwipeAction), findsNothing);

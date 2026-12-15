@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/widget/app_month_picker.dart';
-import '../../../design_system/widget/app_page_header.dart';
+import 'package:smartflow/design_system/widget/picker/app_month_picker.dart';
+import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/account_bills_view_model.dart';
 import '../widget/account_bill_list.dart';
-import '../../../design_system/widget/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AccountBillsPage extends ConsumerWidget {
   const AccountBillsPage({required this.accountId, super.key});

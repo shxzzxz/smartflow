@@ -1,5 +1,5 @@
 import '../../../application/credit/credit_query_api.dart';
-import '../../../design_system/widget/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 
 String billStatusLabel(BillStatus status) {
   return switch (status) {

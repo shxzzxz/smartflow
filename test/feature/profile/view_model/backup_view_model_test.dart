@@ -22,7 +22,7 @@ import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/feature/profile/view_model/backup_view_model.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/app_settings_row.dart';
+import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
 import 'package:smartflow/feature/profile/page/backup_page.dart';
 
 void main() {
