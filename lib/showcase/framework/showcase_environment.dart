@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smartflow/application/shared/app_appearance_settings.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
@@ -19,19 +20,19 @@ class ShowcaseEnvironment {
   final Color? primaryColor;
   final double? textScale;
 
-  ThemeData resolveTheme(ThemeData inherited) {
+  ThemeData resolveTheme(ThemeData inherited, AppAppearanceSettings settings) {
     if (mode == ThemeMode.system && primaryColor == null) return inherited;
     final brightness = switch (mode) {
       ThemeMode.system => inherited.brightness,
       ThemeMode.light => Brightness.light,
       ThemeMode.dark => Brightness.dark,
     };
-    final appearance = AppAppearanceSettings(
+    final appearance = settings.copyWith(
       primaryColor: (primaryColor ?? inherited.colorScheme.primary).toARGB32(),
     );
     return brightness == Brightness.dark
-        ? AppTheme.dark(appearance: appearance)
-        : AppTheme.light(appearance: appearance);
+        ? SmartFlowTheme.dark(appearance: appearance)
+        : SmartFlowTheme.light(appearance: appearance);
   }
 
   MediaQueryData resolveMedia(MediaQueryData inherited) => textScale == null
@@ -44,12 +45,14 @@ class ShowcaseEnvironmentControls extends StatefulWidget {
     required this.environment,
     required this.onChanged,
     required this.appTheme,
+    required this.appearance,
     required this.appMedia,
     super.key,
   });
   final ShowcaseEnvironment environment;
   final ValueChanged<ShowcaseEnvironment> onChanged;
   final ThemeData appTheme;
+  final AppAppearanceSettings appearance;
   final MediaQueryData appMedia;
   @override
   State<ShowcaseEnvironmentControls> createState() =>
@@ -66,15 +69,15 @@ class _ShowcaseEnvironmentControlsState
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppTheme.light().extension<AppThemeExtension>()!;
+    final colors = AppThemeExtension.light();
     final colorOptions = <String, Color?>{
       '跟随应用': null,
       '蓝色': colors.info,
       '绿色': colors.success,
-      '紫色': colors.equity,
+      '紫色': FinanceTheme.light().equity,
     };
     return Theme(
-      data: _environment.resolveTheme(widget.appTheme),
+      data: _environment.resolveTheme(widget.appTheme, widget.appearance),
       child: ShowcaseMediaQuery(
         data: _environment.resolveMedia(widget.appMedia),
         child: SafeArea(

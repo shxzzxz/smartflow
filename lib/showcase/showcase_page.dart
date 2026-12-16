@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/application/shared/app_appearance_settings.dart';
 
 import 'framework/showcase_environment.dart';
 import 'page/showcase_catalog_page.dart';
 
 /// 应用内的组件目录，主题及参数覆盖不写入用户设置。
 class ShowcasePage extends StatefulWidget {
-  const ShowcasePage({super.key});
+  const ShowcasePage({
+    this.appearance = const AppAppearanceSettings(),
+    super.key,
+  });
+
+  final AppAppearanceSettings appearance;
 
   @override
   State<ShowcasePage> createState() => _ShowcasePageState();
@@ -24,6 +30,7 @@ class _ShowcasePageState extends State<ShowcasePage> {
       builder: (_) => ShowcaseEnvironmentControls(
         environment: _environment,
         appTheme: Theme.of(this.context),
+        appearance: widget.appearance,
         appMedia: MediaQuery.of(this.context),
         onChanged: (value) => setState(() => _environment = value),
       ),
@@ -38,7 +45,7 @@ class _ShowcasePageState extends State<ShowcasePage> {
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: _environment.resolveTheme(Theme.of(context)),
+    data: _environment.resolveTheme(Theme.of(context), widget.appearance),
     child: ShowcaseMediaQuery(
       data: _environment.resolveMedia(MediaQuery.of(context)),
       child: ScaffoldMessenger(

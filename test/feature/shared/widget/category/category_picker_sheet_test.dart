@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/shared/widget/category/category_picker_sheet.dart';
 
 void main() {
@@ -149,7 +149,7 @@ const _sections = [
 
 Widget _testApp(Widget child, {TextScaler? textScaler}) {
   return MaterialApp(
-    theme: AppTheme.light(),
+    theme: SmartFlowTheme.light(),
     builder: (context, child) {
       final mediaQuery = MediaQuery.of(context);
       return MediaQuery(

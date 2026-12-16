@@ -9,7 +9,7 @@ import 'package:smartflow/app/financial_data_providers.dart';
 import 'package:smartflow/application/investment/investment_api.dart';
 import 'package:smartflow/application/shared/financial_data/market_data_app_service.dart';
 import 'package:smartflow/core/money/currency.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/feature/investment/page/investment_form_page.dart';
 import 'package:smartflow/feature/investment/view_model/investment_form_view_model.dart';
@@ -222,7 +222,7 @@ Future<void> _showForm(
       ).overrideWith(() => _ReadyForm(exchange)),
     ],
     child: MaterialApp(
-      theme: AppTheme.light(),
+      theme: SmartFlowTheme.light(),
       home: const InvestmentFormPage(target: _target),
     ),
   ),

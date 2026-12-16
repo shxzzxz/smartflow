@@ -2,10 +2,12 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/application/shared/app_appearance_settings.dart';
+import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/time/month_key.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/budget/widget/budget_trend_chart.dart';
 
 void main() {
@@ -14,7 +16,12 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(
+          appearance: const AppAppearanceSettings(
+            incomeColor: 0xFF9254DE,
+            expenseColor: 0xFF1976D2,
+          ),
+        ),
         home: Scaffold(
           body: BudgetTrendChart(
             month: MonthKey(year: 2026, month: 4),
@@ -33,6 +40,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final chart = _lineChart(tester);
+    final palette = AppThemeExtension.light();
+    expect(chart.data.lineBarsData[0].color, palette.chart1);
+    expect(chart.data.lineBarsData[1].color, palette.chart2);
     expect(
       chart.data.lineBarsData[0].spots.map((point) => point.y),
       everyElement(1000),
@@ -89,7 +99,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: BudgetTrendChart(month: month, progress: progress),
           ),

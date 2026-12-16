@@ -12,6 +12,7 @@ import 'package:smartflow/design_system/widget/chart/app_cartesian_chart.dart';
 import '../presentation/statistics_presentation.dart';
 import '../presentation/statistics_state_presentation.dart';
 import '../view_model/statistics_view_model.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 
 class StatisticsCashflowChart extends StatelessWidget {
   const StatisticsCashflowChart({
@@ -52,7 +53,7 @@ class StatisticsCashflowChart extends StatelessWidget {
           return const AppChartEmptyState(message: '区间内暂无收支数据');
         }
 
-        final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
+        final financeColors = FinanceTheme.of(context);
         final series = [
           _cashflowSeries(
             label: '收入',
@@ -149,7 +150,7 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
         if (current.isEmpty) {
           return const AppChartEmptyState(message: '区间内暂无可对比数据');
         }
-        final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
+        final financeColors = FinanceTheme.of(context);
         final color = metric == StatisticsComparisonMetric.expense
             ? financeColors.expense
             : financeColors.income;
@@ -475,7 +476,7 @@ class StatisticsBalanceTrendChart extends StatelessWidget {
         if (buckets.isEmpty) {
           return const AppChartEmptyState(message: '区间内暂无资产数据');
         }
-        final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
+        final financeColors = FinanceTheme.of(context);
         return AppCartesianChart(
           data: AppCartesianChartData(
             axisPoints: [
@@ -575,7 +576,7 @@ class StatisticsWeekdayChart extends StatelessWidget {
     if (buckets.every((bucket) => bucket.totalExpenseMinor == 0)) {
       return const AppChartEmptyState(message: '区间内暂无支出数据');
     }
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
+    final financeColors = FinanceTheme.of(context);
     return AppCartesianChart(
       data: AppCartesianChartData(
         axisPoints: [

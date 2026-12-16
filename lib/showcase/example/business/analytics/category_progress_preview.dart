@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:smartflow/feature/shared/widget/analytics/category_progress_list_item.dart';
 
-import 'package:smartflow/design_system/theme/app_theme_extension.dart';
-
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 
 class CategoryProgressPreview extends StatelessWidget {
   const CategoryProgressPreview({super.key});
@@ -15,14 +14,14 @@ class CategoryProgressPreview extends StatelessWidget {
         CategoryProgressListItem(
           title: '餐饮',
           progress: .68,
-          color: Theme.of(context).extension<AppThemeExtension>()!.expense,
+          color: FinanceTheme.of(context).expense,
           trailing: const Text('68%'),
           onTap: () => showcaseMessage(context, '打开餐饮分类'),
         ),
         CategoryProgressListItem(
           title: '交通',
           progress: .32,
-          color: Theme.of(context).extension<AppThemeExtension>()!.income,
+          color: FinanceTheme.of(context).income,
           trailing: const Text('32%'),
           onTap: () => showcaseMessage(context, '打开交通分类'),
         ),

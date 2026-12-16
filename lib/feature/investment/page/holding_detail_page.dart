@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../application/investment/investment_query_api.dart';
 import '../../../design_system/token/spacing.dart';
-import '../../../design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
@@ -20,6 +19,7 @@ import '../view_model/holding_detail_view_model.dart';
 import '../presentation/investment_cost_price.dart';
 import '../presentation/investment_quote_description.dart';
 import 'investment_page.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 
 class HoldingDetailPage extends ConsumerStatefulWidget {
   const HoldingDetailPage({required this.holdingKey, super.key});
@@ -148,12 +148,8 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                                       holding.profit!.minorUnits == 0
                                   ? null
                                   : holding.profit!.minorUnits > 0
-                                  ? Theme.of(
-                                      context,
-                                    ).extension<AppThemeExtension>()!.income
-                                  : Theme.of(
-                                      context,
-                                    ).extension<AppThemeExtension>()!.expense,
+                                  ? FinanceTheme.of(context).income
+                                  : FinanceTheme.of(context).expense,
                               value: holding.profit == null
                                   ? '待估'
                                   : '${holding.profit!.minorUnits > 0 ? '+' : ''}${holding.profit!.format()}',

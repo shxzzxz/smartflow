@@ -15,6 +15,7 @@ import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
 import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
 import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
 import '../presentation/investment_labels.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class InvestmentPlatformCard extends StatelessWidget {
   const InvestmentPlatformCard({
@@ -69,7 +70,7 @@ class InvestmentPlatformCard extends StatelessWidget {
                             message: '持仓市值 · ${baseCurrency.code}',
                             child: Text(
                               '${marketValue?.format() ?? '待估'} ${baseCurrency.code}',
-                              style: styles.amountList,
+                              style: context.financeTextStyles.amountList,
                               textAlign: TextAlign.end,
                             ),
                           ),
@@ -229,12 +230,16 @@ class _HoldingRow extends StatelessWidget {
                 first: text(holding.product.name, styles.listTitle),
                 second: text(
                   price,
-                  styles.amountList,
+                  context.financeTextStyles.amountList,
                   numeric: true,
                   tooltip: '$price $currency · $quoteDescription',
                 ),
                 third: holding.value == null
-                    ? text('待估', styles.amountList, numeric: true)
+                    ? text(
+                        '待估',
+                        context.financeTextStyles.amountList,
+                        numeric: true,
+                      )
                     : LayoutBuilder(
                         builder: (context, constraints) => Tooltip(
                           message: '${holding.value!.format()} $currency',
@@ -244,8 +249,8 @@ class _HoldingRow extends StatelessWidget {
                               holding.value!,
                               style: MoneyFormatStyle.compact,
                             ),
-                            style: styles.amountList,
-                            fallbackStyle: styles.amountList,
+                            style: context.financeTextStyles.amountList,
+                            fallbackStyle: context.financeTextStyles.amountList,
                             maxWidth: constraints.maxWidth,
                             overflow: TextOverflow.ellipsis,
                           ),

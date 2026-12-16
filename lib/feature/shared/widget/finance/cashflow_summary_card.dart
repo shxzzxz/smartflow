@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
-import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/feature/shared/theme/finance_tone_color.dart';
@@ -23,7 +22,6 @@ class CashflowSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
     final metrics = summary.metrics;
 
     return LayoutBuilder(
@@ -55,8 +53,7 @@ class CashflowSummaryCard extends StatelessWidget {
                             showCaption: showCaptions,
                             amountMaxWidth: metricWidth,
                             amountColor: financeToneColor(
-                              colors,
-                              financeColors,
+                              context,
                               metrics[i].tone,
                             ),
                           ),

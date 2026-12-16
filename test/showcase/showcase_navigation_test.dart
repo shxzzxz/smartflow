@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/application/shared/app_appearance_settings.dart';
+import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 import 'package:smartflow/showcase/showcase_page.dart';
 import 'package:smartflow/showcase/catalog/showcase_catalog.dart';
 import 'package:smartflow/showcase/page/showcase_detail_page.dart';
 import 'package:smartflow/showcase/framework/showcase_environment.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
@@ -68,13 +71,14 @@ void main() {
     WidgetTester tester, {
     TextScaler scaler = TextScaler.noScaling,
     ThemeMode mode = ThemeMode.light,
+    AppAppearanceSettings appearance = const AppAppearanceSettings(),
   }) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
+        theme: SmartFlowTheme.light(appearance: appearance),
+        darkTheme: SmartFlowTheme.dark(appearance: appearance),
         themeMode: mode,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: scaler),
@@ -82,7 +86,7 @@ void main() {
         ),
         home: BusinessIconScope(
           registry: registry,
-          child: const ShowcasePage(),
+          child: ShowcasePage(appearance: appearance),
         ),
       ),
     );
@@ -311,7 +315,12 @@ void main() {
   testWidgets(
     'preserves preview theme and text scaling in a root-navigator date dialog and restores the app environment',
     (tester) async {
-      await pump(tester);
+      const appearance = AppAppearanceSettings(
+        incomeColor: 0xFF9254DE,
+        expenseColor: 0xFF1976D2,
+        backgroundSeedColor: 0xFFE7AE47,
+      );
+      await pump(tester, appearance: appearance);
       await open(tester, 'datePicker');
       await tester.tap(find.byTooltip('预览环境'));
       await tester.pumpAndSettle();
@@ -330,9 +339,18 @@ void main() {
       await tester.pumpAndSettle();
       final detailContext = tester.element(find.byType(ShowcaseDetailPage));
       expect(Theme.of(detailContext).brightness, Brightness.dark);
+      final dark = SmartFlowTheme.dark(
+        appearance: appearance,
+      ).extension<FinanceTheme>()!;
+      expect(FinanceTheme.of(detailContext).income, dark.income);
+      expect(FinanceTheme.of(detailContext).expense, dark.expense);
+      expect(
+        Theme.of(detailContext).extension<AppAppearanceTheme>()!.gradientColor,
+        Color(appearance.backgroundSeedColor),
+      );
       expect(
         Theme.of(detailContext).colorScheme.primary,
-        AppTheme.light().extension<AppThemeExtension>()!.success,
+        SmartFlowTheme.light().extension<AppThemeExtension>()!.success,
       );
       expect(MediaQuery.textScalerOf(detailContext).scale(20), 30);
       await tester.tap(find.text('选择日期'));
@@ -356,6 +374,12 @@ void main() {
       ).pop();
       await tester.pumpAndSettle();
       expect(Theme.of(detailContext).brightness, Brightness.light);
+      expect(
+        FinanceTheme.of(detailContext).income,
+        SmartFlowTheme.light(
+          appearance: appearance,
+        ).extension<FinanceTheme>()!.income,
+      );
       expect(MediaQuery.textScalerOf(detailContext).scale(20), 20);
       expect(
         Theme.of(tester.element(find.byType(ShowcasePage))).brightness,
@@ -402,7 +426,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(

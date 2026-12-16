@@ -8,7 +8,7 @@ import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/orchestration/amortization/command/amortization_command.dart';
 import 'package:smartflow/application/orchestration/amortization/command/amortization_plan_app_service.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/domain/ledger/valobj/account_amount_allocation.dart';
 import 'package:smartflow/domain/orchestration/entity/amortization_plan.dart';
@@ -28,7 +28,7 @@ void main() {
           ).overrideWith((ref) => const Stream<AmortizationPlan?>.empty()),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const AmortizationConfigurationEditPage(planId: 'plan'),
         ),
       ),
@@ -51,7 +51,7 @@ void main() {
           amortizationPlanAppServiceProvider.overrideWithValue(service),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: AmortizationConfigurationEditPage(planId: plan.id),
         ),
       ),

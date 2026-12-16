@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/data_management/backup/automatic_backup_models.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/profile/view_model/backup_view_model.dart';
 import 'package:smartflow/feature/profile/widget/automatic_backup_section.dart';
 
@@ -21,7 +21,7 @@ void main() {
       ProviderScope(
         overrides: [backupViewModelProvider.overrideWith(() => viewModel)],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
               context,

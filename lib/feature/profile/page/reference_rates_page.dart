@@ -17,6 +17,7 @@ import '../../shared/presentation/reference_rate_presentation.dart';
 import '../presentation/reference_rates_presentation.dart';
 import '../view_model/reference_rates_view_model.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class ReferenceRatesPage extends ConsumerStatefulWidget {
   const ReferenceRatesPage({super.key});
@@ -269,7 +270,7 @@ class _CurrentRate extends StatelessWidget {
         else
           Text(
             rate == null ? '—' : referenceRatePercent(rate.ratePpm),
-            style: styles.amountHero.copyWith(
+            style: context.financeTextStyles.amountHero.copyWith(
               color: Theme.of(context).colorScheme.primary,
             ),
           ),

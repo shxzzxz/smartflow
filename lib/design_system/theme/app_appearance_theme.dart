@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../application/shared/app_appearance_settings.dart';
 import '../token/appearance.dart';
-import '../token/colors.dart';
 
 @immutable
 class AppAppearanceTheme extends ThemeExtension<AppAppearanceTheme> {
@@ -29,18 +28,6 @@ class AppAppearanceTheme extends ThemeExtension<AppAppearanceTheme> {
     final hsl = HSLColor.fromColor(gradientColor);
     return hsl.withHue((hsl.hue + degrees) % 360).toColor();
   }
-
-  static const colorChoices = [
-    AppColors.brand,
-    AppColors.income,
-    AppColors.expense,
-    AppColors.categorySalary,
-    AppColors.categoryDining,
-    AppColors.chart5,
-    AppColors.chart6,
-    AppColors.neutral10,
-    AppColors.neutral99,
-  ];
 
   @override
   AppAppearanceTheme copyWith({

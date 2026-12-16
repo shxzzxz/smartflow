@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/showcase/showcase_page.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/showcase/catalog/showcase_catalog.dart';
 import 'package:smartflow/showcase/page/showcase_detail_page.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
@@ -54,8 +54,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
+        theme: SmartFlowTheme.light(),
+        darkTheme: SmartFlowTheme.dark(),
         themeMode: themeMode,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: textScaler),

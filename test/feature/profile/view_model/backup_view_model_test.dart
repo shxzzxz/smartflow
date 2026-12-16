@@ -21,7 +21,7 @@ import 'package:smartflow/core/error/app_error_code.dart';
 import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/feature/profile/view_model/backup_view_model.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
 import 'package:smartflow/feature/profile/page/backup_page.dart';
 
@@ -140,7 +140,7 @@ void main() {
         UncontrolledProviderScope(
           container: f.container,
           child: MaterialApp(
-            theme: AppTheme.light(),
+            theme: SmartFlowTheme.light(),
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(
                 context,
@@ -183,7 +183,10 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: f.container,
-        child: MaterialApp(theme: AppTheme.light(), home: const BackupPage()),
+        child: MaterialApp(
+          theme: SmartFlowTheme.light(),
+          home: const BackupPage(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

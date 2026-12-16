@@ -12,7 +12,7 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/orchestration/amortization/command/amortization_command.dart';
 import 'package:smartflow/application/orchestration/amortization/command/amortization_plan_app_service.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/domain/orchestration/entity/amortization_plan.dart';
@@ -35,7 +35,7 @@ void main() {
           ).overrideWith((ref) => const Stream<AmortizationPlan?>.empty()),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const AmortizationDetailPage(planId: 'plan'),
         ),
       ),
@@ -323,7 +323,7 @@ void main() {
           ),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),
@@ -381,7 +381,7 @@ Widget _app({
       amortizationPlanAppServiceProvider.overrideWithValue(service),
     ],
     child: MaterialApp(
-      theme: AppTheme.light(),
+      theme: SmartFlowTheme.light(),
       home: AmortizationDetailPage(planId: plan.id),
     ),
   );

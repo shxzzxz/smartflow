@@ -46,6 +46,7 @@ import '../presentation/transaction_form_prefill.dart';
 import '../view_model/transaction_form/transaction_form_view_model.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_allocation_fields.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 part 'transaction_form_chrome.dart';
 part 'transaction_form_entry_sections.dart';

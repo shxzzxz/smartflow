@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/insurance/widget/insurance/insurance_coverage_overview_card.dart';
 
 void main() {
@@ -17,8 +17,8 @@ void main() {
         var opened = false;
         await tester.pumpWidget(
           MaterialApp(
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
+            theme: SmartFlowTheme.light(),
+            darkTheme: SmartFlowTheme.dark(),
             themeMode: mode,
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(

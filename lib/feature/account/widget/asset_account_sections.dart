@@ -12,6 +12,7 @@ import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
 import '../presentation/account_section_presentation.dart';
 import '../view_model/account_view.dart';
 import 'account_list_row.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class AccountSectionCard extends StatelessWidget {
   const AccountSectionCard({
@@ -53,7 +54,7 @@ class AccountSectionCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.space12),
               if (valuationTotal == null)
-                Text('—', style: context.appTextStyles.amountList)
+                Text('—', style: context.financeTextStyles.amountList)
               else
                 AccountAmountText(
                   money: valuationTotal!,

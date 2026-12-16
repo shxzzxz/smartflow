@@ -11,7 +11,7 @@ class ProgressIndicatorsPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
+    final statusColors = Theme.of(context).extension<AppThemeExtension>()!;
     return Column(
       spacing: AppSpacing.space16,
       children: [
@@ -19,18 +19,14 @@ class ProgressIndicatorsPreview extends StatelessWidget {
         ProgressSample(
           label: '成功 30%',
           value: 0.3,
-          color: financeColors.success,
+          color: statusColors.success,
         ),
         ProgressSample(
           label: '警告 80%',
           value: 0.8,
-          color: financeColors.warning,
+          color: statusColors.warning,
         ),
-        ProgressSample(
-          label: '危险 50%',
-          value: 0.5,
-          color: financeColors.danger,
-        ),
+        ProgressSample(label: '危险 50%', value: 0.5, color: statusColors.danger),
       ],
     );
   }

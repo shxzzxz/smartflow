@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
-import 'package:smartflow/design_system/theme/app_text_styles.dart';
-import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/token/transaction.dart';
+import 'package:smartflow/feature/shared/token/transaction.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
@@ -16,6 +14,7 @@ import '../account/account_endpoint_view.dart';
 import 'package:smartflow/feature/shared/theme/finance_tone_color.dart';
 import 'transaction_avatar.dart';
 import 'transaction_progress_badges.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class TransactionRow extends StatelessWidget {
   const TransactionRow({
@@ -38,13 +37,8 @@ class TransactionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
-    final textStyles = context.appTextStyles;
-    final amountColor = financeToneColor(
-      colors,
-      financeColors,
-      presentation.amountTone,
-    );
+    final textStyles = context.financeTextStyles;
+    final amountColor = financeToneColor(context, presentation.amountTone);
 
     final row = Opacity(
       opacity: presentation.dimmed ? AppComponentTokens.staleContentOpacity : 1,

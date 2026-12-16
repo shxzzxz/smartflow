@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/money.dart';
-import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
@@ -16,6 +15,7 @@ import '../view_model/statistics_view_model.dart';
 import 'statistics_category_row.dart';
 import 'statistics_composition_list.dart';
 import 'statistics_charts.dart';
+import 'package:smartflow/feature/shared/token/analytics.dart';
 
 class StatisticsBreakdownSection extends ConsumerWidget {
   const StatisticsBreakdownSection({
@@ -239,7 +239,7 @@ class _TagList extends StatelessWidget {
           key: ValueKey('statistics-breakdown-value-${item.id}'),
           money: item.amount,
           semantic: semantic,
-          maxWidth: AppChartGeometry.categoryAmountColumnWidth,
+          maxWidth: AnalyticsTokens.categoryAmountColumnWidth,
           secondaryText: statisticsCategoryPercentageText(item, items),
         ),
         onTap: () => openStatisticsTagTransactions(
@@ -291,7 +291,7 @@ class _CategoryList extends StatelessWidget {
           key: ValueKey('statistics-breakdown-value-${item.id}'),
           money: item.amount,
           semantic: semantic,
-          maxWidth: AppChartGeometry.categoryAmountColumnWidth,
+          maxWidth: AnalyticsTokens.categoryAmountColumnWidth,
           secondaryText: statisticsCategoryPercentageText(item, items),
         ),
         onTap:

@@ -12,7 +12,7 @@ import 'package:smartflow/application/credit/credit_command_api.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/error/app_exception.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
@@ -424,7 +424,7 @@ Widget _app({
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
-      theme: AppTheme.light(),
+      theme: SmartFlowTheme.light(),
       home: const InstallmentDetailPage(contractId: 'contract-1'),
     ),
   );

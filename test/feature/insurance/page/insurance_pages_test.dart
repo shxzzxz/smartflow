@@ -8,7 +8,7 @@ import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/insurance/attachment/port/insurance_attachment_storage.dart';
 import 'package:smartflow/application/insurance/coverage_overview/query/insurance_coverage_query_service.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/design_system/widget/picker/app_region_picker.dart';
@@ -144,7 +144,7 @@ void main() {
           testLedgerConfigurationOverride(),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),
@@ -1737,7 +1737,7 @@ Future<void> _pumpRouter(
           ),
       ],
       child: MaterialApp.router(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         routerConfig: router,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: textScaler),

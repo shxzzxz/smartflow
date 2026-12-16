@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/application/analytics/analytics_query_api.dart';
 import 'package:smartflow/feature/account/view_model/asset_views_provider.dart';
 import 'package:smartflow/feature/account/page/archived_accounts_page.dart';
@@ -31,7 +31,7 @@ void main() {
     expect(find.widgetWithText(TextButton, '恢复'), findsNothing);
 
     final amount = tester.widget<Text>(find.text('50.00'));
-    expect(amount.style?.color, AppTheme.light().colorScheme.onSurface);
+    expect(amount.style?.color, SmartFlowTheme.light().colorScheme.onSurface);
   });
 
   testWidgets('opens archived account details from its row', (tester) async {
@@ -134,9 +134,12 @@ Widget _buildArchivedAccountsPage({
     ],
     child: router == null
         ? MaterialApp(
-            theme: AppTheme.light(),
+            theme: SmartFlowTheme.light(),
             home: const ArchivedAccountsPage(),
           )
-        : MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+        : MaterialApp.router(
+            theme: SmartFlowTheme.light(),
+            routerConfig: router,
+          ),
   );
 }

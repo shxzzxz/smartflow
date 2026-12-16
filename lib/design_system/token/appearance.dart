@@ -2,8 +2,6 @@
 abstract final class AppAppearanceTokens {
   static const int primaryColor = 0xFF1677FF;
   static const int backgroundSeedColor = 0xFF1677FF;
-  static const int incomeColor = 0xFF00B85C;
-  static const int expenseColor = 0xFFFF2B2B;
   static const double gradientDepth = 0.35;
   static const double gradientRange = 0.65;
   static const double minGradientRange = 0.25;

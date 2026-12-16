@@ -5,7 +5,6 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/shared/app_settings_store.dart';
 import '../../../design_system/theme/app_text_styles.dart';
-import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
@@ -22,6 +21,8 @@ import '../presentation/calendar_heat_metric_options.dart';
 import '../presentation/calendar_month_presentation.dart';
 import '../view_model/calendar_view_model.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 
 class CalendarPage extends ConsumerStatefulWidget {
   const CalendarPage({super.key});
@@ -365,8 +366,6 @@ class _MonthlySummaryStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
     final metrics = summary.metrics;
 
     return LayoutBuilder(
@@ -380,11 +379,7 @@ class _MonthlySummaryStrip extends StatelessWidget {
                   (metrics.length < 3 ? metrics.length : 3),
               child: _SummaryText(
                 metric: metric,
-                amountColor: financeToneColor(
-                  colors,
-                  financeColors,
-                  metric.tone,
-                ),
+                amountColor: financeToneColor(context, metric.tone),
               ),
             ),
         ],
@@ -413,7 +408,7 @@ class _SummaryText extends StatelessWidget {
           children: [
             TextSpan(
               text: metric.amountText,
-              style: textStyles.calendarSummaryAmount.copyWith(
+              style: context.financeTextStyles.calendarSummaryAmount.copyWith(
                 color: amountColor,
               ),
             ),
@@ -509,14 +504,13 @@ class _CalendarDayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textStyles = context.appTextStyles;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
+    final financeColors = FinanceTheme.of(context);
     final foregroundOpacity = day.isInVisibleMonth ? 1.0 : 0.38;
     final heat = day.heat;
     final heatColor = heat == null
         ? null
         : financeToneColor(
-            colors,
-            financeColors,
+            context,
             heat.tone,
           ).withValues(alpha: AppHeatScale.alphaForIntensity(heat.intensity));
     final selectedColor = colors.primaryContainer.withValues(alpha: 0.42);
@@ -665,7 +659,7 @@ class _AmountLine extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: Text(
           text,
-          style: context.appTextStyles.calendarCellAmount.copyWith(
+          style: context.financeTextStyles.calendarCellAmount.copyWith(
             color: color,
           ),
           maxLines: 1,

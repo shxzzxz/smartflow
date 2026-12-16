@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/shared/widget/tag/tag_multi_select_sheet.dart';
@@ -143,7 +143,7 @@ Future<void> _open(
   Future<UiActionOutcome<TagView>> Function(String)? onCreate,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(theme: AppTheme.light(), home: const Scaffold()),
+    MaterialApp(theme: SmartFlowTheme.light(), home: const Scaffold()),
   );
   showTagMultiSelectSheet(
     context: tester.element(find.byType(Scaffold)),

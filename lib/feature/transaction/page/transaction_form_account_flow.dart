@@ -381,7 +381,9 @@ class _FlowAccountCard extends StatelessWidget {
         final amountText = Text(
           '${currency.prefix}${amount?.format() ?? '—'}',
           maxLines: 1,
-          style: styles.amountList.copyWith(color: colors.onSurface),
+          style: context.financeTextStyles.amountList.copyWith(
+            color: colors.onSurface,
+          ),
         );
         final error = accountError ?? errorText;
         return Column(

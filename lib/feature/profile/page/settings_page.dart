@@ -7,7 +7,7 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/shared/app_settings_store.dart';
 import '../../../app/notification_providers.dart';
 import '../../../core/money/money.dart';
-import '../../../design_system/theme/app_appearance_values.dart';
+import '../../shared/theme/smart_flow_theme.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
@@ -36,7 +36,7 @@ class SettingsPage extends ConsumerWidget {
     final notificationsSupported = ref.watch(notificationsSupportedProvider);
     final notificationPermission =
         ref.watch(notificationPermissionProvider).value ?? false;
-    final appearance = AppAppearanceValues.resolve(settings.appearance);
+    final seeds = SmartFlowTheme.financeSeeds(settings.appearance);
     final textStyles = context.appTextStyles;
 
     return AppScaffold(
@@ -82,7 +82,7 @@ class SettingsPage extends ConsumerWidget {
                       ),
                       SettingsColorRow(
                         label: '收入颜色',
-                        value: appearance.incomeColor,
+                        value: seeds.income.toARGB32(),
                         onChanged: notifier.setIncomeColor,
                         example: MoneyText(
                           money: const Money(
@@ -96,7 +96,7 @@ class SettingsPage extends ConsumerWidget {
                       ),
                       SettingsColorRow(
                         label: '支出颜色',
-                        value: appearance.expenseColor,
+                        value: seeds.expense.toARGB32(),
                         onChanged: notifier.setExpenseColor,
                         example: MoneyText(
                           money: const Money(

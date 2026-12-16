@@ -4,7 +4,6 @@ import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/money_formatter.dart';
 import '../../../design_system/theme/app_text_styles.dart';
-import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../../feature/shared/presentation/transaction_list_presentation.dart';
@@ -13,6 +12,7 @@ import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 import 'package:smartflow/feature/shared/theme/finance_tone_color.dart';
 import '../presentation/statistics_period_presentation.dart';
 import '../presentation/statistics_presentation.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class StatisticsOverviewSection extends StatelessWidget {
   const StatisticsOverviewSection({
@@ -140,7 +140,6 @@ class _OverviewMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -154,7 +153,7 @@ class _OverviewMetric extends StatelessWidget {
         SummaryMoneyText(
           money: amount,
           style: context.appTextStyles.metricValue.copyWith(
-            color: financeToneColor(colors, financeColors, tone),
+            color: financeToneColor(context, tone),
           ),
           maxWidth: maxWidth,
         ),
@@ -259,7 +258,7 @@ class _KpiMetric extends StatelessWidget {
           const SizedBox(height: AppSpacing.space4),
           SummaryMoneyText(
             money: amount,
-            style: context.appTextStyles.amountList,
+            style: context.financeTextStyles.amountList,
             maxWidth: constraints.maxWidth,
           ),
         ],

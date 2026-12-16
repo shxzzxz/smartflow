@@ -24,10 +24,6 @@ abstract final class AppChartGeometry {
   static const double pieCenterRadius = 44;
   static const double pieSectionRadius = 36;
   static const double pieSelectedSectionBump = 4;
-  static const double categoryMarkerRadius = 6;
-  static const double categoryProgressHeight = 4;
-  static const double categoryNameColumnWidth = 72;
-  static const double categoryAmountColumnWidth = 64;
   static const double leftAxisReservedWidth = 60;
   static const double leftAxisMinReservedWidth = 20;
   static const double leftAxisLabelGap = 6;
@@ -42,14 +38,14 @@ abstract final class AppChartGeometry {
   static const double expandButtonHitSize = 44;
   static const double legendItemHeight = 32;
   static const double bottomAxisBaseReservedHeight = 28;
-  static const int cashflowAxisLabelLimit = 5;
+  static const int defaultAxisLabelLimit = 5;
   static const int trendAxisLabelLimit = 4;
   static const int weekdayAxisLabelLimit = 7;
   static const double adaptiveAxisLabelMinSpacing = 56;
   static const int adaptiveAxisLabelLimitMax = 10;
 
   static int adaptiveAxisLabelLimit(double width) {
-    if (!width.isFinite || width <= 0) return cashflowAxisLabelLimit;
+    if (!width.isFinite || width <= 0) return defaultAxisLabelLimit;
     return (width / adaptiveAxisLabelMinSpacing)
         .floor()
         .clamp(2, adaptiveAxisLabelLimitMax)

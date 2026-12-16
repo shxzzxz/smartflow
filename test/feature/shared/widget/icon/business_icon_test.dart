@@ -6,7 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logging/logging.dart';
 import 'package:remixicon/remixicon.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 import 'package:smartflow/feature/shared/widget/icon/icon_catalog_picker.dart';
 
@@ -482,7 +482,7 @@ void main() {
   testWidgets(
     'primary tint follows dark theme while brand colors remain intact',
     (tester) async {
-      final theme = AppTheme.dark();
+      final theme = SmartFlowTheme.dark();
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,

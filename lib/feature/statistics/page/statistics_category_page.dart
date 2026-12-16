@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/money/money.dart';
-import '../../../design_system/token/chart.dart';
+import '../../shared/token/analytics.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/display/app_section_card.dart';
@@ -131,7 +131,7 @@ class StatisticsCategoryPage extends ConsumerWidget {
                                       trailing: AnalyticsAmountColumn(
                                         money: child.amount,
                                         semantic: semantic,
-                                        maxWidth: AppChartGeometry
+                                        maxWidth: AnalyticsTokens
                                             .categoryAmountColumnWidth,
                                         secondaryText:
                                             statisticsCategoryPercentageText(

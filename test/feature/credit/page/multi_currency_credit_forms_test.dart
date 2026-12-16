@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/credit/page/bill_conversion_installment_form_page.dart';
 import 'package:smartflow/feature/credit/page/bill_repayment_form_page.dart';
 import 'package:smartflow/feature/credit/page/loan_configuration_page.dart';
@@ -35,7 +35,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const BillRepaymentFormPage(billId: 'bill'),
         ),
       ),
@@ -57,7 +57,7 @@ void main() {
               ),
             ],
             child: MaterialApp(
-              theme: AppTheme.light(),
+              theme: SmartFlowTheme.light(),
               home: const BillConversionInstallmentFormPage(billId: 'bill'),
             ),
           ),

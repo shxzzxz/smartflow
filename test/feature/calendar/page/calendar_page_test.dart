@@ -11,8 +11,7 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/theme/app_theme_extension.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/chart.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/calendar/page/calendar_page.dart';
@@ -20,6 +19,7 @@ import 'package:smartflow/feature/calendar/page/calendar_bills_page.dart';
 import 'package:smartflow/feature/calendar/view_model/calendar_view_model.dart';
 import 'package:smartflow/feature/shared/provider/current_date_time_provider.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_row.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 
 final _selectedDate = DateTime(2026, 1, 15);
 final _visibleMonth = DateTime(2026, 1);
@@ -137,7 +137,7 @@ void main() {
     // 维度选择只在热力图开启后出现，且开启不关闭菜单。
     expect(find.text('热力维度'), findsOneWidget);
 
-    final financeColors = AppTheme.light().extension<AppThemeExtension>()!;
+    final financeColors = SmartFlowTheme.light().extension<FinanceTheme>()!;
     expect(
       _dayCellColor(tester, '20'),
       financeColors.expense.withValues(alpha: AppHeatScale.maxAlpha),
@@ -151,7 +151,7 @@ void main() {
     );
     expect(
       _dayCellBorder(tester, '15')?.top,
-      BorderSide(color: AppTheme.light().colorScheme.primary, width: 2),
+      BorderSide(color: SmartFlowTheme.light().colorScheme.primary, width: 2),
     );
   });
 
@@ -287,7 +287,7 @@ Future<void> _pumpCalendar(
         ),
       ],
       child: MaterialApp.router(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         routerConfig: GoRouter(
           initialLocation: '/calendar',
           routes: [

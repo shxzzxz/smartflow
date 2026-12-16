@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/application/shared/app_appearance_settings.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/chart.dart';
 import 'package:smartflow/feature/statistics/presentation/statistics_presentation.dart';
 import 'package:smartflow/feature/statistics/presentation/statistics_state_presentation.dart';
@@ -21,7 +23,7 @@ void main() {
       final amount = Money(minorUnits: 1000, currency: currency);
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: StatisticsDonutChart(
               items: [
@@ -188,9 +190,15 @@ void main() {
       double width, {
       CashflowChartForm form = CashflowChartForm.line,
     }) async {
+      final theme = SmartFlowTheme.light(
+        appearance: const AppAppearanceSettings(
+          incomeColor: 0xFF9254DE,
+          expenseColor: 0xFF1976D2,
+        ),
+      );
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: theme,
           home: Scaffold(
             body: Center(
               child: SizedBox(
@@ -207,11 +215,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      return tester
+      final data = tester
           .widget<AppCartesianChart>(find.byType(AppCartesianChart))
-          .data
-          .axisPoints
-          .length;
+          .data;
+      final finance = theme.extension<FinanceTheme>()!;
+      expect(data.series.map((series) => series.color), [
+        finance.income,
+        finance.expense,
+      ]);
+      return data.axisPoints.length;
     }
 
     expect(await axisPointCount(320), 12);
@@ -241,7 +253,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: Center(
             child: ValueListenableBuilder<double>(
@@ -284,7 +296,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -326,7 +338,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -370,7 +382,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: StatisticsInstallmentCashflowChart(
             months: [

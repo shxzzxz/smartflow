@@ -94,7 +94,7 @@ class _ScheduleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = context.appTextStyles;
     final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
+    final statusColors = Theme.of(context).extension<AppThemeExtension>()!;
     final supporting = styles.listSupporting.copyWith(
       color: colors.onSurfaceVariant,
     );
@@ -152,8 +152,8 @@ class _ScheduleRow extends StatelessWidget {
                     style: supporting.copyWith(
                       color: switch (item.statusTone) {
                         FinanceScheduleTone.info => colors.primary,
-                        FinanceScheduleTone.success => financeColors.success,
-                        FinanceScheduleTone.warning => financeColors.warning,
+                        FinanceScheduleTone.success => statusColors.success,
+                        FinanceScheduleTone.warning => statusColors.warning,
                         FinanceScheduleTone.neutral || _ => colors.outline,
                       },
                     ),

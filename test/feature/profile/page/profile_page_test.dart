@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smartflow/app/notification_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/feature/profile/page/profile_page.dart';
 
@@ -82,7 +82,7 @@ void main() {
           ),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),

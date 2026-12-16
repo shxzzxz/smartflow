@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/credit/page/unattributed_repayment_form_page.dart';
 import 'package:smartflow/feature/credit/view_model/unattributed_repayment_form_view_model.dart';
 
@@ -59,7 +59,7 @@ void main() {
           ).overrideWith(() => _FixedUnattributedRepaymentFormViewModel(state)),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const UnattributedRepaymentFormPage(accountId: 'credit'),
         ),
       ),

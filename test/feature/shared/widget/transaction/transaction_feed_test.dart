@@ -2,7 +2,7 @@ import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
@@ -20,8 +20,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
+        theme: SmartFlowTheme.light(),
+        darkTheme: SmartFlowTheme.dark(),
         themeMode: ThemeMode.dark,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
@@ -46,7 +46,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: TransactionFeedScrollView(
             groups: [_group(0)],
@@ -69,7 +69,7 @@ void main() {
     var loadMoreCount = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: SizedBox(
             height: 320,
@@ -97,7 +97,7 @@ void main() {
     var retryCount = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: TransactionFeedScrollView(
             groups: [for (var i = 0; i < 8; i++) _group(i)],
@@ -144,7 +144,7 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+      MaterialApp.router(theme: SmartFlowTheme.light(), routerConfig: router),
     );
 
     expect(find.byType(AppSwipeAction), findsOneWidget);
@@ -162,7 +162,7 @@ void main() {
       bool? changedValue;
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: TransactionFeedScrollView(
               groups: [

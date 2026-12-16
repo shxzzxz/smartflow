@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/home/widget/home_pull_to_create.dart';
 
 void main() {
@@ -10,7 +10,7 @@ void main() {
     var triggerCount = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: HomePullToCreate(
             triggerExtent: 56,
@@ -39,7 +39,7 @@ void main() {
     var triggerCount = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: HomePullToCreate(
             enabled: false,

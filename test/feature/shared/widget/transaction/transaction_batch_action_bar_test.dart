@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_batch_action_bar.dart';
@@ -16,7 +16,7 @@ void main() {
   }) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           bottomNavigationBar: TransactionBatchActionBar(
             selectedCount: selectedCount,

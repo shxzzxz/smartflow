@@ -11,6 +11,7 @@ import 'package:smartflow/feature/shared/presentation/finance_summary_row_presen
 
 import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
 import 'money_text.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class FinanceSummaryRow extends StatelessWidget {
   const FinanceSummaryRow({
@@ -67,12 +68,12 @@ class FinanceSummaryRow extends StatelessWidget {
                       child: presentation.amountLabel == null
                           ? MoneyText(
                               money: presentation.amount,
-                              style: styles.amountList,
+                              style: context.financeTextStyles.amountList,
                               semantic: MoneySemantic.liability,
                             )
                           : Text(
                               presentation.amountLabel!,
-                              style: styles.amountList,
+                              style: context.financeTextStyles.amountList,
                             ),
                     ),
                     const SizedBox(height: AppSpacing.space4),

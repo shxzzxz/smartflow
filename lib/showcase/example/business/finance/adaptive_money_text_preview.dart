@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
 
-import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class AdaptiveMoneyTextPreview extends StatelessWidget {
   const AdaptiveMoneyTextPreview({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final textStyles = context.appTextStyles;
+    final textStyles = context.financeTextStyles;
     const sampleMoney = Money(minorUnits: 1234567890, currency: Currency.cny);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

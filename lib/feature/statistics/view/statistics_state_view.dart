@@ -23,6 +23,7 @@ import '../view_model/statistics_state_view_model.dart';
 import '../view_model/statistics_view_model.dart';
 import '../widget/statistics_charts.dart';
 import '../widget/statistics_composition_list.dart';
+import 'package:smartflow/feature/shared/token/analytics.dart';
 
 class StatisticsStateView extends ConsumerWidget {
   const StatisticsStateView({super.key});
@@ -164,11 +165,11 @@ class _StateBreakdownCard extends StatelessWidget {
                           ),
                           money: item.amount,
                           semantic: semantic,
-                          maxWidth: AppChartGeometry.categoryAmountColumnWidth,
+                          maxWidth: AnalyticsTokens.categoryAmountColumnWidth,
                         ),
                         trailingGap: AppSpacing.space4,
                         trailingWidth:
-                            AppChartGeometry.categoryAmountColumnWidth,
+                            AnalyticsTokens.categoryAmountColumnWidth,
                         onTap: () => context.push('/account/${item.id}'),
                       ),
                 ),
@@ -461,10 +462,10 @@ class _InstallmentCompositionCurrencyContent extends StatelessWidget {
                   ? item.remainingPrincipal
                   : item.remainingTotal,
               semantic: MoneySemantic.liability,
-              maxWidth: AppChartGeometry.categoryAmountColumnWidth,
+              maxWidth: AnalyticsTokens.categoryAmountColumnWidth,
             ),
             trailingGap: AppSpacing.space4,
-            trailingWidth: AppChartGeometry.categoryAmountColumnWidth,
+            trailingWidth: AnalyticsTokens.categoryAmountColumnWidth,
             footer: _InstallmentCompositionValues(item: item),
             onTap: () => context.push('/installments/${item.contractId}'),
           ),

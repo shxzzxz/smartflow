@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/token/chart.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/feature/shared/widget/analytics/category_progress_list_item.dart';
+import 'package:smartflow/feature/shared/token/analytics.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 void main() {
   testWidgets('aligns fixed comparison and amount columns across rows', (
@@ -17,7 +18,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -89,7 +90,7 @@ Widget _row({
     title: title,
     progress: .4,
     color: Theme.of(context).colorScheme.primary,
-    titleWidth: AppChartGeometry.categoryNameColumnWidth,
+    titleWidth: AnalyticsTokens.categoryNameColumnWidth,
     titleTrailingGap: AppSpacing.space4,
     titleTrailing: Text(
       comparison,
@@ -100,12 +101,12 @@ Widget _row({
       style: context.appTextStyles.listSupporting,
     ),
     trailingGap: AppSpacing.space4,
-    trailingWidth: AppChartGeometry.categoryAmountColumnWidth,
+    trailingWidth: AnalyticsTokens.categoryAmountColumnWidth,
     trailing: Column(
       key: ValueKey('trailing-$id'),
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text(amount, style: context.appTextStyles.amountList),
+        Text(amount, style: context.financeTextStyles.amountList),
         const SizedBox(height: 2),
         Text(percentage, style: context.appTextStyles.listSupporting),
       ],

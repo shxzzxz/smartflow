@@ -11,6 +11,7 @@ import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon_bubble.dart';
 import '../view_model/account_view.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class AccountListRow extends StatelessWidget {
   const AccountListRow({
@@ -127,7 +128,7 @@ class AccountAmountText extends ConsumerWidget {
         child: hidden
             ? Text(
                 '${money.currency.prefix} ****',
-                style: context.appTextStyles.amountList,
+                style: context.financeTextStyles.amountList,
               )
             : MoneyText(
                 money: money,
@@ -135,7 +136,7 @@ class AccountAmountText extends ConsumerWidget {
                     money.currency != ref.read(ledgerBaseCurrencyProvider),
                 showSign: showSign,
                 semantic: semantic,
-                style: context.appTextStyles.amountList,
+                style: context.financeTextStyles.amountList,
               ),
       ),
     );

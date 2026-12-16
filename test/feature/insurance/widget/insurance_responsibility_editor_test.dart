@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/insurance/insurance_command_api.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/insurance/view_model/commercial_insurance_responsibilities_view_model.dart';
 import 'package:smartflow/feature/insurance/widget/insurance_responsibility_editor.dart';
 
@@ -131,7 +131,7 @@ Future<void> _openEditor(
 ) async {
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light(),
+      theme: SmartFlowTheme.light(),
       home: Scaffold(
         body: Builder(
           builder: (context) => TextButton(

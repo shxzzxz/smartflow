@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'manual_test_assets.dart';
 import 'package:smartflow/feature/profile/page/manual_article_page.dart';
 
@@ -16,7 +16,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp.router(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         routerConfig: _manualRouter(slug),
       ),
     );
@@ -58,9 +58,8 @@ GoRouter _manualRouter(String slug) {
     routes: [
       GoRoute(
         path: '/profile/manual/:slug',
-        builder:
-            (_, state) =>
-                ManualArticlePage(slug: state.pathParameters['slug']!),
+        builder: (_, state) =>
+            ManualArticlePage(slug: state.pathParameters['slug']!),
       ),
     ],
   );

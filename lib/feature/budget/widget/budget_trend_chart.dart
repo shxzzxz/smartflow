@@ -42,7 +42,7 @@ class _BudgetTrendChartState extends State<BudgetTrendChart> {
 
   @override
   Widget build(BuildContext context) {
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
+    final chartColors = Theme.of(context).extension<AppThemeExtension>()!;
     final axisDayCount = _axisDayCount();
     final currentPoints = _filledPoints(
       widget.progress.trend,
@@ -100,14 +100,14 @@ class _BudgetTrendChartState extends State<BudgetTrendChart> {
       ...seriesFor(
         _BudgetTrendMetric.remaining,
         label: '余',
-        color: financeColors.chart1,
+        color: chartColors.chart1,
         originValue: widget.progress.budget,
         value: (point) => point.remaining,
       ),
       ...seriesFor(
         _BudgetTrendMetric.spent,
         label: '支',
-        color: financeColors.chart2,
+        color: chartColors.chart2,
         originValue: Money.zero(widget.progress.budget.currency),
         value: (point) => point.spent,
       ),
@@ -145,8 +145,8 @@ class _BudgetTrendChartState extends State<BudgetTrendChart> {
           showSpent: _visibleMetrics.contains(_BudgetTrendMetric.spent),
           showPreviousMonth: _showPreviousMonth,
           showPreviousYear: _showPreviousYear,
-          remainingColor: financeColors.chart1,
-          spentColor: financeColors.chart2,
+          remainingColor: chartColors.chart1,
+          spentColor: chartColors.chart2,
           onRemainingChanged: (selected) =>
               _setMetricVisible(_BudgetTrendMetric.remaining, selected),
           onSpentChanged: (selected) =>

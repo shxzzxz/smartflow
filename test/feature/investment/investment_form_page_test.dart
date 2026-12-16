@@ -7,7 +7,7 @@ import 'package:smartflow/application/investment/investment_api.dart';
 import 'package:smartflow/application/shared/financial_data/exchange_rate_app_service.dart';
 import 'package:smartflow/application/shared/financial_data/market_data_app_service.dart';
 import 'package:smartflow/core/money/currency.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/investment/page/investment_form_page.dart';
@@ -64,7 +64,7 @@ void main() {
             container: container,
             child: MaterialApp(
               key: ValueKey(form),
-              theme: AppTheme.light(),
+              theme: SmartFlowTheme.light(),
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(
                   context,
@@ -254,7 +254,7 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-            theme: AppTheme.light(),
+            theme: SmartFlowTheme.light(),
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(
                 context,

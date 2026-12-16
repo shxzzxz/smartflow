@@ -9,7 +9,6 @@ import '../../../application/ledger/ledger_query_api.dart';
 import '../../../application/transaction_view/transaction_view_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/theme/app_text_styles.dart';
-import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
@@ -32,6 +31,8 @@ import '../presentation/transaction_detail_presentation.dart';
 import '../view_model/transaction_detail/transaction_detail_state.dart';
 import '../view_model/transaction_detail/transaction_detail_view_model.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 
 class TransactionDetailPage extends ConsumerWidget {
   const TransactionDetailPage({required this.transactionId, super.key});
@@ -438,7 +439,7 @@ class _HeroCard extends StatelessWidget {
                 textAlign: TextAlign.end,
                 maxLines: 1,
                 softWrap: false,
-                style: textStyles.amountPrimary,
+                style: context.financeTextStyles.amountPrimary,
               ),
             ),
           ],
@@ -595,7 +596,7 @@ class _TransferAdjustmentCard extends StatelessWidget {
         Money.zero(detail.primaryAmount.currency);
     final actualOutflow = transactionTransferActualOutflow(detail)!;
     final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
+    final financeColors = FinanceTheme.of(context);
     final baseStyle = context.appTextStyles.formSupporting;
     return _RowCard(
       rows: [
@@ -831,7 +832,9 @@ class _TagBudgetCard extends ConsumerWidget {
       tags: tags,
       selectedIds: tagIds,
       onCreate: ref
-          .read(transactionDetailViewModelProvider(state.transactionId).notifier)
+          .read(
+            transactionDetailViewModelProvider(state.transactionId).notifier,
+          )
           .createTag,
     );
     if (!context.mounted || result == null) return;

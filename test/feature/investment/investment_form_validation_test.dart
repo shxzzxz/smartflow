@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/investment/investment_query_api.dart';
 import 'package:smartflow/core/money/currency.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
@@ -132,7 +132,7 @@ Future<void> _show(
         investmentFormViewModelProvider(target).overrideWith(() => model),
       ],
       child: MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: InvestmentFormPage(target: target),
       ),
     ),

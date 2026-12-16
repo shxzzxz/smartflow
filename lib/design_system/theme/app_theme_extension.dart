@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../application/shared/app_appearance_settings.dart';
-import '../token/appearance.dart';
 import '../token/colors.dart';
-import 'app_appearance_values.dart';
-import 'app_color_scheme.dart';
 
 @immutable
 class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
@@ -13,12 +9,6 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     required this.warning,
     required this.danger,
     required this.info,
-    required this.income,
-    required this.expense,
-    required this.transfer,
-    required this.asset,
-    required this.liability,
-    required this.equity,
     required this.chart1,
     required this.chart2,
     required this.chart3,
@@ -30,25 +20,12 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     required this.chartOther,
   });
 
-  factory AppThemeExtension.light({
-    AppAppearanceSettings appearance = const AppAppearanceSettings(),
-  }) {
-    appearance = AppAppearanceValues.resolve(appearance);
-    return AppThemeExtension(
+  factory AppThemeExtension.light() {
+    return const AppThemeExtension(
       success: AppColors.success,
       warning: AppColors.warning,
       danger: AppColors.danger,
       info: AppColors.info,
-      income: appearance.incomeColor == AppAppearanceTokens.incomeColor
-          ? AppColors.income
-          : AppColorSchemes.readableOnSurface(Color(appearance.incomeColor)),
-      expense: appearance.expenseColor == AppAppearanceTokens.expenseColor
-          ? AppColors.expense
-          : AppColorSchemes.readableOnSurface(Color(appearance.expenseColor)),
-      transfer: AppColors.transfer,
-      asset: AppColors.asset,
-      liability: AppColors.liability,
-      equity: AppColors.equity,
       chart1: AppColors.chart1,
       chart2: AppColors.chart2,
       chart3: AppColors.chart3,
@@ -61,38 +38,12 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     );
   }
 
-  factory AppThemeExtension.dark({
-    AppAppearanceSettings appearance = const AppAppearanceSettings(),
-  }) {
-    appearance = AppAppearanceValues.resolve(appearance);
-    Color financialColor(int value, int defaultValue, Color defaultColor) {
-      return value == defaultValue
-          ? defaultColor
-          : ColorScheme.fromSeed(
-              seedColor: Color(value),
-              brightness: Brightness.dark,
-            ).primary;
-    }
-
-    return AppThemeExtension(
-      success: Color(0xFF8BD88F),
-      warning: Color(0xFFFFC266),
-      danger: Color(0xFFFFB4AB),
-      info: Color(0xFFA9C7FF),
-      income: financialColor(
-        appearance.incomeColor,
-        AppAppearanceTokens.incomeColor,
-        AppColors.incomeDark,
-      ),
-      expense: financialColor(
-        appearance.expenseColor,
-        AppAppearanceTokens.expenseColor,
-        AppColors.expenseDark,
-      ),
-      transfer: Color(0xFFA9C7FF),
-      asset: AppColors.assetDark,
-      liability: AppColors.liabilityDark,
-      equity: Color(0xFFD2BFFF),
+  factory AppThemeExtension.dark() {
+    return const AppThemeExtension(
+      success: AppColors.successDark,
+      warning: AppColors.warningDark,
+      danger: AppColors.dangerDark,
+      info: AppColors.infoDark,
       chart1: AppColors.chart1Dark,
       chart2: AppColors.chart2Dark,
       chart3: AppColors.chart3Dark,
@@ -109,12 +60,6 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   final Color warning;
   final Color danger;
   final Color info;
-  final Color income;
-  final Color expense;
-  final Color transfer;
-  final Color asset;
-  final Color liability;
-  final Color equity;
   final Color chart1;
   final Color chart2;
   final Color chart3;
@@ -131,12 +76,6 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     Color? warning,
     Color? danger,
     Color? info,
-    Color? income,
-    Color? expense,
-    Color? transfer,
-    Color? asset,
-    Color? liability,
-    Color? equity,
     Color? chart1,
     Color? chart2,
     Color? chart3,
@@ -152,12 +91,6 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
       warning: warning ?? this.warning,
       danger: danger ?? this.danger,
       info: info ?? this.info,
-      income: income ?? this.income,
-      expense: expense ?? this.expense,
-      transfer: transfer ?? this.transfer,
-      asset: asset ?? this.asset,
-      liability: liability ?? this.liability,
-      equity: equity ?? this.equity,
       chart1: chart1 ?? this.chart1,
       chart2: chart2 ?? this.chart2,
       chart3: chart3 ?? this.chart3,
@@ -184,12 +117,6 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
       warning: Color.lerp(warning, other.warning, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       info: Color.lerp(info, other.info, t)!,
-      income: Color.lerp(income, other.income, t)!,
-      expense: Color.lerp(expense, other.expense, t)!,
-      transfer: Color.lerp(transfer, other.transfer, t)!,
-      asset: Color.lerp(asset, other.asset, t)!,
-      liability: Color.lerp(liability, other.liability, t)!,
-      equity: Color.lerp(equity, other.equity, t)!,
       chart1: Color.lerp(chart1, other.chart1, t)!,
       chart2: Color.lerp(chart2, other.chart2, t)!,
       chart3: Color.lerp(chart3, other.chart3, t)!,

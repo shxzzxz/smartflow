@@ -56,7 +56,7 @@ class AppMetric extends StatelessWidget {
     );
     final valueStyle =
         (size == AppMetricSize.emphasized
-                ? styles.amountPrimary
+                ? styles.metricValueEmphasized
                 : styles.metricValue)
             .copyWith(color: foregroundColor ?? colors.onSurface);
     Widget valueContent = DefaultTextStyle(

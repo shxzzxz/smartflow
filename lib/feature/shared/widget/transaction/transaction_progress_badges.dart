@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/design_system/theme/app_text_styles.dart';
-import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
@@ -9,6 +7,7 @@ import 'package:smartflow/feature/shared/presentation/transaction_list_presentat
 
 import 'package:smartflow/feature/shared/theme/finance_tone_color.dart';
 import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class TransactionProgressBadges extends StatelessWidget {
   const TransactionProgressBadges({required this.badges, super.key});
@@ -25,7 +24,7 @@ class TransactionProgressBadges extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final style = context.appTextStyles.transactionBadge;
+        final style = context.financeTextStyles.transactionBadge;
         final candidates = _buildCandidates();
         final visibleBadges = candidates.firstWhere(
           (candidate) =>
@@ -113,9 +112,7 @@ class _BadgeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
-    final color = financeToneColor(colors, financeColors, badge.tone);
+    final color = financeToneColor(context, badge.tone);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -130,7 +127,9 @@ class _BadgeChip extends StatelessWidget {
       ),
       child: Text(
         badge.label,
-        style: context.appTextStyles.transactionBadge.copyWith(color: color),
+        style: context.financeTextStyles.transactionBadge.copyWith(
+          color: color,
+        ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         softWrap: false,

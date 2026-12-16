@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
@@ -122,7 +122,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: FinanceSummaryRow(
               presentation: presentation,
@@ -166,7 +166,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: FinanceSummaryRow(
               presentation: presentation,
@@ -203,7 +203,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: BillItemRow(
               presentation: presentation,
@@ -230,7 +230,7 @@ void main() {
 
 Widget _app(Widget child) {
   return MaterialApp(
-    theme: AppTheme.light(),
+    theme: SmartFlowTheme.light(),
     home: Scaffold(body: SizedBox(width: 360, child: child)),
   );
 }

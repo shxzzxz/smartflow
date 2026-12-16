@@ -8,7 +8,7 @@ import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/app/app_shell.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
 import 'package:smartflow/feature/home/view_model/home_view_model.dart';
@@ -95,7 +95,7 @@ Future<void> _pumpShell(
         ),
       ],
       child: MaterialApp.router(
-        theme: AppTheme.light(appearance: settings.appearance),
+        theme: SmartFlowTheme.light(appearance: settings.appearance),
         routerConfig: router,
       ),
     ),
@@ -312,7 +312,7 @@ void main() {
           homeBatchModeProvider.overrideWithValue(true),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),

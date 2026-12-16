@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/application/shared/transaction_runner.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/counterparty/page/counterparties_page.dart';
 import 'package:smartflow/feature/shared/provider/counterparty_providers.dart';
 
@@ -48,7 +48,7 @@ void main() {
           counterpartyApplicationServiceProvider.overrideWithValue(service),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),
@@ -267,7 +267,7 @@ Future<void> _pumpPage(
         counterpartyApplicationServiceProvider.overrideWithValue(service),
       ],
       child: MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: const CounterpartiesPage(),
       ),
     ),

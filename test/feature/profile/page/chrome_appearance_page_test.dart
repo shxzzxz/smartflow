@@ -7,7 +7,7 @@ import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/profile/page/header_appearance_page.dart';
 import 'package:smartflow/feature/profile/page/navigation_appearance_page.dart';
@@ -36,8 +36,8 @@ void main() {
                 const AppAppearanceSettings();
             return MaterialApp(
               theme: brightness == Brightness.dark
-                  ? AppTheme.dark(appearance: appearance)
-                  : AppTheme.light(appearance: appearance),
+                  ? SmartFlowTheme.dark(appearance: appearance)
+                  : SmartFlowTheme.light(appearance: appearance),
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(
                   context,

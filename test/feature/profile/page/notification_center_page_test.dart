@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:smartflow/app/notification_providers.dart';
 import 'package:smartflow/application/shared/notification/notification_inbox_service.dart';
 import 'package:smartflow/application/shared/notification/notification_plan.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/profile/page/notification_center_page.dart';
 import 'package:smartflow/feature/profile/page/profile_page.dart';
 
@@ -77,7 +77,7 @@ void main() {
       ProviderScope(
         overrides: [notificationInboxServiceProvider.overrideWithValue(inbox)],
         child: MaterialApp.router(
-          theme: largeText ? AppTheme.dark() : AppTheme.light(),
+          theme: largeText ? SmartFlowTheme.dark() : SmartFlowTheme.light(),
           routerConfig: router,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(

@@ -18,7 +18,7 @@ import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/error/app_exception.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
@@ -72,7 +72,7 @@ void main() {
             ).overrideWithValue(const AsyncData({})),
           ],
           child: MaterialApp(
-            theme: AppTheme.light(),
+            theme: SmartFlowTheme.light(),
             home: const TransactionDetailPage(transactionId: 'purpose-icon'),
           ),
         ),
@@ -145,7 +145,7 @@ void main() {
           ).overrideWithValue(const AsyncData({})),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const TransactionDetailPage(transactionId: 'lending'),
         ),
       ),
@@ -187,7 +187,7 @@ void main() {
           transactionEditAppServiceProvider.overrideWithValue(editService),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const TransactionDetailPage(transactionId: 'tx-1'),
         ),
       ),
@@ -265,7 +265,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const TransactionDetailPage(transactionId: 'tx-advance'),
         ),
       ),
@@ -296,7 +296,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const TransactionDetailPage(transactionId: 'transfer'),
         ),
       ),
@@ -389,7 +389,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: AppTheme.light(),
+            theme: SmartFlowTheme.light(),
             home: const TransactionDetailPage(transactionId: 'cross-transfer'),
           ),
         ),
@@ -474,7 +474,7 @@ void main() {
           ).overrideWithValue(const AsyncData({})),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const TransactionDetailPage(
             transactionId: 'amortization-entry',
           ),
@@ -545,7 +545,7 @@ void main() {
             ).overrideWithValue(const AsyncData({})),
           ],
           child: MaterialApp.router(
-            theme: AppTheme.light(),
+            theme: SmartFlowTheme.light(),
             routerConfig: router,
           ),
         ),
@@ -676,7 +676,7 @@ void main() {
           ).overrideWithValue(const AsyncData({})),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const TransactionDetailPage(transactionId: 'tx-many'),
         ),
       ),
@@ -796,7 +796,7 @@ void main() {
               transactionUpdateAppServiceProvider.overrideWithValue(update),
             ],
             child: MaterialApp(
-              theme: AppTheme.light(),
+              theme: SmartFlowTheme.light(),
               home: const TransactionDetailPage(transactionId: 'tx-1'),
             ),
           ),
@@ -886,7 +886,7 @@ void main() {
             ).overrideWithValue(const AsyncData({})),
           ],
           child: MaterialApp(
-            theme: AppTheme.light(),
+            theme: SmartFlowTheme.light(),
             home: const TransactionDetailPage(transactionId: 'child'),
           ),
         ),
@@ -949,7 +949,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const TransactionDetailPage(transactionId: 'tx-1'),
         ),
       ),
@@ -1037,7 +1037,7 @@ void main() {
           ),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),

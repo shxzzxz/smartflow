@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
-import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
@@ -13,6 +12,8 @@ import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart
 
 import 'empty_transaction_card.dart';
 import 'transaction_row.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 
 class TransactionDayCard extends StatelessWidget {
   const TransactionDayCard({
@@ -145,7 +146,7 @@ class _DayHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
+    final financeColors = FinanceTheme.of(context);
     final textStyles = context.appTextStyles;
 
     return Wrap(
@@ -226,7 +227,7 @@ class _DayClosingBalance extends StatelessWidget {
         Text('$label ', style: textStyles.listSupporting),
         SectionMoneyText(
           money: balance,
-          style: textStyles.amountCompact.copyWith(
+          style: context.financeTextStyles.amountCompact.copyWith(
             color: balance.minorUnits < 0 ? colors.error : colors.onSurface,
           ),
         ),
@@ -257,11 +258,18 @@ class _DayTotal extends StatelessWidget {
       children: [
         Text('$label ', style: textStyles.listSupporting),
         if (currency == null)
-          Text('0.00', style: textStyles.amountCompact.copyWith(color: color))
+          Text(
+            '0.00',
+            style: context.financeTextStyles.amountCompact.copyWith(
+              color: color,
+            ),
+          )
         else
           SectionMoneyText(
             money: Money(minorUnits: amountMinor, currency: currency!),
-            style: textStyles.amountCompact.copyWith(color: color),
+            style: context.financeTextStyles.amountCompact.copyWith(
+              color: color,
+            ),
           ),
       ],
     );

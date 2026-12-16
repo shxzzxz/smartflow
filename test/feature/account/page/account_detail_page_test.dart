@@ -10,7 +10,7 @@ import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/feature/account/page/account_bills_page.dart';
 import 'package:smartflow/feature/account/page/account_detail_page.dart';
@@ -115,7 +115,7 @@ void main() {
             ).overrideWith((ref) async => contracts),
           ],
           child: MaterialApp.router(
-            theme: AppTheme.light(),
+            theme: SmartFlowTheme.light(),
             routerConfig: router,
           ),
         ),
@@ -290,7 +290,7 @@ void main() {
           ).overrideWith(() => _FixedAccountDetailViewModel(detailState)),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),
@@ -474,7 +474,7 @@ void main() {
           ),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),
@@ -554,7 +554,7 @@ void main() {
           ).overrideWith(() => _FixedAccountDetailViewModel(detailState)),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),
@@ -594,7 +594,7 @@ Widget _app({
       ).overrideWith(() => _FixedAccountDetailViewModel(state)),
     ],
     child: MaterialApp(
-      theme: AppTheme.light(),
+      theme: SmartFlowTheme.light(),
       home: AccountDetailPage(accountId: account.id),
     ),
   );

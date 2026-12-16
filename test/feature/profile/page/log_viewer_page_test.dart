@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logging/logging.dart';
 import 'package:smartflow/application/shared/app_appearance_settings.dart';
 import 'package:smartflow/core/logging/app_log_reader.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
@@ -28,8 +28,8 @@ void main() {
         width: config.width,
         scale: config.scale,
         theme: config.dark
-            ? AppTheme.dark(appearance: appearance)
-            : AppTheme.light(appearance: appearance),
+            ? SmartFlowTheme.dark(appearance: appearance)
+            : SmartFlowTheme.light(appearance: appearance),
       );
 
       final header = tester.getRect(find.byType(AppPageHeader));
@@ -106,7 +106,7 @@ Future<void> _pumpLogs(
         ),
       ],
       child: MaterialApp(
-        theme: theme ?? AppTheme.light(),
+        theme: theme ?? SmartFlowTheme.light(),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             padding: const EdgeInsets.only(top: 24),

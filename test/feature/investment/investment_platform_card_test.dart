@@ -5,7 +5,7 @@ import 'package:smartflow/application/investment/investment_api.dart';
 import 'package:smartflow/application/shared/financial_data/security_data.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/currency.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/feature/investment/widget/investment_platform_card.dart';
@@ -54,7 +54,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: InvestmentPlatformCard(
               platform: const InvestmentPlatformSummary(id: 'p', name: '测试券商'),
@@ -90,7 +90,7 @@ void main() {
       var commands = 0;
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: StatefulBuilder(
               builder: (context, setState) => Padding(
@@ -166,7 +166,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.dark(),
+          theme: SmartFlowTheme.dark(),
           home: Scaffold(
             body: MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(1.8)),

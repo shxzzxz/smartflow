@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/calendar/page/calendar_bills_page.dart';
 import 'package:smartflow/feature/calendar/view_model/calendar_bills_view_model.dart';
@@ -38,7 +38,7 @@ void main() {
                 ).overrideWith(() => _MonthBillsViewModel(state)),
               ],
               child: MaterialApp(
-                theme: AppTheme.light(),
+                theme: SmartFlowTheme.light(),
                 builder: (context, child) => MediaQuery(
                   data: MediaQuery.of(context).copyWith(
                     padding: const EdgeInsets.only(top: 24),

@@ -18,7 +18,7 @@ import 'package:smartflow/feature/account/widget/asset_account_sections.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/asset_section_collapse_store.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/menu/app_header_select_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
@@ -626,7 +626,7 @@ class _Harness {
       ),
     ],
     child: MaterialApp.router(
-      theme: AppTheme.light(),
+      theme: SmartFlowTheme.light(),
       routerConfig: router,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(

@@ -7,7 +7,7 @@ import 'package:logging/logging.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/account/page/account_reconciliation_page.dart';
 import 'package:smartflow/feature/account/view_model/account_reconciliation_view_model.dart';
@@ -172,7 +172,7 @@ void main() {
           accountReconciliationAppServiceProvider.overrideWithValue(appService),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),
@@ -253,7 +253,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: AccountReconciliationPage(accountId: account.id),
         ),
       ),
@@ -332,7 +332,7 @@ void main() {
           accountReconciliationAppServiceProvider.overrideWithValue(appService),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),

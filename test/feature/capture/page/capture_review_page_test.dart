@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:smartflow/app/capture_intake_provider.dart';
 import 'package:smartflow/application/intake/intake_recognition_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/capture/page/capture_review_page.dart';
 import 'package:smartflow/feature/capture/view_model/capture_review_view_model.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
@@ -144,7 +144,7 @@ void main() {
             paymentScreenshotImagePickerProvider.overrideWithValue(picker),
           ],
           child: MaterialApp.router(
-            theme: AppTheme.light(),
+            theme: SmartFlowTheme.light(),
             routerConfig: router,
           ),
         ),
@@ -201,7 +201,10 @@ Future<void> _openReview(
           (sessionKey) => _ReviewModel(result, sessionKey),
         ),
       ],
-      child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+      child: MaterialApp.router(
+        theme: SmartFlowTheme.light(),
+        routerConfig: router,
+      ),
     ),
   );
   await tester.pumpAndSettle();

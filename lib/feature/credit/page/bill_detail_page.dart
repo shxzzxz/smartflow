@@ -20,6 +20,7 @@ import '../presentation/bill_repayment_presentation.dart';
 import '../presentation/bill_status_presentation.dart';
 import '../view_model/bill_detail_view_model.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class BillDetailPage extends ConsumerWidget {
   const BillDetailPage({required this.billId, super.key});
@@ -439,7 +440,10 @@ class _BillRepaymentRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.space10),
-            Text(repayment.cashPaid.format(), style: styles.amountList),
+            Text(
+              repayment.cashPaid.format(),
+              style: context.financeTextStyles.amountList,
+            ),
           ],
         ),
       ),

@@ -4,11 +4,11 @@ import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
 
-import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
 import 'adaptive_money_text_preview.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class MoneyTextPreview extends StatelessWidget {
   const MoneyTextPreview({super.key});
@@ -30,7 +30,7 @@ class MoneyTextPreview extends StatelessWidget {
                 money: const Money(minorUnits: 128000, currency: Currency.cny),
                 semantic: MoneySemantic.income,
                 showSign: true,
-                style: context.appTextStyles.amountPrimary,
+                style: context.financeTextStyles.amountPrimary,
               ),
             ),
             ShowcaseState(
@@ -40,7 +40,7 @@ class MoneyTextPreview extends StatelessWidget {
                 money: const Money(minorUnits: -6800, currency: Currency.cny),
                 semantic: MoneySemantic.expense,
                 showSign: true,
-                style: context.appTextStyles.amountPrimary,
+                style: context.financeTextStyles.amountPrimary,
               ),
             ),
             ShowcaseState(
@@ -49,7 +49,7 @@ class MoneyTextPreview extends StatelessWidget {
               child: MoneyText(
                 money: Money.zero(Currency.cny),
                 semantic: MoneySemantic.neutral,
-                style: context.appTextStyles.amountPrimary,
+                style: context.financeTextStyles.amountPrimary,
               ),
             ),
           ],

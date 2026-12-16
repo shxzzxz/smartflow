@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 import 'package:smartflow/feature/shared/widget/account/account_picker_sheet.dart';
 
@@ -18,7 +18,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Builder(
           builder: (context) {
             return Scaffold(
@@ -241,7 +241,7 @@ void main() {
 
 Widget _testApp(Widget child, {TextScaler? textScaler}) {
   return MaterialApp(
-    theme: AppTheme.light(),
+    theme: SmartFlowTheme.light(),
     builder: (context, child) {
       final mediaQuery = MediaQuery.of(context);
       return MediaQuery(

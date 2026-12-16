@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/token/transaction.dart';
+import 'package:smartflow/feature/shared/token/transaction.dart';
 import 'package:smartflow/feature/shared/presentation/account_lookup.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_avatar_kind.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
@@ -23,7 +23,7 @@ void main() {
     final base = _presentationWithBadges(0);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(body: TransactionRow(presentation: base)),
       ),
     );
@@ -36,7 +36,7 @@ void main() {
     final withSupporting = base.copyWith(supportingText: '已确认 2/5 · 剩余 80');
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(body: TransactionRow(presentation: withSupporting)),
       ),
     );
@@ -84,7 +84,7 @@ void main() {
     ).copyWith(supportingText: '消费分期 · 已还 2/12');
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(body: TransactionRow(presentation: presentation)),
       ),
     );
@@ -122,7 +122,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(body: TransactionRow(presentation: row)),
         ),
       );
@@ -134,7 +134,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: TransactionRow(presentation: row.copyWith(selectable: true)),
           ),
@@ -150,7 +150,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: TransactionRow(
             presentation: TransactionRowPresentation(
@@ -185,7 +185,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: TransactionRow(
             presentation: TransactionRowPresentation(
@@ -233,7 +233,7 @@ void main() {
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
-            theme: AppTheme.dark(),
+            theme: SmartFlowTheme.dark(),
             home: Scaffold(
               body: Center(
                 child: SizedBox(
@@ -293,7 +293,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: TransactionRow(
             presentation: presentation,
@@ -335,7 +335,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: TransactionRow(
             presentation: presentation,
@@ -359,7 +359,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: TransactionRow(presentation: presentation, onTap: () {}),
         ),
@@ -374,7 +374,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: SizedBox(
               width: 500,
@@ -409,7 +409,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: SizedBox(
               width: 500,
@@ -440,7 +440,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: SizedBox(
             width: 300,
@@ -466,7 +466,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: const Scaffold(
           body: SizedBox(
             width: 90,
@@ -506,7 +506,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const Scaffold(
             body: SizedBox(
               width: 140,
@@ -543,7 +543,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: SizedBox(
             width: 345,
@@ -586,7 +586,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: SizedBox(
             width: 300,
@@ -615,7 +615,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: SizedBox(
               width: 300,
@@ -639,7 +639,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: TransactionRow(
             presentation: _presentationWithBadges(
@@ -673,7 +673,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: SizedBox(
             width: 360,

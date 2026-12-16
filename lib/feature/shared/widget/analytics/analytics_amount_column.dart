@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/money_formatter.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
-import 'package:smartflow/design_system/theme/app_theme_extension.dart';
+import 'package:smartflow/feature/shared/theme/finance_tone_color.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import '../finance/adaptive_money_text.dart';
 import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class AnalyticsAmountColumn extends StatelessWidget {
   const AnalyticsAmountColumn({
@@ -24,17 +25,8 @@ class AnalyticsAmountColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
-    final amountStyle = context.appTextStyles.amountList.copyWith(
-      color: switch (semantic) {
-        MoneySemantic.income => financeColors.income,
-        MoneySemantic.expense => financeColors.expense,
-        MoneySemantic.neutral => colors.onSurface,
-        MoneySemantic.asset => financeColors.asset,
-        MoneySemantic.liability => financeColors.liability,
-        MoneySemantic.equity => financeColors.equity,
-      },
+    final amountStyle = context.financeTextStyles.amountList.copyWith(
+      color: moneySemanticColor(context, semantic),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,

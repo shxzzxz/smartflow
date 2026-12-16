@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/core/money/currency.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
-import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/token/form.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
@@ -10,6 +9,9 @@ import 'package:smartflow/design_system/widget/form/app_form_field.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
+import 'package:smartflow/feature/shared/token/transaction.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 
 class TransactionAmountInput extends StatelessWidget {
   final Currency currency;
@@ -30,7 +32,7 @@ class TransactionAmountInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>();
+    final financeColors = Theme.of(context).extension<FinanceTheme>();
     final textStyles = context.appTextStyles;
     final amountColor = switch (semantic) {
       MoneySemantic.expense => financeColors?.expense ?? colors.onSurface,
@@ -51,12 +53,11 @@ class TransactionAmountInput extends StatelessWidget {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final amountStyle = textStyles.amountHero.copyWith(
+              final amountStyle = context.financeTextStyles.amountHero.copyWith(
                 color: amountColor,
               );
-              final currencyStyle = textStyles.amountPrimary.copyWith(
-                color: amountColor,
-              );
+              final currencyStyle = context.financeTextStyles.amountPrimary
+                  .copyWith(color: amountColor);
               return ValueListenableBuilder(
                 valueListenable: amountController,
                 builder: (context, value, _) {
@@ -151,7 +152,7 @@ class TransactionAmountInput extends StatelessWidget {
   final maxAmountWidth = (maxWidth - currencyWidth - AppSpacing.space4)
       .clamp(0, maxWidth)
       .toDouble();
-  final minAmountWidth = AppFormTokens.amountInputWidth
+  final minAmountWidth = AppTransactionTokens.amountInputWidth
       .clamp(0, maxAmountWidth)
       .toDouble();
 

@@ -10,7 +10,7 @@ import 'package:smartflow/app/capture_intake_provider.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/intake/intake_recognition_api.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule_catalog.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/capture/page/capture_review_page.dart';
 
 import '../../../helper/test_app_database.dart';
@@ -61,7 +61,7 @@ void main() {
                 ),
               ],
               child: MaterialApp.router(
-                theme: AppTheme.light(),
+                theme: SmartFlowTheme.light(),
                 routerConfig: router,
               ),
             ),

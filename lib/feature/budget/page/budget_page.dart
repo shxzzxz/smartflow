@@ -35,6 +35,7 @@ import '../presentation/budget_transaction_presentation.dart';
 import '../view_model/budget_view_model.dart';
 import '../widget/budget_trend_chart.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class BudgetPage extends ConsumerStatefulWidget {
   const BudgetPage({this.initialMonth, super.key});
@@ -776,7 +777,7 @@ class _BudgetRow extends StatelessWidget {
           MoneyText(
             money: progress.budget,
             semantic: MoneySemantic.neutral,
-            style: context.appTextStyles.amountList,
+            style: context.financeTextStyles.amountList,
           ),
           const SizedBox(height: AppSpacing.space2),
           Text(

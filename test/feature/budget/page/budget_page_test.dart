@@ -10,7 +10,7 @@ import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/time/month_key.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/budget/page/budget_page.dart';
 import 'package:smartflow/feature/budget/view_model/budget_view_model.dart';
 import 'package:smartflow/feature/shared/presentation/account_lookup.dart';
@@ -108,7 +108,7 @@ void main() {
           ).overrideWith((ref) => Stream.value(const [])),
         ],
         child: MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           routerConfig: router,
         ),
       ),
@@ -285,7 +285,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: BudgetDetailPage(budgetId: total.id, month: month),
         ),
       ),

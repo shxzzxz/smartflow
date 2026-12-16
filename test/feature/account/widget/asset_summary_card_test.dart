@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/analytics/asset_view/query/asset_view_read_models.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/account/widget/asset_summary_card.dart';
 
 void main() {
@@ -77,7 +77,7 @@ void main() {
 
 Widget _app(AssetViewStatistics statistics, {bool hideBalances = false}) =>
     MaterialApp(
-      theme: AppTheme.light(),
+      theme: SmartFlowTheme.light(),
       home: Scaffold(
         body: Center(
           child: SizedBox(

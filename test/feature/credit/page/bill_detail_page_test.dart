@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
@@ -44,7 +44,7 @@ void main() {
           ).overrideWith(() => _FixedBillDetailViewModel(detail)),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const BillDetailPage(billId: 'bill'),
         ),
       ),
@@ -53,7 +53,7 @@ void main() {
 
     expect(find.byType(AppSummaryCard), findsOneWidget);
     final settledStatus = tester.widget<Text>(find.text('已了结'));
-    final successColor = AppTheme.light()
+    final successColor = SmartFlowTheme.light()
         .extension<AppThemeExtension>()!
         .success;
     expect(settledStatus.style?.color, successColor);
@@ -120,7 +120,7 @@ void main() {
           ).overrideWith(() => _FixedBillDetailViewModel(detail)),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const BillDetailPage(billId: 'bill'),
         ),
       ),
@@ -175,7 +175,7 @@ void main() {
           ).overrideWith(() => _FixedBillDetailViewModel(detail)),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const BillDetailPage(billId: 'bill'),
         ),
       ),
@@ -225,7 +225,7 @@ void main() {
           ).overrideWith(() => _FixedBillDetailViewModel(detail)),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const BillDetailPage(billId: 'bill'),
         ),
       ),
@@ -294,7 +294,7 @@ void main() {
           ).overrideWith(() => _FixedBillDetailViewModel(detail)),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: const BillDetailPage(billId: 'bill'),
         ),
       ),

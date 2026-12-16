@@ -72,7 +72,7 @@ class AppCartesianChart extends StatefulWidget {
     required this.form,
     super.key,
     this.height = AppChartGeometry.primaryPlotHeight,
-    this.maxAxisLabels = AppChartGeometry.cashflowAxisLabelLimit,
+    this.maxAxisLabels = AppChartGeometry.defaultAxisLabelLimit,
     this.includeZero = false,
     this.showLegend = false,
     this.showSeriesLabelInTooltip = true,

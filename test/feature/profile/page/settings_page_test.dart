@@ -10,8 +10,7 @@ import 'package:smartflow/application/credit/repayment_reminder/command/repaymen
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/theme/app_theme_extension.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/profile/page/settings_page.dart';
 import 'package:smartflow/feature/profile/page/header_appearance_page.dart';
 import 'package:smartflow/feature/profile/page/navigation_appearance_page.dart';
@@ -20,6 +19,7 @@ import 'package:smartflow/feature/shared/view_model/app_settings_view_model.dart
 import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
 import '../../../helper/fake_notification_delivery.dart';
+import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 
 class _Reminders extends Mock implements RepaymentReminderAppService {}
 
@@ -82,8 +82,8 @@ void main() {
                 const AppAppearanceSettings();
             return MaterialApp.router(
               theme: brightness == Brightness.dark
-                  ? AppTheme.dark(appearance: appearance)
-                  : AppTheme.light(appearance: appearance),
+                  ? SmartFlowTheme.dark(appearance: appearance)
+                  : SmartFlowTheme.light(appearance: appearance),
               routerConfig: router,
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(
@@ -275,7 +275,7 @@ void main() {
         await chooseColor(tester, '支出颜色', '1976D2');
         final financeColors = Theme.of(
           settingsContext,
-        ).extension<AppThemeExtension>()!;
+        ).extension<FinanceTheme>()!;
         expect(amountColor(MoneySemantic.income), financeColors.income);
         expect(amountColor(MoneySemantic.expense), financeColors.expense);
         expect(amountColor(MoneySemantic.income), isNot(incomeBefore));

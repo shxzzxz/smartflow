@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/showcase/example/feature/credit/installment_component_previews.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 
 void main() {
   final examples = <String, Widget>{
@@ -19,7 +19,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.dark(),
+          theme: SmartFlowTheme.dark(),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
               context,

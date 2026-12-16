@@ -128,6 +128,11 @@ class AppTextStyles {
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
+  TextStyle get metricValueEmphasized => _titleLarge.copyWith(
+    fontWeight: AppTypography.titleWeight,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
   TextStyle get metricSupporting => _bodySmall.copyWith(
     color: _colors.onSurfaceVariant,
     fontSize: AppTypography.fontSizeCompact,
@@ -156,74 +161,6 @@ class AppTextStyles {
     fontSize: AppTypography.fontSizeMicro,
     fontWeight: AppTypography.titleWeight,
     height: 1,
-  );
-
-  TextStyle get calendarCellAmount => _bodySmall.copyWith(
-    fontSize: AppTypography.fontSizeMicro,
-    fontWeight: AppTypography.emphasisWeight,
-  );
-
-  TextStyle get amountHero => _headlineSmall.copyWith(
-    fontSize: AppTypography.fontSize2xl,
-    fontWeight: AppTypography.strongWeight,
-    height: 1,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
-
-  TextStyle get amountPrimary => _titleLarge.copyWith(
-    fontWeight: AppTypography.titleWeight,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
-
-  TextStyle get amountDisplay => _headlineMedium.copyWith(
-    fontWeight: AppTypography.strongWeight,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
-
-  TextStyle get amountList => _titleSmall.copyWith(
-    fontSize: AppTypography.fontSizeMd,
-    fontWeight: AppTypography.emphasisWeight,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
-
-  TextStyle get transactionTitle => _titleSmall.copyWith(
-    color: _colors.onSurface,
-    fontSize: AppTypography.fontSizeMd,
-    fontWeight: AppTypography.emphasisWeight,
-    height: AppTypography.lineHeightTitle,
-  );
-
-  TextStyle get transactionAmount => _titleSmall.copyWith(
-    fontSize: AppTypography.fontSizeMd,
-    fontWeight: AppTypography.emphasisWeight,
-    height: AppTypography.lineHeightTitle,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
-
-  TextStyle get transactionSupporting => _bodySmall.copyWith(
-    color: _colors.onSurfaceVariant,
-    fontSize: AppTypography.fontSizeXs,
-    fontWeight: AppTypography.bodyWeight,
-    height: AppTypography.lineHeightSupporting,
-  );
-
-  TextStyle get transactionBadge => _labelSmall.copyWith(
-    fontSize: AppTypography.fontSizeXs,
-    fontWeight: AppTypography.emphasisWeight,
-    height: AppTypography.lineHeightTight,
-    letterSpacing: AppTypography.letterSpacingTight,
-  );
-
-  TextStyle get amountCompact => _bodySmall.copyWith(
-    fontSize: AppTypography.fontSizeXs,
-    fontWeight: AppTypography.emphasisWeight,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
-
-  TextStyle get calendarSummaryAmount => _bodySmall.copyWith(
-    fontSize: AppTypography.fontSizeSm,
-    fontWeight: AppTypography.titleWeight,
-    fontFeatures: const [FontFeature.tabularFigures()],
   );
 
   TextStyle get badgeLabel => _labelSmall.copyWith(
@@ -303,13 +240,6 @@ class AppTextStyles {
       _textTheme.headlineSmall ??
       const TextStyle(
         fontSize: AppTypography.fontSizeXl,
-        fontWeight: AppTypography.strongWeight,
-      );
-
-  TextStyle get _headlineMedium =>
-      _textTheme.headlineMedium ??
-      const TextStyle(
-        fontSize: AppTypography.fontSize2xl,
         fontWeight: AppTypography.strongWeight,
       );
 

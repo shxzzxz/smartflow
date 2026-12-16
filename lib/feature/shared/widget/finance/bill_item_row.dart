@@ -11,6 +11,7 @@ import 'package:smartflow/feature/shared/presentation/bill_item_row_presentation
 
 import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
 import 'money_text.dart';
+import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class BillItemRow extends StatelessWidget {
   const BillItemRow({required this.presentation, this.onTap, super.key});
@@ -65,7 +66,7 @@ class BillItemRow extends StatelessWidget {
                   children: [
                     MoneyText(
                       money: presentation.amount,
-                      style: styles.amountList,
+                      style: context.financeTextStyles.amountList,
                       semantic: MoneySemantic.liability,
                     ),
                     const SizedBox(height: AppSpacing.space4),

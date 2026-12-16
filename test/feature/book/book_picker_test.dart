@@ -9,7 +9,7 @@ import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/widget/navigation/app_month_selector.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
@@ -42,7 +42,10 @@ void main() {
                   : Stream.value([daily]);
             }),
           ],
-          child: MaterialApp(theme: AppTheme.light(), home: const BooksPage()),
+          child: MaterialApp(
+            theme: SmartFlowTheme.light(),
+            home: const BooksPage(),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -65,7 +68,7 @@ void main() {
     String? picked;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: Padding(
             padding: const EdgeInsets.all(16),
@@ -128,7 +131,7 @@ void main() {
     var invoked = false;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: BookPickerButton(
             books: _bookOptions(),
@@ -279,7 +282,10 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [bookSelectionViewModelProvider.overrideWith(_Books.new)],
-          child: MaterialApp(theme: AppTheme.light(), home: const BooksPage()),
+          child: MaterialApp(
+            theme: SmartFlowTheme.light(),
+            home: const BooksPage(),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -322,7 +328,7 @@ void main() {
       ProviderScope(
         overrides: [bookSelectionViewModelProvider.overrideWith(_Books.new)],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: MediaQuery(
             data: const MediaQueryData(
               size: Size(320, 720),
@@ -408,8 +414,11 @@ Widget _homeApp({GoRouter? router}) {
       ).overrideWith((ref) => const HomeContentState.error(message: '首页内容')),
     ],
     child: router == null
-        ? MaterialApp(theme: AppTheme.light(), home: const HomePage())
-        : MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+        ? MaterialApp(theme: SmartFlowTheme.light(), home: const HomePage())
+        : MaterialApp.router(
+            theme: SmartFlowTheme.light(),
+            routerConfig: router,
+          ),
   );
 }
 

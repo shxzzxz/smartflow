@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/import/presentation/import_presentation.dart';
 import 'package:smartflow/feature/import/widget/import_source_icon.dart';
 
@@ -12,7 +12,7 @@ void main() {
     for (final source in ImportEntrySource.values) {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(body: ImportSourceIcon(source: source, size: 48)),
         ),
       );

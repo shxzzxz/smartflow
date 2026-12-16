@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../application/shared/app_appearance_settings.dart';
+import '../feature/shared/view_model/app_settings_view_model.dart';
 import '../feature/credit/page/installment_operations_page.dart';
 import '../feature/credit/page/installment_products_page.dart';
 import '../feature/credit/page/installment_product_edit_page.dart';
@@ -373,7 +376,13 @@ final appRouter = GoRouter(
     if (kDebugMode)
       GoRoute(
         path: '/dev/design-system',
-        builder: (context, state) => const ShowcasePage(),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, child) => ShowcasePage(
+            appearance:
+                ref.watch(appSettingsViewModelProvider).value?.appearance ??
+                const AppAppearanceSettings(),
+          ),
+        ),
       ),
     GoRoute(
       path: '/dev/logs',

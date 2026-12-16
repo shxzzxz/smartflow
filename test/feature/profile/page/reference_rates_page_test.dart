@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smartflow/app/financial_data_providers.dart';
 import 'package:smartflow/application/shared/financial_data/reference_rate_app_service.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
@@ -76,7 +76,9 @@ void main() {
       expect(_table(tester).rows, hasLength(1));
       await _switchGroup(tester, '贷款基准利率');
       expect(find.text('2015 年'), findsOneWidget);
-      verify(() => service.refreshHistory(ReferenceRateGroup.lpr.types)).called(1);
+      verify(
+        () => service.refreshHistory(ReferenceRateGroup.lpr.types),
+      ).called(1);
       verify(
         () => service.refreshHistory(ReferenceRateGroup.loanBenchmark.types),
       ).called(1);
@@ -156,7 +158,9 @@ void main() {
     'empty and failed first loads provide distinct feedback and retry',
     (tester) async {
       final service = _service();
-      when(() => service.refreshHistory(ReferenceRateGroup.lpr.types)).thenAnswer(
+      when(
+        () => service.refreshHistory(ReferenceRateGroup.lpr.types),
+      ).thenAnswer(
         (_) => Stream.value(
           ReferenceRateHistory(asOf: DateTime.utc(2026, 9, 10), rates: []),
         ),
@@ -357,7 +361,7 @@ ReferenceRateHistory _history(
 );
 
 Widget _app(_Service service, {bool dark = false, double scale = 1}) {
-  final base = dark ? AppTheme.dark() : AppTheme.light();
+  final base = dark ? SmartFlowTheme.dark() : SmartFlowTheme.light();
   return ProviderScope(
     overrides: [referenceRateAppServiceProvider.overrideWithValue(service)],
     child: MaterialApp(

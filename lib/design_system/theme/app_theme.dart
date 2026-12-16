@@ -20,11 +20,7 @@ abstract final class AppTheme {
     final colors = AppColorSchemes.light(
       primaryColor: Color(appearance.primaryColor),
     );
-    return _theme(
-      colors,
-      AppThemeExtension.light(appearance: appearance),
-      appearance,
-    );
+    return _theme(colors, AppThemeExtension.light(), appearance);
   }
 
   static ThemeData dark({
@@ -34,11 +30,7 @@ abstract final class AppTheme {
     final colors = AppColorSchemes.dark(
       seedColor: Color(appearance.primaryColor),
     );
-    return _theme(
-      colors,
-      AppThemeExtension.dark(appearance: appearance),
-      appearance,
-    );
+    return _theme(colors, AppThemeExtension.dark(), appearance);
   }
 
   static ThemeData _theme(

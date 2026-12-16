@@ -15,7 +15,7 @@ import 'package:smartflow/application/analytics/analytics_query_api.dart';
 import 'package:smartflow/application/analytics/analytics_command_api.dart';
 import 'package:smartflow/application/shared/asset_section_collapse_store.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
@@ -76,7 +76,7 @@ void main() {
 
     final positiveNet = tester.widget<Text>(find.text('+100.00'));
     final negativeNet = tester.widget<Text>(find.text('-50.00'));
-    final neutralColor = AppTheme.light().colorScheme.onSurface;
+    final neutralColor = SmartFlowTheme.light().colorScheme.onSurface;
 
     expect(positiveNet.style?.color, neutralColor);
     expect(negativeNet.style?.color, neutralColor);
@@ -632,8 +632,11 @@ Widget _buildAccountsPageApp({
       ),
     ],
     child: router == null
-        ? MaterialApp(theme: AppTheme.light(), home: const AccountsPage())
-        : MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+        ? MaterialApp(theme: SmartFlowTheme.light(), home: const AccountsPage())
+        : MaterialApp.router(
+            theme: SmartFlowTheme.light(),
+            routerConfig: router,
+          ),
   );
 }
 

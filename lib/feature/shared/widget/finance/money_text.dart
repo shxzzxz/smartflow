@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme_extension.dart';
-
 import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
+import 'package:smartflow/feature/shared/theme/finance_tone_color.dart';
 
 class MoneyText extends StatelessWidget {
   const MoneyText({
@@ -25,17 +24,10 @@ class MoneyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final financeColors = Theme.of(context).extension<AppThemeExtension>()!;
     final resolvedColor =
         color ??
         switch (semantic) {
-          MoneySemantic.income => financeColors.income,
-          MoneySemantic.expense => financeColors.expense,
-          MoneySemantic.neutral => colors.onSurface,
-          MoneySemantic.asset => financeColors.asset,
-          MoneySemantic.liability => financeColors.liability,
-          MoneySemantic.equity => financeColors.equity,
+          final value? => moneySemanticColor(context, value),
           null => null,
         };
     final sign = showSign && money.minorUnits > 0 ? '+' : '';

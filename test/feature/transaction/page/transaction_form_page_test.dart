@@ -19,7 +19,7 @@ import 'package:smartflow/application/shared/financial_data/observation.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
@@ -2476,8 +2476,8 @@ Future<void> _pumpTransactionForm(
         ),
       ],
       child: MaterialApp.router(
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
+        theme: SmartFlowTheme.light(),
+        darkTheme: SmartFlowTheme.dark(),
         themeMode: themeMode,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: textScaler),

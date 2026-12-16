@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/intake/intake_import_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/import/page/import_page.dart';
 import 'package:smartflow/feature/import/presentation/import_presentation.dart';
@@ -975,7 +975,7 @@ Widget _app({
       ),
       importFilePickerProvider.overrideWithValue(picker ?? _FakePicker(null)),
     ],
-    child: MaterialApp(theme: AppTheme.light(), home: page),
+    child: MaterialApp(theme: SmartFlowTheme.light(), home: page),
   );
 }
 
@@ -994,7 +994,7 @@ Widget _pushedApp({
       importFilePickerProvider.overrideWithValue(picker),
     ],
     child: MaterialApp(
-      theme: AppTheme.light(),
+      theme: SmartFlowTheme.light(),
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(

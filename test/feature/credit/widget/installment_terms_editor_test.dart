@@ -2,7 +2,7 @@ import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
 import 'package:smartflow/domain/credit/valobj/floating_rate.dart';
@@ -34,7 +34,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: StatefulBuilder(
               builder: (context, setState) {
@@ -89,7 +89,7 @@ void main() {
       var draft = InstallmentTermsDraft.initial();
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: StatefulBuilder(
               builder: (context, setState) => SingleChildScrollView(
@@ -145,7 +145,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: StatefulBuilder(
               builder: (context, update) => SingleChildScrollView(
@@ -187,7 +187,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: SingleChildScrollView(
               child: Form(
@@ -234,7 +234,7 @@ void main() {
       late StateSetter rebuild;
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: SmartFlowTheme.light(),
           home: Scaffold(
             body: StatefulBuilder(
               builder: (context, setState) {
@@ -288,7 +288,7 @@ void main() {
     final form = GlobalKey<FormState>();
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: SmartFlowTheme.light(),
         home: Scaffold(
           body: SingleChildScrollView(
             child: Form(
@@ -501,7 +501,7 @@ Future<void> _openEditor(
   var draft = initial;
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light(),
+      theme: SmartFlowTheme.light(),
       home: Scaffold(
         body: StatefulBuilder(
           builder: (context, setState) => SingleChildScrollView(

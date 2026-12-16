@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
-import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 import 'package:smartflow/feature/profile/page/theme_appearance_page.dart';
 
@@ -21,8 +21,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final theme = brightness == Brightness.dark
-        ? AppTheme.dark(appearance: store.settings.appearance)
-        : AppTheme.light(appearance: store.settings.appearance);
+        ? SmartFlowTheme.dark(appearance: store.settings.appearance)
+        : SmartFlowTheme.light(appearance: store.settings.appearance);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appSettingsStoreProvider.overrideWithValue(store)],

@@ -2,6 +2,7 @@ import 'package:smartflow/showcase/catalog/showcase_example.dart';
 import 'package:smartflow/showcase/example/business/finance/activity_rows_preview.dart';
 import 'package:smartflow/showcase/example/business/finance/bill_rows_preview.dart';
 import 'package:smartflow/showcase/example/business/finance/cashflow_summary_preview.dart';
+import 'package:smartflow/showcase/example/business/finance/finance_theme_preview.dart';
 import 'package:smartflow/showcase/example/business/finance/money_form_row_preview.dart';
 import 'package:smartflow/showcase/example/business/finance/money_text_preview.dart';
 
@@ -24,6 +25,15 @@ final financeExamples = <ShowcaseExample>[
     keywords: ['金额', '收入', '支出', '中性'],
     description: '金额、收入、支出的呈现与交互。',
     previewBuilder: (_) => const MoneyTextPreview(),
+  ),
+  ShowcaseExample(
+    id: 'financeTheme',
+    category: '金额与财务信息',
+    title: '财务语义色',
+    componentNames: 'FinanceTheme',
+    keywords: ['颜色', '收入', '支出', '转账', '资产', '负债', '权益'],
+    description: '收入与支出跟随交易设置，资产、负债和权益各有独立配色。',
+    previewBuilder: (_) => const FinanceThemePreview(),
   ),
   ShowcaseExample(
     id: 'billRows',

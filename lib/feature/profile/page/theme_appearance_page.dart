@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../application/shared/app_appearance_settings.dart';
-import '../../../design_system/theme/app_theme.dart';
+import '../../../feature/shared/theme/smart_flow_theme.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/appearance.dart';
 import '../../../design_system/token/spacing.dart';
@@ -38,8 +38,8 @@ class _ThemeAppearancePageState extends ConsumerState<ThemeAppearancePage> {
     final theme = state == null
         ? inheritedTheme
         : inheritedTheme.brightness == Brightness.dark
-        ? AppTheme.dark(appearance: state.appearance)
-        : AppTheme.light(appearance: state.appearance);
+        ? SmartFlowTheme.dark(appearance: state.appearance)
+        : SmartFlowTheme.light(appearance: state.appearance);
     return Theme(
       data: theme,
       child: Builder(
