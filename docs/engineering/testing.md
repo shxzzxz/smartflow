@@ -21,14 +21,18 @@ test/application/
 test/infrastructure/
 test/feature/
 test/shared/
+test/feature/shared/theme/
 test/feature/shared/widget/
-test/design_system/
+test/design_system/theme/
+test/design_system/widget/
 test/showcase/
 test/app/
 test/architecture/
 ```
 
 数据库机制、repository、迁移和其它基础设施测试放在 `test/infrastructure/`；从 application 用例入口验证多模块真实协作的测试放在 `test/application/`，即使其使用内存数据库。不要只因使用数据库就改变测试归属。
+
+通用主题和基础组件测试放在 `test/design_system/`，应用主题和公共业务组件测试放在 `test/feature/shared/`。`test/showcase/` 验证目录、预览环境与示例交互，`test/app/router_showcase_test.dart` 从调试路由打开 `ShowcasePage`。`test/architecture/import_boundary_test.dart` 解析手写 Dart 源码的导入、转导出及条件分支，核对 [组件与调试示例的依赖方向](layers-and-imports.md#组件与调试示例)。
 
 | 对象 | 应覆盖的行为 | 测试方式与边界 |
 | :--- | :--- | :--- |

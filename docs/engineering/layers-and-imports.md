@@ -144,9 +144,10 @@ lib/
 ├── feature/                              # 页面与 UI 状态编排
 │   └── shared/                           # 跨 feature 的展示、组件和工作流
 │       ├── presentation/                 # 共享展示模型与展示转换
-│       ├── theme/                        # 业务语义到主题的映射
+│       ├── token/                        # 财务色与业务尺寸
+│       ├── theme/                        # 应用主题组装、财务主题与业务排版
 │       └── widget/                       # 公共业务组件
-├── design_system/                        # 项目级设计系统
+├── design_system/                        # 通用 token、主题与基础组件
 ├── showcase/                             # 调试模式下的组件示例与预览工具
 ├── shared/                               # 跨 feature / application 复用的项目级业务语义，不放领域不变量
 └── l10n/
@@ -172,6 +173,15 @@ feature/<feature>/
 ├── view_model/
 └── presentation/
 ```
+
+## 组件与调试示例
+
+以下约束同时适用于 `import` 和 `export`，相对路径与 `package:smartflow/` 路径按同一目标检查。模块划分的依据见 [ADR-0040](../adr/0040-设计系统与业务组件及调试示例的依赖边界.md)。
+
+- `design_system/` 在仓库内只依赖自身。外部允许 `dart:`、`package:flutter/`、`package:fl_chart/` 和 `package:remixicon/`。新增通用 UI 库时同步核对依赖清单与边界测试。
+- `core/`、`shared/`、`domain/`、`application/`、`infrastructure/` 均独立于设计系统和 Showcase。
+- `feature/` 使用基础组件，公共业务组件由 `feature/shared/widget/` 提供。`showcase/` 可组合基础组件、公共业务组件和功能组件。两者均通过信贷 application facade 访问信贷用例与查询，禁止直接依赖领域 service、port 和基础设施。
+- `showcase/` 之外，只有 `app/router.dart` 可以 `import` `showcase/showcase_page.dart`，并仅在 `kDebugMode` 下注册调试路由。入口的转导出及对示例内部文件的引用均禁止。
 
 ## 金额与录入币种
 
