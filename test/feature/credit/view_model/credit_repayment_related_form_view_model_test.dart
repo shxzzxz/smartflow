@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
@@ -39,6 +41,36 @@ import 'package:smartflow/feature/shared/provider/tag_providers.dart';
 import 'package:rational/rational.dart';
 
 void main() {
+  test('repayment refreshes tag options without resetting the draft', () async {
+    const travel = TagView(
+      id: 'travel',
+      name: '旅行',
+      sortOrder: 0,
+      usageCount: 0,
+    );
+    const work = TagView(id: 'work', name: '工作', sortOrder: 1, usageCount: 0);
+    final tags = StreamController<List<TagView>>();
+    addTearDown(tags.close);
+    final container = _container(tags: tags.stream);
+    final provider = repaymentFormViewModelProvider(
+      const RepaymentFormArgs(liabilityAccountId: 'payable'),
+    );
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+    tags.add([travel]);
+    expect((await container.read(provider.future)).tags, [travel]);
+    final occurredAt = DateTime(2026, 8, 20);
+    container.read(provider.notifier)
+      ..setOccurredAt(occurredAt)
+      ..setTagIds({'travel'});
+    tags.add([travel, work]);
+    await container.pump();
+    final updated = await container.read(provider.future);
+    expect(updated.tags, [travel, work]);
+    expect(updated.selectedTagIds, {'travel'});
+    expect(updated.occurredAt, occurredAt);
+  });
+
   test('repayment form creates ledger repayment command', () async {
     final repayment = _FakeRepaymentAppService();
     final container = _container(repaymentAppService: repayment);
@@ -1153,6 +1185,7 @@ void main() {
 }
 
 ProviderContainer _container({
+  Stream<List<TagView>>? tags,
   Currency accountCurrency = Currency.cny,
   Currency sourceCurrency = Currency.cny,
   _FakeInstallmentContractAppService? installmentAppService,
@@ -1213,7 +1246,10 @@ ProviderContainer _container({
         (ref) =>
             Stream.value({for (final account in accounts) account.id: account}),
       ),
-      tagListProvider.overrideWithValue(const AsyncData(<TagView>[])),
+      if (tags == null)
+        tagListProvider.overrideWithValue(const AsyncData(<TagView>[]))
+      else
+        tagListProvider.overrideWith((ref) => tags),
       transactionTagIdsProvider.overrideWith(
         (ref, id) => Stream.value(editTagIds),
       ),

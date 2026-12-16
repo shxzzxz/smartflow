@@ -23,6 +23,7 @@ import '../../../shared/provider/tag_providers.dart';
 import '../../../shared/provider/book_providers.dart';
 import '../../../shared/provider/booking_quote_provider.dart';
 import '../../../shared/view_model/action_guard.dart';
+import '../../../shared/view_model/tag_selection.dart';
 import '../../../shared/view_model/ui_action_outcome.dart';
 import '../../presentation/transaction_form_presentation.dart';
 import '../../presentation/transaction_form_prefill.dart';
@@ -60,6 +61,28 @@ class TransactionFormViewModel extends _$TransactionFormViewModel {
   int _defaultAccountRequestRevision = 0;
 
   TransactionFormState? get _currentState => state.asData?.value;
+
+  Future<UiActionOutcome<TagView>> createTag(String name) {
+    return createTagForSelection(
+      ref,
+      name,
+      onCreated: (tag) {
+        _update(
+          (current) =>
+              current.copyWith(tags: withCreatedTag(current.tags, tag)),
+        );
+      },
+    );
+  }
+
+  Future<UiActionOutcome<CounterpartyView>> createCounterparty(String name) {
+    return guardUiAction(_logger, 'Create counterparty', () async {
+      final id = await ref
+          .read(counterpartyApplicationServiceProvider)
+          .createCounterparty(name);
+      return CounterpartyView(id: id, name: name);
+    });
+  }
 
   Future<String?> _findLastUsedSettlementAccountId(String categoryId) {
     return ref

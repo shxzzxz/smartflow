@@ -23,6 +23,7 @@ import 'package:smartflow/feature/amortization/provider/amortization_providers.d
 import '../../../shared/provider/ledger_query_providers.dart';
 import '../../../shared/provider/book_providers.dart';
 import '../../../shared/view_model/action_guard.dart';
+import '../../../shared/view_model/tag_selection.dart';
 import '../../../shared/view_model/ui_action_outcome.dart';
 import '../../../credit/provider/installment_query_providers.dart';
 import 'transaction_detail_state.dart';
@@ -161,6 +162,9 @@ class TransactionDetailViewModel extends _$TransactionDetailViewModel {
       return _actionDispatcherFor(loaded.context).changeNote(normalized);
     });
   }
+
+  Future<UiActionOutcome<TagView>> createTag(String name) =>
+      createTagForSelection(ref, name);
 
   Future<UiActionOutcome<void>> changeTags(Set<String> tagIds) {
     return _runAction(

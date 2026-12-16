@@ -442,7 +442,9 @@ class _HomePageState extends ConsumerState<HomePage> {
       context: context,
       tags: tags,
       selectedIds: const {},
-      allowCreate: action == TransactionTagBatchOperation.add,
+      onCreate: action == TransactionTagBatchOperation.add
+          ? ref.read(homeViewModelProvider.notifier).createTag
+          : null,
     );
     if (result == null || !mounted || result.selectedTagIds.isEmpty) return;
     await _runTagBatch(

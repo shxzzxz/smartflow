@@ -564,6 +564,7 @@ class _TransactionFormContentState
       context: context,
       counterparties: formState.counterparties,
       selectedId: formState.counterpartyId,
+      onCreate: ref.read(_formProvider.notifier).createCounterparty,
     );
     if (!mounted || result == null) return;
     ref.read(_formProvider.notifier).setCounterparty(result.counterparty);
@@ -575,7 +576,7 @@ class _TransactionFormContentState
       context: context,
       tags: formState.tags,
       selectedIds: formState.selectedTagIds,
-      allowCreate: true,
+      onCreate: ref.read(_formProvider.notifier).createTag,
     );
     if (!mounted || result == null) return;
     ref.read(_formProvider.notifier).setTagIds(result.selectedTagIds);

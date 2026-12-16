@@ -6,6 +6,7 @@ import 'package:smartflow/showcase/example/business/object_picker/category_grid_
 import 'package:smartflow/showcase/example/business/object_picker/category_picker_preview.dart';
 import 'package:smartflow/showcase/example/business/object_picker/icon_catalog_picker_preview.dart';
 import 'package:smartflow/showcase/example/business/object_picker/icon_choice_grid_preview.dart';
+import 'transaction_pickers_preview.dart';
 
 final objectPickersExamples = <ShowcaseExample>[
   ShowcaseExample(
@@ -16,6 +17,16 @@ final objectPickersExamples = <ShowcaseExample>[
     keywords: ['账本', '选择', '新建', '管理'],
     description: '消费方提供账本候选与工作流回调。',
     previewBuilder: (_) => const BookPickerPreview(),
+  ),
+  ShowcaseExample(
+    id: 'transactionPickers',
+    category: '业务对象选择',
+    title: '标签与对手方',
+    componentNames:
+        'showTagMultiSelectSheet / showCounterpartySingleSelectSheet',
+    keywords: ['标签', '对手方', '多选', '单选', '搜索', '新建'],
+    description: '搜索或新建标签和对手方。新建项只在本次预览中可用。',
+    previewBuilder: (_) => const TransactionPickersPreview(),
   ),
   ShowcaseExample(
     id: 'categoryTreeSelect',

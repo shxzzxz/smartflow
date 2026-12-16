@@ -91,6 +91,42 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('transaction picker creations are local to the open preview', (
+    tester,
+  ) async {
+    await pumpShowcase(tester);
+    await searchAndOpen(tester, 'showTagMultiSelectSheet');
+    await tester.tap(find.text('标签'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '装修');
+    await tester.pump();
+    await tester.tap(find.text('创建标签“装修”'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('确定'));
+    await tester.pumpAndSettle();
+    expect(find.text('装修'), findsOneWidget);
+
+    await tester.tap(find.text('对手方'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '家具店');
+    await tester.pump();
+    await tester.tap(find.text('创建对手方“家具店”'));
+    await tester.pumpAndSettle();
+    expect(find.text('家具店'), findsOneWidget);
+
+    await searchAndOpen(tester, 'showCounterpartySingleSelectSheet');
+    await tester.tap(find.text('标签'));
+    await tester.pumpAndSettle();
+    expect(find.text('旅行'), findsOneWidget);
+    expect(find.text('装修'), findsNothing);
+    await tester.tap(find.text('确定'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('对手方'));
+    await tester.pumpAndSettle();
+    expect(find.text('社区超市'), findsOneWidget);
+    expect(find.text('家具店'), findsNothing);
+  });
+
   testWidgets('supports dark mode and large text across component categories', (
     tester,
   ) async {

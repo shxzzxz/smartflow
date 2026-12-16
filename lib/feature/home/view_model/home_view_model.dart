@@ -13,6 +13,8 @@ import '../../shared/provider/current_date_time_provider.dart';
 import '../../shared/provider/book_providers.dart';
 import '../../shared/provider/ledger_query_providers.dart';
 import '../../shared/view_model/app_settings_view_model.dart';
+import '../../shared/view_model/tag_selection.dart';
+import '../../shared/view_model/ui_action_outcome.dart';
 
 part 'home_view_model.g.dart';
 
@@ -64,6 +66,9 @@ class HomeViewModel extends _$HomeViewModel {
           BatchDeleteTransactionsCommand(transactionIds: ids),
         );
   }
+
+  Future<UiActionOutcome<TagView>> createTag(String name) =>
+      createTagForSelection(ref, name);
 
   Future<TransactionBatchTagResult> updateTags({
     required Set<String> ids,

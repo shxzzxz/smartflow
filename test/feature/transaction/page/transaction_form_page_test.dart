@@ -42,6 +42,7 @@ import 'package:smartflow/feature/shared/widget/category/category_grid_picker.da
 import 'package:smartflow/feature/shared/widget/transaction/transaction_amount_input.dart';
 import 'package:smartflow/feature/shared/widget/finance/booking_rate_field.dart';
 import '../../../helper/fake_counterparty_repository.dart';
+import '../../../helper/fake_transaction_tag_repository.dart';
 import '../../../helper/sequential_id_generator.dart';
 import '../../../helper/test_app_database.dart';
 
@@ -2046,6 +2047,28 @@ void main() {
     expect(fakeService.commands.single.counterpartyId, isNotNull);
   });
 
+  testWidgets(
+    'shows and submits a newly created tag before the tag stream refreshes',
+    (tester) async {
+      final service = _FakeTransactionPostingAppService();
+      await _pumpTransactionForm(tester, service);
+      await tester.tap(find.text('标签'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, '装修');
+      await tester.pump();
+      await tester.tap(find.text('创建标签“装修”'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, '确定'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppLabel, '装修'), findsOneWidget);
+      await tester.tap(find.text('food'));
+      await tester.tap(find.text('1'));
+      await tester.tap(find.text('完成'));
+      await tester.pumpAndSettle();
+      expect(service.commands.single.tagIds, {'tag-1'});
+    },
+  );
+
   testWidgets('renders selected tags as badges that can be edited', (
     tester,
   ) async {
@@ -2434,6 +2457,13 @@ Future<void> _pumpTransactionForm(
           (ref) => Stream.value(incomeTree ?? const <CategoryNode>[]),
         ),
         tagListProvider.overrideWith((ref) => Stream.value(tags)),
+        tagApplicationServiceProvider.overrideWithValue(
+          TagApplicationService(
+            repository: FakeTransactionTagRepository(),
+            idGenerator: SequentialIdGenerator(prefix: 'tag'),
+            transactionRunner: const _DirectTransactionRunner(),
+          ),
+        ),
         counterpartyListProvider.overrideWith(
           (ref) => Stream.value(counterparties),
         ),

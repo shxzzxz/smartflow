@@ -245,7 +245,7 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
       context: context,
       tags: state.tags,
       selectedIds: state.selectedTagIds,
-      allowCreate: true,
+      onCreate: ref.read(provider.notifier).createTag,
     );
     if (!mounted || result == null) return;
     ref.read(provider.notifier).setTagIds(result.selectedTagIds);

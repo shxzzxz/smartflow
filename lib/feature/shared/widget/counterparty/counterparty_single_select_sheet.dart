@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:smartflow/app/provider.dart';
-import 'package:smartflow/application/ledger/ledger_command_api.dart';
+import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
+import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
+
+import '../shared/selection_create_tile.dart';
 import '../tag/tag_search_field.dart';
 
 /// 单值对手方选择结果；[counterparty] 为 null 表示明确清除。
@@ -22,6 +22,7 @@ Future<CounterpartySelection?> showCounterpartySingleSelectSheet({
   required BuildContext context,
   required List<CounterpartyView> counterparties,
   required String? selectedId,
+  Future<UiActionOutcome<CounterpartyView>> Function(String name)? onCreate,
 }) {
   return showModalBottomSheet<CounterpartySelection>(
     context: context,
@@ -30,48 +31,48 @@ Future<CounterpartySelection?> showCounterpartySingleSelectSheet({
     builder: (context) => _CounterpartySingleSelectSheet(
       counterparties: counterparties,
       initialSelectedId: selectedId,
+      onCreate: onCreate,
     ),
   );
 }
 
-class _CounterpartySingleSelectSheet extends ConsumerStatefulWidget {
+class _CounterpartySingleSelectSheet extends StatefulWidget {
   const _CounterpartySingleSelectSheet({
     required this.counterparties,
     required this.initialSelectedId,
+    required this.onCreate,
   });
 
   final List<CounterpartyView> counterparties;
   final String? initialSelectedId;
+  final Future<UiActionOutcome<CounterpartyView>> Function(String name)?
+  onCreate;
 
   @override
-  ConsumerState<_CounterpartySingleSelectSheet> createState() =>
+  State<_CounterpartySingleSelectSheet> createState() =>
       _CounterpartySingleSelectSheetState();
 }
 
 class _CounterpartySingleSelectSheetState
-    extends ConsumerState<_CounterpartySingleSelectSheet> {
+    extends State<_CounterpartySingleSelectSheet> {
   late final TextEditingController _searchController = TextEditingController();
-  late String? _selectedId = widget.initialSelectedId;
-  List<CounterpartyView> _createdCounterparties = const [];
-
-  List<CounterpartyView> get _visibleCounterparties => [
-    ...widget.counterparties,
-    ..._createdCounterparties,
-  ];
+  bool _creating = false;
+  String? _creationError;
 
   List<CounterpartyView> get _filteredCounterparties {
     final query = _searchController.text.trim().toLowerCase();
-    if (query.isEmpty) return _visibleCounterparties;
+    if (query.isEmpty) return widget.counterparties;
     return [
-      for (final counterparty in _visibleCounterparties)
+      for (final counterparty in widget.counterparties)
         if (counterparty.name.toLowerCase().contains(query)) counterparty,
     ];
   }
 
   String? get _creatableName {
+    if (widget.onCreate == null) return null;
     final name = _searchController.text.trim();
     if (name.isEmpty) return null;
-    if (_visibleCounterparties.any(
+    if (widget.counterparties.any(
       (counterparty) => counterparty.name == name,
     )) {
       return null;
@@ -87,6 +88,8 @@ class _CounterpartySingleSelectSheetState
 
   @override
   Widget build(BuildContext context) {
+    final creatableName = _creatableName;
+    final filtered = _filteredCounterparties;
     final mediaQuery = MediaQuery.of(context);
     final keyboardInset = mediaQuery.viewInsets.bottom;
     final availableHeight = (mediaQuery.size.height - keyboardInset)
@@ -121,9 +124,11 @@ class _CounterpartySingleSelectSheetState
                       ),
                     ),
                     TextButton(
-                      onPressed: () => Navigator.of(
-                        context,
-                      ).pop(const CounterpartySelection(null)),
+                      onPressed: _creating
+                          ? null
+                          : () => Navigator.of(
+                              context,
+                            ).pop(const CounterpartySelection(null)),
                       child: const Text('不设置'),
                     ),
                   ],
@@ -140,35 +145,34 @@ class _CounterpartySingleSelectSheetState
                   key: const ValueKey('counterparty-search-field'),
                   controller: _searchController,
                   hintText: '搜索对手方',
-                  onChanged: (_) => setState(() {}),
+                  enabled: !_creating,
+                  onChanged: (_) => setState(() => _creationError = null),
                 ),
               ),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    if (_creatableName case final name?)
-                      ListTile(
-                        leading: const Icon(Icons.add),
-                        title: Text('创建对手方“$name”'),
-                        subtitle: const Text('使用当前输入内容创建并选择'),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space16,
-                        ),
+                    if (creatableName case final name?)
+                      SelectionCreateTile(
+                        label: '创建对手方“$name”',
+                        creating: _creating,
+                        error: _creationError,
                         onTap: () => _createCounterparty(name),
                       ),
-                    if (_filteredCounterparties.isEmpty &&
-                        _creatableName == null)
+                    if (filtered.isEmpty && creatableName == null)
                       Padding(
                         padding: const EdgeInsets.all(AppSpacing.space20),
                         child: Text(
                           _searchController.text.trim().isEmpty
-                              ? '还没有对手方，输入名称创建一个吧'
+                              ? (widget.onCreate == null
+                                    ? '暂无可选对手方'
+                                    : '还没有对手方，输入名称创建一个吧')
                               : '没有匹配的对手方',
                           style: context.appTextStyles.inputText,
                         ),
                       ),
-                    for (final counterparty in _filteredCounterparties)
+                    for (final counterparty in filtered)
                       ListTile(
                         leading: const Icon(Icons.account_circle_outlined),
                         title: Text(
@@ -177,7 +181,7 @@ class _CounterpartySingleSelectSheetState
                           overflow: TextOverflow.ellipsis,
                           style: context.appTextStyles.formValue,
                         ),
-                        trailing: counterparty.id == _selectedId
+                        trailing: counterparty.id == widget.initialSelectedId
                             ? Icon(
                                 Icons.check_rounded,
                                 color: Theme.of(context).colorScheme.primary,
@@ -186,9 +190,11 @@ class _CounterpartySingleSelectSheetState
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.space16,
                         ),
-                        onTap: () => Navigator.of(
-                          context,
-                        ).pop(CounterpartySelection(counterparty)),
+                        onTap: _creating
+                            ? null
+                            : () => Navigator.of(
+                                context,
+                              ).pop(CounterpartySelection(counterparty)),
                       ),
                   ],
                 ),
@@ -201,25 +207,22 @@ class _CounterpartySingleSelectSheetState
   }
 
   Future<void> _createCounterparty(String name) async {
-    final service = ref.read(counterpartyApplicationServiceProvider);
-    final id = await service.createCounterparty(name);
-    if (!mounted) return;
-    final alreadyListed = [
-      ...widget.counterparties,
-      ..._createdCounterparties,
-    ].any((counterparty) => counterparty.id == id);
-    if (!alreadyListed) {
-      setState(() {
-        _selectedId = id;
-        _createdCounterparties = [
-          ..._createdCounterparties,
-          CounterpartyView(id: id, name: name.trim()),
-        ];
-      });
+    final create = widget.onCreate;
+    if (create == null || _creating) return;
+    setState(() {
+      _creating = true;
+      _creationError = null;
+    });
+    final result = await create(name);
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
+    switch (result) {
+      case UiActionSuccess(:final value):
+        Navigator.of(context).pop(CounterpartySelection(value));
+      case UiActionFailure(:final error):
+        setState(() {
+          _creating = false;
+          _creationError = error.message;
+        });
     }
-    if (!mounted) return;
-    Navigator.of(
-      context,
-    ).pop(CounterpartySelection(CounterpartyView(id: id, name: name.trim())));
   }
 }

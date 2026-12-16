@@ -251,6 +251,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('标签'));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '装修');
+    await tester.pump();
+    expect(find.text('创建标签“装修”'), findsNothing);
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump();
     await tester.tap(find.text('旅行'));
     await tester.tap(find.text('出差'));
     await tester.tap(find.text('确定'));

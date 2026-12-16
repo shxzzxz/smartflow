@@ -279,7 +279,9 @@ class _FilteredTransactionsPageState
       context: context,
       tags: tags,
       selectedIds: const {},
-      allowCreate: action == TransactionTagBatchOperation.add,
+      onCreate: action == TransactionTagBatchOperation.add
+          ? _viewModel.createTag
+          : null,
     );
     if (result == null || !mounted || result.selectedTagIds.isEmpty) return;
     await _runTagBatch(

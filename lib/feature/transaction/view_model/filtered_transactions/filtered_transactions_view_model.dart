@@ -11,6 +11,8 @@ import '../../../shared/presentation/transaction_list_presentation.dart';
 import '../../../shared/provider/ledger_query_providers.dart';
 import '../../../shared/provider/tag_providers.dart';
 import '../../../shared/view_model/app_settings_view_model.dart';
+import '../../../shared/view_model/tag_selection.dart';
+import '../../../shared/view_model/ui_action_outcome.dart';
 
 part 'filtered_transactions_view_model.g.dart';
 
@@ -206,6 +208,9 @@ class FilteredTransactionsViewModel extends _$FilteredTransactionsViewModel {
     }
     _setBatch(_batch.copyWith(selectedIds: next));
   }
+
+  Future<UiActionOutcome<TagView>> createTag(String name) =>
+      createTagForSelection(ref, name);
 
   Future<List<TagView>> loadTags() {
     return ref.read(tagApplicationServiceProvider).listTags();

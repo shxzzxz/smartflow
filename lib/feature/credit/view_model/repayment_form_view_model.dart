@@ -17,6 +17,7 @@ import '../../../shared/account_profile/account_selection_purpose.dart';
 import '../../shared/provider/ledger_query_providers.dart';
 import '../../shared/provider/tag_providers.dart';
 import '../../shared/view_model/action_guard.dart';
+import '../../shared/view_model/tag_selection.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../../shared/view_model/booking_rate_view_model.dart';
 
@@ -54,7 +55,13 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
         AccountSelectionPurpose.repaymentSource,
       ).future,
     );
-    final tags = await ref.watch(tagListProvider.future);
+    // 创建标签会刷新词表，只同步选项，保留用户已填写的还款信息。
+    ref.listen(tagListProvider, (_, next) {
+      if (next case AsyncData(:final value)) {
+        _update((current) => current.copyWith(tags: value));
+      }
+    });
+    final tags = await ref.read(tagListProvider.future);
     final editTagIds = args.editTransactionId == null
         ? const <String>{}
         : await ref.watch(
@@ -97,6 +104,7 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
         repaymentSourceAccounts: repaymentSourceAccounts,
         liabilityAccountId: liabilityAccountId,
         paidFromAccountId: _selectedId(null, repaymentAccounts),
+        tags: tags,
         occurredAt: DateTime.now(),
       );
     }
@@ -159,6 +167,19 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
 
   void setPaidFromAccountId(String? value) =>
       _update((state) => state.copyWith(paidFromAccountId: value));
+
+  Future<UiActionOutcome<TagView>> createTag(String name) {
+    return createTagForSelection(
+      ref,
+      name,
+      onCreated: (tag) {
+        _update(
+          (current) =>
+              current.copyWith(tags: withCreatedTag(current.tags, tag)),
+        );
+      },
+    );
+  }
 
   void setTagIds(Set<String> value) {
     _update((state) => state.copyWith(selectedTagIds: value));

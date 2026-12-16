@@ -264,7 +264,7 @@ final class FilteredTransactionsViewModelProvider
 }
 
 String _$filteredTransactionsViewModelHash() =>
-    r'80e2dd310ec1fea9cdf4fc59dba7a9fd5744c879';
+    r'396936d951ea6cd87b00f377b1fedeba3ab9b48c';
 
 final class FilteredTransactionsViewModelFamily extends $Family
     with

@@ -11,6 +11,7 @@ import 'package:smartflow/feature/shared/presentation/transaction_list_presentat
 import 'package:smartflow/feature/transaction/page/filtered_transactions_page.dart';
 import 'package:smartflow/feature/transaction/view_model/filtered_transactions/filtered_transactions_view_model.dart';
 import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
+import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 
 void main() {
   testWidgets('renders filtered feed and opens transaction detail', (
@@ -205,6 +206,10 @@ void main() {
               ? findsOneWidget
               : findsNothing,
         );
+        if (operation == TransactionTagBatchOperation.add) {
+          await tester.tap(find.text('创建标签“新标签”'));
+          await tester.pumpAndSettle();
+        }
         await tester.enterText(find.byType(TextField), '');
         await tester.pumpAndSettle();
         await tester.tap(find.text('旅行'));
@@ -215,10 +220,11 @@ void main() {
       final command = vm.tagCommands.single;
       expect(command.operation, operation);
       expect(command.transactionIds, {'tx-1'});
-      expect(
-        command.tagIds,
-        operation == TransactionTagBatchOperation.clear ? isEmpty : {'travel'},
-      );
+      expect(command.tagIds, switch (operation) {
+        TransactionTagBatchOperation.add => {'travel', 'created'},
+        TransactionTagBatchOperation.remove => {'travel'},
+        TransactionTagBatchOperation.clear => <String>{},
+      });
       expect(find.text('已选 1 笔'), findsOneWidget);
     });
   }
@@ -343,6 +349,13 @@ class _CategoryViewModel extends FilteredTransactionsViewModel {
             ? {}
             : current.visibleTransactionIds,
       ),
+    );
+  }
+
+  @override
+  Future<UiActionOutcome<TagView>> createTag(String name) async {
+    return UiActionOutcome.success(
+      TagView(id: 'created', name: name, sortOrder: 1, usageCount: 0),
     );
   }
 

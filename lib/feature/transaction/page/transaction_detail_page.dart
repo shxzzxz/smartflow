@@ -830,7 +830,9 @@ class _TagBudgetCard extends ConsumerWidget {
       context: context,
       tags: tags,
       selectedIds: tagIds,
-      allowCreate: true,
+      onCreate: ref
+          .read(transactionDetailViewModelProvider(state.transactionId).notifier)
+          .createTag,
     );
     if (!context.mounted || result == null) return;
     final selectedIds = result.selectedTagIds;

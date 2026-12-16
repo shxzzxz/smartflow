@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:smartflow/app/provider.dart';
-import 'package:smartflow/application/ledger/ledger_command_api.dart';
+import 'package:smartflow/application/ledger/tag/query/tag_read_models.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
+import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
+
+import '../shared/selection_create_tile.dart';
 import 'tag_search_field.dart';
 
 class TagMultiSelectResult {
@@ -20,7 +20,7 @@ class TagMultiSelectResult {
   final bool untaggedOnly;
 }
 
-/// 标签多选弹窗。[allowCreate] 开启「新建标签」入口（录入场景）；
+/// 标签多选弹窗。提供 [onCreate] 时可以创建并选中标签。
 /// [allowUntagged] 开启「未打标签」互斥项（筛选场景），
 /// 此时 [untaggedOnly] 传入当前筛选的未打标签状态。
 Future<TagMultiSelectResult?> showTagMultiSelectSheet({
@@ -28,7 +28,7 @@ Future<TagMultiSelectResult?> showTagMultiSelectSheet({
   required List<TagView> tags,
   required Set<String> selectedIds,
   bool untaggedOnly = false,
-  bool allowCreate = false,
+  Future<UiActionOutcome<TagView>> Function(String name)? onCreate,
   bool allowUntagged = false,
 }) {
   return showModalBottomSheet<TagMultiSelectResult>(
@@ -39,41 +39,40 @@ Future<TagMultiSelectResult?> showTagMultiSelectSheet({
       tags: tags,
       initialSelectedIds: selectedIds,
       initialUntaggedOnly: untaggedOnly,
-      allowCreate: allowCreate,
+      onCreate: onCreate,
       allowUntagged: allowUntagged,
     ),
   );
 }
 
-class _TagMultiSelectSheet extends ConsumerStatefulWidget {
+class _TagMultiSelectSheet extends StatefulWidget {
   const _TagMultiSelectSheet({
     required this.tags,
     required this.initialSelectedIds,
     required this.initialUntaggedOnly,
-    required this.allowCreate,
+    required this.onCreate,
     required this.allowUntagged,
   });
 
   final List<TagView> tags;
   final Set<String> initialSelectedIds;
   final bool initialUntaggedOnly;
-  final bool allowCreate;
+  final Future<UiActionOutcome<TagView>> Function(String name)? onCreate;
   final bool allowUntagged;
 
   @override
-  ConsumerState<_TagMultiSelectSheet> createState() =>
-      _TagMultiSelectSheetState();
+  State<_TagMultiSelectSheet> createState() => _TagMultiSelectSheetState();
 }
 
-class _TagMultiSelectSheetState extends ConsumerState<_TagMultiSelectSheet> {
+class _TagMultiSelectSheetState extends State<_TagMultiSelectSheet> {
   late final TextEditingController _searchController = TextEditingController();
   late final Set<String> _selectedIds = widget.initialSelectedIds.intersection({
     for (final tag in widget.tags) tag.id,
   });
   late bool _untaggedOnly = widget.initialUntaggedOnly && widget.allowUntagged;
-  List<TagView> _createdTags = const [];
-
-  List<TagView> get _visibleTags => [...widget.tags, ..._createdTags];
+  late final List<TagView> _visibleTags = [...widget.tags];
+  bool _creating = false;
+  String? _creationError;
 
   List<TagView> get _filteredTags {
     final query = _searchController.text.trim().toLowerCase();
@@ -85,7 +84,7 @@ class _TagMultiSelectSheetState extends ConsumerState<_TagMultiSelectSheet> {
   }
 
   String? get _creatableName {
-    if (!widget.allowCreate) return null;
+    if (widget.onCreate == null) return null;
     final name = _searchController.text.trim();
     if (name.isEmpty) return null;
     if (_visibleTags.any((tag) => tag.name == name)) return null;
@@ -100,6 +99,8 @@ class _TagMultiSelectSheetState extends ConsumerState<_TagMultiSelectSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final creatableName = _creatableName;
+    final filteredTags = _filteredTags;
     final mediaQuery = MediaQuery.of(context);
     final keyboardInset = mediaQuery.viewInsets.bottom;
     final availableHeight = (mediaQuery.size.height - keyboardInset)
@@ -134,7 +135,8 @@ class _TagMultiSelectSheetState extends ConsumerState<_TagMultiSelectSheet> {
                       ),
                     ),
                     TextButton(
-                      onPressed: _selectedIds.isEmpty && !_untaggedOnly
+                      onPressed:
+                          _creating || (_selectedIds.isEmpty && !_untaggedOnly)
                           ? null
                           : () => setState(() {
                               _selectedIds.clear();
@@ -154,31 +156,29 @@ class _TagMultiSelectSheetState extends ConsumerState<_TagMultiSelectSheet> {
                 ),
                 child: TagSearchField(
                   controller: _searchController,
-                  onChanged: (_) => setState(() {}),
+                  enabled: !_creating,
+                  onChanged: (_) => setState(() => _creationError = null),
                 ),
               ),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    if (_creatableName case final name?)
-                      ListTile(
-                        leading: const Icon(Icons.add),
-                        title: Text('创建标签“$name”'),
-                        subtitle: const Text('使用当前输入内容创建并选择'),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space16,
-                        ),
+                    if (creatableName case final name?)
+                      SelectionCreateTile(
+                        label: '创建标签“$name”',
+                        creating: _creating,
+                        error: _creationError,
                         onTap: () => _createTag(name),
                       ),
-                    if (_filteredTags.isEmpty &&
-                        _creatableName == null &&
+                    if (filteredTags.isEmpty &&
+                        creatableName == null &&
                         !widget.allowUntagged)
                       Padding(
                         padding: const EdgeInsets.all(AppSpacing.space20),
                         child: Text(
                           _searchController.text.trim().isEmpty
-                              ? (widget.allowCreate
+                              ? (widget.onCreate != null
                                     ? '还没有标签，输入名称创建一个吧'
                                     : '暂无可选标签')
                               : '没有匹配的标签',
@@ -196,12 +196,14 @@ class _TagMultiSelectSheetState extends ConsumerState<_TagMultiSelectSheet> {
                           '未打标签',
                           style: context.appTextStyles.formValue,
                         ),
-                        onChanged: (_) => setState(() {
-                          _untaggedOnly = !_untaggedOnly;
-                          if (_untaggedOnly) _selectedIds.clear();
-                        }),
+                        onChanged: _creating
+                            ? null
+                            : (_) => setState(() {
+                                _untaggedOnly = !_untaggedOnly;
+                                if (_untaggedOnly) _selectedIds.clear();
+                              }),
                       ),
-                    for (final tag in _filteredTags)
+                    for (final tag in filteredTags)
                       CheckboxListTile(
                         value: _selectedIds.contains(tag.id),
                         controlAffinity: ListTileControlAffinity.leading,
@@ -214,7 +216,7 @@ class _TagMultiSelectSheetState extends ConsumerState<_TagMultiSelectSheet> {
                           overflow: TextOverflow.ellipsis,
                           style: context.appTextStyles.formValue,
                         ),
-                        onChanged: (_) => _toggle(tag.id),
+                        onChanged: _creating ? null : (_) => _toggle(tag.id),
                       ),
                   ],
                 ),
@@ -231,12 +233,14 @@ class _TagMultiSelectSheetState extends ConsumerState<_TagMultiSelectSheet> {
                   children: [
                     AppSubmitButton(
                       label: '确定',
-                      onPressed: () => Navigator.of(context).pop(
-                        TagMultiSelectResult(
-                          selectedTagIds: Set.of(_selectedIds),
-                          untaggedOnly: _untaggedOnly,
-                        ),
-                      ),
+                      onPressed: _creating
+                          ? null
+                          : () => Navigator.of(context).pop(
+                              TagMultiSelectResult(
+                                selectedTagIds: Set.of(_selectedIds),
+                                untaggedOnly: _untaggedOnly,
+                              ),
+                            ),
                     ),
                   ],
                 ),
@@ -256,22 +260,26 @@ class _TagMultiSelectSheetState extends ConsumerState<_TagMultiSelectSheet> {
   }
 
   Future<void> _createTag(String name) async {
-    if (!widget.allowCreate) return;
-    final service = ref.read(tagApplicationServiceProvider);
-    final id = await service.createTag(name);
-    if (!mounted) return;
-    final alreadyListed = [
-      ...widget.tags,
-      ..._createdTags,
-    ].any((tag) => tag.id == id);
+    final create = widget.onCreate;
+    if (create == null || _creating) return;
     setState(() {
-      if (!alreadyListed) {
-        _createdTags = [
-          ..._createdTags,
-          TagView(id: id, name: name.trim(), sortOrder: 0, usageCount: 0),
-        ];
+      _creating = true;
+      _creationError = null;
+    });
+    final result = await create(name);
+    if (!mounted) return;
+    setState(() {
+      _creating = false;
+      switch (result) {
+        case UiActionFailure(:final error):
+          _creationError = error.message;
+        case UiActionSuccess(value: final tag):
+          if (!_visibleTags.any((item) => item.id == tag.id)) {
+            _visibleTags.add(tag);
+          }
+          _untaggedOnly = false;
+          _selectedIds.add(tag.id);
       }
-      _selectedIds.add(id);
     });
   }
 }
