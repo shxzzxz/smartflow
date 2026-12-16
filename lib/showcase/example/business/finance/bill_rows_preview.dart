@@ -5,7 +5,7 @@ import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/presentation/bill_item_row_presentation.dart';
 import 'package:smartflow/feature/shared/widget/finance/bill_item_row.dart';
 import 'package:smartflow/feature/shared/presentation/finance_summary_row_presentation.dart';
-import 'package:smartflow/feature/shared/widget/finance/finance_summary_row.dart';
+import 'package:smartflow/feature/shared/widget/finance/bill_summary_list.dart';
 
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
@@ -40,23 +40,22 @@ class BillRowsPreview extends StatelessWidget {
         tone: AppStatusTone.warning,
       ),
     );
-    return PreviewBackdrop(
-      child: AppSurface(
-        variant: AppSurfaceVariant.outlined,
-        child: Column(
-          children: [
-            FinanceSummaryRow(
-              presentation: summary,
-              onTap: () => showcaseMessage(context, '打开账单详情'),
-            ),
-            const Divider(height: AppSpacing.space2),
-            BillItemRow(
-              presentation: item,
-              onTap: () => showcaseMessage(context, '打开账单明细'),
-            ),
-          ],
+    return Column(
+      spacing: AppSpacing.space12,
+      children: [
+        BillSummaryList(
+          items: const [summary],
+          emptyMessage: '暂无账单',
+          onTap: (_) => showcaseMessage(context, '打开账单详情'),
         ),
-      ),
+        AppSurface(
+          child: BillItemRow(
+            presentation: item,
+            onTap: () => showcaseMessage(context, '打开账单明细'),
+          ),
+        ),
+        BillSummaryList(items: const [], emptyMessage: '暂无账单', onTap: (_) {}),
+      ],
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:smartflow/showcase/example/business/finance/bill_rows_preview.da
 import 'package:smartflow/showcase/example/business/finance/cashflow_summary_preview.dart';
 import 'package:smartflow/showcase/example/business/finance/finance_theme_preview.dart';
 import 'package:smartflow/showcase/example/business/finance/money_form_row_preview.dart';
+import 'package:smartflow/showcase/example/business/finance/money_text_playground.dart';
 import 'package:smartflow/showcase/example/business/finance/money_text_preview.dart';
 
 final financeExamples = <ShowcaseExample>[
@@ -21,9 +22,10 @@ final financeExamples = <ShowcaseExample>[
     category: '金额与财务信息',
     title: '金额文本',
     componentNames:
-        'MoneyText / MoneySemantic / AdaptiveMoneyText / ComparedMoneyText / SummaryMoneyText',
-    keywords: ['金额', '收入', '支出', '中性'],
-    description: '金额、收入、支出的呈现与交互。',
+        'MoneyText / MoneySemantic / AdaptiveMoneyText / ComparedMoneyText / SummaryMoneyText / AnalyticsAmountColumn',
+    keywords: ['金额', '收入', '支出', '中性', '正负', '零值', '大额', '币种', '紧凑'],
+    description: '金额按币种精度显示，正号与财务语义色可独立配置。汇总金额在宽度不足时使用紧凑格式。',
+    playgroundBuilder: (_) => const MoneyTextPlayground(),
     previewBuilder: (_) => const MoneyTextPreview(),
   ),
   ShowcaseExample(
@@ -39,10 +41,11 @@ final financeExamples = <ShowcaseExample>[
     id: 'billRows',
     category: '金额与财务信息',
     title: '账单行与状态',
-    componentNames: 'FinanceSummaryRow / BillItemRow',
+    componentNames: 'FinanceSummaryRow / BillItemRow / BillSummaryList',
     keywords: ['账单', '明细', '金额', '状态', '徽章'],
     description: '账单、明细、金额的呈现与交互。',
     previewBuilder: (_) => const BillRowsPreview(),
+    previewOnPage: true,
   ),
   ShowcaseExample(
     id: 'activityRows',
@@ -52,6 +55,7 @@ final financeExamples = <ShowcaseExample>[
     keywords: ['动态', '记录', '缴费', '年度', '月度'],
     description: '动态、记录、缴费的呈现与交互。',
     previewBuilder: (_) => const ActivityRowsPreview(),
+    previewOnPage: true,
   ),
   ShowcaseExample(
     id: 'cashflowSummary',

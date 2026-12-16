@@ -22,7 +22,7 @@ final pickersExamples = <ShowcaseExample>[
     id: 'regionPicker',
     category: '选择器',
     title: '地址级联选择',
-    componentNames: 'AppRegionPickerSheet',
+    componentNames: 'AppRegionPickerSheet / showAppRegionPickerSheet',
     keywords: ['地址', '地区', '省市区', '级联', '单选'],
     description: '地址、地区、省市区的呈现与交互。',
     previewBuilder: (_) => const RegionPickerPreview(),

@@ -48,6 +48,7 @@ class ShowcaseExample {
     category,
     title,
     componentNames,
+    description,
     ...keywords,
   ].join(' ').toLowerCase().contains(query.trim().toLowerCase());
 }

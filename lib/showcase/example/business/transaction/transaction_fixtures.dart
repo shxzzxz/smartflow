@@ -1,4 +1,7 @@
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/core/money/money_formatter.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 
@@ -112,6 +115,17 @@ const sampleTransactionRows = <TransactionRowPresentation>[
     canQuickEdit: false,
   ),
 ];
+
+const _largeExpense = Money(minorUnits: -1234567890, currency: Currency.cny);
+
+final sampleLargeExpenseRow = sampleTransactionRows.first.copyWith(
+  title: '家庭装修材料及安装服务费',
+  supportingText: '客厅和卧室的定制家具、运输和上门安装费用',
+  amount: AdaptiveMoneyTextPresentation(
+    preciseText: formatMoney(_largeExpense, style: MoneyFormatStyle.plain),
+    compactText: formatMoney(_largeExpense, style: MoneyFormatStyle.compact),
+  ),
+);
 
 const sampleTransactionBadges = <TransactionBadgePresentation>[
   TransactionBadgePresentation(label: '退 12', tone: FinanceTone.income),

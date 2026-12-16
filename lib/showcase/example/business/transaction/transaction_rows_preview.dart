@@ -7,8 +7,23 @@ import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
 import 'package:smartflow/showcase/example/business/transaction/transaction_fixtures.dart';
 
-class TransactionRowsPreview extends StatelessWidget {
+class TransactionRowsPreview extends StatefulWidget {
   const TransactionRowsPreview({super.key});
+
+  @override
+  State<TransactionRowsPreview> createState() => _TransactionRowsPreviewState();
+}
+
+class _TransactionRowsPreviewState extends State<TransactionRowsPreview> {
+  final _selectedIds = {sampleTransactionRows.first.transactionId};
+
+  void _select(String id, bool selected) => setState(() {
+    if (selected) {
+      _selectedIds.add(id);
+    } else {
+      _selectedIds.remove(id);
+    }
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -37,28 +52,33 @@ class TransactionRowsPreview extends StatelessWidget {
           ),
         ),
         ShowcaseState(
-          label: '批量选择',
+          label: '长标题、业务摘要与大额支出',
+          child: AppSurface(
+            child: TransactionRow(presentation: sampleLargeExpenseRow),
+          ),
+        ),
+        ShowcaseState(
+          label: '批量选择 · 已选 ${_selectedIds.length} 笔',
           child: AppSurface(
             variant: AppSurfaceVariant.outlined,
             child: Column(
               children: [
-                for (
-                  var index = 0;
-                  index < sampleTransactionRows.length;
-                  index++
-                ) ...[
+                for (final row in sampleTransactionRows) ...[
+                  if (row != sampleTransactionRows.first)
+                    const Divider(height: AppSpacing.space2),
                   TransactionRow(
-                    presentation: sampleTransactionRows[index].copyWith(
+                    presentation: row.copyWith(
                       selectable: true,
-                      selected: index == 0,
+                      selected: _selectedIds.contains(row.transactionId),
                     ),
                     enableQuickEdit: false,
-                    onTap: () => showcaseMessage(context, '切换选中状态'),
-                    onSelectionChanged: (_) =>
-                        showcaseMessage(context, '切换选中状态'),
+                    onTap: () => _select(
+                      row.transactionId,
+                      !_selectedIds.contains(row.transactionId),
+                    ),
+                    onSelectionChanged: (selected) =>
+                        _select(row.transactionId, selected),
                   ),
-                  if (index < sampleTransactionRows.length - 1)
-                    const Divider(height: AppSpacing.space2),
                 ],
               ],
             ),

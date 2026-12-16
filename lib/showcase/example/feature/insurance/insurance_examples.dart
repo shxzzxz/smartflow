@@ -8,7 +8,7 @@ final insuranceExamples = <ShowcaseExample>[
     title: '保障责任卡片',
     componentNames: 'InsuranceCoverageOverviewCard',
     keywords: ['保险', '保障', '责任', '亮点'],
-    description: '保险、保障、责任的呈现与交互。',
+    description: '查看保障亮点、等待期和免责说明，或从空状态进入模拟录入。',
     previewBuilder: (_) => const InsuranceCoveragePreview(),
     previewOnPage: true,
   ),

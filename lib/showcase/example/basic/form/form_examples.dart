@@ -31,9 +31,10 @@ final formsExamples = <ShowcaseExample>[
     id: 'textFormRow',
     category: '输入与表单',
     title: '文本输入行',
-    componentNames: 'AppPlainTextFormRow / AppPlainTextAreaFormRow',
-    keywords: ['输入', '文本框', '多行', '段落', '必填', '只读', '错误', '禁用'],
-    description: '输入、文本框、多行的呈现与交互。',
+    componentNames:
+        'AppPlainTextFormRow / AppPlainIntegerFormRow / AppPlainTextAreaFormRow',
+    keywords: ['输入', '文本框', '整数', '多行', '段落', '必填', '只读', '错误', '禁用'],
+    description: '单行文本、整数输入与多行说明，包含只读、禁用和校验提示。',
     previewBuilder: (_) => const TextFormRowPreview(),
   ),
   ShowcaseExample(
@@ -49,9 +50,10 @@ final formsExamples = <ShowcaseExample>[
     id: 'choiceFormRows',
     category: '输入与表单',
     title: '菜单与分段表单行',
-    componentNames: 'AppPlainSelectMenuFormRow / AppPlainSegmentedFormRow',
-    keywords: ['选择', '菜单', '分段', '校验', '禁用'],
-    description: '选择、菜单、分段的呈现与交互。',
+    componentNames:
+        'AppPlainSelectMenuFormRow / AppPlainSegmentedFormRow / AppPlainChoiceChipFormRow',
+    keywords: ['选择', '菜单', '分段', '单选', '校验', '禁用'],
+    description: '通过菜单、分段控件和单选标签更新表单值。',
     previewBuilder: (_) => const ChoiceFormRowsPreview(),
   ),
   ShowcaseExample(

@@ -8,8 +8,6 @@ import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/token/chart.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 
-import 'package:smartflow/showcase/framework/showcase_preview.dart';
-
 class AnalyticsChartsPreview extends StatefulWidget {
   const AnalyticsChartsPreview({super.key});
   @override
@@ -25,16 +23,14 @@ class _AnalyticsChartsPreviewState extends State<AnalyticsChartsPreview> {
     return Column(
       spacing: AppSpacing.space16,
       children: [
-        PreviewBackdrop(
-          child: AppChartCard(
-            title: '系列趋势',
-            showExpandIcon: true,
-            expandedReservedHeight:
-                AppChartGeometry.interactiveLegendReservedHeight,
-            chart: _showcaseCartesianChart(chartColors),
-            expandedChartBuilder: (height) =>
-                _showcaseCartesianChart(chartColors, height: height),
-          ),
+        AppChartCard(
+          title: '系列趋势',
+          showExpandIcon: true,
+          expandedReservedHeight:
+              AppChartGeometry.interactiveLegendReservedHeight,
+          chart: _showcaseCartesianChart(chartColors),
+          expandedChartBuilder: (height) =>
+              _showcaseCartesianChart(chartColors, height: height),
         ),
         AppDonutChart(
           slices: [

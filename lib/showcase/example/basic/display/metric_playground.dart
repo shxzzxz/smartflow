@@ -38,6 +38,19 @@ class _MetricPlaygroundState extends State<MetricPlayground> {
       alignment: _alignment,
     ),
     controls: [
+      ShowcaseToggle(
+        label: '长文本值',
+        property: 'value',
+        value: _textValue,
+        onChanged: (value) => setState(() => _textValue = value),
+      ),
+      if (!_textValue)
+        ShowcaseToggle(
+          label: '单位',
+          property: 'unit',
+          value: _unit,
+          onChanged: (value) => setState(() => _unit = value),
+        ),
       ShowcaseChoice<AppMetricSize>(
         label: '尺寸',
         property: 'size',
@@ -68,18 +81,6 @@ class _MetricPlaygroundState extends State<MetricPlayground> {
           CrossAxisAlignment.end: '终点',
         },
         onChanged: (value) => setState(() => _alignment = value),
-      ),
-      ShowcaseToggle(
-        label: '文本值',
-        property: 'value',
-        value: _textValue,
-        onChanged: (value) => setState(() => _textValue = value),
-      ),
-      ShowcaseToggle(
-        label: '单位',
-        property: 'unit',
-        value: _unit,
-        onChanged: (value) => setState(() => _unit = value),
       ),
     ],
   );

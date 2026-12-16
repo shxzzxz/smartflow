@@ -37,19 +37,33 @@ class MoneyTextPreview extends StatelessWidget {
               inline: true,
               label: '支出状态',
               child: MoneyText(
-                money: const Money(minorUnits: -6800, currency: Currency.cny),
+                money: const Money(minorUnits: -6850, currency: Currency.usd),
                 semantic: MoneySemantic.expense,
+                showSign: true,
+                showCurrency: true,
+                style: context.financeTextStyles.amountPrimary,
+              ),
+            ),
+            ShowcaseState(
+              inline: true,
+              label: '零值',
+              child: MoneyText(
+                money: Money.zero(Currency.cny),
+                semantic: MoneySemantic.neutral,
                 showSign: true,
                 style: context.financeTextStyles.amountPrimary,
               ),
             ),
             ShowcaseState(
               inline: true,
-              label: '中性状态',
+              label: '零位小数币种',
               child: MoneyText(
-                money: Money.zero(Currency.cny),
-                semantic: MoneySemantic.neutral,
-                style: context.financeTextStyles.amountPrimary,
+                money: const Money(
+                  minorUnits: 123456789,
+                  currency: Currency.jpy,
+                ),
+                showCurrency: true,
+                style: context.financeTextStyles.amountList,
               ),
             ),
           ],

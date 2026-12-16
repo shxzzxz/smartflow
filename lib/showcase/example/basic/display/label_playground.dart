@@ -39,6 +39,18 @@ class _LabelPlaygroundState extends State<LabelPlayground> {
       ),
     ),
     controls: [
+      ShowcaseToggle(
+        label: '长文案',
+        property: 'label',
+        value: _longText,
+        onChanged: (value) => setState(() => _longText = value),
+      ),
+      ShowcaseToggle(
+        label: '前置图标',
+        property: 'leading',
+        value: _leading,
+        onChanged: (value) => setState(() => _leading = value),
+      ),
       ShowcaseChoice<AppLabelVariant>(
         label: '变体',
         property: 'variant',
@@ -63,18 +75,6 @@ class _LabelPlaygroundState extends State<LabelPlayground> {
         value: _tone,
         options: const {AppLabelTone.neutral: '中性', AppLabelTone.primary: '主题'},
         onChanged: (value) => setState(() => _tone = value),
-      ),
-      ShowcaseToggle(
-        label: '长文案',
-        property: 'label',
-        value: _longText,
-        onChanged: (value) => setState(() => _longText = value),
-      ),
-      ShowcaseToggle(
-        label: '前置图标',
-        property: 'leading',
-        value: _leading,
-        onChanged: (value) => setState(() => _leading = value),
       ),
     ],
   );

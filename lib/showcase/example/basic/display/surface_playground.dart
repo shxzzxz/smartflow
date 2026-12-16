@@ -74,22 +74,24 @@ class _SurfacePlaygroundState extends State<SurfacePlayground> {
         value: _interactive,
         onChanged: (value) => setState(() => _interactive = value),
       ),
-      ShowcaseToggle(
-        label: '可用',
-        property: 'enabled',
-        value: _enabled,
-        onChanged: (value) => setState(() => _enabled = value),
-      ),
-      ShowcaseChoice<AppSurfacePressFeedback>(
-        label: '按压反馈',
-        property: 'pressFeedback',
-        value: _feedback,
-        options: const {
-          AppSurfacePressFeedback.tint: '变色',
-          AppSurfacePressFeedback.scale: '轻微缩放',
-        },
-        onChanged: (value) => setState(() => _feedback = value),
-      ),
+      if (_interactive) ...[
+        ShowcaseToggle(
+          label: '可用',
+          property: 'enabled',
+          value: _enabled,
+          onChanged: (value) => setState(() => _enabled = value),
+        ),
+        ShowcaseChoice<AppSurfacePressFeedback>(
+          label: '按压反馈',
+          property: 'pressFeedback',
+          value: _feedback,
+          options: const {
+            AppSurfacePressFeedback.tint: '变色',
+            AppSurfacePressFeedback.scale: '轻微缩放',
+          },
+          onChanged: (value) => setState(() => _feedback = value),
+        ),
+      ],
     ],
   );
 }

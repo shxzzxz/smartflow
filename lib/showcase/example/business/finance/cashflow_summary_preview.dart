@@ -17,17 +17,13 @@ class CashflowSummaryPreview extends StatelessWidget {
       children: [
         ShowcaseState(
           label: '含环比说明',
-          child: PreviewBackdrop(
-            child: CashflowSummaryCard(summary: sampleCashflowSummary),
-          ),
+          child: CashflowSummaryCard(summary: sampleCashflowSummary),
         ),
         ShowcaseState(
           label: '仅金额',
-          child: PreviewBackdrop(
-            child: CashflowSummaryCard(
-              summary: sampleCashflowSummary,
-              showCaptions: false,
-            ),
+          child: CashflowSummaryCard(
+            summary: sampleCashflowSummary,
+            showCaptions: false,
           ),
         ),
       ],

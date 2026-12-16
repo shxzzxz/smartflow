@@ -18,6 +18,7 @@ import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/display/app_label.dart';
 import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_row.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -128,6 +129,91 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
   }
+
+  Future<void> tapVisible(WidgetTester tester, Finder target) async {
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('money samples reset independently of the preview environment', (
+    tester,
+  ) async {
+    await pump(tester);
+    await open(tester, 'moneyText');
+    final preview = find.byKey(const ValueKey('playground-money'));
+    Finder amount(String text) =>
+        find.descendant(of: preview, matching: find.text(text));
+    expect(amount('+1280.00 CNY'), findsOneWidget);
+    await tapVisible(tester, find.text('显示正号'));
+    expect(amount('1280.00 CNY'), findsOneWidget);
+    await choose(tester, 'money-sample', '美元负值');
+    expect(amount('-68.50 USD'), findsOneWidget);
+    await choose(tester, 'money-sample', '人民币零值');
+    expect(amount('0.00 CNY'), findsOneWidget);
+    await choose(tester, 'money-sample', '日元大额');
+    await tapVisible(tester, find.text('显示币种'));
+    expect(amount('123456789'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('预览环境'));
+    await tester.pumpAndSettle();
+    await choose(tester, 'showcase-theme-mode', '暗色');
+    await choose(tester, 'showcase-primary-color', '绿色');
+    await choose(tester, 'showcase-text-scale', '1.5×');
+    Navigator.of(
+      tester.element(find.byType(ShowcaseEnvironmentControls)),
+    ).pop();
+    await tester.pumpAndSettle();
+    expect(amount('123456789'), findsOneWidget);
+    await tapVisible(tester, find.text('恢复默认'));
+    expect(amount('+1280.00 CNY'), findsOneWidget);
+    final context = tester.element(preview);
+    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(
+      Theme.of(context).colorScheme.primary,
+      SmartFlowTheme.light().extension<AppThemeExtension>()!.success,
+    );
+    expect(MediaQuery.textScalerOf(context).scale(20), 30);
+  });
+
+  testWidgets('transaction actions and selections stay local to each preview', (
+    tester,
+  ) async {
+    await pump(tester);
+    await open(tester, 'transactionRows');
+    final row = find.byKey(const ValueKey('playground-transaction-row'));
+    final checkbox = find.descendant(of: row, matching: find.byType(Checkbox));
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.text('查看详情 · 餐饮'), findsOneWidget);
+    await tester.drag(row, const Offset(200, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('快捷编辑 · 餐饮'), findsOneWidget);
+    await tapVisible(tester, find.text('批量选择'));
+    await tapVisible(tester, row);
+    expect(tester.widget<Checkbox>(checkbox).value, isTrue);
+    await tapVisible(tester, checkbox);
+    expect(tester.widget<TransactionRow>(row).presentation.selected, isFalse);
+    await choose(tester, 'transaction-sample', '大额支出');
+    expect(
+      tester.widget<TransactionRow>(row).presentation.supportingText,
+      isNotNull,
+    );
+    final fixed = find.byKey(const ValueKey('showcase-fixed-transactionRows'));
+    await tapVisible(
+      tester,
+      find.descendant(of: fixed, matching: find.byType(Checkbox)).first,
+    );
+    expect(find.text('批量选择 · 已选 0 笔'), findsOneWidget);
+    await tapVisible(tester, find.text('恢复默认'));
+    expect(checkbox, findsNothing);
+    expect(tester.widget<TransactionRow>(row).presentation.title, '餐饮');
+    expect(find.text('批量选择 · 已选 0 笔'), findsOneWidget);
+    await tester.tap(find.byTooltip('恢复默认'));
+    await tester.pumpAndSettle();
+    expect(find.text('批量选择 · 已选 1 笔'), findsOneWidget);
+  });
 
   testWidgets('bottom navigation uses local mock destinations', (tester) async {
     await pump(tester);
@@ -486,6 +572,8 @@ void main() {
         'sectionCard',
         'labels',
         'metric',
+        'moneyText',
+        'transactionRows',
         'summaryCard',
         'categoryTreeSelect',
         'categoryGridPicker',

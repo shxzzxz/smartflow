@@ -45,5 +45,6 @@ final actionsExamples = <ShowcaseExample>[
     keywords: ['滑动', '快捷操作'],
     description: '滑动、快捷操作的呈现与交互。',
     previewBuilder: (_) => const SwipeActionPreview(),
+    previewOnPage: true,
   ),
 ];

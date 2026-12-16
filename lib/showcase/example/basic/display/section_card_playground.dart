@@ -48,6 +48,18 @@ class _SectionCardPlaygroundState extends State<SectionCardPlayground> {
       child: Text('内容由调用方组合，已触发 $_tapCount 次'),
     ),
     controls: [
+      ShowcaseToggle(
+        label: '长标题',
+        property: 'title',
+        value: _longTitle,
+        onChanged: (value) => setState(() => _longTitle = value),
+      ),
+      ShowcaseToggle(
+        label: '辅助说明',
+        property: 'subtitle',
+        value: _subtitle,
+        onChanged: (value) => setState(() => _subtitle = value),
+      ),
       ShowcaseChoice<AppSurfaceVariant>(
         label: '变体',
         property: 'variant',
@@ -67,18 +79,6 @@ class _SectionCardPlaygroundState extends State<SectionCardPlayground> {
           AppSectionEmphasis.primary: '主要',
         },
         onChanged: (value) => setState(() => _emphasis = value),
-      ),
-      ShowcaseToggle(
-        label: '长标题',
-        property: 'title',
-        value: _longTitle,
-        onChanged: (value) => setState(() => _longTitle = value),
-      ),
-      ShowcaseToggle(
-        label: '辅助说明',
-        property: 'subtitle',
-        value: _subtitle,
-        onChanged: (value) => setState(() => _subtitle = value),
       ),
       ShowcaseToggle(
         label: '标题与右侧操作',

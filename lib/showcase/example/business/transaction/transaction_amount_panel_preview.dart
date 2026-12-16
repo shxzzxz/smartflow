@@ -31,15 +31,13 @@ class _TransactionAmountPanelPreviewState
   Widget _transactionAmountPanelPreview() {
     return ShowcaseState(
       label: '支出语义（金额由数字键盘驱动，备注可输入）',
-      child: PreviewBackdrop(
-        child: TransactionAmountInput(
-          amountController: _panelAmountController,
-          noteController: _panelNoteController,
-          semantic: MoneySemantic.expense,
-          amountValidator: (value) =>
-              validatePositiveMoneyText(value, currency: Currency.cny),
-          currency: Currency.cny,
-        ),
+      child: TransactionAmountInput(
+        amountController: _panelAmountController,
+        noteController: _panelNoteController,
+        semantic: MoneySemantic.expense,
+        amountValidator: (value) =>
+            validatePositiveMoneyText(value, currency: Currency.cny),
+        currency: Currency.cny,
       ),
     );
   }

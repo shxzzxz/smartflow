@@ -34,13 +34,6 @@ class _SupportingItemsPlaygroundState extends State<SupportingItemsPlayground> {
       ],
     ),
     controls: [
-      ShowcaseChoice<AppStatusTone>(
-        label: '末项语义',
-        property: 'items.tone',
-        value: _tone,
-        options: {for (final tone in AppStatusTone.values) tone: tone.name},
-        onChanged: (value) => setState(() => _tone = value),
-      ),
       ShowcaseToggle(
         label: '长单项',
         property: 'items.text',
@@ -53,6 +46,14 @@ class _SupportingItemsPlaygroundState extends State<SupportingItemsPlayground> {
         value: _multiple,
         onChanged: (value) => setState(() => _multiple = value),
       ),
+      if (_multiple)
+        ShowcaseChoice<AppStatusTone>(
+          label: '末项语义',
+          property: 'items.tone',
+          value: _tone,
+          options: {for (final tone in AppStatusTone.values) tone: tone.name},
+          onChanged: (value) => setState(() => _tone = value),
+        ),
     ],
   );
 }

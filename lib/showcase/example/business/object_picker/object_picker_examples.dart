@@ -43,7 +43,7 @@ final objectPickersExamples = <ShowcaseExample>[
     title: '业务字段行',
     componentNames:
         'AccountPlainFormRow / AppPlainSelectMenuFormRow / '
-        'ValueWithUnitPlainFormRow / AccountPickerSheet',
+        'ValueWithUnitPlainFormRow / AccountPickerSheet / showAccountPickerSheet',
     keywords: ['账户', '分组导航', '下拉', '单位', '选择', '底部弹层'],
     description: '账户、分组导航、下拉的呈现与交互。',
     previewBuilder: (_) => const BusinessFormRowsPreview(),

@@ -1,6 +1,8 @@
 import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
+import 'package:smartflow/feature/shared/widget/analytics/analytics_amount_column.dart';
 import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
 
 import 'package:smartflow/design_system/token/spacing.dart';
@@ -41,6 +43,16 @@ class AdaptiveMoneyTextPreview extends StatelessWidget {
               style: textStyles.amountList,
               maxWidth: 92,
             ),
+          ),
+        ),
+        ShowcaseState(
+          inline: true,
+          label: '统计金额与占比',
+          child: const AnalyticsAmountColumn(
+            money: sampleMoney,
+            semantic: MoneySemantic.expense,
+            maxWidth: 112,
+            secondaryText: '68%',
           ),
         ),
         ShowcaseState(

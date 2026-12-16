@@ -18,7 +18,8 @@ final navigationExamples = <ShowcaseExample>[
     category: '页面导航',
     title: '页面头部',
     componentNames:
-        'AppPageHeader / AppHeaderIconButton / AppHeaderTextButton / AppHeaderTabs / AppTabSwipeRegion',
+        'AppPageHeader / AppHeaderIconButton / AppHeaderTextButton / AppHeaderTabs / AppTabSwipeRegion / '
+        'AppHeaderControlSurface / AppHeaderAppearanceScope',
     keywords: ['布局', '标题', '页头', '返回', '操作', '月份', '账本', '毛玻璃', '悬浮', 'Tab'],
     description: '布局、标题、页头的呈现与交互。',
     previewBuilder: (_) => const PageHeaderPreviews(),

@@ -13,6 +13,7 @@ class TextFormRowPreview extends StatefulWidget {
 
 class _TextFormRowPreviewState extends State<TextFormRowPreview> {
   final _inputController = TextEditingController(text: '输入内容');
+  final _integerController = TextEditingController(text: '12');
   final _requiredInputController = TextEditingController();
   final _readOnlyInputController = TextEditingController(text: '只读内容');
   final _errorInputController = TextEditingController();
@@ -25,6 +26,7 @@ class _TextFormRowPreviewState extends State<TextFormRowPreview> {
     _disabledInputController.dispose();
     _errorInputController.dispose();
     _inputController.dispose();
+    _integerController.dispose();
     _limitedParagraphController.dispose();
     _paragraphController.dispose();
     _readOnlyInputController.dispose();
@@ -42,6 +44,11 @@ class _TextFormRowPreviewState extends State<TextFormRowPreview> {
           label: '默认状态',
           controller: _inputController,
           hintText: '请输入内容',
+        ),
+        AppPlainIntegerFormRow(
+          label: '数量',
+          controller: _integerController,
+          hintText: '请输入整数',
         ),
         AppPlainTextFormRow(
           label: '必填状态',

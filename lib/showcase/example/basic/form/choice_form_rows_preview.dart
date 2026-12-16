@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
+import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 
 class ChoiceFormRowsPreview extends StatefulWidget {
@@ -14,6 +15,7 @@ class ChoiceFormRowsPreview extends StatefulWidget {
 class _ChoiceFormRowsPreviewState extends State<ChoiceFormRowsPreview> {
   var _selectedCycle = 0;
   var _selectedTermUnit = 0;
+  var _alignment = 0;
 
   @override
   Widget build(BuildContext context) => _choiceFormRowsPreview();
@@ -68,6 +70,16 @@ class _ChoiceFormRowsPreviewState extends State<ChoiceFormRowsPreview> {
             AppSegment(value: 1, label: '月'),
           ],
           onChanged: null,
+        ),
+        AppPlainChoiceChipFormRow<int>(
+          label: '对齐方式',
+          value: _alignment,
+          options: const [
+            AppChoiceChipOption(value: 0, label: '左对齐'),
+            AppChoiceChipOption(value: 1, label: '居中'),
+            AppChoiceChipOption(value: 2, label: '右对齐'),
+          ],
+          onChanged: (value) => setState(() => _alignment = value),
         ),
       ],
     );

@@ -15,6 +15,7 @@ final feedbackExamples = <ShowcaseExample>[
     keywords: ['空状态', '无数据', '搜索', '操作', '布局'],
     description: '空状态、无数据、搜索的呈现与交互。',
     previewBuilder: (_) => const EmptyStatePreview(),
+    previewOnPage: true,
   ),
   ShowcaseExample(
     id: 'progressIndicators',

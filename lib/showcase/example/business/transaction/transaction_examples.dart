@@ -3,6 +3,7 @@ import 'package:smartflow/showcase/example/business/transaction/transaction_amou
 import 'package:smartflow/showcase/example/business/transaction/transaction_day_card_preview.dart';
 import 'package:smartflow/showcase/example/business/transaction/transaction_feed_preview.dart';
 import 'package:smartflow/showcase/example/business/transaction/transaction_progress_badges_preview.dart';
+import 'package:smartflow/showcase/example/business/transaction/transaction_row_playground.dart';
 import 'package:smartflow/showcase/example/business/transaction/transaction_rows_preview.dart';
 
 final transactionsExamples = <ShowcaseExample>[
@@ -14,15 +15,18 @@ final transactionsExamples = <ShowcaseExample>[
     keywords: ['金额', '备注', '面板', '支出'],
     description: '金额、备注、面板的呈现与交互。',
     previewBuilder: (_) => const TransactionAmountPanelPreview(),
+    previewOnPage: true,
   ),
   ShowcaseExample(
     id: 'transactionRows',
     category: '交易展示与录入',
     title: '交易行',
     componentNames: 'TransactionRow',
-    keywords: ['交易', '列表', '收入', '支出'],
-    description: '交易、列表、收入的呈现与交互。',
+    keywords: ['交易', '列表', '收入', '支出', '长文案', '大额', '紧凑', '批量选择', '快捷编辑'],
+    description: '点击交易行查看模拟结果，开启快捷编辑后向右滑动触发编辑。批量选择时点击整行或复选框切换选中状态。',
+    playgroundBuilder: (_) => const TransactionRowPlayground(),
     previewBuilder: (_) => const TransactionRowsPreview(),
+    previewOnPage: true,
   ),
   ShowcaseExample(
     id: 'transactionProgressBadges',
@@ -51,5 +55,6 @@ final transactionsExamples = <ShowcaseExample>[
     keywords: ['交易', '滚动', '分页', '加载', '错误'],
     description: '交易、滚动、分页的呈现与交互。',
     previewBuilder: (_) => const TransactionFeedPreview(),
+    previewOnPage: true,
   ),
 ];
