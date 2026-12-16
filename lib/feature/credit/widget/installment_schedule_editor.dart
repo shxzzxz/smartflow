@@ -7,7 +7,7 @@ import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/form/app_form_field.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import '../../../widget/business/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 import '../view_model/installment_schedule_draft.dart';
 
 typedef InstallmentScheduleAmountChanged =

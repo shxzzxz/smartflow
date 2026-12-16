@@ -18,9 +18,9 @@ import 'package:smartflow/feature/account/view_model/account_form_view_model.dar
 import 'package:smartflow/feature/account/view_model/account_view.dart';
 import 'package:smartflow/feature/account/view_model/account_views_provider.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
-import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
-import 'package:smartflow/widget/business/finance/money_input.dart';
-import 'package:smartflow/widget/business/icon/icon_catalog_picker.dart';
+import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/icon/icon_catalog_picker.dart';
 
 void main() {
   testWidgets('keeps the edit header while the account is loading', (

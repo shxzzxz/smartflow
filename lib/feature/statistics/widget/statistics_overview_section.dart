@@ -8,9 +8,9 @@ import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../../feature/shared/presentation/transaction_list_presentation.dart';
-import '../../../widget/business/finance/adaptive_money_text.dart';
-import '../../../widget/business/finance/finance_tone.dart';
-import '../../../widget/business/finance/finance_tone_color.dart';
+import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
+import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
+import 'package:smartflow/feature/shared/theme/finance_tone_color.dart';
 import '../presentation/statistics_period_presentation.dart';
 import '../presentation/statistics_presentation.dart';
 

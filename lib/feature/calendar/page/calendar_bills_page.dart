@@ -6,8 +6,8 @@ import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import '../../../widget/business/finance/bill_item_row.dart';
-import '../../../widget/business/finance/finance_summary_row.dart';
+import 'package:smartflow/feature/shared/widget/finance/bill_item_row.dart';
+import 'package:smartflow/feature/shared/widget/finance/finance_summary_row.dart';
 import '../presentation/calendar_bills_presentation.dart';
 import '../view_model/calendar_bills_view_model.dart';
 

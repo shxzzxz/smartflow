@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/booking_rates.dart';
 import '../../../core/money/money.dart';
-import '../../../widget/business/finance/booking_rate_field.dart';
+import 'package:smartflow/feature/shared/widget/finance/booking_rate_field.dart';
 import '../../shared/view_model/booking_rate_view_model.dart';
 
 /// A zero-cash close displays the receivable being written off.

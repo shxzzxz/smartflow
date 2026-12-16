@@ -5,7 +5,7 @@ import '../../../core/money/money.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money_formatter.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
-import 'package:smartflow/widget/business/finance/finance_tone.dart';
+import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 
 import 'lunar_label_resolver.dart';
 

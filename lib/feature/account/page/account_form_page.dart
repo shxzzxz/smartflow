@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
-import '../../../widget/business/finance/booking_rate_field.dart';
+import 'package:smartflow/feature/shared/widget/finance/booking_rate_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,10 +17,10 @@ import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import '../../../application/analytics/analytics_query_api.dart';
 import '../../../shared/account_profile/account_profile_kind.dart';
 import '../view_model/asset_views_provider.dart';
-import 'package:smartflow/widget/business/finance/money_input.dart';
-import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
-import 'package:smartflow/widget/business/icon/business_icon.dart';
-import 'package:smartflow/widget/business/icon/icon_catalog_picker.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
+import 'package:smartflow/feature/shared/widget/icon/icon_catalog_picker.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/account_creation_presets.dart';
 import '../view_model/account_form_view_model.dart';

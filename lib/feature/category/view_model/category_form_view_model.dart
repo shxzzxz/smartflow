@@ -7,7 +7,7 @@ import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/patch/patch.dart';
 import '../../../core/text/text_normalizer.dart';
 import '../../../domain/ledger/valobj/ledger_error_code.dart';
-import '../../../widget/business/icon/business_icon_registry.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon_registry.dart';
 import '../../shared/provider/ledger_query_providers.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/ui_action_outcome.dart';

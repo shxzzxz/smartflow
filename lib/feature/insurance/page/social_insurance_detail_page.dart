@@ -14,7 +14,7 @@ import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
-import '../../../widget/business/finance/finance_activity_row.dart';
+import 'package:smartflow/feature/shared/widget/finance/finance_activity_row.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/insurance_presentation.dart';
 import '../view_model/social_insurance_detail_view_model.dart';

@@ -17,7 +17,7 @@ import 'package:smartflow/design_system/widget/action/app_inline_action_button.d
 import '../../../shared/account_profile/account_profile_kind.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
-import 'package:smartflow/widget/business/transaction/transaction_feed.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_feed.dart';
 import '../presentation/account_credit_summary_presentation.dart';
 import '../view_model/account_detail_view_model.dart';
 import '../view_model/account_transactions_view_model.dart';

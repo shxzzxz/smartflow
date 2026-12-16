@@ -4,7 +4,7 @@ import '../../../application/credit/credit_query_api.dart';
 import '../../../core/time/date_label.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
-import '../../../widget/business/finance/bill_item_row.dart';
+import 'package:smartflow/feature/shared/presentation/bill_item_row_presentation.dart';
 
 String billItemLabel(BillItemReadModel item) {
   if (item.itemType == BillItemType.consumption) return '消费';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:smartflow/widget/business/category/category_avatar.dart';
-import 'package:smartflow/widget/business/icon/business_icon.dart';
-import 'package:smartflow/widget/business/icon/business_icon_bubble.dart';
+import 'package:smartflow/feature/shared/widget/category/category_avatar.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon_bubble.dart';
 
 import 'package:smartflow/design_system/token/spacing.dart';
 

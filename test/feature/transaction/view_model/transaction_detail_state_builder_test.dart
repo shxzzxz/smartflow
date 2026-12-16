@@ -5,7 +5,7 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/transaction_view/transaction_view_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/presentation/account_lookup.dart';
-import 'package:smartflow/widget/business/transaction/transaction_avatar_kind.dart';
+import 'package:smartflow/feature/shared/presentation/transaction_avatar_kind.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_detail/transaction_detail_state.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_detail/transaction_detail_state_builder.dart';
 import 'package:smartflow/shared/account_profile/account_selection_purpose.dart';

@@ -9,7 +9,7 @@ import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
-import '../../../widget/business/account/account_multi_select_sheet.dart';
+import 'package:smartflow/feature/shared/widget/account/account_multi_select_sheet.dart';
 import '../../shared/provider/ledger_query_providers.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/asset_view_form_view_model.dart';

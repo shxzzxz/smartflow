@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smartflow/widget/business/icon/business_icon.dart';
-import 'package:smartflow/widget/business/icon/icon_catalog_picker.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
+import 'package:smartflow/feature/shared/widget/icon/icon_catalog_picker.dart';
 
 class IconCatalogPickerPreview extends StatefulWidget {
   const IconCatalogPickerPreview({super.key});

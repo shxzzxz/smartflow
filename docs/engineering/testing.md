@@ -21,7 +21,7 @@ test/application/
 test/infrastructure/
 test/feature/
 test/shared/
-test/widget/
+test/feature/shared/widget/
 test/design_system/
 test/showcase/
 test/app/

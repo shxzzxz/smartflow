@@ -2,8 +2,10 @@ import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/widget/business/finance/bill_item_row.dart';
-import 'package:smartflow/widget/business/finance/finance_summary_row.dart';
+import 'package:smartflow/feature/shared/presentation/bill_item_row_presentation.dart';
+import 'package:smartflow/feature/shared/widget/finance/bill_item_row.dart';
+import 'package:smartflow/feature/shared/presentation/finance_summary_row_presentation.dart';
+import 'package:smartflow/feature/shared/widget/finance/finance_summary_row.dart';
 
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';

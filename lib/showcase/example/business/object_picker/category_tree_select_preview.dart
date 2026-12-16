@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/picker/tree_select/app_tree_select.dart';
-import 'package:smartflow/widget/business/icon/business_icon.dart';
-import 'package:smartflow/widget/business/icon/business_icon_bubble.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon_bubble.dart';
 
 import 'category_fixtures.dart';
 

@@ -12,7 +12,7 @@ import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import '../../../widget/business/shared/name_dialog.dart';
+import 'package:smartflow/feature/shared/widget/shared/name_dialog.dart';
 import '../../shared/provider/book_providers.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 

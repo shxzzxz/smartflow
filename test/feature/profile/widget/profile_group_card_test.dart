@@ -6,7 +6,7 @@ import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/token/typography.dart';
 import 'package:smartflow/feature/profile/presentation/profile_menu.dart';
 import 'package:smartflow/feature/profile/widget/profile_group_card.dart';
-import 'package:smartflow/widget/business/icon/business_icon_bubble.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon_bubble.dart';
 
 void main() {
   testWidgets('keeps five-character labels on one line', (tester) async {

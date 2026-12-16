@@ -142,10 +142,13 @@ lib/
 │   │   └── sql/
 │   └── database/                         # Drift 单库装配、tables、migrations、seed、数据库工具
 ├── feature/                              # 页面与 UI 状态编排
+│   └── shared/                           # 跨 feature 的展示、组件和工作流
+│       ├── presentation/                 # 共享展示模型与展示转换
+│       ├── theme/                        # 业务语义到主题的映射
+│       └── widget/                       # 公共业务组件
 ├── design_system/                        # 项目级设计系统
 ├── showcase/                             # 调试模式下的组件示例与预览工具
 ├── shared/                               # 跨 feature / application 复用的项目级业务语义，不放领域不变量
-├── widget/business/                      # 跨 feature 复用的业务组件
 └── l10n/
 ```
 

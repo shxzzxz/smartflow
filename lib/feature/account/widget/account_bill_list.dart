@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:smartflow/application/credit/credit_query_api.dart';
-import 'package:smartflow/widget/business/finance/bill_summary_list.dart';
+import 'package:smartflow/feature/shared/widget/finance/bill_summary_list.dart';
 
 import '../presentation/account_credit_summary_presentation.dart';
 

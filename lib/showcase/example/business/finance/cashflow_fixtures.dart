@@ -1,7 +1,7 @@
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
-import 'package:smartflow/widget/business/finance/finance_tone.dart';
+import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 
 const sampleCashflowSummary = CashflowSummaryPresentation(
   metrics: [

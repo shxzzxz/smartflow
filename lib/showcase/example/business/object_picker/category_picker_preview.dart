@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
-import 'package:smartflow/widget/business/category/category_picker_sheet.dart';
+import 'package:smartflow/feature/shared/widget/category/category_picker_sheet.dart';
 
 import 'package:smartflow/showcase/example/business/object_picker/category_fixtures.dart';
 

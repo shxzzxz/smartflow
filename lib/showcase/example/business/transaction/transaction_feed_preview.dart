@@ -1,7 +1,7 @@
 import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
-import 'package:smartflow/widget/business/transaction/transaction_feed.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_feed.dart';
 
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
 import 'package:smartflow/showcase/example/business/transaction/transaction_fixtures.dart';

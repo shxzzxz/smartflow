@@ -11,7 +11,7 @@ import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../../domain/ledger/entity/account.dart';
-import '../../../widget/business/finance/money_text.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
 import '../../shared/provider/ledger_query_providers.dart';
 import '../provider/amortization_providers.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';

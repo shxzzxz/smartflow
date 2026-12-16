@@ -23,16 +23,16 @@ import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/display/app_label.dart';
 import 'package:smartflow/design_system/widget/display/app_metric.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
-import 'package:smartflow/widget/business/finance/adaptive_money_text.dart';
-import 'package:smartflow/widget/business/finance/cashflow_summary_card.dart';
-import 'package:smartflow/widget/business/finance/money_input.dart';
-import 'package:smartflow/widget/business/icon/business_icon.dart';
-import 'package:smartflow/widget/business/icon/icon_catalog_picker.dart';
-import 'package:smartflow/widget/business/icon/icon_choice_grid.dart';
-import 'package:smartflow/widget/business/transaction/transaction_amount_input.dart';
-import 'package:smartflow/widget/business/transaction/transaction_progress_badges.dart';
-import 'package:smartflow/widget/business/transaction/empty_transaction_card.dart';
-import 'package:smartflow/widget/business/transaction/transaction_row.dart';
+import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
+import 'package:smartflow/feature/shared/widget/finance/cashflow_summary_card.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
+import 'package:smartflow/feature/shared/widget/icon/icon_catalog_picker.dart';
+import 'package:smartflow/feature/shared/widget/icon/icon_choice_grid.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_amount_input.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_progress_badges.dart';
+import 'package:smartflow/feature/shared/widget/transaction/empty_transaction_card.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_row.dart';
 
 // Component suites cover states and layout; this suite covers showcase
 // navigation, search, preview registration, and example callbacks.

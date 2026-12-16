@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smartflow/widget/business/analytics/category_progress_list_item.dart';
+import 'package:smartflow/feature/shared/widget/analytics/category_progress_list_item.dart';
 
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 

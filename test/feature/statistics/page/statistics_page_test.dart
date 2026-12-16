@@ -27,9 +27,9 @@ import 'package:smartflow/feature/statistics/view_model/statistics_state_view_mo
 import 'package:smartflow/feature/statistics/view_model/statistics_view_model.dart';
 import 'package:smartflow/feature/statistics/widget/statistics_charts.dart';
 import 'package:smartflow/feature/statistics/widget/statistics_composition_list.dart';
-import 'package:smartflow/widget/business/analytics/analytics_amount_column.dart';
+import 'package:smartflow/feature/shared/widget/analytics/analytics_amount_column.dart';
 import 'package:smartflow/design_system/widget/chart/app_cartesian_chart.dart';
-import 'package:smartflow/widget/business/analytics/category_progress_list_item.dart';
+import 'package:smartflow/feature/shared/widget/analytics/category_progress_list_item.dart';
 
 void main() {
   testWidgets('shows a clear statistics hierarchy on a compact phone', (

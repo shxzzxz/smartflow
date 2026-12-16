@@ -7,8 +7,8 @@ import 'package:smartflow/core/money/money_formatter.dart';
 import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
 import 'package:smartflow/domain/credit/valobj/repayment_enums.dart';
 import 'package:smartflow/domain/orchestration/valobj/amortization_enums.dart';
-import 'package:smartflow/widget/business/finance/finance_labels.dart';
-import 'package:smartflow/widget/business/finance/finance_tone.dart';
+import 'package:smartflow/feature/shared/presentation/finance_labels.dart';
+import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 
 import 'account_lookup.dart';
 import 'business_scene/business_activity_item_presentation.dart';
@@ -16,7 +16,7 @@ import 'business_scene/business_scene_presentation.dart';
 import 'business_scene/business_scene_list_presentation.dart';
 import 'business_scene/transaction_adjustment_presentation.dart';
 import 'transaction_badge_presentation.dart';
-import '../../../widget/business/transaction/transaction_avatar_kind.dart';
+import 'package:smartflow/feature/shared/presentation/transaction_avatar_kind.dart';
 import 'transaction_category_identity.dart';
 
 export 'transaction_badge_presentation.dart';

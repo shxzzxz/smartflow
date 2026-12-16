@@ -13,7 +13,7 @@ import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
-import '../../../widget/business/finance/bill_item_row.dart';
+import 'package:smartflow/feature/shared/widget/finance/bill_item_row.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/bill_item_presentation.dart';
 import '../presentation/bill_repayment_presentation.dart';

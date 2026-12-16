@@ -8,7 +8,7 @@ import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
 import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import '../../../widget/business/icon/business_icon_bubble.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon_bubble.dart';
 import '../presentation/profile_menu.dart';
 
 class ProfileGroupCard extends StatelessWidget {

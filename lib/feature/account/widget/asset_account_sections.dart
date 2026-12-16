@@ -8,7 +8,7 @@ import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/motion.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import '../../../widget/business/finance/money_text.dart';
+import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
 import '../presentation/account_section_presentation.dart';
 import '../view_model/account_view.dart';
 import 'account_list_row.dart';

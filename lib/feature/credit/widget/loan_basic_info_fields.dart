@@ -5,8 +5,8 @@ import '../../../core/money/currency.dart';
 import '../../../core/time/date_label.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
-import '../../../widget/business/finance/money_input.dart';
-import '../../../widget/business/form/plain_transaction_fields.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 
 /// 本金和借款日期/时间；账户、放款与账单上下文由所在页面组合。
 class LoanBasicInfoFields extends StatelessWidget {

@@ -11,7 +11,7 @@ import 'package:smartflow/application/transaction_view/transaction_view_query_ap
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/account/view_model/account_transactions_view_model.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
-import 'package:smartflow/widget/business/finance/finance_tone.dart';
+import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 
 void main() {
   group('AccountTransactionsViewModel', () {

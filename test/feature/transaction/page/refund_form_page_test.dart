@@ -16,7 +16,7 @@ import 'package:smartflow/feature/amortization/provider/amortization_providers.d
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/feature/transaction/page/refund_form_page.dart';
 import 'package:smartflow/shared/account_profile/account_selection_purpose.dart';
-import 'package:smartflow/widget/business/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 
 void main() {
   testWidgets('refund page places remaining balance in a top-level card', (

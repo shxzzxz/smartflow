@@ -36,11 +36,11 @@ import 'package:smartflow/feature/transaction/presentation/transaction_form_pres
 import 'package:smartflow/feature/transaction/presentation/transaction_form_prefill.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_form/transaction_account_options.dart';
 import 'package:smartflow/feature/transaction/view_model/transaction_form/transaction_form_view_model.dart';
-import 'package:smartflow/widget/business/transaction/transaction_allocation_fields.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_allocation_fields.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
-import 'package:smartflow/widget/business/category/category_grid_picker.dart';
-import 'package:smartflow/widget/business/transaction/transaction_amount_input.dart';
-import 'package:smartflow/widget/business/finance/booking_rate_field.dart';
+import 'package:smartflow/feature/shared/widget/category/category_grid_picker.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_amount_input.dart';
+import 'package:smartflow/feature/shared/widget/finance/booking_rate_field.dart';
 import '../../../helper/fake_counterparty_repository.dart';
 import '../../../helper/sequential_id_generator.dart';
 import '../../../helper/test_app_database.dart';

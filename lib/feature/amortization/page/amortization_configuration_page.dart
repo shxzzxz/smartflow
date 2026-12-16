@@ -8,7 +8,7 @@ import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../../domain/orchestration/valobj/amortization_enums.dart';
-import '../../../widget/business/form/plain_transaction_fields.dart';
+import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 import '../presentation/amortization_configuration_draft.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 

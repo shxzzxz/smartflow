@@ -4,7 +4,7 @@ import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/widget/display/app_metric.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/currency.dart';
-import 'package:smartflow/widget/business/finance/money_text.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
 
 void main() {
   testWidgets(

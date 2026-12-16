@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../application/intake/intake_import_api.dart';
 import '../../../application/ledger/ledger_query_api.dart' show BusinessPurpose;
 import '../../../core/money/money_formatter.dart';
-import '../../../widget/business/finance/finance_tone.dart';
+import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 import '../../shared/presentation/transaction_list_presentation.dart';
 
 enum ImportEntrySource { yimu, alipay, wechat, jd, unionPay, generic }

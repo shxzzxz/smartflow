@@ -5,12 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
-import 'package:smartflow/widget/business/transaction/transaction_batch_action_bar.dart';
-import 'package:smartflow/widget/business/transaction/transaction_feed.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_batch_action_bar.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_feed.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/feature/transaction/page/filtered_transactions_page.dart';
 import 'package:smartflow/feature/transaction/view_model/filtered_transactions/filtered_transactions_view_model.dart';
-import 'package:smartflow/widget/business/finance/finance_tone.dart';
+import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 
 void main() {
   testWidgets('renders filtered feed and opens transaction detail', (

@@ -10,7 +10,7 @@ import 'package:smartflow/design_system/widget/form/app_form_field.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
 import '../../../domain/credit/valobj/rate_change.dart';
 import '../../../domain/credit/valobj/installment_enums.dart';
-import '../../../widget/business/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 import '../../shared/presentation/reference_rate_presentation.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/loan_calculator_presentation.dart';

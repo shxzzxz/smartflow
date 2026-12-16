@@ -27,7 +27,7 @@ import 'package:smartflow/feature/transaction/presentation/transaction_form_pres
 import 'package:smartflow/feature/transaction/view_model/transaction_form/transaction_form_view_model.dart';
 import 'package:smartflow/infrastructure/intake/rules/ledger_recognition_rule_target_query.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
-import 'package:smartflow/widget/business/transaction/transaction_amount_input.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_amount_input.dart';
 
 import '../helper/test_app_database.dart';
 

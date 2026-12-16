@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import '../../../application/ledger/ledger_query_api.dart';
-import '../../../widget/business/transaction/transaction_feed.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_feed.dart';
 import '../view_model/statistics_view_model.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 

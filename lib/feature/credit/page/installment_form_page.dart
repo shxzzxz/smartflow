@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
-import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
+import 'package:smartflow/feature/shared/widget/account/account_picker_sheet.dart';
+import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 
 import '../../../application/credit/credit_query_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';

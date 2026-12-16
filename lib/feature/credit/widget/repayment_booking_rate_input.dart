@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money/money.dart';
-import '../../../widget/business/finance/booking_rate_field.dart';
+import 'package:smartflow/feature/shared/widget/finance/booking_rate_field.dart';
 import '../../shared/view_model/booking_rate_view_model.dart';
 
 /// Reusable form control for a cash amount and its confirmed booked value.

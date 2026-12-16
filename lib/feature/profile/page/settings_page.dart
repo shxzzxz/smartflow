@@ -20,7 +20,8 @@ import '../../shared/presentation/transaction_list_display_mode_options.dart';
 import '../../shared/view_model/app_settings_view_model.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../widget/settings_color_row.dart';
-import '../../../widget/business/finance/money_text.dart';
+import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class SettingsPage extends ConsumerWidget {

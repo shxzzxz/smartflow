@@ -16,7 +16,7 @@ import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
-import '../../../widget/business/finance/finance_activity_row.dart';
+import 'package:smartflow/feature/shared/widget/finance/finance_activity_row.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/contract_status_presentation.dart';
 import '../presentation/contract_status_validation_presentation.dart';

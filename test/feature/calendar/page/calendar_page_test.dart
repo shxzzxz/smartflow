@@ -19,7 +19,7 @@ import 'package:smartflow/feature/calendar/page/calendar_page.dart';
 import 'package:smartflow/feature/calendar/page/calendar_bills_page.dart';
 import 'package:smartflow/feature/calendar/view_model/calendar_view_model.dart';
 import 'package:smartflow/feature/shared/provider/current_date_time_provider.dart';
-import 'package:smartflow/widget/business/transaction/transaction_row.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_row.dart';
 
 final _selectedDate = DateTime(2026, 1, 15);
 final _visibleMonth = DateTime(2026, 1);

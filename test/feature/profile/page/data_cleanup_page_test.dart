@@ -7,7 +7,7 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/feature/profile/page/data_cleanup_page.dart';
-import 'package:smartflow/widget/business/icon/business_icon.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 
 void main() {
   Future<void> pumpPage(WidgetTester tester) async {

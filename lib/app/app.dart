@@ -9,7 +9,7 @@ import '../design_system/theme/app_theme.dart';
 import '../application/shared/app_settings_store.dart';
 import '../feature/shared/view_model/app_settings_view_model.dart';
 import '../feature/shared/provider/current_date_time_provider.dart';
-import '../widget/business/icon/business_icon_scope.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon_scope.dart';
 import 'business_icon_provider.dart';
 import 'app_error_boundary.dart';
 import 'app_update_host.dart';

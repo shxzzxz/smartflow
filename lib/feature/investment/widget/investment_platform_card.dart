@@ -13,7 +13,7 @@ import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
 import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
-import '../../../widget/business/finance/adaptive_money_text.dart';
+import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
 import '../presentation/investment_labels.dart';
 
 class InvestmentPlatformCard extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
-import 'package:smartflow/widget/business/finance/finance_activity_row.dart';
+import 'package:smartflow/feature/shared/widget/finance/finance_activity_row.dart';
 
 import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';

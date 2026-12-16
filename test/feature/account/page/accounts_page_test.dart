@@ -27,7 +27,7 @@ import 'package:smartflow/feature/account/view_model/account_views_provider.dart
 import 'package:smartflow/feature/account/widget/asset_account_sections.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
-import 'package:smartflow/widget/business/icon/business_icon_bubble.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon_bubble.dart';
 
 void main() {
   testWidgets('renders application group values with a zero foreign account', (

@@ -4,7 +4,7 @@ import '../../../../application/ledger/ledger_query_api.dart';
 import '../../../../application/transaction_view/transaction_view_query_api.dart';
 import '../../../../core/money/money.dart';
 import '../../../../shared/account_profile/account_selection_purpose.dart';
-import 'package:smartflow/widget/business/account/account_endpoint.dart';
+import 'package:smartflow/feature/shared/presentation/account_endpoint.dart';
 
 import '../../../shared/presentation/business_scene/transaction_detail_business_presentation.dart';
 import '../../presentation/transaction_detail_presentation.dart';

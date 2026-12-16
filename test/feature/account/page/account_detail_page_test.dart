@@ -23,8 +23,8 @@ import 'package:smartflow/feature/credit/provider/bill_query_providers.dart';
 import 'package:smartflow/feature/credit/provider/installment_query_providers.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
-import 'package:smartflow/widget/business/finance/finance_tone.dart';
-import 'package:smartflow/widget/business/transaction/transaction_row.dart';
+import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_row.dart';
 
 void main() {
   testWidgets(

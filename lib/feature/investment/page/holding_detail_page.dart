@@ -14,7 +14,7 @@ import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
-import '../../../widget/business/finance/finance_activity_row.dart';
+import 'package:smartflow/feature/shared/widget/finance/finance_activity_row.dart';
 import '../presentation/investment_labels.dart';
 import '../view_model/holding_detail_view_model.dart';
 import '../presentation/investment_cost_price.dart';

@@ -6,8 +6,8 @@ import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
-import '../../../widget/business/finance/money_input.dart';
-import '../../../widget/business/form/plain_transaction_fields.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 
 class CreditRepaymentFormSection extends StatelessWidget {
   const CreditRepaymentFormSection({

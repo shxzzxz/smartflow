@@ -5,7 +5,7 @@ import '../../../application/insurance/insurance_command_api.dart';
 import '../../../core/money/money.dart';
 import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import '../../../widget/business/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 import '../presentation/insurance_presentation.dart';
 
 class InsurancePremiumPlanDraft {

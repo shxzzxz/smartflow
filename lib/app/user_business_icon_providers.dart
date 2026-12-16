@@ -6,7 +6,7 @@ import '../application/data_management/icons/query/port/user_business_icon_refer
 import '../application/data_management/icons/query/user_business_icon_query_service.dart';
 import '../infrastructure/data_management/icons/drift_user_business_icon_reference_query.dart';
 import '../infrastructure/database/database_provider.dart';
-import '../widget/business/icon/business_icon_registry.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon_registry.dart';
 import 'provider.dart';
 import 'user_business_icon_source.dart';
 

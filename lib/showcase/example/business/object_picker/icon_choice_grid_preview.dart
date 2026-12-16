@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smartflow/widget/business/icon/business_icon.dart';
-import 'package:smartflow/widget/business/icon/icon_choice_grid.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
+import 'package:smartflow/feature/shared/widget/icon/icon_choice_grid.dart';
 
 class IconChoiceGridPreview extends StatefulWidget {
   const IconChoiceGridPreview({super.key});

@@ -2,8 +2,8 @@ import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
-import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
+import 'package:smartflow/feature/shared/widget/account/account_picker_sheet.dart';
+import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';

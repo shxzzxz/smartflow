@@ -11,10 +11,10 @@ import 'package:smartflow/domain/orchestration/valobj/advance_enums.dart';
 import 'package:smartflow/domain/orchestration/valobj/amortization_enums.dart';
 import 'package:smartflow/feature/budget/presentation/budget_transaction_presentation.dart';
 import 'package:smartflow/feature/shared/presentation/account_lookup.dart';
-import 'package:smartflow/widget/business/transaction/transaction_avatar_kind.dart';
+import 'package:smartflow/feature/shared/presentation/transaction_avatar_kind.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
-import 'package:smartflow/widget/business/finance/finance_labels.dart';
-import 'package:smartflow/widget/business/finance/finance_tone.dart';
+import 'package:smartflow/feature/shared/presentation/finance_labels.dart';
+import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 
 void main() {
   group('transaction list presentation', () {

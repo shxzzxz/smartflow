@@ -6,7 +6,7 @@
 - **架构角色目录**一律单数形式（`entity / valobj / service / port / command / query / use_case / read_model / feature / widget / page / view_model / provider / presentation / mapper / repository / migration / table` 等），不写复数或 `-s / -ed` 变形。例外仅限 Drift / SQL 习惯（Drift 表类名 `Accounts / Transactions / Entries`、表注册集合沿用复数）。
 - **业务/语义目录**（如 `shared / design_system / l10n`）按其本身语义命名，不机械单数化。
 - **文件名**按其承载的主类型、主页面或业务概念命名，不机械单数化；同样不引入复数 / `-ed` 变形。
-- 禁止新增 `utils`、`helper` 等杂物目录。重复 helper 必须按语义归入明确层级或组件，例如 `core/money`、`design_system`、`widget/business`、`feature/<feature>/presentation` 或具体 ViewModel。
+- 禁止新增 `utils`、`helper` 等杂物目录。重复 helper 必须按语义归入明确层级或组件，例如 `core/money`、`design_system`、`feature/shared/widget`、`feature/<feature>/presentation` 或具体 ViewModel。
 - 数据库列名：`snake_case`，与 `docs/domains/ledger/数据模型` 一致。
 - 金额字段：数据库层用 `_minor` 后缀，领域 / UI 层使用 `Money`。
 - Riverpod provider：`<scope>Provider`。

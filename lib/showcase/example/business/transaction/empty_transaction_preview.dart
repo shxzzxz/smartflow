@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smartflow/widget/business/transaction/empty_transaction_card.dart';
+import 'package:smartflow/feature/shared/widget/transaction/empty_transaction_card.dart';
 
 class EmptyTransactionPreview extends StatelessWidget {
   const EmptyTransactionPreview({super.key});

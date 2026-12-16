@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/widget/business/transaction/transaction_allocation_fields.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_allocation_fields.dart';
 
 void main() {
   testWidgets('uses the supplied currency when total is not provided', (

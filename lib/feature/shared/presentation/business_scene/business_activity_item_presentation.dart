@@ -4,8 +4,8 @@ import 'package:smartflow/domain/credit/valobj/installment_enums.dart';
 import 'package:smartflow/domain/credit/valobj/repayment_enums.dart';
 import 'package:smartflow/domain/orchestration/valobj/advance_enums.dart';
 import 'package:smartflow/domain/orchestration/valobj/amortization_enums.dart';
-import 'package:smartflow/widget/business/transaction/transaction_avatar_kind.dart';
-import 'package:smartflow/widget/business/finance/finance_labels.dart';
+import 'package:smartflow/feature/shared/presentation/transaction_avatar_kind.dart';
+import 'package:smartflow/feature/shared/presentation/finance_labels.dart';
 
 bool isKnownBusinessActivityItem(BusinessActivityItem? item) =>
     item != null && item is! UnknownBusinessActivityItem;

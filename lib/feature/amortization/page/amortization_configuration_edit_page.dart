@@ -14,7 +14,7 @@ import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../provider/amortization_providers.dart';
-import '../../../widget/business/form/plain_transaction_fields.dart';
+import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AmortizationConfigurationEditPage extends ConsumerWidget {

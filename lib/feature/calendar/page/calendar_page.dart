@@ -15,8 +15,8 @@ import 'package:smartflow/design_system/widget/navigation/app_month_selector.dar
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/widget/business/finance/finance_tone_color.dart';
-import 'package:smartflow/widget/business/transaction/transaction_feed.dart';
+import 'package:smartflow/feature/shared/theme/finance_tone_color.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_feed.dart';
 import '../../shared/view_model/app_settings_view_model.dart';
 import '../presentation/calendar_heat_metric_options.dart';
 import '../presentation/calendar_month_presentation.dart';

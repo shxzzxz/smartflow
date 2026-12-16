@@ -13,7 +13,7 @@ import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/investment/page/investment_form_page.dart';
 import 'package:smartflow/feature/investment/page/holding_detail_page.dart';
 import 'package:smartflow/feature/investment/view_model/investment_form_view_model.dart';
-import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
+import 'package:smartflow/feature/shared/widget/account/account_picker_sheet.dart';
 import 'package:smartflow/infrastructure/database/database_provider.dart';
 import 'package:smartflow/infrastructure/investment/drift_investment_repository.dart';
 import '../../helper/book_selection_override.dart';

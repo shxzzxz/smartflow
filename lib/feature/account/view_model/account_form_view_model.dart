@@ -19,7 +19,7 @@ import '../../../domain/ledger/valobj/ledger_error_code.dart';
 import '../../../domain/analytics/valobj/analytics_error_code.dart';
 import '../../../shared/account_profile/account_profile_kind.dart';
 import 'asset_views_provider.dart';
-import '../../../widget/business/icon/business_icon_registry.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon_registry.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/booking_rate_draft.dart';
 import '../../shared/provider/booking_quote_provider.dart';

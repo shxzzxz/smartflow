@@ -13,7 +13,7 @@ import 'package:smartflow/domain/orchestration/valobj/amortization_enums.dart';
 import 'package:smartflow/feature/amortization/page/amortization_plans_page.dart';
 import 'package:smartflow/feature/amortization/provider/amortization_providers.dart';
 import 'package:smartflow/feature/shared/provider/ledger_query_providers.dart';
-import 'package:smartflow/widget/business/finance/money_text.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
 
 void main() {
   testWidgets('renders plans with balances and opens plan detail', (

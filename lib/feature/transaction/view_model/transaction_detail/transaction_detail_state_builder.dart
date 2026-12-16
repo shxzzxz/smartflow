@@ -9,7 +9,7 @@ import 'package:smartflow/domain/orchestration/valobj/amortization_enums.dart';
 import 'package:smartflow/feature/shared/presentation/account_lookup.dart';
 import 'package:smartflow/feature/shared/presentation/business_scene/business_activity_item_presentation.dart';
 import 'package:smartflow/feature/shared/presentation/business_scene/business_scene_detail_presentation.dart';
-import 'package:smartflow/widget/business/account/account_endpoint.dart';
+import 'package:smartflow/feature/shared/presentation/account_endpoint.dart';
 
 import '../../presentation/transaction_detail_presentation.dart';
 import 'transaction_detail_state.dart';

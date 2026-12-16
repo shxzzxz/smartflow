@@ -12,10 +12,11 @@ import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/display/app_section_card.dart';
 import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
-import '../../../widget/business/analytics/analytics_amount_column.dart';
-import '../../../widget/business/analytics/category_progress_list_item.dart';
+import 'package:smartflow/feature/shared/widget/analytics/analytics_amount_column.dart';
+import 'package:smartflow/feature/shared/widget/analytics/category_progress_list_item.dart';
 import 'package:smartflow/design_system/widget/chart/app_chart_expand_button.dart';
-import '../../../widget/business/finance/money_text.dart';
+import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
 import '../presentation/statistics_presentation.dart';
 import '../presentation/statistics_state_presentation.dart';
 import '../view_model/statistics_state_view_model.dart';

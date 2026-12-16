@@ -17,12 +17,12 @@ import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/widget/business/finance/money_input.dart';
-import 'package:smartflow/widget/business/finance/money_text.dart';
-import 'package:smartflow/widget/business/form/plain_transaction_fields.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
+import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/transaction_form/refund/refund_form_view_model.dart';
-import '../../../widget/business/transaction/transaction_allocation_fields.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_allocation_fields.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class _RefundQuoteRow extends ConsumerWidget {

@@ -1,10 +1,10 @@
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/money/money.dart';
-import '../../../widget/business/transaction/transaction_avatar_kind.dart';
+import 'package:smartflow/feature/shared/presentation/transaction_avatar_kind.dart';
 import '../../shared/presentation/transaction_detail_amount.dart';
 import 'package:smartflow/feature/shared/presentation/account_lookup.dart';
-import 'package:smartflow/widget/business/finance/finance_labels.dart';
-import 'package:smartflow/widget/business/finance/money_text.dart';
+import 'package:smartflow/feature/shared/presentation/finance_labels.dart';
+import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
 
 class DetailHero {
   const DetailHero({

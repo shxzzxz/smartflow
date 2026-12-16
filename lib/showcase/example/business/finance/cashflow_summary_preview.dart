@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smartflow/widget/business/finance/cashflow_summary_card.dart';
+import 'package:smartflow/feature/shared/widget/finance/cashflow_summary_card.dart';
 
 import 'package:smartflow/design_system/token/spacing.dart';
 

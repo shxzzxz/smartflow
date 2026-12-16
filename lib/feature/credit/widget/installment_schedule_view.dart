@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../application/credit/credit_query_api.dart';
-import '../../../widget/business/finance/finance_schedule_list.dart';
+import 'package:smartflow/feature/shared/widget/finance/finance_schedule_list.dart';
 import '../presentation/installment_schedule_presentation.dart';
 
 class InstallmentScheduleView extends StatelessWidget {

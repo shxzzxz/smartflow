@@ -8,7 +8,7 @@ import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
 import 'package:smartflow/feature/account/widget/account_credit_summary_list.dart';
-import 'package:smartflow/widget/business/finance/finance_summary_row.dart';
+import 'package:smartflow/feature/shared/presentation/finance_summary_row_presentation.dart';
 
 void main() {
   testWidgets('renders supporting items, semantic status, and no chevron', (

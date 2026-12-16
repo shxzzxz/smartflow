@@ -16,8 +16,8 @@ import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/import/page/import_page.dart';
 import 'package:smartflow/feature/import/presentation/import_presentation.dart';
-import 'package:smartflow/widget/business/account/account_picker_sheet.dart';
-import 'package:smartflow/widget/business/category/category_picker_sheet.dart';
+import 'package:smartflow/feature/shared/widget/account/account_picker_sheet.dart';
+import 'package:smartflow/feature/shared/widget/category/category_picker_sheet.dart';
 
 void main() {
   testWidgets('upload dropzone picks files and keeps package actions visible', (

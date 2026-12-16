@@ -33,8 +33,8 @@ import 'package:smartflow/feature/transaction/page/transaction_detail_page.dart'
 import 'package:smartflow/feature/transaction/page/advance_form_page.dart';
 import 'package:smartflow/feature/shared/presentation/account_lookup.dart';
 import 'package:smartflow/shared/account_profile/account_selection_purpose.dart';
-import 'package:smartflow/widget/business/category/category_avatar.dart';
-import 'package:smartflow/widget/business/icon/business_icon.dart';
+import 'package:smartflow/feature/shared/widget/category/category_avatar.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 import '../../../helper/advance_ownership_fixtures.dart';
 import '../../../helper/fake_advance_case_repository.dart';
 

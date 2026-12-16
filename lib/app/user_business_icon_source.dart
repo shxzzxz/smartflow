@@ -2,7 +2,7 @@ import 'package:logging/logging.dart';
 
 import '../application/data_management/icons/port/user_business_icon_store.dart';
 import '../application/data_management/icons/user_business_icon_models.dart';
-import '../widget/business/icon/business_icon_registry.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon_registry.dart';
 
 final _logger = Logger('app.data_management.icons');
 

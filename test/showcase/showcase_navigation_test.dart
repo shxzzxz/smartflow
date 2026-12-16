@@ -12,7 +12,7 @@ import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/display/app_label.dart';
 import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
-import 'package:smartflow/widget/business/icon/business_icon.dart';
+import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -6,7 +6,7 @@ import '../../../core/money/money.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_text_area_form_row.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
-import '../../../widget/business/finance/money_input.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 import '../presentation/insurance_presentation.dart';
 
 class SocialContributionEditorDialog extends StatefulWidget {

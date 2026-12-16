@@ -2,8 +2,8 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/credit/credit_query_api.dart';
 import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
-import '../../../widget/business/finance/bill_item_row.dart';
-import '../../../widget/business/finance/finance_summary_row.dart';
+import 'package:smartflow/feature/shared/presentation/bill_item_row_presentation.dart';
+import 'package:smartflow/feature/shared/presentation/finance_summary_row_presentation.dart';
 
 import '../../credit/presentation/bill_item_presentation.dart';
 import '../../credit/presentation/bill_status_presentation.dart';

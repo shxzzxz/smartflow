@@ -17,7 +17,8 @@ import 'package:smartflow/feature/profile/page/header_appearance_page.dart';
 import 'package:smartflow/feature/profile/page/navigation_appearance_page.dart';
 import 'package:smartflow/feature/profile/page/theme_appearance_page.dart';
 import 'package:smartflow/feature/shared/view_model/app_settings_view_model.dart';
-import 'package:smartflow/widget/business/finance/money_text.dart';
+import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
+import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
 import '../../../helper/fake_notification_delivery.dart';
 
 class _Reminders extends Mock implements RepaymentReminderAppService {}

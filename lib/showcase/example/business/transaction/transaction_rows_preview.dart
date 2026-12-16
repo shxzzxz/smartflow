@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smartflow/widget/business/transaction/transaction_row.dart';
+import 'package:smartflow/feature/shared/widget/transaction/transaction_row.dart';
 
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';

@@ -1,4 +1,4 @@
-import 'package:smartflow/widget/business/finance/finance_tone.dart';
+import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 
 class TransactionBadgePresentation {
   const TransactionBadgePresentation({required this.label, required this.tone});
