@@ -8,7 +8,7 @@ import 'package:smartflow/application/credit/credit_query_api.dart';
 import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
@@ -313,27 +313,21 @@ class _Header extends StatelessWidget {
       repricing,
       DateTime.now(),
     );
-    return AppDetailSummaryCard(
+    return AppSummaryCard(
       title: installment.name,
-      headerTrailing: AppStatusBadge(
+      trailing: AppStatusBadge(
         presentation: contractStatusBadgePresentation(installment.status),
       ),
       mainItems: [
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '待还本金',
           value: progress.remainingPrincipal.format(),
         ),
-        AppDetailSummaryCardItem(
-          label: '已还利息',
-          value: progress.repaid.interest.format(),
-        ),
-        AppDetailSummaryCardItem(
-          label: '已还手续费',
-          value: progress.repaid.fee.format(),
-        ),
+        AppSummaryItem(label: '已还利息', value: progress.repaid.interest.format()),
+        AppSummaryItem(label: '已还手续费', value: progress.repaid.fee.format()),
       ],
       supportingItems: [
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '分期方式',
           value: installment.stageTerms.stages.length > 1
               ? installment.stageTerms.stages
@@ -345,19 +339,16 @@ class _Header extends StatelessWidget {
                     .join(' → ')
               : _methodLabel(installment.stageTerms.repayments.first.method),
         ),
-        AppDetailSummaryCardItem(
-          label: '本金',
-          value: installment.principal.format(),
-        ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(label: '本金', value: installment.principal.format()),
+        AppSummaryItem(
           label: '借款日期',
           value: formatDateLabel(installment.borrowingDate),
         ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '期数',
           value: '${installment.repaymentProgress.totalPeriodCount} 期',
         ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '计息方式',
           value: installment.stageTerms.stages.length > 1
               ? '按各阶段条款'
@@ -365,7 +356,7 @@ class _Header extends StatelessWidget {
                   installment.stageTerms.repayments.first.accrual,
                 ),
         ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '利率',
           value: installment.stageTerms.stages.length > 1
               ? '按各阶段条款'

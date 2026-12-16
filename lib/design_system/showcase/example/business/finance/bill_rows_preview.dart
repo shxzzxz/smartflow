@@ -21,7 +21,7 @@ class BillRowsPreview extends StatelessWidget {
       id: 'bill',
       title: '2026年07月',
       amount: Money(minorUnits: 320000, currency: Currency.cny),
-      supportingTexts: [AppSupportingText('2 条明细')],
+      supportingTexts: [AppSupportingItem('2 条明细')],
       status: AppStatusBadgePresentation(
         label: '已出账',
         tone: AppStatusTone.warning,
@@ -31,7 +31,7 @@ class BillRowsPreview extends StatelessWidget {
       id: 'item',
       leadingIcon: RemixIcons.shopping_bag_3_line,
       title: '消费',
-      supportingTexts: [AppSupportingText('还款 2026-07-25')],
+      supportingTexts: [AppSupportingItem('还款 2026-07-25')],
       amount: Money(minorUnits: 120000, currency: Currency.cny),
       status: AppStatusBadgePresentation(
         label: '待还',

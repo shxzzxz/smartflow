@@ -20,6 +20,8 @@ import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/widget/display/app_label.dart';
+import 'package:smartflow/design_system/widget/display/app_metric.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/widget/business/finance/adaptive_money_text.dart';
 import 'package:smartflow/widget/business/finance/cashflow_summary_card.dart';
@@ -173,7 +175,7 @@ void main() {
     await pumpShowcase(tester);
 
     const examples = <String, (String, Type?, Type?)>{
-      'AppDetailSummaryCard': ('详情概览卡片', null, null),
+      'AppSummaryCard': ('概览卡片', null, null),
       'FinanceActivityRow': ('动态记录', null, null),
       'InsuranceCoverageOverviewCard': ('保障责任卡片', null, null),
       'AppTextFormField': ('表单字段', null, null),
@@ -201,9 +203,10 @@ void main() {
         AppSlidingSegmentedControl<int>,
         null,
       ),
-      'AppSurface': ('卡片', AppSurface, null),
-      'Chip': ('标签', Chip, LinearProgressIndicator),
-      'LinearProgressIndicator': ('进度条', LinearProgressIndicator, Chip),
+      'AppSurface': ('通用表面', AppSurface, null),
+      'AppLabel': ('内容标签', AppLabel, LinearProgressIndicator),
+      'AppMetric': ('指标', AppMetric, null),
+      'LinearProgressIndicator': ('进度条', LinearProgressIndicator, AppLabel),
       'AppPageHeader': ('页面头部', AppPageHeader, AppFormSection),
       'AppFormSection': ('表单分组', AppFormSection, null),
       'AppListSection': ('分组列表', AppListSection, null),

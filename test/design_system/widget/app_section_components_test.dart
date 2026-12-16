@@ -213,8 +213,8 @@ void main() {
           home: const Scaffold(
             body: AppSupportingItems(
               items: [
-                AppSupportingText('到期 07-25'),
-                AppSupportingText('2 条逾期', tone: AppStatusTone.danger),
+                AppSupportingItem('到期 07-25'),
+                AppSupportingItem('2 条逾期', tone: AppStatusTone.danger),
               ],
             ),
           ),

@@ -6,6 +6,7 @@ import '../../../design_system/token/list.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/widget/display/app_metric.dart';
 
 /// A compact summary of an import analysis result.
 ///
@@ -77,7 +78,13 @@ class ImportAnalysisCard extends StatelessWidget {
               children: [
                 for (var index = 0; index < metrics.length; index++) ...[
                   if (index > 0) const SizedBox(width: AppSpacing.space8),
-                  Expanded(child: _Metric(metric: metrics[index])),
+                  Expanded(
+                    child: AppMetric(
+                      label: metrics[index].label,
+                      value: Text('${metrics[index].value}'),
+                      labelPosition: AppMetricLabelPosition.below,
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -107,27 +114,4 @@ class ImportAnalysisMetric {
 
   final String label;
   final int value;
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({required this.metric});
-
-  final ImportAnalysisMetric metric;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('${metric.value}', style: context.appTextStyles.metricValue),
-        const SizedBox(height: AppSpacing.space4),
-        Text(
-          metric.label,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: context.appTextStyles.metricLabel,
-        ),
-      ],
-    );
-  }
 }

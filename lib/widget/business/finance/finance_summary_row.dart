@@ -25,7 +25,7 @@ class FinanceSummaryRowPresentation {
   final String title;
   final Money amount;
   final String? amountLabel;
-  final List<AppSupportingText> supportingTexts;
+  final List<AppSupportingItem> supportingTexts;
   final AppStatusBadgePresentation status;
   final bool showChevron;
 }

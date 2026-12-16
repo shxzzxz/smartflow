@@ -4,6 +4,7 @@ import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/display/app_frosted_surface.dart';
 import 'package:smartflow/design_system/widget/display/app_section_card.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/showcase/framework/showcase_preview.dart';
 
 class SurfaceMaterialPreview extends StatelessWidget {
   const SurfaceMaterialPreview({required this.kind, super.key});
@@ -29,11 +30,27 @@ class SurfaceMaterialPreview extends StatelessWidget {
         ),
       ],
     ),
-    _ => const AppFrostedSurface(
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.space16),
-        child: Text('悬浮玻璃表面'),
-      ),
+    _ => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.space12,
+      children: [
+        for (final variant in AppFrostedSurfaceVariant.values)
+          ShowcaseState(
+            label: variant == AppFrostedSurfaceVariant.floating
+                ? '悬浮玻璃'
+                : '背景玻璃',
+            child: PreviewBackdrop(
+              child: AppFrostedSurface(
+                variant: variant,
+                borderRadius: AppSpacing.space16,
+                child: const Padding(
+                  padding: EdgeInsets.all(AppSpacing.space16),
+                  child: Text('文字、边缘和阴影跟随亮暗主题'),
+                ),
+              ),
+            ),
+          ),
+      ],
     ),
   };
 }

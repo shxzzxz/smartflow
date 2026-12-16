@@ -8,7 +8,7 @@ import '../../../application/insurance/insurance_command_api.dart'
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
@@ -280,26 +280,26 @@ class _OverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final insurance = detail.insurance;
-    return AppDetailSummaryCard(
+    return AppSummaryCard(
       key: const ValueKey('commercial-overview-card'),
       title: [
         insurance.name,
         if (insurance.productForm?.isNotEmpty ?? false) insurance.productForm!,
       ].join(' · '),
-      headerTrailing: AppStatusBadge(
+      trailing: AppStatusBadge(
         presentation: insuranceStatusBadgePresentation(detail.status),
       ),
       mainItems: [
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '被保人',
           value: detail.insuredPeople.map((person) => person.name).join('、'),
           maxLines: 2,
         ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '保障期限至',
           value: insuranceCoverageEndDateLabel(insurance.coverageTerm),
         ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '保额',
           value: insuranceCoverageAmountDisplayLabel(
             insurance.coverageAmount?.amount,
@@ -307,21 +307,21 @@ class _OverviewCard extends StatelessWidget {
         ),
       ],
       supportingItems: [
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '险种',
           value: insuranceCategoryDisplayLabel(insurance.category),
         ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '保险公司',
           value: insurance.insurerName,
           maxLines: 2,
         ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '投保人',
           value: insurance.policyholderName ?? '',
           maxLines: 2,
         ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '受益人',
           value: insurance.beneficiaryDescription ?? '',
           maxLines: 3,

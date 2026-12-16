@@ -8,7 +8,7 @@ import '../../../core/money/money_formatter.dart';
 import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
@@ -204,50 +204,32 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppDetailSummaryCard(
+    return AppSummaryCard(
       title: '摊销计划',
-      headerTrailing: AppStatusBadge(
+      trailing: AppStatusBadge(
         presentation: AppStatusBadgePresentation(
           label: _statusLabel(plan.status),
           tone: _statusTone(plan.status),
         ),
       ),
       mainItems: [
-        AppDetailSummaryCardItem(
-          label: '待摊金额',
-          value: _money(plan.remainingAmount),
-        ),
-        AppDetailSummaryCardItem(
-          label: '已摊销',
-          value: _money(plan.recognizedAmount),
-        ),
-        AppDetailSummaryCardItem(
-          label: '累计退款',
-          value: _money(plan.refundedAmount),
-        ),
+        AppSummaryItem(label: '待摊金额', value: _money(plan.remainingAmount)),
+        AppSummaryItem(label: '已摊销', value: _money(plan.recognizedAmount)),
+        AppSummaryItem(label: '累计退款', value: _money(plan.refundedAmount)),
       ],
       supportingItems: [
-        AppDetailSummaryCardItem(
-          label: '原摊销额',
-          value: _money(plan.originalAmount),
-        ),
-        AppDetailSummaryCardItem(label: '净摊销额', value: _money(plan.netAmount)),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(label: '原摊销额', value: _money(plan.originalAmount)),
+        AppSummaryItem(label: '净摊销额', value: _money(plan.netAmount)),
+        AppSummaryItem(
           label: '首期日期',
           value: formatDateLabel(plan.firstRecognitionAt),
         ),
-        AppDetailSummaryCardItem(
-          label: '摊销期数',
-          value: '${plan.recognitionCount} 期',
-        ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(label: '摊销期数', value: '${plan.recognitionCount} 期'),
+        AppSummaryItem(
           label: '期次间隔',
           value: _cadenceUnitLabel(plan.cadenceUnit),
         ),
-        AppDetailSummaryCardItem(
-          label: '间隔数',
-          value: '${plan.cadenceInterval}',
-        ),
+        AppSummaryItem(label: '间隔数', value: '${plan.cadenceInterval}'),
       ],
     );
   }

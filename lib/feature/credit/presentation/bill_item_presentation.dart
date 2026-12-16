@@ -90,12 +90,12 @@ BillItemRowPresentation billItemRowPresentation(BillItemReadModel item) {
     title: billItemTitle(item),
     supportingTexts: [
       if (item.itemType == BillItemType.installment)
-        AppSupportingText(billItemLabel(item)),
-      AppSupportingText('还款 ${formatDateLabel(item.repaymentDate)}'),
+        AppSupportingItem(billItemLabel(item)),
+      AppSupportingItem('还款 ${formatDateLabel(item.repaymentDate)}'),
       if (item.itemType == BillItemType.consumption &&
           item.startInclusive != null &&
           item.endInclusive != null)
-        AppSupportingText(
+        AppSupportingItem(
           '统计 ${_formatMonthDay(item.startInclusive!)} - '
           '${_formatMonthDay(item.endInclusive!)}',
         ),

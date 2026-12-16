@@ -4,6 +4,7 @@ import 'dart:async';
 
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/widget/display/app_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -955,7 +956,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(Chip, '工作'), findsOneWidget);
+    expect(find.widgetWithText(AppLabel, '工作'), findsOneWidget);
     final tagCard = find.ancestor(
       of: find.text('标签'),
       matching: find.byType(AppSurface),

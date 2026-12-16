@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'showcase_example.dart';
 
-const showcaseCategoryGroups = ['设计基础', '基础控件', '浮层与反馈', '导航与结构', '业务示例'];
+const showcaseCategoryGroups = ['设计基础', '基础控件', '浮层与反馈', '页面与布局', '业务示例'];
 
 const showcaseCategoryEntries = <ShowcaseCategory>[
   ShowcaseCategory(
@@ -15,7 +15,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'display',
     title: '基础展示',
     group: '基础控件',
-    description: '表面、卡片、文本与辅助信息',
+    description: '表面、卡片、指标、标签与辅助信息',
     icon: Icons.layers_outlined,
   ),
   ShowcaseCategory(
@@ -77,21 +77,21 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
   ShowcaseCategory(
     id: 'navigation',
     title: '页面导航',
-    group: '导航与结构',
+    group: '页面与布局',
     description: '页头、页签、月份与底部导航',
     icon: Icons.navigation_outlined,
   ),
   ShowcaseCategory(
     id: 'layout',
     title: '页面布局与列表',
-    group: '导航与结构',
-    description: '页面背景、分组列表与分隔线',
+    group: '页面与布局',
+    description: '页面背景、概览卡片、分组列表与分隔线',
     icon: Icons.view_agenda_outlined,
   ),
   ShowcaseCategory(
     id: 'settings',
     title: '设置项',
-    group: '导航与结构',
+    group: '页面与布局',
     description: '即时配置、整行点击与禁用',
     icon: Icons.settings_outlined,
   ),

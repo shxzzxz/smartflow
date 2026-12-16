@@ -4,6 +4,7 @@ import '../../../helper/book_selection_override.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/widget/display/app_label.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -2015,7 +2016,7 @@ void main() {
     await tester.tap(find.text('自如'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(Chip, '自如'), findsOneWidget);
+    expect(find.widgetWithText(AppLabel, '自如'), findsOneWidget);
     expect(find.text('对手方'), findsNothing);
   });
 
@@ -2036,7 +2037,7 @@ void main() {
     await tester.tap(find.text('创建对手方“贝壳”'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(Chip, '贝壳'), findsOneWidget);
+    expect(find.widgetWithText(AppLabel, '贝壳'), findsOneWidget);
     await tester.tap(find.text('food'));
     await tester.tap(find.text('1'));
     await tester.tap(find.text('完成'));
@@ -2064,8 +2065,8 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, '确定'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(Chip, '工作'), findsOneWidget);
-    expect(find.widgetWithText(Chip, '旅行'), findsOneWidget);
+    expect(find.widgetWithText(AppLabel, '工作'), findsOneWidget);
+    expect(find.widgetWithText(AppLabel, '旅行'), findsOneWidget);
     expect(find.text('工作、旅行'), findsNothing);
 
     await tester.tap(find.text('工作'));

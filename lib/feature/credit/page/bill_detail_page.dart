@@ -10,7 +10,7 @@ import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
-import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import '../../../widget/business/finance/bill_item_row.dart';
@@ -291,18 +291,18 @@ class _SummarySurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppDetailSummaryCard(
+    return AppSummaryCard(
       title: _periodLabel(summary.period),
-      headerTrailing: AppStatusBadge(
+      trailing: AppStatusBadge(
         presentation: billStatusBadgePresentation(summary.status),
       ),
       mainItems: [
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '账单总额',
           value: summary.totalAmount.format(),
           valueColor: colors.onSurface,
         ),
-        AppDetailSummaryCardItem(
+        AppSummaryItem(
           label: '待还金额',
           value: summary.pendingAmount.format(),
           valueColor: summary.pendingAmount.minorUnits > 0
@@ -312,18 +312,18 @@ class _SummarySurface extends StatelessWidget {
       ],
       supportingItems: [
         if (summary.overdueItemCount > 0)
-          AppDetailSummaryCardItem(
+          AppSummaryItem(
             label: '',
             value: '${summary.overdueItemCount} 条逾期',
             valueColor: colors.error,
           ),
         if (summary.windowStartDate != null)
-          AppDetailSummaryCardItem(
+          AppSummaryItem(
             label: '起始日',
             value: formatDateLabel(summary.windowStartDate!),
           ),
         if (summary.windowBillingDate != null)
-          AppDetailSummaryCardItem(
+          AppSummaryItem(
             label: '结束日',
             value: formatDateLabel(
               summary.windowBillingDate!.subtract(const Duration(days: 1)),

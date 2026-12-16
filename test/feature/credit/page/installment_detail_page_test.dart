@@ -15,7 +15,7 @@ import 'package:smartflow/core/error/app_exception.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:smartflow/domain/credit/valobj/rate_change.dart';
 import 'package:smartflow/feature/credit/page/installment_detail_page.dart';
@@ -186,7 +186,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppDetailSummaryCard), findsOneWidget);
+    expect(find.byType(AppSummaryCard), findsOneWidget);
     expect(find.text('分期详情'), findsOneWidget);
     expect(find.textContaining('借款日期 2026-01-01'), findsOneWidget);
     expect(find.text('待还本金'), findsOneWidget);

@@ -9,7 +9,7 @@ import 'package:smartflow/design_system/widget/action/app_inline_action_button.d
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
-import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
@@ -127,21 +127,21 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                         AppSpacing.space24,
                       ),
                       children: [
-                        AppDetailSummaryCard(
+                        AppSummaryCard(
                           title:
                               '${holding.product.name} · ${holding.product.currency.code}',
-                          style: AppDetailSummaryCardStyle.accent,
+                          variant: AppSummaryCardVariant.accent,
                           mainItems: [
-                            AppDetailSummaryCardItem(
+                            AppSummaryItem(
                               label: '参考市值',
                               value: holding.value?.format() ?? '待估',
                             ),
-                            AppDetailSummaryCardItem(
+                            AppSummaryItem(
                               label: '当前价格',
                               value:
                                   holding.quote?.price.price.toString() ?? '待估',
                             ),
-                            AppDetailSummaryCardItem(
+                            AppSummaryItem(
                               label: '持有收益',
                               valueColor:
                                   holding.profit == null ||
@@ -160,33 +160,33 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                             ),
                           ],
                           supportingItems: [
-                            AppDetailSummaryCardItem(
+                            AppSummaryItem(
                               label: '剩余成本',
                               maxLines: 3,
                               value:
                                   '${holding.cost.format()} ${holding.product.currency.code}',
                             ),
-                            AppDetailSummaryCardItem(
+                            AppSummaryItem(
                               label: '成本单价',
                               maxLines: 3,
                               value: investmentCostPrice(holding),
                             ),
-                            AppDetailSummaryCardItem(
+                            AppSummaryItem(
                               label: '数量',
                               maxLines: 3,
                               value:
                                   '${investmentQuantity(holding.holding.quantity)} ${holding.product.kind == InvestmentProductKind.stock ? '股' : '份'}',
                             ),
-                            AppDetailSummaryCardItem(
+                            AppSummaryItem(
                               label: '代码',
                               maxLines: 3,
                               value: holding.product.code,
                             ),
-                            AppDetailSummaryCardItem(
+                            AppSummaryItem(
                               label: '交易所',
                               value: holding.product.exchange?.label ?? '未填写',
                             ),
-                            AppDetailSummaryCardItem(
+                            AppSummaryItem(
                               label: '报价口径／来源／时间',
                               value: holding.quote == null
                                   ? '行情暂缺，仍可查动态和记账'

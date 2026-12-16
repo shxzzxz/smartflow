@@ -12,7 +12,7 @@ import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import '../../../shared/account_profile/account_profile_kind.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -357,10 +357,10 @@ class _AccountInfoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppDetailSummaryCard(
+    return AppSummaryCard(
       title: account.name,
-      headerTrailing: _AccountTypePill(label: account.kind.label),
-      style: AppDetailSummaryCardStyle.accent,
+      trailing: _AccountTypePill(label: account.kind.label),
+      variant: AppSummaryCardVariant.accent,
       mainItems: _mainItems(account, creditOverview, colors),
       supportingItems: _supportingItems(account, creditOverview),
     );
@@ -406,14 +406,14 @@ String _balanceTitle(AccountView account) {
   };
 }
 
-List<AppDetailSummaryCardItem> _mainItems(
+List<AppSummaryItem> _mainItems(
   AccountView account,
   AccountCreditOverviewState creditOverview,
   ColorScheme colors,
 ) {
   if (!account.isCreditLiability) {
     return [
-      AppDetailSummaryCardItem(
+      AppSummaryItem(
         label: _balanceTitle(account),
         value: account.balance.format(),
         valueColor: account.balance.minorUnits < 0 ? colors.error : null,
@@ -423,59 +423,49 @@ List<AppDetailSummaryCardItem> _mainItems(
 
   final loadedOverview = _loadedCreditOverview(creditOverview);
   return [
-    AppDetailSummaryCardItem(
+    AppSummaryItem(
       label: '总欠款',
       value: account.balance.format(),
       valueColor: account.balance.minorUnits < 0 ? colors.error : null,
     ),
     if (loadedOverview != null)
-      AppDetailSummaryCardItem(
+      AppSummaryItem(
         label: '账单欠款',
         value: loadedOverview.buckets.billDebt.format(),
       ),
     if (loadedOverview != null)
-      AppDetailSummaryCardItem(
+      AppSummaryItem(
         label: '未归属欠款',
         value: loadedOverview.buckets.unattributedDebt.format(),
       ),
   ];
 }
 
-List<AppDetailSummaryCardItem> _supportingItems(
+List<AppSummaryItem> _supportingItems(
   AccountView account,
   AccountCreditOverviewState creditOverview,
 ) {
   if (!account.isCreditLiability) return const [];
   final loadedOverview = _loadedCreditOverview(creditOverview);
-  final items = <AppDetailSummaryCardItem>[];
+  final items = <AppSummaryItem>[];
   if (account.isCredit && account.billingDay != null) {
     items.add(
-      AppDetailSummaryCardItem(
-        label: '出账日',
-        value: _monthlyDay(account.billingDay),
-      ),
+      AppSummaryItem(label: '出账日', value: _monthlyDay(account.billingDay)),
     );
   }
   if (account.isCredit && account.repaymentDay != null) {
     items.add(
-      AppDetailSummaryCardItem(
-        label: '还款日',
-        value: _monthlyDay(account.repaymentDay),
-      ),
+      AppSummaryItem(label: '还款日', value: _monthlyDay(account.repaymentDay)),
     );
   }
   final creditLimit =
       loadedOverview?.creditAccount.creditLimit ?? account.creditLimit;
   if (creditLimit != null) {
-    items.add(
-      AppDetailSummaryCardItem(label: '信用额度', value: creditLimit.format()),
-    );
+    items.add(AppSummaryItem(label: '信用额度', value: creditLimit.format()));
   }
   final availableCredit = loadedOverview?.availableCredit;
   if (availableCredit != null) {
-    items.add(
-      AppDetailSummaryCardItem(label: '剩余额度', value: availableCredit.format()),
-    );
+    items.add(AppSummaryItem(label: '剩余额度', value: availableCredit.format()));
   }
   return items;
 }

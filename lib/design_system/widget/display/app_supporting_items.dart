@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
+import 'package:smartflow/design_system/widget/feedback/app_status_tone.dart';
 
 @immutable
-class AppSupportingText {
-  const AppSupportingText(this.text, {this.tone = AppStatusTone.neutral});
+class AppSupportingItem {
+  const AppSupportingItem(this.text, {this.tone = AppStatusTone.neutral});
 
   final String text;
   final AppStatusTone tone;
@@ -16,7 +16,7 @@ class AppSupportingText {
 class AppSupportingItems extends StatelessWidget {
   const AppSupportingItems({required this.items, super.key});
 
-  final List<AppSupportingText> items;
+  final List<AppSupportingItem> items;
 
   @override
   Widget build(BuildContext context) {

@@ -63,6 +63,11 @@ class AppTextStyles {
     fontWeight: AppTypography.bodyWeight,
   );
 
+  TextStyle get contentLabel => _bodySmall.copyWith(
+    fontSize: AppTypography.fontSizeXs,
+    fontWeight: AppTypography.emphasisWeight,
+  );
+
   TextStyle get formLabel => _labelMedium.copyWith(
     color: _colors.onSurface,
     fontSize: AppTypography.fontSizeMd,

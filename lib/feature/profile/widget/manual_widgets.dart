@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/theme/app_text_styles.dart';
-import '../../../design_system/token/component.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
+import '../../../design_system/widget/display/app_label.dart';
 import '../model/manual_article.dart';
 
 /// 使用手册分类标签，用于文章页眉。
@@ -14,25 +14,8 @@ class ManualCategoryTag extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space10,
-        vertical: AppSpacing.space4,
-      ),
-      decoration: BoxDecoration(
-        color: colors.primary.withValues(
-          alpha: AppComponentTokens.selectedContainerOpacity,
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-      ),
-      child: Text(
-        label,
-        style: context.appTextStyles.badgeLabel.copyWith(color: colors.primary),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      AppLabel(label: label, tone: AppLabelTone.primary);
 }
 
 /// 手册文章行：标题 + 摘要 + 箭头，与「设置」页行样式一致。

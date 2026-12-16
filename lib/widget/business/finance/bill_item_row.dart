@@ -24,7 +24,7 @@ class BillItemRowPresentation {
   final String id;
   final IconData leadingIcon;
   final String title;
-  final List<AppSupportingText> supportingTexts;
+  final List<AppSupportingItem> supportingTexts;
   final Money amount;
   final AppStatusBadgePresentation status;
   final bool showChevron;

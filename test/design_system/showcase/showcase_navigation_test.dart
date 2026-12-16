@@ -10,6 +10,7 @@ import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/widget/display/app_label.dart';
 import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
 import 'package:smartflow/widget/business/icon/business_icon.dart';
 
@@ -134,9 +135,7 @@ void main() {
       await pump(tester);
       await tester.enterText(find.byType(SearchBar), '表单');
       await tester.pump();
-      final entry = find.byKey(
-        const ValueKey('showcase-entry-choiceFormRows'),
-      );
+      final entry = find.byKey(const ValueKey('showcase-entry-choiceFormRows'));
       await tester.ensureVisible(entry);
       await tester.pump();
       final position = tester.getTopLeft(entry);
@@ -180,6 +179,21 @@ void main() {
           .variant,
       AppSurfaceVariant.filled,
     );
+  });
+
+  testWidgets('updates the content label variant and restores its defaults', (
+    tester,
+  ) async {
+    await pump(tester);
+    await open(tester, 'labels');
+    await choose<AppLabelVariant>(tester, 'label-variant', '描边');
+    final label = find.byKey(const ValueKey('playground-label'));
+    expect(tester.widget<AppLabel>(label).variant, AppLabelVariant.outlined);
+    final reset = find.text('恢复默认');
+    await tester.ensureVisible(reset);
+    await tester.tap(reset);
+    await tester.pumpAndSettle();
+    expect(tester.widget<AppLabel>(label).variant, AppLabelVariant.subtle);
   });
 
   testWidgets(
@@ -351,6 +365,12 @@ void main() {
       );
       for (final id in [
         'surface',
+        'frostedSurface',
+        'sectionCard',
+        'labels',
+        'metric',
+        'summaryCard',
+        'supportingItems',
         'buttons',
         'submitButton',
         'segmentedControl',

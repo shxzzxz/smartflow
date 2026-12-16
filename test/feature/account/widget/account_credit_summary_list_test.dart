@@ -20,8 +20,8 @@ void main() {
       title: '2026年07月',
       amount: Money(minorUnits: 320000, currency: Currency.cny),
       supportingTexts: [
-        AppSupportingText('到期 07-25'),
-        AppSupportingText('12 条明细'),
+        AppSupportingItem('到期 07-25'),
+        AppSupportingItem('12 条明细'),
       ],
       status: AppStatusBadgePresentation(
         label: '已出账',

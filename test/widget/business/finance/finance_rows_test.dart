@@ -111,7 +111,7 @@ void main() {
         id: 'bill-1',
         title: '信用卡',
         amount: Money(minorUnits: 320000, currency: Currency.cny),
-        supportingTexts: [AppSupportingText('2 条明细')],
+        supportingTexts: [AppSupportingItem('2 条明细')],
         status: AppStatusBadgePresentation(
           label: '已出账',
           tone: AppStatusTone.warning,
@@ -154,7 +154,7 @@ void main() {
         title: '招商银行',
         amount: Money(minorUnits: 0, currency: Currency.cny),
         amountLabel: '待计算',
-        supportingTexts: [AppSupportingText('3 条明细')],
+        supportingTexts: [AppSupportingItem('3 条明细')],
         status: AppStatusBadgePresentation(
           label: '未出账',
           tone: AppStatusTone.neutral,
@@ -191,7 +191,7 @@ void main() {
         id: 'item-1',
         leadingIcon: Icons.receipt_long,
         title: '消费',
-        supportingTexts: [AppSupportingText('还款 2026-07-20')],
+        supportingTexts: [AppSupportingItem('还款 2026-07-20')],
         amount: Money(minorUnits: 7550, currency: Currency.cny),
         status: AppStatusBadgePresentation(
           label: '部分已还',

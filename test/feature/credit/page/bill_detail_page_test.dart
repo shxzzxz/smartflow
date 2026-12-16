@@ -6,7 +6,7 @@ import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
-import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/feature/credit/page/bill_detail_page.dart';
@@ -51,7 +51,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppDetailSummaryCard), findsOneWidget);
+    expect(find.byType(AppSummaryCard), findsOneWidget);
     final settledStatus = tester.widget<Text>(find.text('已了结'));
     final successColor = AppTheme.light()
         .extension<AppThemeExtension>()!

@@ -6,7 +6,7 @@ import '../../../application/investment/investment_query_api.dart';
 import '../../../app/ledger_configuration_provider.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
-import 'package:smartflow/design_system/widget/display/app_detail_summary_card.dart';
+import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
@@ -122,11 +122,11 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
                       ),
                       children: [
                         if (!widget.archived) ...[
-                          AppDetailSummaryCard(
+                          AppSummaryCard(
                             title: '理财参考总值',
-                            style: AppDetailSummaryCardStyle.accent,
+                            variant: AppSummaryCardVariant.accent,
                             mainItems: [
-                              AppDetailSummaryCardItem(
+                              AppSummaryItem(
                                 label:
                                     portfolio.baseTotal?.currency.code ??
                                     '参考总值',
@@ -135,7 +135,7 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
                             ],
                             supportingItems: [
                               for (final entry in portfolio.totals.entries)
-                                AppDetailSummaryCardItem(
+                                AppSummaryItem(
                                   label: entry.key.code,
                                   value: entry.value?.format() ?? '待估',
                                 ),

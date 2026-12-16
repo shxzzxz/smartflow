@@ -19,10 +19,10 @@ FinanceSummaryRowPresentation billAccountCreditSummary(
       // Kept for legacy read models; persisted bill summaries no longer
       // populate a bill-level repayment date.
       if (bill.windowRepaymentDate != null)
-        AppSupportingText(_billRepaymentLabel(bill.windowRepaymentDate!)),
-      AppSupportingText('${bill.itemCount} 条明细'),
+        AppSupportingItem(_billRepaymentLabel(bill.windowRepaymentDate!)),
+      AppSupportingItem('${bill.itemCount} 条明细'),
       if (bill.overdueItemCount > 0)
-        AppSupportingText(
+        AppSupportingItem(
           '${bill.overdueItemCount} 条逾期',
           tone: AppStatusTone.danger,
         ),
@@ -45,14 +45,14 @@ FinanceSummaryRowPresentation installmentAccountCreditSummary(
     title: contract.name,
     amount: contract.principal,
     supportingTexts: [
-      AppSupportingText(
+      AppSupportingItem(
         _installmentSourceLabel(
           contract.installmentType,
           accountKind: accountKind,
         ),
       ),
-      AppSupportingText('${contract.repaymentProgress.totalPeriodCount} 期'),
-      AppSupportingText(
+      AppSupportingItem('${contract.repaymentProgress.totalPeriodCount} 期'),
+      AppSupportingItem(
         contract.stageTerms.stages.length > 1
             ? '${contract.stageTerms.stages.length} 个阶段'
             : _repaymentMethodLabel(
