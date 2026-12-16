@@ -2,9 +2,51 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/motion.dart';
+import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 
 void main() {
+  for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+    testWidgets(
+      'compact submit keeps its label and progress in ${theme.brightness}',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: const Scaffold(
+              body: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(2)),
+                child: SizedBox(
+                  width: 64,
+                  height: 72,
+                  child: AppSubmitButton(
+                    label: '完成',
+                    size: AppSubmitButtonSize.compact,
+                    loading: true,
+                    onPressed: null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final button = find.byType(FilledButton);
+        expect(
+          tester.getSemantics(button),
+          isSemantics(isButton: true, isEnabled: false, hasTapAction: false),
+        );
+        expect(find.bySemanticsLabel(RegExp('提交中')), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('完成')), findsOneWidget);
+        expect(
+          DefaultTextStyle.of(tester.element(find.text('完成'))).style.color,
+          theme.colorScheme.onPrimary,
+        );
+        expect(tester.getSize(button), const Size(64, 72));
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'reducing motion clears outgoing content and keeps loading disabled',
     (tester) async {
@@ -52,7 +94,7 @@ void main() {
             body: AppSubmitButton(
               label: '提交申请',
               loading: true,
-              tone: AppSubmitButtonTone.danger,
+              tone: AppActionTone.danger,
               onPressed: () => actions++,
             ),
           ),

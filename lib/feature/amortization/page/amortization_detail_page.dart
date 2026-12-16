@@ -9,11 +9,13 @@ import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
+import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
 import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import '../../../domain/orchestration/entity/amortization_period.dart';
 import '../../../domain/orchestration/entity/amortization_plan.dart';
@@ -76,9 +78,10 @@ class AmortizationDetailPage extends ConsumerWidget {
                 onPressed: () => Navigator.of(context).pop(false),
                 child: const Text('取消'),
               ),
-              FilledButton(
+              AppSubmitButton(
+                label: '删除',
+                tone: AppActionTone.danger,
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('删除'),
               ),
             ],
           ),
@@ -279,19 +282,23 @@ class _ActivityEntry extends ConsumerWidget {
     return switch (activity.kind) {
       AmortizationActivityKind.initial => row,
       AmortizationActivityKind.refund => AppSwipeAction(
-        dismissibleKey: ValueKey('amortization-refund-${activity.id}'),
-        label: '删除退款',
-        icon: RemixIcons.delete_bin_6_line,
-        tone: AppSwipeActionTone.danger,
-        onTriggered: () => _confirmDeleteRefund(context, ref),
+        key: ValueKey('amortization-refund-${activity.id}'),
+        primaryAction: AppSwipeActionItem(
+          label: '删除退款',
+          icon: RemixIcons.delete_bin_6_line,
+          tone: AppActionTone.danger,
+          onTriggered: () => _confirmDeleteRefund(context, ref),
+        ),
         child: row,
       ),
       AmortizationActivityKind.termination => AppSwipeAction(
-        dismissibleKey: ValueKey('amortization-termination-${activity.id}'),
-        label: '删除摊销终止',
-        icon: RemixIcons.delete_bin_6_line,
-        tone: AppSwipeActionTone.danger,
-        onTriggered: () => _confirmDeleteTermination(context, ref),
+        key: ValueKey('amortization-termination-${activity.id}'),
+        primaryAction: AppSwipeActionItem(
+          label: '删除摊销终止',
+          icon: RemixIcons.delete_bin_6_line,
+          tone: AppActionTone.danger,
+          onTriggered: () => _confirmDeleteTermination(context, ref),
+        ),
         child: row,
       ),
     };
@@ -309,9 +316,10 @@ class _ActivityEntry extends ConsumerWidget {
                 onPressed: () => Navigator.of(context).pop(false),
                 child: const Text('取消'),
               ),
-              FilledButton(
+              AppSubmitButton(
+                label: '删除',
+                tone: AppActionTone.danger,
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('删除'),
               ),
             ],
           ),
@@ -345,9 +353,10 @@ class _ActivityEntry extends ConsumerWidget {
                 onPressed: () => Navigator.of(context).pop(false),
                 child: const Text('取消'),
               ),
-              FilledButton(
+              AppSubmitButton(
+                label: '删除',
+                tone: AppActionTone.danger,
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('删除'),
               ),
             ],
           ),

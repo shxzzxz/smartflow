@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/token/spacing.dart';
+import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
@@ -25,7 +26,7 @@ class SubmitButtonPreview extends StatelessWidget {
           label: '危险操作',
           child: AppSubmitButton(
             label: '危险按钮',
-            tone: AppSubmitButtonTone.danger,
+            tone: AppActionTone.danger,
             onPressed: () => showcaseMessage(context, '已触发危险按钮'),
           ),
         ),

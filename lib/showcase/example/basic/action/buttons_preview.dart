@@ -26,6 +26,11 @@ class ButtonsPreview extends StatelessWidget {
           child: const Text('文本按钮'),
         ),
         const FilledButton(onPressed: null, child: Text('禁用按钮')),
+        IconButton(
+          tooltip: '刷新',
+          onPressed: () => showcaseMessage(context, '已刷新'),
+          icon: const Icon(Icons.refresh_rounded),
+        ),
       ],
     );
   }

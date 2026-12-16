@@ -9,12 +9,14 @@ import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
+import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
 import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/feature/shared/widget/finance/finance_activity_row.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -117,9 +119,10 @@ class InstallmentDetailPage extends ConsumerWidget {
             onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('取消'),
           ),
-          FilledButton(
+          AppSubmitButton(
+            label: '删除',
+            tone: AppActionTone.danger,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('删除'),
           ),
         ],
       ),
@@ -434,23 +437,21 @@ class _ScheduleActions extends ConsumerWidget {
     final action = item.action;
     if (action == null) return row;
 
-    final (label, icon, callback) = switch (action) {
-      InstallmentScheduleAction.skip => (
-        '跳过',
-        RemixIcons.skip_forward_line,
-        () => _confirmSkip(context, ref),
+    final primaryAction = switch (action) {
+      InstallmentScheduleAction.skip => AppSwipeActionItem(
+        label: '跳过',
+        icon: RemixIcons.skip_forward_line,
+        onTriggered: () => _confirmSkip(context, ref),
       ),
-      InstallmentScheduleAction.restore => (
-        '撤销跳过',
-        RemixIcons.arrow_go_back_line,
-        () => _restore(context, ref),
+      InstallmentScheduleAction.restore => AppSwipeActionItem(
+        label: '撤销跳过',
+        icon: RemixIcons.arrow_go_back_line,
+        onTriggered: () => _restore(context, ref),
       ),
     };
     return AppSwipeAction(
-      dismissibleKey: ValueKey('installment-schedule-${schedule.id}'),
-      label: label,
-      icon: icon,
-      onTriggered: callback,
+      key: ValueKey('installment-schedule-${schedule.id}'),
+      primaryAction: primaryAction,
       child: row,
     );
   }
@@ -550,11 +551,13 @@ class _ContractActivityRow extends ConsumerWidget {
     );
     if (activity case final ContractRepaymentActivity repayment) {
       return AppSwipeAction(
-        dismissibleKey: ValueKey('installment-repayment-${activity.id}'),
-        label: '撤销',
-        icon: RemixIcons.arrow_go_back_line,
-        tone: AppSwipeActionTone.danger,
-        onTriggered: () => _confirmRevert(context, ref, repayment),
+        key: ValueKey('installment-repayment-${activity.id}'),
+        primaryAction: AppSwipeActionItem(
+          label: '撤销',
+          icon: RemixIcons.arrow_go_back_line,
+          tone: AppActionTone.danger,
+          onTriggered: () => _confirmRevert(context, ref, repayment),
+        ),
         child: row,
       );
     }
@@ -577,9 +580,10 @@ class _ContractActivityRow extends ConsumerWidget {
             onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('取消'),
           ),
-          FilledButton(
+          AppSubmitButton(
+            label: '撤销',
+            tone: AppActionTone.danger,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('撤销'),
           ),
         ],
       ),

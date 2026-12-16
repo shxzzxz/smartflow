@@ -10,6 +10,7 @@ import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
+import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/provider/current_date_time_provider.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -66,7 +67,7 @@ class DataCleanupPage extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.space12),
                   AppSubmitButton(
                     label: '清理数据',
-                    tone: AppSubmitButtonTone.danger,
+                    tone: AppActionTone.danger,
                     loading: state.submitting,
                     onPressed: deletableCount > 0
                         ? () => _confirmCleanup(context, ref, preview.value!)

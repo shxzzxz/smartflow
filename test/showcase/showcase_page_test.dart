@@ -149,7 +149,7 @@ void main() {
       expect(find.text(category.title), findsOneWidget, reason: category.id);
       if (category.id == 'actions') {
         expect(
-          find.text('FilledButton / OutlinedButton / TextButton'),
+          find.text('FilledButton / OutlinedButton / TextButton / IconButton'),
           findsOneWidget,
         );
       }
@@ -599,7 +599,21 @@ void main() {
     await searchAndOpen(tester, 'AppSwipeAction');
 
     expect(find.text('滑动操作'), findsOneWidget);
-    expect(find.byType(AppSwipeAction), findsOneWidget);
+    final rows = find.byType(AppSwipeAction);
+    expect(rows, findsNWidgets(2));
+    await tester.drag(
+      rows.first,
+      Offset(tester.getSize(rows.first).width * .5, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('单操作已触发编辑'), findsOneWidget);
+    await tester.ensureVisible(rows.last);
+    await tester.drag(
+      rows.last,
+      Offset(tester.getSize(rows.last).width * .6, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('双操作已触发删除'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, '显示成功提示'), findsNothing);
 
     await searchAndOpen(tester, 'AppStatusBanner');

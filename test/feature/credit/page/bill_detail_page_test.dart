@@ -2,6 +2,7 @@ import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
@@ -167,6 +168,20 @@ void main() {
       ],
     );
 
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const BillDetailPage(billId: 'bill'),
+        ),
+        GoRoute(
+          path: '/repayments/:id/edit',
+          builder: (_, state) =>
+              Scaffold(body: Text('编辑还款 ${state.pathParameters['id']}')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -174,9 +189,9 @@ void main() {
             'bill',
           ).overrideWith(() => _FixedBillDetailViewModel(detail)),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: SmartFlowTheme.light(),
-          home: const BillDetailPage(billId: 'bill'),
+          routerConfig: router,
         ),
       ),
     );
@@ -188,7 +203,22 @@ void main() {
     expect(find.text('待还金额'), findsOneWidget);
     expect(find.text('6.00'), findsNWidgets(2));
     expect(find.textContaining('should-not-show'), findsNothing);
-    expect(find.byType(AppSwipeAction), findsOneWidget);
+    final row = find.byType(AppSwipeAction);
+    await tester.ensureVisible(row);
+    final width = tester.getSize(row).width;
+    await tester.drag(row, Offset(width * .35, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('编辑还款 repayment-id-should-not-show'), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+
+    await tester.drag(row, Offset(width * .6, 0));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AlertDialog, '删除还款记录'), findsOneWidget);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(row, findsOneWidget);
   });
 
   testWidgets('shows bill window dates and edit action for a credit bill', (

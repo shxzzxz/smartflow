@@ -176,12 +176,12 @@ class TransactionRow extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: AppSwipeAction(
-        dismissibleKey: ValueKey(
-          'transaction-row-${presentation.transactionId}',
+        key: ValueKey('transaction-row-${presentation.transactionId}'),
+        primaryAction: AppSwipeActionItem(
+          label: '编辑',
+          icon: RemixIcons.edit_2_line,
+          onTriggered: () => onQuickEdit?.call(),
         ),
-        label: '编辑',
-        icon: RemixIcons.edit_2_line,
-        onTriggered: () => onQuickEdit?.call(),
         child: row,
       ),
     );

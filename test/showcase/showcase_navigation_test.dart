@@ -582,6 +582,8 @@ void main() {
         'supportingItems',
         'buttons',
         'submitButton',
+        'inlineActionButton',
+        'swipeAction',
         'segmentedControl',
         'statusBadge',
         'statusFeedback',

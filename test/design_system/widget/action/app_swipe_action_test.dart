@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/motion.dart';
+import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 
 void main() {
@@ -18,10 +19,12 @@ void main() {
             child: SizedBox(
               width: 400,
               child: AppSwipeAction(
-                dismissibleKey: const ValueKey('row'),
-                label: '编辑',
-                icon: Icons.edit,
-                onTriggered: () => actions++,
+                key: const ValueKey('row'),
+                primaryAction: AppSwipeActionItem(
+                  label: '编辑',
+                  icon: Icons.edit,
+                  onTriggered: () => actions++,
+                ),
                 child: const SizedBox(height: 60, child: Text('记录')),
               ),
             ),
@@ -68,10 +71,12 @@ void main() {
           body: SizedBox(
             width: 400,
             child: AppSwipeAction(
-              dismissibleKey: const ValueKey('row'),
-              label: '编辑',
-              icon: Icons.edit,
-              onTriggered: () {},
+              key: const ValueKey('row'),
+              primaryAction: AppSwipeActionItem(
+                label: '编辑',
+                icon: Icons.edit,
+                onTriggered: () {},
+              ),
               child: const SizedBox(height: 60, child: Text('交易记录')),
             ),
           ),
@@ -102,10 +107,12 @@ void main() {
           body: SizedBox(
             width: 400,
             child: AppSwipeAction(
-              dismissibleKey: const ValueKey('row'),
-              label: '编辑',
-              icon: Icons.edit,
-              onTriggered: () {},
+              key: const ValueKey('row'),
+              primaryAction: AppSwipeActionItem(
+                label: '编辑',
+                icon: Icons.edit,
+                onTriggered: () {},
+              ),
               child: const SizedBox(height: 60, child: Text('交易记录')),
             ),
           ),
@@ -135,15 +142,17 @@ void main() {
           body: SizedBox(
             width: 400,
             child: AppSwipeAction(
-              dismissibleKey: const ValueKey('row'),
-              label: '编辑',
-              icon: Icons.edit,
-              onTriggered: () => editCount++,
+              key: const ValueKey('row'),
+              primaryAction: AppSwipeActionItem(
+                label: '编辑',
+                icon: Icons.edit,
+                onTriggered: () => editCount++,
+              ),
               secondaryAction: AppSwipeActionItem(
                 label: '删除',
                 icon: Icons.delete,
                 onTriggered: () => deleteCount++,
-                tone: AppSwipeActionTone.danger,
+                tone: AppActionTone.danger,
               ),
               child: const SizedBox(height: 60, child: Text('还款记录')),
             ),
@@ -152,12 +161,36 @@ void main() {
       ),
     );
 
-    await tester.drag(find.text('还款记录'), const Offset(140, 0));
+    final row = find.text('还款记录');
+    await tester.drag(row, const Offset(99, 0));
+    await tester.pumpAndSettle();
+    expect(editCount, 0);
+    expect(deleteCount, 0);
+
+    final drag = await tester.startGesture(tester.getCenter(row));
+    await drag.moveBy(const Offset(220, 0));
+    await tester.pump();
+    expect(find.text('删除'), findsOneWidget);
+    await drag.moveBy(const Offset(-120, 0));
+    await tester.pump();
+    expect(find.text('编辑'), findsOneWidget);
+    await drag.up();
     await tester.pumpAndSettle();
     expect(editCount, 1);
     expect(deleteCount, 0);
 
-    await tester.drag(find.text('还款记录'), const Offset(220, 0));
+    final next = await tester.startGesture(tester.getCenter(row));
+    await next.moveBy(const Offset(220, 0));
+    await tester.pump();
+    expect(find.text('删除'), findsOneWidget);
+    await next.up();
+    await tester.pump();
+    await tester.pump(AppMotion.durationStandard ~/ 2);
+    expect(find.text('删除'), findsOneWidget);
+    final background = find.byKey(
+      const ValueKey('app-swipe-action-background'),
+    );
+    expect(tester.getSize(background).width, tester.getTopLeft(row).dx);
     await tester.pumpAndSettle();
     expect(editCount, 1);
     expect(deleteCount, 1);
@@ -172,10 +205,12 @@ void main() {
           body: SizedBox(
             width: 400,
             child: AppSwipeAction(
-              dismissibleKey: const ValueKey('row'),
-              label: '编辑',
-              icon: Icons.edit,
-              onTriggered: () => triggered = true,
+              key: const ValueKey('row'),
+              primaryAction: AppSwipeActionItem(
+                label: '编辑',
+                icon: Icons.edit,
+                onTriggered: () => triggered = true,
+              ),
               secondaryAction: AppSwipeActionItem(
                 label: '删除',
                 icon: Icons.delete,
@@ -204,10 +239,12 @@ void main() {
           body: SizedBox(
             width: 400,
             child: AppSwipeAction(
-              dismissibleKey: const ValueKey('row'),
-              label: '编辑',
-              icon: Icons.edit,
-              onTriggered: () => editCount++,
+              key: const ValueKey('row'),
+              primaryAction: AppSwipeActionItem(
+                label: '编辑',
+                icon: Icons.edit,
+                onTriggered: () => editCount++,
+              ),
               child: const SizedBox(height: 60, child: Text('交易记录')),
             ),
           ),
@@ -215,11 +252,11 @@ void main() {
       ),
     );
 
-    await tester.drag(find.text('交易记录'), const Offset(140, 0));
+    await tester.drag(find.text('交易记录'), const Offset(159, 0));
     await tester.pumpAndSettle();
     expect(editCount, 0);
 
-    await tester.drag(find.text('交易记录'), const Offset(180, 0));
+    await tester.drag(find.text('交易记录'), const Offset(160, 0));
     await tester.pumpAndSettle();
     expect(editCount, 1);
   });

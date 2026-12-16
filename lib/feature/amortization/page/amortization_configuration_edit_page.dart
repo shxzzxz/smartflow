@@ -156,7 +156,8 @@ class _ConfigurationFormState extends ConsumerState<_ConfigurationForm> {
               ),
               child: AppSubmitButton(
                 label: '保存并重算',
-                onPressed: _submitting ? null : _submit,
+                loading: _submitting,
+                onPressed: _submit,
               ),
             ),
           ],

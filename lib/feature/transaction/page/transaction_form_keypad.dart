@@ -60,19 +60,24 @@ class _NumberPad extends StatelessWidget {
                   child: Column(
                     children: [
                       Expanded(
-                        child: _ActionKey(
-                          label: '取消',
-                          onTap: onCancel,
-                          filled: false,
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.space2),
+                          child: TextButton(
+                            onPressed: onCancel,
+                            child: const Text('取消'),
+                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.space4),
                       Expanded(
-                        child: _ActionKey(
-                          label: '完成',
-                          onTap: onSubmit,
-                          filled: true,
-                          submitting: submitting,
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.space2),
+                          child: AppSubmitButton(
+                            label: '完成',
+                            size: AppSubmitButtonSize.compact,
+                            onPressed: onSubmit,
+                            loading: submitting,
+                          ),
                         ),
                       ),
                     ],
@@ -122,54 +127,6 @@ class _PadKey extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ActionKey extends StatelessWidget {
-  const _ActionKey({
-    required this.label,
-    required this.onTap,
-    required this.filled,
-    this.submitting = false,
-  });
-
-  final String label;
-  final bool submitting;
-  final VoidCallback onTap;
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.space2),
-      child: filled
-          ? FilledButton(
-              onPressed: submitting ? null : onTap,
-              style: FilledButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-                ),
-                backgroundColor: colors.primary,
-              ),
-              child: submitting
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(label),
-            )
-          : TextButton(
-              onPressed: onTap,
-              style: TextButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-                ),
-              ),
-              child: Text(label),
-            ),
     );
   }
 }
