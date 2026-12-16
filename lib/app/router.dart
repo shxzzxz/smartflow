@@ -15,7 +15,7 @@ import '../application/ledger/ledger_query_api.dart';
 import '../application/orchestration/orchestration_command_api.dart';
 import '../core/time/month_key.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
-import '../design_system/showcase/design_system_showcase_page.dart';
+import '../showcase/showcase_page.dart';
 import '../feature/account/page/account_detail_page.dart';
 import '../feature/account/page/account_bills_page.dart';
 import '../feature/account/page/account_installments_page.dart';
@@ -373,7 +373,7 @@ final appRouter = GoRouter(
     if (kDebugMode)
       GoRoute(
         path: '/dev/design-system',
-        builder: (context, state) => const DesignSystemShowcasePage(),
+        builder: (context, state) => const ShowcasePage(),
       ),
     GoRoute(
       path: '/dev/logs',

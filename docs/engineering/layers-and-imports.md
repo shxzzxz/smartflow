@@ -143,6 +143,7 @@ lib/
 │   └── database/                         # Drift 单库装配、tables、migrations、seed、数据库工具
 ├── feature/                              # 页面与 UI 状态编排
 ├── design_system/                        # 项目级设计系统
+├── showcase/                             # 调试模式下的组件示例与预览工具
 ├── shared/                               # 跨 feature / application 复用的项目级业务语义，不放领域不变量
 ├── widget/business/                      # 跨 feature 复用的业务组件
 └── l10n/

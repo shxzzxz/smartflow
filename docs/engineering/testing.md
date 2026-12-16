@@ -23,6 +23,7 @@ test/feature/
 test/shared/
 test/widget/
 test/design_system/
+test/showcase/
 test/app/
 test/architecture/
 ```

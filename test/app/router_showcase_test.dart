@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartflow/app/router.dart';
-import 'package:smartflow/design_system/showcase/design_system_showcase_page.dart';
+import 'package:smartflow/showcase/showcase_page.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 
 void main() {
@@ -58,6 +58,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(DesignSystemShowcasePage), findsOneWidget);
+    expect(find.byType(ShowcasePage), findsOneWidget);
   });
 }
