@@ -15,10 +15,12 @@ class ShowcaseEnvironment {
     this.mode = ThemeMode.system,
     this.primaryColor,
     this.textScale,
+    this.reduceMotion = false,
   });
   final ThemeMode mode;
   final Color? primaryColor;
   final double? textScale;
+  final bool reduceMotion;
 
   ThemeData resolveTheme(ThemeData inherited, AppAppearanceSettings settings) {
     if (mode == ThemeMode.system && primaryColor == null) return inherited;
@@ -35,9 +37,10 @@ class ShowcaseEnvironment {
         : SmartFlowTheme.light(appearance: appearance);
   }
 
-  MediaQueryData resolveMedia(MediaQueryData inherited) => textScale == null
-      ? inherited
-      : inherited.copyWith(textScaler: TextScaler.linear(textScale!));
+  MediaQueryData resolveMedia(MediaQueryData inherited) => inherited.copyWith(
+    textScaler: textScale == null ? null : TextScaler.linear(textScale!),
+    disableAnimations: reduceMotion || inherited.disableAnimations,
+  );
 }
 
 class ShowcaseEnvironmentControls extends StatefulWidget {
@@ -111,6 +114,7 @@ class _ShowcaseEnvironmentControlsState
                           mode: mode,
                           primaryColor: _environment.primaryColor,
                           textScale: _environment.textScale,
+                          reduceMotion: _environment.reduceMotion,
                         ),
                       ),
                     ),
@@ -129,6 +133,7 @@ class _ShowcaseEnvironmentControlsState
                           mode: _environment.mode,
                           primaryColor: colorOptions[key],
                           textScale: _environment.textScale,
+                          reduceMotion: _environment.reduceMotion,
                         ),
                       ),
                     ),
@@ -142,6 +147,21 @@ class _ShowcaseEnvironmentControlsState
                           mode: _environment.mode,
                           primaryColor: _environment.primaryColor,
                           textScale: scale == 0 ? null : scale,
+                          reduceMotion: _environment.reduceMotion,
+                        ),
+                      ),
+                    ),
+                    ShowcaseChoice<bool>(
+                      controlKey: const ValueKey('showcase-reduce-motion'),
+                      label: '动效',
+                      value: _environment.reduceMotion,
+                      options: const {false: '跟随系统', true: '减少动画'},
+                      onChanged: (reduceMotion) => _change(
+                        ShowcaseEnvironment(
+                          mode: _environment.mode,
+                          primaryColor: _environment.primaryColor,
+                          textScale: _environment.textScale,
+                          reduceMotion: reduceMotion,
                         ),
                       ),
                     ),
@@ -156,7 +176,7 @@ class _ShowcaseEnvironmentControlsState
   }
 }
 
-/// 随 Theme 一起被弹层捕获，让根 Navigator 的对话框保留预览文字缩放。
+/// 随 Theme 一起被弹层捕获，让根 Navigator 的对话框保留预览文字缩放和动效设置。
 class ShowcaseMediaQuery extends InheritedTheme {
   ShowcaseMediaQuery({required this.data, required Widget child, super.key})
     : super(

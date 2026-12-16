@@ -22,6 +22,7 @@ class AppSubmitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final background = tone == AppSubmitButtonTone.danger
         ? colors.error
         : colors.primary;
@@ -33,6 +34,9 @@ class AppSubmitButton extends StatelessWidget {
       child: FilledButton(
         onPressed: loading ? null : onPressed,
         style: FilledButton.styleFrom(
+          animationDuration: reduceMotion
+              ? Duration.zero
+              : AppMotion.durationFast,
           backgroundColor: background,
           foregroundColor: foreground,
           disabledBackgroundColor: loading ? background : null,
@@ -43,10 +47,10 @@ class AppSubmitButton extends StatelessWidget {
           ),
         ),
         child: AnimatedSwitcher(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : AppMotion.durationFast,
+          key: ValueKey(reduceMotion),
+          duration: reduceMotion ? Duration.zero : AppMotion.durationFast,
           switchInCurve: AppMotion.curveDecelerate,
+          switchOutCurve: AppMotion.curveDecelerate,
           child: loading
               ? Row(
                   key: const ValueKey('loading'),

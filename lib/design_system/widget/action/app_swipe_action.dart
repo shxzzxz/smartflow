@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
+import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
+import 'package:smartflow/design_system/widget/app_motion_builder.dart';
 
 enum AppSwipeActionTone { primary, danger }
 
@@ -49,7 +51,6 @@ class _AppSwipeActionState extends State<AppSwipeAction> {
   static const _singleActionThreshold = 0.4;
   static const _progressivePrimaryThreshold = 0.25;
   static const _secondaryThreshold = 0.55;
-  static const _resetDuration = Duration(milliseconds: 180);
 
   double _dragExtent = 0;
   double _availableWidth = 1;
@@ -79,25 +80,36 @@ class _AppSwipeActionState extends State<AppSwipeAction> {
                   ),
                 ),
               ),
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragStart: (_) {
-                  setState(() => _dragging = true);
-                },
-                onHorizontalDragUpdate: (details) {
-                  setState(() {
-                    _dragExtent = (_dragExtent + details.delta.dx).clamp(
-                      0,
-                      _availableWidth,
-                    );
-                  });
-                },
-                onHorizontalDragEnd: (_) => _finishDrag(),
-                onHorizontalDragCancel: _reset,
-                child: AnimatedContainer(
-                  duration: _dragging ? Duration.zero : _resetDuration,
-                  transform: Matrix4.translationValues(_dragExtent, 0, 0),
-                  child: widget.child,
+              Listener(
+                // 已识别的水平拖动收到 PointerCancel 时也会走 dragEnd。
+                onPointerCancel: (_) => _reset(),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragStart: (_) {
+                    setState(() => _dragging = true);
+                  },
+                  onHorizontalDragUpdate: (details) {
+                    setState(() {
+                      _dragExtent = (_dragExtent + details.delta.dx).clamp(
+                        0,
+                        _availableWidth,
+                      );
+                    });
+                  },
+                  onHorizontalDragEnd: (_) => _finishDrag(),
+                  onHorizontalDragCancel: _reset,
+                  child: AppMotionBuilder<double>(
+                    duration:
+                        _dragging || MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : AppMotion.durationStandard,
+                    tween: Tween(end: _dragExtent),
+                    builder: (_, extent, child) => Transform.translate(
+                      offset: Offset(extent, 0),
+                      child: child,
+                    ),
+                    child: widget.child,
+                  ),
                 ),
               ),
             ],

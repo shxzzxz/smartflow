@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
+import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/motion.dart';
+import 'package:smartflow/design_system/token/radius.dart';
+import 'package:smartflow/design_system/token/spacing.dart';
+import 'package:smartflow/design_system/widget/app_motion_builder.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_tone.dart';
 
 export 'package:smartflow/design_system/widget/feedback/app_status_tone.dart';
-import 'package:smartflow/design_system/token/component.dart';
-import 'package:smartflow/design_system/token/radius.dart';
-import 'package:smartflow/design_system/token/spacing.dart';
 
 class AppStatusBanner extends StatelessWidget {
   const AppStatusBanner({
@@ -35,20 +36,25 @@ class AppStatusBanner extends StatelessWidget {
 
     return Semantics(
       liveRegion: true,
-      child: AnimatedContainer(
+      child: AppMotionBuilder<Decoration>(
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : AppMotion.durationFast,
-        curve: AppMotion.curveDecelerate,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space12,
-          vertical: AppSpacing.space8,
-        ),
-        decoration: BoxDecoration(
-          color: color.withValues(
-            alpha: AppComponentTokens.statusBackgroundOpacity,
+        tween: DecorationTween(
+          end: BoxDecoration(
+            color: color.withValues(
+              alpha: AppComponentTokens.statusBackgroundOpacity,
+            ),
+            borderRadius: BorderRadius.circular(AppRadius.radiusMd),
           ),
-          borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+        ),
+        builder: (_, decoration, child) => Container(
+          decoration: decoration,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.space12,
+            vertical: AppSpacing.space8,
+          ),
+          child: child,
         ),
         child: Row(
           children: [

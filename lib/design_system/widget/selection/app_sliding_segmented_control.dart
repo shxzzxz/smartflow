@@ -157,6 +157,7 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
     bool frosted,
   ) {
     final theme = Theme.of(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final colors = theme.colorScheme;
     final translucent = variant == AppSegmentedControlVariant.translucent;
     final headerTypography = _isHeader || frosted;
@@ -172,7 +173,8 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
         child: Stack(
           children: [
             AnimatedPositionedDirectional(
-              duration: MediaQuery.disableAnimationsOf(context)
+              key: ValueKey(reduceMotion),
+              duration: reduceMotion
                   ? Duration.zero
                   : AppMotion.durationStandard,
               curve: AppMotion.curveDecelerate,
@@ -292,6 +294,7 @@ class _SegmentCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -306,7 +309,8 @@ class _SegmentCell extends StatelessWidget {
             height: double.infinity,
             child: Center(
               child: AnimatedDefaultTextStyle(
-                duration: MediaQuery.disableAnimationsOf(context)
+                key: ValueKey(reduceMotion),
+                duration: reduceMotion
                     ? Duration.zero
                     : AppMotion.durationStandard,
                 curve: AppMotion.curveDecelerate,

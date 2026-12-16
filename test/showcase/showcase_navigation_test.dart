@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/application/shared/app_appearance_settings.dart';
 import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
+import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 import 'package:smartflow/showcase/showcase_page.dart';
 import 'package:smartflow/showcase/catalog/showcase_catalog.dart';
@@ -326,6 +327,71 @@ void main() {
     },
   );
 
+  test(
+    'following the system preserves an existing request for reduced motion',
+    () {
+      const system = MediaQueryData(disableAnimations: true);
+      expect(
+        const ShowcaseEnvironment().resolveMedia(system).disableAnimations,
+        isTrue,
+      );
+      expect(
+        const ShowcaseEnvironment(
+          reduceMotion: true,
+        ).resolveMedia(system).disableAnimations,
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets('motion preview follows the session across details and resets', (
+    tester,
+  ) async {
+    await pump(tester);
+    await open(tester, 'motion');
+    final size = find.byWidgetPredicate(
+      (widget) => widget is AppSurface && widget.onTap != null,
+    );
+    final collapsed = tester.getSize(size).height;
+    await tester.tap(find.text('展开'));
+    await tester.pump();
+    await tester.pump(AppMotion.durationStandard ~/ 2);
+    final intermediate = tester.getSize(size).height;
+    await tester.pumpAndSettle();
+    final expanded = tester.getSize(size).height;
+    expect(intermediate, inExclusiveRange(collapsed, expanded));
+
+    await tester.tap(find.byTooltip('预览环境'));
+    await tester.pumpAndSettle();
+    await choose<bool>(tester, 'showcase-reduce-motion', '减少动画');
+    Navigator.of(
+      tester.element(find.byType(ShowcaseEnvironmentControls)),
+    ).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('减少动画 · 即时反馈'), findsOneWidget);
+    await tester.tap(find.text('点击收起'));
+    await tester.pump();
+    expect(tester.getSize(size).height, collapsed);
+    await open(tester, 'motion');
+    await tester.tap(find.text('展开'));
+    await tester.pump();
+    expect(tester.getSize(size).height, expanded);
+    expect(
+      MediaQuery.disableAnimationsOf(tester.element(find.byType(ShowcasePage))),
+      isFalse,
+    );
+    await tester.tap(find.byTooltip('预览环境'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('恢复默认'));
+    await tester.pump();
+    Navigator.of(
+      tester.element(find.byType(ShowcaseEnvironmentControls)),
+    ).pop();
+    await tester.pumpAndSettle();
+    expect(MediaQuery.disableAnimationsOf(tester.element(size)), isFalse);
+    expect(find.text('点击收起'), findsOneWidget);
+  });
+
   testWidgets(
     'preserves preview theme and text scaling in a root-navigator date dialog and restores the app environment',
     (tester) async {
@@ -338,6 +404,7 @@ void main() {
       await open(tester, 'datePicker');
       await tester.tap(find.byTooltip('预览环境'));
       await tester.pumpAndSettle();
+      await choose<bool>(tester, 'showcase-reduce-motion', '减少动画');
       await choose<ThemeMode>(tester, 'showcase-theme-mode', '暗色');
       expect(
         Theme.of(
@@ -372,6 +439,7 @@ void main() {
       final dialogContext = tester.element(find.byType(AppDatePickerDialog));
       expect(Theme.of(dialogContext).brightness, Brightness.dark);
       expect(MediaQuery.textScalerOf(dialogContext).scale(20), 30);
+      expect(MediaQuery.disableAnimationsOf(dialogContext), isTrue);
       Navigator.of(dialogContext).pop();
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('预览环境'));
@@ -395,6 +463,7 @@ void main() {
         ).extension<FinanceTheme>()!.income,
       );
       expect(MediaQuery.textScalerOf(detailContext).scale(20), 20);
+      expect(MediaQuery.disableAnimationsOf(detailContext), isFalse);
       expect(
         Theme.of(tester.element(find.byType(ShowcasePage))).brightness,
         Brightness.light,
@@ -411,6 +480,7 @@ void main() {
         mode: ThemeMode.dark,
       );
       for (final id in [
+        'motion',
         'surface',
         'frostedSurface',
         'sectionCard',

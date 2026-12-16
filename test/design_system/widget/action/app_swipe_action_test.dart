@@ -1,9 +1,63 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 
 void main() {
+  testWidgets('cancel beyond the threshold never triggers a swipe action', (
+    tester,
+  ) async {
+    var actions = 0;
+    Future<void> pump(bool reduceMotion) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduceMotion),
+            child: SizedBox(
+              width: 400,
+              child: AppSwipeAction(
+                dismissibleKey: const ValueKey('row'),
+                label: '编辑',
+                icon: Icons.edit,
+                onTriggered: () => actions++,
+                child: const SizedBox(height: 60, child: Text('记录')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pump(false);
+    final row = find.text('记录');
+    final origin = tester.getTopLeft(row);
+    final drag = await tester.startGesture(tester.getCenter(row));
+    await drag.moveBy(const Offset(180, 0));
+    await tester.pump();
+    expect(tester.getTopLeft(row).dx, origin.dx + 180);
+    await drag.cancel();
+    await tester.pump();
+    expect(actions, 0);
+    await tester.pump(AppMotion.durationStandard ~/ 2);
+    expect(
+      tester.getTopLeft(row).dx,
+      inExclusiveRange(origin.dx, origin.dx + 180),
+    );
+    await pump(true);
+    expect(tester.getTopLeft(row), origin);
+
+    final next = await tester.startGesture(tester.getCenter(row));
+    await next.moveBy(const Offset(180, 0));
+    await tester.pump();
+    expect(tester.getTopLeft(row).dx, origin.dx + 180);
+    await next.up();
+    await tester.pump();
+    expect(tester.getTopLeft(row), origin);
+    expect(actions, 1);
+  });
+
   testWidgets('action background is hidden until the row is dragged', (
     tester,
   ) async {

@@ -1,9 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 
 void main() {
+  testWidgets(
+    'reducing motion clears outgoing content and keeps loading disabled',
+    (tester) async {
+      var actions = 0;
+      Future<void> pump(bool loading, {bool reduceMotion = false}) =>
+          tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.light(),
+              home: Scaffold(
+                body: MediaQuery(
+                  data: MediaQueryData(disableAnimations: reduceMotion),
+                  child: AppSubmitButton(
+                    label: '确认',
+                    loading: loading,
+                    onPressed: () => actions++,
+                  ),
+                ),
+              ),
+            ),
+          );
+      await pump(false);
+      await pump(true);
+      await tester.pump(AppMotion.durationFast ~/ 2);
+      await pump(false);
+      await pump(true, reduceMotion: true);
+      expect(find.text('确认'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.tap(find.byType(FilledButton));
+      expect(actions, 0);
+      await pump(false, reduceMotion: true);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      await tester.tap(find.byType(FilledButton));
+      expect(actions, 1);
+    },
+  );
+
   testWidgets(
     'retains the submission label and tone while loading without allowing repeat actions',
     (tester) async {

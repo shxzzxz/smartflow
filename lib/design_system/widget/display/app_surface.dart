@@ -4,6 +4,7 @@ import 'package:smartflow/design_system/token/display.dart';
 import 'package:smartflow/design_system/token/elevation.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/radius.dart';
+import 'package:smartflow/design_system/widget/app_motion_builder.dart';
 
 enum AppSurfaceVariant { filled, outlined }
 
@@ -114,19 +115,21 @@ class _AppSurfaceState extends State<AppSurface> {
         : pressed
         ? AppMotion.durationFast
         : AppMotion.durationStandard;
-    final surface = AnimatedContainer(
+    final surface = AppMotionBuilder<Decoration>(
       duration: duration,
-      curve: AppMotion.curveDecelerate,
-      decoration: decoration,
+      tween: DecorationTween(end: decoration),
+      builder: (_, value, child) => Container(decoration: value, child: child),
       child: content,
     );
     if (widget.pressFeedback == AppSurfacePressFeedback.tint) return surface;
-    return AnimatedScale(
-      scale: pressed && !reduceMotion
-          ? AppDisplayTokens.pressedSurfaceScale
-          : 1,
+    return AppMotionBuilder<double>(
       duration: duration,
-      curve: AppMotion.curveDecelerate,
+      tween: Tween(
+        end: pressed && !reduceMotion
+            ? AppDisplayTokens.pressedSurfaceScale
+            : 1.0,
+      ),
+      builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
       child: surface,
     );
   }

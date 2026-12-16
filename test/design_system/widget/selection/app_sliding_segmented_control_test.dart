@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/widget/menu/app_header_select_button.dart';
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 
@@ -12,6 +13,7 @@ void main() {
     ValueChanged<int>? onChanged,
     TextScaler? textScaler,
     bool enabled = true,
+    bool reduceMotion = false,
     double? width,
     AppSegmentedControlVariant variant = AppSegmentedControlVariant.filled,
     AppSegmentedControlLayout layout = AppSegmentedControlLayout.compact,
@@ -19,12 +21,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
-        builder: textScaler == null
-            ? null
-            : (context, child) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-                child: child!,
-              ),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: textScaler, disableAnimations: reduceMotion),
+          child: child!,
+        ),
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -46,6 +48,41 @@ void main() {
       ),
     );
   }
+
+  testWidgets(
+    'rapid changes settle on the latest value when motion is reduced',
+    (tester) async {
+      final changes = <int>[];
+      final thumb = find.byType(AnimatedPositionedDirectional);
+      await pumpControl(tester, selected: 0, onChanged: changes.add);
+      final origin = tester.getCenter(thumb).dx;
+      await tester.tap(find.text('收入'));
+      await pumpControl(tester, selected: changes.last, onChanged: changes.add);
+      await tester.pump(AppMotion.durationStandard ~/ 3);
+      expect(
+        tester.getCenter(thumb).dx,
+        inExclusiveRange(origin, tester.getCenter(find.text('收入')).dx),
+      );
+      await tester.tap(find.text('对比'));
+      await pumpControl(tester, selected: changes.last, onChanged: changes.add);
+      await tester.pump(AppMotion.durationStandard ~/ 3);
+      await pumpControl(
+        tester,
+        selected: changes.last,
+        onChanged: changes.add,
+        reduceMotion: true,
+      );
+      expect(tester.getCenter(thumb).dx, tester.getCenter(find.text('对比')).dx);
+      await pumpControl(
+        tester,
+        selected: 0,
+        onChanged: changes.add,
+        reduceMotion: true,
+      );
+      expect(tester.getCenter(thumb).dx, origin);
+      expect(changes, [1, 2]);
+    },
+  );
 
   testWidgets('stays compact and reports taps on every segment', (
     tester,
