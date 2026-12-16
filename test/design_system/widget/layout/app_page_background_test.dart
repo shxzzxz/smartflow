@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartflow/application/shared/app_settings_store.dart';
+import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
@@ -14,12 +14,12 @@ void main() {
       const key = ValueKey('background-capture');
       Future<ui.Image> render(
         double depth, {
-        AppBackgroundStyle style = AppBackgroundStyle.multiGlow,
+        AppPageBackgroundStyle style = AppPageBackgroundStyle.multiGlow,
       }) async {
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.light(
-              appearance: AppAppearanceSettings(
+              appearance: AppAppearanceTheme(
                 gradientDepth: depth,
                 backgroundStyle: style,
               ),
@@ -67,12 +67,15 @@ void main() {
       expect(await pixel(plain, 15, 190), [246, 246, 246, 255]);
       plain.dispose();
 
-      final solid = await render(1, style: AppBackgroundStyle.solid);
+      final solid = await render(1, style: AppPageBackgroundStyle.solid);
       expect(await pixel(solid, 15, 10), [246, 246, 246, 255]);
       expect(await pixel(solid, 15, 190), [246, 246, 246, 255]);
       solid.dispose();
 
-      final singleGlow = await render(1, style: AppBackgroundStyle.singleGlow);
+      final singleGlow = await render(
+        1,
+        style: AppPageBackgroundStyle.singleGlow,
+      );
       final glowTop = await pixel(singleGlow, 15, 10);
       expect(glowTop[2], greaterThan(glowTop[0]));
       expect(await pixel(singleGlow, 15, 190), [246, 246, 246, 255]);

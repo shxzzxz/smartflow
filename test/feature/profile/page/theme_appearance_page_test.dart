@@ -175,7 +175,7 @@ void main() {
       );
       expect(
         Theme.of(pageContext).extension<AppAppearanceTheme>()!.backgroundStyle,
-        AppBackgroundStyle.solid,
+        AppPageBackgroundStyle.solid,
       );
       expect(store.writes, 0);
       expect(
@@ -194,7 +194,7 @@ void main() {
       expect(find.byType(Slider), findsNWidgets(2));
       expect(tester.getTopLeft(find.text('背景风格')).dx, closeTo(labelLeft, 0.01));
       final selected = Theme.of(pageContext).extension<AppAppearanceTheme>()!;
-      expect(selected.backgroundStyle, AppBackgroundStyle.singleGlow);
+      expect(selected.backgroundStyle, AppPageBackgroundStyle.singleGlow);
       expect(selected.gradientDepth, 0.35);
       expect(selected.gradientRange, 0.65);
 

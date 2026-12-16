@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../application/shared/app_appearance_settings.dart';
+import '../token/colors.dart';
 import '../token/component.dart';
 import '../token/radius.dart';
 import '../token/spacing.dart';
@@ -9,34 +9,32 @@ import 'app_color_scheme.dart';
 import 'app_text_theme.dart';
 import 'app_theme_extension.dart';
 import 'app_appearance_theme.dart';
-import 'app_appearance_values.dart';
 import 'app_chrome_theme.dart';
 
 abstract final class AppTheme {
   static ThemeData light({
-    AppAppearanceSettings appearance = const AppAppearanceSettings(),
+    Color primaryColor = AppColors.brand,
+    AppAppearanceTheme appearance = const AppAppearanceTheme(),
+    AppChromeTheme chrome = AppChromeTheme.defaults,
   }) {
-    appearance = AppAppearanceValues.resolve(appearance);
-    final colors = AppColorSchemes.light(
-      primaryColor: Color(appearance.primaryColor),
-    );
-    return _theme(colors, AppThemeExtension.light(), appearance);
+    final colors = AppColorSchemes.light(primaryColor: primaryColor);
+    return _theme(colors, AppThemeExtension.light(), appearance, chrome);
   }
 
   static ThemeData dark({
-    AppAppearanceSettings appearance = const AppAppearanceSettings(),
+    Color primaryColor = AppColors.brand,
+    AppAppearanceTheme appearance = const AppAppearanceTheme(),
+    AppChromeTheme chrome = AppChromeTheme.defaults,
   }) {
-    appearance = AppAppearanceValues.resolve(appearance);
-    final colors = AppColorSchemes.dark(
-      seedColor: Color(appearance.primaryColor),
-    );
-    return _theme(colors, AppThemeExtension.dark(), appearance);
+    final colors = AppColorSchemes.dark(seedColor: primaryColor);
+    return _theme(colors, AppThemeExtension.dark(), appearance, chrome);
   }
 
   static ThemeData _theme(
     ColorScheme colors,
     AppThemeExtension extension,
-    AppAppearanceSettings appearance,
+    AppAppearanceTheme appearance,
+    AppChromeTheme chrome,
   ) {
     final textTheme = AppTextThemes.textTheme(colors);
     final controlShape = RoundedRectangleBorder(
@@ -53,16 +51,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: colors.surface,
       canvasColor: colors.surface,
       textTheme: textTheme,
-      extensions: [
-        extension,
-        AppChromeTheme.fromAppearance(appearance),
-        AppAppearanceTheme(
-          gradientColor: Color(appearance.backgroundSeedColor),
-          gradientDepth: appearance.gradientDepth,
-          gradientRange: appearance.gradientRange,
-          backgroundStyle: appearance.backgroundStyle,
-        ),
-      ],
+      extensions: [extension, chrome, appearance],
       appBarTheme: AppBarThemeData(
         backgroundColor: Colors.transparent,
         foregroundColor: colors.onSurface,

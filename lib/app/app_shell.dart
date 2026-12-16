@@ -7,6 +7,8 @@ import '../design_system/token/component.dart';
 import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_bar.dart';
 import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
 import '../feature/home/view_model/home_view_model.dart';
+import '../feature/shared/presentation/bottom_navigation_destinations.dart';
+import '../feature/shared/theme/app_appearance_values.dart';
 import '../feature/shared/view_model/app_settings_view_model.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
@@ -17,9 +19,13 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedIndex = _selectedIndex(context);
+    final path = GoRouterState.of(context).uri.path;
+    final selected = bottomNavigationDestinations.firstWhere(
+      (item) => path == item.value || path.startsWith('${item.value}/'),
+      orElse: () => bottomNavigationDestinations.first,
+    );
     final isHomeBatchMode =
-        selectedIndex == 0 && ref.watch(homeBatchModeProvider);
+        selected.value == '/' && ref.watch(homeBatchModeProvider);
     final settings =
         ref.watch(appSettingsViewModelProvider).value ?? const AppSettings();
     final showsBottomNavigation = !isHomeBatchMode;
@@ -52,39 +58,15 @@ class AppShell extends ConsumerWidget {
           : scopedBody,
       bottomNavigationBar: !showsBottomNavigation
           ? null
-          : AppBottomNavigationBar(
-              style: settings.bottomNavigationStyle,
-              selectedIndex: selectedIndex,
-              showLabels: settings.showBottomNavLabels,
-              onDestinationSelected: (index) => context.go(
-                const [
-                  '/',
-                  '/calendar',
-                  '/account',
-                  '/statistics',
-                  '/profile',
-                  '/investment',
-                ][index],
+          : AppBottomNavigationBar<String>(
+              style: AppAppearanceValues.navigationStyle(
+                settings.bottomNavigationStyle,
               ),
+              destinations: bottomNavigationDestinations,
+              selected: selected.value,
+              showLabels: settings.showBottomNavLabels,
+              onDestinationSelected: context.go,
             ),
     );
-  }
-
-  int _selectedIndex(BuildContext context) {
-    final path = GoRouterState.of(context).uri.path;
-    if (path.startsWith('/investment')) return 5;
-    if (path.startsWith('/calendar')) {
-      return 1;
-    }
-    if (path.startsWith('/account')) {
-      return 2;
-    }
-    if (path.startsWith('/statistics')) {
-      return 3;
-    }
-    if (path.startsWith('/profile')) {
-      return 4;
-    }
-    return 0;
   }
 }

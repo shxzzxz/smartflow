@@ -1,100 +1,65 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:remixicon/remixicon.dart';
 
-import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/elevation.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 
-/// 应用一级页面的底部导航呈现。
-class AppBottomNavigationBar extends StatelessWidget {
+@immutable
+class AppBottomNavigationDestination<T> {
+  const AppBottomNavigationDestination({
+    required this.value,
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+  });
+
+  final T value;
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+}
+
+class AppBottomNavigationBar<T> extends StatelessWidget {
   const AppBottomNavigationBar({
     super.key,
     required this.style,
-    required this.selectedIndex,
+    required this.destinations,
+    required this.selected,
     required this.showLabels,
     this.onDestinationSelected,
   });
 
-  final BottomNavigationStyle style;
-  final int selectedIndex;
+  final AppChromeStyle style;
+  final List<AppBottomNavigationDestination<T>> destinations;
+  final T selected;
   final bool showLabels;
-  final ValueChanged<int>? onDestinationSelected;
+  final ValueChanged<T>? onDestinationSelected;
 
   @override
   Widget build(BuildContext context) {
     final items = Row(
       children: [
-        _BottomNavItem(
-          icon: RemixIcons.home_4_line,
-          selectedIcon: RemixIcons.home_4_fill,
-          label: '首页',
-          showLabel: showLabels,
-          selected: selectedIndex == 0,
-          onTap: onDestinationSelected == null
-              ? null
-              : () => onDestinationSelected!(0),
-        ),
-        _BottomNavItem(
-          icon: RemixIcons.calendar_line,
-          selectedIcon: RemixIcons.calendar_fill,
-          label: '日历',
-          showLabel: showLabels,
-          selected: selectedIndex == 1,
-          onTap: onDestinationSelected == null
-              ? null
-              : () => onDestinationSelected!(1),
-        ),
-        _BottomNavItem(
-          icon: RemixIcons.wallet_3_line,
-          selectedIcon: RemixIcons.wallet_3_fill,
-          label: '资产',
-          showLabel: showLabels,
-          selected: selectedIndex == 2,
-          onTap: onDestinationSelected == null
-              ? null
-              : () => onDestinationSelected!(2),
-        ),
-        _BottomNavItem(
-          icon: RemixIcons.line_chart_line,
-          selectedIcon: RemixIcons.line_chart_fill,
-          label: '理财',
-          showLabel: showLabels,
-          selected: selectedIndex == 5,
-          onTap: onDestinationSelected == null
-              ? null
-              : () => onDestinationSelected!(5),
-        ),
-        _BottomNavItem(
-          icon: RemixIcons.pie_chart_line,
-          selectedIcon: RemixIcons.pie_chart_fill,
-          label: '统计',
-          showLabel: showLabels,
-          selected: selectedIndex == 3,
-          onTap: onDestinationSelected == null
-              ? null
-              : () => onDestinationSelected!(3),
-        ),
-        _BottomNavItem(
-          icon: RemixIcons.user_3_line,
-          selectedIcon: RemixIcons.user_3_fill,
-          label: '我的',
-          showLabel: showLabels,
-          selected: selectedIndex == 4,
-          onTap: onDestinationSelected == null
-              ? null
-              : () => onDestinationSelected!(4),
-        ),
+        for (final destination in destinations)
+          _BottomNavItem(
+            icon: destination.icon,
+            selectedIcon: destination.selectedIcon,
+            label: destination.label,
+            showLabel: showLabels,
+            selected: selected == destination.value,
+            onTap: onDestinationSelected == null
+                ? null
+                : () => onDestinationSelected!(destination.value),
+          ),
       ],
     );
 
     return switch (style) {
-      BottomNavigationStyle.classic => _buildClassic(context, items),
-      BottomNavigationStyle.frostedGlass => _buildFrostedGlass(context, items),
+      AppChromeStyle.classic => _buildClassic(context, items),
+      AppChromeStyle.frostedGlass => _buildFrostedGlass(context, items),
     };
   }
 

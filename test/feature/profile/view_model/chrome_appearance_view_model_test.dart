@@ -4,13 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
-import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
+import 'package:smartflow/feature/shared/theme/app_appearance_values.dart';
 import 'package:smartflow/feature/profile/view_model/header_appearance_view_model.dart';
 import 'package:smartflow/feature/profile/view_model/navigation_appearance_view_model.dart';
 import 'package:smartflow/feature/shared/view_model/app_settings_view_model.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 
 void main() {
+  final defaults = AppAppearanceValues.resolve(const AppAppearanceSettings());
   Future<ProviderContainer> open(_SettingsStore store) async {
     final container = ProviderContainer(
       overrides: [appSettingsStoreProvider.overrideWithValue(store)],
@@ -42,10 +43,10 @@ void main() {
       );
       header.setStyle(AppHeaderStyle.classic);
       header.setBackgroundGlass(
-        AppChromeTheme.defaults.headerBackgroundGlass.copyWith(blurSigma: 24),
+        defaults.headerBackgroundGlass.copyWith(blurSigma: 24),
       );
       header.setControlGlass(
-        AppChromeTheme.defaults.headerControlGlass.copyWith(blurSigma: 4),
+        defaults.headerControlGlass.copyWith(blurSigma: 4),
       );
       navigation.setStyle(BottomNavigationStyle.frostedGlass);
       navigation.setShowLabels(false);
@@ -219,15 +220,11 @@ void main() {
       final navigation = container.read(
         navigationAppearanceViewModelProvider.notifier,
       );
-      final background = AppChromeTheme.defaults.headerBackgroundGlass.copyWith(
-        blurSigma: 30,
-      );
-      final control = AppChromeTheme.defaults.headerControlGlass.copyWith(
+      final background = defaults.headerBackgroundGlass.copyWith(blurSigma: 30);
+      final control = defaults.headerControlGlass.copyWith(
         backgroundOpacity: 0.6,
       );
-      final glass = AppChromeTheme.defaults.navigationGlass.copyWith(
-        saturation: 1.9,
-      );
+      final glass = defaults.navigationGlass.copyWith(saturation: 1.9);
       header.setBackgroundGlass(background);
       header.setControlGlass(control);
       navigation.setGlass(glass);
@@ -311,26 +308,20 @@ void main() {
     );
     expect(store.settings.bottomNavigationStyle, BottomNavigationStyle.classic);
     expect(store.settings.showBottomNavLabels, isTrue);
-    expect(
-      store.settings.appearance.navigationGlass,
-      AppChromeTheme.defaults.navigationGlass,
-    );
+    expect(store.settings.appearance.navigationGlass, defaults.navigationGlass);
     final header = container.read(headerAppearanceViewModelProvider.notifier);
     header.restoreDefaults();
     expect(await header.save(), isA<UiActionSuccess<void>>());
     expect(store.settings.appearance.headerStyle, AppHeaderStyle.frostedGlass);
     expect(
       store.settings.appearance.headerBackgroundGlass,
-      AppChromeTheme.defaults.headerBackgroundGlass,
+      defaults.headerBackgroundGlass,
     );
     expect(
       store.settings.appearance.headerControlGlass,
-      AppChromeTheme.defaults.headerControlGlass,
+      defaults.headerControlGlass,
     );
-    expect(
-      store.settings.appearance.navigationGlass,
-      AppChromeTheme.defaults.navigationGlass,
-    );
+    expect(store.settings.appearance.navigationGlass, defaults.navigationGlass);
     expect(store.settings.appearance.primaryColor, appearance.primaryColor);
     expect(store.settings.showAddTransactionFab, isFalse);
   });

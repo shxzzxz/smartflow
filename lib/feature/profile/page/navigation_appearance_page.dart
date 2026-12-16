@@ -64,11 +64,7 @@ class NavigationAppearancePage extends ConsumerWidget {
     children: [
       Text('样式预览', style: context.appTextStyles.subsectionTitle),
       const SizedBox(height: AppSpacing.space8),
-      NavigationAppearancePreview(
-        style: state.style,
-        showLabels: state.showLabels,
-        glass: state.glass,
-      ),
+      NavigationAppearancePreview(settings: state.settings),
       const SizedBox(height: AppSpacing.space16),
       Text(
         state.hasChanges ? '未保存' : '调整后点击右上角保存',

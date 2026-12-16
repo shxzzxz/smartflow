@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/application/shared/app_appearance_settings.dart';
 import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
 import 'package:smartflow/design_system/token/appearance.dart';
 
@@ -18,12 +17,7 @@ class AppPageBackground extends StatelessWidget {
     final theme = Theme.of(context);
     final appearance =
         theme.extension<AppAppearanceTheme>() ??
-        AppAppearanceTheme(
-          gradientColor: theme.colorScheme.primary,
-          gradientDepth: 0,
-          gradientRange: AppAppearanceTokens.gradientRange,
-          backgroundStyle: AppBackgroundStyle.solid,
-        );
+        const AppAppearanceTheme(backgroundStyle: AppPageBackgroundStyle.solid);
     return CustomPaint(
       painter: _PageBackgroundPainter(
         background: color ?? theme.colorScheme.surface,
@@ -60,7 +54,7 @@ class _PageBackgroundPainter extends CustomPainter {
   final Color tertiaryTint;
   final double depth;
   final double range;
-  final AppBackgroundStyle style;
+  final AppPageBackgroundStyle style;
   final double maxOpacity;
 
   @override
@@ -69,7 +63,7 @@ class _PageBackgroundPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(bounds);
     canvas.drawRect(bounds, Paint()..color = background);
-    if (style != AppBackgroundStyle.solid && depth > 0 && !size.isEmpty) {
+    if (style != AppPageBackgroundStyle.solid && depth > 0 && !size.isEmpty) {
       _paintGlow(
         canvas,
         color: tint,
@@ -78,7 +72,7 @@ class _PageBackgroundPainter extends CustomPainter {
         height: size.height * range * AppAppearanceTokens.primaryGradientHeight,
         opacity: depth * maxOpacity,
       );
-      if (style == AppBackgroundStyle.multiGlow) {
+      if (style == AppPageBackgroundStyle.multiGlow) {
         _paintGlow(
           canvas,
           color: secondaryTint,

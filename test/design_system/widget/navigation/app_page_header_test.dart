@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
-import 'package:smartflow/application/shared/app_appearance_settings.dart';
+import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/header.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
@@ -168,12 +168,10 @@ void main() {
           actions: [AppHeaderTextButton(label: '保存', onPressed: () => saved++)],
         ),
       );
-      Future<void> pump(AppHeaderStyle style) async {
+      Future<void> pump(AppChromeStyle style) async {
         await tester.pumpWidget(
           MaterialApp(
-            theme: AppTheme.light(
-              appearance: AppAppearanceSettings(headerStyle: style),
-            ),
+            theme: AppTheme.light(chrome: AppChromeTheme(headerStyle: style)),
             home: Scaffold(
               body: Column(
                 children: [
@@ -196,7 +194,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await pump(AppHeaderStyle.frostedGlass);
+      await pump(AppChromeStyle.frostedGlass);
       final headerFinder = find.byType(AppPageHeader);
       final headerSize = tester.getSize(headerFinder);
       final tabsSize = tester.getSize(find.byType(AppHeaderTabs));
@@ -207,7 +205,7 @@ void main() {
         ),
         findsNWidgets(4),
       );
-      await pump(AppHeaderStyle.classic);
+      await pump(AppChromeStyle.classic);
       expect(
         find.descendant(
           of: headerFinder,

@@ -6,10 +6,58 @@ import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 
 import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
+import 'package:smartflow/design_system/token/appearance.dart';
 import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 
 void main() {
+  test('legacy appearance overrides resolve against each surface token', () {
+    final legacy = AppAppearanceSettings.fromJson({
+      'primaryColor': 0xFF9254DE,
+      'backgroundStyle': 'unknown',
+      'gradientRange': 0.1,
+      'navigationGlass': {'blurSigma': 90, 'backgroundOpacity': 0},
+      'headerBackgroundGlass': {'saturation': 9},
+      'headerControlGlass': {'shadowOpacity': 0.8},
+    });
+    for (final buildTheme in [SmartFlowTheme.light, SmartFlowTheme.dark]) {
+      final theme = buildTheme(appearance: legacy);
+      final background = theme.extension<AppAppearanceTheme>()!;
+      final chrome = theme.extension<AppChromeTheme>()!;
+      const defaults = AppChromeTheme.defaults;
+      expect(buildTheme().colorScheme.primary, const Color(0xFF1677FF));
+      expect(background.gradientColor, const Color(0xFF9254DE));
+      expect(background.backgroundStyle, AppPageBackgroundStyle.multiGlow);
+      expect(background.gradientRange, AppAppearanceTokens.minGradientRange);
+      expect(chrome.usesGlassHeader, isTrue);
+      expect(
+        chrome.navigationGlass.blurSigma,
+        AppAppearanceTokens.maxGlassBlur,
+      );
+      expect(chrome.navigationGlass.backgroundOpacity, 0);
+      expect(
+        chrome.navigationGlass.saturation,
+        defaults.navigationGlass.saturation,
+      );
+      expect(
+        chrome.headerBackgroundGlass.saturation,
+        AppAppearanceTokens.maxGlassSaturation,
+      );
+      expect(
+        chrome.headerBackgroundGlass.blurSigma,
+        defaults.headerBackgroundGlass.blurSigma,
+      );
+      expect(
+        chrome.headerControlGlass.shadowOpacity,
+        AppAppearanceTokens.maxGlassShadowOpacity,
+      );
+      expect(
+        chrome.headerControlGlass.blurSigma,
+        defaults.headerControlGlass.blurSigma,
+      );
+    }
+  });
+
   test('financial choices do not alter other financial or state colors', () {
     const appearance = AppAppearanceSettings(
       primaryColor: 0xFFE7AE47,

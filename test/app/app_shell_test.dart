@@ -207,6 +207,66 @@ Future<void> _expectSheetBlocksNavigation({
 void main() {
   for (final style in BottomNavigationStyle.values) {
     testWidgets(
+      '${style.name} routes by destination and restores selection on return',
+      (tester) async {
+        const destinations = [
+          ('首页', '/', RemixIcons.home_4_fill),
+          ('日历', '/calendar', RemixIcons.calendar_fill),
+          ('资产', '/account', RemixIcons.wallet_3_fill),
+          ('理财', '/investment', RemixIcons.line_chart_fill),
+          ('统计', '/statistics', RemixIcons.pie_chart_fill),
+          ('我的', '/profile', RemixIcons.user_3_fill),
+        ];
+        final router = GoRouter(
+          initialLocation: '/profile',
+          routes: [
+            ShellRoute(
+              builder: (context, state, child) => AppShell(child: child),
+              routes: [
+                for (final (_, path, _) in destinations)
+                  GoRoute(
+                    path: path,
+                    builder: (context, state) => Text(state.uri.path),
+                  ),
+              ],
+            ),
+            GoRoute(
+              path: '/investment/archived',
+              builder: (context, state) => const Text('已归档'),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await _pumpShell(
+          tester,
+          router: router,
+          settings: AppSettings(bottomNavigationStyle: style),
+        );
+        expect(find.byIcon(RemixIcons.user_3_fill), findsOneWidget);
+        double previousX = 0;
+        for (final (label, path, selectedIcon) in destinations) {
+          final item = find.text(label);
+          final x = tester.getCenter(item).dx;
+          expect(x, greaterThan(previousX));
+          previousX = x;
+          await tester.tap(item);
+          await tester.pumpAndSettle();
+          expect(find.text(path), findsOneWidget);
+          expect(find.byIcon(selectedIcon), findsOneWidget);
+          if (path == '/investment') {
+            router.push<void>('/investment/archived');
+            await tester.pumpAndSettle();
+            expect(find.text('已归档'), findsOneWidget);
+            router.pop();
+            await tester.pumpAndSettle();
+            expect(find.text(path), findsOneWidget);
+            expect(find.byIcon(selectedIcon), findsOneWidget);
+          }
+        }
+      },
+    );
+
+    testWidgets(
       '${style.name} navigation remains labeled and routes when text is hidden',
       (tester) async {
         final semantics = tester.ensureSemantics();

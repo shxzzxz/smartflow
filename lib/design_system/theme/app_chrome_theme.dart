@@ -1,48 +1,61 @@
 import 'package:flutter/material.dart';
 
-import '../../application/shared/app_appearance_settings.dart';
-import 'app_appearance_values.dart';
+import '../token/component.dart';
+import '../token/elevation.dart';
 
-/// 导航栏与页头的完整视觉参数，由应用设置映射到主题。
+enum AppChromeStyle { classic, frostedGlass }
+
+typedef AppGlassStyle = ({
+  double blurSigma,
+  double backgroundOpacity,
+  double saturation,
+  double shadowOpacity,
+});
+
+/// 导航栏与页头使用的完整视觉参数。
 @immutable
 class AppChromeTheme extends ThemeExtension<AppChromeTheme> {
   const AppChromeTheme({
-    required this.headerStyle,
-    required this.navigationGlass,
-    required this.headerBackgroundGlass,
-    required this.headerControlGlass,
+    this.headerStyle = AppChromeStyle.frostedGlass,
+    this.navigationGlass = (
+      blurSigma: AppComponentTokens.frostedNavigationBarBlurSigma,
+      backgroundOpacity:
+          AppComponentTokens.frostedNavigationBarBackgroundOpacity,
+      saturation: AppComponentTokens.frostedNavigationBarSaturation,
+      shadowOpacity: AppComponentTokens.frostedNavigationBarShadowOpacity,
+    ),
+    this.headerBackgroundGlass = (
+      blurSigma: AppComponentTokens.frostedBackgroundBlurSigma,
+      backgroundOpacity: AppComponentTokens.frostedBackgroundTopOpacity,
+      saturation: AppComponentTokens.frostedBackgroundSaturation,
+      shadowOpacity: AppComponentTokens.frostedBackgroundShadowOpacity,
+    ),
+    this.headerControlGlass = (
+      blurSigma: AppComponentTokens.frostedSurfaceBlurSigma,
+      backgroundOpacity: AppComponentTokens.frostedSurfaceTopOpacity,
+      saturation: AppComponentTokens.frostedSurfaceSaturation,
+      shadowOpacity: AppElevation.frostedShadowOpacity,
+    ),
   });
 
-  factory AppChromeTheme.fromAppearance(AppAppearanceSettings appearance) {
-    final resolved = AppAppearanceValues.resolve(appearance);
-    return AppChromeTheme(
-      headerStyle: resolved.headerStyle,
-      navigationGlass: resolved.navigationGlass,
-      headerBackgroundGlass: resolved.headerBackgroundGlass,
-      headerControlGlass: resolved.headerControlGlass,
-    );
-  }
-
-  static final defaults = AppChromeTheme.fromAppearance(
-    const AppAppearanceSettings(),
-  );
+  static const defaults = AppChromeTheme();
 
   static AppChromeTheme of(BuildContext context) =>
       Theme.of(context).extension<AppChromeTheme>() ?? defaults;
 
-  final AppHeaderStyle headerStyle;
-  final AppGlassSettings navigationGlass;
-  final AppGlassSettings headerBackgroundGlass;
-  final AppGlassSettings headerControlGlass;
+  final AppChromeStyle headerStyle;
+  final AppGlassStyle navigationGlass;
+  final AppGlassStyle headerBackgroundGlass;
+  final AppGlassStyle headerControlGlass;
 
-  bool get usesGlassHeader => headerStyle == AppHeaderStyle.frostedGlass;
+  bool get usesGlassHeader => headerStyle == AppChromeStyle.frostedGlass;
 
   @override
   AppChromeTheme copyWith({
-    AppHeaderStyle? headerStyle,
-    AppGlassSettings? navigationGlass,
-    AppGlassSettings? headerBackgroundGlass,
-    AppGlassSettings? headerControlGlass,
+    AppChromeStyle? headerStyle,
+    AppGlassStyle? navigationGlass,
+    AppGlassStyle? headerBackgroundGlass,
+    AppGlassStyle? headerControlGlass,
   }) => AppChromeTheme(
     headerStyle: headerStyle ?? this.headerStyle,
     navigationGlass: navigationGlass ?? this.navigationGlass,
@@ -53,10 +66,7 @@ class AppChromeTheme extends ThemeExtension<AppChromeTheme> {
   @override
   AppChromeTheme lerp(covariant AppChromeTheme? other, double t) {
     if (other == null) return this;
-    AppGlassSettings glass(
-      AppGlassSettings a,
-      AppGlassSettings b,
-    ) => AppGlassSettings(
+    AppGlassStyle glass(AppGlassStyle a, AppGlassStyle b) => (
       blurSigma: a.blurSigma + (b.blurSigma - a.blurSigma) * t,
       backgroundOpacity:
           a.backgroundOpacity + (b.backgroundOpacity - a.backgroundOpacity) * t,

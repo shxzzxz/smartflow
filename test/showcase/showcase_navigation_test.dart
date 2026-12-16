@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/application/shared/app_appearance_settings.dart';
 import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
 import 'package:smartflow/feature/shared/theme/finance_theme.dart';
@@ -126,6 +127,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
   }
+
+  testWidgets('bottom navigation uses local mock destinations', (tester) async {
+    await pump(tester);
+    await open(tester, 'bottomNavigation');
+    expect(find.text('发现'), findsOneWidget);
+    expect(find.text('消息'), findsOneWidget);
+    expect(find.byIcon(RemixIcons.compass_3_fill), findsOneWidget);
+    await tester.tap(find.text('收藏'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(RemixIcons.star_fill), findsOneWidget);
+    expect(find.byIcon(RemixIcons.compass_3_line), findsOneWidget);
+    expect(find.byType(ShowcaseDetailPage), findsOneWidget);
+  });
 
   testWidgets(
     'opens every registered preview without eagerly mounting previews in the catalog',

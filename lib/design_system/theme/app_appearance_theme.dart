@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 
-import '../../application/shared/app_appearance_settings.dart';
 import '../token/appearance.dart';
+
+enum AppPageBackgroundStyle { solid, singleGlow, multiGlow }
 
 @immutable
 class AppAppearanceTheme extends ThemeExtension<AppAppearanceTheme> {
   const AppAppearanceTheme({
-    required this.gradientColor,
-    required this.gradientDepth,
-    required this.gradientRange,
-    required this.backgroundStyle,
+    this.gradientColor = const Color(AppAppearanceTokens.backgroundSeedColor),
+    this.gradientDepth = AppAppearanceTokens.gradientDepth,
+    this.gradientRange = AppAppearanceTokens.gradientRange,
+    this.backgroundStyle = AppPageBackgroundStyle.multiGlow,
   });
 
   final Color gradientColor;
   final double gradientDepth;
   final double gradientRange;
-  final AppBackgroundStyle backgroundStyle;
+  final AppPageBackgroundStyle backgroundStyle;
 
   /// 辅助光晕只随背景基色派生，不消费主题色或财务语义色。
   Color get secondaryGradientColor =>
@@ -34,7 +35,7 @@ class AppAppearanceTheme extends ThemeExtension<AppAppearanceTheme> {
     Color? gradientColor,
     double? gradientDepth,
     double? gradientRange,
-    AppBackgroundStyle? backgroundStyle,
+    AppPageBackgroundStyle? backgroundStyle,
   }) => AppAppearanceTheme(
     gradientColor: gradientColor ?? this.gradientColor,
     gradientDepth: gradientDepth ?? this.gradientDepth,

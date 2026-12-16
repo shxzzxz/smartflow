@@ -4,6 +4,7 @@ import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/colors.dart';
 
 import '../token/finance_colors.dart';
+import 'app_appearance_values.dart';
 import 'finance_theme.dart';
 
 abstract final class SmartFlowTheme {
@@ -33,13 +34,25 @@ abstract final class SmartFlowTheme {
 
   static ThemeData light({
     AppAppearanceSettings appearance = const AppAppearanceSettings(),
-  }) => _compose(AppTheme.light(appearance: appearance), appearance);
+  }) => _compose(Brightness.light, appearance);
 
   static ThemeData dark({
     AppAppearanceSettings appearance = const AppAppearanceSettings(),
-  }) => _compose(AppTheme.dark(appearance: appearance), appearance);
+  }) => _compose(Brightness.dark, appearance);
 
-  static ThemeData _compose(ThemeData base, AppAppearanceSettings appearance) {
+  static ThemeData _compose(
+    Brightness brightness,
+    AppAppearanceSettings appearance,
+  ) {
+    final resolved = AppAppearanceValues.resolve(appearance);
+    final buildTheme = brightness == Brightness.dark
+        ? AppTheme.dark
+        : AppTheme.light;
+    final base = buildTheme(
+      primaryColor: Color(resolved.primaryColor),
+      appearance: AppAppearanceValues.background(resolved),
+      chrome: AppAppearanceValues.chrome(resolved),
+    );
     final seeds = financeSeeds(appearance);
     final finance = base.brightness == Brightness.dark
         ? FinanceTheme.dark(income: seeds.income, expense: seeds.expense)

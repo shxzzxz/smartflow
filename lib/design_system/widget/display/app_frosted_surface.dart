@@ -2,8 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/application/shared/app_glass_settings.dart';
-import 'package:smartflow/design_system/theme/app_appearance_values.dart';
 import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/elevation.dart';
@@ -24,7 +22,7 @@ class AppFrostedSurface extends StatelessWidget {
   final Widget child;
   final double borderRadius;
   final AppFrostedSurfaceVariant variant;
-  final AppGlassSettings? glass;
+  final AppGlassStyle? glass;
 
   @override
   Widget build(BuildContext context) {
@@ -35,10 +33,7 @@ class AppFrostedSurface extends StatelessWidget {
     final defaults = floating
         ? AppChromeTheme.defaults.headerControlGlass
         : AppChromeTheme.defaults.headerBackgroundGlass;
-    final parameters = AppAppearanceValues.resolveGlass(
-      glass ?? defaults,
-      defaults: defaults,
-    );
+    final parameters = glass ?? defaults;
     final opacityScale =
         parameters.backgroundOpacity / defaults.backgroundOpacity;
     double opacity(double value) =>

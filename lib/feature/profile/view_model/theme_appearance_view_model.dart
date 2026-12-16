@@ -3,7 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../application/shared/app_settings_store.dart';
 import '../../../design_system/token/appearance.dart';
-import '../../../design_system/theme/app_appearance_values.dart';
+import '../../shared/theme/app_appearance_values.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/app_settings_view_model.dart';
 import '../../shared/view_model/ui_action_outcome.dart';

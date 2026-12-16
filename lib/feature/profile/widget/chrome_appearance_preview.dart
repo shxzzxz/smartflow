@@ -12,18 +12,13 @@ import 'package:smartflow/design_system/widget/layout/app_page_background.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header_background_scope.dart';
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import '../../shared/presentation/bottom_navigation_destinations.dart';
+import '../../shared/theme/app_appearance_values.dart';
 
 class NavigationAppearancePreview extends StatefulWidget {
-  const NavigationAppearancePreview({
-    required this.style,
-    required this.showLabels,
-    required this.glass,
-    super.key,
-  });
+  const NavigationAppearancePreview({required this.settings, super.key});
 
-  final BottomNavigationStyle style;
-  final bool showLabels;
-  final AppGlassSettings glass;
+  final AppSettings settings;
 
   @override
   State<NavigationAppearancePreview> createState() =>
@@ -32,19 +27,20 @@ class NavigationAppearancePreview extends StatefulWidget {
 
 class _NavigationAppearancePreviewState
     extends State<NavigationAppearancePreview> {
-  int _selected = 0;
+  String _selected = bottomNavigationDestinations.first.value;
 
   @override
   Widget build(BuildContext context) => _PreviewFrame(
-    appearance: AppChromeTheme.of(
-      context,
-    ).copyWith(navigationGlass: widget.glass),
+    appearance: AppAppearanceValues.chrome(widget.settings.appearance),
     overlayBody: true,
-    child: AppBottomNavigationBar(
-      style: widget.style,
-      showLabels: widget.showLabels,
-      selectedIndex: _selected,
-      onDestinationSelected: (index) => setState(() => _selected = index),
+    child: AppBottomNavigationBar<String>(
+      destinations: bottomNavigationDestinations,
+      style: AppAppearanceValues.navigationStyle(
+        widget.settings.bottomNavigationStyle,
+      ),
+      showLabels: widget.settings.showBottomNavLabels,
+      selected: _selected,
+      onDestinationSelected: (value) => setState(() => _selected = value),
     ),
   );
 }
@@ -64,11 +60,7 @@ class _HeaderAppearancePreviewState extends State<HeaderAppearancePreview> {
 
   @override
   Widget build(BuildContext context) => _PreviewFrame(
-    appearance: AppChromeTheme.of(context).copyWith(
-      headerStyle: widget.appearance.headerStyle,
-      headerBackgroundGlass: widget.appearance.headerBackgroundGlass,
-      headerControlGlass: widget.appearance.headerControlGlass,
-    ),
+    appearance: AppAppearanceValues.chrome(widget.appearance),
     overlayBody: false,
     child: Padding(
       padding: const EdgeInsets.only(top: AppSpacing.space24),

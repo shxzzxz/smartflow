@@ -9,7 +9,7 @@ final navigationExamples = <ShowcaseExample>[
     title: '底部导航栏',
     componentNames: 'AppBottomNavigationBar',
     keywords: ['导航', '底部', '目的地', '切换'],
-    description: '展示应用导航栏的外观与目的地选择回调。',
+    description: '点击三个模拟目的地，查看底部导航的选中状态。',
     previewBuilder: (_) => const BottomNavigationPreview(),
     previewOnPage: true,
   ),
