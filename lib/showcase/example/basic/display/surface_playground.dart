@@ -21,14 +21,6 @@ class _SurfacePlaygroundState extends State<SurfacePlayground> {
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
     previewOnPage: true,
-    onReset: () => setState(() {
-      _variant = AppSurfaceVariant.filled;
-      _radius = AppRadius.radiusXl;
-      _interactive = false;
-      _enabled = true;
-      _feedback = AppSurfacePressFeedback.tint;
-      _tapCount = 0;
-    }),
     preview: AppSurface(
       key: const ValueKey('playground-surface'),
       variant: _variant,

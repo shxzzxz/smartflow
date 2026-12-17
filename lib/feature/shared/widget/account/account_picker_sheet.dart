@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 import '../icon/business_icon.dart';
 
@@ -350,10 +350,11 @@ class _AccountPickerToolbarButton extends StatelessWidget {
       constraints: const BoxConstraints(
         minHeight: AppComponentTokens.controlMinHeight,
       ),
-      child: AppInlineActionButton(
-        icon: icon,
+      child: SfButton(
         label: label,
         onPressed: onPressed,
+        leading: Icon(icon),
+        style: SfButtonDefaults.inline,
       ),
     );
   }

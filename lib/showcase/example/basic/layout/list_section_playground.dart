@@ -17,11 +17,6 @@ class _ListPlaygroundState extends State<ListPlayground> {
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
     previewOnPage: true,
-    onReset: () => setState(() {
-      _header = true;
-      _action = false;
-      _actions = 0;
-    }),
     preview: AppListSection(
       header: _header
           ? AppSectionHeader(

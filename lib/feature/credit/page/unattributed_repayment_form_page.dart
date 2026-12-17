@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_field.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 import 'package:smartflow/feature/shared/widget/account/account_picker_sheet.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
@@ -158,7 +158,7 @@ class _UnattributedRepaymentFormPageState
             ],
           ),
           const SizedBox(height: AppSpacing.space24),
-          AppSubmitButton(
+          SfButton(
             label: '保存',
             loading: state.submitting,
             onPressed: () => _submit(provider, state),

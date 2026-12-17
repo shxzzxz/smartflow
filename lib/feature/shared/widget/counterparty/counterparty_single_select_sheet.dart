@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/motion.dart';
@@ -123,13 +124,14 @@ class _CounterpartySingleSelectSheetState
                         style: context.appTextStyles.subsectionTitle,
                       ),
                     ),
-                    TextButton(
+                    SfButton(
                       onPressed: _creating
                           ? null
                           : () => Navigator.of(
                               context,
                             ).pop(const CounterpartySelection(null)),
-                      child: const Text('不设置'),
+                      label: '不设置',
+                      style: const SfButtonStyle.borderless(),
                     ),
                   ],
                 ),

@@ -4,10 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../application/ledger/ledger_command_api.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_field.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/feature/shared/widget/account/account_picker_sheet.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -146,7 +146,7 @@ class _InstallmentRepaymentFormPageState
           const CreditRepaymentSubmitHint(
             text: '本期计划本金保持不变，截至还款日已产生利息默认结清；计划只保留之后按剩余本金产生的利息尾段，并重算后续期供。',
           ),
-          AppSubmitButton(
+          SfButton(
             label: '提交并重算',
             loading: state.submitting,
             onPressed: () => _submit(provider, state),

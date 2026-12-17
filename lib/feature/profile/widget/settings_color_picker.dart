@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:remixicon/remixicon.dart';
@@ -113,7 +114,11 @@ class _SettingsColorPickerState extends State<_SettingsColorPicker> {
                         style: textStyles.sectionTitleStrong,
                       ),
                     ),
-                    TextButton(onPressed: _finish, child: const Text('完成')),
+                    SfButton(
+                      onPressed: _finish,
+                      label: '完成',
+                      style: const SfButtonStyle.borderless(),
+                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.space12),

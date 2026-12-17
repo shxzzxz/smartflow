@@ -8,14 +8,12 @@ import '../../../core/money/money_formatter.dart';
 import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
-import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
-import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import '../../../domain/orchestration/entity/amortization_period.dart';
 import '../../../domain/orchestration/entity/amortization_plan.dart';
@@ -74,14 +72,17 @@ class AmortizationDetailPage extends ConsumerWidget {
             title: const Text('删除摊销计划'),
             content: const Text('将删除该计划及全部关联账务交易，且无法恢复。'),
             actions: [
-              TextButton(
+              SfButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('取消'),
+                label: '取消',
+                style: const SfButtonStyle.borderless(),
               ),
-              AppSubmitButton(
+              SfButton(
                 label: '删除',
-                tone: AppActionTone.danger,
                 onPressed: () => Navigator.of(context).pop(true),
+                style: const SfButtonStyle.primary(
+                  colors: SfButtonDefaults.danger,
+                ),
               ),
             ],
           ),
@@ -132,29 +133,30 @@ class _Body extends ConsumerWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: AppInlineActionButton(
-                    icon: RemixIcons.settings_3_line,
+                  child: SfButton(
                     label: '配置编辑',
                     onPressed: () =>
                         context.push('/amortizations/${plan.id}/configuration'),
+                    leading: const Icon(RemixIcons.settings_3_line),
+                    style: SfButtonDefaults.inline,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.space6),
                 Expanded(
-                  child: AppInlineActionButton(
-                    icon: RemixIcons.refund_2_line,
+                  child: SfButton(
                     label: '摊销退款',
                     onPressed: canCreateRefund
                         ? () => context.push(
                             '/transaction/${plan.initialTransactionId}/refund',
                           )
                         : null,
+                    leading: const Icon(RemixIcons.refund_2_line),
+                    style: SfButtonDefaults.inline,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.space6),
                 Expanded(
-                  child: AppInlineActionButton(
-                    icon: RemixIcons.stop_circle_line,
+                  child: SfButton(
                     label: '摊销终止',
                     onPressed: canTerminate
                         ? () => context.push(
@@ -162,6 +164,8 @@ class _Body extends ConsumerWidget {
                             '/amortization-terminate',
                           )
                         : null,
+                    leading: const Icon(RemixIcons.stop_circle_line),
+                    style: SfButtonDefaults.inline,
                   ),
                 ),
               ],
@@ -286,7 +290,7 @@ class _ActivityEntry extends ConsumerWidget {
         primaryAction: AppSwipeActionItem(
           label: '删除退款',
           icon: RemixIcons.delete_bin_6_line,
-          tone: AppActionTone.danger,
+          tone: SfActionTone.danger,
           onTriggered: () => _confirmDeleteRefund(context, ref),
         ),
         child: row,
@@ -296,7 +300,7 @@ class _ActivityEntry extends ConsumerWidget {
         primaryAction: AppSwipeActionItem(
           label: '删除摊销终止',
           icon: RemixIcons.delete_bin_6_line,
-          tone: AppActionTone.danger,
+          tone: SfActionTone.danger,
           onTriggered: () => _confirmDeleteTermination(context, ref),
         ),
         child: row,
@@ -312,14 +316,17 @@ class _ActivityEntry extends ConsumerWidget {
             title: const Text('删除摊销退款'),
             content: const Text('删除后将移除这笔退款，并按剩余净额重新计算全部摊销期次。'),
             actions: [
-              TextButton(
+              SfButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('取消'),
+                label: '取消',
+                style: const SfButtonStyle.borderless(),
               ),
-              AppSubmitButton(
+              SfButton(
                 label: '删除',
-                tone: AppActionTone.danger,
                 onPressed: () => Navigator.of(context).pop(true),
+                style: const SfButtonStyle.primary(
+                  colors: SfButtonDefaults.danger,
+                ),
               ),
             ],
           ),
@@ -349,14 +356,17 @@ class _ActivityEntry extends ConsumerWidget {
             title: const Text('删除摊销终止'),
             content: const Text('删除后将移除终止确认和终止退还交易，恢复并补齐摊销期次。'),
             actions: [
-              TextButton(
+              SfButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('取消'),
+                label: '取消',
+                style: const SfButtonStyle.borderless(),
               ),
-              AppSubmitButton(
+              SfButton(
                 label: '删除',
-                tone: AppActionTone.danger,
                 onPressed: () => Navigator.of(context).pop(true),
+                style: const SfButtonStyle.primary(
+                  colors: SfButtonDefaults.danger,
+                ),
               ),
             ],
           ),

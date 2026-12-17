@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../application/shared/app_appearance_settings.dart';
-import '../../../feature/shared/theme/smart_flow_theme.dart';
+import '../../shared/theme/smart_flow_theme.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/appearance.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
@@ -77,9 +78,10 @@ class _ThemeAppearancePageState extends ConsumerState<ThemeAppearancePage> {
                         child: AppEmptyState(
                           title: '无法加载主题外观',
                           message: '请稍后重试',
-                          action: TextButton(
+                          action: SfButton(
                             onPressed: notifier.retry,
-                            child: const Text('重试'),
+                            label: '重试',
+                            style: const SfButtonStyle.borderless(),
                           ),
                         ),
                       ),
@@ -167,13 +169,15 @@ class _ThemeAppearancePageState extends ConsumerState<ThemeAppearancePage> {
         builder: (context) => AlertDialog(
           title: const Text('放弃未保存的修改？'),
           actions: [
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('继续编辑'),
+              label: '继续编辑',
+              style: const SfButtonStyle.borderless(),
             ),
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('放弃修改'),
+              label: '放弃修改',
+              style: const SfButtonStyle.borderless(),
             ),
           ],
         ),

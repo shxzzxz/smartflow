@@ -1,50 +1,68 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/showcase/catalog/showcase_example.dart';
-import 'package:smartflow/showcase/example/basic/action/button_playground.dart';
-import 'package:smartflow/showcase/example/basic/action/buttons_preview.dart';
-import 'package:smartflow/showcase/example/basic/action/inline_action_button_preview.dart';
-import 'package:smartflow/showcase/example/basic/action/submit_button_preview.dart';
-import 'package:smartflow/showcase/example/basic/action/swipe_action_preview.dart';
+import 'button_playground.dart';
+import 'buttons_preview.dart';
 
 final actionsExamples = <ShowcaseExample>[
-  ShowcaseExample(
-    id: 'buttons',
-    category: '按钮与操作',
-    title: '按钮',
-    componentNames: 'FilledButton / OutlinedButton / TextButton / IconButton',
-    keywords: ['按钮', '主要', '次要', '禁用'],
-    description: '切换填充、描边、文字和图标按钮，检查禁用与长文案。',
-    previewBuilder: (_) => const ButtonsPreview(),
-    playgroundBuilder: (_) => const ButtonPlayground(kind: 'buttons'),
-  ),
-  ShowcaseExample(
-    id: 'inlineActionButton',
-    category: '按钮与操作',
-    title: '行内操作按钮',
-    componentNames: 'AppInlineActionButton',
-    keywords: ['按钮', '行内', '图标', '详情', '紧凑'],
-    description: '在紧凑操作区组合图标与文字。',
-    previewBuilder: (_) => const InlineActionButtonPreview(),
-    playgroundBuilder: (_) =>
-        const ButtonPlayground(kind: 'inlineActionButton'),
-  ),
-  ShowcaseExample(
-    id: 'submitButton',
-    category: '按钮与操作',
-    title: '提交按钮',
-    componentNames: 'AppSubmitButton',
-    keywords: ['按钮', '提交', '加载', '禁用'],
-    description: '展示提交、危险操作、加载和禁用状态。',
-    previewBuilder: (_) => const SubmitButtonPreview(),
-    playgroundBuilder: (_) => const ButtonPlayground(kind: 'submitButton'),
-  ),
-  ShowcaseExample(
-    id: 'swipeAction',
-    category: '按钮与操作',
-    title: '滑动操作',
-    componentNames: 'AppSwipeAction / AppSwipeActionItem',
-    keywords: ['滑动', '快捷操作'],
-    description: '向右滑动，比较单操作和双操作的触发距离，回拖可切换或取消。',
-    previewBuilder: (_) => const SwipeActionPreview(),
-    previewOnPage: true,
-  ),
+  for (final (family, id, title, name, keywords) in const [
+    (
+      SfButtonFamily.button,
+      'buttons',
+      '按钮',
+      'SfButton',
+      [
+        '提交按钮',
+        '行内操作按钮',
+        '加载',
+        '填充',
+        '描边',
+        '文字',
+        '柔和',
+        '主要按钮',
+        '次要按钮',
+        '透明按钮',
+        '无边框',
+        '带描述',
+        '玻璃',
+        '磨砂',
+        '危险',
+        'FilledButton',
+        'TextButton',
+        'OutlinedButton',
+      ],
+    ),
+    (
+      SfButtonFamily.icon,
+      'iconButton',
+      '图标按钮',
+      'SfIconButton',
+      ['快捷操作', '选中', '工具栏'],
+    ),
+    (
+      SfButtonFamily.floating,
+      'floatingActionButton',
+      '悬浮按钮',
+      'SfFloatingActionButton',
+      ['展开', 'FAB', '悬浮操作'],
+    ),
+    (
+      SfButtonFamily.segmented,
+      'segmentedControl',
+      '分段按钮',
+      'SfSegmentedButton / SfSegment',
+      ['分段控件', '滑动', '单选', '筛选', '切换'],
+    ),
+  ])
+    ShowcaseExample(
+      id: id,
+      category: '按钮与操作',
+      title: title,
+      componentNames: name,
+      keywords: keywords,
+      description: '调整$title的外观、材质、动效与交互状态。',
+      previewBuilder: (_) => ButtonsPreview(family: family),
+      previewHasHeadings: true,
+      previewOnPage: true,
+      playgroundBuilder: (_) => ButtonPlayground(family: family),
+    ),
 ];

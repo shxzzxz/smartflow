@@ -24,12 +24,6 @@ class _MoneyTextPlaygroundState extends State<MoneyTextPlayground> {
 
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
-    onReset: () => setState(() {
-      _money = _income;
-      _semantic = MoneySemantic.income;
-      _showSign = true;
-      _showCurrency = true;
-    }),
     preview: MoneyText(
       key: const ValueKey('playground-money'),
       money: _money,

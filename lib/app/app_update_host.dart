@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -135,13 +136,14 @@ class _AppUpdateDialog extends StatelessWidget {
         ),
         actions: [
           if (!update.required)
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('稍后'),
+              label: '稍后',
+              style: const SfButtonStyle.borderless(),
             ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('立即更新'),
+            label: '立即更新',
           ),
         ],
       ),

@@ -5,15 +5,14 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/credit/credit_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
-import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
-import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import '../../../shared/account_profile/account_profile_kind.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
@@ -170,13 +169,15 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
           title: const Text('归档账户？'),
           content: const Text('归档后账户将不再用于新交易，历史数据会保留且可以恢复。'),
           actions: [
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('取消'),
+              label: '取消',
+              style: const SfButtonStyle.borderless(),
             ),
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('归档'),
+              label: '归档',
+              style: const SfButtonStyle.borderless(),
             ),
           ],
         );
@@ -203,21 +204,21 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
-        final danger =
-            Theme.of(dialogContext).extension<AppThemeExtension>()?.danger ??
-            Theme.of(dialogContext).colorScheme.error;
         return AlertDialog(
           title: const Text('永久删除账户？'),
           content: const Text('账户仅在没有任何业务数据时才能删除。永久删除后无法恢复。'),
           actions: [
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('取消'),
+              label: '取消',
+              style: const SfButtonStyle.borderless(),
             ),
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              style: TextButton.styleFrom(foregroundColor: danger),
-              child: const Text('永久删除'),
+              label: '永久删除',
+              style: const SfButtonStyle.borderless(
+                colors: SfButtonDefaults.danger,
+              ),
             ),
           ],
         );
@@ -495,8 +496,10 @@ class _AccountActionBar extends StatelessWidget {
     return _ActionRow(
       children: [
         for (final action in actions)
-          AppInlineActionButton(
-            icon: switch (action.iconKey) {
+          SfButton(
+            label: action.label,
+            onPressed: () => context.push(action.route),
+            leading: Icon(switch (action.iconKey) {
               'logout-box-r-line' => RemixIcons.logout_box_r_line,
               'refund-income' => RemixIcons.refund_2_line,
               'money-cny-circle-line' => RemixIcons.money_cny_circle_line,
@@ -506,9 +509,8 @@ class _AccountActionBar extends StatelessWidget {
               'transfer' => RemixIcons.arrow_left_right_line,
               'calendar-schedule-line' => RemixIcons.calendar_schedule_line,
               _ => RemixIcons.wallet_line,
-            },
-            label: action.label,
-            onPressed: () => context.push(action.route),
+            }),
+            style: SfButtonDefaults.inline,
           ),
       ],
     );

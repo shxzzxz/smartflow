@@ -5,6 +5,7 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/investment/investment_query_api.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
@@ -76,11 +77,12 @@ class _InvestmentPlatformsPageState
                           : '新建交易平台后，可添加币种账户和登记持仓。',
                       action: widget.archived
                           ? null
-                          : TextButton.icon(
+                          : SfButton(
                               onPressed: () =>
                                   context.push('/investment/platform/new'),
-                              icon: const Icon(RemixIcons.add_line),
-                              label: const Text('新建交易平台'),
+                              label: '新建交易平台',
+                              leading: const Icon(RemixIcons.add_line),
+                              style: const SfButtonStyle.borderless(),
                             ),
                     )
                   : ListView(
@@ -168,13 +170,15 @@ class _InvestmentPlatformsPageState
               title: const Text('归档交易平台'),
               content: const Text('归档后平台及其币种账户将隐藏，之后可在归档交易平台中恢复。'),
               actions: [
-                TextButton(
+                SfButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('取消'),
+                  label: '取消',
+                  style: const SfButtonStyle.borderless(),
                 ),
-                TextButton(
+                SfButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('归档'),
+                  label: '归档',
+                  style: const SfButtonStyle.borderless(),
                 ),
               ],
             ),

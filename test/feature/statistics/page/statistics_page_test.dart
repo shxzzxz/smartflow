@@ -10,11 +10,11 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/typography.dart';
 import 'package:smartflow/design_system/widget/picker/app_date_picker_panel.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import 'package:smartflow/feature/shared/provider/current_date_time_provider.dart';
 import 'package:smartflow/feature/statistics/page/statistics_page.dart';
@@ -47,11 +47,10 @@ void main() {
     expect(find.text('本期概览'), findsNothing);
     expect(find.byType(AppPageHeader), findsOneWidget);
     expect(find.byType(StatisticsPeriodView), findsOneWidget);
-    final viewSwitcher = tester
-        .widget<AppSlidingSegmentedControl<StatisticsViewType>>(
-          find.byKey(const ValueKey('statistics-view-switcher')),
-        );
-    expect(viewSwitcher.variant, AppSegmentedControlVariant.adaptiveHeader);
+    final viewSwitcher = tester.widget<SfSegmentedButton<StatisticsViewType>>(
+      find.byKey(const ValueKey('statistics-view-switcher')),
+    );
+    expect(viewSwitcher.overflow, SfSegmentOverflow.menu);
     final viewLabels = tester
         .getRect(find.text('期间分析'))
         .expandToInclude(tester.getRect(find.text('当前状态')));
@@ -450,7 +449,7 @@ void main() {
     expect(find.byType(StatisticsStateView), findsOneWidget);
     expect(
       tester
-          .widget<AppSlidingSegmentedControl<StatisticsViewType>>(
+          .widget<SfSegmentedButton<StatisticsViewType>>(
             find.byKey(const ValueKey('statistics-view-switcher')),
           )
           .selected,
@@ -553,9 +552,9 @@ void main() {
     );
     expect(
       tester
-          .widget<
-            AppSlidingSegmentedControl<StatisticsInstallmentCompositionMetric>
-          >(metricControl)
+          .widget<SfSegmentedButton<StatisticsInstallmentCompositionMetric>>(
+            metricControl,
+          )
           .selected,
       StatisticsInstallmentCompositionMetric.principal,
     );
@@ -563,9 +562,9 @@ void main() {
     await tester.pump();
     expect(
       tester
-          .widget<
-            AppSlidingSegmentedControl<StatisticsInstallmentCompositionMetric>
-          >(metricControl)
+          .widget<SfSegmentedButton<StatisticsInstallmentCompositionMetric>>(
+            metricControl,
+          )
           .selected,
       StatisticsInstallmentCompositionMetric.total,
     );
@@ -586,9 +585,9 @@ void main() {
     expect(find.text('信用卡 · 分期卡'), findsOneWidget);
     expect(
       tester
-          .widget<
-            AppSlidingSegmentedControl<StatisticsInstallmentCashflowHorizon>
-          >(horizonControl)
+          .widget<SfSegmentedButton<StatisticsInstallmentCashflowHorizon>>(
+            horizonControl,
+          )
           .selected,
       StatisticsInstallmentCashflowHorizon.sixMonths,
     );
@@ -596,9 +595,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<
-            AppSlidingSegmentedControl<StatisticsInstallmentCashflowHorizon>
-          >(horizonControl)
+          .widget<SfSegmentedButton<StatisticsInstallmentCashflowHorizon>>(
+            horizonControl,
+          )
           .selected,
       StatisticsInstallmentCashflowHorizon.oneYear,
     );
@@ -606,9 +605,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<
-            AppSlidingSegmentedControl<StatisticsInstallmentCashflowHorizon>
-          >(horizonControl)
+          .widget<SfSegmentedButton<StatisticsInstallmentCashflowHorizon>>(
+            horizonControl,
+          )
           .selected,
       StatisticsInstallmentCashflowHorizon.all,
     );
@@ -1506,7 +1505,10 @@ Future<void> _openSalaryCategoryDetail(WidgetTester tester) async {
     of: find.byKey(const ValueKey('statistics-category-kind')),
     matching: find.text('收入'),
   );
-  await tester.ensureVisible(incomeSegment);
+  // 底部导航覆盖滚动区末端，居中后等待重新布局再点击。
+  await Scrollable.ensureVisible(tester.element(incomeSegment), alignment: .5);
+  await tester.pumpAndSettle();
+  expect(incomeSegment.hitTestable(), findsOneWidget);
   await tester.tap(incomeSegment);
   await tester.pumpAndSettle();
 

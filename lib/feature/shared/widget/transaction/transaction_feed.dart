@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 
@@ -194,9 +195,10 @@ class _TransactionFeedSliver extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(errorMessage, textAlign: TextAlign.center),
-                    TextButton(
+                    SfButton(
                       onPressed: onRetryLoadMore,
-                      child: const Text('重试'),
+                      label: '重试',
+                      style: const SfButtonStyle.borderless(),
                     ),
                   ],
                 ),

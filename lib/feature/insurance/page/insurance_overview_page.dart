@@ -5,6 +5,7 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
@@ -48,10 +49,11 @@ class InsuranceOverviewPage extends ConsumerWidget {
               child: overview.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, stackTrace) => Center(
-                  child: TextButton(
+                  child: SfButton(
                     onPressed: () =>
                         ref.invalidate(insuranceOverviewViewModelProvider),
-                    child: const Text('加载失败，点击重试'),
+                    label: '加载失败，点击重试',
+                    style: const SfButtonStyle.borderless(),
                   ),
                 ),
                 data: (state) => ListView(
@@ -101,9 +103,10 @@ class InsuranceOverviewPage extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.space20),
                     AppSectionHeader(
                       title: '家庭成员保障',
-                      trailing: TextButton(
+                      trailing: SfButton(
                         onPressed: () => context.push('/insurance/members'),
-                        child: const Text('查看详情'),
+                        label: '查看详情',
+                        style: const SfButtonStyle.borderless(),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.space8),
@@ -115,11 +118,11 @@ class InsuranceOverviewPage extends ConsumerWidget {
                           message: '先添加成员，再为家人记录商业保险和社保信息。',
                           icon: const Icon(RemixIcons.user_heart_line),
                           layout: AppEmptyStateLayout.inline,
-                          action: FilledButton.icon(
+                          action: SfButton(
                             onPressed: () =>
                                 context.push('/insurance/members/new'),
-                            icon: const Icon(RemixIcons.add_line),
-                            label: const Text('添加成员'),
+                            label: '添加成员',
+                            leading: const Icon(RemixIcons.add_line),
                           ),
                         ),
                       )
@@ -146,7 +149,7 @@ class InsuranceOverviewPage extends ConsumerWidget {
             AppSpacing.space16,
             AppSpacing.space12,
           ),
-          child: FilledButton.icon(
+          child: SfButton(
             onPressed: value == null
                 ? null
                 : () => context.push(
@@ -154,11 +157,12 @@ class InsuranceOverviewPage extends ConsumerWidget {
                         ? '/insurance/commercial/new'
                         : '/insurance/members/new',
                   ),
-            icon: const Icon(RemixIcons.add_line),
-            label: Text(hasMembers ? '添加保单' : '添加成员'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(
-                AppComponentTokens.controlMinHeight,
+            label: hasMembers ? '添加保单' : '添加成员',
+            leading: const Icon(RemixIcons.add_line),
+            style: const SfButtonStyle.primary(
+              constraints: BoxConstraints(
+                minWidth: double.infinity,
+                minHeight: AppComponentTokens.controlMinHeight,
               ),
             ),
           ),

@@ -23,14 +23,6 @@ class _SectionCardPlaygroundState extends State<SectionCardPlayground> {
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
     previewOnPage: true,
-    onReset: () => setState(() {
-      _variant = AppSurfaceVariant.filled;
-      _emphasis = AppSectionEmphasis.secondary;
-      _longTitle = false;
-      _subtitle = true;
-      _action = true;
-      _tapCount = 0;
-    }),
     preview: AppSectionCard(
       key: const ValueKey('playground-section'),
       title: _longTitle ? '较长的分组标题与操作按实际可用宽度排列' : '分组标题',

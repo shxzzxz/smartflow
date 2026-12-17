@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/radius.dart';
@@ -47,17 +48,16 @@ class TagSearchField extends StatelessWidget {
               size: 20,
               color: colors.onSurfaceVariant,
             ),
-            suffixIcon:
-                value.text.isEmpty
-                    ? null
-                    : IconButton(
-                      onPressed: () {
-                        controller.clear();
-                        onChanged('');
-                      },
-                      icon: const Icon(RemixIcons.close_circle_line),
-                      tooltip: '清除搜索',
-                    ),
+            suffixIcon: value.text.isEmpty
+                ? null
+                : SfIconButton(
+                    onPressed: () {
+                      controller.clear();
+                      onChanged('');
+                    },
+                    icon: const Icon(RemixIcons.close_circle_line),
+                    tooltip: '清除搜索',
+                  ),
             isDense: true,
             filled: true,
             fillColor: colors.surfaceContainerLowest,

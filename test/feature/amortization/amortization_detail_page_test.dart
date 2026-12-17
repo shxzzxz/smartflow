@@ -12,8 +12,8 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/application/orchestration/amortization/command/amortization_command.dart';
 import 'package:smartflow/application/orchestration/amortization/command/amortization_plan_app_service.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/domain/orchestration/entity/amortization_plan.dart';
 import 'package:smartflow/domain/orchestration/entity/amortization_refund.dart';
@@ -66,11 +66,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final refund = tester.widget<AppInlineActionButton>(
-      find.widgetWithText(AppInlineActionButton, '摊销退款'),
+    final refund = tester.widget<SfButton>(
+      find.widgetWithText(SfButton, '摊销退款'),
     );
-    final termination = tester.widget<AppInlineActionButton>(
-      find.widgetWithText(AppInlineActionButton, '摊销终止'),
+    final termination = tester.widget<SfButton>(
+      find.widgetWithText(SfButton, '摊销终止'),
     );
     expect(refund.onPressed, isNull);
     expect(termination.onPressed, isNull);
@@ -89,11 +89,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final refund = tester.widget<AppInlineActionButton>(
-      find.widgetWithText(AppInlineActionButton, '摊销退款'),
+    final refund = tester.widget<SfButton>(
+      find.widgetWithText(SfButton, '摊销退款'),
     );
-    final termination = tester.widget<AppInlineActionButton>(
-      find.widgetWithText(AppInlineActionButton, '摊销终止'),
+    final termination = tester.widget<SfButton>(
+      find.widgetWithText(SfButton, '摊销终止'),
     );
     expect(completed.status, AmortizationStatus.completed);
     expect(refund.onPressed, isNotNull);

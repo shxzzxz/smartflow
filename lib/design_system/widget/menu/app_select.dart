@@ -7,11 +7,17 @@ import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 
 class AppSelectOption<T> {
-  const AppSelectOption({required this.value, required this.label, this.icon});
+  const AppSelectOption({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.enabled = true,
+  });
 
   final T value;
   final String label;
   final IconData? icon;
+  final bool enabled;
 }
 
 typedef AppSelectTriggerBuilder<T> =
@@ -64,6 +70,7 @@ class _AppSelectMenuState<T> extends State<AppSelectMenu<T>> {
     return [
       for (final option in widget.options)
         PopupMenuItem<T>(
+          enabled: option.enabled,
           value: option.value,
           onTap: option.value == null
               ? () {

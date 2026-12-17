@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
@@ -13,7 +14,6 @@ import 'package:smartflow/design_system/widget/navigation/app_header_tabs.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header_background_scope.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 
 /// 使用真实页头组件展示返回、切换、月份、悬浮 Tab 与文字操作。
@@ -196,12 +196,13 @@ class _PageHeaderPreviewsState extends State<PageHeaderPreviews> {
               ),
             ],
           ),
-          titleContent: AppSlidingSegmentedControl<int>(
-            variant: AppSegmentedControlVariant.adaptiveHeader,
+          titleContent: SfSegmentedButton<int>(
+            header: true,
+            overflow: SfSegmentOverflow.menu,
             segments: const [
-              AppSegment(value: 0, label: '全部'),
-              AppSegment(value: 1, label: '资产'),
-              AppSegment(value: 2, label: '负债'),
+              SfSegment(value: 0, label: '全部'),
+              SfSegment(value: 1, label: '资产'),
+              SfSegment(value: 2, label: '负债'),
             ],
             selected: _accountFilter,
             onChanged: (value) => setState(() => _accountFilter = value),
@@ -229,11 +230,11 @@ class _PageHeaderPreviewsState extends State<PageHeaderPreviews> {
           children: [
             AppPageHeader.custom(
               onBack: () => _message('返回'),
-              titleContent: AppSlidingSegmentedControl<int>(
-                variant: AppSegmentedControlVariant.header,
+              titleContent: SfSegmentedButton<int>(
+                header: true,
                 segments: const [
-                  AppSegment(value: 0, label: '支出'),
-                  AppSegment(value: 1, label: '收入'),
+                  SfSegment(value: 0, label: '支出'),
+                  SfSegment(value: 1, label: '收入'),
                 ],
                 selected: _tab,
                 onChanged: (tab) => setState(() => _tab = tab),

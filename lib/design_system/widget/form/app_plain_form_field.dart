@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:remixicon/remixicon.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/form.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/form/app_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 
 class AppPlainTextFormRow extends FormField<String> {
   AppPlainTextFormRow({
@@ -385,7 +385,7 @@ class AppPlainSegmentedFormRow<T> extends StatelessWidget {
 
   final String label;
   final T value;
-  final List<AppSegment<T>> segments;
+  final List<SfSegment<T>> segments;
   final ValueChanged<T>? onChanged;
   final String? supportingText;
   final FormFieldValidator<T>? validator;
@@ -419,11 +419,13 @@ class AppPlainSegmentedFormRow<T> extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: AppSlidingSegmentedControl<T>(
+              child: SfSegmentedButton<T>(
                 segments: segments,
                 selected: fieldValue ?? value,
                 onChanged: interactive ? fieldChanged : null,
-                textStyle: context.appTextStyles.formValue,
+                style: SfButtonStyle(
+                  labelStyle: context.appTextStyles.formValue,
+                ),
               ),
             ),
           ),

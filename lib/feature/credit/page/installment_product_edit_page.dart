@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/installment_product_view_model.dart';
 import '../widget/installment_terms_editor.dart';
@@ -84,7 +84,7 @@ class _InstallmentProductEditPageState
                           currency: state.currency,
                         ),
                         const SizedBox(height: AppSpacing.space16),
-                        AppSubmitButton(
+                        SfButton(
                           label: '保存产品',
                           loading: state.saving,
                           onPressed: () async {

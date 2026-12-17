@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/money.dart';
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
 import 'package:smartflow/feature/shared/widget/analytics/analytics_amount_column.dart';
 import 'package:smartflow/design_system/widget/chart/app_chart_empty_state.dart';
@@ -131,24 +131,21 @@ class _BreakdownAnalysisCard extends StatelessWidget {
       spacing: AppSpacing.space6,
       runSpacing: AppSpacing.space6,
       children: [
-        AppSlidingSegmentedControl<StatisticsCategoryKind>(
+        SfSegmentedButton<StatisticsCategoryKind>(
           key: kindControlKey,
           segments: const [
-            AppSegment(value: StatisticsCategoryKind.expense, label: '支出'),
-            AppSegment(value: StatisticsCategoryKind.income, label: '收入'),
+            SfSegment(value: StatisticsCategoryKind.expense, label: '支出'),
+            SfSegment(value: StatisticsCategoryKind.income, label: '收入'),
           ],
           selected: categoryKind,
           onChanged: onCategoryKindChanged,
         ),
         if (categoryLevel != null && onCategoryLevelChanged != null)
-          AppSlidingSegmentedControl<StatisticsCategoryLevel>(
+          SfSegmentedButton<StatisticsCategoryLevel>(
             key: const ValueKey('statistics-category-level'),
             segments: const [
-              AppSegment(value: StatisticsCategoryLevel.primary, label: '主分类'),
-              AppSegment(
-                value: StatisticsCategoryLevel.secondary,
-                label: '子分类',
-              ),
+              SfSegment(value: StatisticsCategoryLevel.primary, label: '主分类'),
+              SfSegment(value: StatisticsCategoryLevel.secondary, label: '子分类'),
             ],
             selected: categoryLevel!,
             onChanged: onCategoryLevelChanged!,

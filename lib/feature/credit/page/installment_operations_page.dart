@@ -8,6 +8,7 @@ import '../../../application/credit/credit_query_api.dart';
 import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
@@ -56,11 +57,12 @@ class _InstallmentOperationsPage extends ConsumerWidget {
                       ? const Center(child: Text('分期不存在'))
                       : _body(context, ref, value),
                 AsyncError() => Center(
-                  child: TextButton(
+                  child: SfButton(
                     onPressed: () => ref.invalidate(
                       installmentOperationsViewModelProvider(contractId),
                     ),
-                    child: const Text('加载失败，点击重试'),
+                    label: '加载失败，点击重试',
+                    style: const SfButtonStyle.borderless(),
                   ),
                 ),
                 _ => const Center(child: CircularProgressIndicator()),
@@ -108,7 +110,7 @@ class _InstallmentOperationsPage extends ConsumerWidget {
                     '${referenceRateTypeLabel(configuration.rule.referenceRateType)} · ${configuration.rule.spreadBp} BP · 每 ${configuration.rule.cycleMonths} 个月\n'
                     '首次重定价日 ${formatDateLabel(configuration.rule.firstResetDate)}，首次生效 ${formatDateLabel(configuration.rule.firstEffectiveDate)}',
                   ),
-                  trailing: IconButton(
+                  trailing: SfIconButton(
                     tooltip: '删除重定价配置',
                     icon: const Icon(RemixIcons.delete_bin_line),
                     onPressed: state.busy
@@ -151,7 +153,7 @@ class _InstallmentOperationsPage extends ConsumerWidget {
                     '${_stageLabel(installment, record.stageId)} · ${formatDateLabel(record.change.effectiveDate)} 起 · ${repricingRateLabel(record.change)}',
                   ),
                   subtitle: Text(repricingBasisLabel(record.change)),
-                  trailing: IconButton(
+                  trailing: SfIconButton(
                     tooltip: '删除重定价',
                     icon: const Icon(RemixIcons.delete_bin_line),
                     onPressed: state.busy
@@ -210,7 +212,7 @@ class _InstallmentOperationsPage extends ConsumerWidget {
                           _OperationKind.adjustment,
                           adjustment: record,
                         ),
-                  trailing: IconButton(
+                  trailing: SfIconButton(
                     tooltip: '删除利息调整',
                     icon: const Icon(RemixIcons.delete_bin_line),
                     onPressed: state.busy
@@ -247,10 +249,11 @@ class _InstallmentOperationsPage extends ConsumerWidget {
     required VoidCallback? onPressed,
   }) => SizedBox(
     width: double.infinity,
-    child: OutlinedButton.icon(
+    child: SfButton(
       onPressed: onPressed,
-      icon: const Icon(RemixIcons.add_line),
-      label: Text(label),
+      label: label,
+      leading: const Icon(RemixIcons.add_line),
+      style: const SfButtonStyle.outlined(),
     ),
   );
 
@@ -286,13 +289,15 @@ class _InstallmentOperationsPage extends ConsumerWidget {
         title: Text(title),
         content: Text(message),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -556,13 +561,14 @@ class _OperationDialogState extends State<_OperationDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        SfButton(
           onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          label: '取消',
+          style: const SfButtonStyle.borderless(),
         ),
-        FilledButton(
+        SfButton(
           onPressed: _submitting ? null : _submit,
-          child: Text(_submitting ? '保存中…' : '保存'),
+          label: _submitting ? '保存中…' : '保存',
         ),
       ],
     );

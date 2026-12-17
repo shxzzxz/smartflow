@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
@@ -52,10 +53,11 @@ class CategoryGridPicker extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton.icon(
+              SfButton(
                 onPressed: onAddRoot,
-                icon: const Icon(Icons.add),
-                label: const Text('新增'),
+                label: '新增',
+                leading: const Icon(Icons.add),
+                style: const SfButtonStyle.borderless(),
               ),
             ],
           ),

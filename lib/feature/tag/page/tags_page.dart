@@ -8,6 +8,7 @@ import '../../../app/provider.dart';
 import '../../../application/ledger/ledger_command_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
@@ -162,11 +163,12 @@ class _TagsPageState extends ConsumerState<TagsPage> {
             child: Row(
               children: [
                 Expanded(child: Text('已选 ${_selectedTagIds.length} 个标签')),
-                TextButton(
+                SfButton(
                   onPressed: filteredTags.isEmpty || _batchProcessing
                       ? null
                       : () => _toggleAll(filteredTags),
-                  child: Text(_allSelected(filteredTags) ? '取消全选结果' : '全选结果'),
+                  label: _allSelected(filteredTags) ? '取消全选结果' : '全选结果',
+                  style: const SfButtonStyle.borderless(),
                 ),
               ],
             ),
@@ -194,10 +196,10 @@ class _TagsPageState extends ConsumerState<TagsPage> {
         title: '暂无标签',
         action: _batchMode
             ? null
-            : FilledButton.icon(
+            : SfButton(
                 onPressed: () => _createTag(context, ref),
-                icon: const Icon(RemixIcons.add_line),
-                label: const Text('新建标签'),
+                label: '新建标签',
+                leading: const Icon(RemixIcons.add_line),
               ),
       ),
     );
@@ -395,13 +397,15 @@ class _TagsPageState extends ConsumerState<TagsPage> {
         title: const Text('批量删除标签'),
         content: Text('确定删除选中的 ${selected.length} 个标签？删除后这些标签在交易上的引用也会被解除。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -476,13 +480,15 @@ class _TagsPageState extends ConsumerState<TagsPage> {
                     '「${target.name}」，并保留这些源标签。',
         ),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(operation.label),
+            label: operation.label,
+            style: const SfButtonStyle.borderless(),
           ),
         ],
       ),
@@ -575,13 +581,15 @@ class _TagsPageState extends ConsumerState<TagsPage> {
                     '「${target.name}」，并保留「${tag.name}」。',
         ),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(operation.label),
+            label: operation.label,
+            style: const SfButtonStyle.borderless(),
           ),
         ],
       ),
@@ -618,13 +626,17 @@ class _TagsPageState extends ConsumerState<TagsPage> {
               : '「${tag.name}」没有被任何交易使用。',
         ),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.borderless(
+              colors: SfButtonDefaults.danger,
+            ),
           ),
         ],
       ),
@@ -697,25 +709,29 @@ class _TagRow extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
+            SfIconButton(
               onPressed: canMoveUp ? onMoveUp : null,
               icon: Icon(
                 RemixIcons.arrow_up_s_line,
                 size: 20,
                 color: colors.onSurfaceVariant,
               ),
-              visualDensity: VisualDensity.compact,
               tooltip: '上移',
+              style: const SfIconButtonStyle.borderless(
+                visualDensity: VisualDensity.compact,
+              ),
             ),
-            IconButton(
+            SfIconButton(
               onPressed: canMoveDown ? onMoveDown : null,
               icon: Icon(
                 RemixIcons.arrow_down_s_line,
                 size: 20,
                 color: colors.onSurfaceVariant,
               ),
-              visualDensity: VisualDensity.compact,
               tooltip: '下移',
+              style: const SfIconButtonStyle.borderless(
+                visualDensity: VisualDensity.compact,
+              ),
             ),
             PopupMenuButton<String>(
               icon: Icon(

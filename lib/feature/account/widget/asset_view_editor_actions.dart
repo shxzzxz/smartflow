@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 
@@ -7,13 +8,15 @@ Future<bool> confirmDiscardAssetViewChanges(BuildContext context) async =>
       builder: (context) => AlertDialog(
         title: const Text('放弃未保存的修改？'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('继续编辑'),
+            label: '继续编辑',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('放弃修改'),
+            label: '放弃修改',
+            style: const SfButtonStyle.borderless(),
           ),
         ],
       ),

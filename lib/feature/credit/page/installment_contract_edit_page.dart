@@ -6,12 +6,12 @@ import 'package:smartflow/application/credit/credit_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../core/time/date_label.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/installment_contract_edit_state.dart';
 import '../view_model/installment_contract_edit_view_model.dart';
@@ -129,7 +129,7 @@ class _InstallmentContractEditPageState
                 placeholder: '点击配置',
                 onTap: (_) => _configure(loaded),
               ),
-              AppSubmitButton(label: '按配置重算', onPressed: _recalculate),
+              SfButton(label: '按配置重算', onPressed: _recalculate),
               if (!loaded.stagePlanPreviewed) const Text('修改配置不会自动重算还款计划。'),
             ],
           ),
@@ -141,11 +141,7 @@ class _InstallmentContractEditPageState
             onEditDate: _editScheduleDate,
           ),
           const SizedBox(height: AppSpacing.space20),
-          AppSubmitButton(
-            label: '保存',
-            loading: loaded.submitting,
-            onPressed: _submit,
-          ),
+          SfButton(label: '保存', loading: loaded.submitting, onPressed: _submit),
         ],
       ),
     );

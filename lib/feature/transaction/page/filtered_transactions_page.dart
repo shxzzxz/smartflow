@@ -7,6 +7,7 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/ledger/ledger_command_api.dart';
 import '../../../design_system/token/motion.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/shared/widget/tag/tag_multi_select_sheet.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_batch_action_bar.dart';
@@ -189,14 +190,15 @@ class _FilteredTransactionsPageState
         title: const Text('删除交易'),
         content: Text('确定删除选中的 ${ids.length} 笔交易？删除后交易及其账务记录将无法恢复。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: _destructiveConfirmStyle(context),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -254,14 +256,17 @@ class _FilteredTransactionsPageState
           title: const Text('清空标签'),
           content: Text('确定清空选中的 ${ids.length} 笔交易的全部标签？'),
           actions: [
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('取消'),
+              label: '取消',
+              style: const SfButtonStyle.borderless(),
             ),
-            FilledButton(
+            SfButton(
               onPressed: () => Navigator.of(context).pop(true),
-              style: _destructiveConfirmStyle(context),
-              child: const Text('清空'),
+              label: '清空',
+              style: const SfButtonStyle.primary(
+                colors: SfButtonDefaults.danger,
+              ),
             ),
           ],
         ),
@@ -353,12 +358,4 @@ class _FilteredTransactionsPageState
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message), duration: duration));
   }
-}
-
-ButtonStyle _destructiveConfirmStyle(BuildContext context) {
-  final colors = Theme.of(context).colorScheme;
-  return FilledButton.styleFrom(
-    backgroundColor: colors.error,
-    foregroundColor: colors.onError,
-  );
 }

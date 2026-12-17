@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 
 class PopupMenuPreview extends StatefulWidget {
   const PopupMenuPreview({super.key});
@@ -85,10 +85,10 @@ class _PopupMenuPreviewState extends State<PopupMenuPreview> {
                 ),
                 AppPopupMenuControl(
                   label: '显示密度',
-                  child: AppSlidingSegmentedControl<int>(
+                  child: SfSegmentedButton<int>(
                     segments: const [
-                      AppSegment(value: 0, label: '紧凑'),
-                      AppSegment(value: 1, label: '舒展'),
+                      SfSegment(value: 0, label: '紧凑'),
+                      SfSegment(value: 1, label: '舒展'),
                     ],
                     selected: _menuDensity,
                     onChanged: (value) => setState(() => _menuDensity = value),

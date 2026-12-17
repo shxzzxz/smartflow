@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../application/intake/intake_recognition_api.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -118,19 +119,21 @@ class _CaptureReviewPageState extends ConsumerState<CaptureReviewPage> {
                         else
                           const Text('选择单笔支付或收款截图。'),
                         const SizedBox(height: AppSpacing.space16),
-                        FilledButton(
+                        SfButton(
                           onPressed: _recognize,
-                          child: Text(_imageId == null ? '选择截图' : '重试识别'),
+                          label: _imageId == null ? '选择截图' : '重试识别',
                         ),
                         if (_imageId != null)
-                          TextButton(
+                          SfButton(
                             onPressed: _pickImage,
-                            child: const Text('重新选择截图'),
+                            label: '重新选择截图',
+                            style: const SfButtonStyle.borderless(),
                           ),
-                        TextButton(
+                        SfButton(
                           onPressed: () =>
                               _openManual(state.review?.manualAction),
-                          child: Text(_manualLabel(state.review?.manualAction)),
+                          label: _manualLabel(state.review?.manualAction),
+                          style: const SfButtonStyle.borderless(),
                         ),
                       ],
                     ],

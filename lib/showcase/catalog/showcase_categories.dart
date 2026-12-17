@@ -22,14 +22,14 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'actions',
     title: '按钮与操作',
     group: '基础组件',
-    description: '按钮、提交、行内与滑动操作',
+    description: '按钮、图标按钮、悬浮按钮与分段按钮',
     icon: Icons.add_circle_outline_rounded,
   ),
   ShowcaseCategory(
     id: 'selection',
     title: '选择控件',
     group: '基础组件',
-    description: '开关、分段、胶囊与网格选择',
+    description: '开关、单选、复选、胶囊与网格选择',
     icon: Icons.check_rounded,
   ),
   ShowcaseCategory(
@@ -80,6 +80,13 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     group: '基础组件',
     description: '页头、页签、月份与底部导航',
     icon: Icons.navigation_outlined,
+  ),
+  ShowcaseCategory(
+    id: 'containers',
+    title: '布局与容器',
+    group: '基础组件',
+    description: '滑动操作与列表项手势',
+    icon: Icons.view_quilt_outlined,
   ),
   ShowcaseCategory(
     id: 'layout',

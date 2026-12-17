@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../icon/business_icon.dart';
 
 Future<Set<String>?> showAccountMultiSelectSheet({
@@ -72,7 +72,7 @@ class _AccountMultiSelectSheetState extends State<_AccountMultiSelectSheet> {
                       style: context.appTextStyles.subsectionTitle,
                     ),
                   ),
-                  TextButton(
+                  SfButton(
                     onPressed: _selectedIds.length == _allIds.length
                         ? null
                         : () => setState(() {
@@ -80,13 +80,15 @@ class _AccountMultiSelectSheetState extends State<_AccountMultiSelectSheet> {
                               ..clear()
                               ..addAll(_allIds);
                           }),
-                    child: const Text('全部'),
+                    label: '全部',
+                    style: const SfButtonStyle.borderless(),
                   ),
-                  TextButton(
+                  SfButton(
                     onPressed: _selectedIds.isEmpty
                         ? null
                         : () => setState(_selectedIds.clear),
-                    child: const Text('清除'),
+                    label: '清除',
+                    style: const SfButtonStyle.borderless(),
                   ),
                 ],
               ),
@@ -140,7 +142,7 @@ class _AccountMultiSelectSheetState extends State<_AccountMultiSelectSheet> {
                 AppSpacing.space16,
                 AppSpacing.space8,
               ),
-              child: AppSubmitButton(
+              child: SfButton(
                 label: '确定',
                 onPressed: () =>
                     Navigator.of(context).pop(Set.of(_selectedIds)),

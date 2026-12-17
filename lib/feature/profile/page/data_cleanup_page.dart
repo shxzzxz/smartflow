@@ -3,15 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../application/ledger/ledger_query_api.dart';
-import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
-import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/provider/current_date_time_provider.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/data_cleanup_presentation.dart';
@@ -65,13 +63,15 @@ class DataCleanupPage extends ConsumerWidget {
                     message: '清理会永久删除匹配的交易组及其账务记录，无法恢复。',
                   ),
                   const SizedBox(height: AppSpacing.space12),
-                  AppSubmitButton(
+                  SfButton(
                     label: '清理数据',
-                    tone: AppActionTone.danger,
                     loading: state.submitting,
                     onPressed: deletableCount > 0
                         ? () => _confirmCleanup(context, ref, preview.value!)
                         : null,
+                    style: const SfButtonStyle.primary(
+                      colors: SfButtonDefaults.danger,
+                    ),
                   ),
                 ],
               ),
@@ -87,9 +87,6 @@ class DataCleanupPage extends ConsumerWidget {
     WidgetRef ref,
     TransactionCleanupPreview preview,
   ) async {
-    final danger =
-        Theme.of(context).extension<AppThemeExtension>()?.danger ??
-        Theme.of(context).colorScheme.error;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -97,14 +94,17 @@ class DataCleanupPage extends ConsumerWidget {
           title: const Text('清理数据'),
           content: Text(cleanupConfirmMessage(preview)),
           actions: [
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('取消'),
+              label: '取消',
+              style: const SfButtonStyle.borderless(),
             ),
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: danger),
+            SfButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('删除'),
+              label: '删除',
+              style: const SfButtonStyle.borderless(
+                colors: SfButtonDefaults.danger,
+              ),
             ),
           ],
         );
@@ -149,14 +149,18 @@ class _TimeRangeRow extends ConsumerWidget {
             ),
           ),
           if (state.hasTimeRange)
-            IconButton(
+            SfIconButton(
               onPressed: () => ref
                   .read(dataCleanupViewModelProvider.notifier)
                   .clearTimeRange(),
               icon: const Icon(RemixIcons.close_circle_line),
-              iconSize: AppSpacing.space18,
-              color: colors.onSurfaceVariant,
               tooltip: '恢复全部时间',
+              style: SfIconButtonStyle.borderless(
+                iconSize: AppSpacing.space18,
+                colors: SfButtonColors(
+                  foreground: WidgetStatePropertyAll(colors.onSurfaceVariant),
+                ),
+              ),
             )
           else
             Icon(RemixIcons.arrow_right_s_line, color: colors.onSurfaceVariant),

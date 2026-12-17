@@ -4,6 +4,7 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
@@ -77,7 +78,7 @@ class _ManualPageState extends State<ManualPage> {
                     onChanged: (value) => setState(() => _query = value),
                     trailing: [
                       if (_query.isNotEmpty)
-                        IconButton(
+                        SfIconButton(
                           tooltip: '清除搜索',
                           icon: const Icon(RemixIcons.close_line),
                           onPressed: () => setState(() => _query = ''),

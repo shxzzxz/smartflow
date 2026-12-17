@@ -70,11 +70,11 @@ class _ModeTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: AppSlidingSegmentedControl<_TransactionModeTab>(
-        variant: AppSegmentedControlVariant.header,
+      child: SfSegmentedButton<_TransactionModeTab>(
+        header: true,
         segments: [
           for (final tab in _TransactionModeTab.values)
-            AppSegment(value: tab, label: tab.label),
+            SfSegment(value: tab, label: tab.label),
         ],
         selected: _modeTabFor(mode),
         onChanged: onChanged,

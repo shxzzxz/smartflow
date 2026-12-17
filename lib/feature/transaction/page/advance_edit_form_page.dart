@@ -9,11 +9,11 @@ import '../../../core/money/booking_rates.dart';
 import '../widget/advance_booking_rate_input.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../../domain/ledger/valobj/ledger_enum.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
@@ -186,7 +186,7 @@ class _AdvanceEditFormContentState
                 _buildSettlementAllocations(provider, state),
                 if (isClose) _buildShortfallSection(provider, state),
                 const SizedBox(height: AppSpacing.space24),
-                AppSubmitButton(
+                SfButton(
                   label: '保存',
                   loading: state.submitting,
                   onPressed: () => _submit(provider),

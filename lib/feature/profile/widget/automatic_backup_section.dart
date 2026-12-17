@@ -4,6 +4,7 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/data_management/backup/automatic_backup_models.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
@@ -99,9 +100,10 @@ class AutomaticBackupSection extends ConsumerWidget {
             if (status == null && !page.automaticLoading)
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.space16),
-                child: TextButton(
+                child: SfButton(
                   onPressed: notifier.reloadAutomatic,
-                  child: const Text('重新读取设置'),
+                  label: '重新读取设置',
+                  style: const SfButtonStyle.borderless(),
                 ),
               ),
           ],
@@ -203,11 +205,12 @@ class _AutomaticBackupRulesDialogState
         ),
       ),
       actions: [
-        TextButton(
+        SfButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          label: '取消',
+          style: const SfButtonStyle.borderless(),
         ),
-        FilledButton(
+        SfButton(
           onPressed: () {
             if (!_form.currentState!.validate()) return;
             Navigator.of(context).pop((
@@ -215,7 +218,7 @@ class _AutomaticBackupRulesDialogState
               maxBackups: int.parse(_count.text),
             ));
           },
-          child: const Text('保存'),
+          label: '保存',
         ),
       ],
     );

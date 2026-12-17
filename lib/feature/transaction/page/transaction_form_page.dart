@@ -7,6 +7,7 @@ import '../../../application/ledger/ledger_query_api.dart';
 import '../../../application/orchestration/orchestration_command_api.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/currency.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/finance/booking_rate_field.dart';
 import '../../../core/money/money_formatter.dart';
 import '../../../design_system/theme/app_text_styles.dart';
@@ -18,8 +19,6 @@ import 'package:smartflow/design_system/widget/form/app_form_field.dart';
 import 'package:smartflow/design_system/widget/selection/app_grouped_choice_grid.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
@@ -1001,13 +1000,15 @@ class _TransactionFormContentState
               : '删除后交易及其账务记录将无法恢复。',
         ),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),

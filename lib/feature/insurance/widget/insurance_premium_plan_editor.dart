@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../application/insurance/insurance_command_api.dart';
 import '../../../core/money/money.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_choice_chip_form_row.dart';
 import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
@@ -101,17 +102,19 @@ class _InsurancePremiumPlanEditorDialogState
       ),
       actions: [
         if (widget.existing != null)
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(
               context,
             ).pop(const InsurancePremiumPlanDraft(null)),
-            child: const Text('清除配置'),
+            label: '清除配置',
+            style: const SfButtonStyle.borderless(),
           ),
-        TextButton(
+        SfButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          label: '取消',
+          style: const SfButtonStyle.borderless(),
         ),
-        FilledButton(onPressed: _save, child: const Text('保存')),
+        SfButton(onPressed: _save, label: '保存'),
       ],
     );
   }

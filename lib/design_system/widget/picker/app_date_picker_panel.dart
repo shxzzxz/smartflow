@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
@@ -514,17 +515,19 @@ class _HeaderArrowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return IconButton(
+    return SfIconButton(
       onPressed: onPressed,
       tooltip: tooltip,
       icon: Icon(icon, color: colors.onSurfaceVariant),
-      iconSize: _headerArrowIconSize,
-      padding: const EdgeInsets.all(AppSpacing.space4),
-      constraints: const BoxConstraints.tightFor(
-        width: AppSpacing.space32,
-        height: AppSpacing.space32,
+      style: const SfIconButtonStyle.borderless(
+        iconSize: _headerArrowIconSize,
+        visualDensity: VisualDensity.compact,
+        padding: EdgeInsets.all(AppSpacing.space4),
+        constraints: BoxConstraints.tightFor(
+          width: AppSpacing.space32,
+          height: AppSpacing.space32,
+        ),
       ),
-      visualDensity: VisualDensity.compact,
     );
   }
 }

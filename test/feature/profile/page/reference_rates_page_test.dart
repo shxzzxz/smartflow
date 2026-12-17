@@ -1,5 +1,6 @@
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -10,7 +11,6 @@ import 'package:smartflow/app/financial_data_providers.dart';
 import 'package:smartflow/application/shared/financial_data/reference_rate_app_service.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import 'package:smartflow/feature/profile/page/reference_rates_page.dart';
 import 'package:smartflow/feature/profile/presentation/reference_rates_presentation.dart';
@@ -28,7 +28,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(AppPageHeader),
-          matching: find.byType(AppSlidingSegmentedControl<ReferenceRateGroup>),
+          matching: find.byType(SfSegmentedButton<ReferenceRateGroup>),
         ),
         findsOneWidget,
       );
@@ -54,8 +54,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<AppSlidingSegmentedControl<ReferenceRateGroup>>(
-              find.byType(AppSlidingSegmentedControl<ReferenceRateGroup>),
+            .widget<SfSegmentedButton<ReferenceRateGroup>>(
+              find.byType(SfSegmentedButton<ReferenceRateGroup>),
             )
             .selected,
         ReferenceRateGroup.loanBenchmark,

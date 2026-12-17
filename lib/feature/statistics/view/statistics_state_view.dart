@@ -8,8 +8,8 @@ import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/display/app_section_card.dart';
 import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
 import 'package:smartflow/feature/shared/widget/analytics/analytics_amount_column.dart';
@@ -220,27 +220,21 @@ class _StateInstallmentsSectionState
           key: const ValueKey('statistics-installment-composition-card'),
           title: '分期构成',
           subtitle: '仅进行中 · 待还构成',
-          trailing:
-              AppSlidingSegmentedControl<
-                StatisticsInstallmentCompositionMetric
-              >(
-                key: const ValueKey(
-                  'statistics-installment-composition-metric',
-                ),
-                segments: const [
-                  AppSegment(
-                    value: StatisticsInstallmentCompositionMetric.principal,
-                    label: '待还本金',
-                  ),
-                  AppSegment(
-                    value: StatisticsInstallmentCompositionMetric.total,
-                    label: '总待还',
-                  ),
-                ],
-                selected: _compositionMetric,
-                onChanged: (metric) =>
-                    setState(() => _compositionMetric = metric),
+          trailing: SfSegmentedButton<StatisticsInstallmentCompositionMetric>(
+            key: const ValueKey('statistics-installment-composition-metric'),
+            segments: const [
+              SfSegment(
+                value: StatisticsInstallmentCompositionMetric.principal,
+                label: '待还本金',
               ),
+              SfSegment(
+                value: StatisticsInstallmentCompositionMetric.total,
+                label: '总待还',
+              ),
+            ],
+            selected: _compositionMetric,
+            onChanged: (metric) => setState(() => _compositionMetric = metric),
+          ),
           child: _InstallmentCardBody(
             loading: value.isLoading,
             updating: updating,
@@ -258,27 +252,25 @@ class _StateInstallmentsSectionState
           key: const ValueKey('statistics-installment-cashflow-card'),
           title: '分期还款走势',
           subtitle: '仅进行中 · 按当前计划估算',
-          trailing:
-              AppSlidingSegmentedControl<StatisticsInstallmentCashflowHorizon>(
-                key: const ValueKey('statistics-installment-cashflow-horizon'),
-                segments: const [
-                  AppSegment(
-                    value: StatisticsInstallmentCashflowHorizon.sixMonths,
-                    label: '半年',
-                  ),
-                  AppSegment(
-                    value: StatisticsInstallmentCashflowHorizon.oneYear,
-                    label: '一年',
-                  ),
-                  AppSegment(
-                    value: StatisticsInstallmentCashflowHorizon.all,
-                    label: '全部',
-                  ),
-                ],
-                selected: _cashflowHorizon,
-                onChanged: (horizon) =>
-                    setState(() => _cashflowHorizon = horizon),
+          trailing: SfSegmentedButton<StatisticsInstallmentCashflowHorizon>(
+            key: const ValueKey('statistics-installment-cashflow-horizon'),
+            segments: const [
+              SfSegment(
+                value: StatisticsInstallmentCashflowHorizon.sixMonths,
+                label: '半年',
               ),
+              SfSegment(
+                value: StatisticsInstallmentCashflowHorizon.oneYear,
+                label: '一年',
+              ),
+              SfSegment(
+                value: StatisticsInstallmentCashflowHorizon.all,
+                label: '全部',
+              ),
+            ],
+            selected: _cashflowHorizon,
+            onChanged: (horizon) => setState(() => _cashflowHorizon = horizon),
+          ),
           child: _InstallmentCardBody(
             loading: value.isLoading,
             updating: updating,

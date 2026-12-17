@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 
 import '../../../core/money/money.dart';
@@ -11,7 +12,6 @@ import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/bill_conversion_installment_form_view_model.dart';
@@ -144,7 +144,7 @@ class _BillConversionInstallmentFormPageState
             ],
           ),
           const SizedBox(height: AppSpacing.space24),
-          AppSubmitButton(
+          SfButton(
             label: '创建分期',
             loading: state.submitting,
             onPressed: () => _submit(provider),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 
 /// 词表名称的文本输入对话框，新建与重命名共用；返回 null 表示取消。
@@ -66,13 +67,15 @@ class _NameDialogState extends State<_NameDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        SfButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          label: '取消',
+          style: const SfButtonStyle.borderless(),
         ),
-        TextButton(
+        SfButton(
           onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('确定'),
+          label: '确定',
+          style: const SfButtonStyle.borderless(),
         ),
       ],
     );

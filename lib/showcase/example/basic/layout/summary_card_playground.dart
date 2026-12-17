@@ -22,13 +22,6 @@ class _SummaryCardPlaygroundState extends State<SummaryCardPlayground> {
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
     previewOnPage: true,
-    onReset: () => setState(() {
-      _variant = AppSummaryCardVariant.surface;
-      _count = 3;
-      _longTitle = false;
-      _supporting = true;
-      _trailing = true;
-    }),
     preview: AppSummaryCard(
       key: const ValueKey('playground-summary'),
       title: _longTitle ? '较长的概览标题与右侧标注根据实际宽度排列' : '示例概览',

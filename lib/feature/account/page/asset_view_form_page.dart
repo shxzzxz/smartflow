@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../application/analytics/analytics_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
@@ -53,7 +54,7 @@ class AssetViewFormPage extends ConsumerWidget {
                 child: Center(
                   child: AppEmptyState(
                     title: '视图加载失败',
-                    action: TextButton(
+                    action: SfButton(
                       onPressed: () {
                         final form = assetViewFormViewModelProvider(
                           viewId,
@@ -62,7 +63,8 @@ class AssetViewFormPage extends ConsumerWidget {
                         if (ref.read(form).hasError) ref.invalidate(form);
                         ref.invalidate(accountListProvider);
                       },
-                      child: const Text('重试'),
+                      label: '重试',
+                      style: const SfButtonStyle.borderless(),
                     ),
                   ),
                 ),
@@ -195,7 +197,7 @@ class _AssetViewEditorState extends ConsumerState<_AssetViewEditor> {
                           if (unavailableIds.isNotEmpty)
                             Align(
                               alignment: Alignment.centerRight,
-                              child: TextButton(
+                              child: SfButton(
                                 onPressed: editor.submitting
                                     ? null
                                     : () => _controller.setAccounts(
@@ -203,7 +205,8 @@ class _AssetViewEditorState extends ConsumerState<_AssetViewEditor> {
                                           availableIds,
                                         ),
                                       ),
-                                child: const Text('从视图移除不可用账户'),
+                                label: '从视图移除不可用账户',
+                                style: const SfButtonStyle.borderless(),
                               ),
                             ),
                         ],

@@ -6,6 +6,7 @@ import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
@@ -40,9 +41,10 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
         child: asyncState.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) => Center(
-            child: TextButton(
+            child: SfButton(
               onPressed: () => ref.invalidate(provider),
-              child: const Text('加载失败，点击重试'),
+              label: '加载失败，点击重试',
+              style: const SfButtonStyle.borderless(),
             ),
           ),
           data: (state) {
@@ -127,7 +129,7 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
                               title: '还没有保障责任',
                               message: '新增卡片后填写责任类型和名称，要点可在卡片中补充。',
                               layout: AppEmptyStateLayout.inline,
-                              action: FilledButton.icon(
+                              action: SfButton(
                                 onPressed: state.submitting
                                     ? null
                                     : () => _editResponsibility(
@@ -135,8 +137,8 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
                                         notifier,
                                         null,
                                       ),
-                                icon: const Icon(RemixIcons.add_line),
-                                label: const Text('新增卡片'),
+                                label: '新增卡片',
+                                leading: const Icon(RemixIcons.add_line),
                               ),
                             ),
                           ),
@@ -286,13 +288,15 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
         title: const Text('删除保障责任'),
         content: Text('确定删除“${responsibility.name}”及其全部责任要点吗？'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -314,13 +318,15 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
         title: const Text('删除要点'),
         content: Text('确定删除“${point.label}”吗？'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -398,23 +404,29 @@ class _ResponsibilityCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                IconButton(
+                SfIconButton(
                   onPressed: enabled ? onAddPoint : null,
                   tooltip: '新增要点',
-                  visualDensity: VisualDensity.compact,
                   icon: const Icon(RemixIcons.add_line),
+                  style: const SfIconButtonStyle.borderless(
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
-                IconButton(
+                SfIconButton(
                   onPressed: enabled ? onEdit : null,
                   tooltip: '编辑卡片',
-                  visualDensity: VisualDensity.compact,
                   icon: const Icon(RemixIcons.edit_line),
+                  style: const SfIconButtonStyle.borderless(
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
-                IconButton(
+                SfIconButton(
                   onPressed: enabled ? onDelete : null,
                   tooltip: '删除卡片',
-                  visualDensity: VisualDensity.compact,
                   icon: const Icon(RemixIcons.delete_bin_line),
+                  style: const SfIconButtonStyle.borderless(
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
               ],
             ),

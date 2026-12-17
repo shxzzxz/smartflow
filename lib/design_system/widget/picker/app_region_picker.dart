@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
@@ -116,7 +117,7 @@ class _AppRegionPickerSheetState extends State<AppRegionPickerSheet> {
                       style: context.appTextStyles.subsectionTitleStrong,
                     ),
                   ),
-                  IconButton(
+                  SfIconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     tooltip: '关闭地区选择',
                     icon: const Icon(Icons.close),
@@ -136,9 +137,10 @@ class _AppRegionPickerSheetState extends State<AppRegionPickerSheet> {
                     index <= _activeLevel || index < _path.length;
                     index++
                   )
-                    TextButton(
+                    SfButton.custom(
                       key: ValueKey('region-level-$index'),
                       onPressed: () => setState(() => _activeLevel = index),
+                      style: const SfButtonStyle.borderless(),
                       child: Text(
                         index < _path.length ? _path[index].name : '请选择',
                         style: context.appTextStyles.formValue.copyWith(

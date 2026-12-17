@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' as m show ButtonStyle;
 import 'package:remixicon/remixicon.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/header.dart';
@@ -67,7 +69,7 @@ class _AppHeaderSelectButtonState<T> extends State<AppHeaderSelectButton<T>> {
                 ? Icon(RemixIcons.check_line, color: colors.primary)
                 : null,
             style: option.value == widget.value
-                ? ButtonStyle(
+                ? m.ButtonStyle(
                     backgroundColor: WidgetStatePropertyAll(
                       colors.primary.withValues(
                         alpha: AppComponentTokens.selectedContainerOpacity,
@@ -75,7 +77,7 @@ class _AppHeaderSelectButtonState<T> extends State<AppHeaderSelectButton<T>> {
                     ),
                   )
                 : null,
-            onPressed: widget.onChanged == null
+            onPressed: widget.onChanged == null || !option.enabled
                 ? null
                 : () {
                     _menuController.close();
@@ -100,10 +102,14 @@ class _AppHeaderSelectButtonState<T> extends State<AppHeaderSelectButton<T>> {
         message: widget.tooltip,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: widget.maxWidth),
-          child: TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: colors.onSurface,
-              minimumSize: const Size(0, AppHeaderTokens.iconButtonSize),
+          child: SfButton.custom(
+            style: SfButtonStyle.borderless(
+              colors: SfButtonColors(
+                foreground: WidgetStatePropertyAll(colors.onSurface),
+              ),
+              constraints: const BoxConstraints(
+                minHeight: AppHeaderTokens.iconButtonSize,
+              ),
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.space4,
               ),

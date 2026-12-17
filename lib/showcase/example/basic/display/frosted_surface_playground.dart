@@ -22,10 +22,6 @@ class _FrostedSurfacePlaygroundState extends State<FrostedSurfacePlayground> {
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
     previewOnPage: true,
-    onReset: () => setState(() {
-      _variant = AppFrostedSurfaceVariant.floating;
-      _radius = AppRadius.radiusXl;
-    }),
     preview: PreviewBackdrop(
       child: AppFrostedSurface(
         key: const ValueKey('playground-frosted'),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 
@@ -32,7 +32,7 @@ class _SwipeActionPreviewState extends State<SwipeActionPreview> {
                 ? AppSwipeActionItem(
                     label: '删除',
                     icon: Icons.delete_outline_rounded,
-                    tone: AppActionTone.danger,
+                    tone: SfActionTone.danger,
                     onTriggered: () => setState(() => _result = '双操作已触发删除'),
                   )
                 : null,

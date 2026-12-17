@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/menu/app_header_select_button.dart';
@@ -11,7 +12,6 @@ import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -85,15 +85,16 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                   ),
                 ],
               ),
-              titleContent: AppSlidingSegmentedControl<AssetAccountFilter>(
-                variant: AppSegmentedControlVariant.adaptiveHeader,
+              titleContent: SfSegmentedButton<AssetAccountFilter>(
+                header: true,
+                overflow: SfSegmentOverflow.menu,
                 selected: filter,
                 onChanged: (value) => ref
                     .read(assetPageViewModelProvider.notifier)
                     .selectType(value),
                 segments: [
                   for (final value in AssetAccountFilter.values)
-                    AppSegment(value: value, label: value.label),
+                    SfSegment(value: value, label: value.label),
                 ],
               ),
               actions: [
@@ -170,11 +171,12 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text('资产视图加载失败，请稍后重试。'),
-                        TextButton(
+                        SfButton(
                           onPressed: () => ref
                               .read(assetPageViewModelProvider.notifier)
                               .retry(),
-                          child: const Text('重试'),
+                          label: '重试',
+                          style: const SfButtonStyle.borderless(),
                         ),
                       ],
                     ),

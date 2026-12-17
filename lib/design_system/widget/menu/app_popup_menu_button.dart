@@ -233,11 +233,10 @@ class AppPopupMenuButton extends StatelessWidget {
       ),
       menuChildren: items.cast<Widget>(),
       builder: (context, controller, child) {
-        return IconButton(
+        return AppHeaderIconButton(
           tooltip: tooltip,
           onPressed: controller.isOpen ? controller.close : controller.open,
-          icon: Icon(icon),
-          style: appHeaderIconButtonStyle,
+          icon: icon,
         );
       },
     );

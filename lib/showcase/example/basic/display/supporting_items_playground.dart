@@ -20,11 +20,6 @@ class _SupportingItemsPlaygroundState extends State<SupportingItemsPlayground> {
 
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
-    onReset: () => setState(() {
-      _tone = AppStatusTone.neutral;
-      _longText = false;
-      _multiple = true;
-    }),
     preview: AppSupportingItems(
       key: const ValueKey('playground-supporting'),
       items: [

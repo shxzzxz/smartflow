@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_command_api.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/shared/widget/tag/tag_multi_select_sheet.dart';
 
@@ -131,7 +131,9 @@ void main() {
     final keyboardTop =
         tester.view.physicalSize.height / tester.view.devicePixelRatio -
         tester.view.viewInsets.bottom;
-    final buttonBottom = tester.getBottomRight(find.byType(AppSubmitButton));
+    final buttonBottom = tester.getBottomRight(
+      find.widgetWithText(SfButton, '确定'),
+    );
     expect(buttonBottom.dy, lessThanOrEqualTo(keyboardTop));
   });
 }

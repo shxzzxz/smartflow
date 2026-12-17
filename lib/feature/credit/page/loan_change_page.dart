@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/loan_change_presentation.dart';
 import '../view_model/loan_change_state.dart';
@@ -70,7 +70,7 @@ class LoanChangePage extends ConsumerWidget {
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              IconButton(
+                              SfIconButton(
                                 tooltip: '编辑操作',
                                 icon: const Icon(RemixIcons.edit_line),
                                 onPressed: () => _edit(
@@ -81,7 +81,7 @@ class LoanChangePage extends ConsumerWidget {
                                   operation,
                                 ),
                               ),
-                              IconButton(
+                              SfIconButton(
                                 tooltip: '删除操作',
                                 icon: const Icon(RemixIcons.delete_bin_line),
                                 onPressed: () =>
@@ -92,18 +92,19 @@ class LoanChangePage extends ConsumerWidget {
                         ),
                       SizedBox(
                         width: double.infinity,
-                        child: OutlinedButton.icon(
+                        child: SfButton(
                           onPressed: state.configuration == null
                               ? null
                               : () => _add(context, notifier, state),
-                          icon: const Icon(RemixIcons.add_line),
-                          label: const Text('添加操作'),
+                          label: '添加操作',
+                          leading: const Icon(RemixIcons.add_line),
+                          style: const SfButtonStyle.outlined(),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.space24),
-                  AppSubmitButton(
+                  SfButton(
                     label: '试算',
                     onPressed: state.configuration == null
                         ? null

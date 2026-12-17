@@ -5,6 +5,7 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/data_management/icons/user_business_icon_models.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/navigation/app_header_tabs.dart';
@@ -136,13 +137,15 @@ class _IconManagementPageState extends ConsumerState<IconManagementPage>
         title: const Text('删除图标'),
         content: Text('确定删除“${entry.icon.label}”吗？删除后无法恢复。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -266,7 +269,7 @@ class _IconRow extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
+          SfIconButton(
             onPressed: busy || inUse ? null : onDelete,
             icon: const Icon(RemixIcons.delete_bin_line),
             tooltip: inUse ? '正在使用，无法删除' : '删除图标',
@@ -291,10 +294,10 @@ class _EmptyIcons extends StatelessWidget {
         icon: const Icon(RemixIcons.image_add_line),
         title: '暂无$typeLabel图标',
         message: '支持 PNG、JPEG、WebP。上传后会出现在 $typeLabel 图标选择器中。',
-        action: FilledButton.icon(
+        action: SfButton(
           onPressed: onUpload,
-          icon: const Icon(RemixIcons.upload_2_line),
-          label: const Text('上传图标'),
+          label: '上传图标',
+          leading: const Icon(RemixIcons.upload_2_line),
         ),
       ),
     );
@@ -314,7 +317,11 @@ class _LoadError extends StatelessWidget {
         icon: const Icon(RemixIcons.error_warning_line),
         title: '图标加载失败',
         message: message,
-        action: OutlinedButton(onPressed: onRetry, child: const Text('重试')),
+        action: SfButton(
+          onPressed: onRetry,
+          label: '重试',
+          style: const SfButtonStyle.outlined(),
+        ),
       ),
     );
   }

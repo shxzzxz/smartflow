@@ -4,6 +4,26 @@ import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
 import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
 
+class ShowcasePropertyNames extends InheritedWidget {
+  const ShowcasePropertyNames({
+    required this.visible,
+    required super.child,
+    super.key,
+  });
+
+  final bool visible;
+
+  static String? description(BuildContext context, String? property) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<ShowcasePropertyNames>();
+    return scope?.visible == true ? property : null;
+  }
+
+  @override
+  bool updateShouldNotify(ShowcasePropertyNames oldWidget) =>
+      visible != oldWidget.visible;
+}
+
 /// 预览参数复用设置行，属性名用于对应生产组件的公开契约。
 class ShowcaseChoice<T> extends StatelessWidget {
   const ShowcaseChoice({
@@ -25,11 +45,11 @@ class ShowcaseChoice<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.space8),
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.space4),
     child: AppSettingsSelectRow<T>(
       key: controlKey,
       label: label,
-      description: property,
+      description: ShowcasePropertyNames.description(context, property),
       value: value,
       options: [
         for (final entry in options.entries)
@@ -56,10 +76,10 @@ class ShowcaseToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.space8),
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.space4),
     child: AppSettingsSwitchRow(
       label: label,
-      description: property,
+      description: ShowcasePropertyNames.description(context, property),
       value: value,
       onChanged: onChanged,
     ),
@@ -72,6 +92,7 @@ class ShowcaseSlider extends StatelessWidget {
     required this.property,
     required this.value,
     required this.max,
+    this.min = 0,
     required this.onChanged,
     this.unit = 'dp',
     this.controlKey,
@@ -82,27 +103,38 @@ class ShowcaseSlider extends StatelessWidget {
   final String property;
   final double value;
   final double max;
+  final double min;
   final String unit;
   final ValueChanged<double> onChanged;
   final Key? controlKey;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.space8),
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.space4),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSettingsRow(
           label: label,
-          description: property,
+          description: ShowcasePropertyNames.description(context, property),
           child: Text(
             '${value.round()} $unit',
-            style: context.appTextStyles.listSupporting,
+            style: context.appTextStyles.formValueEmphasis.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
         Slider(
           key: controlKey,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.space16,
+            AppSpacing.space4,
+            AppSpacing.space16,
+            AppSpacing.space12,
+          ),
           value: value,
+          min: min,
           max: max,
           label: '${value.round()} $unit',
           onChanged: (value) => onChanged(value.roundToDouble()),

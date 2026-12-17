@@ -3,17 +3,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/application/shared/app_appearance_settings.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 import 'package:smartflow/showcase/showcase_page.dart';
 import 'package:smartflow/showcase/catalog/showcase_catalog.dart';
+import 'package:smartflow/showcase/example/basic/action/button_stage.dart';
 import 'package:smartflow/showcase/page/showcase_detail_page.dart';
 import 'package:smartflow/showcase/framework/showcase_environment.dart';
+import 'package:smartflow/showcase/framework/showcase_playground.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/display/app_label.dart';
 import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
@@ -38,7 +40,19 @@ void main() {
           .map((category) => category.id),
       unorderedEquals(['credit', 'insurance']),
     );
-    expect(showcaseExamples, isNotEmpty);
+    expect(
+      showcaseExamples.where((e) => e.category == '按钮与操作').map((e) => e.id),
+      unorderedEquals([
+        'buttons',
+        'iconButton',
+        'floatingActionButton',
+        'segmentedControl',
+      ]),
+    );
+    expect(
+      showcaseExamples.singleWhere((e) => e.id == 'swipeAction').category,
+      '布局与容器',
+    );
     expect(
       showcaseExamples.map((example) => example.id).toSet(),
       hasLength(showcaseExamples.length),
@@ -139,7 +153,7 @@ void main() {
   }
 
   testWidgets(
-    'chip parameters update the preview and reset independently of the filter',
+    'header reset restores both chip parameters and the sample filter',
     (tester) async {
       await pump(tester, mode: ThemeMode.dark);
       await open(tester, 'choiceChips');
@@ -158,12 +172,12 @@ void main() {
       await tapVisible(tester, find.text('医疗险'));
       final filter = find.byType(AppChoiceChipGroup<int?>);
       expect(tester.widget<AppChoiceChipGroup<int?>>(filter).selected, 0);
-      await tapVisible(tester, find.text('恢复默认'));
+      expect(find.text('恢复默认'), findsNothing);
+      await tester.tap(find.byTooltip('恢复默认'));
+      await tester.pumpAndSettle();
       expect(chips().layout, AppChoiceChipLayout.wrap);
       expect(chips().enabled, isTrue);
       expect(chips().selected, 0);
-      expect(tester.widget<AppChoiceChipGroup<int?>>(filter).selected, 0);
-      await tapVisible(tester, find.text('全部'));
       expect(tester.widget<AppChoiceChipGroup<int?>>(filter).selected, isNull);
     },
   );
@@ -189,6 +203,7 @@ void main() {
 
     await tester.tap(find.byTooltip('预览环境'));
     await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('显示属性名'));
     await choose(tester, 'showcase-theme-mode', '暗色');
     await choose(tester, 'showcase-primary-color', '绿色');
     await choose(tester, 'showcase-text-scale', '1.5×');
@@ -197,8 +212,11 @@ void main() {
     ).pop();
     await tester.pumpAndSettle();
     expect(amount('123456789'), findsOneWidget);
-    await tapVisible(tester, find.text('恢复默认'));
+    expect(find.text('showSign'), findsOneWidget);
+    await tester.tap(find.byTooltip('恢复默认'));
+    await tester.pumpAndSettle();
     expect(amount('+1280.00 CNY'), findsOneWidget);
+    expect(find.text('showSign'), findsOneWidget);
     final context = tester.element(preview);
     expect(Theme.of(context).brightness, Brightness.dark);
     expect(
@@ -237,12 +255,10 @@ void main() {
       find.descendant(of: fixed, matching: find.byType(Checkbox)).first,
     );
     expect(find.text('批量选择 · 已选 0 笔'), findsOneWidget);
-    await tapVisible(tester, find.text('恢复默认'));
-    expect(checkbox, findsNothing);
-    expect(tester.widget<TransactionRow>(row).presentation.title, '餐饮');
-    expect(find.text('批量选择 · 已选 0 笔'), findsOneWidget);
     await tester.tap(find.byTooltip('恢复默认'));
     await tester.pumpAndSettle();
+    expect(checkbox, findsNothing);
+    expect(tester.widget<TransactionRow>(row).presentation.title, '餐饮');
     expect(find.text('批量选择 · 已选 1 笔'), findsOneWidget);
   });
 
@@ -263,7 +279,7 @@ void main() {
     'opens every registered preview without eagerly mounting previews in the catalog',
     (tester) async {
       await pump(tester);
-      expect(find.byType(AppSubmitButton), findsNothing);
+      expect(find.byType(SfButton), findsNothing);
       for (final example in showcaseExamples) {
         await open(tester, example.id);
         expect(
@@ -315,10 +331,7 @@ void main() {
           .variant,
       AppSurfaceVariant.outlined,
     );
-    final reset = find.text('恢复默认');
-    await tester.ensureVisible(reset);
-    await tester.pump();
-    await tester.tap(reset);
+    await tester.tap(find.byTooltip('恢复默认'));
     await tester.pump();
     expect(
       tester
@@ -336,9 +349,7 @@ void main() {
     await choose<AppLabelVariant>(tester, 'label-variant', '描边');
     final label = find.byKey(const ValueKey('playground-label'));
     expect(tester.widget<AppLabel>(label).variant, AppLabelVariant.outlined);
-    final reset = find.text('恢复默认');
-    await tester.ensureVisible(reset);
-    await tester.tap(reset);
+    await tester.tap(find.byTooltip('恢复默认'));
     await tester.pumpAndSettle();
     expect(tester.widget<AppLabel>(label).variant, AppLabelVariant.subtle);
   });
@@ -406,9 +417,82 @@ void main() {
         tester.getTopLeft(card).dy,
         lessThan(tester.getTopLeft(find.text('典型示例')).dy),
       );
-      await tester.tap(find.text('恢复默认'));
+      await tester.tap(find.byTooltip('恢复默认'));
       await tester.pumpAndSettle();
       expect(tester.widget<AppSurface>(card).borderRadius, before);
+    },
+  );
+
+  testWidgets(
+    'button tabs share the preview and scroll away with the parameters',
+    (tester) async {
+      await pump(tester);
+      await open(tester, 'buttons');
+      final button = find.byKey(const ValueKey('playground-button'));
+      final preview = tester.element(button);
+      ButtonBackground background() => tester
+          .widget<ButtonStage>(
+            find.ancestor(of: button, matching: find.byType(ButtonStage)),
+          )
+          .background;
+      expect(background(), ButtonBackground.dots);
+      expect(find.byType(Tab), findsNWidgets(3));
+      expect(find.text('恢复默认'), findsNothing);
+      expect(find.byType(ExpansionTile), findsNothing);
+      expect(find.text('材质效果'), findsNothing);
+      await choose<SfButtonPreset>(tester, 'button-style', '透明');
+      expect(background(), ButtonBackground.accent);
+      await choose<SfButtonPreset>(tester, 'button-style', '主要');
+      expect(background(), ButtonBackground.dots);
+      await choose<SfButtonPreset>(tester, 'button-style', '透明');
+      await tester.ensureVisible(button);
+      await tester.pump();
+      await tester.tap(find.text('外观'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('样式'), findsNothing);
+      expect(find.text('预览背景'), findsOneWidget);
+      expect(find.text('模糊强度'), findsNothing);
+      expect(find.text('style.material'), findsNothing);
+      expect(find.byType(Slider), findsNothing);
+      expect(
+        find.descendant(of: button, matching: find.byType(BackdropFilter)),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(AppSettingsSwitchRow, '背景模糊'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.descendant(of: button, matching: find.byType(BackdropFilter)),
+        findsNothing,
+      );
+      for (final (tab, label) in const [
+        ('交互', '按压缩放'),
+        ('常用', '透明'),
+        ('外观', '材质效果'),
+      ]) {
+        await tester.tap(find.text(tab));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(
+          find.widgetWithText(ShowcasePlayground, label),
+          findsOneWidget,
+          reason: tab,
+        );
+        expect(tester.element(button), same(preview));
+      }
+      expect(tester.widget<SfButton>(button).style?.materialBackdrop, isFalse);
+      expect(button.hitTestable(), findsOneWidget);
+      await tester.drag(find.text('材质效果'), const Offset(0, -250));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(button.hitTestable(), findsNothing);
+      await tester.tap(find.widgetWithText(AppSettingsSwitchRow, '背景模糊'));
+      await tester.pump();
+      expect(tester.widget<SfButton>(button).style?.materialBackdrop, isTrue);
+      await tester.tap(find.byTooltip('恢复默认'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('样式'), findsOneWidget);
+      expect(
+        tester.widget<SfButton>(button).style?.preset,
+        SfButtonPreset.primary,
+      );
     },
   );
 
@@ -416,31 +500,33 @@ void main() {
     'keeps loading and disabled previews from triggering actions and resets fixture state',
     (tester) async {
       await pump(tester);
-      await open(tester, 'submitButton');
+      await open(tester, 'buttons');
       final button = find.byKey(const ValueKey('playground-button'));
       await tester.ensureVisible(button);
       await tester.pump();
       await tester.tap(button);
       await tester.pump();
-      expect(find.text('已触发 1 次'), findsOneWidget);
+      expect(find.text('已触发操作'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 500));
+      ScaffoldMessenger.of(tester.element(button)).removeCurrentSnackBar();
+      await tester.pump();
+      await tester.tap(find.text('交互'));
+      await tester.pump(const Duration(milliseconds: 400));
       final loading = find.byKey(const ValueKey('playground-loading'));
       await tester.ensureVisible(loading);
       await tester.pump();
       await tester.tap(loading);
       await tester.pump(const Duration(milliseconds: 200));
-      final preview = tester.widget<AppSubmitButton>(button);
+      final preview = tester.widget<SfButton>(button);
       expect(preview.loading, isTrue);
       final filled = tester.widget<FilledButton>(
         find.descendant(of: button, matching: find.byType(FilledButton)),
       );
       expect(filled.onPressed, isNull);
-      final reset = find.text('恢复默认');
-      await tester.ensureVisible(reset);
-      await tester.pump();
-      await tester.tap(reset);
+      await tester.tap(find.byTooltip('恢复默认'));
       await tester.pump(const Duration(milliseconds: 200));
-      expect(tester.widget<AppSubmitButton>(button).loading, isFalse);
-      expect(find.text('已触发 0 次'), findsOneWidget);
+      expect(tester.widget<SfButton>(button).loading, isFalse);
+      expect(find.text('已触发操作'), findsNothing);
     },
   );
 
@@ -612,8 +698,8 @@ void main() {
         'installmentSummary',
         'supportingItems',
         'buttons',
-        'submitButton',
-        'inlineActionButton',
+        'iconButton',
+        'floatingActionButton',
         'swipeAction',
         'segmentedControl',
         'statusBadge',
@@ -621,6 +707,25 @@ void main() {
         'listSection',
       ]) {
         await open(tester, id);
+        if (showcaseExamples.singleWhere((e) => e.id == id).category ==
+            '按钮与操作') {
+          for (final label in ['外观', '交互']) {
+            final tab = find.widgetWithText(Tab, label);
+            await tester.ensureVisible(tab);
+            await tester.pump();
+            await tester.tap(tab);
+            await tester.pump(const Duration(milliseconds: 400));
+            expect(find.byType(Slider), findsNothing, reason: id);
+          }
+          expect(
+            find.widgetWithText(
+              AppSettingsSwitchRow,
+              id == 'segmentedControl' ? '触觉反馈' : '按压缩放',
+            ),
+            findsOneWidget,
+            reason: id,
+          );
+        }
         expect(tester.takeException(), isNull, reason: id);
       }
     },

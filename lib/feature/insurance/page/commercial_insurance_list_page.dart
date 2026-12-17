@@ -5,6 +5,7 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
@@ -48,11 +49,12 @@ class _CommercialInsuranceListPageState
               child: policies.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, stackTrace) => Center(
-                  child: TextButton(
+                  child: SfButton(
                     onPressed: () => ref.invalidate(
                       commercialInsuranceListViewModelProvider,
                     ),
-                    child: const Text('加载失败，点击重试'),
+                    label: '加载失败，点击重试',
+                    style: const SfButtonStyle.borderless(),
                   ),
                 ),
                 data: (items) => _buildContent(items),
@@ -70,10 +72,10 @@ class _CommercialInsuranceListPageState
         title: '还没有商业保单',
         message: '添加保单后，可在这里按险种筛选和查看保障状态。',
         icon: const Icon(RemixIcons.shield_check_line),
-        action: FilledButton.icon(
+        action: SfButton(
           onPressed: () => context.push('/insurance/commercial/new'),
-          icon: const Icon(RemixIcons.add_line),
-          label: const Text('添加保单'),
+          label: '添加保单',
+          leading: const Icon(RemixIcons.add_line),
         ),
       );
     }

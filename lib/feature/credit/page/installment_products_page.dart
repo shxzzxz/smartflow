@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,10 +36,11 @@ class InstallmentProductsPage extends ConsumerWidget {
               child: products.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, st) => Center(
-                  child: TextButton(
+                  child: SfButton(
                     onPressed: () =>
                         ref.invalidate(installmentProductsViewModelProvider),
-                    child: const Text('加载失败，点击重试'),
+                    label: '加载失败，点击重试',
+                    style: const SfButtonStyle.borderless(),
                   ),
                 ),
                 data: (items) => items.isEmpty

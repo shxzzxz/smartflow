@@ -19,11 +19,6 @@ class _StatusPlaygroundState extends State<StatusPlayground> {
   Widget build(BuildContext context) {
     final label = _longLabel ? '这是一条较长的状态说明，用于检查窄屏和大字号下的表现' : '状态说明';
     return ShowcasePlayground(
-      onReset: () => setState(() {
-        _tone = AppStatusTone.info;
-        _size = AppStatusBadgeSize.detail;
-        _longLabel = false;
-      }),
       preview: widget.kind == 'statusBadge'
           ? Align(
               alignment: AlignmentDirectional.centerStart,

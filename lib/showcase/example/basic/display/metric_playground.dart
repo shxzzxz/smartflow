@@ -20,13 +20,6 @@ class _MetricPlaygroundState extends State<MetricPlayground> {
 
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
-    onReset: () => setState(() {
-      _size = AppMetricSize.regular;
-      _position = AppMetricLabelPosition.above;
-      _alignment = CrossAxisAlignment.start;
-      _textValue = false;
-      _unit = true;
-    }),
     preview: AppMetric(
       key: const ValueKey('playground-metric'),
       label: '示例指标',

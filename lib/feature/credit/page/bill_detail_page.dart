@@ -7,13 +7,11 @@ import '../../../application/credit/credit_query_api.dart';
 import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
-import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/feature/shared/widget/finance/bill_item_row.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -119,14 +117,15 @@ class BillDetailPage extends ConsumerWidget {
         title: const Text('删除账单'),
         content: const Text('将删除该账单及其全部明细。仅无还款记录的账单可以删除。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          AppSubmitButton(
+          SfButton(
             label: '删除',
-            tone: AppActionTone.danger,
             onPressed: () => Navigator.of(ctx).pop(true),
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -167,14 +166,15 @@ class BillDetailPage extends ConsumerWidget {
         title: const Text('删除还款记录'),
         content: const Text('将删除该还款记录，并回退账单明细与关联计划状态。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          AppSubmitButton(
+          SfButton(
             label: '删除',
-            tone: AppActionTone.danger,
             onPressed: () => Navigator.of(ctx).pop(true),
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -361,26 +361,29 @@ class _BillActionBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: AppInlineActionButton(
-                icon: RemixIcons.bank_card_line,
+              child: SfButton(
                 label: '还款',
                 onPressed: onRepay,
+                leading: const Icon(RemixIcons.bank_card_line),
+                style: SfButtonDefaults.inline,
               ),
             ),
             const SizedBox(width: AppSpacing.space6),
             Expanded(
-              child: AppInlineActionButton(
-                icon: RemixIcons.calendar_schedule_line,
+              child: SfButton(
                 label: '账单分期',
                 onPressed: onInstallment,
+                leading: const Icon(RemixIcons.calendar_schedule_line),
+                style: SfButtonDefaults.inline,
               ),
             ),
             const SizedBox(width: AppSpacing.space6),
             Expanded(
-              child: AppInlineActionButton(
-                icon: RemixIcons.refresh_line,
+              child: SfButton(
                 label: '刷新',
                 onPressed: onSync,
+                leading: const Icon(RemixIcons.refresh_line),
+                style: SfButtonDefaults.inline,
               ),
             ),
           ],
@@ -416,7 +419,7 @@ class _BillRepaymentRow extends StatelessWidget {
         label: '删除',
         icon: RemixIcons.delete_bin_line,
         onTriggered: onDelete,
-        tone: AppActionTone.danger,
+        tone: SfActionTone.danger,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(

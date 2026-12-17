@@ -6,9 +6,9 @@ import '../../../application/data_management/backup/backup_service.dart';
 import '../../../application/data_management/backup/automatic_backup_models.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/backup_view_model.dart';
@@ -62,7 +62,7 @@ class BackupPage extends ConsumerWidget {
                                 ),
                           ),
                           const SizedBox(height: AppSpacing.space16),
-                          AppSubmitButton(
+                          SfButton(
                             label: '导出备份',
                             loading: state.busy,
                             onPressed: state.working
@@ -72,12 +72,13 @@ class BackupPage extends ConsumerWidget {
                                       .export(),
                           ),
                           const SizedBox(height: AppSpacing.space8),
-                          OutlinedButton.icon(
+                          SfButton(
                             onPressed: state.working
                                 ? null
                                 : () => _restore(context, ref),
-                            icon: const Icon(RemixIcons.download_2_line),
-                            label: const Text('选择备份并恢复'),
+                            label: '选择备份并恢复',
+                            leading: const Icon(RemixIcons.download_2_line),
+                            style: const SfButtonStyle.outlined(),
                           ),
                         ],
                       ),
@@ -139,13 +140,14 @@ class BackupPage extends ConsumerWidget {
           title: const Text('确认恢复'),
           content: Text(diff.summary),
           actions: [
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('取消'),
+              label: '取消',
+              style: const SfButtonStyle.borderless(),
             ),
-            FilledButton(
+            SfButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('整体替换'),
+              label: '整体替换',
             ),
           ],
         ),

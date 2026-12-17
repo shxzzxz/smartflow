@@ -6,7 +6,7 @@ import 'package:flutter/semantics.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
+import 'button/sf_button_style.dart' show SfActionTone;
 import 'package:smartflow/design_system/widget/app_motion_builder.dart';
 
 class AppSwipeActionItem {
@@ -14,13 +14,13 @@ class AppSwipeActionItem {
     required this.label,
     required this.icon,
     required this.onTriggered,
-    this.tone = AppActionTone.primary,
+    this.tone = SfActionTone.primary,
   });
 
   final String label;
   final IconData icon;
   final FutureOr<void> Function() onTriggered;
-  final AppActionTone tone;
+  final SfActionTone tone;
 }
 
 class AppSwipeAction extends StatefulWidget {
@@ -148,11 +148,15 @@ class _ActionBackground extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final styles = context.appTextStyles;
     final (backgroundColor, foregroundColor) = switch (action.tone) {
-      AppActionTone.primary => (
+      SfActionTone.primary => (
         colors.primaryContainer,
         colors.onPrimaryContainer,
       ),
-      AppActionTone.danger => (colors.errorContainer, colors.onErrorContainer),
+      SfActionTone.neutral => (
+        colors.surfaceContainerHighest,
+        colors.onSurface,
+      ),
+      SfActionTone.danger => (colors.errorContainer, colors.onErrorContainer),
     };
     return DecoratedBox(
       decoration: BoxDecoration(color: backgroundColor),

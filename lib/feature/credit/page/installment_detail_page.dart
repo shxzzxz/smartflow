@@ -8,15 +8,13 @@ import 'package:smartflow/application/credit/credit_query_api.dart';
 import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
-import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
-import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/feature/shared/widget/finance/finance_activity_row.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -115,14 +113,15 @@ class InstallmentDetailPage extends ConsumerWidget {
         title: const Text('删除分期'),
         content: const Text('将撤回还款记录与分期来源交易，并清除分期和还款计划。此操作不可撤销。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          AppSubmitButton(
+          SfButton(
             label: '删除',
-            tone: AppActionTone.danger,
             onPressed: () => Navigator.of(ctx).pop(true),
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -191,13 +190,14 @@ class InstallmentDetailPage extends ConsumerWidget {
         title: const Text('校验分期状态'),
         content: const Text('将根据实际还款记录重新计算还款计划和分期状态。不会修改金额、日期、账单或交易。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('校验'),
+            label: '校验',
           ),
         ],
       ),
@@ -257,9 +257,10 @@ class _Body extends StatelessWidget {
           AppStatusBanner(
             message: '分期已执行重定价，请查看后确认',
             tone: AppStatusTone.info,
-            action: TextButton(
+            action: SfButton(
               onPressed: loaded.confirmingRepricing ? null : onConfirmRepricing,
-              child: const Text('确认'),
+              label: '确认',
+              style: const SfButtonStyle.borderless(),
             ),
           ),
         ],
@@ -389,29 +390,32 @@ class _ActionBar extends StatelessWidget {
           children: [
             if (active) ...[
               Expanded(
-                child: AppInlineActionButton(
-                  icon: RemixIcons.bank_card_line,
+                child: SfButton(
                   label: '提前还款',
                   onPressed: () =>
                       context.push('/installments/${contract.id}/repay'),
+                  leading: const Icon(RemixIcons.bank_card_line),
+                  style: SfButtonDefaults.inline,
                 ),
               ),
               const SizedBox(width: AppSpacing.space6),
             ],
             Expanded(
-              child: AppInlineActionButton(
-                icon: RemixIcons.edit_line,
+              child: SfButton(
                 label: '编辑分期',
                 onPressed: () =>
                     context.push('/installments/${contract.id}/edit'),
+                leading: const Icon(RemixIcons.edit_line),
+                style: SfButtonDefaults.inline,
               ),
             ),
             const SizedBox(width: AppSpacing.space6),
             Expanded(
-              child: AppInlineActionButton(
-                icon: RemixIcons.refresh_line,
+              child: SfButton(
                 label: '校验状态',
                 onPressed: onValidate,
+                leading: const Icon(RemixIcons.refresh_line),
+                style: SfButtonDefaults.inline,
               ),
             ),
           ],
@@ -463,14 +467,12 @@ class _ScheduleActions extends ConsumerWidget {
         title: const Text('跳过本期'),
         content: Text('第${schedule.periodNo}期将不再进入账单，之后可以撤销跳过。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('跳过'),
-          ),
+          SfButton(onPressed: () => Navigator.of(ctx).pop(true), label: '跳过'),
         ],
       ),
     );
@@ -555,7 +557,7 @@ class _ContractActivityRow extends ConsumerWidget {
         primaryAction: AppSwipeActionItem(
           label: '撤销',
           icon: RemixIcons.arrow_go_back_line,
-          tone: AppActionTone.danger,
+          tone: SfActionTone.danger,
           onTriggered: () => _confirmRevert(context, ref, repayment),
         ),
         child: row,
@@ -576,14 +578,15 @@ class _ContractActivityRow extends ConsumerWidget {
         title: Text('撤销$typeLabel'),
         content: const Text('将删除该笔还款交易，并把对应期次状态还原为待还。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          AppSubmitButton(
+          SfButton(
             label: '撤销',
-            tone: AppActionTone.danger,
             onPressed: () => Navigator.of(ctx).pop(true),
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),

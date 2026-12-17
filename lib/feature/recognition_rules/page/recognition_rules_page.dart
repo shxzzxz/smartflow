@@ -6,10 +6,10 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/intake/intake_rules_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
@@ -49,14 +49,14 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
             AppPageHeader.custom(
               titleContent: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: AppSlidingSegmentedControl<RecognitionRuleKind>(
-                  variant: AppSegmentedControlVariant.header,
+                child: SfSegmentedButton<RecognitionRuleKind>(
+                  header: true,
                   segments: const [
-                    AppSegment(
+                    SfSegment(
                       value: RecognitionRuleKind.account,
                       label: '账户规则',
                     ),
-                    AppSegment(
+                    SfSegment(
                       value: RecognitionRuleKind.category,
                       label: '分类规则',
                     ),
@@ -101,7 +101,7 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
                             onChanged: vm.setSearchQuery,
                             trailing: [
                               if (value.searchQuery.isNotEmpty)
-                                IconButton(
+                                SfIconButton(
                                   tooltip: '清除搜索',
                                   icon: const Icon(RemixIcons.close_line),
                                   onPressed: () {
@@ -186,10 +186,10 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
                 AsyncError() => Center(
                   child: AppEmptyState(
                     title: '无法读取识别规则',
-                    action: FilledButton(
+                    action: SfButton(
                       onPressed: () =>
                           ref.invalidate(recognitionRulesViewModelProvider),
-                      child: const Text('重试'),
+                      label: '重试',
                     ),
                   ),
                 ),
@@ -226,14 +226,12 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
         title: const Text('删除识别规则'),
         content: Text('删除“${rule.displayName}”？'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('删除'),
-          ),
+          SfButton(onPressed: () => Navigator.pop(context, true), label: '删除'),
         ],
       ),
     );

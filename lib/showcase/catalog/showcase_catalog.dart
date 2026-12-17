@@ -12,6 +12,7 @@ import '../example/basic/overlay/overlay_examples.dart';
 import '../example/basic/menu/menu_examples.dart';
 import '../example/basic/feedback/feedback_examples.dart';
 import '../example/basic/navigation/navigation_examples.dart';
+import '../example/basic/container/container_examples.dart';
 import '../example/basic/layout/layout_examples.dart';
 import '../example/basic/settings/settings_examples.dart';
 import '../example/business/finance/finance_examples.dart';
@@ -34,6 +35,7 @@ final showcaseExamples = <ShowcaseExample>[
   ...menusExamples,
   ...feedbackExamples,
   ...navigationExamples,
+  ...containerExamples,
   ...layoutExamples,
   ...settingsExamples,
   ...financeExamples,

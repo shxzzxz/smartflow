@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/widget/menu/app_header_select_button.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 
 void main() {
   Future<void> pumpControl(
@@ -15,8 +15,10 @@ void main() {
     bool enabled = true,
     bool reduceMotion = false,
     double? width,
-    AppSegmentedControlVariant variant = AppSegmentedControlVariant.filled,
-    AppSegmentedControlLayout layout = AppSegmentedControlLayout.compact,
+    SfButtonStyle? style,
+    bool header = false,
+    SfSegmentOverflow overflow = SfSegmentOverflow.scroll,
+    SfSegmentLayout layout = SfSegmentLayout.compact,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -31,13 +33,15 @@ void main() {
           body: Center(
             child: SizedBox(
               width: width,
-              child: AppSlidingSegmentedControl<int>(
-                variant: variant,
+              child: SfSegmentedButton<int>(
+                style: style,
+                header: header,
+                overflow: overflow,
                 layout: layout,
                 segments: const [
-                  AppSegment(value: 0, label: '支出'),
-                  AppSegment(value: 1, label: '收入'),
-                  AppSegment(value: 2, label: '对比'),
+                  SfSegment(value: 0, label: '支出'),
+                  SfSegment(value: 1, label: '收入'),
+                  SfSegment(value: 2, label: '对比'),
                 ],
                 selected: selected,
                 onChanged: enabled ? onChanged ?? (_) {} : null,
@@ -53,7 +57,7 @@ void main() {
     'rapid changes settle on the latest value when motion is reduced',
     (tester) async {
       final changes = <int>[];
-      final thumb = find.byType(AnimatedPositionedDirectional);
+      final thumb = find.byKey(const ValueKey('segment-indicator'));
       await pumpControl(tester, selected: 0, onChanged: changes.add);
       final origin = tester.getCenter(thumb).dx;
       await tester.tap(find.text('收入'));
@@ -95,7 +99,7 @@ void main() {
     );
 
     expect(
-      tester.getSize(find.byType(AppSlidingSegmentedControl<int>)).height,
+      tester.getSize(find.byType(SfSegmentedButton<int>)).height,
       lessThan(40),
     );
 
@@ -131,7 +135,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(
-      tester.getSize(find.byType(AppSlidingSegmentedControl<int>)).height,
+      tester.getSize(find.byType(SfSegmentedButton<int>)).height,
       greaterThan(40),
     );
   });
@@ -199,15 +203,17 @@ void main() {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: AppSlidingSegmentedControl<int>(
-                variant: AppSegmentedControlVariant.translucent,
-                layout: AppSegmentedControlLayout.expanded,
+              child: SfSegmentedButton<int>(
+                style: const SfButtonStyle(
+                  material: SfSurfaceFinish.translucent,
+                ),
+                layout: SfSegmentLayout.expanded,
                 segments: const [
-                  AppSegment(value: 0, label: '全部'),
-                  AppSegment(value: 1, label: '调试'),
-                  AppSegment(value: 2, label: '信息'),
-                  AppSegment(value: 3, label: '警告'),
-                  AppSegment(value: 4, label: '错误'),
+                  SfSegment(value: 0, label: '全部'),
+                  SfSegment(value: 1, label: '调试'),
+                  SfSegment(value: 2, label: '信息'),
+                  SfSegment(value: 3, label: '警告'),
+                  SfSegment(value: 4, label: '错误'),
                 ],
                 selected: 0,
                 onChanged: (value) => selected = value,
@@ -219,9 +225,7 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    final control = tester.getRect(
-      find.byType(AppSlidingSegmentedControl<int>),
-    );
+    final control = tester.getRect(find.byType(SfSegmentedButton<int>));
     expect(control.width, 280);
     final centers = [
       for (final label in ['全部', '调试', '信息', '警告', '错误'])
@@ -246,8 +250,8 @@ void main() {
       selected: 0,
       width: 150,
       textScaler: const TextScaler.linear(2),
-      variant: AppSegmentedControlVariant.translucent,
-      layout: AppSegmentedControlLayout.expanded,
+      style: const SfButtonStyle(material: SfSurfaceFinish.translucent),
+      layout: SfSegmentLayout.expanded,
       onChanged: (value) => selected = value,
     );
 
@@ -271,7 +275,8 @@ void main() {
       tester,
       selected: 1,
       width: 150,
-      variant: AppSegmentedControlVariant.adaptiveHeader,
+      header: true,
+      overflow: SfSegmentOverflow.menu,
     );
     expect(find.byType(AppHeaderSelectButton<int>), findsNothing);
     expect(find.text('支出'), findsOneWidget);
@@ -281,7 +286,8 @@ void main() {
       selected: 1,
       width: 150,
       textScaler: const TextScaler.linear(2),
-      variant: AppSegmentedControlVariant.adaptiveHeader,
+      header: true,
+      overflow: SfSegmentOverflow.menu,
       onChanged: (value) => picked = value,
     );
     expect(find.byType(AppHeaderSelectButton<int>), findsOneWidget);
@@ -305,7 +311,8 @@ void main() {
       selected: 1,
       width: 90,
       enabled: false,
-      variant: AppSegmentedControlVariant.adaptiveHeader,
+      header: true,
+      overflow: SfSegmentOverflow.menu,
     );
     expect(find.byType(AppHeaderSelectButton<int>), findsOneWidget);
     expect(

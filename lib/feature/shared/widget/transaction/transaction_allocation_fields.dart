@@ -5,6 +5,7 @@ import 'package:smartflow/application/ledger/ledger_command_api.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money_formatter.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
@@ -235,12 +236,13 @@ class TransactionInlineAllocationColumn extends StatelessWidget {
           : sumAllocations(allocations, currency: allocationCurrency),
       expectedTotal: expectedTotal,
       statusInHeader: statusInHeader,
-      footer: TextButton.icon(
+      footer: SfButton(
         onPressed: availableOptions.isEmpty
             ? null
             : () => _add(context, availableOptions),
-        icon: const Icon(RemixIcons.add_line),
-        label: Text(addLabel),
+        label: addLabel,
+        leading: const Icon(RemixIcons.add_line),
+        style: const SfButtonStyle.borderless(),
       ),
       child: allocations.isEmpty
           ? SizedBox(
@@ -499,11 +501,13 @@ class _AllocationAmountRowState extends State<_AllocationAmountRow> {
               ),
             ),
             if (widget.onDelete case final onDelete?)
-              IconButton(
+              SfIconButton(
                 onPressed: onDelete,
                 tooltip: '删除分配',
-                visualDensity: VisualDensity.compact,
                 icon: const Icon(RemixIcons.close_line, size: 18),
+                style: const SfIconButtonStyle.borderless(
+                  visualDensity: VisualDensity.compact,
+                ),
               )
             else
               const SizedBox(width: AppSpacing.space8),

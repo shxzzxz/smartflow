@@ -29,13 +29,6 @@ class _TransactionRowPlaygroundState extends State<TransactionRowPlayground> {
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
     previewOnPage: true,
-    onReset: () => setState(() {
-      _row = sampleTransactionRows.first;
-      _selectable = false;
-      _selected = false;
-      _quickEdit = true;
-      _result = null;
-    }),
     preview: Column(
       spacing: AppSpacing.space8,
       children: [

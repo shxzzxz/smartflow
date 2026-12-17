@@ -7,6 +7,7 @@ import '../../../application/ledger/ledger_command_api.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon_bubble.dart';
 import '../../shared/provider/ledger_query_providers.dart';
@@ -201,13 +202,15 @@ Future<void> runCategoryMigrationFlow(
         title: Text('迁移"${category.name}"的交易？'),
         content: const Text('该分类的全部交易将改到所选分类，历史统计随之变化；任何一笔失败都会整体回滚。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('迁移'),
+            label: '迁移',
+            style: const SfButtonStyle.borderless(),
           ),
         ],
       );
@@ -276,19 +279,21 @@ Future<void> runCategoryDeleteFlow(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) {
-      final colors = Theme.of(dialogContext).colorScheme;
       return AlertDialog(
         title: Text('删除"${category.name}"？'),
         content: const Text('该分类没有交易记录，将被彻底删除。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: colors.error),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.borderless(
+              colors: SfButtonDefaults.danger,
+            ),
           ),
         ],
       );
@@ -318,9 +323,10 @@ Future<void> _showDeleteBlockedDialog(
         title: Text(title),
         content: Text(message),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('知道了'),
+            label: '知道了',
+            style: const SfButtonStyle.borderless(),
           ),
         ],
       );
@@ -440,11 +446,11 @@ class _MigrationTargetSheetState extends ConsumerState<_MigrationTargetSheet> {
               ),
               child: SizedBox(
                 width: double.infinity,
-                child: FilledButton(
+                child: SfButton(
                   onPressed: _selectedId == null
                       ? null
                       : () => Navigator.of(context).pop(_selectedId),
-                  child: const Text('迁移交易'),
+                  label: '迁移交易',
                 ),
               ),
             ),

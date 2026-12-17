@@ -317,23 +317,27 @@ class _AccountFlow extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
+          SfIconButton(
             key: swapKey,
             tooltip: swapLabel,
             onPressed: onSwap,
-            style: IconButton.styleFrom(
-              backgroundColor: colors.surfaceContainerLowest,
-              disabledBackgroundColor: colors.surfaceContainerLowest,
-              foregroundColor: colors.primary,
-              fixedSize: const Size.square(AppSpacing.space40),
-              minimumSize: const Size.square(AppSpacing.space40),
-              visualDensity: VisualDensity.standard,
+            icon: const Icon(Icons.swap_vert),
+            style: SfIconButtonStyle.borderless(
+              colors: SfButtonColors(
+                tone: SfActionTone.primary,
+                background: WidgetStatePropertyAll(
+                  colors.surfaceContainerLowest,
+                ),
+              ),
+              constraints: const BoxConstraints.tightFor(
+                width: AppSpacing.space40,
+                height: AppSpacing.space40,
+              ),
               tapTargetSize: MaterialTapTargetSize.padded,
               shape: CircleBorder(
                 side: BorderSide(color: colors.outlineVariant),
               ),
             ),
-            icon: const Icon(Icons.swap_vert),
           ),
         ],
       ),
@@ -537,15 +541,21 @@ class _FlowAmountDialogState extends State<_FlowAmountDialog> {
       ),
       actions: [
         if (widget.allowAutomatic)
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.pop(context, ''),
-            child: const Text('使用自动金额'),
+            label: '使用自动金额',
+            style: const SfButtonStyle.borderless(),
           ),
-        TextButton(
+        SfButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+          label: '取消',
+          style: const SfButtonStyle.borderless(),
         ),
-        TextButton(onPressed: _confirm, child: const Text('确认')),
+        SfButton(
+          onPressed: _confirm,
+          label: '确认',
+          style: const SfButtonStyle.borderless(),
+        ),
       ],
     );
   }

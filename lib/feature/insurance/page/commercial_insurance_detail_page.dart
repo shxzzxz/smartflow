@@ -8,8 +8,8 @@ import '../../../application/insurance/insurance_command_api.dart'
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
-import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
@@ -38,9 +38,10 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
         child: asyncDetail.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) => Center(
-            child: TextButton(
+            child: SfButton(
               onPressed: () => ref.invalidate(provider),
-              child: const Text('加载失败，点击重试'),
+              label: '加载失败，点击重试',
+              style: const SfButtonStyle.borderless(),
             ),
           ),
           data: (detail) {
@@ -213,13 +214,15 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
         title: const Text('删除附件'),
         content: const Text('删除后无法恢复，确定继续吗？'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -243,13 +246,15 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
         title: const Text('删除商业保险'),
         content: Text('确定删除“$name”吗？相关责任项、缴费计划和附件也会一并删除。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -352,18 +357,20 @@ class _ActionBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: AppInlineActionButton(
-                icon: RemixIcons.settings_3_line,
+              child: SfButton(
                 label: '缴费配置',
                 onPressed: onConfigurePremium,
+                leading: const Icon(RemixIcons.settings_3_line),
+                style: SfButtonDefaults.inline,
               ),
             ),
             const SizedBox(width: AppSpacing.space6),
             Expanded(
-              child: AppInlineActionButton(
-                icon: RemixIcons.upload_2_line,
+              child: SfButton(
                 label: '附件上传',
                 onPressed: onUploadAttachment,
+                leading: const Icon(RemixIcons.upload_2_line),
+                style: SfButtonDefaults.inline,
               ),
             ),
           ],

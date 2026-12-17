@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/motion.dart';
-import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 
 void main() {
@@ -152,7 +152,7 @@ void main() {
                 label: '删除',
                 icon: Icons.delete,
                 onTriggered: () => deleteCount++,
-                tone: AppActionTone.danger,
+                tone: SfActionTone.danger,
               ),
               child: const SizedBox(height: 60, child: Text('还款记录')),
             ),

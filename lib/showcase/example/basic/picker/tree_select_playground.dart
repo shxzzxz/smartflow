@@ -17,25 +17,16 @@ class _TreeSelectPlaygroundState extends State<TreeSelectPlayground> {
   var _leafOnly = false;
   var _disableBranch = false;
   var _showIcons = true;
-  var _revision = 0;
   Object? _selectedKey;
 
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
-    onReset: () => setState(() {
-      _leafOnly = false;
-      _disableBranch = false;
-      _showIcons = true;
-      _selectedKey = null;
-      _revision++;
-    }),
     preview: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
           height: AppSpacing.space48 * 5,
           child: AppTreeSelect<String>(
-            key: ValueKey(_revision),
             nodes: sampleTreeNodes,
             selectedKey: _selectedKey,
             isSelectable: (node) => !_leafOnly || node.children.isEmpty,

@@ -18,11 +18,6 @@ class _MenuPlaygroundState extends State<MenuPlayground> {
   var _actions = 0;
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
-    onReset: () => setState(() {
-      _selected = 0;
-      _alignment = AppSelectMenuAlignment.start;
-      _actions = 0;
-    }),
     preview: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.space8,

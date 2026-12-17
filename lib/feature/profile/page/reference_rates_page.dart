@@ -6,10 +6,10 @@ import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/menu/app_dropdown.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
@@ -55,11 +55,11 @@ class _ReferenceRatesPageState extends ConsumerState<ReferenceRatesPage> {
             AppPageHeader.custom(
               titleContent: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: AppSlidingSegmentedControl<ReferenceRateGroup>(
-                  variant: AppSegmentedControlVariant.header,
+                child: SfSegmentedButton<ReferenceRateGroup>(
+                  header: true,
                   segments: [
                     for (final group in ReferenceRateGroup.values)
-                      AppSegment(value: group, label: group.label),
+                      SfSegment(value: group, label: group.label),
                   ],
                   selected: state.group,
                   onChanged: vm.selectGroup,
@@ -97,9 +97,10 @@ class _ReferenceRatesPageState extends ConsumerState<ReferenceRatesPage> {
                             ),
                             Align(
                               alignment: Alignment.centerRight,
-                              child: TextButton(
+                              child: SfButton(
                                 onPressed: current.loading ? null : vm.refresh,
-                                child: const Text('重试'),
+                                label: '重试',
+                                style: const SfButtonStyle.borderless(),
                               ),
                             ),
                           ],

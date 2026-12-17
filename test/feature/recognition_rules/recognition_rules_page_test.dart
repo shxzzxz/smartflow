@@ -10,10 +10,10 @@ import 'package:smartflow/domain/intake/rules/port/recognition_rule_repository.d
 import 'package:smartflow/domain/intake/rules/port/recognition_rule_target_query.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule_catalog.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule_configuration.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_text_area_form_row.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/selection/app_switch.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import 'package:smartflow/feature/recognition_rules/page/recognition_rules_page.dart';
@@ -220,8 +220,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<AppSlidingSegmentedControl<RecognitionRuleKind>>(
-            find.byType(AppSlidingSegmentedControl<RecognitionRuleKind>),
+          .widget<SfSegmentedButton<RecognitionRuleKind>>(
+            find.byType(SfSegmentedButton<RecognitionRuleKind>),
           )
           .selected,
       RecognitionRuleKind.category,

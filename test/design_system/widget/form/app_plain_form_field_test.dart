@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 
 void main() {
   testWidgets('text row participates in Form validation', (tester) async {
@@ -446,8 +446,8 @@ void main() {
                     label: '计息方式',
                     value: selected,
                     segments: const [
-                      AppSegment(value: _TestChoice.first, label: '按日'),
-                      AppSegment(value: _TestChoice.second, label: '按月'),
+                      SfSegment(value: _TestChoice.first, label: '按日'),
+                      SfSegment(value: _TestChoice.second, label: '按月'),
                     ],
                     onChanged: (value) => setState(() => selected = value),
                     validator: (value) =>
@@ -480,8 +480,8 @@ void main() {
       expect(selected, _TestChoice.first);
       expect(
         tester
-            .widget<AppSlidingSegmentedControl<_TestChoice>>(
-              find.byType(AppSlidingSegmentedControl<_TestChoice>),
+            .widget<SfSegmentedButton<_TestChoice>>(
+              find.byType(SfSegmentedButton<_TestChoice>),
             )
             .selected,
         _TestChoice.first,
@@ -503,8 +503,8 @@ void main() {
               label: '计息方式',
               value: _TestChoice.first,
               segments: const [
-                AppSegment(value: _TestChoice.first, label: '按日'),
-                AppSegment(value: _TestChoice.second, label: '按月'),
+                SfSegment(value: _TestChoice.first, label: '按日'),
+                SfSegment(value: _TestChoice.second, label: '按月'),
               ],
               enabled: !explicitlyDisabled,
               onChanged: explicitlyDisabled ? (_) => changed = true : null,

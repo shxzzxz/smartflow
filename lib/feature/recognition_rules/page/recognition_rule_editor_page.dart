@@ -8,6 +8,7 @@ import '../../../application/ledger/ledger_query_api.dart' show AccountType;
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
@@ -88,7 +89,11 @@ class _RecognitionRuleEditorPageState
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(state.error?.message ?? '规则加载失败'),
-                          TextButton(onPressed: _load, child: const Text('重试')),
+                          SfButton(
+                            onPressed: _load,
+                            label: '重试',
+                            style: const SfButtonStyle.borderless(),
+                          ),
                         ],
                       ),
                     )
@@ -177,9 +182,9 @@ class _RecognitionRuleEditorPageState
                 padding: const EdgeInsets.all(AppSpacing.space16),
                 child: SizedBox(
                   width: double.infinity,
-                  child: FilledButton(
+                  child: SfButton(
                     onPressed: enabled ? _save : null,
-                    child: Text(state.saving ? '保存中…' : '保存'),
+                    label: state.saving ? '保存中…' : '保存',
                   ),
                 ),
               ),

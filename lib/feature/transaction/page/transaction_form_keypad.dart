@@ -62,9 +62,10 @@ class _NumberPad extends StatelessWidget {
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.all(AppSpacing.space2),
-                          child: TextButton(
+                          child: SfButton(
                             onPressed: onCancel,
-                            child: const Text('取消'),
+                            label: '取消',
+                            style: const SfButtonStyle.borderless(),
                           ),
                         ),
                       ),
@@ -72,11 +73,16 @@ class _NumberPad extends StatelessWidget {
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.all(AppSpacing.space2),
-                          child: AppSubmitButton(
+                          child: SfButton(
                             label: '完成',
-                            size: AppSubmitButtonSize.compact,
                             onPressed: onSubmit,
                             loading: submitting,
+                            style: const SfButtonStyle.primary(
+                              size: SfButtonSize.small,
+                              contentDirection: Axis.vertical,
+                              padding: EdgeInsets.all(AppSpacing.space4),
+                              spacing: AppSpacing.space4,
+                            ),
                           ),
                         ),
                       ),

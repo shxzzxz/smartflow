@@ -10,8 +10,8 @@ import 'package:smartflow/app/user_business_icon_providers.dart';
 import 'package:smartflow/application/data_management/icons/port/user_business_icon_store.dart';
 import 'package:smartflow/application/data_management/icons/query/port/user_business_icon_reference_query.dart';
 import 'package:smartflow/application/data_management/icons/user_business_icon_models.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import 'package:smartflow/feature/icon_management/page/icon_management_page.dart';
 
@@ -63,9 +63,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<AppSlidingSegmentedControl<int>>(
-            find.byType(AppSlidingSegmentedControl<int>),
-          )
+          .widget<SfSegmentedButton<int>>(find.byType(SfSegmentedButton<int>))
           .selected,
       1,
     );

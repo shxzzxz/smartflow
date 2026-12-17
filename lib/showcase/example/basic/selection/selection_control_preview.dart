@@ -110,12 +110,6 @@ class _ChoiceChipPlaygroundState extends State<ChoiceChipPlayground> {
 
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
-    onReset: () => setState(() {
-      _size = AppChoiceChipSize.regular;
-      _layout = AppChoiceChipLayout.wrap;
-      _selected = 0;
-      _enabled = true;
-    }),
     preview: AppChoiceChipGroup<int>(
       key: const ValueKey('playground-chips'),
       options: [

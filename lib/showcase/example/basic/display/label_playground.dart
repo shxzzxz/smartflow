@@ -20,13 +20,6 @@ class _LabelPlaygroundState extends State<LabelPlayground> {
 
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
-    onReset: () => setState(() {
-      _variant = AppLabelVariant.subtle;
-      _size = AppLabelSize.regular;
-      _tone = AppLabelTone.neutral;
-      _longText = false;
-      _leading = false;
-    }),
     preview: Align(
       alignment: AlignmentDirectional.centerStart,
       child: AppLabel(

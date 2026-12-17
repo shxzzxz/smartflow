@@ -7,14 +7,12 @@ import '../../../application/insurance/insurance_query_api.dart';
 import '../../../app/ledger_configuration_provider.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
-import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
-import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/feature/shared/widget/finance/finance_activity_row.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -39,9 +37,10 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
             .when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, stackTrace) => Center(
-                child: TextButton(
+                child: SfButton(
                   onPressed: () => ref.invalidate(provider),
-                  child: const Text('加载失败，点击重试'),
+                  label: '加载失败，点击重试',
+                  style: const SfButtonStyle.borderless(),
                 ),
               ),
               data: (detail) {
@@ -124,8 +123,7 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                                 horizontal: AppSpacing.space8,
                                 vertical: AppSpacing.space6,
                               ),
-                              child: AppInlineActionButton(
-                                icon: RemixIcons.bank_card_line,
+                              child: SfButton(
                                 label: '缴费',
                                 onPressed: detail.submitting
                                     ? null
@@ -134,6 +132,8 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                                         ref,
                                         notifier,
                                       ),
+                                leading: const Icon(RemixIcons.bank_card_line),
+                                style: SfButtonDefaults.inline,
                               ),
                             ),
                           ),
@@ -203,14 +203,15 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
         title: Text('删除社保$insuranceTypeLabel'),
         content: const Text('确定删除该社保记录及其全部缴费记录吗？'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          AppSubmitButton(
+          SfButton(
             label: '删除',
-            tone: AppActionTone.danger,
             onPressed: () => Navigator.of(context).pop(true),
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -265,14 +266,15 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
           '确定删除 ${insuranceContributionPeriodLabel(record)} 的缴费记录吗？',
         ),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          AppSubmitButton(
+          SfButton(
             label: '删除',
-            tone: AppActionTone.danger,
             onPressed: () => Navigator.of(context).pop(true),
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -328,7 +330,7 @@ class _ContributionRow extends StatelessWidget {
       primaryAction: AppSwipeActionItem(
         label: '删除',
         icon: RemixIcons.delete_bin_line,
-        tone: AppActionTone.danger,
+        tone: SfActionTone.danger,
         onTriggered: onDelete,
       ),
       child: row,

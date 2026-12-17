@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design_system/token/chart.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
 import '../presentation/statistics_period_presentation.dart';
 import '../view_model/statistics_view_model.dart';
@@ -27,11 +27,11 @@ class StatisticsComparisonSection extends ConsumerWidget {
       title: '对比趋势',
       showExpandIcon: true,
       expandedReservedHeight: AppChartGeometry.interactiveLegendReservedHeight,
-      trailing: AppSlidingSegmentedControl<StatisticsComparisonMetric>(
+      trailing: SfSegmentedButton<StatisticsComparisonMetric>(
         key: const ValueKey('statistics-comparison-metric'),
         segments: const [
-          AppSegment(value: StatisticsComparisonMetric.expense, label: '支出'),
-          AppSegment(value: StatisticsComparisonMetric.income, label: '收入'),
+          SfSegment(value: StatisticsComparisonMetric.expense, label: '支出'),
+          SfSegment(value: StatisticsComparisonMetric.income, label: '收入'),
         ],
         selected: control.comparisonMetric,
         onChanged: notifier.selectComparisonMetric,
@@ -81,11 +81,11 @@ class StatisticsCashflowSection extends ConsumerWidget {
       title: '收支统计',
       showExpandIcon: true,
       expandedReservedHeight: AppChartGeometry.interactiveLegendReservedHeight,
-      trailing: AppSlidingSegmentedControl<CashflowChartForm>(
+      trailing: SfSegmentedButton<CashflowChartForm>(
         key: const ValueKey('statistics-cashflow-form'),
         segments: const [
-          AppSegment(value: CashflowChartForm.bar, label: '柱状'),
-          AppSegment(value: CashflowChartForm.line, label: '曲线'),
+          SfSegment(value: CashflowChartForm.bar, label: '柱状'),
+          SfSegment(value: CashflowChartForm.line, label: '曲线'),
         ],
         selected: control.chartForm,
         onChanged: notifier.selectChartForm,

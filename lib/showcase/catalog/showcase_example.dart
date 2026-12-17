@@ -28,6 +28,7 @@ class ShowcaseExample {
     required this.description,
     required this.previewBuilder,
     this.playgroundBuilder,
+    this.previewHasHeadings = false,
     this.previewOnPage = false,
   });
 
@@ -39,6 +40,9 @@ class ShowcaseExample {
   final String description;
   final WidgetBuilder previewBuilder;
   final WidgetBuilder? playgroundBuilder;
+
+  /// 分组示例自行提供各组标题。
+  final bool previewHasHeadings;
 
   /// 自带表面或背景的组件直接在页面上预览，避免重复套卡片。
   final bool previewOnPage;

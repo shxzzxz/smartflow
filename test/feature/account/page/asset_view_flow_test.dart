@@ -11,6 +11,7 @@ import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/analytics/analytics_query_api.dart';
 import 'package:smartflow/application/analytics/analytics_command_api.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/account/page/account_form_page.dart';
 import 'package:smartflow/feature/account/presentation/account_creation_presets.dart';
 import 'package:smartflow/feature/account/view_model/asset_views_provider.dart';
@@ -21,7 +22,6 @@ import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/menu/app_header_select_button.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/feature/account/page/accounts_page.dart';
 import 'package:smartflow/feature/account/page/asset_view_form_page.dart';
 import 'package:smartflow/feature/account/page/asset_views_page.dart';
@@ -81,8 +81,8 @@ void main() {
       expect(find.text('账户A'), findsNothing);
       expect(
         tester
-            .widget<AppSlidingSegmentedControl<AssetAccountFilter>>(
-              find.byType(AppSlidingSegmentedControl<AssetAccountFilter>),
+            .widget<SfSegmentedButton<AssetAccountFilter>>(
+              find.byType(SfSegmentedButton<AssetAccountFilter>),
             )
             .selected,
         AssetAccountFilter.all,
@@ -359,8 +359,8 @@ void main() {
     );
     expect(
       tester
-          .widget<AppSlidingSegmentedControl<AssetAccountFilter>>(
-            find.byType(AppSlidingSegmentedControl<AssetAccountFilter>),
+          .widget<SfSegmentedButton<AssetAccountFilter>>(
+            find.byType(SfSegmentedButton<AssetAccountFilter>),
           )
           .selected,
       AssetAccountFilter.liability,
@@ -452,7 +452,7 @@ AssetView _daily(String id, String name) => AssetView(
 );
 
 Finder _type(String text) => find.descendant(
-  of: find.byType(AppSlidingSegmentedControl<AssetAccountFilter>),
+  of: find.byType(SfSegmentedButton<AssetAccountFilter>),
   matching: find.text(text),
 );
 
@@ -460,7 +460,7 @@ void _expectHeaderCentered(WidgetTester tester) {
   final header = tester.getRect(find.byType(AppPageHeader));
   final views = tester.getRect(find.byType(AppHeaderSelectButton<String>));
   final filter = tester.getRect(
-    find.byType(AppSlidingSegmentedControl<AssetAccountFilter>),
+    find.byType(SfSegmentedButton<AssetAccountFilter>),
   );
   final collapse = tester.getRect(find.byTooltip('折叠全部分组'));
   expect(filter.center.dx, moreOrLessEquals(header.center.dx));

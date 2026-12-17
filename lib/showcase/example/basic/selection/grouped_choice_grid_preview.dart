@@ -33,11 +33,6 @@ class _GroupedChoiceGridPlaygroundState
     }
 
     return ShowcasePlayground(
-      onReset: () => setState(() {
-        _selectedId = 'expense-ordinary';
-        _minItemWidth = AppComponentTokens.choiceGridMinItemWidth;
-        _disabled = false;
-      }),
       preview: AppGroupedChoiceGrid<String>(
         groups: [
           AppChoiceGridGroup(

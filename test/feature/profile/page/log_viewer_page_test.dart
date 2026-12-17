@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logging/logging.dart';
 import 'package:smartflow/application/shared/app_appearance_settings.dart';
 import 'package:smartflow/core/logging/app_log_reader.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/feature/profile/page/log_viewer_page.dart';
 import 'package:smartflow/feature/profile/view_model/log_viewer_view_model.dart';
@@ -38,7 +38,7 @@ void main() {
       expect(header.top, 24);
       expect(tester.getCenter(find.text('日志')).dx, config.width / 2);
       final filters = tester.getRect(
-        find.byType(AppSlidingSegmentedControl<LogLevelFilter>),
+        find.byType(SfSegmentedButton<LogLevelFilter>),
       );
       expect(filters.left, 16);
       expect(filters.right, config.width - 16);

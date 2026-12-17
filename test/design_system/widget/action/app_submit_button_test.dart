@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/motion.dart';
-import 'package:smartflow/design_system/widget/action/app_action_tone.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
+import 'package:smartflow/design_system/token/spacing.dart';
 
 void main() {
   for (final theme in [AppTheme.light(), AppTheme.dark()]) {
@@ -19,11 +19,16 @@ void main() {
                 child: SizedBox(
                   width: 64,
                   height: 72,
-                  child: AppSubmitButton(
+                  child: SfButton(
                     label: '完成',
-                    size: AppSubmitButtonSize.compact,
                     loading: true,
                     onPressed: null,
+                    style: SfButtonStyle.primary(
+                      size: SfButtonSize.small,
+                      contentDirection: Axis.vertical,
+                      padding: EdgeInsets.all(AppSpacing.space4),
+                      spacing: AppSpacing.space4,
+                    ),
                   ),
                 ),
               ),
@@ -58,7 +63,7 @@ void main() {
               home: Scaffold(
                 body: MediaQuery(
                   data: MediaQueryData(disableAnimations: reduceMotion),
-                  child: AppSubmitButton(
+                  child: SfButton(
                     label: '确认',
                     loading: loading,
                     onPressed: () => actions++,
@@ -91,11 +96,13 @@ void main() {
         MaterialApp(
           theme: AppTheme.light(),
           home: Scaffold(
-            body: AppSubmitButton(
+            body: SfButton(
               label: '提交申请',
               loading: true,
-              tone: AppActionTone.danger,
               onPressed: () => actions++,
+              style: const SfButtonStyle.primary(
+                colors: SfButtonDefaults.danger,
+              ),
             ),
           ),
         ),
@@ -103,7 +110,7 @@ void main() {
       expect(find.text('提交申请'), findsOneWidget);
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
-      final context = tester.element(find.byType(AppSubmitButton));
+      final context = tester.element(find.byType(SfButton));
       final indicator = tester.widget<CircularProgressIndicator>(
         find.byType(CircularProgressIndicator),
       );
@@ -124,7 +131,7 @@ void main() {
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: const SizedBox(
               width: 180,
-              child: AppSubmitButton(label: '确认并继续下一步操作', onPressed: null),
+              child: SfButton(label: '确认并继续下一步操作', onPressed: null),
             ),
           ),
         ),

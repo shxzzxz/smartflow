@@ -4,6 +4,7 @@ import 'package:smartflow/application/shared/financial_data/cross_rate.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/core/money/money.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 
 /// A null override follows the dated reference. Confirmed and historical rates stay pinned.
@@ -35,16 +36,19 @@ class BookingRateField extends StatelessWidget {
         ? null
         : BookingRates(base, {unit: rate}).book(original).baseAmount;
     final colors = Theme.of(context).colorScheme;
+    final rateStyle = SfButtonStyle.borderless(
+      colors: SfButtonColors(
+        foreground: WidgetStatePropertyAll(colors.onSurfaceVariant),
+      ),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
     if (compact) {
-      return TextButton(
+      return SfButton.custom(
         key: const ValueKey('booking-base-amount'),
-        style: TextButton.styleFrom(
-          foregroundColor: colors.onSurfaceVariant,
-          padding: EdgeInsets.zero,
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
         onPressed: original.minorUnits > 0 ? () => _edit(context) : null,
+        style: rateStyle,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -67,15 +71,10 @@ class BookingRateField extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextButton(
+          SfButton.custom(
             key: const ValueKey('booking-base-amount'),
-            style: TextButton.styleFrom(
-              foregroundColor: colors.onSurfaceVariant,
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
             onPressed: original.minorUnits == 0 ? null : () => _edit(context),
+            style: rateStyle,
             child: Text(
               converted == null
                   ? '设置 ${base.code} 本位币金额'
@@ -86,9 +85,10 @@ class BookingRateField extends StatelessWidget {
             ),
           ),
           if (pinned != null && quote != null)
-            TextButton(
+            SfButton(
               onPressed: () => onChanged(null),
-              child: const Text('采用参考汇率'),
+              label: '采用参考汇率',
+              style: const SfButtonStyle.borderless(),
             ),
         ],
       ),
@@ -128,15 +128,17 @@ class BookingRateField extends StatelessWidget {
         ),
         actions: [
           if (compact && pinned != null && quote != null)
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.pop(ctx, (rate: null)),
-              child: const Text('采用参考汇率'),
+              label: '采用参考汇率',
+              style: const SfButtonStyle.borderless(),
             ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () {
               if (key.currentState!.validate()) {
                 final amount = Money.parse(text, currency: base);
@@ -145,7 +147,8 @@ class BookingRateField extends StatelessWidget {
                 ));
               }
             },
-            child: const Text('确认'),
+            label: '确认',
+            style: const SfButtonStyle.borderless(),
           ),
         ],
       ),

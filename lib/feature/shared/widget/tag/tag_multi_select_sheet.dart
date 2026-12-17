@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:smartflow/application/ledger/tag/query/tag_read_models.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 
 import '../shared/selection_create_tile.dart';
@@ -134,7 +134,7 @@ class _TagMultiSelectSheetState extends State<_TagMultiSelectSheet> {
                         style: context.appTextStyles.subsectionTitle,
                       ),
                     ),
-                    TextButton(
+                    SfButton(
                       onPressed:
                           _creating || (_selectedIds.isEmpty && !_untaggedOnly)
                           ? null
@@ -142,7 +142,8 @@ class _TagMultiSelectSheetState extends State<_TagMultiSelectSheet> {
                               _selectedIds.clear();
                               _untaggedOnly = false;
                             }),
-                      child: const Text('清除'),
+                      label: '清除',
+                      style: const SfButtonStyle.borderless(),
                     ),
                   ],
                 ),
@@ -231,7 +232,7 @@ class _TagMultiSelectSheetState extends State<_TagMultiSelectSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    AppSubmitButton(
+                    SfButton(
                       label: '确定',
                       onPressed: _creating
                           ? null

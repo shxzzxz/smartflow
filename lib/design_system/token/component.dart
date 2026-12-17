@@ -1,5 +1,10 @@
 abstract final class AppComponentTokens {
   static const double controlMinHeight = 48;
+  static const double buttonSmallHeight = 30;
+  static const double buttonSmallWidth = 52;
+  static const double buttonMediumWidth = 88;
+  static const double buttonLargeWidth = 120;
+  static const double buttonDescriptionHeight = 56;
   static const double loadingIndicatorSize = 18;
   static const double loadingIndicatorStrokeWidth = 2;
   static const double navigationBarHeight = 64;

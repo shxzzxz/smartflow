@@ -4,6 +4,7 @@ import '../../../helper/book_selection_override.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/display/app_label.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,6 @@ import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
@@ -185,11 +185,11 @@ void main() {
       expect(headerBounds.contains(bounds.bottomRight), isTrue);
       await tester.tap(tab);
       await tester.pumpAndSettle();
-      final control = tester.widget<AppSlidingSegmentedControl<dynamic>>(
+      final control = tester.widget<SfSegmentedButton<dynamic>>(
         find.descendant(
           of: header,
           matching: find.byWidgetPredicate(
-            (widget) => widget is AppSlidingSegmentedControl,
+            (widget) => widget is SfSegmentedButton,
           ),
         ),
       );
@@ -245,11 +245,11 @@ void main() {
       expect(input.amountController, same(initialInput.amountController));
       expect(input.amountController.text, '12.34');
       expect(input.noteController.text, '保留备注');
-      final tabs = tester.widget<AppSlidingSegmentedControl<dynamic>>(
+      final tabs = tester.widget<SfSegmentedButton<dynamic>>(
         find.descendant(
           of: header,
           matching: find.byWidgetPredicate(
-            (widget) => widget is AppSlidingSegmentedControl,
+            (widget) => widget is SfSegmentedButton,
           ),
         ),
       );

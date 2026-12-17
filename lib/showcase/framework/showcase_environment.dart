@@ -16,11 +16,13 @@ class ShowcaseEnvironment {
     this.primaryColor,
     this.textScale,
     this.reduceMotion = false,
+    this.showPropertyNames = false,
   });
   final ThemeMode mode;
   final Color? primaryColor;
   final double? textScale;
   final bool reduceMotion;
+  final bool showPropertyNames;
 
   ThemeData resolveTheme(ThemeData inherited, AppAppearanceSettings settings) {
     if (mode == ThemeMode.system && primaryColor == null) return inherited;
@@ -112,6 +114,7 @@ class _ShowcaseEnvironmentControlsState
                       onChanged: (mode) => _change(
                         ShowcaseEnvironment(
                           mode: mode,
+                          showPropertyNames: _environment.showPropertyNames,
                           primaryColor: _environment.primaryColor,
                           textScale: _environment.textScale,
                           reduceMotion: _environment.reduceMotion,
@@ -132,6 +135,7 @@ class _ShowcaseEnvironmentControlsState
                         ShowcaseEnvironment(
                           mode: _environment.mode,
                           primaryColor: colorOptions[key],
+                          showPropertyNames: _environment.showPropertyNames,
                           textScale: _environment.textScale,
                           reduceMotion: _environment.reduceMotion,
                         ),
@@ -147,6 +151,7 @@ class _ShowcaseEnvironmentControlsState
                           mode: _environment.mode,
                           primaryColor: _environment.primaryColor,
                           textScale: scale == 0 ? null : scale,
+                          showPropertyNames: _environment.showPropertyNames,
                           reduceMotion: _environment.reduceMotion,
                         ),
                       ),
@@ -162,6 +167,20 @@ class _ShowcaseEnvironmentControlsState
                           primaryColor: _environment.primaryColor,
                           textScale: _environment.textScale,
                           reduceMotion: reduceMotion,
+                          showPropertyNames: _environment.showPropertyNames,
+                        ),
+                      ),
+                    ),
+                    ShowcaseToggle(
+                      label: '显示属性名',
+                      value: _environment.showPropertyNames,
+                      onChanged: (visible) => _change(
+                        ShowcaseEnvironment(
+                          mode: _environment.mode,
+                          primaryColor: _environment.primaryColor,
+                          textScale: _environment.textScale,
+                          reduceMotion: _environment.reduceMotion,
+                          showPropertyNames: visible,
                         ),
                       ),
                     ),

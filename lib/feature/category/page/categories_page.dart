@@ -5,6 +5,7 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/navigation/app_header_tabs.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
@@ -301,7 +302,7 @@ class _RootCategoryRow extends StatelessWidget {
                   color: colors.onSurfaceVariant,
                 ),
               ),
-              IconButton(
+              SfIconButton(
                 onPressed: onToggleExpanded,
                 icon: AnimatedRotation(
                   turns: expanded ? 0 : -0.25,
@@ -312,8 +313,10 @@ class _RootCategoryRow extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
                 ),
-                visualDensity: VisualDensity.compact,
                 tooltip: expanded ? '收起子分类' : '展开子分类',
+                style: const SfIconButtonStyle.borderless(
+                  visualDensity: VisualDensity.compact,
+                ),
               ),
             ] else
               const SizedBox(width: AppSpacing.space8),
@@ -417,15 +420,17 @@ class _MoreButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return IconButton(
+    return SfIconButton(
       onPressed: onPressed,
       icon: Icon(
         RemixIcons.more_2_line,
         size: 20,
         color: colors.onSurfaceVariant,
       ),
-      visualDensity: VisualDensity.compact,
       tooltip: '更多操作',
+      style: const SfIconButtonStyle.borderless(
+        visualDensity: VisualDensity.compact,
+      ),
     );
   }
 }
@@ -459,7 +464,7 @@ class _EmptyCategories extends StatelessWidget {
       child: AppEmptyState(
         icon: const Icon(RemixIcons.apps_2_line),
         title: label,
-        action: FilledButton.icon(
+        action: SfButton(
           onPressed: () {
             final uri = Uri(
               path: '/category/new',
@@ -467,8 +472,8 @@ class _EmptyCategories extends StatelessWidget {
             );
             context.push(uri.toString());
           },
-          icon: const Icon(RemixIcons.add_line),
-          label: const Text('新建分类'),
+          label: '新建分类',
+          leading: const Icon(RemixIcons.add_line),
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../application/shared/app_appearance_settings.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
@@ -37,9 +38,10 @@ class HeaderAppearancePage extends ConsumerWidget {
           child: AppEmptyState(
             title: '无法加载顶部外观',
             message: '请稍后重试',
-            action: TextButton(
+            action: SfButton(
               onPressed: notifier.retry,
-              child: const Text('重试'),
+              label: '重试',
+              style: const SfButtonStyle.borderless(),
             ),
           ),
         ),

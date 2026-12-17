@@ -10,6 +10,7 @@ import '../../../application/transaction_view/transaction_view_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
@@ -147,13 +148,15 @@ class TransactionDetailPage extends ConsumerWidget {
         title: Text(title),
         content: Text(message),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -283,13 +286,14 @@ class _DetailBody extends ConsumerWidget {
             ),
           ),
           actions: [
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('取消'),
+              label: '取消',
+              style: const SfButtonStyle.borderless(),
             ),
-            FilledButton(
+            SfButton(
               onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-              child: const Text('保存'),
+              label: '保存',
             ),
           ],
         );
@@ -982,10 +986,13 @@ class _ActionButton extends StatelessWidget {
     final onPressed = detailState.submitting
         ? null
         : () => _handlePressed(context);
-    if (state.primary) {
-      return _PrimaryAction(label: state.label, onPressed: onPressed);
-    }
-    return _SecondaryAction(label: state.label, onPressed: onPressed);
+    return SfButton(
+      label: state.label,
+      onPressed: onPressed,
+      style: state.primary
+          ? const SfButtonStyle.primary()
+          : const SfButtonStyle.outlined(),
+    );
   }
 
   Future<void> _handlePressed(BuildContext context) async {
@@ -1018,36 +1025,6 @@ class _ActionButton extends StatelessWidget {
         }
         context.replace('/transaction/$result');
     }
-  }
-}
-
-class _PrimaryAction extends StatelessWidget {
-  const _PrimaryAction({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: AppSpacing.space48,
-      child: FilledButton(onPressed: onPressed, child: Text(label)),
-    );
-  }
-}
-
-class _SecondaryAction extends StatelessWidget {
-  const _SecondaryAction({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: AppSpacing.space48,
-      child: OutlinedButton(onPressed: onPressed, child: Text(label)),
-    );
   }
 }
 

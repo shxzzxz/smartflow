@@ -5,6 +5,7 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_choice_chip_form_row.dart';
 import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
@@ -87,9 +88,10 @@ class _CommercialInsuranceFormPageState
               child: state.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, stackTrace) => Center(
-                  child: TextButton(
+                  child: SfButton(
                     onPressed: () => ref.invalidate(provider),
-                    child: const Text('加载失败，点击重试'),
+                    label: '加载失败，点击重试',
+                    style: const SfButtonStyle.borderless(),
                   ),
                 ),
                 data: (value) {
@@ -398,10 +400,10 @@ class _NoInsuredPeople extends StatelessWidget {
       title: '请先添加被保险人',
       message: '商业保险至少需要关联一位被保险人。',
       icon: const Icon(RemixIcons.user_heart_line),
-      action: FilledButton.icon(
+      action: SfButton(
         onPressed: onAdd,
-        icon: const Icon(RemixIcons.add_line),
-        label: const Text('添加被保险人'),
+        label: '添加被保险人',
+        leading: const Icon(RemixIcons.add_line),
       ),
     );
   }

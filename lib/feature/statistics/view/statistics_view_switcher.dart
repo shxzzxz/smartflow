@@ -1,6 +1,6 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import '../view_model/statistics_view_model.dart';
 
 /// 统计页头中间的受控 Tab，跟随顶部外观并表达页面级视图切换。
@@ -16,14 +16,15 @@ class StatisticsViewSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSlidingSegmentedControl<StatisticsViewType>(
+    return SfSegmentedButton<StatisticsViewType>(
       key: const ValueKey('statistics-view-switcher'),
-      variant: AppSegmentedControlVariant.adaptiveHeader,
+      header: true,
+      overflow: SfSegmentOverflow.menu,
       selected: selected,
       onChanged: onChanged,
       segments: [
         for (final view in StatisticsViewType.values)
-          AppSegment(value: view, label: view.label),
+          SfSegment(value: view, label: view.label),
       ],
     );
   }

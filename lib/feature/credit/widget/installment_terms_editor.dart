@@ -9,12 +9,12 @@ import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/motion.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../../domain/credit/valobj/installment_enums.dart';
 import '../../../domain/credit/valobj/installment_stage_rule.dart';
 import '../../../domain/credit/valobj/floating_rate.dart';
@@ -48,7 +48,7 @@ class InstallmentTermsEditor extends StatefulWidget {
   final ValueChanged<InstallmentTermsDraft> onChanged;
   final InstallmentTermsEditorMode mode;
   final DateTime? borrowingDate;
-  final AppSubmitButton? planAction;
+  final SfButton? planAction;
   final Widget? beforePlanAction;
   bool get productMode => mode == InstallmentTermsEditorMode.product;
   final bool rulesEditable;
@@ -181,15 +181,17 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final buttons = [
-                OutlinedButton.icon(
+                SfButton(
                   onPressed: () => _addStage(false),
-                  icon: const Icon(RemixIcons.add_line),
-                  label: const Text('添加还款阶段'),
+                  label: '添加还款阶段',
+                  leading: const Icon(RemixIcons.add_line),
+                  style: const SfButtonStyle.outlined(),
                 ),
-                OutlinedButton.icon(
+                SfButton(
                   onPressed: () => _addStage(true),
-                  icon: const Icon(RemixIcons.time_line),
-                  label: const Text('添加免还期'),
+                  label: '添加免还期',
+                  leading: const Icon(RemixIcons.time_line),
+                  style: const SfButtonStyle.outlined(),
                 ),
               ];
               if (constraints.maxWidth < 340 ||
@@ -247,21 +249,21 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
       onInvalid: (field) => _onInvalid(s.id, field),
       actions: [
         if (rulesEditable) ...[
-          IconButton(
+          SfIconButton(
             tooltip: '上移阶段',
             onPressed: index == 0
                 ? null
                 : () => onChanged(value.move(index, index - 1)),
             icon: const Icon(RemixIcons.arrow_up_line),
           ),
-          IconButton(
+          SfIconButton(
             tooltip: '下移阶段',
             onPressed: index == value.stages.length - 1
                 ? null
                 : () => onChanged(value.move(index, index + 1)),
             icon: const Icon(RemixIcons.arrow_down_line),
           ),
-          IconButton(
+          SfIconButton(
             tooltip: '删除阶段',
             onPressed: value.stages.length <= 1
                 ? null
@@ -323,9 +325,10 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
                     if (s.lastDate != null)
                       Align(
                         alignment: Alignment.centerRight,
-                        child: TextButton(
+                        child: SfButton(
                           onPressed: () => update(s.copyWith(lastDate: null)),
-                          child: const Text('恢复自动末期日期'),
+                          label: '恢复自动末期日期',
+                          style: const SfButtonStyle.borderless(),
                         ),
                       ),
                   ],

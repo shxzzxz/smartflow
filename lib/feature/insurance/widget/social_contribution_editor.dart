@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../core/money/money.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_text_area_form_row.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
@@ -119,11 +120,12 @@ class _SocialContributionEditorDialogState
         ),
       ),
       actions: [
-        TextButton(
+        SfButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          label: '取消',
+          style: const SfButtonStyle.borderless(),
         ),
-        FilledButton(onPressed: _save, child: const Text('确定')),
+        SfButton(onPressed: _save, label: '确定'),
       ],
     );
   }

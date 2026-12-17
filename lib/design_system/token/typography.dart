@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 abstract final class AppTypography {
   static const double fontSizeXs = 12;
+  static const double fontSizeSmCompact = 13;
   static const double fontSizeSm = 14;
   static const double fontSizeMd = 15;
+  static const double fontSizeMdLarge = 16;
   static const double fontSizeLgCompact = 18;
   static const double fontSizeLg = 20;
   static const double fontSizeXl = 22;

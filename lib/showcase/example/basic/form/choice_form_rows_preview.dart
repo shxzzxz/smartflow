@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_choice_chip_form_row.dart';
 import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 
 class ChoiceFormRowsPreview extends StatefulWidget {
   const ChoiceFormRowsPreview({super.key});
@@ -58,8 +58,8 @@ class _ChoiceFormRowsPreviewState extends State<ChoiceFormRowsPreview> {
           label: '默认分段',
           value: _selectedTermUnit,
           segments: const [
-            AppSegment(value: 0, label: '期'),
-            AppSegment(value: 1, label: '月'),
+            SfSegment(value: 0, label: '期'),
+            SfSegment(value: 1, label: '月'),
           ],
           onChanged: (value) => setState(() => _selectedTermUnit = value),
         ),
@@ -67,8 +67,8 @@ class _ChoiceFormRowsPreviewState extends State<ChoiceFormRowsPreview> {
           label: '禁用分段',
           value: 0,
           segments: [
-            AppSegment(value: 0, label: '期'),
-            AppSegment(value: 1, label: '月'),
+            SfSegment(value: 0, label: '期'),
+            SfSegment(value: 1, label: '月'),
           ],
           onChanged: null,
         ),

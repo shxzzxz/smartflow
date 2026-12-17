@@ -11,13 +11,14 @@ import '../../../core/time/month_key.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import '../../../feature/shared/presentation/account_lookup.dart';
-import '../../../feature/shared/presentation/transaction_list_presentation.dart';
+import '../../shared/presentation/account_lookup.dart';
+import '../../shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/feature/shared/widget/finance/cashflow_summary_card.dart';
 import 'package:smartflow/feature/shared/presentation/finance_tone.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
@@ -180,13 +181,17 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
         title: const Text('清空本月预算？'),
         content: const Text('将删除本月总预算和全部分类预算，不会影响交易和分类。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('清空'),
+            label: '清空',
+            style: const SfButtonStyle.borderless(
+              colors: SfButtonDefaults.danger,
+            ),
           ),
         ],
       ),
@@ -736,7 +741,7 @@ class _BudgetGroupHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              IconButton(
+              SfIconButton(
                 tooltip: expanded ? '收起分组' : '展开分组',
                 icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
                 onPressed: onToggle,
@@ -898,17 +903,18 @@ class _BudgetAmountSheetState extends State<_BudgetAmountSheet> {
                     validatePositiveMoneyText(value, currency: widget.currency),
               ),
               const SizedBox(height: AppSpacing.space16),
-              FilledButton(
+              SfButton(
                 onPressed: _submit,
-                child: Text(widget.existing == null ? '设置预算' : '保存'),
+                label: widget.existing == null ? '设置预算' : '保存',
               ),
               if (widget.existing != null) ...[
                 const SizedBox(height: AppSpacing.space8),
-                TextButton(
+                SfButton(
                   onPressed: () => Navigator.of(
                     context,
                   ).pop(const _BudgetEditorResult.delete()),
-                  child: const Text('删除预算'),
+                  label: '删除预算',
+                  style: const SfButtonStyle.borderless(),
                 ),
               ],
             ],
@@ -962,13 +968,17 @@ Future<void> _editBudget(
         title: const Text('删除预算？'),
         content: const Text('仅删除预算设置，不会影响交易和分类。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.borderless(
+              colors: SfButtonDefaults.danger,
+            ),
           ),
         ],
       ),

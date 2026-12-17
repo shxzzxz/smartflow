@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 
 class MotionPreview extends StatefulWidget {
   const MotionPreview({super.key});
@@ -33,11 +33,11 @@ class _MotionPreviewState extends State<MotionPreview> {
               ? '减少动画 · 即时反馈'
               : '按压 ${AppMotion.durationFast.inMilliseconds} ms · 释放与切换 ${AppMotion.durationStandard.inMilliseconds} ms',
         ),
-        AppSlidingSegmentedControl<bool>(
-          layout: AppSegmentedControlLayout.expanded,
+        SfSegmentedButton<bool>(
+          layout: SfSegmentLayout.expanded,
           segments: const [
-            AppSegment(value: false, label: '收起'),
-            AppSegment(value: true, label: '展开'),
+            SfSegment(value: false, label: '收起'),
+            SfSegment(value: true, label: '展开'),
           ],
           selected: _expanded,
           onChanged: (value) => setState(() => _expanded = value),

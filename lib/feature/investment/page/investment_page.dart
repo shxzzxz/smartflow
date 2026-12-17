@@ -5,6 +5,7 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/investment/investment_query_api.dart';
 import '../../../app/ledger_configuration_provider.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
 import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
@@ -99,10 +100,11 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
               AppStatusBanner(
                 message: error,
                 tone: AppStatusTone.warning,
-                action: TextButton(
+                action: SfButton(
                   onPressed: () =>
                       ref.read(investmentViewModelProvider.notifier).load(),
-                  child: const Text('重试'),
+                  label: '重试',
+                  style: const SfButtonStyle.borderless(),
                 ),
               ),
             Expanded(
@@ -156,12 +158,13 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
                                 : '添加交易平台后，登记期初持仓或记录投资活动。',
                             action: widget.archived
                                 ? null
-                                : TextButton.icon(
+                                : SfButton(
                                     onPressed: () => context.push(
                                       '/investment/platform/new',
                                     ),
-                                    icon: const Icon(RemixIcons.add_line),
-                                    label: const Text('新建交易平台'),
+                                    label: '新建交易平台',
+                                    leading: const Icon(RemixIcons.add_line),
+                                    style: const SfButtonStyle.borderless(),
                                   ),
                           ),
                         for (final platform in platforms)
@@ -221,16 +224,17 @@ Future<bool> confirmInvestmentAction(
         title: Text(title),
         content: Text(message),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
+            label: '确认',
+            style: const SfButtonStyle.borderless(
+              colors: SfButtonDefaults.danger,
             ),
-            child: const Text('确认'),
           ),
         ],
       ),

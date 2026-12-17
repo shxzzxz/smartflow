@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
@@ -37,10 +38,11 @@ class InsuranceMembersPage extends ConsumerWidget {
               child: members.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, stackTrace) => Center(
-                  child: TextButton(
+                  child: SfButton(
                     onPressed: () =>
                         ref.invalidate(insuranceMembersViewModelProvider),
-                    child: const Text('加载失败，点击重试'),
+                    label: '加载失败，点击重试',
+                    style: const SfButtonStyle.borderless(),
                   ),
                 ),
                 data: (items) => items.isEmpty
@@ -48,11 +50,11 @@ class InsuranceMembersPage extends ConsumerWidget {
                         title: '还没有成员',
                         message: '先添加家庭成员，再记录商业保险和社保信息。',
                         icon: const Icon(RemixIcons.user_heart_line),
-                        action: FilledButton.icon(
+                        action: SfButton(
                           onPressed: () =>
                               context.push('/insurance/members/new'),
-                          icon: const Icon(RemixIcons.add_line),
-                          label: const Text('添加成员'),
+                          label: '添加成员',
+                          leading: const Icon(RemixIcons.add_line),
                         ),
                       )
                     : ListView.separated(
@@ -120,13 +122,15 @@ class InsuranceMembersPage extends ConsumerWidget {
         title: const Text('删除成员'),
         content: Text('确定删除“$name”吗？仅未被任何保险记录引用时才能删除。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),

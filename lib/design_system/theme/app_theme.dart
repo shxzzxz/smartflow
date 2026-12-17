@@ -10,6 +10,7 @@ import 'app_text_theme.dart';
 import 'app_theme_extension.dart';
 import 'app_appearance_theme.dart';
 import 'app_chrome_theme.dart';
+import 'sf_button_theme.dart';
 
 abstract final class AppTheme {
   static ThemeData light({
@@ -51,7 +52,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: colors.surface,
       canvasColor: colors.surface,
       textTheme: textTheme,
-      extensions: [extension, chrome, appearance],
+      extensions: [extension, chrome, appearance, const SfButtonThemes()],
       appBarTheme: AppBarThemeData(
         backgroundColor: Colors.transparent,
         foregroundColor: colors.onSurface,

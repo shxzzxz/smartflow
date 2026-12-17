@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../application/analytics/analytics_query_api.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
@@ -35,9 +36,10 @@ class AssetViewsPage extends ConsumerWidget {
               child: views.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, trace) => Center(
-                  child: TextButton(
+                  child: SfButton(
                     onPressed: () => ref.invalidate(assetViewsProvider),
-                    child: const Text('视图加载失败，点击重试'),
+                    label: '视图加载失败，点击重试',
+                    style: const SfButtonStyle.borderless(),
                   ),
                 ),
                 data: (views) => ReorderableListView.builder(
@@ -128,13 +130,17 @@ class AssetViewsPage extends ConsumerWidget {
         title: Text('删除“${view.name}”？'),
         content: const Text('删除视图会移除它的展示配置，账户和交易仍可在其他视图中查看。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.borderless(
+              colors: SfButtonDefaults.danger,
+            ),
           ),
         ],
       ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/header.dart';
@@ -13,7 +14,6 @@ import 'package:smartflow/design_system/widget/display/app_frosted_surface.dart'
 import 'package:smartflow/design_system/widget/navigation/app_month_selector.dart';
 import 'package:smartflow/design_system/widget/navigation/app_header_tabs.dart';
 import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 
 void main() {
   Widget wrap(Widget header) {
@@ -176,12 +176,14 @@ void main() {
               body: Column(
                 children: [
                   header,
-                  AppSlidingSegmentedControl<int>(
+                  SfSegmentedButton<int>(
                     key: const ValueKey('standalone-glass'),
-                    variant: AppSegmentedControlVariant.frosted,
+                    style: const SfButtonStyle(
+                      material: SfSurfaceFinish.frosted,
+                    ),
                     segments: const [
-                      AppSegment(value: 0, label: '周'),
-                      AppSegment(value: 1, label: '月'),
+                      SfSegment(value: 0, label: '周'),
+                      SfSegment(value: 1, label: '月'),
                     ],
                     selected: 0,
                     onChanged: (_) {},
@@ -602,12 +604,13 @@ void main() {
                 singleRow: true,
                 singleRowTitleAlignment: AppHeaderTitleAlignment.page,
                 leading: const SizedBox(key: leadingKey, width: 68, height: 36),
-                titleContent: AppSlidingSegmentedControl<int>(
-                  variant: AppSegmentedControlVariant.adaptiveHeader,
+                titleContent: SfSegmentedButton<int>(
+                  header: true,
+                  overflow: SfSegmentOverflow.menu,
                   segments: const [
-                    AppSegment(value: 0, label: '全部'),
-                    AppSegment(value: 1, label: '资产'),
-                    AppSegment(value: 2, label: '负债'),
+                    SfSegment(value: 0, label: '全部'),
+                    SfSegment(value: 1, label: '资产'),
+                    SfSegment(value: 2, label: '负债'),
                   ],
                   selected: 0,
                   onChanged: (_) {},
@@ -636,9 +639,7 @@ void main() {
         for (final width in [430.0, 390.0, 360.0, 320.0]) {
           await tester.binding.setSurfaceSize(Size(width, 800));
           await tester.pumpAndSettle();
-          final core = tester.getRect(
-            find.byType(AppSlidingSegmentedControl<int>),
-          );
+          final core = tester.getRect(find.byType(SfSegmentedButton<int>));
           final leading = tester.getRect(find.byKey(leadingKey));
           final action = tester.getRect(find.byTooltip('折叠'));
           expect(core.center.dx, moreOrLessEquals(width / 2));

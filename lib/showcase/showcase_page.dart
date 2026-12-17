@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smartflow/application/shared/app_appearance_settings.dart';
 
+import 'framework/showcase_controls.dart';
 import 'framework/showcase_environment.dart';
 import 'page/showcase_catalog_page.dart';
 
@@ -48,19 +49,23 @@ class _ShowcasePageState extends State<ShowcasePage> {
     data: _environment.resolveTheme(Theme.of(context), widget.appearance),
     child: ShowcaseMediaQuery(
       data: _environment.resolveMedia(MediaQuery.of(context)),
-      child: ScaffoldMessenger(
-        child: NavigatorPopHandler<Object?>(
-          onPopWithResult: (result) => _navigatorKey.currentState!.pop(result),
-          child: HeroControllerScope(
-            controller: _heroController,
-            child: Navigator(
-              key: _navigatorKey,
-              onGenerateRoute: (_) => MaterialPageRoute<void>(
-                builder: (_) => ShowcaseCatalogPage(
-                  onEnvironment: _showEnvironment,
-                  onExit: Navigator.of(context).canPop()
-                      ? () => Navigator.of(context).maybePop()
-                      : null,
+      child: ShowcasePropertyNames(
+        visible: _environment.showPropertyNames,
+        child: ScaffoldMessenger(
+          child: NavigatorPopHandler<Object?>(
+            onPopWithResult: (result) =>
+                _navigatorKey.currentState!.pop(result),
+            child: HeroControllerScope(
+              controller: _heroController,
+              child: Navigator(
+                key: _navigatorKey,
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  builder: (_) => ShowcaseCatalogPage(
+                    onEnvironment: _showEnvironment,
+                    onExit: Navigator.of(context).canPop()
+                        ? () => Navigator.of(context).maybePop()
+                        : null,
+                  ),
                 ),
               ),
             ),

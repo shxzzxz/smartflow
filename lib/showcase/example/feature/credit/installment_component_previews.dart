@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/currency.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/credit/presentation/installment_schedule_presentation.dart';
 import 'package:smartflow/feature/credit/view_model/installment_schedule_draft.dart';
 import 'package:smartflow/feature/credit/view_model/installment_terms_draft.dart';
@@ -15,7 +16,6 @@ import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 
 class LoanBasicInfoPreview extends StatefulWidget {
   const LoanBasicInfoPreview({super.key});
@@ -108,7 +108,7 @@ class _InstallmentTermsPreviewState extends State<InstallmentTermsPreview> {
             terms = value;
             validated = false;
           }),
-          planAction: AppSubmitButton(
+          planAction: SfButton(
             label: '校验输入',
             onPressed: () {
               setState(() => validated = formKey.currentState!.validate());
@@ -225,7 +225,7 @@ class _InstallmentScheduleEditorPreviewState
           },
         ),
         const SizedBox(height: AppSpacing.space12),
-        AppSubmitButton(
+        SfButton(
           label: '保存示例',
           onPressed: () {
             if (formKey.currentState!.validate()) formKey.currentState!.save();

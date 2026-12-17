@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 
 import '../../../core/time/date_label.dart';
@@ -8,7 +9,6 @@ import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/bill_edit_form_state.dart';
 import '../view_model/bill_edit_view_model.dart';
@@ -132,11 +132,7 @@ class _BillEditPageState extends ConsumerState<BillEditPage> {
           ],
         ),
         const SizedBox(height: AppSpacing.space20),
-        AppSubmitButton(
-          label: '保存',
-          loading: state.submitting,
-          onPressed: _submit,
-        ),
+        SfButton(label: '保存', loading: state.submitting, onPressed: _submit),
       ],
     );
   }

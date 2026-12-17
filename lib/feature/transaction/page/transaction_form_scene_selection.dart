@@ -316,7 +316,7 @@ class _AaPeopleCountSheetState extends State<_AaPeopleCountSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                IconButton(
+                SfIconButton(
                   key: const ValueKey('aa-people-minus'),
                   onPressed: _count > 2
                       ? () => setState(() => _count -= 1)
@@ -332,7 +332,7 @@ class _AaPeopleCountSheetState extends State<_AaPeopleCountSheet> {
                     style: context.appTextStyles.subsectionTitleStrong,
                   ),
                 ),
-                IconButton(
+                SfIconButton(
                   key: const ValueKey('aa-people-plus'),
                   onPressed: _count < 99
                       ? () => setState(() => _count += 1)
@@ -343,7 +343,7 @@ class _AaPeopleCountSheetState extends State<_AaPeopleCountSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.space16),
-            AppSubmitButton(
+            SfButton(
               key: const ValueKey('aa-people-confirm'),
               label: '确定',
               onPressed: () => Navigator.of(context).pop(_count),

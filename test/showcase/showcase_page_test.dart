@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/showcase/showcase_page.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/showcase/catalog/showcase_catalog.dart';
 import 'package:smartflow/showcase/page/showcase_detail_page.dart';
@@ -9,16 +10,13 @@ import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/selection/app_grouped_choice_grid.dart';
-import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
 import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/display/app_label.dart';
 import 'package:smartflow/design_system/widget/display/app_metric.dart';
@@ -148,10 +146,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(category.title), findsOneWidget, reason: category.id);
       if (category.id == 'actions') {
-        expect(
-          find.text('FilledButton / OutlinedButton / TextButton / IconButton'),
-          findsOneWidget,
-        );
+        expect(find.text('SfButton'), findsOneWidget);
       }
       expect(tester.takeException(), isNull, reason: category.id);
       await tester.tap(find.byTooltip('返回').first);
@@ -231,7 +226,7 @@ void main() {
       '币种精度': ('金额文本', SummaryMoneyText, null),
       'EmptyTransactionCard': ('交易 Feed', EmptyTransactionCard, null),
       'AppEmptyState': ('空状态面板', AppEmptyState, null),
-      'AppPlainTextFormRow': ('文本输入行', AppPlainTextFormRow, AppSubmitButton),
+      'AppPlainTextFormRow': ('文本输入行', AppPlainTextFormRow, SfButton),
       'AppPlainIntegerFormRow': ('文本输入行', AppPlainIntegerFormRow, null),
       'MoneyPlainFormRow': ('金额输入行', MoneyPlainFormRow, null),
       'TransactionAmountInput': ('交易金额面板', TransactionAmountInput, null),
@@ -241,11 +236,7 @@ void main() {
       'SummaryMoneyText': ('金额文本', SummaryMoneyText, null),
       'ComparedMoneyText': ('金额文本', ComparedMoneyText, null),
       'CashflowSummaryCard': ('现金流汇总卡', CashflowSummaryCard, null),
-      'AppSlidingSegmentedControl': (
-        '分段控件',
-        AppSlidingSegmentedControl<int>,
-        null,
-      ),
+      'SfSegmentedButton': ('分段按钮', SfSegmentedButton<int>, null),
       'AppSurface': ('通用表面', AppSurface, null),
       'AppLabel': ('内容标签', AppLabel, LinearProgressIndicator),
       'AppMetric': ('指标', AppMetric, null),
@@ -519,24 +510,19 @@ void main() {
   });
 
   testWidgets(
-    'shows the inline action button as a separate component example',
+    'finds inline actions in the button family and omits duplicate detail footers',
     (tester) async {
       await pumpShowcase(tester);
-
-      await searchAndOpen(tester, 'AppInlineActionButton');
-
-      expect(find.text('行内操作按钮'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('showcase-fixed-inlineActionButton')),
-          matching: find.byType(AppInlineActionButton),
-        ),
-        findsNWidgets(2),
+      await searchAndOpen(tester, '行内操作按钮');
+      final example = showcaseExamples.singleWhere(
+        (entry) => entry.id == 'buttons',
       );
-
+      expect(find.text(example.description), findsNothing);
+      expect(find.text('按钮'), findsOneWidget);
+      await tester.ensureVisible(find.text('刷新'));
+      await tester.pump();
       await tester.tap(find.text('刷新'));
       await tester.pump();
-
       expect(find.text('行内操作已触发'), findsOneWidget);
     },
   );
@@ -561,34 +547,28 @@ void main() {
   testWidgets('shows submit button states with generic labels', (tester) async {
     await pumpShowcase(tester);
 
-    await searchAndOpen(tester, 'AppSubmitButton');
-
-    expect(find.text('提交按钮'), findsOneWidget);
+    await searchAndOpen(tester, '提交按钮');
+    expect(find.text('按钮'), findsOneWidget);
+    final fixed = find.byKey(const ValueKey('showcase-fixed-buttons'));
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('showcase-fixed-submitButton')),
-        matching: find.byType(AppSubmitButton),
-      ),
-      findsNWidgets(4),
-    );
-    expect(find.text('默认状态'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('showcase-fixed-submitButton')),
-        matching: find.text('危险操作'),
-      ),
+      find.descendant(of: fixed, matching: find.text('危险操作')),
       findsOneWidget,
     );
-    expect(find.text('加载状态'), findsOneWidget);
-    expect(find.text('禁用状态'), findsOneWidget);
-    expect(find.text('主要按钮'), findsOneWidget);
-    expect(find.text('危险按钮'), findsOneWidget);
-    expect(find.text('保存'), findsNothing);
-    expect(find.text('保存中'), findsNothing);
-
-    await tester.tap(find.widgetWithText(FilledButton, '主要按钮'));
+    expect(find.text('按钮状态'), findsOneWidget);
+    expect(find.text('禁用'), findsNWidgets(2));
+    expect(find.text('典型示例'), findsNothing);
+    expect(
+      find.descendant(
+        of: fixed,
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsNWidgets(2),
+    );
+    await tester.ensureVisible(find.text('保存'));
     await tester.pump();
-    expect(find.text('已触发主要按钮'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pump();
+    expect(find.text('已触发操作'), findsOneWidget);
   });
 
   testWidgets('keeps swipe actions and message feedback separate', (

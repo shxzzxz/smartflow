@@ -1,8 +1,6 @@
 import 'package:smartflow/showcase/catalog/showcase_example.dart';
 import 'selection_control_preview.dart';
 import 'package:smartflow/showcase/example/basic/selection/grouped_choice_grid_preview.dart';
-import 'package:smartflow/showcase/example/basic/selection/segmented_control_playground.dart';
-import 'package:smartflow/showcase/example/basic/selection/segmented_control_preview.dart';
 
 final selectionExamples = <ShowcaseExample>[
   for (final entry in const [
@@ -29,16 +27,6 @@ final selectionExamples = <ShowcaseExample>[
     description: '用可空选项切回全部险种。等宽布局适合少量短标签。',
     previewBuilder: (_) => const SelectionControlPreview(kind: 'choiceChips'),
     playgroundBuilder: (_) => const ChoiceChipPlayground(),
-  ),
-  ShowcaseExample(
-    id: 'segmentedControl',
-    category: '选择控件',
-    title: '分段控件',
-    componentNames: 'AppSlidingSegmentedControl',
-    keywords: ['分段', '切换', '选中', '滑动'],
-    description: '通过滑动选中态切换少量互斥选项。',
-    previewBuilder: (_) => const SegmentedControlPreview(),
-    playgroundBuilder: (_) => const SegmentPlayground(),
   ),
   ShowcaseExample(
     id: 'groupedChoiceGrid',

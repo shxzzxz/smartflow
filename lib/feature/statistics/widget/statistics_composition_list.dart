@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
@@ -58,19 +59,18 @@ class _StatisticsCompositionListState<T>
           const SizedBox(height: AppSpacing.space4),
           Align(
             alignment: Alignment.center,
-            child: TextButton.icon(
+            child: SfButton(
               onPressed: () => setState(() => _expanded = !_expanded),
-              icon: Icon(
+              label: _expanded
+                  ? '收起'
+                  : '查看全部 ${widget.items.length} ${widget.itemUnit}',
+              leading: Icon(
                 _expanded
                     ? RemixIcons.arrow_up_s_line
                     : RemixIcons.arrow_down_s_line,
                 size: AppSpacing.space16,
               ),
-              label: Text(
-                _expanded
-                    ? '收起'
-                    : '查看全部 ${widget.items.length} ${widget.itemUnit}',
-              ),
+              style: const SfButtonStyle.borderless(),
             ),
           ),
         ],

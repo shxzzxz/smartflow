@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' as m show ButtonStyle, IconButton;
 import 'package:flutter/rendering.dart';
 import 'package:remixicon/remixicon.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
 import 'package:smartflow/design_system/token/component.dart';
@@ -232,30 +234,22 @@ class AppHeaderIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const compactSize = Size(
-      AppHeaderTokens.compactIconButtonWidth,
-      AppHeaderTokens.iconButtonSize,
-    );
-    final style = compact
-        ? appHeaderIconButtonStyle.copyWith(
-            fixedSize: const WidgetStatePropertyAll(compactSize),
-            minimumSize: const WidgetStatePropertyAll(compactSize),
-            maximumSize: const WidgetStatePropertyAll(compactSize),
-          )
-        : appHeaderIconButtonStyle;
-    return IconButton(
+    return SfIconButton(
       onPressed: onPressed,
       icon: Badge(isLabelVisible: showBadge, child: Icon(icon)),
       tooltip: tooltip,
-      isSelected: selected,
-      style: style.copyWith(
-        backgroundColor: selected == true
-            ? WidgetStatePropertyAll(
-                Theme.of(context).colorScheme.primary.withValues(
-                  alpha: AppComponentTokens.selectedContainerOpacity,
-                ),
-              )
-            : null,
+      selected: selected,
+      style: SfIconButtonStyle.borderless(
+        constraints: BoxConstraints.tightFor(
+          width: compact
+              ? AppHeaderTokens.compactIconButtonWidth
+              : AppHeaderTokens.iconButtonSize,
+          height: AppHeaderTokens.iconButtonSize,
+        ),
+        colors: const SfButtonColors(tone: SfActionTone.primary),
+        cornerRadius: AppHeaderTokens.controlRadius,
+        iconSize: AppHeaderTokens.iconSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
     );
   }
@@ -278,34 +272,26 @@ class AppHeaderTextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: loading ? null : onPressed,
-      style: TextButton.styleFrom(
-        minimumSize: const Size(
-          AppHeaderTokens.iconButtonSize,
-          AppHeaderTokens.iconButtonSize,
+    return SfButton(
+      label: label,
+      loading: loading,
+      onPressed: onPressed,
+      style: const SfButtonStyle.borderless(
+        constraints: BoxConstraints(
+          minWidth: AppHeaderTokens.iconButtonSize,
+          minHeight: AppHeaderTokens.iconButtonSize,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: VisualDensity.standard,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-        ),
+        maxLines: 1,
+        cornerRadius: AppRadius.radiusFull,
       ),
-      child: loading
-          ? const SizedBox.square(
-              dimension: AppHeaderTokens.loadingIndicatorSize,
-              child: CircularProgressIndicator(
-                strokeWidth: AppComponentTokens.focusedOutlineWidth,
-              ),
-            )
-          : Text(label, maxLines: 1),
     );
   }
 }
 
 /// 页头图标按钮的共享样式，几何参数由页头 token 提供。
-final ButtonStyle appHeaderIconButtonStyle = IconButton.styleFrom(
+final m.ButtonStyle appHeaderIconButtonStyle = m.IconButton.styleFrom(
   iconSize: AppHeaderTokens.iconSize,
   fixedSize: const Size.square(AppHeaderTokens.iconButtonSize),
   minimumSize: const Size.square(AppHeaderTokens.iconButtonSize),

@@ -8,6 +8,7 @@ import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
 import 'package:smartflow/design_system/widget/picker/app_month_picker.dart';
 import 'package:smartflow/design_system/widget/navigation/app_month_selector.dart';
@@ -101,13 +102,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               padding: EdgeInsets.only(
                 bottom: navigationLayout.floatingActionInset,
               ),
-              child: FloatingActionButton(
+              child: SfFloatingActionButton(
                 onPressed: () => context.push('/transaction/new'),
                 tooltip: '新建记账',
-                shape: const CircleBorder(),
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                child: const Icon(RemixIcons.add_line),
+                icon: const Icon(RemixIcons.add_line),
               ),
             )
           : null,

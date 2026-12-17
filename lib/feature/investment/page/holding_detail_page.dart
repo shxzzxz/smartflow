@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../application/investment/investment_query_api.dart';
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/action/app_inline_action_button.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
@@ -212,7 +212,7 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                             message: '已归档，仅供查阅。恢复后可继续记录投资活动。',
                             tone: AppStatusTone.info,
                           ),
-                          TextButton(
+                          SfButton(
                             onPressed: state.detail!.platform.archived
                                 ? null
                                 : () async {
@@ -227,7 +227,8 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                                       showInvestmentOutcome(context, outcome);
                                     }
                                   },
-                            child: const Text('恢复持仓'),
+                            label: '恢复持仓',
+                            style: const SfButtonStyle.borderless(),
                           ),
                         ] else ...[
                           LayoutBuilder(
@@ -253,8 +254,7 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                                         (constraints.maxWidth -
                                             AppSpacing.space8) /
                                         2,
-                                    child: AppInlineActionButton(
-                                      icon: _activityIcon(kind),
+                                    child: SfButton(
                                       onPressed:
                                           kind == InvestmentActivityKind.sell &&
                                               holding.holding.quantity <= 0
@@ -266,6 +266,8 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                                         kind,
                                         widget.holdingKey.venue,
                                       ),
+                                      leading: Icon(_activityIcon(kind)),
+                                      style: SfButtonDefaults.inline,
                                     ),
                                   ),
                               ],

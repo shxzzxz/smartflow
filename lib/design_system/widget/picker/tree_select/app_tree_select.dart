@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_text_styles.dart';
@@ -121,7 +122,7 @@ class _AppTreeSelectState<T> extends State<AppTreeSelect<T>> {
                 ),
               ),
               if (hasChildren)
-                IconButton(
+                SfIconButton(
                   tooltip: '${expanded ? '收起' : '展开'}${node.label}',
                   icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
                   onPressed: () => setState(() {

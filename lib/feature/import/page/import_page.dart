@@ -9,9 +9,9 @@ import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/theme/app_theme_extension.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/list.dart';
-import '../../../design_system/token/progress_indicator.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
@@ -676,13 +676,14 @@ class _ImportProcessPageState extends ConsumerState<ImportProcessPage> {
         title: const Text('确认导入'),
         content: Text('将原子提交 $selectedCount 个交易组。任一交易失败时，本次提交会全部回滚。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('开始导入'),
+            label: '开始导入',
           ),
         ],
       ),
@@ -797,9 +798,10 @@ class _ImportLandingPageState extends ConsumerState<ImportPage> {
                             style: context.appTextStyles.groupTitle,
                           ),
                         ),
-                        TextButton(
+                        SfButton(
                           onPressed: () => context.push('/import/history'),
-                          child: const Text('查看全部'),
+                          label: '查看全部',
+                          style: const SfButtonStyle.borderless(),
                         ),
                       ],
                     ),
@@ -808,7 +810,7 @@ class _ImportLandingPageState extends ConsumerState<ImportPage> {
                       AppStatusBanner(
                         message: error.message,
                         tone: AppStatusTone.danger,
-                        action: IconButton(
+                        action: SfIconButton(
                           onPressed: ref
                               .read(importViewModelProvider.notifier)
                               .clearError,
@@ -903,13 +905,15 @@ class _ImportHistoryPageState extends ConsumerState<ImportHistoryPage> {
         title: const Text('撤销导入批次'),
         content: const Text('将删除该批次当前仍存在的全部顶层交易及其子交易。来源映射、账户和分类会保留。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('确认撤销'),
+            label: '确认撤销',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -1099,7 +1103,7 @@ class _ImportReviewTab extends StatelessWidget {
               AppStatusBanner(
                 message: error.message,
                 tone: AppStatusTone.danger,
-                action: IconButton(
+                action: SfIconButton(
                   onPressed: onClearError,
                   icon: const Icon(RemixIcons.close_line),
                   tooltip: '关闭提示',
@@ -1168,7 +1172,7 @@ class _ImportReviewTab extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.space16),
-                  child: FilledButton.icon(
+                  child: SfButton(
                     onPressed:
                         state.isBusy ||
                             state.selectedGroupIndexes.isEmpty ||
@@ -1176,18 +1180,11 @@ class _ImportReviewTab extends StatelessWidget {
                             !state.previewReady
                         ? null
                         : onCommit,
-                    icon: state.phase == ImportPagePhase.committing
-                        ? const SizedBox.square(
-                            dimension: AppSpacing.space18,
-                            child: CircularProgressIndicator(
-                              strokeWidth:
-                                  AppProgressIndicatorTokens.compactStrokeWidth,
-                            ),
-                          )
-                        : const Icon(RemixIcons.import_line),
-                    label: Text(
-                      state.phase == ImportPagePhase.committing ? '正在导入' : '导入',
-                    ),
+                    label: state.phase == ImportPagePhase.committing
+                        ? '正在导入'
+                        : '导入',
+                    loading: state.phase == ImportPagePhase.committing,
+                    leading: const Icon(RemixIcons.import_line),
                   ),
                 ),
               ),
@@ -1248,12 +1245,12 @@ class _ImportFilesSection extends StatelessWidget {
                       ),
                     ),
                     if (files.isNotEmpty) ...[
-                      IconButton(
+                      SfIconButton(
                         onPressed: controlsDisabled ? null : onReset,
                         icon: const Icon(RemixIcons.delete_bin_line),
                         tooltip: '清空',
                       ),
-                      IconButton(
+                      SfIconButton(
                         onPressed: controlsDisabled ? null : onAddFiles,
                         icon: const Icon(RemixIcons.add_line),
                         tooltip: '添加文件',
@@ -1275,20 +1272,14 @@ class _ImportFilesSection extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.space8),
-                  OutlinedButton.icon(
+                  SfButton(
                     onPressed: controlsDisabled || files.isEmpty
                         ? null
                         : onParseFiles,
-                    icon: isParsing
-                        ? const SizedBox.square(
-                            dimension: AppSpacing.space18,
-                            child: CircularProgressIndicator(
-                              strokeWidth:
-                                  AppProgressIndicatorTokens.compactStrokeWidth,
-                            ),
-                          )
-                        : const Icon(RemixIcons.file_search_line),
-                    label: Text(isParsing ? '解析中' : '解析文件'),
+                    label: isParsing ? '解析中' : '解析文件',
+                    loading: isParsing,
+                    leading: const Icon(RemixIcons.file_search_line),
+                    style: const SfButtonStyle.outlined(),
                   ),
                 ],
               ],
@@ -1761,13 +1752,29 @@ class _MappingTargetSheet extends StatelessWidget {
                     ),
                   ),
                   if (item.creationOptions.isNotEmpty)
-                    _MappingActionButton(
+                    SfButton(
+                      style: const SfButtonStyle.borderless(
+                        constraints: BoxConstraints(
+                          minHeight: AppComponentTokens.controlMinHeight,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.space8,
+                        ),
+                      ),
                       key: const ValueKey('import-mapping-create'),
                       label: '新建',
                       onPressed: () => _selectCreation(context),
                     ),
                   if (hasTemporaryOverride)
-                    _MappingActionButton(
+                    SfButton(
+                      style: const SfButtonStyle.borderless(
+                        constraints: BoxConstraints(
+                          minHeight: AppComponentTokens.controlMinHeight,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.space8,
+                        ),
+                      ),
                       key: const ValueKey('import-mapping-default'),
                       label: '默认',
                       onPressed: () => Navigator.of(context).pop(
@@ -1808,29 +1815,6 @@ class _MappingTargetSheet extends StatelessWidget {
     Navigator.of(
       context,
     ).pop(_MappingSelection(decision: PlannedCreationDecision(creation)));
-  }
-}
-
-class _MappingActionButton extends StatelessWidget {
-  const _MappingActionButton({
-    required this.label,
-    required this.onPressed,
-    super.key,
-  });
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      ),
-      child: Text(label),
-    );
   }
 }
 
@@ -2092,7 +2076,7 @@ class _ImportHistoryTab extends StatelessWidget {
             AppStatusBanner(
               message: error.message,
               tone: AppStatusTone.danger,
-              action: IconButton(
+              action: SfIconButton(
                 onPressed: onClearError,
                 icon: const Icon(RemixIcons.close_line),
                 tooltip: '关闭提示',
@@ -2108,17 +2092,10 @@ class _ImportHistoryTab extends StatelessWidget {
                   style: context.appTextStyles.groupTitle,
                 ),
               ),
-              IconButton(
-                onPressed: state.historyLoading ? null : onRefresh,
-                icon: state.historyLoading
-                    ? const SizedBox.square(
-                        dimension: AppSpacing.space18,
-                        child: CircularProgressIndicator(
-                          strokeWidth:
-                              AppProgressIndicatorTokens.compactStrokeWidth,
-                        ),
-                      )
-                    : const Icon(RemixIcons.refresh_line),
+              SfIconButton(
+                onPressed: onRefresh,
+                loading: state.historyLoading,
+                icon: const Icon(RemixIcons.refresh_line),
                 tooltip: '刷新批次历史',
               ),
             ],
@@ -2230,18 +2207,12 @@ class _ImportBatchCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.space12),
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton.icon(
+                child: SfButton(
                   onPressed: reverting ? null : onRevert,
-                  icon: reverting
-                      ? const SizedBox.square(
-                          dimension: AppSpacing.space18,
-                          child: CircularProgressIndicator(
-                            strokeWidth:
-                                AppProgressIndicatorTokens.compactStrokeWidth,
-                          ),
-                        )
-                      : const Icon(RemixIcons.arrow_go_back_line),
-                  label: Text(reverting ? '正在撤销' : '撤销批次'),
+                  label: reverting ? '正在撤销' : '撤销批次',
+                  loading: reverting,
+                  leading: const Icon(RemixIcons.arrow_go_back_line),
+                  style: const SfButtonStyle.borderless(),
                 ),
               ),
             ],

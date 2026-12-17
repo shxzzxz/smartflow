@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import '../../../domain/orchestration/valobj/amortization_enums.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 import '../presentation/amortization_configuration_draft.dart';
@@ -91,15 +90,15 @@ class _AmortizationConfigurationPageState
                           label: '间隔方式',
                           value: _cadenceUnit,
                           segments: const [
-                            AppSegment(
+                            SfSegment(
                               value: AmortizationCadenceUnit.daily,
                               label: '天',
                             ),
-                            AppSegment(
+                            SfSegment(
                               value: AmortizationCadenceUnit.monthly,
                               label: '月',
                             ),
-                            AppSegment(
+                            SfSegment(
                               value: AmortizationCadenceUnit.yearly,
                               label: '年',
                             ),
@@ -135,7 +134,7 @@ class _AmortizationConfigurationPageState
                 AppSpacing.space16,
                 AppSpacing.space8,
               ),
-              child: AppSubmitButton(label: '使用此配置', onPressed: _submit),
+              child: SfButton(label: '使用此配置', onPressed: _submit),
             ),
           ],
         ),

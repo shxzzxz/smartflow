@@ -277,7 +277,7 @@ class _CategoryAllocationPickerSheetState
                 AppSpacing.space16,
                 AppSpacing.space8,
               ),
-              child: AppSubmitButton(
+              child: SfButton(
                 label: '确定',
                 onPressed: _selectedOption == null
                     ? null

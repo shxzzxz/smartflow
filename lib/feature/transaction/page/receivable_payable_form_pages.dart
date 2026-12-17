@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
 import 'package:smartflow/design_system/widget/form/app_form_section.dart';
 import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/feature/shared/widget/account/account_picker_sheet.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
@@ -244,7 +244,7 @@ class _ReceivablePayableFormContentState
                   ],
                 ),
                 const SizedBox(height: AppSpacing.space24),
-                AppSubmitButton(
+                SfButton(
                   label: '保存',
                   loading: state.submitting,
                   onPressed: () => _submit(provider),
@@ -314,13 +314,14 @@ class _ReceivablePayableFormContentState
           title: Text(confirmation.title),
           content: Text(confirmation.message),
           actions: [
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('取消'),
+              label: '取消',
+              style: const SfButtonStyle.borderless(),
             ),
-            FilledButton(
+            SfButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('继续提交'),
+              label: '继续提交',
             ),
           ],
         ),

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/picker/app_date_picker_panel.dart';
 import 'package:smartflow/design_system/widget/menu/app_dropdown.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
-import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 import '../view_model/statistics_view_model.dart';
 
 class StatisticsPeriodSelection {
@@ -125,10 +125,10 @@ class _StatisticsPeriodSheetState extends State<_StatisticsPeriodSheet> {
                   onChanged: _selectGranularity,
                 ),
                 const Spacer(),
-                AppSlidingSegmentedControl<StatisticsPeriodMode>(
+                SfSegmentedButton<StatisticsPeriodMode>(
                   segments: const [
-                    AppSegment(value: StatisticsPeriodMode.single, label: '单个'),
-                    AppSegment(value: StatisticsPeriodMode.range, label: '范围'),
+                    SfSegment(value: StatisticsPeriodMode.single, label: '单个'),
+                    SfSegment(value: StatisticsPeriodMode.range, label: '范围'),
                   ],
                   selected: _mode,
                   onChanged: (mode) => setState(() => _mode = mode),
@@ -162,10 +162,7 @@ class _StatisticsPeriodSheetState extends State<_StatisticsPeriodSheet> {
                       style: context.appTextStyles.subsectionTitleStrong,
                     ),
                   ),
-                  FilledButton(
-                    onPressed: _confirmRange,
-                    child: const Text('确定'),
-                  ),
+                  SfButton(onPressed: _confirmRange, label: '确定'),
                 ],
               ),
             ],

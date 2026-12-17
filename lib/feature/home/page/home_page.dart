@@ -10,6 +10,7 @@ import '../../../application/shared/app_settings_store.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/motion.dart';
 import '../../../design_system/token/spacing.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
 import 'package:smartflow/design_system/widget/picker/app_month_picker.dart';
 import 'package:smartflow/design_system/widget/navigation/app_month_selector.dart';
@@ -207,13 +208,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                 padding: EdgeInsets.only(
                   bottom: navigationLayout.floatingActionInset,
                 ),
-                child: FloatingActionButton(
+                child: SfFloatingActionButton(
                   onPressed: _openNewTransaction,
                   tooltip: '新建记账',
-                  shape: const CircleBorder(),
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  child: const Icon(RemixIcons.add_line),
+                  icon: const Icon(RemixIcons.add_line),
                 ),
               )
             : null,
@@ -340,14 +338,15 @@ class _HomePageState extends ConsumerState<HomePage> {
         title: const Text('删除交易'),
         content: Text('确定删除选中的 ${ids.length} 笔交易？删除后交易及其账务记录将无法恢复。'),
         actions: [
-          TextButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            label: '取消',
+            style: const SfButtonStyle.borderless(),
           ),
-          FilledButton(
+          SfButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: _destructiveConfirmStyle(context),
-            child: const Text('删除'),
+            label: '删除',
+            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
           ),
         ],
       ),
@@ -417,14 +416,17 @@ class _HomePageState extends ConsumerState<HomePage> {
           title: const Text('清空标签'),
           content: Text('确定清空选中的 ${ids.length} 笔交易的全部标签？'),
           actions: [
-            TextButton(
+            SfButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('取消'),
+              label: '取消',
+              style: const SfButtonStyle.borderless(),
             ),
-            FilledButton(
+            SfButton(
               onPressed: () => Navigator.of(context).pop(true),
-              style: _destructiveConfirmStyle(context),
-              child: const Text('清空'),
+              label: '清空',
+              style: const SfButtonStyle.primary(
+                colors: SfButtonDefaults.danger,
+              ),
             ),
           ],
         ),
@@ -558,7 +560,8 @@ class _HomeFilterButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final options = ref.watch(homeFilterOptionsProvider);
     final loadedOptions = options is HomeFilterOptionsLoaded ? options : null;
-    return IconButton(
+    return SfIconButton(
+      selected: filter.isActive,
       tooltip: filter.isActive ? '交易筛选（已启用）' : '交易筛选',
       onPressed: loadedOptions != null
           ? () async {
@@ -719,18 +722,14 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: AppSpacing.space12),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
+            child: SfButton(
               onPressed: isRefreshing ? null : onRefresh,
-              icon: isRefreshing
-                  ? const SizedBox(
-                      width: AppSpacing.space16,
-                      height: AppSpacing.space16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(RemixIcons.refresh_line),
-              label: Text(
-                refreshErrorMessage ?? (isRefreshing ? '正在刷新交易' : '交易有更新，点击刷新'),
-              ),
+              label:
+                  refreshErrorMessage ??
+                  (isRefreshing ? '正在刷新交易' : '交易有更新，点击刷新'),
+              loading: isRefreshing,
+              leading: const Icon(RemixIcons.refresh_line),
+              style: const SfButtonStyle.borderless(),
             ),
           ),
         ],
@@ -748,14 +747,6 @@ class _HomeContent extends StatelessWidget {
       emptyMessage: filterActive ? '没有符合筛选条件的交易' : '本月暂无交易记录',
     );
   }
-}
-
-ButtonStyle _destructiveConfirmStyle(BuildContext context) {
-  final colors = Theme.of(context).colorScheme;
-  return FilledButton.styleFrom(
-    backgroundColor: colors.error,
-    foregroundColor: colors.onError,
-  );
 }
 
 Set<String> _contentTransactionIds(HomeContentState content) {

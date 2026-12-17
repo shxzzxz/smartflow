@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -58,11 +59,11 @@ class _LogEntryDetailSheet extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IconButton(
+                  SfIconButton(
                     onPressed: () => _copy(context),
                     icon: const Icon(Icons.copy_rounded),
-                    iconSize: 20,
                     tooltip: '复制日志',
+                    style: const SfIconButtonStyle.borderless(iconSize: 20),
                   ),
                 ],
               ),
