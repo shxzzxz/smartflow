@@ -35,7 +35,7 @@ void main() {
   testWidgets('toggle options update immediately and keep the menu open', (
     tester,
   ) async {
-    bool? changedValue;
+    final changes = <bool>[];
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
@@ -48,7 +48,7 @@ void main() {
                 AppPopupMenuToggle(
                   label: '显示图例',
                   value: false,
-                  onChanged: (value) => changedValue = value,
+                  onChanged: changes.add,
                 ),
               ],
             ),
@@ -62,8 +62,16 @@ void main() {
     await tester.tap(find.text('显示图例'));
     await tester.pumpAndSettle();
 
-    expect(changedValue, isTrue);
+    expect(changes, [true]);
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(
+      tester.getSemantics(find.text('显示图例')),
+      isSemantics(isToggled: true),
+    );
+    await tester.tapAt(tester.getCenter(find.byType(Switch)));
+    await tester.pumpAndSettle();
+    expect(changes, [true, false]);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
     expect(find.text('显示图例'), findsOneWidget);
   });
 

@@ -7,6 +7,7 @@ import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
+import 'package:smartflow/design_system/widget/app_disabled_opacity.dart';
 import 'package:smartflow/design_system/widget/display/app_frosted_surface.dart';
 import 'package:smartflow/design_system/widget/navigation/app_header_appearance_scope.dart';
 import 'package:smartflow/design_system/widget/navigation/app_header_control_surface.dart';
@@ -58,6 +59,13 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final control = _buildLayout(context);
+    return onChanged == null
+        ? AppDisabledOpacity.wrap(context, control)
+        : control;
+  }
+
+  Widget _buildLayout(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final frosted =
         variant == AppSegmentedControlVariant.frosted ||
@@ -94,19 +102,27 @@ class AppSlidingSegmentedControl<T> extends StatelessWidget {
             final current = segments.firstWhere(
               (segment) => segment.value == selected,
             );
-            return AppHeaderControlSurface(
-              child: AppHeaderSelectButton<T>(
-                label: current.label,
-                tooltip: '选择：${current.label}',
-                value: selected,
-                onChanged: onChanged,
-                options: [
-                  for (final segment in segments)
-                    AppSelectOption(value: segment.value, label: segment.label),
-                ],
-                maxWidth: constraints.maxWidth,
-                showDropdownIcon: true,
-                textStyle: selectedStyle,
+            return MergeSemantics(
+              child: Semantics(
+                selected: true,
+                child: AppHeaderControlSurface(
+                  child: AppHeaderSelectButton<T>(
+                    label: current.label,
+                    tooltip: '选择：${current.label}',
+                    value: selected,
+                    onChanged: onChanged,
+                    options: [
+                      for (final segment in segments)
+                        AppSelectOption(
+                          value: segment.value,
+                          label: segment.label,
+                        ),
+                    ],
+                    maxWidth: constraints.maxWidth,
+                    showDropdownIcon: true,
+                    textStyle: selectedStyle,
+                  ),
+                ),
               ),
             );
           }

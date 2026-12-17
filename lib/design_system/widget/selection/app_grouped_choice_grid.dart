@@ -6,7 +6,9 @@ import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
+import 'package:smartflow/design_system/widget/app_disabled_opacity.dart';
 import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
+import 'package:smartflow/design_system/widget/selection/choice_surface.dart';
 
 typedef AppChoiceIconBuilder =
     Widget Function(BuildContext context, double size);
@@ -48,7 +50,7 @@ class AppGroupedChoiceGrid<T> extends StatelessWidget {
   });
 
   final List<AppChoiceGridGroup<T>> groups;
-  final ValueChanged<AppChoiceGridItem<T>> onSelected;
+  final ValueChanged<AppChoiceGridItem<T>>? onSelected;
   final String? selectedId;
   final double minItemWidth;
   final double iconSize;
@@ -61,7 +63,7 @@ class AppGroupedChoiceGrid<T> extends StatelessWidget {
     ];
     if (visibleGroups.isEmpty) return const SizedBox.shrink();
 
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -82,6 +84,9 @@ class AppGroupedChoiceGrid<T> extends StatelessWidget {
         ],
       ],
     );
+    return onSelected == null
+        ? AppDisabledOpacity.wrap(context, content)
+        : content;
   }
 }
 
@@ -96,7 +101,7 @@ class _AppChoiceGroupGrid<T> extends StatelessWidget {
 
   final AppChoiceGridGroup<T> group;
   final String? selectedId;
-  final ValueChanged<AppChoiceGridItem<T>> onSelected;
+  final ValueChanged<AppChoiceGridItem<T>>? onSelected;
   final double minItemWidth;
   final double iconSize;
 
@@ -153,56 +158,45 @@ class _AppChoiceGroupGrid<T> extends StatelessWidget {
     final selected = item.id == selectedId;
     final foreground = selected ? colors.primary : colors.onSurface;
 
-    return Semantics(
-      button: true,
+    return ChoiceSurface(
       selected: selected,
       label: item.label,
-      excludeSemantics: true,
-      child: Material(
-        color: selected
-            ? colors.primary.withValues(
-                alpha: AppComponentTokens.selectedContainerOpacity,
-              )
-            : colors.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+      background: colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+      ),
+      inkKey: ValueKey('app-choice-grid-item-${group.id}-${item.id}'),
+      onTap: onSelected == null ? null : () => onSelected!(item),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: AppComponentTokens.choiceGridMinItemHeight,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: ValueKey('app-choice-grid-item-${group.id}-${item.id}'),
-          onTap: () => onSelected(item),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: AppComponentTokens.choiceGridMinItemHeight,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.space4,
-                vertical: AppSpacing.space6,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.space4,
+            vertical: AppSpacing.space6,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox.square(
+                dimension: iconSize,
+                child: IconTheme.merge(
+                  data: IconThemeData(color: foreground, size: iconSize),
+                  child: item.iconBuilder(context, iconSize),
+                ),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox.square(
-                    dimension: iconSize,
-                    child: IconTheme.merge(
-                      data: IconThemeData(color: foreground, size: iconSize),
-                      child: item.iconBuilder(context, iconSize),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.space4),
-                  Text(
-                    item.label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.appTextStyles.iconGridLabel.copyWith(
-                      color: foreground,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: AppSpacing.space4),
+              Text(
+                item.label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: context.appTextStyles.iconGridLabel.copyWith(
+                  color: foreground,
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),

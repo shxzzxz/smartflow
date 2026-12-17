@@ -216,8 +216,7 @@ class _BackgroundSettings extends StatelessWidget {
               ),
             ],
             selected: state.appearance.backgroundStyle,
-            onChanged: notifier.setBackgroundStyle,
-            enabled: !state.submitting,
+            onChanged: state.submitting ? null : notifier.setBackgroundStyle,
           ),
           const SizedBox(height: AppSpacing.space12),
           Text(switch (state.appearance.backgroundStyle) {

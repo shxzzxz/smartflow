@@ -288,6 +288,10 @@ void main() {
     expect(find.text('支出'), findsNothing);
     await tester.tap(find.byType(AppHeaderSelectButton<int>));
     await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.text('收入').last),
+      isSemantics(isSelected: true),
+    );
     await tester.tap(find.text('对比'));
     await tester.pumpAndSettle();
     expect(picked, 2);
@@ -304,6 +308,10 @@ void main() {
       variant: AppSegmentedControlVariant.adaptiveHeader,
     );
     expect(find.byType(AppHeaderSelectButton<int>), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('收入')),
+      isSemantics(isSelected: true, isEnabled: false, hasTapAction: false),
+    );
     await tester.tap(find.byType(AppHeaderSelectButton<int>));
     await tester.pumpAndSettle();
     expect(find.byType(MenuItemButton), findsNothing);

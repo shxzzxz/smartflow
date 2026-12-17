@@ -96,6 +96,30 @@ void main() {
     expect(selectedValue, 'item-1');
   });
 
+  testWidgets(
+    'disabled grid keeps the selected item readable without an action',
+    (tester) async {
+      await tester.pumpWidget(_app(width: 328, selectedId: 'item-1'));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('1')),
+        isSemantics(
+          isSelected: true,
+          isEnabled: false,
+          hasEnabledState: true,
+          hasTapAction: false,
+        ),
+      );
+      expect(tester.widget<InkWell>(_item(0)).onTap, isNull);
+      await tester.pumpWidget(
+        _app(width: 328, selectedId: 'item-0', onSelected: (_) {}),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('0')),
+        isSemantics(isSelected: true, isEnabled: true, hasTapAction: true),
+      );
+    },
+  );
+
   testWidgets('renders grid items without borders', (tester) async {
     await tester.pumpWidget(
       _app(width: 328, itemCount: 2, selectedId: 'item-0'),
@@ -134,7 +158,7 @@ Widget _app({
                 if (secondGroup) _group(1, id: 'income'),
               ],
               selectedId: selectedId,
-              onSelected: onSelected ?? (_) {},
+              onSelected: onSelected,
             ),
           ),
         ),

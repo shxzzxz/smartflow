@@ -17,6 +17,7 @@ import 'package:smartflow/design_system/widget/action/app_submit_button.dart';
 import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/design_system/widget/display/app_label.dart';
 import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
+import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_row.dart';
 
@@ -136,6 +137,36 @@ void main() {
     await tester.tap(target);
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    'chip parameters update the preview and reset independently of the filter',
+    (tester) async {
+      await pump(tester, mode: ThemeMode.dark);
+      await open(tester, 'choiceChips');
+      final preview = find.byKey(const ValueKey('playground-chips'));
+      AppChoiceChipGroup<int> chips() => tester.widget(preview);
+      await tapVisible(tester, find.text('多色光晕'));
+      expect(chips().selected, 2);
+      await choose<AppChoiceChipLayout>(
+        tester,
+        'playground-chip-layout',
+        'equalWidth',
+      );
+      expect(chips().layout, AppChoiceChipLayout.equalWidth);
+      await tapVisible(tester, find.text('可用'));
+      expect(chips().enabled, isFalse);
+      await tapVisible(tester, find.text('医疗险'));
+      final filter = find.byType(AppChoiceChipGroup<int?>);
+      expect(tester.widget<AppChoiceChipGroup<int?>>(filter).selected, 0);
+      await tapVisible(tester, find.text('恢复默认'));
+      expect(chips().layout, AppChoiceChipLayout.wrap);
+      expect(chips().enabled, isTrue);
+      expect(chips().selected, 0);
+      expect(tester.widget<AppChoiceChipGroup<int?>>(filter).selected, 0);
+      await tapVisible(tester, find.text('全部'));
+      expect(tester.widget<AppChoiceChipGroup<int?>>(filter).selected, isNull);
+    },
+  );
 
   testWidgets('money samples reset independently of the preview environment', (
     tester,

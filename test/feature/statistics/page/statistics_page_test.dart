@@ -51,7 +51,7 @@ void main() {
         .widget<AppSlidingSegmentedControl<StatisticsViewType>>(
           find.byKey(const ValueKey('statistics-view-switcher')),
         );
-    expect(viewSwitcher.variant, AppSegmentedControlVariant.header);
+    expect(viewSwitcher.variant, AppSegmentedControlVariant.adaptiveHeader);
     final viewLabels = tester
         .getRect(find.text('期间分析'))
         .expandToInclude(tester.getRect(find.text('当前状态')));

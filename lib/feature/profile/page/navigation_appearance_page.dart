@@ -84,8 +84,7 @@ class NavigationAppearancePage extends ConsumerWidget {
                 AppChoiceChipGroup<BottomNavigationStyle>(
                   options: bottomNavigationStyleOptions,
                   selected: state.style,
-                  onChanged: notifier.setStyle,
-                  enabled: !state.submitting,
+                  onChanged: state.submitting ? null : notifier.setStyle,
                 ),
               ],
             ),
@@ -93,8 +92,7 @@ class NavigationAppearancePage extends ConsumerWidget {
           AppSettingsSwitchRow(
             label: '导航栏文字',
             value: state.showLabels,
-            onChanged: notifier.setShowLabels,
-            enabled: !state.submitting,
+            onChanged: state.submitting ? null : notifier.setShowLabels,
           ),
         ],
       ),

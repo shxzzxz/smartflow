@@ -417,13 +417,14 @@ class AppPlainSegmentedFormRow<T> extends StatelessWidget {
           minHeight: minHeight,
           child: Align(
             alignment: Alignment.centerLeft,
-            child: AppSlidingSegmentedControl<T>(
-              segments: segments,
-              selected: fieldValue ?? value,
-              onChanged: interactive
-                  ? (nextValue) => fieldChanged(nextValue)
-                  : null,
-              textStyle: context.appTextStyles.formValue,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: AppSlidingSegmentedControl<T>(
+                segments: segments,
+                selected: fieldValue ?? value,
+                onChanged: interactive ? fieldChanged : null,
+                textStyle: context.appTextStyles.formValue,
+              ),
             ),
           ),
         );

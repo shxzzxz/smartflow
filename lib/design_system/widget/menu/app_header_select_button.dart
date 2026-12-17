@@ -81,11 +81,14 @@ class _AppHeaderSelectButtonState<T> extends State<AppHeaderSelectButton<T>> {
                     _menuController.close();
                     widget.onChanged!(option.value);
                   },
-            child: Text(
-              option.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.appTextStyles.listTitle,
+            child: Semantics(
+              selected: option.value == widget.value,
+              child: Text(
+                option.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.appTextStyles.listTitle,
+              ),
             ),
           ),
         if (widget.actions.isNotEmpty) ...[

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_choice_chip_form_row.dart';
 import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/design_system/widget/selection/app_sliding_segmented_control.dart';
 
@@ -80,6 +81,15 @@ class _ChoiceFormRowsPreviewState extends State<ChoiceFormRowsPreview> {
             AppChoiceChipOption(value: 2, label: '右对齐'),
           ],
           onChanged: (value) => setState(() => _alignment = value),
+        ),
+        const AppPlainChoiceChipFormRow<int>(
+          label: '禁用胶囊',
+          reservedRows: 1,
+          value: 1,
+          options: [
+            AppChoiceChipOption(value: 0, label: '按月'),
+            AppChoiceChipOption(value: 1, label: '按年'),
+          ],
         ),
       ],
     );

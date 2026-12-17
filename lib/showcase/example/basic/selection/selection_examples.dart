@@ -7,7 +7,6 @@ import 'package:smartflow/showcase/example/basic/selection/segmented_control_pre
 final selectionExamples = <ShowcaseExample>[
   for (final entry in const [
     ('switch', '开关', 'AppSwitch'),
-    ('choiceChips', '胶囊选择', 'AppChoiceChipGroup'),
     ('checkbox', '复选框', 'Checkbox'),
     ('radio', '单选按钮', 'RadioGroup / Radio'),
     ('slider', '滑块', 'Slider'),
@@ -21,6 +20,16 @@ final selectionExamples = <ShowcaseExample>[
       description: '展示${entry.$2}的交互与禁用状态。',
       previewBuilder: (_) => SelectionControlPreview(kind: entry.$1),
     ),
+  ShowcaseExample(
+    id: 'choiceChips',
+    category: '选择控件',
+    title: '胶囊选择',
+    componentNames: 'AppChoiceChipGroup / AppChoiceChipOption',
+    keywords: ['选择', '筛选', '全部', '换行', '等宽', '禁用'],
+    description: '用可空选项切回全部险种。等宽布局适合少量短标签。',
+    previewBuilder: (_) => const SelectionControlPreview(kind: 'choiceChips'),
+    playgroundBuilder: (_) => const ChoiceChipPlayground(),
+  ),
   ShowcaseExample(
     id: 'segmentedControl',
     category: '选择控件',
@@ -38,7 +47,8 @@ final selectionExamples = <ShowcaseExample>[
     componentNames:
         'AppGroupedChoiceGrid / AppChoiceGridGroup / AppChoiceGridItem',
     keywords: ['分组', '选择', '网格', '自适应', '紧凑'],
-    description: '分组、选择、网格的呈现与交互。',
+    description: '按分组选择交易场景，列数跟随可用宽度和字号变化。',
     previewBuilder: (_) => const GroupedChoiceGridPreview(),
+    playgroundBuilder: (_) => const GroupedChoiceGridPlayground(),
   ),
 ];

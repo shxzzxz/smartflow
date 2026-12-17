@@ -4,6 +4,7 @@ import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/form.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
+import 'package:smartflow/design_system/widget/app_disabled_opacity.dart';
 import 'package:smartflow/design_system/widget/form/app_form_field.dart';
 import 'package:smartflow/design_system/widget/selection/app_switch.dart';
 
@@ -131,12 +132,7 @@ class AppPlainFormRow extends StatelessWidget {
             child: content,
           );
     if (enabled) return interactive;
-    return IgnorePointer(
-      child: Opacity(
-        opacity: AppFormTokens.disabledOpacity,
-        child: interactive,
-      ),
-    );
+    return IgnorePointer(child: AppDisabledOpacity.wrap(context, interactive));
   }
 }
 
@@ -209,23 +205,24 @@ class AppPlainSwitchRow extends StatelessWidget {
   final String label;
   final String? description;
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
+    final interactive = enabled && onChanged != null;
     return AppControlledFormField<bool>(
       value: value,
-      enabled: enabled,
+      enabled: interactive,
       onChanged: (nextValue) {
-        if (nextValue != null) onChanged(nextValue);
+        if (nextValue != null) onChanged?.call(nextValue);
       },
       builder: (context, fieldValue, _, fieldChanged) {
         final description = this.description?.trim();
         final labelStyle = context.appTextStyles.formLabel;
         final descriptionStyle = context.appTextStyles.formSwitchDescription;
         TextStyle styleForState(TextStyle style) {
-          if (enabled) return style;
+          if (interactive) return style;
           return style.copyWith(
             color: style.color?.withValues(
               alpha: AppFormTokens.disabledOpacity,
@@ -233,35 +230,39 @@ class AppPlainSwitchRow extends StatelessWidget {
           );
         }
 
-        return ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: AppFormTokens.rowMinHeight,
-          ),
-          child: InkWell(
-            onTap: enabled ? () => fieldChanged(!(fieldValue ?? value)) : null,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label, style: styleForState(labelStyle)),
-                      if (description != null && description.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.space4),
-                        Text(
-                          description,
-                          style: styleForState(descriptionStyle),
-                        ),
+        return MergeSemantics(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppFormTokens.rowMinHeight,
+            ),
+            child: InkWell(
+              onTap: interactive
+                  ? () => fieldChanged(!(fieldValue ?? value))
+                  : null,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(label, style: styleForState(labelStyle)),
+                        if (description != null && description.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.space4),
+                          Text(
+                            description,
+                            style: styleForState(descriptionStyle),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                AppSwitch(
-                  value: fieldValue ?? value,
-                  onChanged: enabled ? fieldChanged : null,
-                ),
-              ],
+                  AppSwitch(
+                    value: fieldValue ?? value,
+                    onChanged: interactive ? fieldChanged : null,
+                  ),
+                ],
+              ),
             ),
           ),
         );

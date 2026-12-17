@@ -89,8 +89,7 @@ class HeaderAppearancePage extends ConsumerWidget {
                     ),
                   ],
                   selected: state.appearance.headerStyle,
-                  onChanged: notifier.setStyle,
-                  enabled: !state.submitting,
+                  onChanged: state.submitting ? null : notifier.setStyle,
                 ),
                 const SizedBox(height: AppSpacing.space12),
                 Text(

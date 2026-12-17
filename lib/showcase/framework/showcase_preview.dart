@@ -23,8 +23,6 @@ class ShowcasePreview extends StatelessWidget {
         );
 }
 
-void ignoreShowcaseSwitchChange(bool _) {}
-
 void showcaseMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()

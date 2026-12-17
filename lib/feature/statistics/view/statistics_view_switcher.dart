@@ -16,18 +16,15 @@ class StatisticsViewSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: AppSlidingSegmentedControl<StatisticsViewType>(
-        key: const ValueKey('statistics-view-switcher'),
-        variant: AppSegmentedControlVariant.header,
-        selected: selected,
-        onChanged: onChanged,
-        segments: [
-          for (final view in StatisticsViewType.values)
-            AppSegment(value: view, label: view.label),
-        ],
-      ),
+    return AppSlidingSegmentedControl<StatisticsViewType>(
+      key: const ValueKey('statistics-view-switcher'),
+      variant: AppSegmentedControlVariant.adaptiveHeader,
+      selected: selected,
+      onChanged: onChanged,
+      segments: [
+        for (final view in StatisticsViewType.values)
+          AppSegment(value: view, label: view.label),
+      ],
     );
   }
 }

@@ -4,9 +4,53 @@ import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/widget/menu/app_select.dart';
+import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
 
 void main() {
+  for (final inForm in [false, true]) {
+    testWidgets(
+      'switch exposes a single action and reports each tap once (form=$inForm)',
+      (tester) async {
+        final changes = <bool>[];
+        Future<void> pump(bool value, ValueChanged<bool>? onChanged) =>
+            tester.pumpWidget(
+              MaterialApp(
+                home: Scaffold(
+                  body: inForm
+                      ? AppPlainSwitchRow(
+                          label: '显示余额',
+                          value: value,
+                          onChanged: onChanged,
+                        )
+                      : AppSettingsSwitchRow(
+                          label: '显示余额',
+                          value: value,
+                          onChanged: onChanged,
+                        ),
+                ),
+              ),
+            );
+        await pump(false, changes.add);
+        await tester.tap(find.text('显示余额'));
+        await pump(true, changes.add);
+        expect(
+          tester.getSemantics(find.text('显示余额')),
+          isSemantics(isToggled: true, hasTapAction: true),
+        );
+        await tester.tap(find.byType(Switch));
+        await pump(true, null);
+        await tester.tap(find.text('显示余额'), warnIfMissed: false);
+        await tester.tap(find.byType(Switch), warnIfMissed: false);
+        expect(changes, [true, false]);
+        expect(
+          tester.getSemantics(find.text('显示余额')),
+          isSemantics(isToggled: true, isEnabled: false, hasTapAction: false),
+        );
+      },
+    );
+  }
+
   testWidgets('base settings row renders shared content and handles row taps', (
     tester,
   ) async {

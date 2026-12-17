@@ -61,7 +61,7 @@ class AppPopupMenuChoice extends StatelessWidget implements AppPopupMenuEntry {
             )
           : null,
       onPressed: onPressed,
-      child: Text(label),
+      child: Semantics(selected: selected, child: Text(label)),
     );
   }
 }
@@ -188,10 +188,14 @@ class _AppPopupMenuToggleState extends State<AppPopupMenuToggle> {
     return MenuItemButton(
       closeOnActivate: false,
       leadingIcon: widget.icon == null ? null : Icon(widget.icon),
-      trailingIcon: IgnorePointer(
-        child: AppSwitch(
-          value: _value,
-          onChanged: widget.onChanged == null ? null : (_) {},
+      trailingIcon: ExcludeSemantics(
+        child: ExcludeFocus(
+          child: IgnorePointer(
+            child: AppSwitch(
+              value: _value,
+              onChanged: widget.onChanged == null ? null : (_) {},
+            ),
+          ),
         ),
       ),
       onPressed: widget.onChanged == null
@@ -200,7 +204,7 @@ class _AppPopupMenuToggleState extends State<AppPopupMenuToggle> {
               setState(() => _value = !_value);
               widget.onChanged!(_value);
             },
-      child: Text(widget.label),
+      child: Semantics(toggled: _value, child: Text(widget.label)),
     );
   }
 }

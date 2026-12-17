@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 
-import 'package:smartflow/showcase/framework/showcase_preview.dart';
-
 class SwitchRowPreview extends StatefulWidget {
   const SwitchRowPreview({super.key});
   @override
@@ -31,12 +29,7 @@ class _SwitchRowPreviewState extends State<SwitchRowPreview> {
           value: _describedSwitchValue,
           onChanged: (value) => setState(() => _describedSwitchValue = value),
         ),
-        const AppPlainSwitchRow(
-          label: '禁用状态',
-          value: true,
-          enabled: false,
-          onChanged: ignoreShowcaseSwitchChange,
-        ),
+        const AppPlainSwitchRow(label: '禁用状态', value: true, onChanged: null),
       ],
     );
   }

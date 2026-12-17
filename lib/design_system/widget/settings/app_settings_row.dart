@@ -20,17 +20,23 @@ class AppSettingsSwitchRow extends StatelessWidget {
   final String label;
   final String? description;
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    return AppSettingsRow(
-      label: label,
-      description: description,
-      enabled: enabled,
-      onTap: () => onChanged(!value),
-      child: AppSwitch(value: value, onChanged: enabled ? onChanged : null),
+    final interactive = enabled && onChanged != null;
+    return MergeSemantics(
+      child: AppSettingsRow(
+        label: label,
+        description: description,
+        enabled: interactive,
+        onTap: interactive ? () => onChanged!(!value) : null,
+        child: AppSwitch(
+          value: value,
+          onChanged: interactive ? onChanged : null,
+        ),
+      ),
     );
   }
 }
@@ -104,6 +110,12 @@ class AppSettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    Widget dimWhenDisabled(Widget content) => enabled
+        ? content
+        : Opacity(
+            opacity: AppComponentTokens.disabledContentOpacity,
+            child: content,
+          );
     final content = ConstrainedBox(
       constraints: const BoxConstraints(
         minHeight: AppComponentTokens.controlMinHeight,
@@ -118,25 +130,28 @@ class AppSettingsRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(label, style: context.appTextStyles.settingsTitle),
-                  if (description != null && description!.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.space4),
-                    Text(
-                      description!,
-                      style: context.appTextStyles.listSupporting.copyWith(
-                        color: colors.onSurfaceVariant,
+              child: dimWhenDisabled(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(label, style: context.appTextStyles.settingsTitle),
+                    if (description != null && description!.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.space4),
+                      Text(
+                        description!,
+                        style: context.appTextStyles.listSupporting.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.space12),
-            child,
+            // 开关通过 SwitchTheme 自行呈现禁用状态。
+            child is AppSwitch ? child : dimWhenDisabled(child),
           ],
         ),
       ),
@@ -145,11 +160,6 @@ class AppSettingsRow extends StatelessWidget {
         ? content
         : InkWell(onTap: enabled ? onTap : null, child: content);
     if (enabled) return interactive;
-    return IgnorePointer(
-      child: Opacity(
-        opacity: AppComponentTokens.disabledContentOpacity,
-        child: interactive,
-      ),
-    );
+    return IgnorePointer(child: interactive);
   }
 }
