@@ -6,8 +6,6 @@ import '../../../design_system/token/list.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/display/app_metric.dart';
 
 /// A compact summary of an import analysis result.
 ///

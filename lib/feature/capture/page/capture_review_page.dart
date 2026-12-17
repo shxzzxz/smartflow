@@ -5,11 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../application/intake/intake_recognition_api.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/capture_review_view_model.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class CaptureReviewPage extends ConsumerStatefulWidget {
   const CaptureReviewPage({this.shareId, super.key});

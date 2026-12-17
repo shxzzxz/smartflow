@@ -11,17 +11,11 @@ import '../../../design_system/token/component.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
-import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/feature/shared/widget/shared/name_dialog.dart';
 import 'package:smartflow/feature/shared/widget/shared/transaction_reference_target_sheet.dart';
 import 'package:smartflow/feature/shared/widget/tag/tag_search_field.dart';
 import '../../shared/provider/counterparty_providers.dart';
 import '../view_model/counterparty_management_view_model.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 final _logger = Logger('feature.counterparty.page');
 

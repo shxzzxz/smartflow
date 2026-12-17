@@ -7,8 +7,8 @@ import '../../../token/component.dart';
 import '../../../token/motion.dart';
 import '../../../token/spacing.dart';
 import '../../../token/typography.dart';
-import '../../display/surface_material/sf_surface_material.dart';
-import '../../press_feedback/sf_press_feedback.dart';
+import '../../surface/surface_material/sf_surface_material.dart';
+import '../press_feedback/sf_press_feedback.dart';
 import 'sf_button_style.dart';
 
 /// 文字、图标和悬浮按钮共用解析规则，底层控件负责焦点、键盘和可访问性。

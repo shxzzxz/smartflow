@@ -11,9 +11,7 @@ import 'package:smartflow/feature/statistics/presentation/statistics_presentatio
 import 'package:smartflow/feature/statistics/presentation/statistics_state_presentation.dart';
 import 'package:smartflow/feature/statistics/view_model/statistics_view_model.dart';
 import 'package:smartflow/feature/statistics/widget/statistics_charts.dart';
-import 'package:smartflow/design_system/widget/chart/app_cartesian_chart.dart';
-import 'package:smartflow/design_system/widget/chart/app_chart_scale.dart';
-import 'package:smartflow/design_system/widget/chart/app_donut_chart.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
   for (final currency in [Currency.jpy, Currency.krw, Currency.usd]) {

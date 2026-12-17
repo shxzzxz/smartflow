@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/picker/app_cascade_multi_select.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
   testWidgets('shows linked cascade columns for the selected path', (

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/display/app_metric.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
   testWidgets('surface style renders black text content in an AppSurface', (

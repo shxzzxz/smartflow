@@ -3,7 +3,7 @@ import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 /// 自带表面的组件直接展示，其余组件使用统一的预览区域。
 class ShowcasePreview extends StatelessWidget {

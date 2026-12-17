@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../token/component.dart';
 import '../../../token/spacing.dart';
 import '../../../token/typography.dart';
-import '../../display/surface_material/sf_surface_material.dart';
+import '../../surface/surface_material/sf_surface_material.dart';
 
 enum SfButtonSize {
   small(

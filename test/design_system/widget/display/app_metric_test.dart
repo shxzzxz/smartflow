@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/display/app_metric.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_text.dart';

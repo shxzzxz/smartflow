@@ -9,12 +9,6 @@ import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import '../../../domain/orchestration/entity/amortization_period.dart';
 import '../../../domain/orchestration/entity/amortization_plan.dart';
 import '../../../domain/orchestration/valobj/amortization_enums.dart';
@@ -22,7 +16,6 @@ import 'package:smartflow/feature/shared/widget/finance/finance_activity_row.dar
 import 'package:smartflow/feature/shared/widget/finance/finance_schedule_list.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/amortization_detail_view_model.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AmortizationDetailPage extends ConsumerWidget {
   const AmortizationDetailPage({required this.planId, super.key});

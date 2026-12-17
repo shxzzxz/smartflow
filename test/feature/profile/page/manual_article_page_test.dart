@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/profile/page/manual_article_page.dart';
 
 import 'manual_test_assets.dart';

@@ -3,9 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/component.dart';
-import 'package:smartflow/design_system/widget/menu/app_select.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
-import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
   for (final inForm in [false, true]) {

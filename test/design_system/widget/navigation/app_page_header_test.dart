@@ -8,12 +8,6 @@ import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/header.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
-import 'package:smartflow/design_system/widget/display/app_frosted_surface.dart';
-import 'package:smartflow/design_system/widget/navigation/app_month_selector.dart';
-import 'package:smartflow/design_system/widget/navigation/app_header_tabs.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 void main() {
   Widget wrap(Widget header) {

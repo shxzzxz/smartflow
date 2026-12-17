@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 class BillItemRowPresentation {
   const BillItemRowPresentation({

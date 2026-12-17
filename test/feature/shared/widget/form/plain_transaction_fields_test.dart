@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/widget/menu/app_select.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 

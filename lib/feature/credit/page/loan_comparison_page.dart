@@ -4,14 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import '../presentation/loan_comparison_presentation.dart';
 import '../view_model/loan_comparison_view_model.dart';
 import '../view_model/loan_configuration_view_model.dart';
 import '../widget/loan_configuration_entry.dart';
 import '../widget/loan_comparison_table.dart';
 import 'loan_configuration_page.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class LoanComparisonPage extends ConsumerWidget {
   const LoanComparisonPage({this.initial, super.key});

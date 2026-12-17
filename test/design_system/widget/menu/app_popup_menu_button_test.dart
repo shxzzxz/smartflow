@@ -3,8 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/component.dart';
-import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
-import 'package:smartflow/design_system/widget/menu/app_select.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
   testWidgets('opens a content-sized menu from its trigger', (tester) async {

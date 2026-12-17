@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
 
 /// 精选参数预览的共享布局；状态由各组件族的面板管理。

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
-import 'package:smartflow/design_system/widget/display/app_section_card.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
   testWidgets('renders analysis heading, action, and content', (tester) async {

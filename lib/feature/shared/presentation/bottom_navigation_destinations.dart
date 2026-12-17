@@ -1,5 +1,5 @@
 import 'package:remixicon/remixicon.dart';
-import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_bar.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 /// 路径标识目的地，列表顺序只决定显示位置。
 const bottomNavigationDestinations = <AppBottomNavigationDestination<String>>[

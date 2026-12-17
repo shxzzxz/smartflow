@@ -7,7 +7,7 @@ import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
-import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/investment/widget/investment_platform_card.dart';
 
 const holdingKey = (

@@ -6,15 +6,10 @@ import '../../../app/provider.dart';
 import '../../../application/orchestration/orchestration_command_api.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/form/app_form_section.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../provider/amortization_providers.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AmortizationConfigurationEditPage extends ConsumerWidget {
   const AmortizationConfigurationEditPage({required this.planId, super.key});

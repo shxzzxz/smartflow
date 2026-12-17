@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_feed.dart';
 import '../view_model/statistics_view_model.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class StatisticsTransactionsPage extends ConsumerWidget {
   const StatisticsTransactionsPage({

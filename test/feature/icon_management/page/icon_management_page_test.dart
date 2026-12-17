@@ -12,7 +12,6 @@ import 'package:smartflow/application/data_management/icons/query/port/user_busi
 import 'package:smartflow/application/data_management/icons/user_business_icon_models.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import 'package:smartflow/feature/icon_management/page/icon_management_page.dart';
 
 void main() {

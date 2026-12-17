@@ -2,7 +2,7 @@ import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 
-import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 class MoneyFormRowPreview extends StatefulWidget {
   const MoneyFormRowPreview({super.key});

@@ -10,7 +10,7 @@ import 'package:smartflow/application/credit/credit_query_api.dart'
     as credit_query;
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/credit/page/bill_repayment_form_page.dart';
 import 'package:smartflow/feature/credit/provider/bill_query_providers.dart';
 import 'package:smartflow/feature/credit/view_model/bill_repayment_form_view_model.dart';

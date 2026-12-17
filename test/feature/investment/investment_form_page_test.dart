@@ -8,8 +8,7 @@ import 'package:smartflow/application/shared/financial_data/exchange_rate_app_se
 import 'package:smartflow/application/shared/financial_data/market_data_app_service.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/investment/page/investment_form_page.dart';
 import 'package:smartflow/feature/investment/page/holding_detail_page.dart';
 import 'package:smartflow/feature/investment/view_model/investment_form_view_model.dart';

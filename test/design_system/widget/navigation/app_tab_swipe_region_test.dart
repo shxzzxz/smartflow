@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
   testWidgets('switches one adjacent tab per swipe without wrapping', (

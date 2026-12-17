@@ -4,7 +4,6 @@ import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 
 import '../icon/business_icon.dart';

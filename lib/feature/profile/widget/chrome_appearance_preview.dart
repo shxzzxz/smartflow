@@ -8,10 +8,6 @@ import '../../../design_system/token/component.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_bar.dart';
-import 'package:smartflow/design_system/widget/layout/app_page_background.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header_background_scope.dart';
 import '../../shared/presentation/bottom_navigation_destinations.dart';
 import '../../shared/theme/app_appearance_values.dart';
 

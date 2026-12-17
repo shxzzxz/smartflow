@@ -8,9 +8,7 @@ import 'package:smartflow/feature/shared/presentation/finance_summary_row_presen
 import 'package:smartflow/feature/shared/widget/finance/bill_summary_list.dart';
 
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
-import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
 
 class MotionPreview extends StatefulWidget {
   const MotionPreview({super.key});

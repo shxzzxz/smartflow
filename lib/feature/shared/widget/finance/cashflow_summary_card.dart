@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/finance_tone_color.dart';
 import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';

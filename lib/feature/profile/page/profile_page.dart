@@ -10,11 +10,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/update/app_version_info.dart';
 import '../../../core/update/app_version_reader.dart';
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import '../presentation/profile_menu.dart';
 import '../widget/profile_group_card.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 final _logger = Logger('feature.profile');
 

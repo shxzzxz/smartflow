@@ -6,16 +6,10 @@ import '../../../application/data_management/icons/user_business_icon_models.dar
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/navigation/app_header_tabs.dart';
-import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon_bubble.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/icon_management_view_model.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class IconManagementPage extends ConsumerStatefulWidget {
   const IconManagementPage({super.key});

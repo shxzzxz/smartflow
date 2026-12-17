@@ -13,9 +13,6 @@ import 'package:smartflow/feature/credit/widget/installment_schedule_view.dart';
 import 'package:smartflow/feature/credit/widget/installment_terms_editor.dart';
 import 'package:smartflow/feature/credit/widget/loan_basic_info_fields.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/form/app_form_section.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
 
 class LoanBasicInfoPreview extends StatefulWidget {
   const LoanBasicInfoPreview({super.key});

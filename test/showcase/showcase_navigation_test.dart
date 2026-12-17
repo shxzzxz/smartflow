@@ -9,17 +9,12 @@ import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 import 'package:smartflow/showcase/showcase_page.dart';
 import 'package:smartflow/showcase/catalog/showcase_catalog.dart';
-import 'package:smartflow/showcase/example/basic/action/button_stage.dart';
+import 'package:smartflow/showcase/example/controls/action/button_stage.dart';
 import 'package:smartflow/showcase/page/showcase_detail_page.dart';
 import 'package:smartflow/showcase/framework/showcase_environment.dart';
 import 'package:smartflow/showcase/framework/showcase_playground.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
-import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/display/app_label.dart';
-import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
-import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_row.dart';
 
@@ -29,7 +24,15 @@ void main() {
   setUpAll(() async => registry = await BusinessIconRegistry.load(rootBundle));
 
   test('registers unique component families in populated categories', () {
-    expect(showcaseCategoryGroups, ['设计基础', '基础组件', '业务组件', '功能组合']);
+    expect(showcaseCategoryGroups, [
+      '设计基础',
+      '基础控件',
+      '弹出与反馈',
+      '输入',
+      '页面结构',
+      '业务组件',
+      '功能组合',
+    ]);
     expect(
       showcaseCategoryEntries.map((category) => category.group).toSet(),
       orderedEquals(showcaseCategoryGroups),
@@ -41,7 +44,7 @@ void main() {
       unorderedEquals(['credit', 'insurance']),
     );
     expect(
-      showcaseExamples.where((e) => e.category == '按钮与操作').map((e) => e.id),
+      showcaseExamples.where((e) => e.category == '按钮').map((e) => e.id),
       unorderedEquals([
         'buttons',
         'iconButton',
@@ -51,7 +54,7 @@ void main() {
     );
     expect(
       showcaseExamples.singleWhere((e) => e.id == 'swipeAction').category,
-      '布局与容器',
+      '列表与分组',
     );
     expect(
       showcaseExamples.map((example) => example.id).toSet(),
@@ -707,8 +710,7 @@ void main() {
         'listSection',
       ]) {
         await open(tester, id);
-        if (showcaseExamples.singleWhere((e) => e.id == id).category ==
-            '按钮与操作') {
+        if (showcaseExamples.singleWhere((e) => e.id == id).category == '按钮') {
           for (final label in ['外观', '交互']) {
             final tab = find.widgetWithText(Tab, label);
             await tester.ensureVisible(tab);

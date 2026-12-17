@@ -8,18 +8,12 @@ import '../../../core/time/date_label.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
-import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
 import 'package:smartflow/feature/shared/widget/finance/bill_item_row.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/bill_item_presentation.dart';
 import '../presentation/bill_repayment_presentation.dart';
 import '../presentation/bill_status_presentation.dart';
 import '../view_model/bill_detail_view_model.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class BillDetailPage extends ConsumerWidget {

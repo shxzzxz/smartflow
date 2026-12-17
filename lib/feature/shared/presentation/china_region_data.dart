@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
-import 'package:smartflow/design_system/widget/picker/app_region_picker.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 Future<List<AppRegionNode>> loadChinaRegions({AssetBundle? bundle}) {
   return (bundle ?? rootBundle).loadStructuredData<List<AppRegionNode>>(

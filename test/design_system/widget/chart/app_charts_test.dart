@@ -2,8 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/chart/app_donut_chart.dart';
-import 'package:smartflow/design_system/widget/chart/app_cartesian_chart.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
   testWidgets('renders line series with a shared legend', (tester) async {

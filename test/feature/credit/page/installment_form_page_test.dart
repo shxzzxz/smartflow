@@ -11,9 +11,7 @@ import 'package:smartflow/infrastructure/credit/initial_installment_products.dar
 import 'package:smartflow/core/money/rounding_mode.dart';
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/form/app_form_section.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/credit/page/installment_form_page.dart';
 import 'package:smartflow/feature/credit/page/loan_configuration_page.dart';
 import 'package:smartflow/feature/credit/view_model/installment_form_view_model.dart';

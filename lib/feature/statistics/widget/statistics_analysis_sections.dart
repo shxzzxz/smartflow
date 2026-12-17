@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design_system/token/chart.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
 import '../presentation/statistics_period_presentation.dart';
 import '../view_model/statistics_view_model.dart';
 import 'statistics_charts.dart';

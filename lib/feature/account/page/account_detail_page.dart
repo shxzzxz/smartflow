@@ -9,10 +9,6 @@ import '../../../design_system/token/component.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/display/app_summary_card.dart';
 import '../../../shared/account_profile/account_profile_kind.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
@@ -23,7 +19,6 @@ import '../view_model/account_transactions_view_model.dart';
 import '../view_model/account_view.dart';
 import '../widget/account_bill_list.dart';
 import '../widget/account_credit_summary_list.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AccountDetailPage extends ConsumerStatefulWidget {
   const AccountDetailPage({required this.accountId, super.key});

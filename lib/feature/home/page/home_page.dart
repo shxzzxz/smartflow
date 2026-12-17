@@ -11,11 +11,6 @@ import '../../../design_system/token/component.dart';
 import '../../../design_system/token/motion.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
-import 'package:smartflow/design_system/widget/picker/app_month_picker.dart';
-import 'package:smartflow/design_system/widget/navigation/app_month_selector.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_feed.dart';
 import 'package:smartflow/feature/shared/presentation/cashflow_period_metric_options.dart';
 import 'package:smartflow/feature/shared/presentation/pull_to_create_sensitivity_options.dart';
@@ -32,7 +27,6 @@ import '../widget/home_transaction_filter_sheet.dart';
 import 'package:smartflow/feature/shared/widget/finance/cashflow_summary_card.dart';
 import 'package:smartflow/feature/shared/widget/tag/tag_multi_select_sheet.dart';
 import 'package:smartflow/feature/shared/widget/shared/name_dialog.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 final _logger = Logger('feature.home');
 

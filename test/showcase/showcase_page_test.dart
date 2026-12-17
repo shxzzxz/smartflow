@@ -6,21 +6,6 @@ import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/showcase/catalog/showcase_catalog.dart';
 import 'package:smartflow/showcase/page/showcase_detail_page.dart';
-import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
-import 'package:smartflow/design_system/widget/form/app_form_section.dart';
-import 'package:smartflow/design_system/widget/selection/app_grouped_choice_grid.dart';
-import 'package:smartflow/design_system/widget/layout/app_list_divider.dart';
-import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
-import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/display/app_label.dart';
-import 'package:smartflow/design_system/widget/display/app_metric.dart';
-import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
 import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
 import 'package:smartflow/feature/shared/widget/finance/cashflow_summary_card.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
@@ -144,7 +129,11 @@ void main() {
       );
       await tester.tap(entry);
       await tester.pumpAndSettle();
-      expect(find.text(category.title), findsOneWidget, reason: category.id);
+      expect(
+        find.widgetWithText(AppPageHeader, category.title),
+        findsOneWidget,
+        reason: category.id,
+      );
       if (category.id == 'actions') {
         expect(find.text('SfButton'), findsOneWidget);
       }
@@ -227,7 +216,9 @@ void main() {
       'EmptyTransactionCard': ('交易 Feed', EmptyTransactionCard, null),
       'AppEmptyState': ('空状态面板', AppEmptyState, null),
       'AppPlainTextFormRow': ('文本输入行', AppPlainTextFormRow, SfButton),
-      'AppPlainIntegerFormRow': ('文本输入行', AppPlainIntegerFormRow, null),
+      'AppPlainIntegerFormRow': ('整数输入行', AppPlainIntegerFormRow, null),
+      'AppPlainTextAreaFormRow': ('多行文本行', AppPlainTextAreaFormRow, null),
+      'AppDropdown': ('下拉选择', AppDropdown<String>, null),
       'MoneyPlainFormRow': ('金额输入行', MoneyPlainFormRow, null),
       'TransactionAmountInput': ('交易金额面板', TransactionAmountInput, null),
       'BusinessIconBubble': ('图标展示', BusinessIcon, IconChoiceGrid),
@@ -534,8 +525,8 @@ void main() {
 
     await searchAndOpen(tester, 'AppSettingsSelectRow');
 
-    expect(find.text('设置行'), findsOneWidget);
-    expect(find.text('显示余额'), findsOneWidget);
+    expect(find.text('选择设置行'), findsOneWidget);
+    expect(find.byType(AppSettingsSelectRow<int>), findsOneWidget);
     expect(find.text('下拉灵敏度'), findsOneWidget);
     await tester.tap(find.text('下拉灵敏度'));
     await tester.pumpAndSettle();

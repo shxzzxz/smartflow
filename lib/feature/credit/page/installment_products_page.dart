@@ -1,17 +1,13 @@
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../../application/credit/credit_query_api.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/installment_product_view_model.dart';
 import '../presentation/loan_calculator_presentation.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class InstallmentProductsPage extends ConsumerWidget {
   const InstallmentProductsPage({super.key});

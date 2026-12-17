@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/display/surface_material/sf_surface_material.dart'
+import 'package:smartflow/design_system/widget/surface/surface_material/sf_surface_material.dart'
     show SfSurfaceLayer;
 
 void main() {

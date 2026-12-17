@@ -5,8 +5,7 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/data_management/backup/automatic_backup_models.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import '../presentation/backup_presentation.dart';
 import '../view_model/backup_view_model.dart';
 

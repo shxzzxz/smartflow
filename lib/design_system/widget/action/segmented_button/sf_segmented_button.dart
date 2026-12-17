@@ -10,12 +10,12 @@ import '../../../token/component.dart';
 import '../../../token/motion.dart';
 import '../../../token/spacing.dart';
 import '../../../token/typography.dart';
-import '../../app_disabled_opacity.dart';
-import '../../display/surface_material/sf_surface_material.dart';
-import '../../menu/app_header_select_button.dart';
-import '../../menu/app_select.dart';
-import '../../navigation/app_header_control_surface.dart';
-import '../../press_feedback/sf_press_feedback.dart';
+import '../../../util/app_disabled_opacity.dart';
+import '../../surface/surface_material/sf_surface_material.dart';
+import '../../navigation/header_select_button/app_header_select_button.dart';
+import '../../menu/select_menu/app_select.dart';
+import '../../navigation/page_header/app_header_control_surface.dart';
+import '../press_feedback/sf_press_feedback.dart';
 import '../button/sf_button_style.dart';
 
 enum SfSegmentLayout { compact, expanded, intrinsic }

@@ -1,7 +1,7 @@
 import 'package:remixicon/remixicon.dart';
 
 import '../../../application/credit/credit_query_api.dart';
-import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/presentation/bill_item_row_presentation.dart';
 import 'package:smartflow/feature/shared/presentation/finance_summary_row_presentation.dart';
 

@@ -8,12 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/form/app_form_field.dart';
-import 'package:smartflow/design_system/widget/form/app_form_section.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import '../../../application/analytics/analytics_query_api.dart';
 import '../../../shared/account_profile/account_profile_kind.dart';
 import '../view_model/asset_views_provider.dart';
@@ -24,7 +19,6 @@ import 'package:smartflow/feature/shared/widget/icon/icon_catalog_picker.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/account_creation_presets.dart';
 import '../view_model/account_form_view_model.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AccountFormPage extends ConsumerStatefulWidget {
   const AccountFormPage({

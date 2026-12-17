@@ -4,8 +4,7 @@ import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/layout/app_list_section.dart';
-import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/showcase/framework/showcase_controls.dart';
 
 /// 空覆盖值跟随应用；环境只在当前预览会话生效。

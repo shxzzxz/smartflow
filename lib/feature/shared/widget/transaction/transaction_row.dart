@@ -5,7 +5,7 @@ import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/feature/shared/token/transaction.dart';
-import 'package:smartflow/design_system/widget/action/app_swipe_action.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
 

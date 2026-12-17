@@ -6,20 +6,11 @@ import '../../../application/insurance/insurance_command_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_choice_chip_form_row.dart';
-import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
-import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/form/app_form_section.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_text_area_form_row.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/insurance_presentation.dart';
 import '../view_model/insured_person_form_view_model.dart';
 import '../widget/member_avatar_picker_sheet.dart';
 import '../widget/member_avatar_view.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class InsuredPersonFormPage extends ConsumerWidget {
   const InsuredPersonFormPage({this.personId, super.key});

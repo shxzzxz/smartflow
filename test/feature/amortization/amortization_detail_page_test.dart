@@ -14,7 +14,6 @@ import 'package:smartflow/application/orchestration/amortization/command/amortiz
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/domain/orchestration/entity/amortization_plan.dart';
 import 'package:smartflow/domain/orchestration/entity/amortization_refund.dart';
 import 'package:smartflow/domain/orchestration/entity/amortization_termination.dart';

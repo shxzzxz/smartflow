@@ -8,7 +8,7 @@ import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/profile/page/header_appearance_page.dart';
 import 'package:smartflow/feature/profile/page/navigation_appearance_page.dart';
 import 'package:smartflow/feature/profile/widget/chrome_appearance_preview.dart';

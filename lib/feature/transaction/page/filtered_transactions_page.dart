@@ -8,13 +8,11 @@ import '../../../application/ledger/ledger_command_api.dart';
 import '../../../design_system/token/motion.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/shared/widget/tag/tag_multi_select_sheet.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_batch_action_bar.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_batch_tag_action_sheet.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_feed.dart';
 import '../view_model/filtered_transactions/filtered_transactions_view_model.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 final _logger = Logger('feature.transaction');
 

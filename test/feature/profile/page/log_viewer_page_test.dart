@@ -6,8 +6,6 @@ import 'package:smartflow/application/shared/app_appearance_settings.dart';
 import 'package:smartflow/core/logging/app_log_reader.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import 'package:smartflow/feature/profile/page/log_viewer_page.dart';
 import 'package:smartflow/feature/profile/view_model/log_viewer_view_model.dart';
 

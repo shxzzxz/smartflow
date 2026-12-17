@@ -4,8 +4,6 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/form/app_form_section.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../presentation/loan_change_presentation.dart';
 import '../view_model/loan_change_state.dart';
@@ -15,7 +13,6 @@ import '../widget/loan_change_operation_dialog.dart';
 import '../widget/loan_configuration_entry.dart';
 import 'loan_configuration_page.dart';
 import 'loan_plan_page.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class LoanChangePage extends ConsumerWidget {
   const LoanChangePage({this.initial, super.key});

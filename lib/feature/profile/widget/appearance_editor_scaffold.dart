@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 
 /// 外观草稿编辑的页面外壳，统一保存反馈和未保存退出确认。

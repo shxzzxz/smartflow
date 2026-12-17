@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/widget/display/app_label.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
   for (final dark in [false, true]) {

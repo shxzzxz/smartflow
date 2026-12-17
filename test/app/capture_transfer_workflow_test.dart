@@ -15,7 +15,7 @@ import 'package:smartflow/core/id/id_generator.dart';
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule_catalog.dart';
 import 'package:smartflow/domain/intake/rules/port/recognition_rule_repository.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule_configuration.dart';

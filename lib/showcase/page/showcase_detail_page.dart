@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
-import 'package:smartflow/design_system/widget/layout/app_section_header.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/showcase/catalog/showcase_example.dart';
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
 

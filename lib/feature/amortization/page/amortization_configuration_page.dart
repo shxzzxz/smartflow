@@ -2,14 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/form/app_form_section.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
 import '../../../domain/orchestration/valobj/amortization_enums.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 import '../presentation/amortization_configuration_draft.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AmortizationConfigurationPage extends StatefulWidget {
   const AmortizationConfigurationPage({

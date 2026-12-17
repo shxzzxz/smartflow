@@ -4,8 +4,7 @@ import 'package:remixicon/remixicon.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/list.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
-import 'package:smartflow/design_system/widget/display/app_supporting_items.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 import 'package:smartflow/feature/shared/presentation/finance_summary_row_presentation.dart';
 

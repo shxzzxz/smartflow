@@ -1,6 +1,6 @@
 import 'package:smartflow/showcase/catalog/showcase_example.dart';
 import 'motion_preview.dart';
-import '../basic/display/surface_material_preview.dart';
+import 'elevation_preview.dart';
 import 'package:smartflow/showcase/example/foundation/color_semantics_preview.dart';
 import 'package:smartflow/showcase/example/foundation/radius_preview.dart';
 import 'package:smartflow/showcase/example/foundation/spacing_preview.dart';
@@ -23,7 +23,7 @@ final foundationExamples = <ShowcaseExample>[
     componentNames: 'AppElevation',
     keywords: ['阴影', '表面', '层级'],
     description: '展示已有表面阴影与对应 token。',
-    previewBuilder: (_) => const SurfaceMaterialPreview(kind: 'elevation'),
+    previewBuilder: (_) => const ElevationPreview(),
   ),
   ShowcaseExample(
     id: 'colorSemantics',

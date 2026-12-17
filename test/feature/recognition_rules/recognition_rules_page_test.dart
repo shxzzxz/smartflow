@@ -12,10 +12,6 @@ import 'package:smartflow/domain/intake/rules/recognition_rule_catalog.dart';
 import 'package:smartflow/domain/intake/rules/recognition_rule_configuration.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_text_area_form_row.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/selection/app_switch.dart';
-import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
 import 'package:smartflow/feature/recognition_rules/page/recognition_rules_page.dart';
 import 'package:smartflow/feature/recognition_rules/page/recognition_rule_editor_page.dart';
 

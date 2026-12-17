@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/token/component.dart';
-import 'package:smartflow/design_system/widget/settings/app_settings_row.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'settings_color_picker.dart';
 
 class SettingsColorRow extends StatelessWidget {

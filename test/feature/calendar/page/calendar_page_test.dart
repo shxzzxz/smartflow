@@ -13,7 +13,7 @@ import 'package:smartflow/application/transaction_view/transaction_view_query_ap
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/chart.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/calendar/page/calendar_page.dart';
 import 'package:smartflow/feature/calendar/page/calendar_bills_page.dart';
 import 'package:smartflow/feature/calendar/view_model/calendar_view_model.dart';

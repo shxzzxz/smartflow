@@ -10,7 +10,7 @@ import 'package:smartflow/app/provider.dart';
 import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/component.dart';
-import 'package:smartflow/design_system/widget/navigation/app_bottom_navigation_layout_scope.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/home/view_model/home_view_model.dart';
 import 'package:smartflow/feature/home/widget/home_transaction_filter_sheet.dart';
 import 'package:smartflow/feature/statistics/view_model/statistics_view_model.dart';

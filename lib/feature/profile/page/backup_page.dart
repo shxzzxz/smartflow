@@ -7,13 +7,9 @@ import '../../../application/data_management/backup/automatic_backup_models.dart
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/backup_view_model.dart';
 import '../widget/automatic_backup_section.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class BackupPage extends ConsumerWidget {
   const BackupPage({super.key});

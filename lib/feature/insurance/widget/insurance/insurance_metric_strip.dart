@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/token/component.dart';
 import '../../../../design_system/token/spacing.dart';
-import '../../../../design_system/widget/display/app_metric.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 class InsuranceMetric {
   const InsuranceMetric({

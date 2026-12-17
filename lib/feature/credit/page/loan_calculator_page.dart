@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'loan_comparison_page.dart';
 import 'loan_configuration_page.dart';
 import 'loan_change_page.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class LoanCalculatorPage extends StatelessWidget {
   const LoanCalculatorPage({super.key});

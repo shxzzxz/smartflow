@@ -10,11 +10,7 @@ import 'package:smartflow/application/insurance/coverage_overview/query/insuranc
 import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_choice_chip_form_row.dart';
-import 'package:smartflow/design_system/widget/selection/app_choice_chip_group.dart';
-import 'package:smartflow/design_system/widget/picker/app_region_picker.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
-import 'package:smartflow/design_system/widget/navigation/app_tab_swipe_region.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/domain/insurance/entity/commercial_insurance.dart';
 import 'package:smartflow/domain/insurance/entity/insured_person.dart';
 import 'package:smartflow/domain/insurance/entity/social_insurance.dart';

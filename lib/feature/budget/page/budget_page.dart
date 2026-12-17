@@ -13,10 +13,6 @@ import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/component.dart';
-import 'package:smartflow/design_system/widget/feedback/app_empty_state.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/menu/app_popup_menu_button.dart';
-import 'package:smartflow/design_system/widget/display/app_surface.dart';
 import '../../shared/presentation/account_lookup.dart';
 import '../../shared/presentation/transaction_list_presentation.dart';
 import 'package:smartflow/feature/shared/widget/finance/cashflow_summary_card.dart';
@@ -27,15 +23,12 @@ import 'package:smartflow/feature/shared/widget/finance/money_text.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon_bubble.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_feed.dart';
-import 'package:smartflow/design_system/widget/chart/app_chart_card.dart';
 import 'package:smartflow/feature/shared/widget/analytics/category_progress_list_item.dart';
-import 'package:smartflow/design_system/widget/picker/tree_select/app_tree_select.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../../shared/view_model/app_settings_view_model.dart';
 import '../presentation/budget_transaction_presentation.dart';
 import '../view_model/budget_view_model.dart';
 import '../widget/budget_trend_chart.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
 
 class BudgetPage extends ConsumerStatefulWidget {

@@ -7,18 +7,11 @@ import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.da
 import '../../../core/money/money.dart';
 import '../../../domain/credit/valobj/bill_period.dart';
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/form/app_form_field.dart';
-import 'package:smartflow/design_system/widget/form/app_form_section.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_row.dart';
-import 'package:smartflow/design_system/widget/form/app_plain_form_field.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_banner.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/bill_conversion_installment_form_view_model.dart';
 import '../view_model/loan_configuration_view_model.dart';
 import '../widget/loan_basic_info_fields.dart';
 import 'loan_configuration_page.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class BillConversionInstallmentFormPage extends ConsumerStatefulWidget {
   const BillConversionInstallmentFormPage({required this.billId, super.key});

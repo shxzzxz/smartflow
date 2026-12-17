@@ -8,15 +8,11 @@ import '../../../core/money/booking_rates.dart';
 import '../widget/advance_booking_rate_input.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/widget/picker/app_datetime_picker.dart';
-import 'package:smartflow/design_system/widget/form/app_form_section.dart';
-import 'package:smartflow/design_system/widget/navigation/app_page_header.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
 import 'package:smartflow/feature/shared/widget/form/plain_transaction_fields.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../view_model/transaction_form/advance/advance_form_view_model.dart';
 import 'package:smartflow/feature/shared/widget/transaction/transaction_allocation_fields.dart';
-import 'package:smartflow/design_system/widget/layout/app_scaffold.dart';
 
 class AdvanceCollectionFormPage extends ConsumerStatefulWidget {
   const AdvanceCollectionFormPage({

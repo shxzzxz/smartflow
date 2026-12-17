@@ -3,7 +3,7 @@ import 'package:smartflow/domain/credit/valobj/installment_contract_terms.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/core/money/money.dart';
-import 'package:smartflow/design_system/widget/feedback/app_status_badge.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/account/presentation/account_credit_summary_presentation.dart';
 import 'package:smartflow/shared/account_profile/account_profile_kind.dart';
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/design_system/widget/display/app_label.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 class TagBadge extends StatelessWidget {
   const TagBadge({required this.name, super.key});

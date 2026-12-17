@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/selection/app_grouped_choice_grid.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon.dart';
 import '../presentation/account_creation_presets.dart';
 
