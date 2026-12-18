@@ -10,11 +10,11 @@ Future<String?> showInsuranceCoverageFieldEditor({
   required InsuranceCoverageField field,
   required String? value,
 }) {
-  return showModalBottomSheet<String>(
+  return showSfBottomSheet<String>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _CoverageFieldEditor(field: field, value: value),
+    builder: (context) => SfBottomSheet(
+      child: _CoverageFieldEditor(field: field, value: value),
+    ),
   );
 }
 
@@ -59,11 +59,11 @@ class _CoverageFieldEditorState extends State<_CoverageFieldEditor> {
     };
     return SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           AppSpacing.space16,
           AppSpacing.space8,
           AppSpacing.space16,
-          AppSpacing.space16 + MediaQuery.viewInsetsOf(context).bottom,
+          AppSpacing.space16,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

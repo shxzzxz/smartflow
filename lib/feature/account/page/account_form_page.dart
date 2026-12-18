@@ -249,26 +249,24 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                           onTap: _isEditMode
                               ? null
                               : (select) async {
-                                  final c =
-                                      await showModalBottomSheet<Currency>(
-                                        context: context,
-                                        showDragHandle: true,
-                                        builder: (ctx) => SafeArea(
-                                          child: ListView(
-                                            shrinkWrap: true,
-                                            children: [
-                                              for (final c in Currency.values)
-                                                ListTile(
-                                                  title: Text(
-                                                    '${c.label} (${c.code})',
-                                                  ),
-                                                  onTap: () =>
-                                                      Navigator.pop(ctx, c),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
+                                  final c = await showSfBottomSheet<Currency>(
+                                    context: context,
+                                    builder: (ctx) => SfBottomSheet(
+                                      child: ListView(
+                                        shrinkWrap: true,
+                                        children: [
+                                          for (final c in Currency.values)
+                                            ListTile(
+                                              title: Text(
+                                                '${c.label} (${c.code})',
+                                              ),
+                                              onTap: () =>
+                                                  Navigator.pop(ctx, c),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
                                   if (mounted && c != null) select(c);
                                 },
                           onChanged: (c) {
@@ -405,10 +403,9 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
     List<AssetViewGroup> groups,
     ValueChanged<String?> onSelected,
   ) async {
-    final selected = await showModalBottomSheet<String>(
+    final selected = await showSfBottomSheet<String>(
       context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
+      builder: (sheetContext) => SfBottomSheet(
         child: ListView(
           shrinkWrap: true,
           children: [

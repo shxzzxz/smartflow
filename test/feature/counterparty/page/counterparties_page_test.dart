@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart' show SfDialog;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,7 +111,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('正在 2 笔交易上使用'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await tester.tap(
+      find.descendant(of: find.byType(SfDialog), matching: find.text('删除')),
+    );
     await tester.pumpAndSettle();
 
     expect(await repository.listCounterparties(), isEmpty);
@@ -137,7 +140,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('链家').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, '迁移'));
+    await tester.tap(
+      find.descendant(of: find.byType(SfDialog), matching: find.text('迁移')),
+    );
     await tester.pumpAndSettle();
 
     expect((await repository.listCounterparties()).map((item) => item.id), {
@@ -174,7 +179,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('链家').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, '迁移'));
+    await tester.tap(
+      find.descendant(of: find.byType(SfDialog), matching: find.text('迁移')),
+    );
     await tester.pumpAndSettle();
 
     expect((await repository.listCounterparties()).map((item) => item.id), {
@@ -212,7 +219,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('链家').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, '合并'));
+    await tester.tap(
+      find.descendant(of: find.byType(SfDialog), matching: find.text('合并')),
+    );
     await tester.pumpAndSettle();
 
     expect((await repository.listCounterparties()).map((item) => item.id), {

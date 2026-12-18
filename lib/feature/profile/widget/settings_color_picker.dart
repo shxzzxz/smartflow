@@ -15,17 +15,20 @@ Future<void> showSettingsColorPicker({
   required int color,
   required ValueChanged<int> onChanged,
 }) {
-  return showModalBottomSheet<void>(
+  return showSfBottomSheet<void>(
     context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
     constraints: BoxConstraints(
       maxHeight:
           MediaQuery.sizeOf(context).height *
           AppComponentTokens.selectionSheetMaxHeightFactor,
     ),
-    builder: (context) =>
-        _SettingsColorPicker(title: title, color: color, onChanged: onChanged),
+    builder: (context) => SfBottomSheet(
+      child: _SettingsColorPicker(
+        title: title,
+        color: color,
+        onChanged: onChanged,
+      ),
+    ),
   );
 }
 
@@ -89,122 +92,108 @@ class _SettingsColorPickerState extends State<_SettingsColorPicker> {
   @override
   Widget build(BuildContext context) {
     final textStyles = context.appTextStyles;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.space20,
-            0,
-            AppSpacing.space20,
-            AppSpacing.space20,
-          ),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.space20,
+        0,
+        AppSpacing.space20,
+        AppSpacing.space20,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.title,
-                        style: textStyles.sectionTitleStrong,
-                      ),
-                    ),
-                    SfButton(
-                      onPressed: _finish,
-                      label: '完成',
-                      style: const SfButtonStyle.borderless(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.space12),
-                Wrap(
-                  spacing: AppSpacing.space8,
-                  runSpacing: AppSpacing.space8,
-                  children: [
-                    for (final color in SmartFlowTheme.colorChoices)
-                      Semantics(
-                        button: true,
-                        selected: color.toARGB32() == _color,
-                        label: '#${_hex(color.toARGB32())}',
-                        child: InkResponse(
-                          onTap: () => _choose(color.toARGB32()),
-                          customBorder: const CircleBorder(),
-                          child: CircleAvatar(
-                            radius: AppSpacing.space20,
-                            backgroundColor: color,
-                            foregroundColor: AppColorSchemes.foregroundFor(
-                              color,
-                            ),
-                            child: color.toARGB32() == _color
-                                ? const Icon(RemixIcons.check_line)
-                                : null,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.space16),
-                TextFormField(
-                  controller: _hexController,
-                  decoration: const InputDecoration(
-                    labelText: 'HEX 色值',
-                    prefixText: '#',
+                Expanded(
+                  child: Text(
+                    widget.title,
+                    style: textStyles.sectionTitleStrong,
                   ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp('[0-9a-fA-F]')),
-                    LengthLimitingTextInputFormatter(6),
-                  ],
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _finish(),
-                  validator: (value) =>
-                      (value?.length ?? 0) == 6 ? null : '请输入 6 位 HEX 色值',
-                  onChanged: (value) {
-                    if (value.length == 6) {
-                      _choose(
-                        int.parse('FF$value', radix: 16),
-                        syncText: false,
-                      );
-                    }
-                  },
                 ),
-                const SizedBox(height: AppSpacing.space12),
-                for (final channel in const [('红', 16), ('绿', 8), ('蓝', 0)])
-                  Row(
-                    children: [
-                      Text(channel.$1, style: textStyles.settingsTitle),
-                      const SizedBox(width: AppSpacing.space8),
-                      Expanded(
-                        child: SfSlider(
-                          value: ((_color >> channel.$2) & 0xFF).toDouble(),
-                          max: 255,
-                          divisions: 255,
-                          semanticLabel: channel.$1,
-                          style: const SfSliderStyle(
-                            variant: SfSliderVariant.slim,
-                          ),
-                          showValueIndicator: true,
-                          onChanged: (value) =>
-                              _changeChannel(channel.$2, value),
-                        ),
+                SfButton(
+                  onPressed: _finish,
+                  label: '完成',
+                  style: const SfButtonStyle.borderless(),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.space12),
+            Wrap(
+              spacing: AppSpacing.space8,
+              runSpacing: AppSpacing.space8,
+              children: [
+                for (final color in SmartFlowTheme.colorChoices)
+                  Semantics(
+                    button: true,
+                    selected: color.toARGB32() == _color,
+                    label: '#${_hex(color.toARGB32())}',
+                    child: InkResponse(
+                      onTap: () => _choose(color.toARGB32()),
+                      customBorder: const CircleBorder(),
+                      child: CircleAvatar(
+                        radius: AppSpacing.space20,
+                        backgroundColor: color,
+                        foregroundColor: AppColorSchemes.foregroundFor(color),
+                        child: color.toARGB32() == _color
+                            ? const Icon(RemixIcons.check_line)
+                            : null,
                       ),
-                      SizedBox(
-                        width: AppSpacing.space40,
-                        child: Text(
-                          '${(_color >> channel.$2) & 0xFF}',
-                          textAlign: TextAlign.end,
-                          style: textStyles.listSupporting,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
               ],
             ),
-          ),
+            const SizedBox(height: AppSpacing.space16),
+            TextFormField(
+              controller: _hexController,
+              decoration: const InputDecoration(
+                labelText: 'HEX 色值',
+                prefixText: '#',
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp('[0-9a-fA-F]')),
+                LengthLimitingTextInputFormatter(6),
+              ],
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _finish(),
+              validator: (value) =>
+                  (value?.length ?? 0) == 6 ? null : '请输入 6 位 HEX 色值',
+              onChanged: (value) {
+                if (value.length == 6) {
+                  _choose(int.parse('FF$value', radix: 16), syncText: false);
+                }
+              },
+            ),
+            const SizedBox(height: AppSpacing.space12),
+            for (final channel in const [('红', 16), ('绿', 8), ('蓝', 0)])
+              Row(
+                children: [
+                  Text(channel.$1, style: textStyles.settingsTitle),
+                  const SizedBox(width: AppSpacing.space8),
+                  Expanded(
+                    child: SfSlider(
+                      value: ((_color >> channel.$2) & 0xFF).toDouble(),
+                      max: 255,
+                      divisions: 255,
+                      semanticLabel: channel.$1,
+                      style: const SfSliderStyle(variant: SfSliderVariant.slim),
+                      showValueIndicator: true,
+                      onChanged: (value) => _changeChannel(channel.$2, value),
+                    ),
+                  ),
+                  SizedBox(
+                    width: AppSpacing.space40,
+                    child: Text(
+                      '${(_color >> channel.$2) & 0xFF}',
+                      textAlign: TextAlign.end,
+                      style: textStyles.listSupporting,
+                    ),
+                  ),
+                ],
+              ),
+          ],
         ),
       ),
     );

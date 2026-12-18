@@ -53,10 +53,18 @@ class _CreateDisbursementTransactionDialogState
   @override
   Widget build(BuildContext context) {
     final hasAccounts = widget.fundAccounts.isNotEmpty;
-    return AlertDialog(
-      title: const Text('补建放款交易'),
-      scrollable: true,
-      content: SizedBox(
+    return SfDialog(
+      title: '补建放款交易',
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: _submitting ? null : () => Navigator.of(context).pop(),
+      ),
+      primaryAction: SfDialogAction(
+        label: _submitting ? '创建中…' : '创建交易',
+        loading: _submitting,
+        onPressed: _submitting || !hasAccounts ? null : _submit,
+      ),
+      child: SizedBox(
         width: double.maxFinite,
         child: Form(
           key: _formKey,
@@ -131,17 +139,6 @@ class _CreateDisbursementTransactionDialogState
           ),
         ),
       ),
-      actions: [
-        SfButton(
-          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          label: '取消',
-          style: const SfButtonStyle.borderless(),
-        ),
-        SfButton(
-          onPressed: _submitting || !hasAccounts ? null : _submit,
-          label: _submitting ? '创建中…' : '创建交易',
-        ),
-      ],
     );
   }
 
@@ -176,7 +173,7 @@ class _CreateDisbursementTransactionDialogState
       receiveAccountId: account.id,
       occurredAt: _occurredAt,
     );
-    if (!mounted) return;
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
     switch (outcome) {
       case UiActionSuccess<String>():
         Navigator.of(context).pop(true);

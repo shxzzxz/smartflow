@@ -258,7 +258,7 @@ class _InstallmentOperationsPage extends ConsumerWidget {
     InstallmentRepricingDTO? repricing,
     _OperationKind kind, {
     InstallmentInterestAdjustmentItemDTO? adjustment,
-  }) => showDialog<void>(
+  }) => showSfDialog<void>(
     context: context,
     builder: (_) => _OperationDialog(
       installment: installment,
@@ -277,26 +277,14 @@ class _InstallmentOperationsPage extends ConsumerWidget {
     String message,
     Future<UiActionOutcome<void>> Function() action,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: title,
+      description: message,
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     final outcome = await action();
     if (context.mounted && outcome is UiActionFailure<void>) {
       ScaffoldMessenger.of(
@@ -404,14 +392,18 @@ class _OperationDialogState extends State<_OperationDialog> {
       _OperationKind.adjustment =>
         widget.adjustment == null ? '新增利息调整' : '修改利息调整',
     };
-    return AlertDialog(
-      title: Text(title),
-      scrollable: true,
-      insetPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space16,
-        vertical: AppSpacing.space24,
+    return SfDialog(
+      title: title,
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: _submitting ? null : () => Navigator.of(context).pop(),
       ),
-      content: SizedBox(
+      primaryAction: SfDialogAction(
+        label: _submitting ? '保存中…' : '保存',
+        loading: _submitting,
+        onPressed: _submitting ? null : _submit,
+      ),
+      child: SizedBox(
         width: double.maxFinite,
         child: Form(
           key: _formKey,
@@ -554,17 +546,6 @@ class _OperationDialogState extends State<_OperationDialog> {
           ),
         ),
       ),
-      actions: [
-        SfButton(
-          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          label: '取消',
-          style: const SfButtonStyle.borderless(),
-        ),
-        SfButton(
-          onPressed: _submitting ? null : _submit,
-          label: _submitting ? '保存中…' : '保存',
-        ),
-      ],
     );
   }
 
@@ -679,7 +660,7 @@ class _OperationDialogState extends State<_OperationDialog> {
       ),
     };
     final outcome = await widget.submit(input);
-    if (!mounted) return;
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
     switch (outcome) {
       case UiActionSuccess<void>():
         Navigator.of(context).pop();

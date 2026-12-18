@@ -298,26 +298,12 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
 
   Future<bool> _confirmNegativeBalance(
     RepaymentBalanceConfirmation confirmation,
-  ) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(confirmation.title),
-          content: Text(confirmation.message),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.pop(context, false),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.pop(context, true),
-              label: '继续提交',
-            ),
-          ],
-        ),
-      ) ??
-      false;
+  ) => showSfConfirmDialog(
+    context: context,
+    title: confirmation.title,
+    description: confirmation.message,
+    confirmLabel: '继续提交',
+  );
 
   void _hydrateControllers(RepaymentFormState state) {
     if (_controllersHydrated) return;

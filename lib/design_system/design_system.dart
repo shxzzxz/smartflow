@@ -52,6 +52,8 @@ export 'widget/navigation/month_selector/app_month_selector.dart';
 export 'widget/navigation/page_header/app_page_header.dart';
 export 'widget/navigation/page_header/app_page_header_background_scope.dart';
 export 'widget/navigation/tab_swipe_region/app_tab_swipe_region.dart';
+export 'widget/overlay/bottom_sheet/sf_bottom_sheet.dart';
+export 'widget/overlay/dialog/sf_dialog.dart';
 export 'widget/picker/cascade_multi_select/app_cascade_multi_select.dart';
 export 'widget/picker/choice_grid/sf_choice_grid.dart';
 export 'widget/picker/date_picker/app_date_picker.dart';

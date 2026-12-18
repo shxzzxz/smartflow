@@ -58,29 +58,13 @@ class AmortizationDetailPage extends ConsumerWidget {
   }
 
   Future<void> _confirmDeletePlan(BuildContext context, WidgetRef ref) async {
-    final confirmed =
-        await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('删除摊销计划'),
-            content: const Text('将删除该计划及全部关联账务交易，且无法恢复。'),
-            actions: [
-              SfButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                label: '取消',
-                style: const SfButtonStyle.borderless(),
-              ),
-              SfButton(
-                label: '删除',
-                onPressed: () => Navigator.of(context).pop(true),
-                style: const SfButtonStyle.primary(
-                  colors: SfButtonDefaults.danger,
-                ),
-              ),
-            ],
-          ),
-        ) ??
-        false;
+    final confirmed = await showSfConfirmDialog(
+      context: context,
+      title: '删除摊销计划',
+      description: '将删除该计划及全部关联账务交易，且无法恢复。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
+    );
     if (!confirmed || !context.mounted) return;
     final outcome = await ref
         .read(amortizationDetailViewModelProvider(planId).notifier)
@@ -302,29 +286,13 @@ class _ActivityEntry extends ConsumerWidget {
   }
 
   Future<void> _confirmDeleteRefund(BuildContext context, WidgetRef ref) async {
-    final confirmed =
-        await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('删除摊销退款'),
-            content: const Text('删除后将移除这笔退款，并按剩余净额重新计算全部摊销期次。'),
-            actions: [
-              SfButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                label: '取消',
-                style: const SfButtonStyle.borderless(),
-              ),
-              SfButton(
-                label: '删除',
-                onPressed: () => Navigator.of(context).pop(true),
-                style: const SfButtonStyle.primary(
-                  colors: SfButtonDefaults.danger,
-                ),
-              ),
-            ],
-          ),
-        ) ??
-        false;
+    final confirmed = await showSfConfirmDialog(
+      context: context,
+      title: '删除摊销退款',
+      description: '删除后将移除这笔退款，并按剩余净额重新计算全部摊销期次。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
+    );
     if (!confirmed || !context.mounted) return;
     final outcome = await ref
         .read(amortizationDetailViewModelProvider(planId).notifier)
@@ -342,29 +310,13 @@ class _ActivityEntry extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) async {
-    final confirmed =
-        await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('删除摊销终止'),
-            content: const Text('删除后将移除终止确认和终止退还交易，恢复并补齐摊销期次。'),
-            actions: [
-              SfButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                label: '取消',
-                style: const SfButtonStyle.borderless(),
-              ),
-              SfButton(
-                label: '删除',
-                onPressed: () => Navigator.of(context).pop(true),
-                style: const SfButtonStyle.primary(
-                  colors: SfButtonDefaults.danger,
-                ),
-              ),
-            ],
-          ),
-        ) ??
-        false;
+    final confirmed = await showSfConfirmDialog(
+      context: context,
+      title: '删除摊销终止',
+      description: '删除后将移除终止确认和终止退还交易，恢复并补齐摊销期次。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
+    );
     if (!confirmed || !context.mounted) return;
     final outcome = await ref
         .read(amortizationDetailViewModelProvider(planId).notifier)

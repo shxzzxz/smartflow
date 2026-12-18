@@ -199,10 +199,9 @@ class _LoanConfigurationPageState extends ConsumerState<LoanConfigurationPage>
       case UiActionFailure(:final error):
         _showError(error.message);
       case UiActionSuccess(:final value):
-        final product = await showModalBottomSheet<InstallmentProductReadModel>(
+        final product = await showSfBottomSheet<InstallmentProductReadModel>(
           context: context,
-          showDragHandle: true,
-          builder: (context) => SafeArea(
+          builder: (context) => SfBottomSheet(
             child: ListView(
               shrinkWrap: true,
               children: [

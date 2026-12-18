@@ -234,11 +234,10 @@ class _CategoryFormContentState extends ConsumerState<_CategoryFormContent> {
     ValueChanged<String?> onSelected,
   ) async {
     final parentId = ref.read(_formProvider).requireValue!.parentId;
-    final selected = await showModalBottomSheet<String>(
+    final selected = await showSfBottomSheet<String>(
       context: context,
-      showDragHandle: true,
       builder: (context) {
-        return SafeArea(
+        return SfBottomSheet(
           child: ListView(
             shrinkWrap: true,
             children: [

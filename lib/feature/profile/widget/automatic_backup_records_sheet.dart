@@ -12,12 +12,10 @@ import '../view_model/backup_view_model.dart';
 Future<AutomaticBackupEntry?> showAutomaticBackupRecordsSheet({
   required BuildContext context,
 }) {
-  return showModalBottomSheet<AutomaticBackupEntry>(
+  return showSfBottomSheet<AutomaticBackupEntry>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (context) => const _AutomaticBackupRecordsSheet(),
+    builder: (context) =>
+        const SfBottomSheet(child: _AutomaticBackupRecordsSheet()),
   );
 }
 

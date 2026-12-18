@@ -385,26 +385,14 @@ class _TagsPageState extends ConsumerState<TagsPage> {
         .toList(growable: false);
     if (selected.isEmpty || !context.mounted) return;
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('批量删除标签'),
-        content: Text('确定删除选中的 ${selected.length} 个标签？删除后这些标签在交易上的引用也会被解除。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '批量删除标签',
+      description: '确定删除选中的 ${selected.length} 个标签？删除后这些标签在交易上的引用也会被解除。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
 
     setState(() => _batchProcessing = true);
     try {
@@ -462,32 +450,17 @@ class _TagsPageState extends ConsumerState<TagsPage> {
     );
     if (target == null || !context.mounted) return;
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('批量${operation.label}标签'),
-        content: Text(
-          operation == TransactionReferenceOperation.merge
-              ? '将把选中的 ${selected.length} 个标签所关联的交易改指向'
-                    '「${target.name}」，并删除这些源标签。'
-              : '将把选中的 ${selected.length} 个标签所关联的交易改指向'
-                    '「${target.name}」，并保留这些源标签。',
-        ),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: operation.label,
-            style: const SfButtonStyle.borderless(),
-          ),
-        ],
-      ),
+      title: '批量${operation.label}标签',
+      description: operation == TransactionReferenceOperation.merge
+          ? '将把选中的 ${selected.length} 个标签所关联的交易改指向'
+                '「${target.name}」，并删除这些源标签。'
+          : '将把选中的 ${selected.length} 个标签所关联的交易改指向'
+                '「${target.name}」，并保留这些源标签。',
+      confirmLabel: operation.label,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
 
     setState(() => _batchProcessing = true);
     try {
@@ -563,32 +536,17 @@ class _TagsPageState extends ConsumerState<TagsPage> {
       candidates: others,
     );
     if (target == null || !context.mounted) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('${operation.label}标签'),
-        content: Text(
-          operation == TransactionReferenceOperation.merge
-              ? '将把「${tag.name}」的 ${tag.usageCount} 笔交易改指向'
-                    '「${target.name}」，并删除「${tag.name}」。'
-              : '将把「${tag.name}」的 ${tag.usageCount} 笔交易改指向'
-                    '「${target.name}」，并保留「${tag.name}」。',
-        ),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: operation.label,
-            style: const SfButtonStyle.borderless(),
-          ),
-        ],
-      ),
+      title: '${operation.label}标签',
+      description: operation == TransactionReferenceOperation.merge
+          ? '将把「${tag.name}」的 ${tag.usageCount} 笔交易改指向'
+                '「${target.name}」，并删除「${tag.name}」。'
+          : '将把「${tag.name}」的 ${tag.usageCount} 笔交易改指向'
+                '「${target.name}」，并保留「${tag.name}」。',
+      confirmLabel: operation.label,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     final service = ref.read(tagApplicationServiceProvider);
     try {
       if (operation == TransactionReferenceOperation.merge) {
@@ -609,33 +567,17 @@ class _TagsPageState extends ConsumerState<TagsPage> {
     WidgetRef ref,
     TagView tag,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除标签'),
-        content: Text(
-          tag.usageCount > 0
-              ? '「${tag.name}」正在 ${tag.usageCount} 笔交易上使用，'
-                    '删除后这些交易将不再携带该标签。'
-              : '「${tag.name}」没有被任何交易使用。',
-        ),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.borderless(
-              colors: SfButtonDefaults.danger,
-            ),
-          ),
-        ],
-      ),
+      title: '删除标签',
+      description: tag.usageCount > 0
+          ? '「${tag.name}」正在 ${tag.usageCount} 笔交易上使用，'
+                '删除后这些交易将不再携带该标签。'
+          : '「${tag.name}」没有被任何交易使用。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await ref.read(tagApplicationServiceProvider).deleteTag(tag.id);
   }
 

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/widget/overlay/dialog/sf_dialog.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/picker/date_picker/picker_dialog_shell.dart';
+import 'package:smartflow/design_system/widget/picker/picker_dialog_style.dart';
 import 'package:smartflow/design_system/widget/picker/date_picker_panel/app_date_picker_panel.dart';
 import 'package:smartflow/design_system/widget/picker/time_picker/time_wheel_panel.dart';
 
@@ -13,7 +14,7 @@ Future<DateTime?> showAppDateTimePicker({
   int lastYear = 2100,
   String title = '选择时间',
 }) {
-  return showDialog<DateTime>(
+  return showSfDialog<DateTime>(
     context: context,
     builder: (context) => AppDateTimePickerDialog(
       initialDateTime: initialDateTime,
@@ -78,10 +79,15 @@ class _AppDateTimePickerDialogState extends State<AppDateTimePickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return PickerDialogShell(
-      footer: PickerDialogFooter(
-        onCancel: () => Navigator.of(context).pop(),
-        onConfirm: () => Navigator.of(context).pop(
+    return SfDialog(
+      style: pickerDialogStyle,
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      primaryAction: SfDialogAction(
+        label: '确定',
+        onPressed: () => Navigator.of(context).pop(
           DateTime(
             _selectedDate.year,
             _selectedDate.month,
@@ -91,25 +97,30 @@ class _AppDateTimePickerDialogState extends State<AppDateTimePickerDialog> {
           ),
         ),
       ),
-      children: [
-        AppDatePickerPanel(
-          granularity: AppDatePickerGranularity.date,
-          initialValue: _selectedDate,
-          firstDate: DateTime(widget.firstYear),
-          lastDate: DateTime(widget.lastYear, 12, 31),
-          onSelected: (date) => setState(() => _selectedDate = date),
-        ),
-        const SizedBox(height: AppSpacing.space10),
-        TimeWheelPanel(
-          selectedHour: _selectedHour,
-          selectedMinute: _selectedMinute,
-          hourController: _hourController,
-          minuteController: _minuteController,
-          itemExtent: timeWheelItemExtent,
-          onHourChanged: (hour) => setState(() => _selectedHour = hour),
-          onMinuteChanged: (minute) => setState(() => _selectedMinute = minute),
-        ),
-      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppDatePickerPanel(
+            granularity: AppDatePickerGranularity.date,
+            initialValue: _selectedDate,
+            firstDate: DateTime(widget.firstYear),
+            lastDate: DateTime(widget.lastYear, 12, 31),
+            onSelected: (date) => setState(() => _selectedDate = date),
+          ),
+          const SizedBox(height: AppSpacing.space10),
+          TimeWheelPanel(
+            selectedHour: _selectedHour,
+            selectedMinute: _selectedMinute,
+            hourController: _hourController,
+            minuteController: _minuteController,
+            itemExtent: timeWheelItemExtent,
+            onHourChanged: (hour) => setState(() => _selectedHour = hour),
+            onMinuteChanged: (minute) =>
+                setState(() => _selectedMinute = minute),
+          ),
+        ],
+      ),
     );
   }
 }

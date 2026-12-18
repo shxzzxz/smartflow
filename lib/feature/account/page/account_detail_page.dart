@@ -157,28 +157,13 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
   }
 
   Future<void> _confirmArchive(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('归档账户？'),
-          content: const Text('归档后账户将不再用于新交易，历史数据会保留且可以恢复。'),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              label: '归档',
-              style: const SfButtonStyle.borderless(),
-            ),
-          ],
-        );
-      },
+      title: '归档账户？',
+      description: '归档后账户将不再用于新交易，历史数据会保留且可以恢复。',
+      confirmLabel: '归档',
     );
-    if (!context.mounted || confirmed != true) return;
+    if (!context.mounted || !confirmed) return;
 
     final outcome = await ref
         .read(accountDetailViewModelProvider(widget.accountId).notifier)
@@ -196,30 +181,14 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
   }
 
   Future<void> _confirmPermanentDelete(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('永久删除账户？'),
-          content: const Text('账户仅在没有任何业务数据时才能删除。永久删除后无法恢复。'),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              label: '永久删除',
-              style: const SfButtonStyle.borderless(
-                colors: SfButtonDefaults.danger,
-              ),
-            ),
-          ],
-        );
-      },
+      title: '永久删除账户？',
+      description: '账户仅在没有任何业务数据时才能删除。永久删除后无法恢复。',
+      confirmLabel: '永久删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (!context.mounted || confirmed != true) return;
+    if (!context.mounted || !confirmed) return;
 
     final outcome = await ref
         .read(accountDetailViewModelProvider(widget.accountId).notifier)

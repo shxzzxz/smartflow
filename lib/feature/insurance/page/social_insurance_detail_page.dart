@@ -190,26 +190,14 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
     SocialInsuranceDetailViewModel notifier,
     String insuranceTypeLabel,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('删除社保$insuranceTypeLabel'),
-        content: const Text('确定删除该社保记录及其全部缴费记录吗？'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            label: '删除',
-            onPressed: () => Navigator.of(context).pop(true),
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除社保$insuranceTypeLabel',
+      description: '确定删除该社保记录及其全部缴费记录吗？',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await notifier.deleteInsurance();
     if (!context.mounted) return;
     switch (outcome) {
@@ -227,7 +215,7 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
     SocialContributionRecord? record,
   ]) async {
     final baseCurrency = ref.read(ledgerBaseCurrencyProvider);
-    final draft = await showDialog<SocialContributionDraft>(
+    final draft = await showSfDialog<SocialContributionDraft>(
       context: context,
       builder: (context) => SocialContributionEditorDialog(
         existing: record,
@@ -251,28 +239,14 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
     SocialInsuranceDetailViewModel notifier,
     SocialContributionRecord record,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除缴费记录'),
-        content: Text(
-          '确定删除 ${insuranceContributionPeriodLabel(record)} 的缴费记录吗？',
-        ),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            label: '删除',
-            onPressed: () => Navigator.of(context).pop(true),
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除缴费记录',
+      description: '确定删除 ${insuranceContributionPeriodLabel(record)} 的缴费记录吗？',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await notifier.removeContributionRecord(record.period);
     if (context.mounted) _showOutcome(context, outcome);
   }

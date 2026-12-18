@@ -332,10 +332,11 @@ void main() {
     await searchAndOpen(tester, '确认对话框');
     await tester.tap(find.text('打开示例'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(SfDialog), findsOneWidget);
     await tester.tap(find.text('确认'));
     await tester.pumpAndSettle();
-    expect(find.text('结果：已确认'), findsOneWidget);
+    expect(find.widgetWithText(SnackBar, '已确认'), findsOneWidget);
+    expect(find.textContaining('结果：'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

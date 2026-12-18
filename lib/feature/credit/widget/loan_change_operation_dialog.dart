@@ -125,14 +125,22 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
     final kind = widget.kind;
     final title =
         '${widget.initial == null ? '添加' : '编辑'}${loanChangeOperationLabel(kind)}';
-    return AlertDialog(
-      title: Text(title),
-      scrollable: true,
-      insetPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space16,
-        vertical: AppSpacing.space24,
+    return SfDialog(
+      title: title,
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: _submitting ? null : () => Navigator.of(context).pop(),
       ),
-      content: SizedBox(
+      primaryAction: SfDialogAction(
+        label: _submitting ? '保存中…' : '保存',
+        loading: _submitting,
+        onPressed:
+            _submitting ||
+                (kind == LoanChangeOperationKind.repricing && _stageId == null)
+            ? null
+            : _submit,
+      ),
+      child: SizedBox(
         width: double.maxFinite,
         child: Form(
           key: _formKey,
@@ -294,22 +302,6 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
           ),
         ),
       ),
-      actions: [
-        SfButton(
-          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          label: '取消',
-          style: const SfButtonStyle.borderless(),
-        ),
-        SfButton(
-          onPressed:
-              _submitting ||
-                  (kind == LoanChangeOperationKind.repricing &&
-                      _stageId == null)
-              ? null
-              : _submit,
-          label: _submitting ? '保存中…' : '保存',
-        ),
-      ],
     );
   }
 
@@ -422,7 +414,7 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
           percentText: _number.text,
         ),
     };
-    if (!mounted) return;
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
     switch (outcome) {
       case UiActionSuccess<void>():
         Navigator.of(context).pop();

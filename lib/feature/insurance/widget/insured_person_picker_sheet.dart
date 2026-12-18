@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 import '../../../application/insurance/insurance_query_api.dart';
 import '../../../design_system/theme/app_text_styles.dart';
@@ -11,14 +12,14 @@ Future<String?> showInsuredPersonPickerSheet({
   required List<InsuredPerson> people,
   required String? selectedId,
 }) {
-  return showModalBottomSheet<String>(
+  return showSfBottomSheet<String>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => InsuredPersonPickerSheet(
-      people: people,
-      selectedId: selectedId,
-      onSelected: (id) => Navigator.of(context).pop(id),
+    builder: (context) => SfBottomSheet(
+      child: InsuredPersonPickerSheet(
+        people: people,
+        selectedId: selectedId,
+        onSelected: (id) => Navigator.of(context).pop(id),
+      ),
     ),
   );
 }

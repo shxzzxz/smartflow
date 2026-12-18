@@ -18,16 +18,17 @@ Future<HomeTransactionFilter?> showHomeTransactionFilterSheet({
   required List<CategoryNode> incomeTree,
   required List<Account> accounts,
 }) {
-  return showModalBottomSheet<HomeTransactionFilter>(
+  return showSfBottomSheet<HomeTransactionFilter>(
     context: context,
     useRootNavigator: true,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _HomeTransactionFilterSheet(
-      initialFilter: initialFilter,
-      expenseTree: expenseTree,
-      incomeTree: incomeTree,
-      accounts: accounts,
+    builder: (context) => SfBottomSheet(
+      scrollable: true,
+      child: _HomeTransactionFilterSheet(
+        initialFilter: initialFilter,
+        expenseTree: expenseTree,
+        incomeTree: incomeTree,
+        accounts: accounts,
+      ),
     ),
   );
 }

@@ -113,29 +113,15 @@ class _AccountReconciliationPageState
 
   Future<void> _confirm(AccountReconciliationLoaded state) async {
     if (state.changedDayCount > 0) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showSfConfirmDialog(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('更新对账快照？'),
-          content: Text(
+        title: '更新对账快照？',
+        description:
             '有 ${state.changedDayCount} 天的流水与上次确认时不同。'
             '确认后将使用当前流水更新这些日期的快照。',
-          ),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              label: '确认',
-              style: const SfButtonStyle.borderless(),
-            ),
-          ],
-        ),
+        confirmLabel: '确认',
       );
-      if (confirmed != true || !mounted) return;
+      if (!confirmed || !mounted) return;
     }
 
     final outcome = await ref

@@ -128,7 +128,7 @@ class AutomaticBackupSection extends ConsumerWidget {
     WidgetRef ref,
     AutomaticBackupSettings settings,
   ) async {
-    final values = await showDialog<({int intervalDays, int maxBackups})>(
+    final values = await showSfDialog<({int intervalDays, int maxBackups})>(
       context: context,
       builder: (context) => _AutomaticBackupRulesDialog(settings: settings),
     );
@@ -176,47 +176,42 @@ class _AutomaticBackupRulesDialogState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('自动备份规则'),
-      content: SingleChildScrollView(
-        child: Form(
-          key: _form,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppPlainIntegerFormRow(
-                label: '间隔天数',
-                controller: _days,
-                hintText: '7',
-                validator: BackupViewModel.automaticNumberError,
-              ),
-              AppPlainIntegerFormRow(
-                label: '保留份数',
-                controller: _count,
-                hintText: '10',
-                validator: BackupViewModel.automaticNumberError,
-              ),
-            ],
-          ),
+    return SfDialog(
+      title: '自动备份规则',
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      primaryAction: SfDialogAction(
+        label: '保存',
+        onPressed: () {
+          if (!_form.currentState!.validate()) return;
+          Navigator.of(context).pop((
+            intervalDays: int.parse(_days.text),
+            maxBackups: int.parse(_count.text),
+          ));
+        },
+      ),
+      child: Form(
+        key: _form,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppPlainIntegerFormRow(
+              label: '间隔天数',
+              controller: _days,
+              hintText: '7',
+              validator: BackupViewModel.automaticNumberError,
+            ),
+            AppPlainIntegerFormRow(
+              label: '保留份数',
+              controller: _count,
+              hintText: '10',
+              validator: BackupViewModel.automaticNumberError,
+            ),
+          ],
         ),
       ),
-      actions: [
-        SfButton(
-          onPressed: () => Navigator.of(context).pop(),
-          label: '取消',
-          style: const SfButtonStyle.borderless(),
-        ),
-        SfButton(
-          onPressed: () {
-            if (!_form.currentState!.validate()) return;
-            Navigator.of(context).pop((
-              intervalDays: int.parse(_days.text),
-              maxBackups: int.parse(_count.text),
-            ));
-          },
-          label: '保存',
-        ),
-      ],
     );
   }
 }

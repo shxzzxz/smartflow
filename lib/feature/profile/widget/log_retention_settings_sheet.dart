@@ -8,10 +8,12 @@ import '../../../design_system/token/spacing.dart';
 import '../view_model/log_viewer_view_model.dart';
 
 Future<void> showLogRetentionSettingsSheet({required BuildContext context}) {
-  return showModalBottomSheet<void>(
+  return showSfBottomSheet<void>(
     context: context,
-    showDragHandle: true,
-    builder: (context) => const _LogRetentionSettingsSheet(),
+    builder: (context) => const SfBottomSheet(
+      scrollable: true,
+      child: _LogRetentionSettingsSheet(),
+    ),
   );
 }
 

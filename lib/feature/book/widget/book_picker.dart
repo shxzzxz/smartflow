@@ -19,11 +19,9 @@ Future<String?> pickBook(
     onSelected: (id) => Navigator.of(pickerContext).pop(id),
   );
 
-  return showModalBottomSheet<String>(
+  return showSfBottomSheet<String>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (sheetContext) => SafeArea(child: buildPicker(sheetContext)),
+    builder: (sheetContext) => SfBottomSheet(child: buildPicker(sheetContext)),
   );
 }
 

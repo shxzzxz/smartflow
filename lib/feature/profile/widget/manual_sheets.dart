@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/theme/app_text_styles.dart';
@@ -14,18 +15,17 @@ Future<void> showManualArticleDirectorySheet({
   required String currentSlug,
   required ValueChanged<String> onSelect,
 }) {
-  return showModalBottomSheet<void>(
+  return showSfBottomSheet<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder:
-        (sheetContext) => _ManualArticleDirectorySheet(
-          currentSlug: currentSlug,
-          onSelect: (slug) {
-            Navigator.of(sheetContext).pop();
-            onSelect(slug);
-          },
-        ),
+    builder: (sheetContext) => SfBottomSheet(
+      child: _ManualArticleDirectorySheet(
+        currentSlug: currentSlug,
+        onSelect: (slug) {
+          Navigator.of(sheetContext).pop();
+          onSelect(slug);
+        },
+      ),
+    ),
   );
 }
 
@@ -35,18 +35,17 @@ Future<void> showManualArticleTocSheet({
   required List<ManualHeading> headings,
   required ValueChanged<String> onSelect,
 }) {
-  return showModalBottomSheet<void>(
+  return showSfBottomSheet<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder:
-        (sheetContext) => _ManualArticleTocSheet(
-          headings: headings,
-          onSelect: (key) {
-            Navigator.of(sheetContext).pop();
-            onSelect(key);
-          },
-        ),
+    builder: (sheetContext) => SfBottomSheet(
+      child: _ManualArticleTocSheet(
+        headings: headings,
+        onSelect: (key) {
+          Navigator.of(sheetContext).pop();
+          onSelect(key);
+        },
+      ),
+    ),
   );
 }
 
@@ -64,10 +63,9 @@ class _ManualArticleDirectorySheet extends StatelessWidget {
     final styles = context.appTextStyles;
     final groups = <String, List<ManualArticle>>{};
     for (final category in manualCategories.skip(1)) {
-      final articles =
-          manualArticles
-              .where((article) => article.category == category)
-              .toList();
+      final articles = manualArticles
+          .where((article) => article.category == category)
+          .toList();
       if (articles.isNotEmpty) {
         groups[category] = articles;
       }
@@ -261,10 +259,9 @@ class _TocSheetItem extends StatelessWidget {
               width: AppSpacing.space6,
               height: AppSpacing.space6,
               decoration: BoxDecoration(
-                color:
-                    isSub
-                        ? colors.onSurfaceVariant.withValues(alpha: 0.6)
-                        : colors.primary,
+                color: isSub
+                    ? colors.onSurfaceVariant.withValues(alpha: 0.6)
+                    : colors.primary,
                 shape: BoxShape.circle,
               ),
             ),
@@ -272,12 +269,11 @@ class _TocSheetItem extends StatelessWidget {
             Expanded(
               child: Text(
                 heading.text,
-                style:
-                    isSub
-                        ? styles.listSupporting
-                        : styles.listTitle.copyWith(
-                          fontWeight: AppTypography.emphasisWeight,
-                        ),
+                style: isSub
+                    ? styles.listSupporting
+                    : styles.listTitle.copyWith(
+                        fontWeight: AppTypography.emphasisWeight,
+                      ),
               ),
             ),
           ],

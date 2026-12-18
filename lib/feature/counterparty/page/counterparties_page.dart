@@ -333,29 +333,16 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
     if (_selectedIds.isEmpty || _batchProcessing) return;
     final counterparties = await _loadSelectedCounterparties(context);
     if (counterparties.isEmpty || !context.mounted) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('批量删除对手方'),
-        content: Text(
+      title: '批量删除对手方',
+      description:
           '确定删除选中的 ${counterparties.length} 个对手方？'
           '删除后这些对手方在交易上的引用也会被解除。',
-        ),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
 
     setState(() => _batchProcessing = true);
     final outcome = await ref
@@ -401,32 +388,17 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
     );
     if (target == null || !context.mounted) return;
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('批量${operation.label}对手方'),
-        content: Text(
-          operation == TransactionReferenceOperation.merge
-              ? '将把选中的 ${counterparties.length} 个对手方所关联的交易'
-                    '改指向「${target.name}」，并删除这些源对手方。'
-              : '将把选中的 ${counterparties.length} 个对手方所关联的交易'
-                    '改指向「${target.name}」，并保留这些源对手方。',
-        ),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: operation.label,
-            style: const SfButtonStyle.borderless(),
-          ),
-        ],
-      ),
+      title: '批量${operation.label}对手方',
+      description: operation == TransactionReferenceOperation.merge
+          ? '将把选中的 ${counterparties.length} 个对手方所关联的交易'
+                '改指向「${target.name}」，并删除这些源对手方。'
+          : '将把选中的 ${counterparties.length} 个对手方所关联的交易'
+                '改指向「${target.name}」，并保留这些源对手方。',
+      confirmLabel: operation.label,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
 
     setState(() => _batchProcessing = true);
     final sourceIds = {for (final item in counterparties) item.id};
@@ -504,33 +476,17 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
     BuildContext context,
     CounterpartyView counterparty,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除对手方'),
-        content: Text(
-          counterparty.usageCount > 0
-              ? '「${counterparty.name}」正在 ${counterparty.usageCount} 笔交易上使用，'
-                    '删除后这些交易将不再携带该对手方。'
-              : '「${counterparty.name}」没有被任何交易使用。',
-        ),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.borderless(
-              colors: SfButtonDefaults.danger,
-            ),
-          ),
-        ],
-      ),
+      title: '删除对手方',
+      description: counterparty.usageCount > 0
+          ? '「${counterparty.name}」正在 ${counterparty.usageCount} 笔交易上使用，'
+                '删除后这些交易将不再携带该对手方。'
+          : '「${counterparty.name}」没有被任何交易使用。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await ref
         .read(counterpartyManagementViewModelProvider.notifier)
         .delete(counterparty.id);
@@ -565,32 +521,17 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
     );
     if (target == null || !context.mounted) return;
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('${operation.label}对手方'),
-        content: Text(
-          operation == TransactionReferenceOperation.merge
-              ? '将把「${counterparty.name}」的 ${counterparty.usageCount} 笔交易'
-                    '改指向「${target.name}」，并删除「${counterparty.name}」。'
-              : '将把「${counterparty.name}」的 ${counterparty.usageCount} 笔交易'
-                    '改指向「${target.name}」，并保留「${counterparty.name}」。',
-        ),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: operation.label,
-            style: const SfButtonStyle.borderless(),
-          ),
-        ],
-      ),
+      title: '${operation.label}对手方',
+      description: operation == TransactionReferenceOperation.merge
+          ? '将把「${counterparty.name}」的 ${counterparty.usageCount} 笔交易'
+                '改指向「${target.name}」，并删除「${counterparty.name}」。'
+          : '将把「${counterparty.name}」的 ${counterparty.usageCount} 笔交易'
+                '改指向「${target.name}」，并保留「${counterparty.name}」。',
+      confirmLabel: operation.label,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
 
     final viewModel = ref.read(
       counterpartyManagementViewModelProvider.notifier,

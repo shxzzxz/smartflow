@@ -164,7 +164,7 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
     PremiumPlan? existing,
   ) async {
     final baseCurrency = ref.read(ledgerBaseCurrencyProvider);
-    final draft = await showDialog<InsurancePremiumPlanDraft>(
+    final draft = await showSfDialog<InsurancePremiumPlanDraft>(
       context: context,
       builder: (context) => InsurancePremiumPlanEditorDialog(
         existing: existing,
@@ -201,26 +201,14 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
     CommercialInsuranceDetailViewModel notifier,
     String attachmentId,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除附件'),
-        content: const Text('删除后无法恢复，确定继续吗？'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除附件',
+      description: '删除后无法恢复，确定继续吗？',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await notifier.deleteAttachment(attachmentId);
     if (!context.mounted) return;
     if (outcome case UiActionFailure<void>(:final error)) {
@@ -233,26 +221,14 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
     CommercialInsuranceDetailViewModel notifier,
     String name,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除商业保险'),
-        content: Text('确定删除“$name”吗？相关责任项、缴费计划和附件也会一并删除。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除商业保险',
+      description: '确定删除“$name”吗？相关责任项、缴费计划和附件也会一并删除。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await notifier.deleteInsurance();
     if (!context.mounted) return;
     switch (outcome) {

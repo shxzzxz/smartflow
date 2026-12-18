@@ -198,10 +198,7 @@ void main() {
 
     expect(find.text('更新对账快照？'), findsOneWidget);
     await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.widgetWithText(TextButton, '确认'),
-      ),
+      find.descendant(of: find.byType(SfDialog), matching: find.text('确认')),
     );
     await tester.pumpAndSettle();
 
@@ -209,7 +206,7 @@ void main() {
     expect(appService.commands.single.accountId, account.id);
     expect(appService.commands.single.from, DateTime(2026, 7, 1));
     expect(appService.commands.single.untilInclusive, DateTime(2026, 7, 31));
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SfDialog), findsNothing);
     expect(find.text('对账快照已更新'), findsOneWidget);
     expect(
       router.routerDelegate.currentConfiguration.uri.toString(),

@@ -152,16 +152,16 @@ Future<TransactionAllocationOption?> _showCategoryAllocationPickerSheet({
   required VoidCallback onAddRootCategory,
   required ValueChanged<String> onAddChildCategory,
 }) {
-  return showModalBottomSheet<TransactionAllocationOption>(
+  return showSfBottomSheet<TransactionAllocationOption>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _CategoryAllocationPickerSheet(
-      nodes: nodes,
-      options: options,
-      selectedId: selectedId,
-      onAddRootCategory: onAddRootCategory,
-      onAddChildCategory: onAddChildCategory,
+    builder: (context) => SfBottomSheet(
+      child: _CategoryAllocationPickerSheet(
+        nodes: nodes,
+        options: options,
+        selectedId: selectedId,
+        onAddRootCategory: onAddRootCategory,
+        onAddChildCategory: onAddChildCategory,
+      ),
     ),
   );
 }

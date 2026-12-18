@@ -106,11 +106,32 @@ class BookingRateField extends StatelessWidget {
           }).book(original).baseAmount.abs().format();
     text = currentAmount;
     final currencyLabel = compact ? base.prefix : base.code;
-    final chosen = await showDialog<({Rational? rate})>(
+    final chosen = await showSfDialog<({Rational? rate})>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('设置本位币金额（$currencyLabel）'),
-        content: Form(
+      builder: (ctx) => SfDialog(
+        title: '设置本位币金额（$currencyLabel）',
+        neutralAction: !compact || pinned == null || quote == null
+            ? null
+            : SfDialogAction(
+                label: '采用参考汇率',
+                onPressed: () => Navigator.pop(ctx, (rate: null)),
+              ),
+        secondaryAction: SfDialogAction(
+          label: '取消',
+          onPressed: () => Navigator.pop(ctx),
+        ),
+        primaryAction: SfDialogAction(
+          label: '确认',
+          onPressed: () {
+            if (key.currentState!.validate()) {
+              final amount = Money.parse(text, currency: base);
+              Navigator.pop(ctx, (
+                rate: BookingRates.confirmedRate(original.abs(), amount),
+              ));
+            }
+          },
+        ),
+        child: Form(
           key: key,
           child: TextFormField(
             autofocus: true,
@@ -126,31 +147,6 @@ class BookingRateField extends StatelessWidget {
             },
           ),
         ),
-        actions: [
-          if (compact && pinned != null && quote != null)
-            SfButton(
-              onPressed: () => Navigator.pop(ctx, (rate: null)),
-              label: '采用参考汇率',
-              style: const SfButtonStyle.borderless(),
-            ),
-          SfButton(
-            onPressed: () => Navigator.pop(ctx),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () {
-              if (key.currentState!.validate()) {
-                final amount = Money.parse(text, currency: base);
-                Navigator.pop(ctx, (
-                  rate: BookingRates.confirmedRate(original.abs(), amount),
-                ));
-              }
-            },
-            label: '确认',
-            style: const SfButtonStyle.borderless(),
-          ),
-        ],
       ),
     );
     if (chosen != null && context.mounted) onChanged(chosen.rate);

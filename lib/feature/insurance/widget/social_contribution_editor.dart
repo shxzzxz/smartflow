@@ -52,10 +52,14 @@ class _SocialContributionEditorDialogState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.existing == null ? '添加缴费记录' : '编辑缴费记录'),
-      scrollable: true,
-      content: Form(
+    return SfDialog(
+      title: widget.existing == null ? '添加缴费记录' : '编辑缴费记录',
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      primaryAction: SfDialogAction(label: '确定', onPressed: _save),
+      child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -116,14 +120,6 @@ class _SocialContributionEditorDialogState
           ],
         ),
       ),
-      actions: [
-        SfButton(
-          onPressed: () => Navigator.of(context).pop(),
-          label: '取消',
-          style: const SfButtonStyle.borderless(),
-        ),
-        SfButton(onPressed: _save, label: '确定'),
-      ],
     );
   }
 

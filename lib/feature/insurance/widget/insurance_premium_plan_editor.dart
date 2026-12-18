@@ -50,10 +50,23 @@ class _InsurancePremiumPlanEditorDialogState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('缴费配置'),
-      scrollable: true,
-      content: Form(
+    return SfDialog(
+      title: '缴费配置',
+      neutralAction: widget.existing == null
+          ? null
+          : SfDialogAction(
+              label: '清除配置',
+              tone: SfActionTone.danger,
+              onPressed: () => Navigator.of(
+                context,
+              ).pop(const InsurancePremiumPlanDraft(null)),
+            ),
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      primaryAction: SfDialogAction(label: '保存', onPressed: _save),
+      child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -97,22 +110,6 @@ class _InsurancePremiumPlanEditorDialogState
           ],
         ),
       ),
-      actions: [
-        if (widget.existing != null)
-          SfButton(
-            onPressed: () => Navigator.of(
-              context,
-            ).pop(const InsurancePremiumPlanDraft(null)),
-            label: '清除配置',
-            style: const SfButtonStyle.borderless(),
-          ),
-        SfButton(
-          onPressed: () => Navigator.of(context).pop(),
-          label: '取消',
-          style: const SfButtonStyle.borderless(),
-        ),
-        SfButton(onPressed: _save, label: '保存'),
-      ],
     );
   }
 

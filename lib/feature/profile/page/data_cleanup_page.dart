@@ -81,30 +81,14 @@ class DataCleanupPage extends ConsumerWidget {
     WidgetRef ref,
     TransactionCleanupPreview preview,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('清理数据'),
-          content: Text(cleanupConfirmMessage(preview)),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              label: '删除',
-              style: const SfButtonStyle.borderless(
-                colors: SfButtonDefaults.danger,
-              ),
-            ),
-          ],
-        );
-      },
+      title: '清理数据',
+      description: cleanupConfirmMessage(preview),
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
 
     final outcome = await ref
         .read(dataCleanupViewModelProvider.notifier)

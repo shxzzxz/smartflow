@@ -201,7 +201,7 @@ extension on _TransactionFormContentState {
   }
 
   Future<void> _editIncomingAmount(Currency unit, Money? amount) async {
-    final value = await showDialog<String>(
+    final value = await showSfDialog<String>(
       context: context,
       builder: (context) => _FlowAmountDialog(
         label: '到账金额',
@@ -234,7 +234,7 @@ extension on _TransactionFormContentState {
           onTap: widget.formState.transferOutgoing.isNotEmpty
               ? null
               : () async {
-                  final value = await showDialog<String>(
+                  final value = await showSfDialog<String>(
                     context: context,
                     builder: (context) => _FlowAmountDialog(
                       label: label,
@@ -522,9 +522,20 @@ class _FlowAmountDialogState extends State<_FlowAmountDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('${widget.label}（${widget.currency.prefix}）'),
-      content: Form(
+    return SfDialog(
+      title: '${widget.label}（${widget.currency.prefix}）',
+      neutralAction: !widget.allowAutomatic
+          ? null
+          : SfDialogAction(
+              label: '使用自动金额',
+              onPressed: () => Navigator.pop(context, ''),
+            ),
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: () => Navigator.pop(context),
+      ),
+      primaryAction: SfDialogAction(label: '确认', onPressed: _confirm),
+      child: Form(
         key: _key,
         child: AppPlainTextFormField(
           controller: _controller,
@@ -539,24 +550,6 @@ class _FlowAmountDialogState extends State<_FlowAmountDialog> {
           onFieldSubmitted: (_) => _confirm(),
         ),
       ),
-      actions: [
-        if (widget.allowAutomatic)
-          SfButton(
-            onPressed: () => Navigator.pop(context, ''),
-            label: '使用自动金额',
-            style: const SfButtonStyle.borderless(),
-          ),
-        SfButton(
-          onPressed: () => Navigator.pop(context),
-          label: '取消',
-          style: const SfButtonStyle.borderless(),
-        ),
-        SfButton(
-          onPressed: _confirm,
-          label: '确认',
-          style: const SfButtonStyle.borderless(),
-        ),
-      ],
     );
   }
 

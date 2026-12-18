@@ -158,27 +158,12 @@ class _InvestmentPlatformsPageState
   ) async {
     final archived = !platform.archived;
     if (archived) {
-      final confirmed =
-          await showDialog<bool>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('归档交易平台'),
-              content: const Text('归档后平台及其币种账户将隐藏，之后可在归档交易平台中恢复。'),
-              actions: [
-                SfButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  label: '取消',
-                  style: const SfButtonStyle.borderless(),
-                ),
-                SfButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  label: '归档',
-                  style: const SfButtonStyle.borderless(),
-                ),
-              ],
-            ),
-          ) ??
-          false;
+      final confirmed = await showSfConfirmDialog(
+        context: context,
+        title: '归档交易平台',
+        description: '归档后平台及其币种账户将隐藏，之后可在归档交易平台中恢复。',
+        confirmLabel: '归档',
+      );
       if (!confirmed || !context.mounted) return;
     }
     final outcome = await ref

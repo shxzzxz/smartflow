@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart' show SfDialog;
 import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
 import 'package:flutter/material.dart';
@@ -74,7 +75,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('收回将超过当前应收'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await tester.tap(
+      find.descendant(of: find.byType(SfDialog), matching: find.text('取消')),
+    );
     await tester.pumpAndSettle();
     expect(posting.collectionCommands, isEmpty);
 
@@ -154,7 +157,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('booking-base-amount')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, '70');
-    await tester.tap(find.widgetWithText(TextButton, '确认'));
+    await tester.tap(
+      find.descendant(of: find.byType(SfDialog), matching: find.text('确认')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, '保存'));
     await tester.pumpAndSettle();

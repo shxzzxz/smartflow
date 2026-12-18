@@ -213,10 +213,10 @@ void main() {
 
     await tester.drag(row, Offset(width * .6, 0));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AlertDialog, '删除还款记录'), findsOneWidget);
+    expect(find.widgetWithText(SfDialog, '删除还款记录'), findsOneWidget);
     await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SfDialog), findsNothing);
     expect(row, findsOneWidget);
   });
 

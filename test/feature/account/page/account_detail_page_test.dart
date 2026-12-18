@@ -304,7 +304,9 @@ void main() {
     expect(find.text('归档账户？'), findsOneWidget);
     expect(find.text('归档后账户将不再用于新交易，历史数据会保留且可以恢复。'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, '归档'));
+    await tester.tap(
+      find.descendant(of: find.byType(SfDialog), matching: find.text('归档')),
+    );
     await tester.pumpAndSettle();
 
     expect(commandService.archiveCommands.single.id, account.id);

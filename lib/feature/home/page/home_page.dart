@@ -326,26 +326,14 @@ class _HomePageState extends ConsumerState<HomePage> {
       _selectedTransactionIds.intersection(visibleTransactionIds),
     );
     if (ids.isEmpty || _batchSubmitting) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除交易'),
-        content: Text('确定删除选中的 ${ids.length} 笔交易？删除后交易及其账务记录将无法恢复。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除交易',
+      description: '确定删除选中的 ${ids.length} 笔交易？删除后交易及其账务记录将无法恢复。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _batchSubmitting = true);
     try {
@@ -396,36 +384,21 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
     if (!mounted) return;
 
-    final action = await showModalBottomSheet<TransactionTagBatchOperation>(
+    final action = await showSfBottomSheet<TransactionTagBatchOperation>(
       context: context,
-      showDragHandle: true,
       builder: (context) => const TransactionBatchTagActionSheet(),
     );
     if (action == null || !mounted) return;
 
     if (action == TransactionTagBatchOperation.clear) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showSfConfirmDialog(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('清空标签'),
-          content: Text('确定清空选中的 ${ids.length} 笔交易的全部标签？'),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              label: '清空',
-              style: const SfButtonStyle.primary(
-                colors: SfButtonDefaults.danger,
-              ),
-            ),
-          ],
-        ),
+        title: '清空标签',
+        description: '确定清空选中的 ${ids.length} 笔交易的全部标签？',
+        confirmLabel: '清空',
+        confirmTone: SfActionTone.danger,
       );
-      if (confirmed != true || !mounted) return;
+      if (!confirmed || !mounted) return;
       await _runTagBatch(
         ids: ids,
         operation: TransactionTagBatchOperation.clear,

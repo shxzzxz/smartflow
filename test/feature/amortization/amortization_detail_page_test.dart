@@ -129,10 +129,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('删除摊销终止'),
-      ),
+      find.descendant(of: find.byType(SfDialog), matching: find.text('删除摊销终止')),
       findsOneWidget,
     );
     expect(find.text('撤销终止'), findsNothing);

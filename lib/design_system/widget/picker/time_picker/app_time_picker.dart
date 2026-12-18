@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/picker/date_picker/picker_dialog_shell.dart';
+import 'package:smartflow/design_system/widget/overlay/dialog/sf_dialog.dart';
+import 'package:smartflow/design_system/widget/picker/picker_dialog_style.dart';
 import 'package:smartflow/design_system/widget/picker/time_picker/time_wheel_panel.dart';
 
 /// 仅选时分。
@@ -10,7 +10,7 @@ Future<TimeOfDay?> showAppTimePicker({
   required TimeOfDay initialTime,
   String title = '选择时间',
 }) {
-  return showDialog<TimeOfDay>(
+  return showSfDialog<TimeOfDay>(
     context: context,
     builder: (context) =>
         AppTimePickerDialog(initialTime: initialTime, title: title),
@@ -59,26 +59,28 @@ class _AppTimePickerDialogState extends State<AppTimePickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return PickerDialogShell(
-      footer: PickerDialogFooter(
-        onCancel: () => Navigator.of(context).pop(),
-        onConfirm: () => Navigator.of(
+    return SfDialog(
+      style: pickerDialogStyle,
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      primaryAction: SfDialogAction(
+        label: '确定',
+        onPressed: () => Navigator.of(
           context,
         ).pop(TimeOfDay(hour: _selectedHour, minute: _selectedMinute)),
       ),
-      children: [
-        PickerTitleBar(title: widget.title),
-        const SizedBox(height: AppSpacing.space6),
-        TimeWheelPanel(
-          selectedHour: _selectedHour,
-          selectedMinute: _selectedMinute,
-          hourController: _hourController,
-          minuteController: _minuteController,
-          itemExtent: timeWheelItemExtent,
-          onHourChanged: (hour) => setState(() => _selectedHour = hour),
-          onMinuteChanged: (minute) => setState(() => _selectedMinute = minute),
-        ),
-      ],
+      title: widget.title,
+      child: TimeWheelPanel(
+        selectedHour: _selectedHour,
+        selectedMinute: _selectedMinute,
+        hourController: _hourController,
+        minuteController: _minuteController,
+        itemExtent: timeWheelItemExtent,
+        onHourChanged: (hour) => setState(() => _selectedHour = hour),
+        onMinuteChanged: (minute) => setState(() => _selectedMinute = minute),
+      ),
     );
   }
 }

@@ -120,28 +120,14 @@ class AssetViewsPage extends ConsumerWidget {
     WidgetRef ref,
     AssetView view,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('删除“${view.name}”？'),
-        content: const Text('删除视图会移除它的展示配置，账户和交易仍可在其他视图中查看。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.borderless(
-              colors: SfButtonDefaults.danger,
-            ),
-          ),
-        ],
-      ),
+      title: '删除“${view.name}”？',
+      description: '删除视图会移除它的展示配置，账户和交易仍可在其他视图中查看。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await ref
         .read(assetViewManagementViewModelProvider.notifier)
         .deleteView(view.id);

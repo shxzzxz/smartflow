@@ -22,13 +22,12 @@ Future<void> showCategoryActionSheet(
   required bool hasActiveChildren,
   required List<CategoryNode> tree,
 }) async {
-  final action = await showModalBottomSheet<_CategoryAction>(
+  final action = await showSfBottomSheet<_CategoryAction>(
     context: context,
-    showDragHandle: true,
     builder: (sheetContext) {
       final colors = Theme.of(sheetContext).colorScheme;
       final isRoot = category.parentId == null;
-      return SafeArea(
+      return SfBottomSheet(
         child: ListView(
           shrinkWrap: true,
           children: [
@@ -124,11 +123,10 @@ Future<void> showCategoryMoveSheet(
     return;
   }
 
-  final selected = await showModalBottomSheet<String>(
+  final selected = await showSfBottomSheet<String>(
     context: context,
-    showDragHandle: true,
     builder: (sheetContext) {
-      return SafeArea(
+      return SfBottomSheet(
         child: ListView(
           shrinkWrap: true,
           children: [
@@ -187,36 +185,20 @@ Future<void> runCategoryMigrationFlow(
   WidgetRef ref, {
   required Account category,
 }) async {
-  final targetId = await showModalBottomSheet<String>(
+  final targetId = await showSfBottomSheet<String>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (sheetContext) => _MigrationTargetSheet(source: category),
+    builder: (sheetContext) =>
+        SfBottomSheet(child: _MigrationTargetSheet(source: category)),
   );
   if (targetId == null || !context.mounted) return;
 
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showSfConfirmDialog(
     context: context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        title: Text('迁移"${category.name}"的交易？'),
-        content: const Text('该分类的全部交易将改到所选分类，历史统计随之变化；任何一笔失败都会整体回滚。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: '迁移',
-            style: const SfButtonStyle.borderless(),
-          ),
-        ],
-      );
-    },
+    title: '迁移"${category.name}"的交易？',
+    description: '该分类的全部交易将改到所选分类，历史统计随之变化；任何一笔失败都会整体回滚。',
+    confirmLabel: '迁移',
   );
-  if (confirmed != true || !context.mounted) return;
+  if (!confirmed || !context.mounted) return;
 
   final outcome = await ref
       .read(categoriesViewModelProvider.notifier)
@@ -276,30 +258,14 @@ Future<void> runCategoryDeleteFlow(
     return;
   }
 
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showSfConfirmDialog(
     context: context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        title: Text('删除"${category.name}"？'),
-        content: const Text('该分类没有交易记录，将被彻底删除。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.borderless(
-              colors: SfButtonDefaults.danger,
-            ),
-          ),
-        ],
-      );
-    },
+    title: '删除"${category.name}"？',
+    description: '该分类没有交易记录，将被彻底删除。',
+    confirmLabel: '删除',
+    confirmTone: SfActionTone.danger,
   );
-  if (confirmed != true || !context.mounted) return;
+  if (!confirmed || !context.mounted) return;
   final outcome = await ref
       .read(categoriesViewModelProvider.notifier)
       .deleteCategory(category.id);
@@ -316,19 +282,16 @@ Future<void> _showDeleteBlockedDialog(
   required String title,
   required String message,
 }) {
-  return showDialog<void>(
+  return showSfDialog<void>(
     context: context,
     builder: (dialogContext) {
-      return AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            label: '知道了',
-            style: const SfButtonStyle.borderless(),
-          ),
-        ],
+      return SfDialog(
+        title: title,
+        primaryAction: SfDialogAction(
+          label: '知道了',
+          onPressed: () => Navigator.of(dialogContext).pop(),
+        ),
+        description: message,
       );
     },
   );
@@ -364,99 +327,89 @@ class _MigrationTargetSheetState extends ConsumerState<_MigrationTargetSheet> {
       ],
     ];
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.space20,
-                0,
-                AppSpacing.space20,
-                AppSpacing.space12,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.space20,
+            0,
+            AppSpacing.space20,
+            AppSpacing.space12,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '迁移"${source.name}"的交易到',
+                style: textStyles.sectionTitleStrong,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '迁移"${source.name}"的交易到',
-                    style: textStyles.sectionTitleStrong,
-                  ),
-                  const SizedBox(height: AppSpacing.space8),
-                  Text(
-                    '所有引用该分类的交易将改为所选分类。',
+              const SizedBox(height: AppSpacing.space8),
+              Text(
+                '所有引用该分类的交易将改为所选分类。',
+                style: textStyles.listSupporting.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              if (candidates.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.space20),
+                  child: Text(
+                    '没有可用的目标分类，请先新建一个同类型分类。',
                     style: textStyles.listSupporting.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
                   ),
-                ],
-              ),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  if (candidates.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(AppSpacing.space20),
-                      child: Text(
-                        '没有可用的目标分类，请先新建一个同类型分类。',
-                        style: textStyles.listSupporting.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  for (final (candidate, isChild) in candidates)
-                    ListTile(
-                      contentPadding: EdgeInsets.only(
-                        left: isChild ? AppSpacing.space48 : AppSpacing.space16,
-                        right: AppSpacing.space16,
-                      ),
-                      leading: BusinessIconBubble(
-                        size: AppSpacing.space32,
-                        child: BusinessIcon(
-                          iconRef: candidate.iconKey,
-                          size: 24,
-                        ),
-                      ),
-                      title: Text(candidate.name),
-                      trailing: Icon(
-                        _selectedId == candidate.id
-                            ? RemixIcons.checkbox_circle_fill
-                            : RemixIcons.checkbox_blank_circle_line,
-                        color: _selectedId == candidate.id
-                            ? colors.primary
-                            : colors.onSurfaceVariant,
-                      ),
-                      onTap: () => setState(() => _selectedId = candidate.id),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.space20,
-                AppSpacing.space12,
-                AppSpacing.space20,
-                AppSpacing.space16,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: SfButton(
-                  onPressed: _selectedId == null
-                      ? null
-                      : () => Navigator.of(context).pop(_selectedId),
-                  label: '迁移交易',
                 ),
-              ),
-            ),
-          ],
+              for (final (candidate, isChild) in candidates)
+                ListTile(
+                  contentPadding: EdgeInsets.only(
+                    left: isChild ? AppSpacing.space48 : AppSpacing.space16,
+                    right: AppSpacing.space16,
+                  ),
+                  leading: BusinessIconBubble(
+                    size: AppSpacing.space32,
+                    child: BusinessIcon(iconRef: candidate.iconKey, size: 24),
+                  ),
+                  title: Text(candidate.name),
+                  trailing: Icon(
+                    _selectedId == candidate.id
+                        ? RemixIcons.checkbox_circle_fill
+                        : RemixIcons.checkbox_blank_circle_line,
+                    color: _selectedId == candidate.id
+                        ? colors.primary
+                        : colors.onSurfaceVariant,
+                  ),
+                  onTap: () => setState(() => _selectedId = candidate.id),
+                ),
+            ],
+          ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.space20,
+            AppSpacing.space12,
+            AppSpacing.space20,
+            AppSpacing.space16,
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: SfButton(
+              onPressed: _selectedId == null
+                  ? null
+                  : () => Navigator.of(context).pop(_selectedId),
+              label: '迁移交易',
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

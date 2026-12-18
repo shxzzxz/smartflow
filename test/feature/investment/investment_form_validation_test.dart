@@ -97,7 +97,7 @@ void main() {
       findsOneWidget,
     );
     expect(model.submissions, 0);
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SfDialog), findsNothing);
   });
 
   testWidgets('state updates preserve edited controller text', (tester) async {

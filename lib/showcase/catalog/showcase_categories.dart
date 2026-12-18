@@ -51,7 +51,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'overlay',
     title: '对话框与面板',
     group: '弹出与反馈',
-    description: '确认、输入与底部面板',
+    description: '对话框与底部面板',
     icon: Icons.web_asset_outlined,
   ),
   ShowcaseCategory(

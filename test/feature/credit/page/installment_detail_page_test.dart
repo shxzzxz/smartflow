@@ -46,7 +46,7 @@ void main() {
       expect(find.text('删除分期'), findsWidgets);
       await tester.tap(find.text('取消'));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SfDialog), findsNothing);
     },
   );
 

@@ -301,26 +301,13 @@ class _ReceivablePayableFormContentState
     }
   }
 
-  Future<bool> _confirm(BalanceCrossingConfirmation confirmation) async =>
-      await showDialog<bool>(
+  Future<bool> _confirm(BalanceCrossingConfirmation confirmation) =>
+      showSfConfirmDialog(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(confirmation.title),
-          content: Text(confirmation.message),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.pop(context, false),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.pop(context, true),
-              label: '继续提交',
-            ),
-          ],
-        ),
-      ) ??
-      false;
+        title: confirmation.title,
+        description: confirmation.message,
+        confirmLabel: '继续提交',
+      );
 }
 
 String _pageTitle(ReceivablePayableFormState state) {

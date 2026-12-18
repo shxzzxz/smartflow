@@ -48,26 +48,14 @@ class _BooksPageState extends ConsumerState<BooksPage> {
   }
 
   Future<void> _delete(Book book) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除账本'),
-        content: Text('确定删除“${book.name}”吗？已被交易使用的账本无法删除。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.pop(context, false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.pop(context, true),
-            label: '删除',
-            style: const SfButtonStyle.borderless(),
-          ),
-        ],
-      ),
+      title: '删除账本',
+      description: '确定删除“${book.name}”吗？已被交易使用的账本无法删除。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     final outcome = await ref
         .read(bookSelectionViewModelProvider.notifier)
         .deleteBook(book);

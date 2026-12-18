@@ -105,26 +105,14 @@ class BillDetailPage extends ConsumerWidget {
   }
 
   Future<void> _deleteBill(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('删除账单'),
-        content: const Text('将删除该账单及其全部明细。仅无还款记录的账单可以删除。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            label: '删除',
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除账单',
+      description: '将删除该账单及其全部明细。仅无还款记录的账单可以删除。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     final outcome = await ref
         .read(billDetailViewModelProvider(billId).notifier)
         .deleteBill();
@@ -154,26 +142,14 @@ class BillDetailPage extends ConsumerWidget {
     WidgetRef ref,
     BillRepaymentReadModel repayment,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('删除还款记录'),
-        content: const Text('将删除该还款记录，并回退账单明细与关联计划状态。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            label: '删除',
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除还款记录',
+      description: '将删除该还款记录，并回退账单明细与关联计划状态。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     final outcome = await ref
         .read(billDetailViewModelProvider(billId).notifier)
         .deleteRepayment(repayment.id);

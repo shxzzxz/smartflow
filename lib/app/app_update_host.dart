@@ -85,9 +85,10 @@ class _AppUpdateHostState extends ConsumerState<AppUpdateHost>
     AppUpdateInfo update,
   ) async {
     try {
-      final accepted = await showDialog<bool>(
+      final accepted = await showSfDialog<bool>(
         context: navigatorContext,
         barrierDismissible: !update.required,
+        backDismissible: !update.required,
         builder: (context) => _AppUpdateDialog(update: update),
       );
       if (mounted && accepted == true) {
@@ -124,28 +125,21 @@ class _AppUpdateDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: !update.required,
-      child: AlertDialog(
-        title: Text('发现新版本 ${update.versionName}'),
-        content: SingleChildScrollView(
-          child: Text(
-            update.notes.isEmpty ? '有新的版本可用。' : update.notes,
-            style: context.appTextStyles.detailValue,
-          ),
-        ),
-        actions: [
-          if (!update.required)
-            SfButton(
-              onPressed: () => Navigator.of(context).pop(false),
+    return SfDialog(
+      title: '发现新版本 ${update.versionName}',
+      secondaryAction: update.required
+          ? null
+          : SfDialogAction(
               label: '稍后',
-              style: const SfButtonStyle.borderless(),
+              onPressed: () => Navigator.of(context).pop(false),
             ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '立即更新',
-          ),
-        ],
+      primaryAction: SfDialogAction(
+        label: '立即更新',
+        onPressed: () => Navigator.of(context).pop(true),
+      ),
+      child: Text(
+        update.notes.isEmpty ? '有新的版本可用。' : update.notes,
+        style: context.appTextStyles.detailValue,
       ),
     );
   }

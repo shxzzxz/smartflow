@@ -107,9 +107,14 @@ void main() {
         await tester.ensureVisible(button);
         await tester.runAsync(() => tester.tap(button));
         await tester.pump();
-        if (find.byType(AlertDialog).evaluate().isNotEmpty) {
+        if (find.byType(SfDialog).evaluate().isNotEmpty) {
           await tester.runAsync(
-            () => tester.tap(find.widgetWithText(TextButton, '确认')),
+            () => tester.tap(
+              find.descendant(
+                of: find.byType(SfDialog),
+                matching: find.text('确认'),
+              ),
+            ),
           );
           await tester.pump();
         }

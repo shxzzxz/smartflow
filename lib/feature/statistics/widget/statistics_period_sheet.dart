@@ -29,17 +29,18 @@ Future<StatisticsPeriodSelection?> showStatisticsPeriodSheet({
   required DateTime untilExclusive,
   required DateTime lastSelectableDate,
 }) {
-  return showModalBottomSheet<StatisticsPeriodSelection>(
+  return showSfBottomSheet<StatisticsPeriodSelection>(
     context: context,
     useRootNavigator: true,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _StatisticsPeriodSheet(
-      granularity: granularity,
-      mode: mode,
-      from: from,
-      untilExclusive: untilExclusive,
-      lastSelectableDate: lastSelectableDate,
+    builder: (context) => SfBottomSheet(
+      scrollable: true,
+      child: _StatisticsPeriodSheet(
+        granularity: granularity,
+        mode: mode,
+        from: from,
+        untilExclusive: untilExclusive,
+        lastSelectableDate: lastSelectableDate,
+      ),
     ),
   );
 }
@@ -90,11 +91,11 @@ class _StatisticsPeriodSheetState extends State<_StatisticsPeriodSheet> {
     };
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           AppSpacing.space20,
           0,
           AppSpacing.space20,
-          AppSpacing.space20 + MediaQuery.viewInsetsOf(context).bottom,
+          AppSpacing.space20,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

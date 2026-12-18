@@ -168,28 +168,14 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
     WidgetRef ref, {
     required BudgetViewModelProvider provider,
   }) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('清空本月预算？'),
-        content: const Text('将删除本月总预算和全部分类预算，不会影响交易和分类。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: '清空',
-            style: const SfButtonStyle.borderless(
-              colors: SfButtonDefaults.danger,
-            ),
-          ),
-        ],
-      ),
+      title: '清空本月预算？',
+      description: '将删除本月总预算和全部分类预算，不会影响交易和分类。',
+      confirmLabel: '清空',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await ref.read(provider.notifier).clearMonthBudgets();
     if (!context.mounted) return;
     _showOutcome(context, outcome, '本月预算已清空');
@@ -247,11 +233,9 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
       _showMessage(context, '所有支出分类都已设置预算');
       return;
     }
-    final selected = await showModalBottomSheet<Account>(
+    final selected = await showSfBottomSheet<Account>(
       context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
+      builder: (sheetContext) => SfBottomSheet(
         child: FractionallySizedBox(
           heightFactor: AppComponentTokens.selectionSheetMaxHeightFactor,
           child: Column(
@@ -869,11 +853,11 @@ class _BudgetAmountSheetState extends State<_BudgetAmountSheet> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           AppSpacing.space20,
           0,
           AppSpacing.space20,
-          AppSpacing.space16 + MediaQuery.viewInsetsOf(context).bottom,
+          AppSpacing.space16,
         ),
         child: Form(
           key: _formKey,
@@ -942,41 +926,28 @@ Future<void> _editBudget(
   String? title,
   bool popOnDelete = false,
 }) async {
-  final result = await showModalBottomSheet<_BudgetEditorResult>(
+  final result = await showSfBottomSheet<_BudgetEditorResult>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (_) => _BudgetAmountSheet(
-      title: title ?? existing?.name ?? '设置总预算',
-      existing: existing,
-      currency:
-          existing?.budget.currency ?? ref.read(ledgerBaseCurrencyProvider),
+    builder: (_) => SfBottomSheet(
+      scrollable: true,
+      child: _BudgetAmountSheet(
+        title: title ?? existing?.name ?? '设置总预算',
+        existing: existing,
+        currency:
+            existing?.budget.currency ?? ref.read(ledgerBaseCurrencyProvider),
+      ),
     ),
   );
   if (result == null || !context.mounted) return;
   if (result.delete) {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('删除预算？'),
-        content: const Text('仅删除预算设置，不会影响交易和分类。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.borderless(
-              colors: SfButtonDefaults.danger,
-            ),
-          ),
-        ],
-      ),
+      title: '删除预算？',
+      description: '仅删除预算设置，不会影响交易和分类。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await ref
         .read(provider.notifier)
         .deleteBudget(existing!.id);

@@ -210,29 +210,13 @@ Future<bool> confirmInvestmentAction(
   BuildContext context,
   String title,
   String message,
-) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.pop(context, false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.pop(context, true),
-            label: '确认',
-            style: const SfButtonStyle.borderless(
-              colors: SfButtonDefaults.danger,
-            ),
-          ),
-        ],
-      ),
-    ) ??
-    false;
+) => showSfConfirmDialog(
+  context: context,
+  title: title,
+  description: message,
+  confirmLabel: '确认',
+  confirmTone: SfActionTone.danger,
+);
 
 void showInvestmentOutcome(
   BuildContext context,

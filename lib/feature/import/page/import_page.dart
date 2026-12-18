@@ -619,16 +619,16 @@ class _ImportProcessPageState extends ConsumerState<ImportProcessPage> {
     final review = state.review;
     if (review == null) return;
     final key = item.key;
-    final selection = await showModalBottomSheet<_MappingSelection>(
+    final selection = await showSfBottomSheet<_MappingSelection>(
       context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => _MappingTargetSheet(
-        item: item,
-        selectedDecision: item.effectiveDecision,
-        hasTemporaryOverride:
-            state.temporaryMappings.containsKey(key) ||
-            state.plannedCreations.containsKey(key),
+      builder: (context) => SfBottomSheet(
+        child: _MappingTargetSheet(
+          item: item,
+          selectedDecision: item.effectiveDecision,
+          hasTemporaryOverride:
+              state.temporaryMappings.containsKey(key) ||
+              state.plannedCreations.containsKey(key),
+        ),
       ),
     );
     if (!mounted || selection == null) return;
@@ -664,25 +664,13 @@ class _ImportProcessPageState extends ConsumerState<ImportProcessPage> {
   Future<void> _commit() async {
     final state = ref.read(importViewModelProvider);
     final selectedCount = state.selectedGroupIndexes.length;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('确认导入'),
-        content: Text('将原子提交 $selectedCount 个交易组。任一交易失败时，本次提交会全部回滚。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '开始导入',
-          ),
-        ],
-      ),
+      title: '确认导入',
+      description: '将原子提交 $selectedCount 个交易组。任一交易失败时，本次提交会全部回滚。',
+      confirmLabel: '开始导入',
     );
-    if (!mounted || confirmed != true) return;
+    if (!mounted || !confirmed) return;
 
     final outcome = await ref
         .read(importViewModelProvider.notifier)
@@ -893,26 +881,14 @@ class _ImportHistoryPageState extends ConsumerState<ImportHistoryPage> {
   }
 
   Future<void> _confirmRevert(ImportBatch batch) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('撤销导入批次'),
-        content: const Text('将删除该批次当前仍存在的全部顶层交易及其子交易。来源映射、账户和分类会保留。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '确认撤销',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '撤销导入批次',
+      description: '将删除该批次当前仍存在的全部顶层交易及其子交易。来源映射、账户和分类会保留。',
+      confirmLabel: '确认撤销',
+      confirmTone: SfActionTone.danger,
     );
-    if (!mounted || confirmed != true) return;
+    if (!mounted || !confirmed) return;
 
     final outcome = await ref
         .read(importViewModelProvider.notifier)
@@ -1797,12 +1773,13 @@ class _MappingTargetSheet extends StatelessWidget {
       );
       return;
     }
-    final creation = await showModalBottomSheet<ImportMappingCreation>(
+    final creation = await showSfBottomSheet<ImportMappingCreation>(
       context: context,
-      showDragHandle: true,
-      builder: (context) => _MappingCreationSheet(
-        sourceName: item.sourceName,
-        options: item.creationOptions,
+      builder: (context) => SfBottomSheet(
+        child: _MappingCreationSheet(
+          sourceName: item.sourceName,
+          options: item.creationOptions,
+        ),
       ),
     );
     if (creation == null || !context.mounted) return;

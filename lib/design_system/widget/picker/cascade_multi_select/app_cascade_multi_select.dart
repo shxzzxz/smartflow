@@ -1,5 +1,6 @@
 import 'package:smartflow/design_system/widget/selection/checkbox/sf_checkbox.dart';
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/widget/overlay/bottom_sheet/sf_bottom_sheet.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:smartflow/design_system/widget/action/button/sf_button.dart';
@@ -38,14 +39,14 @@ Future<Set<T>?> showAppCascadeMultiSelectSheet<T>({
   required List<AppCascadeSelectionSection<T>> sections,
   required Set<T> selectedValues,
 }) {
-  return showModalBottomSheet<Set<T>>(
+  return showSfBottomSheet<Set<T>>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _AppCascadeMultiSelectSheet<T>(
-      title: title,
-      sections: sections,
-      initialSelectedValues: selectedValues,
+    builder: (context) => SfBottomSheet(
+      child: _AppCascadeMultiSelectSheet<T>(
+        title: title,
+        sections: sections,
+        initialSelectedValues: selectedValues,
+      ),
     ),
   );
 }

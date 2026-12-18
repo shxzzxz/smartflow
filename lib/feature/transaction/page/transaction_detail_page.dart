@@ -136,26 +136,14 @@ class TransactionDetailPage extends ConsumerWidget {
       AmortizationBusinessActivityItem() => '删除摊销计划',
       _ => '删除交易',
     };
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: title,
+      description: message,
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     final outcome = await ref
         .read(transactionDetailViewModelProvider(transactionId).notifier)
         .delete();
@@ -260,41 +248,15 @@ class _DetailBody extends ConsumerWidget {
         break;
     }
     final current = state.noteText ?? '';
-    final controller = TextEditingController(text: current);
-    final updated = await showDialog<String>(
+    final value = await showSfInputDialog(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          title: const Text('编辑备注'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            maxLines: 3,
-            style: ctx.appTextStyles.inputText,
-            decoration: InputDecoration(
-              hintText: '为这笔交易写点备注',
-              border: OutlineInputBorder(),
-              hintStyle: ctx.appTextStyles.inputText.copyWith(
-                color: Theme.of(ctx).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-              label: '保存',
-            ),
-          ],
-        );
-      },
+      title: '编辑备注',
+      initialValue: current,
+      hintText: '为这笔交易写点备注',
+      maxLines: 3,
+      confirmLabel: '保存',
     );
-    await WidgetsBinding.instance.endOfFrame;
-    controller.dispose();
+    final updated = value?.trim();
     if (!context.mounted || updated == null || updated == current) return;
     final outcome = await ref
         .read(transactionDetailViewModelProvider(state.transactionId).notifier)
@@ -894,11 +856,10 @@ void _showAllocationSheet(
 ) {
   if (breakdown.items.isEmpty) return;
   final usage = _allocationIconUsage(breakdown.kind);
-  showModalBottomSheet<void>(
+  showSfBottomSheet<void>(
     context: context,
-    showDragHandle: true,
     builder: (ctx) {
-      return SafeArea(
+      return SfBottomSheet(
         child: ListView(
           shrinkWrap: true,
           children: [
@@ -1028,12 +989,11 @@ void _showChildrenSheet(
   required List<DetailSheetItem> items,
 }) {
   if (items.isEmpty) return;
-  showModalBottomSheet<void>(
+  showSfBottomSheet<void>(
     context: context,
-    showDragHandle: true,
     builder: (ctx) {
-      return SafeArea(
-        top: false,
+      return SfBottomSheet(
+        scrollable: true,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.space16,

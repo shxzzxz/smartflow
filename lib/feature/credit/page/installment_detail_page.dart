@@ -99,26 +99,14 @@ class InstallmentDetailPage extends ConsumerWidget {
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('删除分期'),
-        content: const Text('将撤回还款记录与分期来源交易，并清除分期和还款计划。此操作不可撤销。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            label: '删除',
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除分期',
+      description: '将撤回还款记录与分期来源交易，并清除分期和还款计划。此操作不可撤销。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     final outcome = await ref
         .read(installmentDetailViewModelProvider(contractId).notifier)
         .deleteInstallment();
@@ -150,7 +138,7 @@ class InstallmentDetailPage extends ConsumerWidget {
     WidgetRef ref,
     InstallmentDetailLoaded loaded,
   ) async {
-    final created = await showDialog<bool>(
+    final created = await showSfDialog<bool>(
       context: context,
       builder: (dialogContext) => CreateDisbursementTransactionDialog(
         bookingRateProvider: ref
@@ -176,25 +164,13 @@ class InstallmentDetailPage extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('校验分期状态'),
-        content: const Text('将根据实际还款记录重新计算还款计划和分期状态。不会修改金额、日期、账单或交易。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: '校验',
-          ),
-        ],
-      ),
+      title: '校验分期状态',
+      description: '将根据实际还款记录重新计算还款计划和分期状态。不会修改金额、日期、账单或交易。',
+      confirmLabel: '校验',
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     final outcome = await ref
         .read(installmentDetailViewModelProvider(contractId).notifier)
         .validateContractStatuses();
@@ -453,22 +429,13 @@ class _ScheduleActions extends ConsumerWidget {
   }
 
   Future<void> _confirmSkip(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('跳过本期'),
-        content: Text('第${schedule.periodNo}期将不再进入账单，之后可以撤销跳过。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(onPressed: () => Navigator.of(ctx).pop(true), label: '跳过'),
-        ],
-      ),
+      title: '跳过本期',
+      description: '第${schedule.periodNo}期将不再进入账单，之后可以撤销跳过。',
+      confirmLabel: '跳过',
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     await _handleOutcome(
       context,
       ref
@@ -564,26 +531,14 @@ class _ContractActivityRow extends ConsumerWidget {
     ContractRepaymentActivity repayment,
   ) async {
     final typeLabel = _repaymentTypeLabel(repayment.repaymentType);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('撤销$typeLabel'),
-        content: const Text('将删除该笔还款交易，并把对应期次状态还原为待还。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            label: '撤销',
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '撤销$typeLabel',
+      description: '将删除该笔还款交易，并把对应期次状态还原为待还。',
+      confirmLabel: '撤销',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     final outcome = await ref
         .read(installmentDetailViewModelProvider(contract.id).notifier)
         .revertRepayment(repayment.id);

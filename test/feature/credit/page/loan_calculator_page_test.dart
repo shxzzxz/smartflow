@@ -494,7 +494,7 @@ void main() {
       Future<void> save() async {
         await tester.tap(find.widgetWithText(FilledButton, '保存'));
         await tester.pumpAndSettle();
-        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(SfDialog), findsNothing);
       }
 
       await add('提前还款');

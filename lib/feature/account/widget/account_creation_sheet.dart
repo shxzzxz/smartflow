@@ -8,12 +8,10 @@ import '../presentation/account_creation_presets.dart';
 Future<AccountCreationPreset?> showAccountCreationSheet({
   required BuildContext context,
 }) {
-  return showModalBottomSheet<AccountCreationPreset>(
+  return showSfBottomSheet<AccountCreationPreset>(
     context: context,
     useRootNavigator: true,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => const _AccountCreationSheet(),
+    builder: (context) => const SfBottomSheet(child: _AccountCreationSheet()),
   );
 }
 

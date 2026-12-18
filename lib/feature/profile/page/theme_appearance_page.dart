@@ -158,26 +158,15 @@ class _ThemeAppearancePageState extends ConsumerState<ThemeAppearancePage> {
     if (current?.submitting == true || _confirmingExit) return;
     if (current?.hasChanges == true) {
       _confirmingExit = true;
-      final discard = await showDialog<bool>(
+      final discard = await showSfConfirmDialog(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('放弃未保存的修改？'),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              label: '继续编辑',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              label: '放弃修改',
-              style: const SfButtonStyle.borderless(),
-            ),
-          ],
-        ),
+        title: '放弃未保存的修改？',
+        cancelLabel: '继续编辑',
+        confirmLabel: '放弃修改',
+        confirmTone: SfActionTone.danger,
       );
       _confirmingExit = false;
-      if (discard != true || !context.mounted) return;
+      if (!discard || !context.mounted) return;
       ref.read(themeAppearanceViewModelProvider.notifier).discardChanges();
     }
     if (context.mounted) Navigator.of(context).pop();

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/picker/date_picker/picker_dialog_shell.dart';
+import 'package:smartflow/design_system/widget/overlay/dialog/sf_dialog.dart';
+import 'package:smartflow/design_system/widget/picker/picker_dialog_style.dart';
 import 'package:smartflow/design_system/widget/picker/date_picker_panel/app_date_picker_panel.dart';
 
 /// 仅选日期，点选即回传。返回的 [DateTime] 时分秒为 0。
@@ -12,7 +12,7 @@ Future<DateTime?> showAppDatePicker({
   int lastYear = 2100,
   String title = '选择日期',
 }) {
-  return showDialog<DateTime>(
+  return showSfDialog<DateTime>(
     context: context,
     builder: (context) => AppDatePickerDialog(
       initialDate: initialDate,
@@ -39,18 +39,16 @@ class AppDatePickerDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PickerDialogShell(
-      children: [
-        PickerTitleBar(title: title),
-        const SizedBox(height: AppSpacing.space4),
-        AppDatePickerPanel(
-          granularity: AppDatePickerGranularity.date,
-          initialValue: initialDate,
-          firstDate: DateTime(firstYear),
-          lastDate: DateTime(lastYear, 12, 31),
-          onSelected: (date) => Navigator.of(context).pop(date),
-        ),
-      ],
+    return SfDialog(
+      style: pickerDialogStyle,
+      title: title,
+      child: AppDatePickerPanel(
+        granularity: AppDatePickerGranularity.date,
+        initialValue: initialDate,
+        firstDate: DateTime(firstYear),
+        lastDate: DateTime(lastYear, 12, 31),
+        onSelected: (date) => Navigator.of(context).pop(date),
+      ),
     );
   }
 }

@@ -12,7 +12,7 @@ Future<InsuranceResponsibilityDraft?> showInsuranceResponsibilityEditor({
   required InsuranceResponsibilityDraft? existing,
   required String Function() newResponsibilityId,
 }) {
-  return showDialog<InsuranceResponsibilityDraft>(
+  return showSfDialog<InsuranceResponsibilityDraft>(
     context: context,
     builder: (context) => _ResponsibilityEditorDialog(
       existing: existing,
@@ -29,7 +29,7 @@ Future<InsurancePointDraft?> showInsurancePointEditor({
   required String Function() newPointId,
   VoidCallback? onDelete,
 }) {
-  return showDialog<InsurancePointDraft>(
+  return showSfDialog<InsurancePointDraft>(
     context: context,
     builder: (context) => _InsurancePointEditorDialog(
       responsibilityKind: responsibilityKind,
@@ -80,10 +80,14 @@ class _ResponsibilityEditorDialogState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.existing == null ? '新增卡片' : '编辑卡片'),
-      scrollable: true,
-      content: SizedBox(
+    return SfDialog(
+      title: widget.existing == null ? '新增卡片' : '编辑卡片',
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      primaryAction: SfDialogAction(label: '保存', onPressed: _save),
+      child: SizedBox(
         width: 420,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -145,14 +149,6 @@ class _ResponsibilityEditorDialogState
           ],
         ),
       ),
-      actions: [
-        SfButton(
-          onPressed: () => Navigator.of(context).pop(),
-          label: '取消',
-          style: const SfButtonStyle.borderless(),
-        ),
-        SfButton(onPressed: _save, label: '保存'),
-      ],
     );
   }
 
@@ -220,13 +216,27 @@ class _InsurancePointEditorDialogState
     final commonNames = responsibilityPointNameSuggestions(
       widget.responsibilityKind,
     ).where((name) => !widget.existingLabels.contains(name)).toList();
-    return AlertDialog(
-      title: Text(widget.existing == null ? '新增要点' : '编辑要点'),
-      scrollable: true,
-      actionsAlignment: widget.onDelete == null
-          ? MainAxisAlignment.end
-          : MainAxisAlignment.spaceBetween,
-      content: SizedBox(
+    return SfDialog(
+      title: widget.existing == null ? '新增要点' : '编辑要点',
+      neutralAction: widget.onDelete == null
+          ? null
+          : SfDialogAction(
+              label: '删除',
+              tone: SfActionTone.danger,
+              onPressed: () {
+                Navigator.of(context).pop();
+                widget.onDelete!();
+              },
+            ),
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      primaryAction: SfDialogAction(
+        label: widget.existing == null ? '添加' : '保存',
+        onPressed: _save,
+      ),
+      child: SizedBox(
         width: 420,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -277,34 +287,6 @@ class _InsurancePointEditorDialogState
           ],
         ),
       ),
-      actions: [
-        if (widget.onDelete case final onDelete?)
-          SfButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              onDelete();
-            },
-            label: '删除',
-            style: const SfButtonStyle.borderless(
-              colors: SfButtonDefaults.danger,
-            ),
-          ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SfButton(
-              onPressed: () => Navigator.of(context).pop(),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            const SizedBox(width: AppSpacing.space8),
-            SfButton(
-              onPressed: _save,
-              label: widget.existing == null ? '添加' : '保存',
-            ),
-          ],
-        ),
-      ],
     );
   }
 

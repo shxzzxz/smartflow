@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart' show SfDialog;
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'dart:async';
 
@@ -112,7 +113,7 @@ void main() {
       );
       expect(repricing.directCreated.single.stageId, 'stage');
       expect(repricing.created, isEmpty);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SfDialog), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -133,7 +134,7 @@ void main() {
       expect(repricing.created.single.bp, -30);
       expect(repricing.created.single.stageId, 'stage');
       expect(repricing.created.single.type, InterestRateType.lprFiveYearPlus);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SfDialog), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -170,7 +171,9 @@ void main() {
       await tester.tap(find.text('保存'));
       await tester.pump();
       expect(
-        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, '保存中…'))
+            .onPressed,
         isNull,
       );
       expect(adjustments.saved, hasLength(1));
@@ -188,7 +191,7 @@ void main() {
       adjustments.onWrite = null;
       await tester.tap(find.text('保存'));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SfDialog), findsNothing);
       expect(adjustments.saved, hasLength(2));
       expect(tester.takeException(), isNull);
     },
@@ -225,7 +228,7 @@ void main() {
         );
         expect(repricing.created, isEmpty);
         expect(adjustments.saved, isEmpty);
-        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.byType(SfDialog), findsOneWidget);
       },
     );
   }

@@ -14,12 +14,11 @@ Future<void> showAccountGroupManagerSheet(
   BuildContext context, {
   required String viewId,
 }) {
-  return showModalBottomSheet<void>(
+  return showSfBottomSheet<void>(
     context: context,
     useRootNavigator: true,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (_) => _AccountGroupManagerSheet(viewId: viewId),
+    builder: (_) =>
+        SfBottomSheet(child: _AccountGroupManagerSheet(viewId: viewId)),
   );
 }
 
@@ -141,28 +140,14 @@ class _AccountGroupManagerSheet extends ConsumerWidget {
         if (!context.mounted) return;
         _showGroupOutcome(context, outcome, successMessage: '分组已重命名');
       case _AccountGroupAction.delete:
-        final confirmed = await showDialog<bool>(
+        final confirmed = await showSfConfirmDialog(
           context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: Text('删除“${group.name}”？'),
-            content: const Text('该分组中的账户会变为未分组，账户本身不会被删除。'),
-            actions: [
-              SfButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                label: '取消',
-                style: const SfButtonStyle.borderless(),
-              ),
-              SfButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                label: '删除',
-                style: const SfButtonStyle.borderless(
-                  colors: SfButtonDefaults.danger,
-                ),
-              ),
-            ],
-          ),
+          title: '删除“${group.name}”？',
+          description: '该分组中的账户会变为未分组，账户本身不会被删除。',
+          confirmLabel: '删除',
+          confirmTone: SfActionTone.danger,
         );
-        if (confirmed != true || !context.mounted) return;
+        if (!confirmed || !context.mounted) return;
         final outcome = await ref
             .read(accountOrganizationViewModelProvider(viewId).notifier)
             .deleteGroup(group.id);

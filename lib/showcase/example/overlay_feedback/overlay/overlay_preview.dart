@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
 
-class OverlayPreview extends StatefulWidget {
-  const OverlayPreview({required this.open, super.key});
+import 'package:smartflow/design_system/design_system.dart';
+import 'package:smartflow/showcase/framework/showcase_preview.dart';
+
+const overlayMaterials = {
+  SfSurfaceFinish.auto: '自动',
+  SfSurfaceFinish.flat: '平面',
+  SfSurfaceFinish.soft: '轻质感',
+  SfSurfaceFinish.translucent: '半透明',
+  SfSurfaceFinish.frosted: '磨砂',
+  SfSurfaceFinish.glass: '玻璃',
+};
+
+class OverlayPreview extends StatelessWidget {
+  const OverlayPreview({required this.open, this.label, super.key});
 
   final Future<String?> Function(BuildContext context) open;
+  final String? label;
 
   @override
-  State<OverlayPreview> createState() => _OverlayPreviewState();
-}
-
-class _OverlayPreviewState extends State<OverlayPreview> {
-  String? _result;
-
-  Future<void> _open() async {
-    final result = await widget.open(context);
-    if (mounted) setState(() => _result = result);
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      OutlinedButton(onPressed: _open, child: const Text('打开示例')),
-      Text('结果：${_result ?? '未选择'}'),
-    ],
+  Widget build(BuildContext context) => SfButton(
+    label: label ?? '打开示例',
+    style: label == null
+        ? const SfButtonStyle.primary()
+        : const SfButtonStyle.secondary(),
+    onPressed: () async {
+      final result = await open(context);
+      if (context.mounted && result != null) showcaseMessage(context, result);
+    },
   );
 }

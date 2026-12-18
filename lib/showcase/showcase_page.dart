@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/application/shared/app_appearance_settings.dart';
 
 import 'framework/showcase_controls.dart';
@@ -24,16 +25,16 @@ class _ShowcasePageState extends State<ShowcasePage> {
   var _environment = const ShowcaseEnvironment();
 
   void _showEnvironment(BuildContext context) {
-    showModalBottomSheet<void>(
+    showSfBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => ShowcaseEnvironmentControls(
-        environment: _environment,
-        appTheme: Theme.of(this.context),
-        appearance: widget.appearance,
-        appMedia: MediaQuery.of(this.context),
-        onChanged: (value) => setState(() => _environment = value),
+      builder: (_) => SfBottomSheet(
+        child: ShowcaseEnvironmentControls(
+          environment: _environment,
+          appTheme: Theme.of(this.context),
+          appearance: widget.appearance,
+          appMedia: MediaQuery.of(this.context),
+          onChanged: (value) => setState(() => _environment = value),
+        ),
       ),
     );
   }

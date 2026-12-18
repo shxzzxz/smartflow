@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/widget/overlay/bottom_sheet/sf_bottom_sheet.dart';
 
 import 'package:smartflow/design_system/widget/action/button/sf_button.dart';
 import 'package:smartflow/design_system/widget/action/button/sf_button_style.dart';
@@ -36,16 +37,16 @@ Future<AppRegionSelection?> showAppRegionPickerSheet({
   List<String> selectedCodes = const [],
   String title = '选择地区',
 }) {
-  return showModalBottomSheet<AppRegionSelection>(
+  return showSfBottomSheet<AppRegionSelection>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => AppRegionPickerSheet(
-      regions: regions,
-      level: level,
-      selectedCodes: selectedCodes,
-      title: title,
-      onSelected: (selection) => Navigator.of(context).pop(selection),
+    builder: (context) => SfBottomSheet(
+      child: AppRegionPickerSheet(
+        regions: regions,
+        level: level,
+        selectedCodes: selectedCodes,
+        title: title,
+        onSelected: (selection) => Navigator.of(context).pop(selection),
+      ),
     ),
   );
 }

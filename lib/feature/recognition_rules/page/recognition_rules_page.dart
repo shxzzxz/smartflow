@@ -213,20 +213,12 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
     RecognitionRulesViewModel vm,
     RecognitionRule rule,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除识别规则'),
-        content: Text('删除“${rule.displayName}”？'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.pop(context, false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(onPressed: () => Navigator.pop(context, true), label: '删除'),
-        ],
-      ),
+      title: '删除识别规则',
+      description: '删除“${rule.displayName}”？',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
     if (context.mounted && confirmed == true) await vm.delete(rule.id);
   }

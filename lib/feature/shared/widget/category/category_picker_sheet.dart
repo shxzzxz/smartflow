@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:smartflow/application/ledger/ledger_query_api.dart';
@@ -41,23 +42,23 @@ Future<String?> showCategoryPickerSheet({
   Set<String>? selectableIds,
 }) {
   final availableIds = selectableIds ?? _allCategoryIds(sections);
-  return showModalBottomSheet<String>(
+  return showSfBottomSheet<String>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
     builder: (context) {
       final maxHeight =
           MediaQuery.sizeOf(context).height *
           AppComponentTokens.selectionSheetMaxHeightFactor;
-      return ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: SafeArea(
-          child: CategoryPickerSheet(
-            sections: sections,
-            selectableIds: availableIds,
-            selectedId: selectedId,
-            onCategoryTap: (categoryId) =>
-                Navigator.of(context).pop(categoryId),
+      return SfBottomSheet(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SafeArea(
+            child: CategoryPickerSheet(
+              sections: sections,
+              selectableIds: availableIds,
+              selectedId: selectedId,
+              onCategoryTap: (categoryId) =>
+                  Navigator.of(context).pop(categoryId),
+            ),
           ),
         ),
       );

@@ -1724,7 +1724,7 @@ void main() {
       );
       await tester.enterText(categoryAmount, '70');
       await tester.pump();
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SfDialog), findsNothing);
 
       await tester.tap(find.byKey(const ValueKey('allocation-option-food')));
       await tester.pumpAndSettle();
@@ -1744,7 +1744,7 @@ void main() {
         ),
       );
       expect(switchedCategoryAmount.controller?.text, '70');
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SfDialog), findsNothing);
 
       tester.testTextInput.hide();
       FocusManager.instance.primaryFocus?.unfocus();
@@ -1775,7 +1775,7 @@ void main() {
         find.byKey(const ValueKey('expense-primary-account-option')),
         findsNothing,
       );
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SfDialog), findsNothing);
     },
   );
 
@@ -1805,7 +1805,7 @@ void main() {
       matching: find.byType(TextFormField),
     );
     expect(tester.widget<TextFormField>(categoryAmount).controller?.text, '');
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SfDialog), findsNothing);
     await tester.enterText(categoryAmount, '60');
     await tester.pump();
 
@@ -1830,7 +1830,7 @@ void main() {
       matching: find.byType(TextFormField),
     );
     expect(tester.widget<TextFormField>(accountAmount).controller?.text, '');
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SfDialog), findsNothing);
     await tester.enterText(accountAmount, '40');
     await tester.pump();
     expect(tester.widget<TextFormField>(accountAmount).controller?.text, '40');
@@ -2543,7 +2543,7 @@ Future<void> _setBookingRate(
   await tester.pumpAndSettle();
   await tester.tap(editRate);
   await tester.pumpAndSettle();
-  final dialog = find.byType(AlertDialog);
+  final dialog = find.byType(SfDialog);
   await tester.enterText(
     find.descendant(of: dialog, matching: find.byType(TextFormField)),
     baseAmount.format(),
@@ -2561,7 +2561,7 @@ Future<void> _editFlowAmount(
   await tester.pumpAndSettle();
   await tester.tap(target);
   await tester.pumpAndSettle();
-  final dialog = find.byType(AlertDialog);
+  final dialog = find.byType(SfDialog);
   await tester.enterText(
     find.descendant(of: dialog, matching: find.byType(TextFormField)),
     value,

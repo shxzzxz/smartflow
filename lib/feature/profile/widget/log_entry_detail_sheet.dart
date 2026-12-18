@@ -13,11 +13,10 @@ Future<void> showLogEntryDetailSheet({
   required BuildContext context,
   required AppLogEntry entry,
 }) {
-  return showModalBottomSheet<void>(
+  return showSfBottomSheet<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _LogEntryDetailSheet(entry: entry),
+    builder: (context) =>
+        SfBottomSheet(child: _LogEntryDetailSheet(entry: entry)),
   );
 }
 

@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart' show SfDialog;
 import 'dart:async';
 import 'dart:io';
 
@@ -132,7 +133,7 @@ void main() {
       service.manifestResult = manifest;
       await withApp(tester, (container) async {
         expect(find.text('通知中心'), findsOneWidget);
-        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(SfDialog), findsNothing);
 
         manifest.complete(fakeAppUpdateInfo());
         await tester.pumpAndSettle();
@@ -146,7 +147,7 @@ void main() {
           AppLifecycleState.resumed,
         );
         await tester.pumpAndSettle();
-        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(SfDialog), findsNothing);
         expect(service.fetches, 1);
         expect(platform.downloadedUrls, isEmpty);
         expect(tester.takeException(), isNull);
@@ -160,7 +161,7 @@ void main() {
       await withApp(tester, (container) async {
         await tester.tap(find.text('立即更新'));
         await tester.pumpAndSettle();
-        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(SfDialog), findsNothing);
         expect(platform.downloadedUrls, hasLength(1));
 
         appRouter.go('/profile/software-version');
@@ -206,7 +207,7 @@ void main() {
   ) async {
     service.info = fakeAppUpdateInfo(buildNumber: 100);
     await withApp(tester, (container) async {
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SfDialog), findsNothing);
       appRouter.go('/profile/software-version');
       await tester.pumpAndSettle();
 
@@ -225,7 +226,7 @@ void main() {
   ) async {
     service.fetchError = const FormatException();
     await withApp(tester, (container) async {
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SfDialog), findsNothing);
       expect(find.byType(SnackBar), findsNothing);
       appRouter.go('/profile/software-version');
       await tester.pumpAndSettle();

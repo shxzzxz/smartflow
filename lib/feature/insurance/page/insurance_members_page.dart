@@ -112,26 +112,14 @@ class InsuranceMembersPage extends ConsumerWidget {
     String insuredPersonId,
     String name,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除成员'),
-        content: Text('确定删除“$name”吗？仅未被任何保险记录引用时才能删除。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除成员',
+      description: '确定删除“$name”吗？仅未被任何保险记录引用时才能删除。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await ref
         .read(insuranceMembersViewModelProvider.notifier)
         .delete(insuredPersonId);

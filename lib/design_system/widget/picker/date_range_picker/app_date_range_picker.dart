@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/widget/overlay/dialog/sf_dialog.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/picker/date_picker/picker_dialog_shell.dart';
+import 'package:smartflow/design_system/widget/picker/picker_dialog_style.dart';
 import 'package:smartflow/design_system/widget/picker/date_picker_panel/app_date_picker_panel.dart';
 
 Future<DateTimeRange?> showAppDateRangePicker({
@@ -12,7 +13,7 @@ Future<DateTimeRange?> showAppDateRangePicker({
   required DateTime firstDate,
   required DateTime lastDate,
 }) {
-  return showDialog<DateTimeRange>(
+  return showSfDialog<DateTimeRange>(
     context: context,
     builder: (context) => AppDateRangePickerDialog(
       initialRange: initialRange,
@@ -54,28 +55,37 @@ class _AppDateRangePickerDialogState extends State<AppDateRangePickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return PickerDialogShell(
-      footer: PickerDialogFooter(
-        onCancel: () => Navigator.of(context).pop(),
-        onConfirm: () =>
+    return SfDialog(
+      style: pickerDialogStyle,
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      primaryAction: SfDialogAction(
+        label: '确定',
+        onPressed: () =>
             Navigator.of(context).pop(DateTimeRange(start: _start, end: _end)),
       ),
-      children: [
-        _RangeSummary(start: _start, end: _end, selectingEnd: _selectingEnd),
-        const SizedBox(height: AppSpacing.space8),
-        AppDatePickerPanel(
-          granularity: AppDatePickerGranularity.date,
-          mode: AppDatePickerMode.range,
-          initialRange: DateTimeRange(start: _start, end: _end),
-          firstDate: widget.firstDate,
-          lastDate: widget.lastDate,
-          onRangeChanged: (range, isComplete) => setState(() {
-            _start = range.start;
-            _end = range.end;
-            _selectingEnd = !isComplete;
-          }),
-        ),
-      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _RangeSummary(start: _start, end: _end, selectingEnd: _selectingEnd),
+          const SizedBox(height: AppSpacing.space8),
+          AppDatePickerPanel(
+            granularity: AppDatePickerGranularity.date,
+            mode: AppDatePickerMode.range,
+            initialRange: DateTimeRange(start: _start, end: _end),
+            firstDate: widget.firstDate,
+            lastDate: widget.lastDate,
+            onRangeChanged: (range, isComplete) => setState(() {
+              _start = range.start;
+              _end = range.end;
+              _selectingEnd = !isComplete;
+            }),
+          ),
+        ],
+      ),
     );
   }
 

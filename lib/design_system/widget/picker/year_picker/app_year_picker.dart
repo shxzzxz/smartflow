@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/widget/overlay/dialog/sf_dialog.dart';
 import 'package:smartflow/design_system/widget/picker/date_picker_panel/app_date_picker_panel.dart';
-import 'package:smartflow/design_system/widget/picker/date_picker_panel/panel_dialog_shell.dart';
+import 'package:smartflow/design_system/widget/picker/picker_dialog_style.dart';
 
 Future<int?> showAppYearPicker({
   required BuildContext context,
@@ -10,7 +11,7 @@ Future<int?> showAppYearPicker({
   int lastYear = 2100,
   String title = '选择年份',
 }) {
-  return showDialog<int>(
+  return showSfDialog<int>(
     context: context,
     builder: (context) => AppYearPickerDialog(
       initialYear: initialYear,
@@ -37,7 +38,8 @@ class AppYearPickerDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PanelDialogShell(
+    return SfDialog(
+      style: pickerDialogStyle,
       title: title,
       child: AppDatePickerPanel(
         granularity: AppDatePickerGranularity.year,

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/widget/overlay/dialog/sf_dialog.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/action/button/sf_button.dart';
-import 'package:smartflow/design_system/widget/action/button/sf_button_style.dart';
+import 'package:smartflow/design_system/widget/picker/picker_dialog_style.dart';
 
 Future<int?> showAppDayOfMonthPicker({
   required BuildContext context,
@@ -12,7 +12,7 @@ Future<int?> showAppDayOfMonthPicker({
   String title = '选择日期',
   int maxDay = 31,
 }) async {
-  final picked = await showDialog<int>(
+  final picked = await showSfDialog<int>(
     context: context,
     builder: (context) => AppDayOfMonthPickerDialog(
       selectedDay: selectedDay,
@@ -54,82 +54,39 @@ class _AppDayOfMonthPickerDialogState extends State<AppDayOfMonthPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final maxDialogHeight =
-        MediaQuery.sizeOf(context).height - AppSpacing.space48;
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space24,
-        vertical: AppSpacing.space24,
+    return SfDialog(
+      title: widget.title,
+      style: pickerDialogStyle,
+      primaryAction: SfDialogAction(
+        label: '确定',
+        onPressed: () => Navigator.of(context).pop(_selectedDay),
       ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 336, maxHeight: maxDialogHeight),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.space12,
-            AppSpacing.space12,
-            AppSpacing.space12,
-            AppSpacing.space10,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space6,
-                  vertical: AppSpacing.space4,
-                ),
-                child: Text(
-                  widget.title,
-                  textAlign: TextAlign.center,
-                  style: context.appTextStyles.subsectionTitle,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.space6),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: widget.maxDay,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 7,
-                  mainAxisSpacing: AppSpacing.space2,
-                  crossAxisSpacing: AppSpacing.space2,
-                  childAspectRatio: 1,
-                ),
-                itemBuilder: (context, index) {
-                  final day = index + 1;
-                  return _DayOfMonthButton(
-                    day: day,
-                    selected: day == _selectedDay,
-                    onTap: () => setState(() => _selectedDay = day),
-                  );
-                },
-              ),
-              const SizedBox(height: AppSpacing.space10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  SfButton(
-                    onPressed: () => Navigator.of(context).pop(0),
-                    label: '不设置',
-                    style: const SfButtonStyle.borderless(),
-                  ),
-                  const SizedBox(width: AppSpacing.space8),
-                  SfButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    label: '取消',
-                    style: const SfButtonStyle.borderless(),
-                  ),
-                  const SizedBox(width: AppSpacing.space8),
-                  SfButton(
-                    onPressed: () => Navigator.of(context).pop(_selectedDay),
-                    label: '确定',
-                  ),
-                ],
-              ),
-            ],
-          ),
+      secondaryAction: SfDialogAction(
+        label: '取消',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      neutralAction: SfDialogAction(
+        label: '不设置',
+        onPressed: () => Navigator.of(context).pop(0),
+      ),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: widget.maxDay,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 7,
+          mainAxisSpacing: AppSpacing.space2,
+          crossAxisSpacing: AppSpacing.space2,
+          childAspectRatio: 1,
         ),
+        itemBuilder: (context, index) {
+          final day = index + 1;
+          return _DayOfMonthButton(
+            day: day,
+            selected: day == _selectedDay,
+            onTap: () => setState(() => _selectedDay = day),
+          );
+        },
       ),
     );
   }

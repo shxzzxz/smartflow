@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/widget/overlay/dialog/sf_dialog.dart';
 import 'package:smartflow/design_system/widget/picker/date_picker_panel/app_date_picker_panel.dart';
-import 'package:smartflow/design_system/widget/picker/date_picker_panel/panel_dialog_shell.dart';
+import 'package:smartflow/design_system/widget/picker/picker_dialog_style.dart';
 
 Future<DateTime?> showAppMonthPicker({
   required BuildContext context,
@@ -10,7 +11,7 @@ Future<DateTime?> showAppMonthPicker({
   int lastYear = 2100,
   String title = '选择月份',
 }) {
-  return showDialog<DateTime>(
+  return showSfDialog<DateTime>(
     context: context,
     builder: (context) => AppMonthPickerDialog(
       initialMonth: initialMonth,
@@ -37,7 +38,8 @@ class AppMonthPickerDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PanelDialogShell(
+    return SfDialog(
+      style: pickerDialogStyle,
       title: title,
       child: AppDatePickerPanel(
         granularity: AppDatePickerGranularity.month,

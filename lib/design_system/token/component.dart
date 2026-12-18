@@ -1,4 +1,11 @@
 abstract final class AppComponentTokens {
+  static const double dialogWideBreakpoint = 600;
+  static const double dialogMaxWidth = 440;
+  static const double overlayRadius = 28;
+  static const double overlayScrimOpacity = .32;
+  static const double overlayDarkScrimOpacity = .52;
+  static const double sheetHandleWidth = 36;
+  static const double sheetInitialHeightFactor = .55;
   static const double controlMinHeight = 48;
   static const double buttonSmallHeight = 30;
   static const double buttonSmallWidth = 52;

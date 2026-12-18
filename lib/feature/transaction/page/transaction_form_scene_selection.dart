@@ -115,16 +115,16 @@ Future<_TransactionSceneChoice?> _showTransactionSceneSheet({
   required TransactionRelationScene relationScene,
   required List<SfChoiceGridGroup<_TransactionSceneChoice>> groups,
 }) {
-  return showModalBottomSheet<_TransactionSceneChoice>(
+  return showSfBottomSheet<_TransactionSceneChoice>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _TransactionSceneSheet(
-      mode: mode,
-      expenseScene: expenseScene,
-      incomeScene: incomeScene,
-      relationScene: relationScene,
-      groups: groups,
+    builder: (context) => SfBottomSheet(
+      child: _TransactionSceneSheet(
+        mode: mode,
+        expenseScene: expenseScene,
+        incomeScene: incomeScene,
+        relationScene: relationScene,
+        groups: groups,
+      ),
     ),
   );
 }
@@ -269,10 +269,12 @@ Future<int?> showAaPeopleCountSheet({
   required BuildContext context,
   required int initialCount,
 }) {
-  return showModalBottomSheet<int>(
+  return showSfBottomSheet<int>(
     context: context,
-    showDragHandle: true,
-    builder: (context) => _AaPeopleCountSheet(initialCount: initialCount),
+    builder: (context) => SfBottomSheet(
+      scrollable: true,
+      child: _AaPeopleCountSheet(initialCount: initialCount),
+    ),
   );
 }
 

@@ -1,6 +1,12 @@
 import 'package:flutter/animation.dart';
 
 abstract final class AppMotion {
+  static const dialogEnter = Duration(milliseconds: 240);
+  static const bottomEnter = Duration(milliseconds: 320);
+  static const bottomExit = Duration(milliseconds: 180);
+  static const bottomSpring = Cubic(.22, 1.28, .4, 1);
+  static const dialogDecelerate = Cubic(.2, .8, .2, 1);
+  static const overlayExit = Cubic(.4, 0, .9, .6);
   static const durationFast = Duration(milliseconds: 150);
   static const durationStandard = Duration(milliseconds: 200);
   static const curveDecelerate = Curves.easeOutCubic;

@@ -130,23 +130,12 @@ class BackupPage extends ConsumerWidget {
         ).showSnackBar(const SnackBar(content: Text('数据完全一致，无需恢复。')));
         return;
       }
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showSfConfirmDialog(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('确认恢复'),
-          content: Text(diff.summary),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              label: '整体替换',
-            ),
-          ],
-        ),
+        title: '确认恢复',
+        description: diff.summary,
+        confirmLabel: '整体替换',
+        confirmTone: SfActionTone.danger,
       );
       if (confirmed == true && context.mounted) {
         await viewModel.restore(plan);

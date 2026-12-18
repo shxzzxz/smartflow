@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart' show SfDialog;
 import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/ledger_configuration_override.dart';
 import '../../../helper/book_selection_override.dart';
@@ -78,7 +79,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('还款将超过当前欠款'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await tester.tap(
+      find.descendant(of: find.byType(SfDialog), matching: find.text('取消')),
+    );
     await tester.pumpAndSettle();
     expect(viewModel.submittedTimes(), 0);
 

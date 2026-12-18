@@ -135,23 +135,19 @@ class LoanChangePage extends ConsumerWidget {
     LoanChangeViewModel notifier,
     LoanChangeState state,
   ) async {
-    final kind = await showModalBottomSheet<LoanChangeOperationKind>(
+    final kind = await showSfBottomSheet<LoanChangeOperationKind>(
       context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final kind in LoanChangeOperationKind.values)
-              ListTile(
-                title: Text(loanChangeOperationLabel(kind)),
-                enabled:
-                    kind != LoanChangeOperationKind.repricing ||
-                    state.repricingStages.isNotEmpty,
-                onTap: () => Navigator.of(context).pop(kind),
-              ),
-          ],
-        ),
+      builder: (context) => SfBottomSheet<LoanChangeOperationKind>.actions(
+        items: [
+          for (final kind in LoanChangeOperationKind.values)
+            SfSheetAction(
+              value: kind,
+              label: loanChangeOperationLabel(kind),
+              enabled:
+                  kind != LoanChangeOperationKind.repricing ||
+                  state.repricingStages.isNotEmpty,
+            ),
+        ],
       ),
     );
     if (context.mounted && kind != null) {
@@ -165,7 +161,7 @@ class LoanChangePage extends ConsumerWidget {
     LoanChangeState state,
     LoanChangeOperationKind kind, [
     LoanChangeOperation? operation,
-  ]) => showDialog<void>(
+  ]) => showSfDialog<void>(
     context: context,
     builder: (_) => LoanChangeOperationDialog(
       state: state,

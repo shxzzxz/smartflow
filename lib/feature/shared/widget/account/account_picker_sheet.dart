@@ -17,17 +17,17 @@ Future<String?> showAccountPickerSheet({
   String? topActionLabel,
   VoidCallback? onTopAction,
 }) {
-  return showModalBottomSheet<String>(
+  return showSfBottomSheet<String>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
     builder: (context) {
-      return AccountPickerSheet(
-        accounts: accounts,
-        selectedId: selectedId,
-        topActionLabel: topActionLabel,
-        onTopAction: onTopAction,
-        onAccountTap: (account) => Navigator.of(context).pop(account.id),
+      return SfBottomSheet(
+        child: AccountPickerSheet(
+          accounts: accounts,
+          selectedId: selectedId,
+          topActionLabel: topActionLabel,
+          onTopAction: onTopAction,
+          onAccountTap: (account) => Navigator.of(context).pop(account.id),
+        ),
       );
     },
   );
@@ -45,19 +45,21 @@ Future<AccountPickerSheetSelection?> showOptionalAccountPickerSheet({
   required String? selectedId,
   required String noneLabel,
 }) {
-  return showModalBottomSheet<AccountPickerSheetSelection>(
+  return showSfBottomSheet<AccountPickerSheetSelection>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
     builder: (context) {
-      return AccountPickerSheet(
-        accounts: accounts,
-        selectedId: selectedId,
-        noneLabel: noneLabel,
-        onNoneTap: () =>
-            Navigator.of(context).pop(const AccountPickerSheetSelection(null)),
-        onAccountTap: (account) =>
-            Navigator.of(context).pop(AccountPickerSheetSelection(account.id)),
+      return SfBottomSheet(
+        child: AccountPickerSheet(
+          accounts: accounts,
+          selectedId: selectedId,
+          noneLabel: noneLabel,
+          onNoneTap: () => Navigator.of(
+            context,
+          ).pop(const AccountPickerSheetSelection(null)),
+          onAccountTap: (account) => Navigator.of(
+            context,
+          ).pop(AccountPickerSheetSelection(account.id)),
+        ),
       );
     },
   );

@@ -922,10 +922,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('编辑要点'), findsOneWidget);
     expect(
-      tester.getCenter(find.widgetWithText(TextButton, '删除')).dx,
-      lessThan(tester.getCenter(find.widgetWithText(TextButton, '取消')).dx),
+      tester
+          .getCenter(
+            find.descendant(
+              of: find.byType(SfDialog),
+              matching: find.text('删除'),
+            ),
+          )
+          .dy,
+      lessThan(
+        tester
+            .getCenter(
+              find.descendant(
+                of: find.byType(SfDialog),
+                matching: find.text('取消'),
+              ),
+            )
+            .dy,
+      ),
     );
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await tester.tap(
+      find.descendant(of: find.byType(SfDialog), matching: find.text('删除')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('删除'));
     await tester.pumpAndSettle();
@@ -1083,7 +1101,7 @@ void main() {
     expect(find.text('1 条'), findsNothing);
     await tester.tap(find.text('缴费'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AlertDialog, '添加缴费记录'), findsOneWidget);
+    expect(find.widgetWithText(SfDialog, '添加缴费记录'), findsOneWidget);
 
     await tester.enterText(
       find.descendant(
@@ -1189,7 +1207,7 @@ void main() {
       final row = find.byKey(const ValueKey('social-contribution-2026'));
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AlertDialog, '编辑缴费记录'), findsOneWidget);
+      expect(find.widgetWithText(SfDialog, '编辑缴费记录'), findsOneWidget);
       await tester.enterText(
         find.descendant(
           of: find.byKey(const ValueKey('contribution-amount-input')),
@@ -1211,7 +1229,7 @@ void main() {
 
       await tester.drag(row, const Offset(300, 0));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AlertDialog, '删除缴费记录'), findsOneWidget);
+      expect(find.widgetWithText(SfDialog, '删除缴费记录'), findsOneWidget);
       await tester.tap(find.text('取消'));
       await tester.pumpAndSettle();
       expect(row, findsOneWidget);
@@ -1551,7 +1569,7 @@ void main() {
         'p2',
         'p1',
       ]);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SfDialog), findsNothing);
 
       final firstTitle = find.text('责任甲');
       final secondTitle = find.text('责任乙');

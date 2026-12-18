@@ -3,7 +3,6 @@ import 'package:smartflow/application/ledger/ledger_query_api.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
-import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 
@@ -25,14 +24,14 @@ Future<CounterpartySelection?> showCounterpartySingleSelectSheet({
   required String? selectedId,
   Future<UiActionOutcome<CounterpartyView>> Function(String name)? onCreate,
 }) {
-  return showModalBottomSheet<CounterpartySelection>(
+  return showSfBottomSheet<CounterpartySelection>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _CounterpartySingleSelectSheet(
-      counterparties: counterparties,
-      initialSelectedId: selectedId,
-      onCreate: onCreate,
+    builder: (context) => SfBottomSheet(
+      child: _CounterpartySingleSelectSheet(
+        counterparties: counterparties,
+        initialSelectedId: selectedId,
+        onCreate: onCreate,
+      ),
     ),
   );
 }
@@ -91,119 +90,109 @@ class _CounterpartySingleSelectSheetState
   Widget build(BuildContext context) {
     final creatableName = _creatableName;
     final filtered = _filteredCounterparties;
-    final mediaQuery = MediaQuery.of(context);
-    final keyboardInset = mediaQuery.viewInsets.bottom;
-    final availableHeight = (mediaQuery.size.height - keyboardInset)
-        .clamp(0.0, mediaQuery.size.height)
-        .toDouble();
-    final maxHeight =
-        availableHeight * AppComponentTokens.selectionSheetMaxHeightFactor;
-    return AnimatedPadding(
-      padding: EdgeInsets.only(bottom: keyboardInset),
-      duration: AppMotion.durationFast,
-      curve: Curves.easeOut,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.space16,
-                  0,
-                  AppSpacing.space8,
-                  AppSpacing.space8,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight:
+            MediaQuery.sizeOf(context).height *
+            AppComponentTokens.selectionSheetMaxHeightFactor,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.space16,
+              0,
+              AppSpacing.space8,
+              AppSpacing.space8,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '选择对手方',
+                    style: context.appTextStyles.subsectionTitle,
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '选择对手方',
-                        style: context.appTextStyles.subsectionTitle,
-                      ),
-                    ),
-                    SfButton(
-                      onPressed: _creating
-                          ? null
-                          : () => Navigator.of(
-                              context,
-                            ).pop(const CounterpartySelection(null)),
-                      label: '不设置',
-                      style: const SfButtonStyle.borderless(),
-                    ),
-                  ],
+                SfButton(
+                  onPressed: _creating
+                      ? null
+                      : () => Navigator.of(
+                          context,
+                        ).pop(const CounterpartySelection(null)),
+                  label: '不设置',
+                  style: const SfButtonStyle.borderless(),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.space16,
-                  0,
-                  AppSpacing.space16,
-                  AppSpacing.space8,
-                ),
-                child: TagSearchField(
-                  key: const ValueKey('counterparty-search-field'),
-                  controller: _searchController,
-                  hintText: '搜索对手方',
-                  enabled: !_creating,
-                  onChanged: (_) => setState(() => _creationError = null),
-                ),
-              ),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    if (creatableName case final name?)
-                      SelectionCreateTile(
-                        label: '创建对手方“$name”',
-                        creating: _creating,
-                        error: _creationError,
-                        onTap: () => _createCounterparty(name),
-                      ),
-                    if (filtered.isEmpty && creatableName == null)
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.space20),
-                        child: Text(
-                          _searchController.text.trim().isEmpty
-                              ? (widget.onCreate == null
-                                    ? '暂无可选对手方'
-                                    : '还没有对手方，输入名称创建一个吧')
-                              : '没有匹配的对手方',
-                          style: context.appTextStyles.inputText,
-                        ),
-                      ),
-                    for (final counterparty in filtered)
-                      ListTile(
-                        leading: const Icon(Icons.account_circle_outlined),
-                        title: Text(
-                          counterparty.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.appTextStyles.formValue,
-                        ),
-                        trailing: counterparty.id == widget.initialSelectedId
-                            ? Icon(
-                                Icons.check_rounded,
-                                color: Theme.of(context).colorScheme.primary,
-                              )
-                            : null,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space16,
-                        ),
-                        onTap: _creating
-                            ? null
-                            : () => Navigator.of(
-                                context,
-                              ).pop(CounterpartySelection(counterparty)),
-                      ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.space16,
+              0,
+              AppSpacing.space16,
+              AppSpacing.space8,
+            ),
+            child: TagSearchField(
+              key: const ValueKey('counterparty-search-field'),
+              controller: _searchController,
+              hintText: '搜索对手方',
+              enabled: !_creating,
+              onChanged: (_) => setState(() => _creationError = null),
+            ),
+          ),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                if (creatableName case final name?)
+                  SelectionCreateTile(
+                    label: '创建对手方“$name”',
+                    creating: _creating,
+                    error: _creationError,
+                    onTap: () => _createCounterparty(name),
+                  ),
+                if (filtered.isEmpty && creatableName == null)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.space20),
+                    child: Text(
+                      _searchController.text.trim().isEmpty
+                          ? (widget.onCreate == null
+                                ? '暂无可选对手方'
+                                : '还没有对手方，输入名称创建一个吧')
+                          : '没有匹配的对手方',
+                      style: context.appTextStyles.inputText,
+                    ),
+                  ),
+                for (final counterparty in filtered)
+                  ListTile(
+                    leading: const Icon(Icons.account_circle_outlined),
+                    title: Text(
+                      counterparty.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.appTextStyles.formValue,
+                    ),
+                    trailing: counterparty.id == widget.initialSelectedId
+                        ? Icon(
+                            Icons.check_rounded,
+                            color: Theme.of(context).colorScheme.primary,
+                          )
+                        : null,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space16,
+                    ),
+                    onTap: _creating
+                        ? null
+                        : () => Navigator.of(
+                            context,
+                          ).pop(CounterpartySelection(counterparty)),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

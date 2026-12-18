@@ -273,26 +273,14 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
     CommercialInsuranceResponsibilitiesViewModel notifier,
     InsuranceResponsibilityDraft responsibility,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除保障责任'),
-        content: Text('确定删除“${responsibility.name}”及其全部责任要点吗？'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除保障责任',
+      description: '确定删除“${responsibility.name}”及其全部责任要点吗？',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await notifier.removeResponsibility(responsibility.id);
     if (context.mounted) _showOutcome(context, outcome);
   }
@@ -303,26 +291,14 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
     InsuranceResponsibilityDraft responsibility,
     InsurancePointDraft point,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除要点'),
-        content: Text('确定删除“${point.label}”吗？'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除要点',
+      description: '确定删除“${point.label}”吗？',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final outcome = await notifier.removePoint(responsibility.id, point.id);
     if (context.mounted) _showOutcome(context, outcome);
   }

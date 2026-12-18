@@ -125,26 +125,14 @@ class _IconManagementPageState extends ConsumerState<IconManagementPage>
   }
 
   Future<void> _delete(UserBusinessIconEntry entry) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除图标'),
-        content: Text('确定删除“${entry.icon.label}”吗？删除后无法恢复。'),
-        actions: [
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            label: '取消',
-            style: const SfButtonStyle.borderless(),
-          ),
-          SfButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            label: '删除',
-            style: const SfButtonStyle.primary(colors: SfButtonDefaults.danger),
-          ),
-        ],
-      ),
+      title: '删除图标',
+      description: '确定删除“${entry.icon.label}”吗？删除后无法恢复。',
+      confirmLabel: '删除',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     final outcome = await ref
         .read(iconManagementViewModelProvider.notifier)
         .delete(entry.icon);

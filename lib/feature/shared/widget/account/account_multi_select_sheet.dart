@@ -12,13 +12,13 @@ Future<Set<String>?> showAccountMultiSelectSheet({
   required List<Account> accounts,
   required Set<String> selectedIds,
 }) {
-  return showModalBottomSheet<Set<String>>(
+  return showSfBottomSheet<Set<String>>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _AccountMultiSelectSheet(
-      accounts: accounts,
-      initialSelectedIds: selectedIds,
+    builder: (context) => SfBottomSheet(
+      child: _AccountMultiSelectSheet(
+        accounts: accounts,
+        initialSelectedIds: selectedIds,
+      ),
     ),
   );
 }

@@ -3,7 +3,6 @@ import 'package:smartflow/application/ledger/tag/query/tag_read_models.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
-import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 
@@ -31,16 +30,16 @@ Future<TagMultiSelectResult?> showTagMultiSelectSheet({
   Future<UiActionOutcome<TagView>> Function(String name)? onCreate,
   bool allowUntagged = false,
 }) {
-  return showModalBottomSheet<TagMultiSelectResult>(
+  return showSfBottomSheet<TagMultiSelectResult>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _TagMultiSelectSheet(
-      tags: tags,
-      initialSelectedIds: selectedIds,
-      initialUntaggedOnly: untaggedOnly,
-      onCreate: onCreate,
-      allowUntagged: allowUntagged,
+    builder: (context) => SfBottomSheet(
+      child: _TagMultiSelectSheet(
+        tags: tags,
+        initialSelectedIds: selectedIds,
+        initialUntaggedOnly: untaggedOnly,
+        onCreate: onCreate,
+        allowUntagged: allowUntagged,
+      ),
     ),
   );
 }
@@ -101,152 +100,139 @@ class _TagMultiSelectSheetState extends State<_TagMultiSelectSheet> {
   Widget build(BuildContext context) {
     final creatableName = _creatableName;
     final filteredTags = _filteredTags;
-    final mediaQuery = MediaQuery.of(context);
-    final keyboardInset = mediaQuery.viewInsets.bottom;
-    final availableHeight = (mediaQuery.size.height - keyboardInset)
-        .clamp(0.0, mediaQuery.size.height)
-        .toDouble();
-    final maxHeight =
-        availableHeight * AppComponentTokens.selectionSheetMaxHeightFactor;
-    return AnimatedPadding(
-      padding: EdgeInsets.only(bottom: keyboardInset),
-      duration: AppMotion.durationFast,
-      curve: Curves.easeOut,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.space16,
-                  0,
-                  AppSpacing.space8,
-                  AppSpacing.space8,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight:
+            MediaQuery.sizeOf(context).height *
+            AppComponentTokens.selectionSheetMaxHeightFactor,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.space16,
+              0,
+              AppSpacing.space8,
+              AppSpacing.space8,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '选择标签',
+                    style: context.appTextStyles.subsectionTitle,
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '选择标签',
-                        style: context.appTextStyles.subsectionTitle,
-                      ),
-                    ),
-                    SfButton(
-                      onPressed:
-                          _creating || (_selectedIds.isEmpty && !_untaggedOnly)
-                          ? null
-                          : () => setState(() {
-                              _selectedIds.clear();
-                              _untaggedOnly = false;
-                            }),
-                      label: '清除',
-                      style: const SfButtonStyle.borderless(),
-                    ),
-                  ],
+                SfButton(
+                  onPressed:
+                      _creating || (_selectedIds.isEmpty && !_untaggedOnly)
+                      ? null
+                      : () => setState(() {
+                          _selectedIds.clear();
+                          _untaggedOnly = false;
+                        }),
+                  label: '清除',
+                  style: const SfButtonStyle.borderless(),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.space16,
-                  0,
-                  AppSpacing.space16,
-                  AppSpacing.space8,
-                ),
-                child: TagSearchField(
-                  controller: _searchController,
-                  enabled: !_creating,
-                  onChanged: (_) => setState(() => _creationError = null),
-                ),
-              ),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    if (creatableName case final name?)
-                      SelectionCreateTile(
-                        label: '创建标签“$name”',
-                        creating: _creating,
-                        error: _creationError,
-                        onTap: () => _createTag(name),
-                      ),
-                    if (filteredTags.isEmpty &&
-                        creatableName == null &&
-                        !widget.allowUntagged)
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.space20),
-                        child: Text(
-                          _searchController.text.trim().isEmpty
-                              ? (widget.onCreate != null
-                                    ? '还没有标签，输入名称创建一个吧'
-                                    : '暂无可选标签')
-                              : '没有匹配的标签',
-                          style: context.appTextStyles.inputText,
-                        ),
-                      ),
-                    if (widget.allowUntagged)
-                      SfCheckbox.tile(
-                        value: _untaggedOnly,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space16,
-                        ),
-                        title: Text(
-                          '未打标签',
-                          style: context.appTextStyles.formValue,
-                        ),
-                        onChanged: _creating
-                            ? null
-                            : (_) => setState(() {
-                                _untaggedOnly = !_untaggedOnly;
-                                if (_untaggedOnly) _selectedIds.clear();
-                              }),
-                      ),
-                    for (final tag in filteredTags)
-                      SfCheckbox.tile(
-                        value: _selectedIds.contains(tag.id),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space16,
-                        ),
-                        title: Text(
-                          tag.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.appTextStyles.formValue,
-                        ),
-                        onChanged: _creating ? null : (_) => _toggle(tag.id),
-                      ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.space16,
-                  AppSpacing.space8,
-                  AppSpacing.space16,
-                  AppSpacing.space8,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SfButton(
-                      label: '确定',
-                      onPressed: _creating
-                          ? null
-                          : () => Navigator.of(context).pop(
-                              TagMultiSelectResult(
-                                selectedTagIds: Set.of(_selectedIds),
-                                untaggedOnly: _untaggedOnly,
-                              ),
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.space16,
+              0,
+              AppSpacing.space16,
+              AppSpacing.space8,
+            ),
+            child: TagSearchField(
+              controller: _searchController,
+              enabled: !_creating,
+              onChanged: (_) => setState(() => _creationError = null),
+            ),
+          ),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                if (creatableName case final name?)
+                  SelectionCreateTile(
+                    label: '创建标签“$name”',
+                    creating: _creating,
+                    error: _creationError,
+                    onTap: () => _createTag(name),
+                  ),
+                if (filteredTags.isEmpty &&
+                    creatableName == null &&
+                    !widget.allowUntagged)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.space20),
+                    child: Text(
+                      _searchController.text.trim().isEmpty
+                          ? (widget.onCreate != null
+                                ? '还没有标签，输入名称创建一个吧'
+                                : '暂无可选标签')
+                          : '没有匹配的标签',
+                      style: context.appTextStyles.inputText,
+                    ),
+                  ),
+                if (widget.allowUntagged)
+                  SfCheckbox.tile(
+                    value: _untaggedOnly,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space16,
+                    ),
+                    title: Text('未打标签', style: context.appTextStyles.formValue),
+                    onChanged: _creating
+                        ? null
+                        : (_) => setState(() {
+                            _untaggedOnly = !_untaggedOnly;
+                            if (_untaggedOnly) _selectedIds.clear();
+                          }),
+                  ),
+                for (final tag in filteredTags)
+                  SfCheckbox.tile(
+                    value: _selectedIds.contains(tag.id),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space16,
+                    ),
+                    title: Text(
+                      tag.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.appTextStyles.formValue,
+                    ),
+                    onChanged: _creating ? null : (_) => _toggle(tag.id),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.space16,
+              AppSpacing.space8,
+              AppSpacing.space16,
+              AppSpacing.space8,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SfButton(
+                  label: '确定',
+                  onPressed: _creating
+                      ? null
+                      : () => Navigator.of(context).pop(
+                          TagMultiSelectResult(
+                            selectedTagIds: Set.of(_selectedIds),
+                            untaggedOnly: _untaggedOnly,
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

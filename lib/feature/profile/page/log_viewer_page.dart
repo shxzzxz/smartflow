@@ -103,30 +103,14 @@ class LogViewerPage extends ConsumerWidget {
   }
 
   Future<void> _confirmClear(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSfConfirmDialog(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('清空日志'),
-          content: const Text('将删除全部本地日志文件，无法恢复。'),
-          actions: [
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              label: '取消',
-              style: const SfButtonStyle.borderless(),
-            ),
-            SfButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              label: '清空',
-              style: const SfButtonStyle.borderless(
-                colors: SfButtonDefaults.danger,
-              ),
-            ),
-          ],
-        );
-      },
+      title: '清空日志',
+      description: '将删除全部本地日志文件，无法恢复。',
+      confirmLabel: '清空',
+      confirmTone: SfActionTone.danger,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
 
     final outcome = await ref
         .read(logViewerViewModelProvider.notifier)

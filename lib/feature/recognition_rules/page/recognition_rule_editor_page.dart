@@ -189,22 +189,22 @@ class _RecognitionRuleEditorPageState
   Future<String?> _pickTarget(RecognitionRuleEditorState state) {
     final rule = state.rule!;
     if (rule.kind == RecognitionRuleKind.account) {
-      return showModalBottomSheet<String>(
+      return showSfBottomSheet<String>(
         context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (context) => AccountPickerOptionsSheet(
-          accounts: [
-            for (final target in state.availableTargets)
-              AccountPickerOption(
-                id: target.id,
-                name: target.displayName,
-                iconKey: target.iconKey,
-                profileKey: target.profileKey,
-              ),
-          ],
-          selectedId: rule.targetAccountId,
-          onAccountTap: (option) => Navigator.pop(context, option.id),
+        builder: (context) => SfBottomSheet(
+          child: AccountPickerOptionsSheet(
+            accounts: [
+              for (final target in state.availableTargets)
+                AccountPickerOption(
+                  id: target.id,
+                  name: target.displayName,
+                  iconKey: target.iconKey,
+                  profileKey: target.profileKey,
+                ),
+            ],
+            selectedId: rule.targetAccountId,
+            onAccountTap: (option) => Navigator.pop(context, option.id),
+          ),
         ),
       );
     }

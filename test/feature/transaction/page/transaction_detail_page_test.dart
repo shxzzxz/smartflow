@@ -490,7 +490,7 @@ void main() {
     await tester.tap(find.byTooltip('删除'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(SfDialog), findsOneWidget);
     expect(find.text('此操作将删除整个摊销计划及其全部关联账务交易，无法恢复。'), findsOneWidget);
     await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
@@ -803,7 +803,7 @@ void main() {
         expect(find.text('不计入收支'), findsNothing);
         await tester.tap(find.byTooltip('更多'));
         await tester.pumpAndSettle();
-        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(SfDialog), findsNothing);
         final menuItem = find.widgetWithText(MenuItemButton, '不计入收支');
         final menuSwitch = find.descendant(
           of: menuItem,
@@ -832,7 +832,7 @@ void main() {
         expect(tester.widget<SfSwitch>(menuSwitch).value, !fails);
         expect(tester.widget<MenuItemButton>(menuItem).enabled, isTrue);
         expect(find.text('不计入收支'), findsOneWidget);
-        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(SfDialog), findsNothing);
         if (fails) {
           expect(find.textContaining('交易当前不可编辑'), findsOneWidget);
         }
@@ -1042,7 +1042,7 @@ void main() {
     await tester.tap(find.text('报销'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SfDialog), findsNothing);
     expect(find.text('应收：100'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
