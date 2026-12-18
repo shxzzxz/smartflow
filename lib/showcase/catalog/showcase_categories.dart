@@ -58,7 +58,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'menus',
     title: '菜单',
     group: '弹出与反馈',
-    description: '操作命令与锚定选择菜单',
+    description: '操作命令、下拉选择与锚定选择菜单',
     icon: Icons.more_horiz_rounded,
   ),
   ShowcaseCategory(
@@ -72,7 +72,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'selection',
     title: '选择控件',
     group: '输入',
-    description: '开关、单选、复选、滑块、胶囊、网格与下拉选择',
+    description: '开关、复选框、单选按钮、滑块、胶囊与胶囊选择组',
     icon: Icons.check_rounded,
   ),
   ShowcaseCategory(
@@ -93,7 +93,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'pickers',
     title: '选择器',
     group: '输入',
-    description: '树形、级联、日期与时间选择',
+    description: '分组网格、树形、级联、日期与时间选择',
     icon: Icons.account_tree_outlined,
   ),
   ShowcaseCategory(

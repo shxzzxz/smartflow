@@ -23,7 +23,7 @@ class _ControlledFormFieldPreviewState
       onChanged: (value) => setState(() => _value = value ?? false),
       builder: (context, value, errorText, onChanged) => Row(
         children: [
-          AppSwitch(value: value ?? false, onChanged: onChanged),
+          SfSwitch(value: value ?? false, onChanged: onChanged),
           TextButton(
             onPressed: () => _form.currentState?.reset(),
             child: const Text('重置'),

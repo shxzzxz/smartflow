@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/selection/switch/app_switch.dart';
+import 'package:smartflow/design_system/widget/selection/switch/sf_switch.dart';
 
 /// 设置项的公共行布局。
 ///
@@ -15,6 +15,7 @@ class AppSettingsRow extends StatelessWidget {
     required this.child,
     this.description,
     this.onTap,
+    this.statesController,
     this.enabled = true,
     super.key,
   });
@@ -23,6 +24,7 @@ class AppSettingsRow extends StatelessWidget {
   final String? description;
   final Widget child;
   final VoidCallback? onTap;
+  final WidgetStatesController? statesController;
   final bool enabled;
 
   @override
@@ -68,15 +70,20 @@ class AppSettingsRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.space12),
-            // 开关通过 SwitchTheme 自行呈现禁用状态。
-            child is AppSwitch ? child : dimWhenDisabled(child),
+            // 开关自行呈现禁用状态。
+            child is SfSwitch ? child : dimWhenDisabled(child),
           ],
         ),
       ),
     );
     final interactive = onTap == null
         ? content
-        : InkWell(onTap: enabled ? onTap : null, child: content);
+        : InkWell(
+            statesController: statesController,
+            enableFeedback: statesController == null,
+            onTap: enabled ? onTap : null,
+            child: content,
+          );
     if (enabled) return interactive;
     return IgnorePointer(child: interactive);
   }

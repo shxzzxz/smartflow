@@ -12,31 +12,46 @@ class ChoiceChipGroupPreview extends StatefulWidget {
 
 class _ChoiceChipGroupPreviewState extends State<ChoiceChipGroupPreview> {
   int? _filter;
+  Set<String> _selected = {'餐饮', '交通'};
+  static const _labels = ['餐饮', '交通', '购物', '旅行', '居家', '娱乐', '运动', '其他'];
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: AppSpacing.space16,
     children: [
-      AppChoiceChipGroup<int?>(
-        size: AppChoiceChipSize.compact,
+      SfChipGroup<int?>.single(
+        style: SfChipStyle(size: SfChipSize.small),
         options: const [
-          AppChoiceChipOption(value: null, label: '全部'),
-          AppChoiceChipOption(value: 0, label: '医疗险'),
-          AppChoiceChipOption(value: 1, label: '意外险'),
-          AppChoiceChipOption(value: 2, label: '重疾险'),
-          AppChoiceChipOption(value: 3, label: '寿险'),
+          SfChipOption(value: null, label: '全部'),
+          SfChipOption(value: 0, label: '医疗险'),
+          SfChipOption(value: 1, label: '意外险'),
+          SfChipOption(value: 2, label: '重疾险'),
+          SfChipOption(value: 3, label: '寿险'),
         ],
         selected: _filter,
         onChanged: (value) => setState(() => _filter = value),
       ),
       ShowcaseState(
+        label: '多选 · 最多三项',
+        child: SfChipGroup<String>.multiple(
+          options: [
+            for (final label in _labels)
+              SfChipOption(value: label, label: label),
+          ],
+          selected: _selected,
+          maxSelections: 3,
+          collapsedMaxRows: 2,
+          onChanged: (value) => setState(() => _selected = value),
+        ),
+      ),
+      ShowcaseState(
         label: '禁用',
-        child: AppChoiceChipGroup<int>(
-          layout: AppChoiceChipLayout.equalWidth,
+        child: SfChipGroup<int>.single(
+          layout: SfChipLayout.equalWidth,
           options: const [
-            AppChoiceChipOption(value: 0, label: '经典'),
-            AppChoiceChipOption(value: 1, label: '玻璃'),
+            SfChipOption(value: 0, label: '经典'),
+            SfChipOption(value: 1, label: '玻璃'),
           ],
           selected: 0,
           onChanged: null,

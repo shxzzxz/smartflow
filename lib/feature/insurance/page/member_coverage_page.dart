@@ -160,10 +160,10 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
         ),
         const SizedBox(height: AppSpacing.space20),
         if (commercial)
-          AppChoiceChipGroup<CommercialInsuranceCategory?>(
-            size: AppChoiceChipSize.compact,
+          SfChipGroup<CommercialInsuranceCategory?>.single(
+            style: SfChipStyle(size: SfChipSize.small),
             options: [
-              const AppChoiceChipOption(value: null, label: '全部'),
+              const SfChipOption(value: null, label: '全部'),
               for (final category in const [
                 CommercialInsuranceCategory.medical,
                 CommercialInsuranceCategory.accident,
@@ -171,7 +171,7 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
                 CommercialInsuranceCategory.life,
                 CommercialInsuranceCategory.other,
               ])
-                AppChoiceChipOption(
+                SfChipOption(
                   value: category,
                   label: insuranceCategoryDisplayLabel(category),
                 ),
@@ -181,12 +181,12 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
                 setState(() => _selectedCommercialCategory = value),
           )
         else
-          AppChoiceChipGroup<SocialInsuranceType?>(
-            size: AppChoiceChipSize.compact,
+          SfChipGroup<SocialInsuranceType?>.single(
+            style: SfChipStyle(size: SfChipSize.small),
             options: [
-              const AppChoiceChipOption(value: null, label: '全部'),
+              const SfChipOption(value: null, label: '全部'),
               for (final type in SocialInsuranceType.values)
-                AppChoiceChipOption(value: type, label: type.label),
+                SfChipOption(value: type, label: type.label),
             ],
             selected: _selectedSocialType,
             onChanged: (value) => setState(() => _selectedSocialType = value),

@@ -187,9 +187,8 @@ class _TagMultiSelectSheetState extends State<_TagMultiSelectSheet> {
                         ),
                       ),
                     if (widget.allowUntagged)
-                      CheckboxListTile(
+                      SfCheckbox.tile(
                         value: _untaggedOnly,
-                        controlAffinity: ListTileControlAffinity.leading,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.space16,
                         ),
@@ -205,9 +204,8 @@ class _TagMultiSelectSheetState extends State<_TagMultiSelectSheet> {
                               }),
                       ),
                     for (final tag in filteredTags)
-                      CheckboxListTile(
+                      SfCheckbox.tile(
                         value: _selectedIds.contains(tag.id),
-                        controlAffinity: ListTileControlAffinity.leading,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.space16,
                         ),

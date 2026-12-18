@@ -106,9 +106,8 @@ class _AccountMultiSelectSheetState extends State<_AccountMultiSelectSheet> {
                       ),
                     ),
                   for (final account in widget.accounts)
-                    CheckboxListTile(
+                    SfCheckbox.tile(
                       value: _selectedIds.contains(account.id),
-                      controlAffinity: ListTileControlAffinity.leading,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.space16,
                       ),

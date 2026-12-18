@@ -77,7 +77,7 @@ void main() {
       await tester.tap(find.text('分期配置'));
       await tester.pumpAndSettle();
       expect(find.text('自定义本笔贷款'), findsNothing);
-      expect(find.byType(Switch), findsNothing);
+      expect(find.byType(SfSwitch), findsNothing);
       expect(find.widgetWithText(Tab, '基础配置'), findsOneWidget);
       expect(find.widgetWithText(Tab, '高级配置'), findsOneWidget);
       await tester.tap(find.text('产品模板'));
@@ -282,7 +282,7 @@ void main() {
       expect(find.text('到账账户'), findsOneWidget);
       expect(find.text('末期还款日'), findsNothing);
 
-      await tester.tap(find.byType(Switch).first);
+      await tester.tap(find.byType(SfSwitch).first);
       await tester.pumpAndSettle();
 
       expect(find.text('到账账户'), findsNothing);

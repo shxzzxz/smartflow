@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/core/money/currency.dart';
 import '../../../helper/booking_context_fixtures.dart';
 import '../../../helper/ledger_configuration_override.dart';
@@ -161,7 +162,7 @@ void main() {
 
     await tester.ensureVisible(selfBorneSwitch);
     await tester.tap(
-      find.descendant(of: selfBorneSwitch, matching: find.byType(Switch)),
+      find.descendant(of: selfBorneSwitch, matching: find.byType(SfSwitch)),
     );
     await tester.pumpAndSettle();
 

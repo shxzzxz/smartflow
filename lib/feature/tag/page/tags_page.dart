@@ -287,12 +287,11 @@ class _TagsPageState extends ConsumerState<TagsPage> {
           child: Column(
             children: [
               for (var i = 0; i < tags.length; i++) ...[
-                CheckboxListTile(
+                SfCheckbox.tile(
                   value: _selectedTagIds.contains(tags[i].id),
                   onChanged: _batchProcessing
                       ? null
                       : (_) => _toggleTag(tags[i].id),
-                  controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.space16,
                   ),

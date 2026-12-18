@@ -75,13 +75,10 @@ class HeaderAppearancePage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppChoiceChipGroup<AppHeaderStyle>(
+                SfChipGroup<AppHeaderStyle>.single(
                   options: const [
-                    AppChoiceChipOption(
-                      value: AppHeaderStyle.classic,
-                      label: '经典',
-                    ),
-                    AppChoiceChipOption(
+                    SfChipOption(value: AppHeaderStyle.classic, label: '经典'),
+                    SfChipOption(
                       value: AppHeaderStyle.frostedGlass,
                       label: '玻璃',
                     ),

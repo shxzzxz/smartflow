@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/token/form.dart';
 import 'package:smartflow/design_system/widget/form/controlled_form_field/app_controlled_form_field.dart';
 import 'package:smartflow/design_system/widget/form_row/plain_form_row/app_plain_form_row.dart';
-import 'package:smartflow/design_system/widget/selection/choice_chip_group/app_choice_chip_group.dart';
+import 'package:smartflow/design_system/widget/selection/chip/sf_chip.dart';
+import 'package:smartflow/design_system/widget/selection/chip_group/sf_chip_group.dart';
 
-/// Form-row adapter for [AppChoiceChipGroup], including label and validation.
+/// Form-row adapter for [SfChipGroup], including label and validation.
 ///
 /// [reservedRows] keeps wrapped and single-row groups at the same height while
 /// the content is within the reserved row count.
@@ -16,8 +17,8 @@ class AppPlainChoiceChipFormRow<T> extends StatelessWidget {
     required this.options,
     super.key,
     this.onChanged,
-    this.layout = AppChoiceChipLayout.wrap,
-    this.size = AppChoiceChipSize.compact,
+    this.layout = SfChipLayout.wrap,
+    this.size = SfChipSize.small,
     this.reservedRows = 2,
     this.supportingText,
     this.validator,
@@ -30,10 +31,10 @@ class AppPlainChoiceChipFormRow<T> extends StatelessWidget {
 
   final String label;
   final T value;
-  final List<AppChoiceChipOption<T>> options;
+  final List<SfChipOption<T>> options;
   final ValueChanged<T>? onChanged;
-  final AppChoiceChipLayout layout;
-  final AppChoiceChipSize size;
+  final SfChipLayout layout;
+  final SfChipSize size;
   final int reservedRows;
   final String? supportingText;
   final FormFieldValidator<T>? validator;
@@ -56,7 +57,7 @@ class AppPlainChoiceChipFormRow<T> extends StatelessWidget {
       value: value,
       enabled: interactive,
       onChanged: (nextValue) {
-        if (nextValue != null) onChanged?.call(nextValue);
+        if (nextValue is T) onChanged?.call(nextValue);
       },
       validator: validator,
       autovalidateMode: autovalidateMode,
@@ -69,11 +70,11 @@ class AppPlainChoiceChipFormRow<T> extends StatelessWidget {
           errorText: errorText,
           labelWidth: labelWidth,
           minHeight: effectiveMinHeight,
-          child: AppChoiceChipGroup<T>(
+          child: SfChipGroup<T>.single(
             options: options,
-            selected: fieldValue ?? value,
+            selected: fieldValue is T ? fieldValue : value,
             layout: layout,
-            size: size,
+            style: SfChipStyle(size: size),
             onChanged: interactive ? fieldChanged : null,
           ),
         );

@@ -13,50 +13,72 @@ class ChoiceChipPlayground extends StatefulWidget {
 
 class _ChoiceChipPlaygroundState extends State<ChoiceChipPlayground> {
   static const _labels = {0: '纯色', 1: '单色光晕', 2: '多色光晕'};
-  var _size = AppChoiceChipSize.regular;
-  var _layout = AppChoiceChipLayout.wrap;
+  var _size = SfChipSize.medium;
+  var _layout = SfChipLayout.wrap;
   var _selected = 0;
   var _enabled = true;
+  var _multiple = false;
+  Set<int> _selection = {0, 1};
 
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
-    preview: AppChoiceChipGroup<int>(
-      key: const ValueKey('playground-chips'),
-      options: [
-        for (final entry in _labels.entries)
-          AppChoiceChipOption(value: entry.key, label: entry.value),
-      ],
-      size: _size,
-      layout: _layout,
-      selected: _selected,
-      enabled: _enabled,
-      onChanged: (value) => setState(() => _selected = value),
-    ),
+    preview: _multiple
+        ? SfChipGroup<int>.multiple(
+            key: const ValueKey('playground-chips'),
+            options: [
+              for (final entry in _labels.entries)
+                SfChipOption(value: entry.key, label: entry.value),
+            ],
+            style: SfChipStyle(size: _size),
+            layout: _layout,
+            selected: _selection,
+            enabled: _enabled,
+            onChanged: (value) => setState(() => _selection = value),
+          )
+        : SfChipGroup<int>.single(
+            key: const ValueKey('playground-chips'),
+            options: [
+              for (final entry in _labels.entries)
+                SfChipOption(value: entry.key, label: entry.value),
+            ],
+            style: SfChipStyle(size: _size),
+            layout: _layout,
+            selected: _selected,
+            enabled: _enabled,
+            onChanged: (value) => setState(() => _selected = value),
+          ),
     controls: [
-      ShowcaseChoice<AppChoiceChipSize>(
+      ShowcaseChoice<SfChipSize>(
         label: '尺寸',
-        property: 'size',
+        property: 'style.size',
         value: _size,
-        options: {for (final size in AppChoiceChipSize.values) size: size.name},
+        options: {for (final size in SfChipSize.values) size: size.name},
         onChanged: (value) => setState(() => _size = value),
       ),
-      ShowcaseChoice<AppChoiceChipLayout>(
+      ShowcaseChoice<SfChipLayout>(
         controlKey: const ValueKey('playground-chip-layout'),
         label: '布局',
         property: 'layout',
         value: _layout,
         options: {
-          for (final layout in AppChoiceChipLayout.values) layout: layout.name,
+          for (final layout in SfChipLayout.values) layout: layout.name,
         },
         onChanged: (value) => setState(() => _layout = value),
       ),
-      ShowcaseChoice<int>(
-        label: '选中值',
-        property: 'selected',
-        value: _selected,
-        options: _labels,
-        onChanged: (value) => setState(() => _selected = value),
+      ShowcaseToggle(
+        label: '多选',
+        property: 'multiple',
+        value: _multiple,
+        onChanged: (value) => setState(() => _multiple = value),
       ),
+      if (!_multiple)
+        ShowcaseChoice<int>(
+          label: '选中值',
+          property: 'selected',
+          value: _selected,
+          options: _labels,
+          onChanged: (value) => setState(() => _selected = value),
+        ),
       ShowcaseToggle(
         label: '可用',
         property: 'enabled',

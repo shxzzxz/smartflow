@@ -263,12 +263,11 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
           child: Column(
             children: [
               for (var index = 0; index < counterparties.length; index++) ...[
-                CheckboxListTile(
+                SfCheckbox.tile(
                   value: _selectedIds.contains(counterparties[index].id),
                   onChanged: _batchProcessing
                       ? null
                       : (_) => _toggle(counterparties[index].id),
-                  controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.space16,
                   ),

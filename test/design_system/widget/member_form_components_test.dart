@@ -18,8 +18,8 @@ void main() {
               label: '关系',
               value: selected,
               options: const [
-                AppChoiceChipOption(value: _Choice.first, label: '本人'),
-                AppChoiceChipOption(value: _Choice.second, label: '配偶'),
+                SfChipOption(value: _Choice.first, label: '本人'),
+                SfChipOption(value: _Choice.second, label: '配偶'),
               ],
               onChanged: (value) => setState(() => selected = value),
             ),
@@ -39,7 +39,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _choiceForm(
-        options: const [AppChoiceChipOption(value: _Choice.first, label: '本人')],
+        options: const [SfChipOption(value: _Choice.first, label: '本人')],
       ),
     );
     final oneRowHeight = tester.getSize(find.byType(AppPlainFormRow)).height;
@@ -48,12 +48,12 @@ void main() {
     await tester.pumpWidget(
       _choiceForm(
         options: const [
-          AppChoiceChipOption(value: _Choice.first, label: '一次性'),
-          AppChoiceChipOption(value: _Choice.second, label: '月缴'),
-          AppChoiceChipOption(value: _Choice.third, label: '季缴'),
-          AppChoiceChipOption(value: _Choice.fourth, label: '半年缴'),
-          AppChoiceChipOption(value: _Choice.fifth, label: '年缴'),
-          AppChoiceChipOption(value: _Choice.sixth, label: '其他'),
+          SfChipOption(value: _Choice.first, label: '一次性'),
+          SfChipOption(value: _Choice.second, label: '月缴'),
+          SfChipOption(value: _Choice.third, label: '季缴'),
+          SfChipOption(value: _Choice.fourth, label: '半年缴'),
+          SfChipOption(value: _Choice.fifth, label: '年缴'),
+          SfChipOption(value: _Choice.sixth, label: '其他'),
         ],
       ),
     );
@@ -156,7 +156,7 @@ void main() {
   });
 }
 
-Widget _choiceForm({required List<AppChoiceChipOption<_Choice>> options}) {
+Widget _choiceForm({required List<SfChipOption<_Choice>> options}) {
   return MaterialApp(
     theme: AppTheme.light(),
     home: Scaffold(
@@ -167,7 +167,7 @@ Widget _choiceForm({required List<AppChoiceChipOption<_Choice>> options}) {
             label: '选项',
             value: _Choice.first,
             options: options,
-            size: AppChoiceChipSize.compact,
+            size: SfChipSize.small,
             reservedRows: 2,
           ),
         ),

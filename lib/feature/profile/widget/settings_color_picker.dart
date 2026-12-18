@@ -179,11 +179,15 @@ class _SettingsColorPickerState extends State<_SettingsColorPicker> {
                       Text(channel.$1, style: textStyles.settingsTitle),
                       const SizedBox(width: AppSpacing.space8),
                       Expanded(
-                        child: Slider(
+                        child: SfSlider(
                           value: ((_color >> channel.$2) & 0xFF).toDouble(),
                           max: 255,
                           divisions: 255,
-                          label: '${(_color >> channel.$2) & 0xFF}',
+                          semanticLabel: channel.$1,
+                          style: const SfSliderStyle(
+                            variant: SfSliderVariant.slim,
+                          ),
+                          showValueIndicator: true,
                           onChanged: (value) =>
                               _changeChannel(channel.$2, value),
                         ),

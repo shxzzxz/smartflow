@@ -78,7 +78,7 @@ class NavigationAppearancePage extends ConsumerWidget {
               children: [
                 Text('导航栏样式', style: context.appTextStyles.settingsTitle),
                 const SizedBox(height: AppSpacing.space12),
-                AppChoiceChipGroup<BottomNavigationStyle>(
+                SfChipGroup<BottomNavigationStyle>.single(
                   options: bottomNavigationStyleOptions,
                   selected: state.style,
                   onChanged: state.submitting ? null : notifier.setStyle,

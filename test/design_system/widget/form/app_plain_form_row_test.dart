@@ -203,7 +203,7 @@ void main() {
     );
     expect(tester.getSize(find.byKey(const Key('plain-switch'))).height, 48);
     expect(find.text('参与统计'), findsOneWidget);
-    expect(find.byType(Switch), findsNWidgets(2));
+    expect(find.byType(SfSwitch), findsNWidgets(2));
   });
 
   testWidgets('disabled switch row does not invoke change callback', (
@@ -223,7 +223,7 @@ void main() {
       ),
     );
 
-    expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+    expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).onChanged, isNull);
     await tester.tap(find.text('参与统计'));
     expect(changes, 0);
   });
@@ -261,10 +261,10 @@ void main() {
     await tester.pump();
 
     expect(value, false);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, false);
+    expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).value, false);
   });
 
-  group('AppSwitch', () {
+  group('SfSwitch', () {
     testWidgets('keeps a 48dp tap target and reports changes', (tester) async {
       var value = false;
       await tester.pumpWidget(
@@ -272,7 +272,7 @@ void main() {
           theme: AppTheme.light(),
           home: Scaffold(
             body: Center(
-              child: AppSwitch(
+              child: SfSwitch(
                 value: value,
                 onChanged: (nextValue) => value = nextValue,
               ),
@@ -281,11 +281,11 @@ void main() {
         ),
       );
 
-      final size = tester.getSize(find.byType(AppSwitch));
+      final size = tester.getSize(find.byType(SfSwitch));
       expect(size.width, greaterThanOrEqualTo(48));
       expect(size.height, greaterThanOrEqualTo(48));
 
-      await tester.tap(find.byType(AppSwitch));
+      await tester.tap(find.byType(SfSwitch));
       expect(value, isTrue);
     });
   });

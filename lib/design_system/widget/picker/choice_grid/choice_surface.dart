@@ -4,7 +4,7 @@ import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/util/app_motion_builder.dart';
 
-/// 胶囊和网格共用一个可操作的语义节点，图标和截断文字由完整标签代替。
+/// 网格项使用一个可操作的语义节点，图标和截断文字由完整标签代替。
 class ChoiceSurface extends StatelessWidget {
   const ChoiceSurface({
     required this.label,

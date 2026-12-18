@@ -97,7 +97,7 @@ void main() {
 
     await tester.tap(find.text('打开'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(Checkbox).first);
+    await tester.tap(find.byType(SfCheckbox).first);
     await tester.pump();
     await tester.tap(find.text('确定'));
     await tester.pumpAndSettle();
@@ -179,7 +179,7 @@ void main() {
 
       await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(Checkbox).first);
+      await tester.tap(find.byType(SfCheckbox).first);
       await tester.tap(find.text('确定'));
       await tester.pumpAndSettle();
 

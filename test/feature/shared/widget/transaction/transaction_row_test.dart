@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/core/money/currency.dart';
 import '../../../../helper/booking_context_fixtures.dart';
 import 'package:flutter/material.dart';
@@ -140,7 +141,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byType(Checkbox), findsOneWidget);
+      expect(find.byType(SfCheckbox), findsOneWidget);
       expect(find.byIcon(RemixIcons.layout_grid_line), findsNothing);
     });
   }
@@ -346,7 +347,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(Checkbox), findsOneWidget);
+    expect(find.byType(SfCheckbox), findsOneWidget);
     expect(find.byType(CategoryAvatar), findsNothing);
   });
 
@@ -366,7 +367,10 @@ void main() {
       ),
     );
 
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).onChanged, isNull);
+    expect(
+      tester.widget<SfCheckbox>(find.byType(SfCheckbox)).onChanged,
+      isNull,
+    );
   });
 
   testWidgets(

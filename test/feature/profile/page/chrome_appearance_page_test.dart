@@ -100,11 +100,11 @@ void main() {
       );
       expect(find.byType(NavigationAppearancePage), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.byType(Slider).first,
+        find.byType(SfSlider).first,
         150,
         scrollable: pageScroll(false),
       );
-      await tester.drag(find.byType(Slider).first, const Offset(500, 0));
+      await tester.drag(find.byType(SfSlider).first, const Offset(500, 0));
       await tester.pumpAndSettle();
       expect(store.writes, 0);
       await tester.scrollUntilVisible(
@@ -192,7 +192,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.settings.appearance.headerStyle, AppHeaderStyle.classic);
       expect(find.byType(BackdropFilter), findsNothing);
-      expect(find.byType(Slider), findsNothing);
+      expect(find.byType(SfSlider), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

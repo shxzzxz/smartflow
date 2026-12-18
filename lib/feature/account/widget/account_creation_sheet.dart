@@ -34,15 +34,15 @@ class _AccountCreationSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppGroupedChoiceGrid<AccountCreationPreset>(
+            SfChoiceGrid<AccountCreationPreset>(
               groups: [
                 for (final group in accountCreationGroups)
-                  AppChoiceGridGroup(
+                  SfChoiceGridGroup(
                     id: group.id,
                     label: group.label,
                     items: [
                       for (final preset in group.presets)
-                        AppChoiceGridItem(
+                        SfChoiceGridItem(
                           id: preset.id,
                           value: preset,
                           label: preset.label,

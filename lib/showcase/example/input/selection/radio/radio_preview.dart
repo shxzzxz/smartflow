@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-
-import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/showcase/framework/showcase_preview.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 class RadioPreview extends StatefulWidget {
   const RadioPreview({super.key});
@@ -10,33 +8,29 @@ class RadioPreview extends StatefulWidget {
 }
 
 class _RadioPreviewState extends State<RadioPreview> {
-  var _selected = 0;
-
+  String? _selected = '按月';
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSpacing.space16,
-    children: [
-      RadioGroup<int>(
-        groupValue: _selected,
-        onChanged: (value) => setState(() => _selected = value ?? 0),
-        child: const Wrap(
-          children: [Radio<int>(value: 0), Radio<int>(value: 1)],
-        ),
-      ),
-      ShowcaseState(
-        label: '禁用',
-        child: RadioGroup<int>(
-          groupValue: 0,
-          onChanged: (_) {},
-          child: const Wrap(
-            children: [
-              Radio<int>(value: 0, enabled: false),
-              Radio<int>(value: 1, enabled: false),
-            ],
+  Widget build(BuildContext context) => RadioGroup<String>(
+    groupValue: _selected,
+    onChanged: (value) => setState(() => _selected = value),
+    child: Column(
+      children: [
+        for (final item in ['按月', '按季', '按年'])
+          MergeSemantics(
+            child: ListTile(
+              title: Text(item),
+              enabled: item != '按季',
+              onTap: item == '按季'
+                  ? null
+                  : () => setState(() => _selected = item),
+              trailing: SfRadio(
+                value: item,
+                enabled: item != '按季',
+                style: const SfRadioStyle(variant: SfRadioVariant.checkmark),
+              ),
+            ),
           ),
-        ),
-      ),
-    ],
+      ],
+    ),
   );
 }

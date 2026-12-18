@@ -8,13 +8,13 @@ import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/util/app_disabled_opacity.dart';
 import 'package:smartflow/design_system/widget/list/section_header/app_section_header.dart';
-import 'package:smartflow/design_system/widget/selection/choice_surface/choice_surface.dart';
+import 'package:smartflow/design_system/widget/picker/choice_grid/choice_surface.dart';
 
-typedef AppChoiceIconBuilder =
+typedef SfChoiceIconBuilder =
     Widget Function(BuildContext context, double size);
 
-class AppChoiceGridGroup<T> {
-  const AppChoiceGridGroup({
+class SfChoiceGridGroup<T> {
+  const SfChoiceGridGroup({
     required this.id,
     required this.label,
     required this.items,
@@ -22,11 +22,11 @@ class AppChoiceGridGroup<T> {
 
   final String id;
   final String label;
-  final List<AppChoiceGridItem<T>> items;
+  final List<SfChoiceGridItem<T>> items;
 }
 
-class AppChoiceGridItem<T> {
-  const AppChoiceGridItem({
+class SfChoiceGridItem<T> {
+  const SfChoiceGridItem({
     required this.id,
     required this.value,
     required this.label,
@@ -36,11 +36,11 @@ class AppChoiceGridItem<T> {
   final String id;
   final T value;
   final String label;
-  final AppChoiceIconBuilder iconBuilder;
+  final SfChoiceIconBuilder iconBuilder;
 }
 
-class AppGroupedChoiceGrid<T> extends StatelessWidget {
-  const AppGroupedChoiceGrid({
+class SfChoiceGrid<T> extends StatelessWidget {
+  const SfChoiceGrid({
     required this.groups,
     required this.onSelected,
     super.key,
@@ -49,8 +49,8 @@ class AppGroupedChoiceGrid<T> extends StatelessWidget {
     this.iconSize = AppSpacing.space20,
   });
 
-  final List<AppChoiceGridGroup<T>> groups;
-  final ValueChanged<AppChoiceGridItem<T>>? onSelected;
+  final List<SfChoiceGridGroup<T>> groups;
+  final ValueChanged<SfChoiceGridItem<T>>? onSelected;
   final String? selectedId;
   final double minItemWidth;
   final double iconSize;
@@ -74,7 +74,7 @@ class AppGroupedChoiceGrid<T> extends StatelessWidget {
             title: visibleGroups[index].label,
           ),
           const SizedBox(height: AppSpacing.space8),
-          _AppChoiceGroupGrid<T>(
+          _ChoiceGroupGrid<T>(
             group: visibleGroups[index],
             selectedId: selectedId,
             onSelected: onSelected,
@@ -90,8 +90,8 @@ class AppGroupedChoiceGrid<T> extends StatelessWidget {
   }
 }
 
-class _AppChoiceGroupGrid<T> extends StatelessWidget {
-  const _AppChoiceGroupGrid({
+class _ChoiceGroupGrid<T> extends StatelessWidget {
+  const _ChoiceGroupGrid({
     required this.group,
     required this.selectedId,
     required this.onSelected,
@@ -99,9 +99,9 @@ class _AppChoiceGroupGrid<T> extends StatelessWidget {
     required this.iconSize,
   });
 
-  final AppChoiceGridGroup<T> group;
+  final SfChoiceGridGroup<T> group;
   final String? selectedId;
-  final ValueChanged<AppChoiceGridItem<T>>? onSelected;
+  final ValueChanged<SfChoiceGridItem<T>>? onSelected;
   final double minItemWidth;
   final double iconSize;
 
@@ -153,7 +153,7 @@ class _AppChoiceGroupGrid<T> extends StatelessWidget {
     );
   }
 
-  Widget _buildItem(BuildContext context, AppChoiceGridItem<T> item) {
+  Widget _buildItem(BuildContext context, SfChoiceGridItem<T> item) {
     final colors = Theme.of(context).colorScheme;
     final selected = item.id == selectedId;
     final foreground = selected ? colors.primary : colors.onSurface;

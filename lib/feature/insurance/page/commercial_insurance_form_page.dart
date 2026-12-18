@@ -223,10 +223,10 @@ class _CommercialInsuranceFormContentState
                 label: '险种大类',
                 value: state.category,
                 requiredIndicator: true,
-                layout: AppChoiceChipLayout.wrap,
+                layout: SfChipLayout.wrap,
                 options: [
                   for (final category in CommercialInsuranceCategory.values)
-                    AppChoiceChipOption(value: category, label: category.label),
+                    SfChipOption(value: category, label: category.label),
                 ],
                 onChanged: notifier.setCategory,
               ),

@@ -7,8 +7,8 @@ import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/design_system/design_system.dart';
 
 const _options = [
-  AppChoiceChipOption(value: 0, label: '按月'),
-  AppChoiceChipOption(value: 1, label: '按年'),
+  SfChipOption(value: 0, label: '按月'),
+  SfChipOption(value: 1, label: '按年'),
 ];
 
 void main() {
@@ -30,7 +30,7 @@ void main() {
                         enabled: enabled,
                         onChanged: onChanged,
                       )
-                    : AppChoiceChipGroup<int>(
+                    : SfChipGroup<int>.single(
                         options: _options,
                         selected: 1,
                         enabled: enabled,
@@ -124,7 +124,7 @@ void main() {
     'nullable filter wraps and switches to equal widths with large text',
     (tester) async {
       final changes = <int?>[];
-      Future<void> pump(AppChoiceChipLayout layout, int? selected) =>
+      Future<void> pump(SfChipLayout layout, int? selected) =>
           tester.pumpWidget(
             MaterialApp(
               theme: AppTheme.dark(),
@@ -133,9 +133,9 @@ void main() {
                   data: const MediaQueryData(textScaler: TextScaler.linear(2)),
                   child: SizedBox(
                     width: 180,
-                    child: AppChoiceChipGroup<int?>(
+                    child: SfChipGroup<int?>.single(
                       options: const [
-                        AppChoiceChipOption(value: null, label: '全部'),
+                        SfChipOption(value: null, label: '全部'),
                         ..._options,
                       ],
                       layout: layout,
@@ -147,7 +147,7 @@ void main() {
               ),
             ),
           );
-      await pump(AppChoiceChipLayout.wrap, 1);
+      await pump(SfChipLayout.wrap, 1);
       expect(
         tester.getTopLeft(find.text('按年')).dy,
         greaterThan(tester.getTopLeft(find.text('全部')).dy),
@@ -159,13 +159,13 @@ void main() {
       );
       await tester.tap(find.text('全部'));
       expect(changes, [null]);
-      await pump(AppChoiceChipLayout.equalWidth, changes.single);
+      await pump(SfChipLayout.equalWidth, changes.single);
       expect(
         tester.getSemantics(find.bySemanticsLabel('全部')),
         isSemantics(isSelected: true),
       );
       final cells = find.descendant(
-        of: find.byType(AppChoiceChipGroup<int?>),
+        of: find.byType(SfChipGroup<int?>),
         matching: find.byType(InkWell),
       );
       expect(tester.getSize(cells.first), tester.getSize(cells.last));
@@ -186,7 +186,7 @@ void main() {
         home: Scaffold(
           body: MediaQuery(
             data: MediaQueryData(disableAnimations: reduce),
-            child: AppChoiceChipGroup<int>(
+            child: SfChipGroup<int>.single(
               options: _options,
               selected: selected,
               onChanged: (_) {},

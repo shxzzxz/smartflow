@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -122,9 +123,9 @@ void main() {
     await tester.tap(find.text('账户'));
     await tester.pumpAndSettle();
     expect(
-      tester.widgetList<CheckboxListTile>(find.byType(CheckboxListTile)),
+      tester.widgetList<SfCheckbox>(find.byType(SfCheckbox)),
       everyElement(
-        isA<CheckboxListTile>().having((tile) => tile.value, 'value', isFalse),
+        isA<SfCheckbox>().having((tile) => tile.value, 'value', isFalse),
       ),
     );
     await tester.tap(find.text('现金'));
@@ -155,16 +156,20 @@ void main() {
     await tester.tap(find.text('分类'));
     await tester.pumpAndSettle();
     expect(
-      tester.widgetList<Checkbox>(find.byType(Checkbox)),
+      tester.widgetList<SfCheckbox>(find.byType(SfCheckbox)),
       everyElement(
-        isA<Checkbox>().having((checkbox) => checkbox.value, 'value', isFalse),
+        isA<SfCheckbox>().having(
+          (checkbox) => checkbox.value,
+          'value',
+          isFalse,
+        ),
       ),
     );
     await tester.tap(find.text('支出'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('餐饮'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(Checkbox).last);
+    await tester.tap(find.byType(SfCheckbox).last);
     await tester.tap(find.text('确定'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('应用'));
@@ -201,15 +206,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('餐饮'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Checkbox>(find.byType(Checkbox).last).value, isTrue);
-    await tester.tap(find.byType(Checkbox).last);
+    expect(
+      tester.widget<SfCheckbox>(find.byType(SfCheckbox).last).value,
+      isTrue,
+    );
+    await tester.tap(find.byType(SfCheckbox).last);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('账户'));
     await tester.pumpAndSettle();
     final accountTiles = tester
-        .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
+        .widgetList<SfCheckbox>(find.byType(SfCheckbox))
         .toList();
     expect(accountTiles.first.value, isTrue);
     expect(accountTiles.last.value, isFalse);

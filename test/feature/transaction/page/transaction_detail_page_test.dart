@@ -807,9 +807,9 @@ void main() {
         final menuItem = find.widgetWithText(MenuItemButton, '不计入收支');
         final menuSwitch = find.descendant(
           of: menuItem,
-          matching: find.byType(Switch),
+          matching: find.byType(SfSwitch),
         );
-        expect(tester.widget<Switch>(menuSwitch).value, isFalse);
+        expect(tester.widget<SfSwitch>(menuSwitch).value, isFalse);
 
         await tester.tap(menuItem);
         await tester.pumpAndSettle();
@@ -819,7 +819,7 @@ void main() {
         expect(command.isExcludedFromStats, isTrue);
         expect(command.isExcludedFromBudget, isNull);
         expect(tester.widget<MenuItemButton>(menuItem).enabled, isFalse);
-        expect(tester.widget<Switch>(menuSwitch).onChanged, isNull);
+        expect(tester.widget<SfSwitch>(menuSwitch).onChanged, isNull);
         expect(
           tester
               .widget<AppPlainSwitchRow>(find.byType(AppPlainSwitchRow))
@@ -829,7 +829,7 @@ void main() {
 
         save.complete();
         await tester.pumpAndSettle();
-        expect(tester.widget<Switch>(menuSwitch).value, !fails);
+        expect(tester.widget<SfSwitch>(menuSwitch).value, !fails);
         expect(tester.widget<MenuItemButton>(menuItem).enabled, isTrue);
         expect(find.text('不计入收支'), findsOneWidget);
         expect(find.byType(AlertDialog), findsNothing);
@@ -904,10 +904,10 @@ void main() {
         isFalse,
       );
       expect(find.text('跟随所属交易组设置'), findsNothing);
-      expect(tester.widgetList<Switch>(find.byType(Switch)), hasLength(2));
+      expect(tester.widgetList<SfSwitch>(find.byType(SfSwitch)), hasLength(2));
       expect(
         tester
-            .widgetList<Switch>(find.byType(Switch))
+            .widgetList<SfSwitch>(find.byType(SfSwitch))
             .every((widget) => widget.value && widget.onChanged == null),
         isTrue,
       );
@@ -1072,7 +1072,7 @@ void main() {
     final formPage = find.byType(AdvanceFormPage);
     final formSwitch = find.descendant(
       of: formPage,
-      matching: find.byType(Switch),
+      matching: find.byType(SfSwitch),
     );
     final dateText = find.descendant(
       of: formPage,
@@ -1101,7 +1101,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, '确定'));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<Switch>(formSwitch).value, isFalse);
+    expect(tester.widget<SfSwitch>(formSwitch).value, isFalse);
     expect(tester.widget<Text>(dateText).data, isNot(initialDateText));
 
     tester
@@ -1111,7 +1111,7 @@ void main() {
         .reset();
     await tester.pump();
 
-    expect(tester.widget<Switch>(formSwitch).value, isTrue);
+    expect(tester.widget<SfSwitch>(formSwitch).value, isTrue);
     expect(tester.widget<Text>(dateText).data, initialDateText);
   });
 }

@@ -161,27 +161,27 @@ void main() {
       await pump(tester, mode: ThemeMode.dark);
       await open(tester, 'choiceChips');
       final preview = find.byKey(const ValueKey('playground-chips'));
-      AppChoiceChipGroup<int> chips() => tester.widget(preview);
+      SfChipGroup<int> chips() => tester.widget(preview);
       await tapVisible(tester, find.text('多色光晕'));
       expect(chips().selected, 2);
-      await choose<AppChoiceChipLayout>(
+      await choose<SfChipLayout>(
         tester,
         'playground-chip-layout',
         'equalWidth',
       );
-      expect(chips().layout, AppChoiceChipLayout.equalWidth);
+      expect(chips().layout, SfChipLayout.equalWidth);
       await tapVisible(tester, find.text('可用'));
       expect(chips().enabled, isFalse);
       await tapVisible(tester, find.text('医疗险'));
-      final filter = find.byType(AppChoiceChipGroup<int?>);
-      expect(tester.widget<AppChoiceChipGroup<int?>>(filter).selected, 0);
+      final filter = find.byType(SfChipGroup<int?>);
+      expect(tester.widget<SfChipGroup<int?>>(filter).selected, 0);
       expect(find.text('恢复默认'), findsNothing);
       await tester.tap(find.byTooltip('恢复默认'));
       await tester.pumpAndSettle();
-      expect(chips().layout, AppChoiceChipLayout.wrap);
+      expect(chips().layout, SfChipLayout.wrap);
       expect(chips().enabled, isTrue);
       expect(chips().selected, 0);
-      expect(tester.widget<AppChoiceChipGroup<int?>>(filter).selected, isNull);
+      expect(tester.widget<SfChipGroup<int?>>(filter).selected, isNull);
     },
   );
 
@@ -235,7 +235,10 @@ void main() {
     await pump(tester);
     await open(tester, 'transactionRows');
     final row = find.byKey(const ValueKey('playground-transaction-row'));
-    final checkbox = find.descendant(of: row, matching: find.byType(Checkbox));
+    final checkbox = find.descendant(
+      of: row,
+      matching: find.byType(SfCheckbox),
+    );
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.text('查看详情 · 餐饮'), findsOneWidget);
@@ -244,7 +247,7 @@ void main() {
     expect(find.text('快捷编辑 · 餐饮'), findsOneWidget);
     await tapVisible(tester, find.text('批量选择'));
     await tapVisible(tester, row);
-    expect(tester.widget<Checkbox>(checkbox).value, isTrue);
+    expect(tester.widget<SfCheckbox>(checkbox).value, isTrue);
     await tapVisible(tester, checkbox);
     expect(tester.widget<TransactionRow>(row).presentation.selected, isFalse);
     await choose(tester, 'transaction-sample', '大额支出');
@@ -255,7 +258,7 @@ void main() {
     final fixed = find.byKey(const ValueKey('showcase-fixed-transactionRows'));
     await tapVisible(
       tester,
-      find.descendant(of: fixed, matching: find.byType(Checkbox)).first,
+      find.descendant(of: fixed, matching: find.byType(SfCheckbox)).first,
     );
     expect(find.text('批量选择 · 已选 0 笔'), findsOneWidget);
     await tester.tap(find.byTooltip('恢复默认'));
@@ -456,7 +459,7 @@ void main() {
       expect(find.text('预览背景'), findsOneWidget);
       expect(find.text('模糊强度'), findsNothing);
       expect(find.text('style.material'), findsNothing);
-      expect(find.byType(Slider), findsNothing);
+      expect(find.byType(SfSlider), findsNothing);
       expect(
         find.descendant(of: button, matching: find.byType(BackdropFilter)),
         findsOneWidget,
@@ -687,6 +690,13 @@ void main() {
       );
       for (final id in [
         'motion',
+        'switch',
+        'checkbox',
+        'radio',
+        'slider',
+        'chip',
+        'choiceChips',
+        'groupedChoiceGrid',
         'surface',
         'frostedSurface',
         'sectionCard',
@@ -717,7 +727,7 @@ void main() {
             await tester.pump();
             await tester.tap(tab);
             await tester.pump(const Duration(milliseconds: 400));
-            expect(find.byType(Slider), findsNothing, reason: id);
+            expect(find.byType(SfSlider), findsNothing, reason: id);
           }
           expect(
             find.widgetWithText(

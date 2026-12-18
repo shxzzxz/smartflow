@@ -165,7 +165,7 @@ void main() {
       expect(texts.every((text) => text.maxLines == 1), isTrue);
       expect(texts.first.data, accounts.first.keywords.join('、'));
       expect(texts.last.data, '日常付款 · 全部来源');
-      expect(find.byType(AppSwitch), findsNothing);
+      expect(find.byType(SfSwitch), findsNothing);
       expect(find.textContaining('优先级'), findsNothing);
       expect(find.textContaining('按列表从上到下识别'), findsNothing);
       await more(tester, 'account-a');

@@ -1,10 +1,20 @@
 import 'package:smartflow/showcase/catalog/showcase_example.dart';
 
+import 'dropdown/dropdown_preview.dart';
 import 'menu_playground.dart';
 import 'popup_menu/popup_menu_preview.dart';
 import 'select_menu/select_menu_preview.dart';
 
 final menusExamples = <ShowcaseExample>[
+  ShowcaseExample(
+    id: 'dropdown',
+    category: '菜单',
+    title: '下拉选择',
+    componentNames: 'AppDropdown / AppSelectOption',
+    keywords: ['下拉', '筛选', '选择粒度'],
+    description: '打开下拉菜单切换当前值。',
+    previewBuilder: (_) => const DropdownPreview(),
+  ),
   ShowcaseExample(
     id: 'popupMenu',
     category: '菜单',

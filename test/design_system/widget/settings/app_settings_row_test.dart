@@ -36,10 +36,10 @@ void main() {
           tester.getSemantics(find.text('显示余额')),
           isSemantics(isToggled: true, hasTapAction: true),
         );
-        await tester.tap(find.byType(Switch));
+        await tester.tap(find.byType(SfSwitch));
         await pump(true, null);
         await tester.tap(find.text('显示余额'), warnIfMissed: false);
-        await tester.tap(find.byType(Switch), warnIfMissed: false);
+        await tester.tap(find.byType(SfSwitch), warnIfMissed: false);
         expect(changes, [true, false]);
         expect(
           tester.getSemantics(find.text('显示余额')),

@@ -62,15 +62,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(changes, [true]);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).value, isTrue);
     expect(
       tester.getSemantics(find.text('显示图例')),
       isSemantics(isToggled: true),
     );
-    await tester.tapAt(tester.getCenter(find.byType(Switch)));
+    await tester.tapAt(tester.getCenter(find.byType(SfSwitch)));
     await tester.pumpAndSettle();
     expect(changes, [true, false]);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).value, isFalse);
     expect(find.text('显示图例'), findsOneWidget);
   });
 
@@ -111,11 +111,11 @@ void main() {
       await tester.tap(find.text('显示图例'));
       await tester.pumpAndSettle();
       expect(changes, [true]);
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).value, isTrue);
 
       rebuild(() {});
       await tester.pumpAndSettle();
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).value, isFalse);
 
       rebuild(() => enabled = false);
       await tester.pumpAndSettle();
@@ -123,11 +123,11 @@ void main() {
         tester.widget<MenuItemButton>(find.byType(MenuItemButton)).enabled,
         isFalse,
       );
-      expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+      expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).onChanged, isNull);
       await tester.tap(find.text('显示图例'));
       await tester.pumpAndSettle();
       expect(changes, [true]);
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).value, isFalse);
       expect(find.text('显示图例'), findsOneWidget);
     },
   );

@@ -25,7 +25,6 @@ class _TransactionMetadataActionRow extends StatelessWidget {
         ? _QuickActionChip(
             key: const ValueKey('transaction-counterparty-action'),
             label: '对手方',
-            selected: false,
             onTap: onSelectCounterparty,
           )
         : InkWell(
@@ -38,7 +37,7 @@ class _TransactionMetadataActionRow extends StatelessWidget {
             ),
           );
     final tags = tagNames.isEmpty
-        ? _QuickActionChip(label: '标签', selected: false, onTap: onSelectTags)
+        ? _QuickActionChip(label: '标签', onTap: onSelectTags)
         : InkWell(
             onTap: onSelectTags,
             borderRadius: BorderRadius.circular(AppRadius.radiusMd),
@@ -69,12 +68,12 @@ class _TransactionMetadataActionRow extends StatelessWidget {
         ),
         if (showEntryMode) ...[
           const SizedBox(width: AppSpacing.space8),
-          _QuickActionChip(
+          _QuickActionChip.toggle(
             key: const ValueKey('toggle-transaction-entry-mode'),
             icon: RemixIcons.list_check_3,
             label: '分项',
             selected: allocated,
-            onTap: onToggleMode,
+            onChanged: (_) => onToggleMode(),
           ),
         ],
       ],

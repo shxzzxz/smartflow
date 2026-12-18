@@ -181,7 +181,7 @@ void main() {
       );
 
       await tester.longPress(find.byType(TransactionRow));
-      await tester.tap(find.byType(Checkbox));
+      await tester.tap(find.byType(SfCheckbox));
 
       expect(longPressedId, 'tx-0');
       expect(changedId, 'tx-0');

@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/widget/selection/checkbox/sf_checkbox.dart';
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
@@ -252,9 +253,8 @@ class _AppCascadeMultiSelectSheetState<T>
               height: AppSpacing.space24,
               child: active ? ColoredBox(color: colors.primary) : null,
             ),
-            Checkbox(
+            SfCheckbox(
               value: _selectionValue(node),
-              tristate: true,
               onChanged: values.isEmpty ? null : (_) => _toggleNode(node),
             ),
             Expanded(

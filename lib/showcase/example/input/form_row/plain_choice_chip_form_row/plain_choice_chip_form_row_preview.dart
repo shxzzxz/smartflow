@@ -21,9 +21,9 @@ class _PlainChoiceChipFormRowPreviewState
         label: '对齐方式',
         value: _alignment,
         options: const [
-          AppChoiceChipOption(value: 0, label: '左对齐'),
-          AppChoiceChipOption(value: 1, label: '居中'),
-          AppChoiceChipOption(value: 2, label: '右对齐'),
+          SfChipOption(value: 0, label: '左对齐'),
+          SfChipOption(value: 1, label: '居中'),
+          SfChipOption(value: 2, label: '右对齐'),
         ],
         onChanged: (value) => setState(() => _alignment = value),
       ),
@@ -32,8 +32,8 @@ class _PlainChoiceChipFormRowPreviewState
         reservedRows: 1,
         value: 1,
         options: [
-          AppChoiceChipOption(value: 0, label: '按月'),
-          AppChoiceChipOption(value: 1, label: '按年'),
+          SfChipOption(value: 0, label: '按月'),
+          SfChipOption(value: 1, label: '按年'),
         ],
       ),
     ],

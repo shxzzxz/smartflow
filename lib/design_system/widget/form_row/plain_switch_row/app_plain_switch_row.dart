@@ -4,7 +4,7 @@ import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/form.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/form/controlled_form_field/app_controlled_form_field.dart';
-import 'package:smartflow/design_system/widget/selection/switch/app_switch.dart';
+import 'package:smartflow/design_system/widget/selection/switch/sf_switch.dart';
 
 class AppPlainSwitchRow extends StatelessWidget {
   const AppPlainSwitchRow({
@@ -44,15 +44,17 @@ class AppPlainSwitchRow extends StatelessWidget {
           );
         }
 
-        return MergeSemantics(
-          child: ConstrainedBox(
+        return SwitchRowInteraction(
+          value: fieldValue ?? value,
+          onChanged: interactive ? fieldChanged : null,
+          builder: (control, states, onTap) => ConstrainedBox(
             constraints: const BoxConstraints(
               minHeight: AppFormTokens.rowMinHeight,
             ),
             child: InkWell(
-              onTap: interactive
-                  ? () => fieldChanged(!(fieldValue ?? value))
-                  : null,
+              onTap: onTap,
+              statesController: states,
+              enableFeedback: false,
               child: Row(
                 children: [
                   Expanded(
@@ -71,10 +73,7 @@ class AppPlainSwitchRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  AppSwitch(
-                    value: fieldValue ?? value,
-                    onChanged: interactive ? fieldChanged : null,
-                  ),
+                  control,
                 ],
               ),
             ),

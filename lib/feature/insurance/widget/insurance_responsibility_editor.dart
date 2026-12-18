@@ -95,7 +95,7 @@ class _ResponsibilityEditorDialogState
               value: _kind,
               options: [
                 for (final kind in ResponsibilityKind.values)
-                  AppChoiceChipOption(value: kind, label: kind.label),
+                  SfChipOption(value: kind, label: kind.label),
               ],
               onChanged: (value) => setState(() {
                 _kind = value;
@@ -345,13 +345,12 @@ class _CommonNameSuggestions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.space8),
-      child: AppChoiceChipGroup<String>(
+      child: SfChipGroup<String>.single(
         options: [
-          for (final name in names)
-            AppChoiceChipOption(value: name, label: name),
+          for (final name in names) SfChipOption(value: name, label: name),
         ],
         selected: selected,
-        size: AppChoiceChipSize.compact,
+        style: SfChipStyle(size: SfChipSize.small),
         onChanged: onSelected,
       ),
     );

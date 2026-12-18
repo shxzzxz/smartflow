@@ -167,7 +167,7 @@ class _SocialInsuranceFormContentState
                 enabled: !locked,
                 options: [
                   for (final type in SocialInsuranceType.values)
-                    AppChoiceChipOption(value: type, label: type.label),
+                    SfChipOption(value: type, label: type.label),
                 ],
                 onChanged: notifier.setInsuranceType,
               ),
@@ -180,7 +180,7 @@ class _SocialInsuranceFormContentState
                 reservedRows: 1,
                 options: [
                   for (final type in SocialParticipantType.values)
-                    AppChoiceChipOption(value: type, label: type.label),
+                    SfChipOption(value: type, label: type.label),
                 ],
                 onChanged: notifier.setParticipantType,
               ),

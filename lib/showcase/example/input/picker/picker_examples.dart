@@ -1,5 +1,6 @@
 import 'package:smartflow/showcase/catalog/showcase_example.dart';
 
+import 'choice_grid/choice_grid_preview.dart';
 import 'cascade_multi_select/cascade_multi_select_preview.dart';
 import 'date_picker/date_picker_preview.dart';
 import 'date_picker_panel/date_picker_panel_preview.dart';
@@ -14,6 +15,16 @@ import 'tree_select/tree_select_preview.dart';
 import 'year_picker/year_picker_preview.dart';
 
 final pickersExamples = <ShowcaseExample>[
+  ShowcaseExample(
+    id: 'groupedChoiceGrid',
+    category: '选择器',
+    title: '分组选择网格',
+    componentNames: 'SfChoiceGrid / SfChoiceGridGroup / SfChoiceGridItem',
+    keywords: ['分组', '选择', '网格', '自适应', '紧凑'],
+    description: '按分组选择交易场景，列数跟随可用宽度和字号变化。',
+    previewBuilder: (_) => const GroupedChoiceGridPreview(),
+    playgroundBuilder: (_) => const GroupedChoiceGridPlayground(),
+  ),
   ShowcaseExample(
     id: 'cascadeMultiSelect',
     category: '选择器',

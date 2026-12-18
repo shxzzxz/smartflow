@@ -650,7 +650,7 @@ class _TransactionFormContentState
     }
   }
 
-  List<AppChoiceGridGroup<_TransactionSceneChoice>> _sceneGroups(
+  List<SfChoiceGridGroup<_TransactionSceneChoice>> _sceneGroups(
     TransactionFormState formState,
   ) {
     if (widget.editTransactionId == null) {
@@ -659,7 +659,7 @@ class _TransactionFormContentState
     if (formState.mode == TransactionFormMode.expense) {
       final editableScenes = _editableExpenseScenes(formState).toSet();
       return [
-        AppChoiceGridGroup(
+        SfChoiceGridGroup(
           id: 'expense',
           label: '支出',
           items: [
@@ -672,7 +672,7 @@ class _TransactionFormContentState
     return [
       for (final group in _allTransactionSceneGroups)
         if (group.items.any((item) => item.value.mode == formState.mode))
-          AppChoiceGridGroup(
+          SfChoiceGridGroup(
             id: group.id,
             label: group.label,
             items: [

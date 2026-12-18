@@ -23,8 +23,8 @@ class _GroupedChoiceGridPlaygroundState
 
   @override
   Widget build(BuildContext context) {
-    AppChoiceGridItem<String> item(String id, String label, IconData icon) {
-      return AppChoiceGridItem(
+    SfChoiceGridItem<String> item(String id, String label, IconData icon) {
+      return SfChoiceGridItem(
         id: id,
         value: id,
         label: label,
@@ -33,9 +33,9 @@ class _GroupedChoiceGridPlaygroundState
     }
 
     return ShowcasePlayground(
-      preview: AppGroupedChoiceGrid<String>(
+      preview: SfChoiceGrid<String>(
         groups: [
-          AppChoiceGridGroup(
+          SfChoiceGridGroup(
             id: 'expense',
             label: '支出',
             items: [
@@ -44,7 +44,7 @@ class _GroupedChoiceGridPlaygroundState
               item('expense-reimbursement', '报销', RemixIcons.file_list_3_line),
             ],
           ),
-          AppChoiceGridGroup(
+          SfChoiceGridGroup(
             id: 'income',
             label: '收入',
             items: [
@@ -95,22 +95,22 @@ class GroupedChoiceGridPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ShowcaseState(
     label: '禁用时保留当前选择',
-    child: AppGroupedChoiceGrid<int>(
+    child: SfChoiceGrid<int>(
       selectedId: 'credit',
       onSelected: null,
       groups: [
-        AppChoiceGridGroup(
+        SfChoiceGridGroup(
           id: 'account',
           label: '账户类型',
           items: [
-            AppChoiceGridItem(
+            SfChoiceGridItem(
               id: 'fund',
               value: 0,
               label: '资金账户',
               iconBuilder: (_, size) =>
                   Icon(RemixIcons.wallet_line, size: size),
             ),
-            AppChoiceGridItem(
+            SfChoiceGridItem(
               id: 'credit',
               value: 1,
               label: '消费分期账户',

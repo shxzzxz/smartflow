@@ -52,7 +52,7 @@ final formRowsExamples = <ShowcaseExample>[
     id: 'switchRow',
     category: '表单行',
     title: '开关行',
-    componentNames: 'AppSwitch / AppPlainSwitchRow',
+    componentNames: 'SfSwitch / AppPlainSwitchRow',
     keywords: ['开关', '开启', '关闭', '描述', '禁用'],
     description: '开关、开启、关闭的呈现与交互。',
     previewBuilder: (_) => const SwitchRowPreview(),

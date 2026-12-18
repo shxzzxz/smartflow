@@ -129,7 +129,7 @@ class _InsuredPersonFormContentState
                 requiredIndicator: true,
                 options: [
                   for (final relationship in MemberRelationship.values)
-                    AppChoiceChipOption(
+                    SfChipOption(
                       value: relationship,
                       label: relationship.label,
                     ),
@@ -149,11 +149,11 @@ class _InsuredPersonFormContentState
               AppPlainChoiceChipFormRow<MemberGender>(
                 label: '性别',
                 value: state.gender,
-                layout: AppChoiceChipLayout.equalWidth,
+                layout: SfChipLayout.equalWidth,
                 requiredIndicator: true,
                 options: [
                   for (final gender in MemberGender.values)
-                    AppChoiceChipOption(value: gender, label: gender.label),
+                    SfChipOption(value: gender, label: gender.label),
                 ],
                 onChanged: notifier.setGender,
               ),

@@ -201,17 +201,11 @@ class _BackgroundSettings extends StatelessWidget {
         children: [
           Text('背景风格', style: textStyles.settingsTitle),
           const SizedBox(height: AppSpacing.space12),
-          AppChoiceChipGroup<AppBackgroundStyle>(
+          SfChipGroup<AppBackgroundStyle>.single(
             options: const [
-              AppChoiceChipOption(value: AppBackgroundStyle.solid, label: '纯色'),
-              AppChoiceChipOption(
-                value: AppBackgroundStyle.singleGlow,
-                label: '单色光晕',
-              ),
-              AppChoiceChipOption(
-                value: AppBackgroundStyle.multiGlow,
-                label: '多色光晕',
-              ),
+              SfChipOption(value: AppBackgroundStyle.solid, label: '纯色'),
+              SfChipOption(value: AppBackgroundStyle.singleGlow, label: '单色光晕'),
+              SfChipOption(value: AppBackgroundStyle.multiGlow, label: '多色光晕'),
             ],
             selected: state.appearance.backgroundStyle,
             onChanged: state.submitting ? null : notifier.setBackgroundStyle,
@@ -268,11 +262,13 @@ class _GradientSlider extends StatelessWidget {
             Text('${(value * 100).round()}%', style: textStyles.listSupporting),
           ],
         ),
-        Slider(
+        SfSlider(
           value: value,
           min: minimum,
           divisions: ((1 - minimum) * 100).round(),
-          label: '${(value * 100).round()}%',
+          semanticLabel: label,
+          showValueIndicator: true,
+          valueFormatter: (v) => '${(v * 100).round()}%',
           onChanged: onChanged,
         ),
       ],

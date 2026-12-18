@@ -411,7 +411,7 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await searchAndOpen(tester, 'AppGroupedChoiceGrid');
+    await searchAndOpen(tester, 'SfChoiceGrid');
 
     expect(find.text('分组选择网格'), findsOneWidget);
     expect(
@@ -426,8 +426,8 @@ void main() {
     await tester.tap(find.text('AA'));
     await tester.pumpAndSettle();
 
-    final grid = tester.widget<AppGroupedChoiceGrid<String>>(
-      find.byType(AppGroupedChoiceGrid<String>),
+    final grid = tester.widget<SfChoiceGrid<String>>(
+      find.byType(SfChoiceGrid<String>),
     );
     expect(grid.selectedId, 'expense-aa');
   });

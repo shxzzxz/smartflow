@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -199,7 +200,7 @@ void main() {
 
     await tester.tap(find.byTooltip('更多'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).value, isFalse);
     expect(find.text('设置总预算'), findsOneWidget);
     expect(find.text('查看总预算交易'), findsOneWidget);
     expect(find.text('清空本月预算'), findsOneWidget);
@@ -220,7 +221,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).value, isTrue);
     expect(find.text('复制上月预算'), findsOneWidget);
     expect(find.text('已开启复制上月预算'), findsOneWidget);
     expect(budgetService.copyCommands, isEmpty);

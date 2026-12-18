@@ -100,8 +100,8 @@ void main() {
     );
     expect(store.writes, 0);
 
-    await tester.ensureVisible(find.byType(Slider).first);
-    await tester.drag(find.byType(Slider).first, const Offset(-400, 0));
+    await tester.ensureVisible(find.byType(SfSlider).first);
+    await tester.drag(find.byType(SfSlider).first, const Offset(-400, 0));
     await tester.pumpAndSettle();
     expect(find.text('0%'), findsOneWidget);
     expect(store.writes, 0);
@@ -162,7 +162,7 @@ void main() {
       final optionLeft = tester.getTopLeft(find.text('纯色')).dx;
       await tester.tap(find.text('纯色'));
       await tester.pumpAndSettle();
-      expect(find.byType(Slider), findsNothing);
+      expect(find.byType(SfSlider), findsNothing);
       expect(
         tester.getTopLeft(find.text('背景风格')).dx,
         closeTo(labelLeft, 0.01),
@@ -191,7 +191,7 @@ void main() {
 
       await tester.tap(find.text('单色光晕'));
       await tester.pumpAndSettle();
-      expect(find.byType(Slider), findsNWidgets(2));
+      expect(find.byType(SfSlider), findsNWidgets(2));
       expect(tester.getTopLeft(find.text('背景风格')).dx, closeTo(labelLeft, 0.01));
       final selected = Theme.of(pageContext).extension<AppAppearanceTheme>()!;
       expect(selected.backgroundStyle, AppPageBackgroundStyle.singleGlow);

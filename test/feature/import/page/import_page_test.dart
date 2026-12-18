@@ -550,7 +550,7 @@ void main() {
     expect(find.text('全不选'), findsOneWidget);
     expect(find.text('确认'), findsOneWidget);
     expect(find.text('清除'), findsNothing);
-    expect(find.byType(Checkbox), findsOneWidget);
+    expect(find.byType(SfCheckbox), findsOneWidget);
     expect(find.byType(DraggableScrollableSheet), findsNothing);
     await tester.tap(find.byTooltip('返回'));
     await tester.pumpAndSettle();
@@ -577,17 +577,17 @@ void main() {
     expect(find.text('有 1 条交易需要确认后才能导入。'), findsOneWidget);
     expect(find.text('警告'), findsOneWidget);
     expect(find.text('请确认这条交易的来源提示。'), findsOneWidget);
-    expect(find.byType(Checkbox), findsOneWidget);
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    expect(find.byType(SfCheckbox), findsOneWidget);
+    expect(tester.widget<SfCheckbox>(find.byType(SfCheckbox)).value, isFalse);
     expect(find.text('已选 0 笔'), findsOneWidget);
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(SfCheckbox));
     await tester.pumpAndSettle();
 
     expect(find.text('解析结果已准备，可查看全部交易预览。'), findsOneWidget);
     expect(find.text('有 1 条交易需要确认后才能导入。'), findsNothing);
     expect(find.text('已选 1 笔'), findsOneWidget);
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    expect(tester.widget<SfCheckbox>(find.byType(SfCheckbox)).value, isTrue);
 
     await tester.tap(find.text('确认'));
     await tester.pumpAndSettle();
@@ -611,28 +611,28 @@ void main() {
     await tester.tap(find.text('查看全部').last);
     await tester.pumpAndSettle();
 
-    expect(find.byType(Checkbox), findsOneWidget);
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    expect(find.byType(SfCheckbox), findsOneWidget);
+    expect(tester.widget<SfCheckbox>(find.byType(SfCheckbox)).value, isTrue);
     expect(find.text('全不选'), findsOneWidget);
     expect(find.text('已选 1 笔'), findsOneWidget);
     expect(find.text('排除交易'), findsNothing);
     expect(find.text('完成'), findsNothing);
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(SfCheckbox));
     await tester.pumpAndSettle();
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    expect(tester.widget<SfCheckbox>(find.byType(SfCheckbox)).value, isFalse);
     expect(find.text('已选 0 笔'), findsOneWidget);
     expect(find.text('全选'), findsOneWidget);
 
     await tester.tap(find.text('全选'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    expect(tester.widget<SfCheckbox>(find.byType(SfCheckbox)).value, isTrue);
     expect(find.text('已选 1 笔'), findsOneWidget);
     expect(find.text('全不选'), findsOneWidget);
 
     await tester.tap(find.text('全不选'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    expect(tester.widget<SfCheckbox>(find.byType(SfCheckbox)).value, isFalse);
     expect(find.text('已选 0 笔'), findsOneWidget);
   });
 
@@ -657,16 +657,16 @@ void main() {
 
     expect(find.text('精确重复'), findsOneWidget);
     expect(find.text('该来源交易已导入，原交易仍存在。'), findsOneWidget);
-    expect(find.byType(Checkbox), findsOneWidget);
-    final checkbox = tester.widget<Checkbox>(find.byType(Checkbox));
+    expect(find.byType(SfCheckbox), findsOneWidget);
+    final checkbox = tester.widget<SfCheckbox>(find.byType(SfCheckbox));
     expect(checkbox.value, isFalse);
     expect(checkbox.onChanged, isNotNull);
     expect(find.text('已选 0 笔'), findsOneWidget);
     expect(find.text('全选'), findsOneWidget);
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(SfCheckbox));
     await tester.pumpAndSettle();
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    expect(tester.widget<SfCheckbox>(find.byType(SfCheckbox)).value, isTrue);
     expect(find.text('已选 1 笔'), findsOneWidget);
   });
 
@@ -707,7 +707,7 @@ void main() {
     expect(find.text('无法解析 1 · 已跳过 1'), findsOneWidget);
     expect(find.text('阻断'), findsOneWidget);
     expect(find.text('来源账户缺失，无法生成交易。'), findsOneWidget);
-    final blockedCheckbox = tester.widget<Checkbox>(find.byType(Checkbox));
+    final blockedCheckbox = tester.widget<SfCheckbox>(find.byType(SfCheckbox));
     expect(blockedCheckbox.value, isFalse);
     expect(blockedCheckbox.onChanged, isNull);
 

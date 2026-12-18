@@ -95,14 +95,14 @@ class _CommercialInsuranceListPageState
         AppSpacing.space32,
       ),
       children: [
-        AppChoiceChipGroup<CommercialInsuranceCategory?>(
+        SfChipGroup<CommercialInsuranceCategory?>.single(
           options: [
-            AppChoiceChipOption<CommercialInsuranceCategory?>(
+            SfChipOption<CommercialInsuranceCategory?>(
               value: null,
               label: '全部 (${items.length})',
             ),
             for (final category in categories)
-              AppChoiceChipOption<CommercialInsuranceCategory?>(
+              SfChipOption<CommercialInsuranceCategory?>(
                 value: category,
                 label:
                     '${insuranceCategoryDisplayLabel(category)} '

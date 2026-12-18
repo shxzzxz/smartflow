@@ -141,7 +141,7 @@ Widget _app({
   bool secondGroup = false,
   TextScaler textScaler = TextScaler.noScaling,
   String? selectedId,
-  ValueChanged<AppChoiceGridItem<String>>? onSelected,
+  ValueChanged<SfChoiceGridItem<String>>? onSelected,
 }) {
   return MaterialApp(
     theme: AppTheme.light(),
@@ -152,7 +152,7 @@ Widget _app({
           alignment: Alignment.topLeft,
           child: SizedBox(
             width: width,
-            child: AppGroupedChoiceGrid<String>(
+            child: SfChoiceGrid<String>(
               groups: [
                 _group(itemCount, firstLabel: firstLabel),
                 if (secondGroup) _group(1, id: 'income'),
@@ -167,17 +167,17 @@ Widget _app({
   );
 }
 
-AppChoiceGridGroup<String> _group(
+SfChoiceGridGroup<String> _group(
   int itemCount, {
   String id = 'expense',
   String? firstLabel,
 }) {
-  return AppChoiceGridGroup(
+  return SfChoiceGridGroup(
     id: id,
     label: id,
     items: [
       for (var index = 0; index < itemCount; index++)
-        AppChoiceGridItem(
+        SfChoiceGridItem(
           id: 'item-$index',
           value: 'item-$index',
           label: index == 0 && firstLabel != null ? firstLabel : '$index',

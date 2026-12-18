@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-
-import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/showcase/framework/showcase_preview.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 class CheckboxPreview extends StatefulWidget {
   const CheckboxPreview({super.key});
@@ -10,21 +8,36 @@ class CheckboxPreview extends StatefulWidget {
 }
 
 class _CheckboxPreviewState extends State<CheckboxPreview> {
-  var _checked = false;
-
+  final _selected = {'餐饮'};
+  static const _items = ['餐饮', '交通', '购物'];
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSpacing.space16,
     children: [
-      Checkbox(
-        value: _checked,
-        onChanged: (value) => setState(() => _checked = value ?? false),
+      SfCheckbox.tile(
+        title: const Text('全部分类'),
+        value: _selected.isEmpty
+            ? false
+            : _selected.length == _items.length
+            ? true
+            : null,
+        onChanged: (checked) => setState(() {
+          _selected.clear();
+          if (checked) _selected.addAll(_items);
+        }),
       ),
-      ShowcaseState(
-        label: '禁用',
-        child: const Checkbox(value: true, onChanged: null),
-      ),
+      for (final item in _items)
+        SfCheckbox.tile(
+          title: Text(item),
+          value: _selected.contains(item),
+          onChanged: (checked) => setState(() {
+            if (checked) {
+              _selected.add(item);
+            } else {
+              _selected.remove(item);
+            }
+          }),
+        ),
+      SfCheckbox.tile(title: const Text('禁用'), value: true, onChanged: null),
     ],
   );
 }

@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +56,7 @@ void main() {
     expect(find.byType(VerticalDivider), findsNWidgets(2));
     expect(find.byType(BusinessIcon), findsNothing);
 
-    await tester.tap(find.byType(Checkbox).first);
+    await tester.tap(find.byType(SfCheckbox).first);
     await tester.pump();
     await tester.tap(find.text('确定'));
     await tester.pumpAndSettle();

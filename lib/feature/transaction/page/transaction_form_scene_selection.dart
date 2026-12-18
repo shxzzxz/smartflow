@@ -7,7 +7,7 @@ typedef _TransactionSceneChoice = ({
   TransactionRelationScene? relationScene,
 });
 
-final _expenseSceneItems = <AppChoiceGridItem<_TransactionSceneChoice>>[
+final _expenseSceneItems = <SfChoiceGridItem<_TransactionSceneChoice>>[
   _sceneGridItem(
     TransactionFormMode.expense,
     expenseScene: TransactionExpenseScene.ordinary,
@@ -46,49 +46,48 @@ final _expenseSceneItems = <AppChoiceGridItem<_TransactionSceneChoice>>[
   ),
 ];
 
-final _allTransactionSceneGroups =
-    <AppChoiceGridGroup<_TransactionSceneChoice>>[
-      AppChoiceGridGroup(id: 'expense', label: '支出', items: _expenseSceneItems),
-      AppChoiceGridGroup(
-        id: 'income',
-        label: '收入',
-        items: [
-          _sceneGridItem(
-            TransactionFormMode.income,
-            incomeScene: TransactionIncomeScene.ordinary,
-          ),
-          _sceneGridItem(
-            TransactionFormMode.income,
-            incomeScene: TransactionIncomeScene.amortization,
-          ),
-        ],
+final _allTransactionSceneGroups = <SfChoiceGridGroup<_TransactionSceneChoice>>[
+  SfChoiceGridGroup(id: 'expense', label: '支出', items: _expenseSceneItems),
+  SfChoiceGridGroup(
+    id: 'income',
+    label: '收入',
+    items: [
+      _sceneGridItem(
+        TransactionFormMode.income,
+        incomeScene: TransactionIncomeScene.ordinary,
       ),
-      AppChoiceGridGroup(
-        id: 'transfer',
-        label: '转账',
-        items: [_sceneGridItem(TransactionFormMode.transfer)],
+      _sceneGridItem(
+        TransactionFormMode.income,
+        incomeScene: TransactionIncomeScene.amortization,
       ),
-      AppChoiceGridGroup(
-        id: 'relations',
-        label: '往来',
-        items: [
-          _sceneGridItem(
-            TransactionFormMode.borrowing,
-            relationScene: TransactionRelationScene.borrowing,
-          ),
-          _sceneGridItem(
-            TransactionFormMode.lending,
-            relationScene: TransactionRelationScene.lending,
-          ),
-          _sceneGridItem(
-            TransactionFormMode.lending,
-            relationScene: TransactionRelationScene.deposit,
-          ),
-        ],
+    ],
+  ),
+  SfChoiceGridGroup(
+    id: 'transfer',
+    label: '转账',
+    items: [_sceneGridItem(TransactionFormMode.transfer)],
+  ),
+  SfChoiceGridGroup(
+    id: 'relations',
+    label: '往来',
+    items: [
+      _sceneGridItem(
+        TransactionFormMode.borrowing,
+        relationScene: TransactionRelationScene.borrowing,
       ),
-    ];
+      _sceneGridItem(
+        TransactionFormMode.lending,
+        relationScene: TransactionRelationScene.lending,
+      ),
+      _sceneGridItem(
+        TransactionFormMode.lending,
+        relationScene: TransactionRelationScene.deposit,
+      ),
+    ],
+  ),
+];
 
-AppChoiceGridItem<_TransactionSceneChoice> _sceneGridItem(
+SfChoiceGridItem<_TransactionSceneChoice> _sceneGridItem(
   TransactionFormMode mode, {
   TransactionExpenseScene? expenseScene,
   TransactionIncomeScene? incomeScene,
@@ -100,7 +99,7 @@ AppChoiceGridItem<_TransactionSceneChoice> _sceneGridItem(
     incomeScene: incomeScene,
     relationScene: relationScene,
   );
-  return AppChoiceGridItem(
+  return SfChoiceGridItem(
     id: _sceneChoiceKey(choice),
     value: choice,
     label: _sceneChoiceLabel(choice),
@@ -114,7 +113,7 @@ Future<_TransactionSceneChoice?> _showTransactionSceneSheet({
   required TransactionExpenseScene expenseScene,
   required TransactionIncomeScene incomeScene,
   required TransactionRelationScene relationScene,
-  required List<AppChoiceGridGroup<_TransactionSceneChoice>> groups,
+  required List<SfChoiceGridGroup<_TransactionSceneChoice>> groups,
 }) {
   return showModalBottomSheet<_TransactionSceneChoice>(
     context: context,
@@ -143,7 +142,7 @@ class _TransactionSceneSheet extends StatelessWidget {
   final TransactionExpenseScene expenseScene;
   final TransactionIncomeScene incomeScene;
   final TransactionRelationScene relationScene;
-  final List<AppChoiceGridGroup<_TransactionSceneChoice>> groups;
+  final List<SfChoiceGridGroup<_TransactionSceneChoice>> groups;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +172,7 @@ class _TransactionSceneSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppGroupedChoiceGrid<_TransactionSceneChoice>(
+            SfChoiceGrid<_TransactionSceneChoice>(
               groups: groups,
               selectedId: selectedId,
               onSelected: (item) => Navigator.of(context).pop(item.value),

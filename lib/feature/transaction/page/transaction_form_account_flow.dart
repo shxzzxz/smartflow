@@ -230,7 +230,7 @@ extension on _TransactionFormContentState {
           label: amount.minorUnits == 0
               ? label
               : '$label ${unit.prefix}${amount.format()}',
-          selected: amount.minorUnits != 0,
+          emphasized: amount.minorUnits != 0,
           onTap: widget.formState.transferOutgoing.isNotEmpty
               ? null
               : () async {

@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/showcase/framework/showcase_preview.dart';
 
 class SwitchPreview extends StatefulWidget {
   const SwitchPreview({super.key});
@@ -11,20 +8,35 @@ class SwitchPreview extends StatefulWidget {
 }
 
 class _SwitchPreviewState extends State<SwitchPreview> {
-  var _checked = false;
-
+  bool _checked = false;
+  bool _saving = false;
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSpacing.space16,
     children: [
-      AppSwitch(
-        value: _checked,
-        onChanged: (value) => setState(() => _checked = value),
+      ListTile(
+        title: const Text('同步账本'),
+        trailing: SfSwitch(
+          value: _checked,
+          loading: _saving,
+          thumbIcon: const Icon(Icons.sync_rounded),
+          onChanged: (value) async {
+            setState(() => _saving = true);
+            await Future<void>.delayed(const Duration(milliseconds: 900));
+            if (!mounted) return;
+            setState(() {
+              _checked = value;
+              _saving = false;
+            });
+          },
+        ),
       ),
-      ShowcaseState(
-        label: '禁用',
-        child: const AppSwitch(value: true, onChanged: null),
+      const ListTile(
+        title: Text('紧凑 · 禁用'),
+        trailing: SfSwitch(
+          value: true,
+          style: SfSwitchStyle(size: SfSwitchSize.small),
+          onChanged: null,
+        ),
       ),
     ],
   );

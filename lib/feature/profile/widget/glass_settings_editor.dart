@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../../application/shared/app_glass_settings.dart';
@@ -29,7 +30,7 @@ class GlassSettingsEditor extends StatelessWidget {
           value: value.blurSigma,
           maximum: AppAppearanceTokens.maxGlassBlur,
           divisions: AppAppearanceTokens.maxGlassBlur.round(),
-          display: value.blurSigma.round().toString(),
+          percentage: false,
           onChanged: onChanged == null
               ? null
               : (blur) => onChanged!(value.copyWith(blurSigma: blur)),
@@ -38,7 +39,6 @@ class GlassSettingsEditor extends StatelessWidget {
         _GlassSlider(
           label: '背景不透明度',
           value: value.backgroundOpacity,
-          display: '${(value.backgroundOpacity * 100).round()}%',
           onChanged: onChanged == null
               ? null
               : (opacity) =>
@@ -50,7 +50,6 @@ class GlassSettingsEditor extends StatelessWidget {
           value: value.saturation,
           maximum: AppAppearanceTokens.maxGlassSaturation,
           divisions: (AppAppearanceTokens.maxGlassSaturation * 100).round(),
-          display: '${(value.saturation * 100).round()}%',
           onChanged: onChanged == null
               ? null
               : (saturation) =>
@@ -64,7 +63,6 @@ class GlassSettingsEditor extends StatelessWidget {
             maximum: AppAppearanceTokens.maxGlassShadowOpacity,
             divisions: (AppAppearanceTokens.maxGlassShadowOpacity * 100)
                 .round(),
-            display: '${(value.shadowOpacity * 100).round()}%',
             onChanged: onChanged == null
                 ? null
                 : (opacity) =>
@@ -80,7 +78,7 @@ class _GlassSlider extends StatelessWidget {
   const _GlassSlider({
     required this.label,
     required this.value,
-    required this.display,
+    this.percentage = true,
     required this.onChanged,
     this.maximum = 1,
     this.divisions = 100,
@@ -88,7 +86,9 @@ class _GlassSlider extends StatelessWidget {
 
   final String label;
   final double value;
-  final String display;
+  final bool percentage;
+  String _format(double value) =>
+      percentage ? '${(value * 100).round()}%' : value.round().toString();
   final double maximum;
   final int divisions;
   final ValueChanged<double>? onChanged;
@@ -102,15 +102,16 @@ class _GlassSlider extends StatelessWidget {
             child: Text(label, style: context.appTextStyles.settingsTitle),
           ),
           const SizedBox(width: AppSpacing.space8),
-          Text(display, style: context.appTextStyles.listSupporting),
+          Text(_format(value), style: context.appTextStyles.listSupporting),
         ],
       ),
-      Slider(
+      SfSlider(
         value: value,
         max: maximum,
         divisions: divisions,
-        label: display,
-        semanticFormatterCallback: (_) => '$label $display',
+        semanticLabel: label,
+        showValueIndicator: true,
+        valueFormatter: _format,
         onChanged: onChanged,
       ),
     ],

@@ -68,13 +68,13 @@ class TransactionRow extends StatelessWidget {
                     SizedBox(
                       width: AppSpacing.space40,
                       height: AppSpacing.space40,
-                      child: Checkbox(
+                      child: SfCheckbox(
                         value: presentation.selected,
                         onChanged:
                             !presentation.selectionEnabled ||
                                 onSelectionChanged == null
                             ? null
-                            : (value) => onSelectionChanged!(value ?? false),
+                            : onSelectionChanged,
                       ),
                     )
                   else

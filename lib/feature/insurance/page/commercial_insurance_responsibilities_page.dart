@@ -101,16 +101,13 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.space16),
-                        AppChoiceChipGroup<ResponsibilityKind?>(
+                        SfChipGroup<ResponsibilityKind?>.single(
                           key: const ValueKey('responsibility-kind-filter'),
                           selected: state.selectedKind,
                           options: [
-                            const AppChoiceChipOption(value: null, label: '全部'),
+                            const SfChipOption(value: null, label: '全部'),
                             for (final kind in state.availableKinds)
-                              AppChoiceChipOption(
-                                value: kind,
-                                label: kind.label,
-                              ),
+                              SfChipOption(value: kind, label: kind.label),
                           ],
                           enabled: !state.submitting,
                           onChanged: notifier.setKind,

@@ -68,10 +68,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(attempts, ['装修', '装修']);
       expect(find.text('创建标签“装修”'), findsNothing);
-      expect(
-        tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
-        isTrue,
-      );
+      expect(tester.widget<SfCheckbox>(find.byType(SfCheckbox)).value, isTrue);
       await tester.tap(find.text('确定'));
       await tester.pumpAndSettle();
       expect(result?.selectedTagIds, {'travel', 'home'});

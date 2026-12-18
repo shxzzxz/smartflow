@@ -111,7 +111,6 @@ class _TransactionOptionsPanel extends StatelessWidget {
                 children: [
                   _QuickActionChip(
                     label: _formatDateTime(occurredAt),
-                    selected: false,
                     onTap: onPickDate,
                   ),
                   if (bookId != null)
@@ -145,7 +144,6 @@ class _TransactionOptionsPanel extends StatelessWidget {
                       ),
                       icon: RemixIcons.settings_3_line,
                       label: '分期配置',
-                      selected: false,
                       onTap: onInstallmentConfiguration,
                     ),
                   if (amortization)
@@ -165,7 +163,6 @@ class _TransactionOptionsPanel extends StatelessWidget {
                       key: const ValueKey('amortization-configuration'),
                       icon: RemixIcons.settings_3_line,
                       label: '摊销配置',
-                      selected: false,
                       onTap: onAmortizationConfiguration,
                     ),
                   if (mode == TransactionFormMode.expense &&
@@ -184,11 +181,10 @@ class _TransactionOptionsPanel extends StatelessWidget {
                       key: const ValueKey('aa-people-action'),
                       icon: RemixIcons.user_shared_line,
                       label: '$aaPeopleCount人',
-                      selected: false,
                       onTap: onAaPeopleTap,
                     ),
                   if (showExcludeStats)
-                    _ToggleChip(
+                    _QuickActionChip.toggle(
                       icon: Icons.remove_circle_outline,
                       label: '不计收支',
                       selected: excludeStats,
@@ -196,7 +192,7 @@ class _TransactionOptionsPanel extends StatelessWidget {
                     ),
                   if (mode == TransactionFormMode.expense ||
                       mode == TransactionFormMode.transfer)
-                    _ToggleChip(
+                    _QuickActionChip.toggle(
                       icon: Icons.pie_chart_outline,
                       label: '不计预算',
                       selected: excludeBudget,
@@ -248,7 +244,6 @@ class _BookSelectorChip extends StatelessWidget {
     return _QuickActionChip(
       icon: RemixIcons.book_open_line,
       label: book?.name ?? '账本',
-      selected: false,
       onTap: enabled
           ? () async {
               final id = await pickBook(
@@ -310,7 +305,6 @@ class _AccountSelectorChip extends StatelessWidget {
     return _QuickActionChip(
       label: text,
       leading: leading,
-      selected: false,
       onTap: () => _showAccountSheet(context),
     );
   }
@@ -340,101 +334,64 @@ class _AccountSelectorChip extends StatelessWidget {
   }
 }
 
-class _ToggleChip extends StatelessWidget {
-  const _ToggleChip({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return _QuickActionChip(
-      icon: icon,
-      label: label,
-      selected: selected,
-      onTap: () => onChanged(!selected),
-    );
-  }
-}
-
 class _QuickActionChip extends StatelessWidget {
   const _QuickActionChip({
     required this.label,
-    required this.selected,
     required this.onTap,
+    this.emphasized = false,
     this.icon,
     this.leading,
     super.key,
-  });
+  }) : selected = null,
+       onChanged = null;
+
+  const _QuickActionChip.toggle({
+    required this.label,
+    required bool this.selected,
+    required this.onChanged,
+    this.icon,
+    super.key,
+  }) : onTap = null,
+       leading = null,
+       emphasized = false;
+
+  final bool emphasized;
 
   final IconData? icon;
   final String label;
-  final bool selected;
+  final bool? selected;
+  final ValueChanged<bool>? onChanged;
   final VoidCallback? onTap;
   final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final foreground = onTap == null
-        ? colors.onSurface.withValues(
-            alpha: AppComponentTokens.disabledContentOpacity,
-          )
-        : selected
-        ? colors.primary
-        : colors.onSurface;
-
-    return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.space2),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 30),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.space6,
-            vertical: AppSpacing.space4,
-          ),
-          decoration: BoxDecoration(
-            color: selected
-                ? colors.primary.withValues(
-                    alpha: AppComponentTokens.controlOverlayOpacity,
-                  )
-                : colors.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (leading != null) ...[
-                leading!,
-                const SizedBox(width: AppSpacing.space2),
-              ] else if (icon != null) ...[
-                Icon(icon, size: 14, color: foreground),
-                const SizedBox(width: AppSpacing.space2),
-              ],
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 96),
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.appTextStyles
-                      .quickActionLabel(selected: selected)
-                      .copyWith(color: foreground),
-                ),
-              ),
-            ],
-          ),
-        ),
+    final prefix = leading ?? (icon == null ? null : Icon(icon));
+    final style = SfChipStyle(
+      size: SfChipSize.small,
+      preset: emphasized ? SfChipPreset.filled : SfChipPreset.tonal,
+      iconSize: 14,
+      maxWidth: prefix == null ? 108 : 126,
+      labelStyle: context.appTextStyles.quickActionLabel(
+        selected: selected ?? emphasized,
       ),
+    );
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.space2),
+      child: selected != null
+          ? SfChip(
+              label: label,
+              style: style,
+              leading: prefix,
+              selected: selected!,
+              onSelected: onChanged,
+            )
+          : SfChip.action(
+              label: label,
+              style: style,
+              leading: prefix,
+              onPressed: onTap,
+            ),
     );
   }
 }

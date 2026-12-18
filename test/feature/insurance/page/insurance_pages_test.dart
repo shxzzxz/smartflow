@@ -295,14 +295,12 @@ void main() {
     const medicalKey = ValueKey('coverage-social-medical-1');
     const pensionKey = ValueKey('coverage-social-pension-1');
     final commercialFilter = find.byType(
-      AppChoiceChipGroup<CommercialInsuranceCategory?>,
+      SfChipGroup<CommercialInsuranceCategory?>,
     );
-    final socialFilter = find.byType(AppChoiceChipGroup<SocialInsuranceType?>);
+    final socialFilter = find.byType(SfChipGroup<SocialInsuranceType?>);
     expect(
       tester
-          .widget<AppChoiceChipGroup<CommercialInsuranceCategory?>>(
-            commercialFilter,
-          )
+          .widget<SfChipGroup<CommercialInsuranceCategory?>>(commercialFilter)
           .options
           .map((option) => option.label),
       ['全部', '医疗险', '意外险', '重疾险', '寿险', '其他'],
@@ -334,7 +332,7 @@ void main() {
     expect(commercialFilter, findsNothing);
     expect(
       tester
-          .widget<AppChoiceChipGroup<SocialInsuranceType?>>(socialFilter)
+          .widget<SfChipGroup<SocialInsuranceType?>>(socialFilter)
           .options
           .map((option) => option.label),
       ['全部', '医保', '养老', '工伤', '生育', '失业'],
@@ -368,9 +366,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<AppChoiceChipGroup<CommercialInsuranceCategory?>>(
-            commercialFilter,
-          )
+          .widget<SfChipGroup<CommercialInsuranceCategory?>>(commercialFilter)
           .selected,
       CommercialInsuranceCategory.medical,
     );
@@ -383,9 +379,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      tester
-          .widget<AppChoiceChipGroup<SocialInsuranceType?>>(socialFilter)
-          .selected,
+      tester.widget<SfChipGroup<SocialInsuranceType?>>(socialFilter).selected,
       SocialInsuranceType.pension,
     );
     await tester.tap(find.byKey(pensionKey));

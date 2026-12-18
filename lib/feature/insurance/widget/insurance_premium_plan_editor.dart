@@ -64,10 +64,10 @@ class _InsurancePremiumPlanEditorDialogState
               label: '缴费频率',
               value: _frequency,
               requiredIndicator: true,
-              layout: AppChoiceChipLayout.wrap,
+              layout: SfChipLayout.wrap,
               options: [
                 for (final frequency in PremiumFrequency.values)
-                  AppChoiceChipOption(value: frequency, label: frequency.label),
+                  SfChipOption(value: frequency, label: frequency.label),
               ],
               onChanged: (value) => setState(() => _frequency = value),
             ),

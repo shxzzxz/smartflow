@@ -33,10 +33,7 @@ void main() {
     await tester.tap(find.text('打开新建账户'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.byType(AppGroupedChoiceGrid<AccountCreationPreset>),
-      findsOneWidget,
-    );
+    expect(find.byType(SfChoiceGrid<AccountCreationPreset>), findsOneWidget);
     expect(find.text('新建账户'), findsNothing);
     for (final id in ['fund', 'credit', 'relations']) {
       expect(find.byKey(ValueKey('app-choice-grid-$id')), findsOneWidget);

@@ -5,7 +5,7 @@ import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/navigation/page_header/app_page_header.dart';
 import 'package:smartflow/design_system/widget/menu/select_menu/app_select.dart';
-import 'package:smartflow/design_system/widget/selection/switch/app_switch.dart';
+import 'package:smartflow/design_system/widget/selection/switch/sf_switch.dart';
 
 sealed class AppPopupMenuEntry {}
 
@@ -191,7 +191,8 @@ class _AppPopupMenuToggleState extends State<AppPopupMenuToggle> {
       trailingIcon: ExcludeSemantics(
         child: ExcludeFocus(
           child: IgnorePointer(
-            child: AppSwitch(
+            child: SfSwitch(
+              style: const SfSwitchStyle(size: SfSwitchSize.small),
               value: _value,
               onChanged: widget.onChanged == null ? null : (_) {},
             ),

@@ -114,13 +114,13 @@ class _IconCatalogPickerState extends State<IconCatalogPicker> {
         ),
         const SizedBox(height: AppSpacing.space12),
         if (!searching && effectiveGroup != null)
-          AppChoiceChipGroup<String>(
+          SfChipGroup<String>.single(
             key: const ValueKey('business-icon-group-choice'),
             selected: effectiveGroup.identity,
-            size: AppChoiceChipSize.compact,
+            style: SfChipStyle(size: SfChipSize.small),
             options: [
               for (final group in scope.groupsFor(type))
-                AppChoiceChipOption(value: group.identity, label: group.name),
+                SfChipOption(value: group.identity, label: group.name),
             ],
             onChanged: (identity) =>
                 setState(() => _selectedGroupIdentity = identity),
