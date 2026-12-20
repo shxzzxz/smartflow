@@ -53,15 +53,15 @@ class _PageHeaderPreviewsState extends State<PageHeaderPreviews> {
             value: _assetViewId,
             onChanged: (id) => setState(() => _assetViewId = id),
             options: const [
-              AppSelectOption(value: 'default', label: '默认'),
-              AppSelectOption(value: 'daily', label: '日常收支与长期规划'),
+              SfSelectOption(value: 'default', label: '默认'),
+              SfSelectOption(value: 'daily', label: '日常收支与长期规划'),
             ],
             actions: [
-              AppPopupMenuAction(
+              SfMenuItem.action(
                 label: '新建',
                 onPressed: () => showcaseMessage(context, '新建视图'),
               ),
-              AppPopupMenuAction(
+              SfMenuItem.action(
                 label: '管理',
                 onPressed: () => showcaseMessage(context, '管理视图'),
               ),

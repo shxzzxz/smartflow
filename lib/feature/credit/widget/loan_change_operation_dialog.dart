@@ -180,7 +180,7 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
                     value: _stageId!,
                     options: [
                       for (final stage in widget.state.repricingStages)
-                        AppSelectOption(
+                        SfSelectOption(
                           value: stage.id,
                           label:
                               '阶段 ${widget.state.configuration!.terms.stages.indexWhere((value) => value.id == stage.id) + 1} · ${loanRepaymentMethodLabel(stage.method)}',
@@ -192,8 +192,8 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
                   label: '利率确定方式',
                   value: _directRate,
                   options: const [
-                    AppSelectOption(value: true, label: '直接指定'),
-                    AppSelectOption(value: false, label: '参考利率计算'),
+                    SfSelectOption(value: true, label: '直接指定'),
+                    SfSelectOption(value: false, label: '参考利率计算'),
                   ],
                   onChanged: (direct) => _directRate = direct,
                 ),
@@ -227,7 +227,7 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
                     value: _type,
                     options: [
                       for (final type in InterestRateType.referenceTypes)
-                        AppSelectOption(
+                        SfSelectOption(
                           value: type,
                           label: referenceRateTypeLabel(type),
                         ),
@@ -356,7 +356,7 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
   Widget _selectField<T>({
     required String label,
     required T value,
-    required List<AppSelectOption<T>> options,
+    required List<SfSelectOption<T>> options,
     required ValueChanged<T> onChanged,
   }) => _field(
     label,
@@ -364,13 +364,19 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
       excluding: _submitting,
       child: IgnorePointer(
         ignoring: _submitting,
-        child: AppSelectMenu<T>(
+        child: SfSelectMenu<T>.custom(
           tooltip: label,
           value: value,
           options: options,
           onChanged: (value) => setState(() => onChanged(value)),
-          triggerBuilder: (context, selected) =>
-              _selectionValue(selected.label, RemixIcons.arrow_down_s_line),
+          enabled: !_submitting,
+          triggerBuilder: (context, selected, open, onPressed) => InkWell(
+            onTap: onPressed,
+            child: _selectionValue(
+              selected?.label ?? '请选择',
+              RemixIcons.arrow_down_s_line,
+            ),
+          ),
         ),
       ),
     ),

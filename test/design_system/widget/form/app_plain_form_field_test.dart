@@ -348,8 +348,8 @@ void main() {
                   label: '分期方式',
                   value: selected,
                   options: const [
-                    AppSelectOption(value: _TestChoice.first, label: '等额本息'),
-                    AppSelectOption(value: _TestChoice.second, label: '等额本金'),
+                    SfSelectOption(value: _TestChoice.first, label: '等额本息'),
+                    SfSelectOption(value: _TestChoice.second, label: '等额本金'),
                   ],
                   onChanged: (value) => setState(() => selected = value),
                 ),
@@ -390,11 +390,8 @@ void main() {
                       label: '菜单选择',
                       value: selected,
                       options: const [
-                        AppSelectOption(value: _TestChoice.first, label: '第一项'),
-                        AppSelectOption(
-                          value: _TestChoice.second,
-                          label: '第二项',
-                        ),
+                        SfSelectOption(value: _TestChoice.first, label: '第一项'),
+                        SfSelectOption(value: _TestChoice.second, label: '第二项'),
                       ],
                       validator: (value) =>
                           value == _TestChoice.second ? null : '请选择第二项',
@@ -405,11 +402,8 @@ void main() {
                       label: '禁用菜单',
                       value: _TestChoice.first,
                       options: [
-                        AppSelectOption(value: _TestChoice.first, label: '第一项'),
-                        AppSelectOption(
-                          value: _TestChoice.second,
-                          label: '第二项',
-                        ),
+                        SfSelectOption(value: _TestChoice.first, label: '第一项'),
+                        SfSelectOption(value: _TestChoice.second, label: '第二项'),
                       ],
                       enabled: false,
                     ),

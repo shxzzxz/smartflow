@@ -74,6 +74,32 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('menu previews share production behavior and reset choices', (
+    tester,
+  ) async {
+    await pumpShowcase(tester);
+    await searchAndOpen(tester, 'SfPopupMenu');
+    await tester.tap(find.byTooltip('预览菜单'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('统计周期'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('按年'));
+    await tester.pumpAndSettle();
+    expect(find.text('按年'), findsOneWidget);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+    await searchAndOpen(tester, 'SfSelectMenu');
+    await tester.tap(find.byTooltip('选择周期'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('按日'));
+    await tester.pumpAndSettle();
+    expect(find.text('按日'), findsOneWidget);
+    await tester.tap(find.byTooltip('恢复默认'));
+    await tester.pumpAndSettle();
+    expect(find.text('按月'), findsOneWidget);
+    expect(find.text('按日'), findsNothing);
+  });
+
   testWidgets('transaction picker creations are local to the open preview', (
     tester,
   ) async {
@@ -204,7 +230,7 @@ void main() {
       'InsuranceCoverageOverviewCard': ('保障责任卡片', null, null),
       'AppTextFormField': ('表单字段', null, null),
       'AppPlainFormRow': ('基础表单行', null, null),
-      'AppSelectMenu': ('选择菜单', null, null),
+      'SfPopupMenu': ('弹出菜单', SfPopupMenu, null),
       'CategoryProgressListItem': ('分类进度项', null, null),
       'TreeSelect': ('树形选择', null, null),
       'TransactionFeedScrollView': ('交易 Feed', null, null),
@@ -218,7 +244,7 @@ void main() {
       'AppPlainTextFormRow': ('文本输入行', AppPlainTextFormRow, SfButton),
       'AppPlainIntegerFormRow': ('整数输入行', AppPlainIntegerFormRow, null),
       'AppPlainTextAreaFormRow': ('多行文本行', AppPlainTextAreaFormRow, null),
-      'AppDropdown': ('下拉选择', AppDropdown<String>, null),
+      'SfSelectMenu': ('选择菜单', SfSelectMenu<int>, null),
       'MoneyPlainFormRow': ('金额输入行', MoneyPlainFormRow, null),
       'TransactionAmountInput': ('交易金额面板', TransactionAmountInput, null),
       'BusinessIconBubble': ('图标展示', BusinessIcon, IconChoiceGrid),

@@ -83,9 +83,9 @@ class _SocialContributionEditorDialogState
               label: '缴费月份',
               value: _month,
               options: [
-                const AppSelectOption(value: 0, label: '不填写'),
+                const SfSelectOption(value: 0, label: '不填写'),
                 for (var month = 1; month <= 12; month++)
-                  AppSelectOption(value: month, label: '$month月'),
+                  SfSelectOption(value: month, label: '$month月'),
               ],
               onChanged: (value) => setState(() => _month = value),
             ),

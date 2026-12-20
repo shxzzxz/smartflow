@@ -46,18 +46,18 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
               title: holding?.product.name ?? '持仓详情',
               actions: [
                 if (holding != null && !holding.archived)
-                  AppPopupMenuButton(
+                  SfPopupMenu.icon(
                     tooltip: '管理持仓',
-                    icon: RemixIcons.more_line,
+                    icon: const Icon(RemixIcons.more_line),
                     items: [
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         onPressed: () => context.push(
                           '/investment/product/${holding.product.id}/edit',
                         ),
                         label: '更正共用产品资料',
-                        icon: RemixIcons.edit_line,
+                        leading: const Icon(RemixIcons.edit_line),
                       ),
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         onPressed: () async {
                           if (!await confirmInvestmentAction(
                             context,
@@ -79,7 +79,7 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                           }
                         },
                         label: '归档持仓',
-                        icon: RemixIcons.archive_line,
+                        leading: const Icon(RemixIcons.archive_line),
                       ),
                     ],
                   ),

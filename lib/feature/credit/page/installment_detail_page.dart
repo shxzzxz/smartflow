@@ -43,35 +43,36 @@ class InstallmentDetailPage extends ConsumerWidget {
               title: '分期详情',
               actions: [
                 if (loaded != null)
-                  AppPopupMenuButton(
-                    icon: RemixIcons.more_2_fill,
+                  SfPopupMenu.icon(
+                    icon: const Icon(RemixIcons.more_2_fill),
                     tooltip: '更多',
                     items: [
                       if (loaded.installment.installmentType ==
                               InstallmentType.disbursement &&
                           loaded.installment.sourceRefId == null)
-                        AppPopupMenuAction(
+                        SfMenuItem.action(
                           label: '补建放款交易',
-                          icon: RemixIcons.add_circle_line,
+                          leading: const Icon(RemixIcons.add_circle_line),
                           onPressed: () =>
                               _createBorrowingTransaction(context, ref, loaded),
                         ),
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         label: '重定价',
-                        icon: RemixIcons.percent_line,
+                        leading: const Icon(RemixIcons.percent_line),
                         onPressed: () =>
                             context.push('/installments/$contractId/repricing'),
                       ),
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         label: '利息调整',
-                        icon: RemixIcons.equalizer_line,
+                        leading: const Icon(RemixIcons.equalizer_line),
                         onPressed: () => context.push(
                           '/installments/$contractId/interest-adjustments',
                         ),
                       ),
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         label: '删除分期',
-                        icon: RemixIcons.delete_bin_line,
+                        tone: SfActionTone.danger,
+                        leading: const Icon(RemixIcons.delete_bin_line),
                         onPressed: () => _confirmDelete(context, ref),
                       ),
                     ],

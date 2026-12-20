@@ -69,7 +69,7 @@ class AppPageHeader extends StatelessWidget {
   final Widget? leading;
 
   /// 只放 [AppHeaderIconButton]、[AppHeaderTextButton] 或
-  /// `AppPopupMenuButton`，尺寸由页头统一约束。
+  /// `SfPopupMenu`，尺寸由页头统一约束。
   final List<Widget> actions;
 
   @override

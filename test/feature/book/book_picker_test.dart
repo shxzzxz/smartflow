@@ -101,7 +101,7 @@ void main() {
         firstOption.left + AppComponentTokens.selectionMenuMaxWidth,
       ),
     );
-    expect(firstOption.left, moreOrLessEquals(trigger.left));
+    expect(firstOption.left, moreOrLessEquals(trigger.left + 6));
     expect(firstOption.top, greaterThanOrEqualTo(trigger.bottom));
     expect(firstOption.top, lessThan(trigger.bottom + 16));
     final lastOption = tester.getRect(

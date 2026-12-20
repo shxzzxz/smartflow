@@ -56,12 +56,12 @@ class TransactionDetailPage extends ConsumerWidget {
                     icon: RemixIcons.delete_bin_line,
                     tooltip: '删除',
                   ),
-                  AppPopupMenuButton(
-                    icon: RemixIcons.more_2_line,
+                  SfPopupMenu.icon(
+                    icon: const Icon(RemixIcons.more_2_line),
                     tooltip: '更多',
                     items: [
                       if (loaded.showExcludeStats)
-                        AppPopupMenuToggle(
+                        SfMenuItem.toggle(
                           label: '不计入收支',
                           value: loaded.excludeStats,
                           onChanged:

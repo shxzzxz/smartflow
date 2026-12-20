@@ -78,23 +78,27 @@ class _AccountGroupManagerSheet extends ConsumerWidget {
                         child: const Icon(RemixIcons.draggable),
                       ),
                       title: Text(group.name),
-                      trailing: PopupMenuButton<_AccountGroupAction>(
-                        position: PopupMenuPosition.under,
-                        onSelected: (action) => _handleAction(
+                      trailing: SfPopupMenu.icon(
+                        tooltip: MaterialLocalizations.of(
                           context,
-                          ref,
-                          group: group,
-                          action: action,
-                        ),
-                        itemBuilder: (context) => const [
-                          PopupMenuItem(
-                            value: _AccountGroupAction.rename,
-                            child: Text('重命名'),
-                          ),
-                          PopupMenuItem(
-                            value: _AccountGroupAction.delete,
-                            child: Text('删除'),
-                          ),
+                        ).showMenuTooltip,
+                        icon: const Icon(RemixIcons.more_2_line),
+                        items: [
+                          for (final action in _AccountGroupAction.values)
+                            SfMenuItem.action(
+                              label: action == _AccountGroupAction.rename
+                                  ? '重命名'
+                                  : '删除',
+                              tone: action == _AccountGroupAction.delete
+                                  ? SfActionTone.danger
+                                  : SfActionTone.neutral,
+                              onPressed: () => _handleAction(
+                                context,
+                                ref,
+                                group: group,
+                                action: action,
+                              ),
+                            ),
                         ],
                       ),
                     );

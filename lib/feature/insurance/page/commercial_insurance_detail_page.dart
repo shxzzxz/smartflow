@@ -59,13 +59,14 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
                         '/insurance/commercial/$insuranceId/edit',
                       ),
                     ),
-                    AppPopupMenuButton(
+                    SfPopupMenu.icon(
                       tooltip: '商业保险操作',
-                      icon: RemixIcons.more_2_line,
+                      icon: const Icon(RemixIcons.more_2_line),
                       items: [
-                        AppPopupMenuAction(
+                        SfMenuItem.action(
                           label: '删除商业保险',
-                          icon: RemixIcons.delete_bin_line,
+                          tone: SfActionTone.danger,
+                          leading: const Icon(RemixIcons.delete_bin_line),
                           onPressed: () => _deleteInsurance(
                             context,
                             ref.read(provider.notifier),

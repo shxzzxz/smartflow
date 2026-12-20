@@ -383,8 +383,8 @@ void main() {
                   unit: unit,
                   suffixText: '%',
                   unitOptions: const [
-                    AppSelectOption(value: _TestChoice.first, label: '月'),
-                    AppSelectOption(value: _TestChoice.second, label: '年'),
+                    SfSelectOption(value: _TestChoice.first, label: '月'),
+                    SfSelectOption(value: _TestChoice.second, label: '年'),
                   ],
                   onUnitChanged: (next) => setState(() => unit = next),
                 ),
@@ -397,7 +397,7 @@ void main() {
 
     expect(find.text('%'), findsOneWidget);
     expect(find.byType(DropdownButton<_TestChoice>), findsNothing);
-    expect(find.byType(AppSelectMenu<_TestChoice>), findsOneWidget);
+    expect(find.byType(SfSelectMenu<_TestChoice>), findsOneWidget);
 
     await tester.tap(find.text('月'));
     await tester.pumpAndSettle();

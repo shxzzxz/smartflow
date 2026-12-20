@@ -36,13 +36,13 @@ Widget headerExample(BuildContext context, String label, Widget header) =>
       ],
     );
 
-AppPopupMenuButton headerMenu(BuildContext context) => AppPopupMenuButton(
+SfPopupMenu headerMenu(BuildContext context) => SfPopupMenu.icon(
   tooltip: '更多操作',
-  icon: RemixIcons.more_2_line,
+  icon: const Icon(RemixIcons.more_2_line),
   items: [
-    AppPopupMenuAction(
+    SfMenuItem.action(
       label: '页面设置',
-      icon: RemixIcons.settings_3_line,
+      leading: const Icon(RemixIcons.settings_3_line),
       onPressed: () => showcaseMessage(context, '页面设置'),
     ),
   ],

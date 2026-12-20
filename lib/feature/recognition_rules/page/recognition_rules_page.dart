@@ -297,24 +297,25 @@ class _RuleRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.space8),
-            AppPopupMenuButton(
+            SfPopupMenu.icon(
               tooltip: '更多${rule.displayName}',
-              icon: RemixIcons.more_2_line,
+              icon: const Icon(RemixIcons.more_2_line),
               items: [
-                AppPopupMenuAction(
+                SfMenuItem.action(
                   label: '置顶',
                   onPressed: enabled ? onMoveToTop : null,
                 ),
-                AppPopupMenuAction(
+                SfMenuItem.action(
                   label: rule.enabled ? '禁用' : '启用',
                   onPressed: enabled ? onToggle : null,
                 ),
-                AppPopupMenuAction(
+                SfMenuItem.action(
                   label: '编辑',
                   onPressed: enabled ? onEdit : null,
                 ),
-                AppPopupMenuAction(
+                SfMenuItem.action(
                   label: '删除',
+                  tone: SfActionTone.danger,
                   onPressed: enabled ? onDelete : null,
                 ),
               ],

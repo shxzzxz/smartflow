@@ -260,26 +260,33 @@ class _SourceSelectRow extends StatelessWidget {
   Widget build(BuildContext context) => AppPlainFormRow(
     label: '适用来源',
     enabled: enabled,
-    child: AppSelectMenu<int>(
+    child: SfSelectMenu<int>.custom(
       value: value,
       options: const [
-        AppSelectOption(value: 0, label: '全部来源'),
-        AppSelectOption(value: 1, label: '微信'),
-        AppSelectOption(value: 2, label: '支付宝'),
+        SfSelectOption(value: 0, label: '全部来源'),
+        SfSelectOption(value: 1, label: '微信'),
+        SfSelectOption(value: 2, label: '支付宝'),
       ],
       onChanged: onChanged,
       tooltip: '适用来源',
-      triggerBuilder: (context, option) => ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: AppComponentTokens.controlMinHeight,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(option.label, style: context.appTextStyles.formValue),
-            ),
-            const Icon(RemixIcons.arrow_right_s_line),
-          ],
+      enabled: enabled,
+      triggerBuilder: (context, option, open, onPressed) => InkWell(
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppComponentTokens.controlMinHeight,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  option?.label ?? '请选择',
+                  style: context.appTextStyles.formValue,
+                ),
+              ),
+              const Icon(RemixIcons.arrow_right_s_line),
+            ],
+          ),
         ),
       ),
     ),

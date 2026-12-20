@@ -60,27 +60,27 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
                     onPressed: () => context.push('/investment/holding/new'),
                   ),
                 if (!widget.archived)
-                  AppPopupMenuButton(
+                  SfPopupMenu.icon(
                     tooltip: '更多',
-                    icon: RemixIcons.more_line,
+                    icon: const Icon(RemixIcons.more_line),
                     items: [
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         label: '刷新行情',
-                        icon: RemixIcons.refresh_line,
+                        leading: const Icon(RemixIcons.refresh_line),
                         onPressed: state.refreshing
                             ? null
                             : () => ref
                                   .read(investmentViewModelProvider.notifier)
                                   .refresh(),
                       ),
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         label: '交易平台管理',
-                        icon: RemixIcons.bank_line,
+                        leading: const Icon(RemixIcons.bank_line),
                         onPressed: () => context.push('/investment/platforms'),
                       ),
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         label: '新建交易平台',
-                        icon: RemixIcons.add_line,
+                        leading: const Icon(RemixIcons.add_line),
                         onPressed: () =>
                             context.push('/investment/platform/new'),
                       ),

@@ -235,7 +235,7 @@ class ValueWithUnitPlainFormRow<T> extends StatelessWidget {
   final String label;
   final TextEditingController controller;
   final T unit;
-  final List<AppSelectOption<T>> unitOptions;
+  final List<SfSelectOption<T>> unitOptions;
   final ValueChanged<T> onUnitChanged;
   final String? hintText;
   final String? suffixText;
@@ -286,25 +286,34 @@ class ValueWithUnitPlainFormRow<T> extends StatelessWidget {
                         style: valueStyle,
                         textAlign: TextAlign.end,
                       )
-                    : AppSelectMenu<T>(
+                    : SfSelectMenu<T>.custom(
                         options: unitOptions,
                         value: fieldUnit ?? unit,
                         onChanged: (nextValue) => fieldChanged(nextValue),
-                        alignment: AppSelectMenuAlignment.end,
-                        triggerBuilder: (context, selected) => Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Text(selected.label, style: valueStyle),
-                            const SizedBox(width: AppSpacing.space2),
-                            Icon(
-                              Icons.arrow_drop_down,
-                              size: AppSpacing.space20,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                        alignment: SfMenuAlignment.end,
+                        triggerBuilder: (context, selected, open, onPressed) =>
+                            InkWell(
+                              onTap: onPressed,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      selected?.label ?? '请选择',
+                                      style: valueStyle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.space2),
+                                  Icon(
+                                    Icons.arrow_drop_down,
+                                    size: AppSpacing.space20,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ],
-                        ),
                       ),
               ),
             ],

@@ -115,9 +115,9 @@ void main() {
             description: '调整首页下拉多远后松开即可新增交易',
             value: selected,
             options: const [
-              AppSelectOption(value: 0, label: '灵敏'),
-              AppSelectOption(value: 1, label: '标准'),
-              AppSelectOption(value: 2, label: '稳妥'),
+              SfSelectOption(value: 0, label: '灵敏'),
+              SfSelectOption(value: 1, label: '标准'),
+              SfSelectOption(value: 2, label: '稳妥'),
             ],
             onChanged: (value) => selected = value,
           ),
@@ -132,6 +132,7 @@ void main() {
     await tester.tap(find.text('下拉灵敏度'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('稳妥'));
+    await tester.pumpAndSettle();
 
     expect(selected, 2);
   });
@@ -146,7 +147,7 @@ void main() {
           body: AppSettingsSelectRow<int>(
             label: '主题',
             value: 0,
-            options: const [AppSelectOption(value: 0, label: '跟随系统')],
+            options: const [SfSelectOption(value: 0, label: '跟随系统')],
             onChanged: (_) {},
           ),
         ),
@@ -181,7 +182,7 @@ void main() {
                     label: '下拉灵敏度',
                     description: description,
                     value: 0,
-                    options: const [AppSelectOption(value: 0, label: '标准')],
+                    options: const [SfSelectOption(value: 0, label: '标准')],
                     onChanged: (_) {},
                   ),
                 ],
@@ -221,9 +222,9 @@ void main() {
                 label: '下拉灵敏度',
                 value: 0,
                 options: const [
-                  AppSelectOption(value: 0, label: '灵敏'),
-                  AppSelectOption(value: 1, label: '标准'),
-                  AppSelectOption(value: 2, label: '稳妥'),
+                  SfSelectOption(value: 0, label: '灵敏'),
+                  SfSelectOption(value: 1, label: '标准'),
+                  SfSelectOption(value: 2, label: '稳妥'),
                 ],
                 onChanged: (_) {},
               ),
@@ -237,12 +238,10 @@ void main() {
     await tester.tap(find.text('下拉灵敏度'));
     await tester.pumpAndSettle();
 
-    final itemFinder = find.byWidgetPredicate(
-      (widget) => widget is PopupMenuItem<int>,
-    );
+    final itemFinder = find.byType(MenuItemButton);
     final firstItem = tester.getRect(itemFinder.first);
     final lastItem = tester.getRect(itemFinder.last);
-    expect(firstItem.right, closeTo(trigger.right, 1));
+    expect(firstItem.right, closeTo(trigger.right - 6, 1));
     expect(lastItem.bottom, lessThanOrEqualTo(trigger.top));
   });
 }

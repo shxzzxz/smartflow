@@ -126,8 +126,6 @@ class _BooksPageState extends ConsumerState<BooksPage> {
   }
 }
 
-enum _BookAction { rename, delete }
-
 class _BookCard extends StatelessWidget {
   const _BookCard({
     required this.book,
@@ -211,7 +209,7 @@ class _BookCard extends StatelessWidget {
                   ],
                 ),
               ),
-              PopupMenuButton<_BookAction>(
+              SfPopupMenu.icon(
                 enabled: enabled,
                 tooltip: '更多操作',
                 icon: Icon(
@@ -219,23 +217,13 @@ class _BookCard extends StatelessWidget {
                   size: AppSpacing.space20,
                   color: colors.onSurfaceVariant,
                 ),
-                onSelected: (action) {
-                  switch (action) {
-                    case _BookAction.rename:
-                      onRename();
-                    case _BookAction.delete:
-                      onDelete();
-                  }
-                },
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: _BookAction.rename,
-                    child: Text('重命名'),
-                  ),
+                items: [
+                  SfMenuItem.action(label: '重命名', onPressed: onRename),
                   if (!book.isBuiltin)
-                    const PopupMenuItem(
-                      value: _BookAction.delete,
-                      child: Text('删除'),
+                    SfMenuItem.action(
+                      label: '删除',
+                      tone: SfActionTone.danger,
+                      onPressed: onDelete,
                     ),
                 ],
               ),

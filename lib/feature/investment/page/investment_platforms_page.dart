@@ -125,23 +125,25 @@ class _InvestmentPlatformsPageState
                 subtitle: Text(platform.archived ? '已归档' : '点击编辑交易平台'),
               ),
             ),
-            AppPopupMenuButton(
+            SfPopupMenu.icon(
               tooltip: '${platform.name}操作',
-              icon: RemixIcons.more_line,
+              icon: const Icon(RemixIcons.more_line),
               items: [
                 if (!platform.archived)
-                  AppPopupMenuAction(
+                  SfMenuItem.action(
                     label: '添加币种账户',
-                    icon: RemixIcons.wallet_line,
+                    leading: const Icon(RemixIcons.wallet_line),
                     onPressed: () => context.push(
                       '/investment/platform/${platform.id}/account',
                     ),
                   ),
-                AppPopupMenuAction(
+                SfMenuItem.action(
                   label: platform.archived ? '恢复' : '归档',
-                  icon: platform.archived
-                      ? RemixIcons.inbox_unarchive_line
-                      : RemixIcons.archive_line,
+                  leading: Icon(
+                    platform.archived
+                        ? RemixIcons.inbox_unarchive_line
+                        : RemixIcons.archive_line,
+                  ),
                   onPressed: () => _archive(context, platform),
                 ),
               ],

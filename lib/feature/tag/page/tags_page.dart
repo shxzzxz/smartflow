@@ -57,13 +57,13 @@ class _TagsPageState extends ConsumerState<TagsPage> {
                         icon: RemixIcons.close_line,
                         tooltip: '取消批量操作',
                       ),
-                      AppPopupMenuButton(
+                      SfPopupMenu.icon(
                         tooltip: '更多批量操作',
-                        icon: RemixIcons.more_2_line,
+                        icon: const Icon(RemixIcons.more_2_line),
                         items: [
-                          AppPopupMenuAction(
+                          SfMenuItem.action(
                             label: '合并到…',
-                            icon: RemixIcons.git_merge_line,
+                            leading: const Icon(RemixIcons.git_merge_line),
                             onPressed:
                                 _selectedTagIds.isEmpty || _batchProcessing
                                 ? null
@@ -72,9 +72,11 @@ class _TagsPageState extends ConsumerState<TagsPage> {
                                     TransactionReferenceOperation.merge,
                                   ),
                           ),
-                          AppPopupMenuAction(
+                          SfMenuItem.action(
                             label: '迁移到…',
-                            icon: RemixIcons.arrow_left_right_line,
+                            leading: const Icon(
+                              RemixIcons.arrow_left_right_line,
+                            ),
                             onPressed:
                                 _selectedTagIds.isEmpty || _batchProcessing
                                 ? null
@@ -669,30 +671,22 @@ class _TagRow extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
               ),
             ),
-            PopupMenuButton<String>(
+            SfPopupMenu.icon(
               icon: Icon(
                 RemixIcons.more_2_line,
                 size: 20,
                 color: colors.onSurfaceVariant,
               ),
               tooltip: '更多操作',
-              onSelected: (action) {
-                switch (action) {
-                  case 'rename':
-                    onRename();
-                  case 'merge':
-                    onMerge();
-                  case 'migrate':
-                    onMigrate();
-                  case 'delete':
-                    onDelete();
-                }
-              },
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: 'rename', child: Text('重命名')),
-                PopupMenuItem(value: 'merge', child: Text('合并到…')),
-                PopupMenuItem(value: 'migrate', child: Text('迁移到…')),
-                PopupMenuItem(value: 'delete', child: Text('删除')),
+              items: [
+                SfMenuItem.action(label: '重命名', onPressed: onRename),
+                SfMenuItem.action(label: '合并到…', onPressed: onMerge),
+                SfMenuItem.action(label: '迁移到…', onPressed: onMigrate),
+                SfMenuItem.action(
+                  label: '删除',
+                  tone: SfActionTone.danger,
+                  onPressed: onDelete,
+                ),
               ],
             ),
           ],

@@ -356,9 +356,9 @@ void main() {
               iconSize: 30,
               onPressed: () {},
             ),
-            const AppPopupMenuButton(
+            const SfPopupMenu.icon(
               tooltip: '更多操作',
-              icon: RemixIcons.more_2_fill,
+              icon: Icon(RemixIcons.more_2_fill),
               items: [],
             ),
           ],
@@ -620,8 +620,8 @@ void main() {
                     tooltip: '新建',
                     onPressed: () {},
                   ),
-                  AppPopupMenuButton(
-                    icon: RemixIcons.more_2_fill,
+                  SfPopupMenu.icon(
+                    icon: const Icon(RemixIcons.more_2_fill),
                     tooltip: '更多',
                     items: const [],
                   ),

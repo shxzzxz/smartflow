@@ -52,7 +52,7 @@ class ShowcaseChoice<T> extends StatelessWidget {
       value: value,
       options: [
         for (final entry in options.entries)
-          AppSelectOption(value: entry.key, label: entry.value),
+          SfSelectOption(value: entry.key, label: entry.value),
       ],
       onChanged: onChanged,
     ),

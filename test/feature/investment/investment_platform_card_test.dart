@@ -110,11 +110,11 @@ void main() {
                   onToggleCollapsed: () =>
                       setState(() => collapsed = !collapsed),
                   onHoldingTap: (key) => selected = key,
-                  trailing: AppPopupMenuButton(
+                  trailing: SfPopupMenu.icon(
                     tooltip: '管理平台',
-                    icon: Icons.more_horiz,
+                    icon: const Icon(Icons.more_horiz),
                     items: [
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         label: '新增持仓',
                         onPressed: () => commands++,
                       ),

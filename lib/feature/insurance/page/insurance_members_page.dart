@@ -71,21 +71,24 @@ class InsuranceMembersPage extends ConsumerWidget {
                               '/insurance/members/'
                               '${member.insuredPersonId}',
                             ),
-                            trailing: AppPopupMenuButton(
+                            trailing: SfPopupMenu.icon(
                               tooltip: '${member.name}的操作',
-                              icon: RemixIcons.more_2_line,
+                              icon: const Icon(RemixIcons.more_2_line),
                               items: [
-                                AppPopupMenuAction(
+                                SfMenuItem.action(
                                   label: '编辑成员',
-                                  icon: RemixIcons.edit_line,
+                                  leading: const Icon(RemixIcons.edit_line),
                                   onPressed: () => context.push(
                                     '/insurance/members/'
                                     '${member.insuredPersonId}/edit',
                                   ),
                                 ),
-                                AppPopupMenuAction(
+                                SfMenuItem.action(
                                   label: '删除成员',
-                                  icon: RemixIcons.delete_bin_line,
+                                  tone: SfActionTone.danger,
+                                  leading: const Icon(
+                                    RemixIcons.delete_bin_line,
+                                  ),
                                   onPressed: () => _deleteMember(
                                     context,
                                     ref,

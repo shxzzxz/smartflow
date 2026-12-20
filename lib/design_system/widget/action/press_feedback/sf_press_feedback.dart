@@ -45,12 +45,14 @@ class SfPressSurface extends StatefulWidget {
     required this.enabled,
     required this.child,
     this.statesController,
+    this.pressDepth,
   });
   final bool scaleEnabled;
   final bool followPointer;
   final bool enabled;
   final Widget child;
   final WidgetStatesController? statesController;
+  final double? pressDepth;
 
   @override
   State<SfPressSurface> createState() => _PressSurfaceState();
@@ -196,6 +198,7 @@ class _PressSurfaceState extends State<SfPressSurface>
 
   double _depth() {
     if (!widget.scaleEnabled) return 0;
+    if (widget.pressDepth case final depth?) return depth;
     final side = math.max(32.0, _size.shortestSide);
     final length = math.max(side, _size.longestSide);
     // 短边、面积与长宽比共同控制体感，通栏按钮保留可见反馈。

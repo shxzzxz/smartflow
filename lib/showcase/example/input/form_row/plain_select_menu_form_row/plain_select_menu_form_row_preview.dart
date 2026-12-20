@@ -21,8 +21,8 @@ class _PlainSelectMenuFormRowPreviewState
         label: '默认选择',
         value: _selectedCycle,
         options: const [
-          AppSelectOption(value: 0, label: '每月'),
-          AppSelectOption(value: 1, label: '每周'),
+          SfSelectOption(value: 0, label: '每月'),
+          SfSelectOption(value: 1, label: '每周'),
         ],
         onChanged: (value) => setState(() => _selectedCycle = value),
       ),
@@ -30,8 +30,8 @@ class _PlainSelectMenuFormRowPreviewState
         label: '错误状态',
         value: _selectedCycle,
         options: const [
-          AppSelectOption(value: 0, label: '每月'),
-          AppSelectOption(value: 1, label: '每周'),
+          SfSelectOption(value: 0, label: '每月'),
+          SfSelectOption(value: 1, label: '每周'),
         ],
         requiredIndicator: true,
         validator: (_) => '请选择账期',
@@ -42,8 +42,8 @@ class _PlainSelectMenuFormRowPreviewState
         label: '禁用状态',
         value: 0,
         options: [
-          AppSelectOption(value: 0, label: '每月'),
-          AppSelectOption(value: 1, label: '每周'),
+          SfSelectOption(value: 0, label: '每月'),
+          SfSelectOption(value: 1, label: '每周'),
         ],
         enabled: false,
       ),

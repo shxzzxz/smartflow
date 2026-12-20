@@ -78,8 +78,8 @@ class _BusinessFormRowsPreviewState extends State<BusinessFormRowsPreview> {
           label: '菜单选择',
           value: _selectedCycle,
           options: const [
-            AppSelectOption(value: 0, label: '每月'),
-            AppSelectOption(value: 1, label: '每周'),
+            SfSelectOption(value: 0, label: '每月'),
+            SfSelectOption(value: 1, label: '每周'),
           ],
           onChanged: (value) => setState(() => _selectedCycle = value),
         ),
@@ -88,8 +88,8 @@ class _BusinessFormRowsPreviewState extends State<BusinessFormRowsPreview> {
           controller: _termValueController,
           unit: _selectedTermUnit,
           unitOptions: const [
-            AppSelectOption(value: 0, label: '期'),
-            AppSelectOption(value: 1, label: '月'),
+            SfSelectOption(value: 0, label: '期'),
+            SfSelectOption(value: 1, label: '月'),
           ],
           onUnitChanged: (value) => setState(() => _selectedTermUnit = value),
           hintText: '请输入数值',

@@ -26,8 +26,8 @@ class _HeaderSelectButtonPreviewState extends State<HeaderSelectButtonPreview> {
         tooltip: '选择模式',
         value: _mode,
         options: const [
-          AppSelectOption(value: 'default', label: '默认'),
-          AppSelectOption(value: 'custom', label: '自定义'),
+          SfSelectOption(value: 'default', label: '默认'),
+          SfSelectOption(value: 'custom', label: '自定义'),
         ],
         onChanged: (value) => setState(() => _mode = value),
       ),

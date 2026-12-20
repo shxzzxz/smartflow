@@ -58,7 +58,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'menus',
     title: '菜单',
     group: '弹出与反馈',
-    description: '操作命令、下拉选择与锚定选择菜单',
+    description: '弹出操作、二级菜单与下拉选择',
     icon: Icons.more_horiz_rounded,
   ),
   ShowcaseCategory(

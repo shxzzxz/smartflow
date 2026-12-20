@@ -6,7 +6,7 @@ import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/form/controlled_form_field/app_controlled_form_field.dart';
 import 'package:smartflow/design_system/widget/form_row/plain_form_row/app_plain_form_row.dart';
 import 'package:smartflow/design_system/widget/form_row/plain_value_row/app_plain_value_row.dart';
-import 'package:smartflow/design_system/widget/menu/select_menu/app_select.dart';
+import 'package:smartflow/design_system/widget/menu/sf_menu.dart';
 
 class AppPlainSelectMenuFormRow<T> extends StatelessWidget {
   const AppPlainSelectMenuFormRow({
@@ -27,7 +27,7 @@ class AppPlainSelectMenuFormRow<T> extends StatelessWidget {
 
   final String label;
   final T value;
-  final List<AppSelectOption<T>> options;
+  final List<SfSelectOption<T>> options;
   final ValueChanged<T>? onChanged;
   final String? tooltip;
   final String? supportingText;
@@ -46,48 +46,45 @@ class AppPlainSelectMenuFormRow<T> extends StatelessWidget {
       value: value,
       enabled: interactive,
       onChanged: (nextValue) {
-        if (nextValue != null) onChanged?.call(nextValue);
+        if (nextValue is T) onChanged?.call(nextValue);
       },
       validator: validator,
       autovalidateMode: autovalidateMode,
       builder: (context, fieldValue, errorText, fieldChanged) {
-        final selected = options.firstWhere(
-          (option) => option.value == (fieldValue ?? value),
-          orElse: () => options.first,
-        );
-        final trigger = AppPlainFormRow(
-          label: label,
-          requiredIndicator: requiredIndicator,
-          supportingText: supportingText,
-          errorText: errorText,
-          enabled: interactive,
-          labelWidth: labelWidth,
-          minHeight: minHeight,
-          child: Row(
-            children: [
-              Expanded(
-                child: AppPlainValueText(
-                  text: selected.label,
-                  textAlign: TextAlign.right,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space6),
-              Icon(
-                RemixIcons.arrow_down_s_line,
-                size: AppSpacing.space20,
-                color: colors.onSurfaceVariant,
-              ),
-            ],
-          ),
-        );
-        if (!interactive) return trigger;
-        return AppSelectMenu<T>(
+        return SfSelectMenu<T>.custom(
           options: options,
-          value: selected.value,
-          onChanged: (nextValue) => fieldChanged(nextValue),
+          value: fieldValue is T ? fieldValue : value,
+          onChanged: interactive ? fieldChanged : null,
           tooltip: tooltip ?? '选择$label',
-          alignment: AppSelectMenuAlignment.end,
-          triggerBuilder: (context, _) => trigger,
+          alignment: SfMenuAlignment.end,
+          triggerBuilder: (context, selected, open, onPressed) => InkWell(
+            onTap: onPressed,
+            child: AppPlainFormRow(
+              label: label,
+              requiredIndicator: requiredIndicator,
+              supportingText: supportingText,
+              errorText: errorText,
+              enabled: interactive,
+              labelWidth: labelWidth,
+              minHeight: minHeight,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: AppPlainValueText(
+                      text: selected?.label ?? '请选择',
+                      textAlign: TextAlign.right,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.space6),
+                  Icon(
+                    RemixIcons.arrow_down_s_line,
+                    size: AppSpacing.space20,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
+          ),
         );
       },
     );

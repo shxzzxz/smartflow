@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/material.dart' as m show ButtonStyle;
 import 'package:remixicon/remixicon.dart';
 
 import 'package:smartflow/design_system/widget/action/button/sf_button.dart';
 import 'package:smartflow/design_system/widget/action/button/sf_button_style.dart';
-import 'package:smartflow/design_system/theme/app_text_styles.dart';
-import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/header.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/menu/popup_menu/app_popup_menu_button.dart';
-import 'package:smartflow/design_system/widget/menu/select_menu/app_select.dart';
+import 'package:smartflow/design_system/token/motion.dart';
+import 'package:smartflow/design_system/widget/menu/sf_menu.dart';
 
 /// 页头单选入口：名称触发锚定菜单，选择与附加动作在执行前关闭菜单。
-class AppHeaderSelectButton<T> extends StatefulWidget {
+class AppHeaderSelectButton<T> extends StatelessWidget {
   const AppHeaderSelectButton({
     required this.label,
     required this.tooltip,
@@ -21,6 +18,7 @@ class AppHeaderSelectButton<T> extends StatefulWidget {
     required this.onChanged,
     this.actions = const [],
     this.showDropdownIcon = false,
+    this.hapticFeedback = true,
     this.maxWidth = AppHeaderTokens.selectorMaxWidth,
     this.textStyle,
     super.key,
@@ -28,125 +26,76 @@ class AppHeaderSelectButton<T> extends StatefulWidget {
 
   final String label;
   final String tooltip;
-  final List<AppSelectOption<T>> options;
+  final List<SfSelectOption<T>> options;
   final T value;
   final ValueChanged<T>? onChanged;
-  final List<AppPopupMenuAction> actions;
+  final List<SfMenuItem> actions;
   final bool showDropdownIcon;
+  final bool hapticFeedback;
   final double maxWidth;
   final TextStyle? textStyle;
 
   @override
-  State<AppHeaderSelectButton<T>> createState() =>
-      _AppHeaderSelectButtonState<T>();
-}
-
-class _AppHeaderSelectButtonState<T> extends State<AppHeaderSelectButton<T>> {
-  final _menuController = MenuController();
-
-  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return MenuAnchor(
-      controller: _menuController,
-      useRootOverlay: true,
-      crossAxisUnconstrained: false,
-      consumeOutsideTap: true,
-      alignmentOffset: const Offset(0, AppSpacing.space4),
-      style: const MenuStyle(
-        alignment: AlignmentDirectional.bottomStart,
-        minimumSize: WidgetStatePropertyAll(
-          Size(AppComponentTokens.menuMinWidth, 0),
-        ),
-        maximumSize: WidgetStatePropertyAll(
-          Size(AppComponentTokens.selectionMenuMaxWidth, double.infinity),
-        ),
-      ),
-      menuChildren: [
-        for (final option in widget.options)
-          MenuItemButton(
-            leadingIcon: option.icon == null ? null : Icon(option.icon),
-            trailingIcon: option.value == widget.value
-                ? Icon(RemixIcons.check_line, color: colors.primary)
-                : null,
-            style: option.value == widget.value
-                ? m.ButtonStyle(
-                    backgroundColor: WidgetStatePropertyAll(
-                      colors.primary.withValues(
-                        alpha: AppComponentTokens.selectedContainerOpacity,
-                      ),
-                    ),
-                  )
-                : null,
-            onPressed: widget.onChanged == null || !option.enabled
-                ? null
-                : () {
-                    _menuController.close();
-                    widget.onChanged!(option.value);
-                  },
-            child: Semantics(
-              selected: option.value == widget.value,
-              child: Text(
-                option.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.appTextStyles.listTitle,
+    return SfSelectMenu<T>.custom(
+      value: value,
+      options: options,
+      actions: actions,
+      hapticFeedback: hapticFeedback,
+      onChanged: onChanged,
+      alignment: SfMenuAlignment.start,
+      tooltip: tooltip,
+      triggerBuilder: (context, selected, open, onPressed) => ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: SfButton.custom(
+          style: SfButtonStyle.borderless(
+            colors: SfButtonColors(
+              foreground: WidgetStatePropertyAll(
+                open ? colors.primary : colors.onSurface,
+              ),
+            ),
+            constraints: const BoxConstraints(
+              minHeight: AppHeaderTokens.iconButtonSize,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.standard,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(
+                AppHeaderTokens.controlRadius,
               ),
             ),
           ),
-        if (widget.actions.isNotEmpty) ...[
-          const Divider(height: AppSpacing.space16),
-          ...widget.actions,
-        ],
-      ],
-      builder: (context, controller, child) => Tooltip(
-        message: widget.tooltip,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: widget.maxWidth),
-          child: SfButton.custom(
-            style: SfButtonStyle.borderless(
-              colors: SfButtonColors(
-                foreground: WidgetStatePropertyAll(colors.onSurface),
-              ),
-              constraints: const BoxConstraints(
-                minHeight: AppHeaderTokens.iconButtonSize,
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.space4,
-              ),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              visualDensity: VisualDensity.standard,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(
-                  AppHeaderTokens.controlRadius,
-                ),
-              ),
-            ),
-            onPressed: widget.onChanged == null
-                ? null
-                : (controller.isOpen ? controller.close : controller.open),
-            child: widget.showDropdownIcon
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(child: _label()),
-                      const SizedBox(width: AppSpacing.space4),
-                      const Icon(
+          onPressed: onPressed,
+          child: showDropdownIcon
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: _label()),
+                    const SizedBox(width: AppSpacing.space4),
+                    AnimatedRotation(
+                      turns: open ? .5 : 0,
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : AppMotion.durationStandard,
+                      curve: AppMotion.dialogDecelerate,
+                      child: const Icon(
                         RemixIcons.arrow_down_s_line,
                         size: AppSpacing.space16,
                       ),
-                    ],
-                  )
-                : _label(),
-          ),
+                    ),
+                  ],
+                )
+              : _label(),
         ),
       ),
     );
   }
 
   Widget _label() => Text(
-    widget.label,
-    style: widget.textStyle,
+    label,
+    style: textStyle,
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
   );

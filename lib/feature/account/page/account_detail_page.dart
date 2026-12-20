@@ -72,28 +72,28 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
                     tooltip: '永久删除账户',
                   ),
                 if (loadedAccount != null)
-                  AppPopupMenuButton(
+                  SfPopupMenu.icon(
                     tooltip: '更多操作',
-                    icon: RemixIcons.more_2_line,
+                    icon: const Icon(RemixIcons.more_2_line),
                     items: [
-                      AppPopupMenuToggle(
+                      SfMenuItem.toggle(
                         label: '余额显示',
-                        icon: RemixIcons.eye_line,
+                        leading: const Icon(RemixIcons.eye_line),
                         value: _showClosingBalance,
                         onChanged: (value) {
                           setState(() => _showClosingBalance = value);
                         },
                       ),
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         label: '对账',
-                        icon: RemixIcons.file_list_3_line,
+                        leading: const Icon(RemixIcons.file_list_3_line),
                         onPressed: () =>
                             context.push('/account/$accountId/reconcile'),
                       ),
                       if (!loadedAccount.isArchived)
-                        AppPopupMenuAction(
+                        SfMenuItem.action(
                           label: '归档账户',
-                          icon: RemixIcons.archive_line,
+                          leading: const Icon(RemixIcons.archive_line),
                           onPressed: () => _confirmArchive(context),
                         ),
                     ],

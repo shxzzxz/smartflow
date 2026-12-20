@@ -413,7 +413,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
       final firstOption = tester.getRect(find.byType(MenuItemButton).first);
-      expect(firstOption.left, moreOrLessEquals(trigger.left));
+      expect(firstOption.left, moreOrLessEquals(trigger.left + 6));
       expect(firstOption.top, greaterThanOrEqualTo(trigger.bottom));
       final currentOption = find.ancestor(
         of: find.text(view.name),

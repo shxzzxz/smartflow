@@ -57,21 +57,21 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                 onChanged: state == null ? null : _selectView,
                 options: [
                   for (final view in state?.views ?? [])
-                    AppSelectOption(
+                    SfSelectOption(
                       value: view.id,
                       label: view.name,
-                      icon: RemixIcons.wallet_3_line,
+                      leading: const Icon(RemixIcons.wallet_3_line),
                     ),
                 ],
                 actions: [
-                  AppPopupMenuAction(
+                  SfMenuItem.action(
                     label: '新建',
-                    icon: RemixIcons.add_line,
+                    leading: const Icon(RemixIcons.add_line),
                     onPressed: state == null ? null : _createView,
                   ),
-                  AppPopupMenuAction(
+                  SfMenuItem.action(
                     label: '管理',
-                    icon: RemixIcons.settings_3_line,
+                    leading: const Icon(RemixIcons.settings_3_line),
                     onPressed: state == null ? null : _manageViews,
                   ),
                 ],
@@ -115,18 +115,18 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                   tooltip: '新建账户',
                   onPressed: content == null ? null : _addAccount,
                 ),
-                AppPopupMenuButton(
+                SfPopupMenu.icon(
                   tooltip: '更多操作',
-                  icon: RemixIcons.more_2_fill,
+                  icon: const Icon(RemixIcons.more_2_fill),
                   items: [
-                    AppPopupMenuAction(
+                    SfMenuItem.action(
                       label: '管理视图',
-                      icon: RemixIcons.settings_3_line,
+                      leading: const Icon(RemixIcons.settings_3_line),
                       onPressed: _manageViews,
                     ),
-                    AppPopupMenuAction(
+                    SfMenuItem.action(
                       label: '管理分组',
-                      icon: RemixIcons.folder_settings_line,
+                      leading: const Icon(RemixIcons.folder_settings_line),
                       onPressed: content == null
                           ? null
                           : () => showAccountGroupManagerSheet(
@@ -134,11 +134,13 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                               viewId: content.view.id,
                             ),
                     ),
-                    AppPopupMenuAction(
+                    SfMenuItem.action(
                       label: _hideBalances ? '显示余额' : '隐藏余额',
-                      icon: _hideBalances
-                          ? RemixIcons.eye_line
-                          : RemixIcons.eye_off_line,
+                      leading: Icon(
+                        _hideBalances
+                            ? RemixIcons.eye_line
+                            : RemixIcons.eye_off_line,
+                      ),
                       onPressed: () =>
                           setState(() => _hideBalances = !_hideBalances),
                     ),

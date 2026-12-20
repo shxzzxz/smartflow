@@ -573,22 +573,22 @@ class _HomeSettingsMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(appSettingsViewModelProvider.notifier);
-    return AppPopupMenuButton(
+    return SfPopupMenu.icon(
       tooltip: '页面设置',
-      icon: RemixIcons.settings_3_line,
+      icon: const Icon(RemixIcons.settings_3_line),
       items: [
-        AppPopupMenuToggle(
+        SfMenuItem.toggle(
           label: '悬浮按钮',
           value: showAddTransactionFab,
           onChanged: notifier.setShowAddTransactionFab,
         ),
-        AppPopupMenuSelect<PullToCreateSensitivity>(
+        SfMenuItem.select<PullToCreateSensitivity>(
           label: '下拉灵敏度',
           value: pullToCreateSensitivity,
           options: pullToCreateSensitivityOptions,
           onChanged: notifier.setPullToCreateSensitivity,
         ),
-        AppPopupMenuSelect<CashflowPeriodMetric>(
+        SfMenuItem.select<CashflowPeriodMetric>(
           label: '收支指标',
           value: cashflowPeriodMetric,
           options: cashflowPeriodMetricOptions,

@@ -96,17 +96,17 @@ class InstallmentProductsPage extends ConsumerWidget {
                   ),
                 ),
               ),
-              AppPopupMenuButton(
+              SfPopupMenu.icon(
                 tooltip: '产品操作',
-                icon: Icons.more_vert,
+                icon: const Icon(Icons.more_vert),
                 items: [
-                  AppPopupMenuAction(
+                  SfMenuItem.action(
                     label: '复制产品',
                     onPressed: () => context.push(
                       '/installment-products/${p.id}/edit?copy=true',
                     ),
                   ),
-                  AppPopupMenuAction(
+                  SfMenuItem.action(
                     label: p.archived ? '恢复产品' : '归档产品',
                     onPressed: () async {
                       final outcome = await ref
@@ -115,8 +115,9 @@ class InstallmentProductsPage extends ConsumerWidget {
                       if (context.mounted) _showFailure(context, outcome);
                     },
                   ),
-                  AppPopupMenuAction(
+                  SfMenuItem.action(
                     label: '删除产品',
+                    tone: SfActionTone.danger,
                     onPressed: () async {
                       final outcome = await ref
                           .read(installmentProductsViewModelProvider.notifier)

@@ -333,7 +333,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
                       enabled: rulesEditable,
                       options: [
                         for (final type in InterestRateType.values)
-                          AppSelectOption(
+                          SfSelectOption(
                             value: type,
                             label: referenceRateTypeLabel(type),
                           ),
@@ -433,11 +433,11 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
                 value: s.inPeriodRepricingPolicy,
                 enabled: rulesEditable,
                 options: const [
-                  AppSelectOption(
+                  SfSelectOption(
                     value: InPeriodRepricingPolicy.preservePrincipal,
                     label: '保留当期本金',
                   ),
-                  AppSelectOption(
+                  SfSelectOption(
                     value: InPeriodRepricingPolicy.dynamicPeriodRate,
                     label: '动态期利率重算',
                   ),
@@ -451,7 +451,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
             value: s.tailDifference,
             enabled: rulesEditable,
             options: const [
-              AppSelectOption(
+              SfSelectOption(
                 value: TailDifferencePolicy.lastPeriod,
                 label: '计入阶段末期',
               ),
@@ -471,9 +471,9 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
     value: s.repricingCycleMonths,
     enabled: rulesEditable,
     options: const [
-      AppSelectOption(value: 3, label: '3 个月'),
-      AppSelectOption(value: 6, label: '6 个月'),
-      AppSelectOption(value: 12, label: '12 个月'),
+      SfSelectOption(value: 3, label: '3 个月'),
+      SfSelectOption(value: 6, label: '6 个月'),
+      SfSelectOption(value: 12, label: '12 个月'),
     ],
     onChanged: (v) => update(s.copyWith(repricingCycleMonths: v)),
   );

@@ -104,14 +104,14 @@ class _ReferenceRatesPageState extends ConsumerState<ReferenceRatesPage> {
                                 '历史数据',
                                 style: styles.groupTitle,
                               );
-                              final filter = AppDropdown<int?>(
+                              final filter = SfSelectMenu<int?>(
                                 options: [
-                                  const AppSelectOption(
+                                  const SfSelectOption(
                                     value: null,
                                     label: '全部年份',
                                   ),
                                   for (final year in state.years)
-                                    AppSelectOption(
+                                    SfSelectOption(
                                       value: year,
                                       label: '$year 年',
                                     ),

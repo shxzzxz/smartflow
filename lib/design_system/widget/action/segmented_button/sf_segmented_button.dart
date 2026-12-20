@@ -13,7 +13,7 @@ import '../../../token/typography.dart';
 import '../../../util/app_disabled_opacity.dart';
 import '../../surface/surface_material/sf_surface_material.dart';
 import '../../navigation/header_select_button/app_header_select_button.dart';
-import '../../menu/select_menu/app_select.dart';
+import '../../menu/sf_menu.dart';
 import '../../navigation/page_header/app_header_control_surface.dart';
 import '../press_feedback/sf_press_feedback.dart';
 import '../button/sf_button_style.dart';
@@ -202,17 +202,14 @@ class SfSegmentedButton<T> extends StatelessWidget {
                   label: current.label,
                   tooltip: '选择：${current.label}',
                   value: selected,
-                  onChanged: onChanged == null
-                      ? null
-                      : (value) => _choose(
-                          segments.indexWhere((s) => s.value == value),
-                        ),
+                  onChanged: onChanged,
+                  hapticFeedback: hapticFeedback,
                   options: [
                     for (final s in segments)
-                      AppSelectOption(
+                      SfSelectOption(
                         value: s.value,
                         label: s.label,
-                        icon: s.icon,
+                        leading: s.icon == null ? null : Icon(s.icon),
                         enabled: s.enabled,
                       ),
                   ],

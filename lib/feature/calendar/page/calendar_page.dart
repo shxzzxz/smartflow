@@ -191,28 +191,29 @@ class _CalendarHeader extends ConsumerWidget {
           tooltip: '回到今天',
           icon: RemixIcons.calendar_check_line,
         ),
-        AppPopupMenuButton(
+        SfPopupMenu.icon(
           tooltip: '更多',
-          icon: RemixIcons.more_2_line,
+          icon: const Icon(RemixIcons.more_2_line),
           items: [
-            AppPopupMenuAction(
+            SfMenuItem.action(
               label: '回到今天',
-              icon: RemixIcons.calendar_check_line,
+              leading: const Icon(RemixIcons.calendar_check_line),
               onPressed: onTodayPressed,
             ),
-            AppPopupMenuAction(
+            SfMenuItem.action(
               label: '查看本月账单',
-              icon: RemixIcons.bill_line,
+              leading: const Icon(RemixIcons.bill_line),
               onPressed: onViewMonthlyBills,
             ),
-            AppPopupMenuToggle(
+            const SfMenuItem.divider(),
+            SfMenuItem.toggle(
               label: '热力图',
-              icon: RemixIcons.fire_line,
+              leading: const Icon(RemixIcons.fire_line),
               value: showHeatmap,
               onChanged: settings.setCalendarHeatmapEnabled,
             ),
             if (showHeatmap)
-              AppPopupMenuSelect<CalendarHeatMetric>(
+              SfMenuItem.select<CalendarHeatMetric>(
                 label: '热力维度',
                 value: heatMetric,
                 options: calendarHeatMetricOptions,

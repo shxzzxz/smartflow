@@ -127,27 +127,27 @@ class BookPickerButton extends StatelessWidget {
       value: bookId,
       onChanged: enabled ? onChanged : null,
       options: [
-        const AppSelectOption(
+        const SfSelectOption(
           value: null,
           label: '全部账本',
-          icon: RemixIcons.book_open_line,
+          leading: Icon(RemixIcons.book_open_line),
         ),
         for (final book in books)
-          AppSelectOption(
+          SfSelectOption(
             value: book.id,
             label: book.name,
-            icon: RemixIcons.book_open_line,
+            leading: const Icon(RemixIcons.book_open_line),
           ),
       ],
       actions: [
-        AppPopupMenuAction(
+        SfMenuItem.action(
           label: '新建',
-          icon: RemixIcons.add_line,
+          leading: const Icon(RemixIcons.add_line),
           onPressed: enabled ? onCreateBook : null,
         ),
-        AppPopupMenuAction(
+        SfMenuItem.action(
           label: '管理',
-          icon: RemixIcons.settings_3_line,
+          leading: const Icon(RemixIcons.settings_3_line),
           onPressed: enabled ? onManageBooks : null,
         ),
       ],

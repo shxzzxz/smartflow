@@ -1,6 +1,8 @@
 import 'package:flutter/animation.dart';
 
 abstract final class AppMotion {
+  static const menuEnter = Duration(milliseconds: 240);
+  static const menuFade = Duration(milliseconds: 120);
   static const dialogEnter = Duration(milliseconds: 240);
   static const bottomEnter = Duration(milliseconds: 320);
   static const bottomExit = Duration(milliseconds: 180);

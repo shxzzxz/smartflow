@@ -103,18 +103,18 @@ class _StatisticsPeriodSheetState extends State<_StatisticsPeriodSheet> {
           children: [
             Row(
               children: [
-                AppDropdown<StatisticsPeriodGranularity>(
+                SfSelectMenu<StatisticsPeriodGranularity>(
                   tooltip: '选择粒度',
                   options: const [
-                    AppSelectOption(
+                    SfSelectOption(
                       value: StatisticsPeriodGranularity.year,
                       label: '年',
                     ),
-                    AppSelectOption(
+                    SfSelectOption(
                       value: StatisticsPeriodGranularity.month,
                       label: '月',
                     ),
-                    AppSelectOption(
+                    SfSelectOption(
                       value: StatisticsPeriodGranularity.date,
                       label: '日',
                     ),

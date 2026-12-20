@@ -33,13 +33,14 @@ class AmortizationDetailPage extends ConsumerWidget {
               AppPageHeader(
                 title: '摊销详情',
                 actions: [
-                  AppPopupMenuButton(
-                    icon: RemixIcons.more_2_fill,
+                  SfPopupMenu.icon(
+                    icon: const Icon(RemixIcons.more_2_fill),
                     tooltip: '更多',
                     items: [
-                      AppPopupMenuAction(
+                      SfMenuItem.action(
                         label: '删除摊销计划',
-                        icon: RemixIcons.delete_bin_line,
+                        tone: SfActionTone.danger,
+                        leading: const Icon(RemixIcons.delete_bin_line),
                         onPressed: () => _confirmDeletePlan(context, ref),
                       ),
                     ],

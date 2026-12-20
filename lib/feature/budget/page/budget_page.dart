@@ -83,13 +83,13 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
                     provider: viewModelProvider,
                   ),
                 ),
-                AppPopupMenuButton(
+                SfPopupMenu.icon(
                   tooltip: '更多',
-                  icon: RemixIcons.more_2_fill,
+                  icon: const Icon(RemixIcons.more_2_fill),
                   items: [
-                    AppPopupMenuAction(
+                    SfMenuItem.action(
                       label: '设置总预算',
-                      icon: RemixIcons.edit_line,
+                      leading: const Icon(RemixIcons.edit_line),
                       onPressed: loaded == null
                           ? null
                           : () => _editBudget(
@@ -100,9 +100,9 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
                               title: '设置总预算',
                             ),
                     ),
-                    AppPopupMenuAction(
+                    SfMenuItem.action(
                       label: '查看总预算交易',
-                      icon: RemixIcons.file_list_3_line,
+                      leading: const Icon(RemixIcons.file_list_3_line),
                       onPressed: totalBudget == null || loaded == null
                           ? null
                           : () => _openBudgetDetail(
@@ -111,9 +111,10 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
                               loaded.report.month,
                             ),
                     ),
-                    AppPopupMenuAction(
+                    SfMenuItem.action(
                       label: '清空本月预算',
-                      icon: RemixIcons.delete_bin_line,
+                      tone: SfActionTone.danger,
+                      leading: const Icon(RemixIcons.delete_bin_line),
                       onPressed: hasBudgets
                           ? () => _clearMonthBudgets(
                               context,
@@ -122,7 +123,8 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
                             )
                           : null,
                     ),
-                    AppPopupMenuToggle(
+                    const SfMenuItem.divider(),
+                    SfMenuItem.toggle(
                       label: '复制上月预算',
                       value: state.copyEnabled,
                       onChanged: (value) =>

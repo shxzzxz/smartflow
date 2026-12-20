@@ -259,7 +259,7 @@ class _InvestmentFormContentState
                                             : null,
                                         value: _selectedPlatform ?? '',
                                         options: [
-                                          const AppSelectOption(
+                                          const SfSelectOption(
                                             value: '',
                                             label: '请选择交易平台',
                                           ),
@@ -269,7 +269,7 @@ class _InvestmentFormContentState
                                                         (p) => !p.archived,
                                                       ) ??
                                                   <InvestmentPlatformSummary>[])
-                                            AppSelectOption(
+                                            SfSelectOption(
                                               value: platform.id,
                                               label: platform.name,
                                             ),
@@ -311,14 +311,14 @@ class _InvestmentFormContentState
                                           label: '产品',
                                           value: _selectedProduct ?? '',
                                           options: [
-                                            const AppSelectOption(
+                                            const SfSelectOption(
                                               value: '',
                                               label: '手动新增产品',
                                             ),
                                             for (final p
                                                 in state.snapshot?.products ??
                                                     <InvestmentProduct>[])
-                                              AppSelectOption(
+                                              SfSelectOption(
                                                 value: p.id,
                                                 label: '${p.name} · ${p.code}',
                                               ),
@@ -334,13 +334,13 @@ class _InvestmentFormContentState
                                           label: '交易所',
                                           value: state.exchange?.code ?? '',
                                           options: [
-                                            const AppSelectOption(
+                                            const SfSelectOption(
                                               value: '',
                                               label: '未填写',
                                             ),
                                             for (final exchange
                                                 in SecurityExchange.values)
-                                              AppSelectOption(
+                                              SfSelectOption(
                                                 value: exchange.code,
                                                 label: exchange.label,
                                               ),
@@ -364,7 +364,7 @@ class _InvestmentFormContentState
                                           options: [
                                             for (final k
                                                 in InvestmentProductKind.values)
-                                              AppSelectOption(
+                                              SfSelectOption(
                                                 value: k,
                                                 label:
                                                     k ==
@@ -433,7 +433,7 @@ class _InvestmentFormContentState
                                           value: _venue,
                                           options: [
                                             for (final v in HoldingVenue.values)
-                                              AppSelectOption(
+                                              SfSelectOption(
                                                 value: v,
                                                 label:
                                                     v == HoldingVenue.exchange
@@ -695,7 +695,7 @@ class _InvestmentFormContentState
     value: _currency,
     options: [
       for (final c in Currency.values)
-        AppSelectOption(value: c, label: '${c.code} · ${c.label}'),
+        SfSelectOption(value: c, label: '${c.code} · ${c.label}'),
     ],
     onChanged: _selectedProduct != null
         ? null

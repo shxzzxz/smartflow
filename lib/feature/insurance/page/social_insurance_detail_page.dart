@@ -61,13 +61,14 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                             '/insurance/social/$insuranceId/edit',
                           ),
                         ),
-                        AppPopupMenuButton(
+                        SfPopupMenu.icon(
                           tooltip: '社保记录操作',
-                          icon: RemixIcons.more_2_line,
+                          icon: const Icon(RemixIcons.more_2_line),
                           items: [
-                            AppPopupMenuAction(
+                            SfMenuItem.action(
                               label: '删除社保记录',
-                              icon: RemixIcons.delete_bin_line,
+                              tone: SfActionTone.danger,
+                              leading: const Icon(RemixIcons.delete_bin_line),
                               onPressed: () => _delete(
                                 context,
                                 notifier,

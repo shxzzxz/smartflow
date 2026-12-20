@@ -4,82 +4,82 @@ import 'package:smartflow/design_system/design_system.dart';
 
 import '../../../domain/credit/valobj/installment_stage_rule.dart';
 
-const List<AppSelectOption<InterestRatePeriod>> interestRatePeriodOptions = [
-  AppSelectOption(value: InterestRatePeriod.annual, label: '年'),
-  AppSelectOption(value: InterestRatePeriod.monthly, label: '月'),
-  AppSelectOption(value: InterestRatePeriod.daily, label: '日'),
+const List<SfSelectOption<InterestRatePeriod>> interestRatePeriodOptions = [
+  SfSelectOption(value: InterestRatePeriod.annual, label: '年'),
+  SfSelectOption(value: InterestRatePeriod.monthly, label: '月'),
+  SfSelectOption(value: InterestRatePeriod.daily, label: '日'),
 ];
 
-const List<AppSelectOption<InstallmentRepaymentMethod>>
+const List<SfSelectOption<InstallmentRepaymentMethod>>
 installmentRepaymentMethodOptions = [
-  AppSelectOption(
+  SfSelectOption(
     value: InstallmentRepaymentMethod.equalInstallment,
     label: '等额本息',
   ),
-  AppSelectOption(
+  SfSelectOption(
     value: InstallmentRepaymentMethod.equalPrincipal,
     label: '等额本金',
   ),
-  AppSelectOption(
+  SfSelectOption(
     value: InstallmentRepaymentMethod.interestFirst,
     label: '先息后本',
   ),
-  AppSelectOption(value: InstallmentRepaymentMethod.flatFee, label: '一次性手续费'),
-  AppSelectOption(value: InstallmentRepaymentMethod.custom, label: '自定义'),
+  SfSelectOption(value: InstallmentRepaymentMethod.flatFee, label: '一次性手续费'),
+  SfSelectOption(value: InstallmentRepaymentMethod.custom, label: '自定义'),
 ];
 
 /// 贷款计算器的自动还款方式；自定义计划需要手工录入，不单列。
-const List<AppSelectOption<InstallmentRepaymentMethod>>
+const List<SfSelectOption<InstallmentRepaymentMethod>>
 loanCalculatorRepaymentMethodOptions = [
-  AppSelectOption(
+  SfSelectOption(
     value: InstallmentRepaymentMethod.equalInstallment,
     label: '等额本息',
   ),
-  AppSelectOption(
+  SfSelectOption(
     value: InstallmentRepaymentMethod.equalPrincipal,
     label: '等额本金',
   ),
-  AppSelectOption(
+  SfSelectOption(
     value: InstallmentRepaymentMethod.interestFirst,
     label: '先息后本',
   ),
-  AppSelectOption(value: InstallmentRepaymentMethod.flatFee, label: '一次性手续费'),
+  SfSelectOption(value: InstallmentRepaymentMethod.flatFee, label: '一次性手续费'),
 ];
 
-const List<AppSelectOption<InterestAccrualMethod>>
-interestAccrualMethodOptions = [
-  AppSelectOption(value: InterestAccrualMethod.daily, label: '按日计息'),
-  AppSelectOption(value: InterestAccrualMethod.monthly, label: '按月计息'),
-  AppSelectOption(value: InterestAccrualMethod.annual, label: '按年计息'),
-];
+const List<SfSelectOption<InterestAccrualMethod>> interestAccrualMethodOptions =
+    [
+      SfSelectOption(value: InterestAccrualMethod.daily, label: '按日计息'),
+      SfSelectOption(value: InterestAccrualMethod.monthly, label: '按月计息'),
+      SfSelectOption(value: InterestAccrualMethod.annual, label: '按年计息'),
+    ];
 
-const List<AppSelectOption<DayCountConvention>> dayCountConventionOptions = [
-  AppSelectOption(
+const List<SfSelectOption<DayCountConvention>> dayCountConventionOptions = [
+  SfSelectOption(
     value: DayCountConvention.thirty360,
     label: '月 30 天 / 年 360 天',
   ),
-  AppSelectOption(
+  SfSelectOption(
     value: DayCountConvention.thirty365,
     label: '月 30 天 / 年 365 天',
   ),
 ];
 
-const List<AppSelectOption<RoundingMode>> roundingModeOptions = [
-  AppSelectOption(value: RoundingMode.halfUp, label: '四舍五入'),
-  AppSelectOption(value: RoundingMode.halfEven, label: '银行家舍入'),
-  AppSelectOption(value: RoundingMode.down, label: '舍去'),
-  AppSelectOption(value: RoundingMode.up, label: '进一'),
+const List<SfSelectOption<RoundingMode>> roundingModeOptions = [
+  SfSelectOption(value: RoundingMode.halfUp, label: '四舍五入'),
+  SfSelectOption(value: RoundingMode.halfEven, label: '银行家舍入'),
+  SfSelectOption(value: RoundingMode.down, label: '舍去'),
+  SfSelectOption(value: RoundingMode.up, label: '进一'),
 ];
 
-const List<AppSelectOption<InstallmentAmountAlgorithm>>
+const List<SfSelectOption<InstallmentAmountAlgorithm>>
 installmentAmountAlgorithmOptions = [
-  AppSelectOption(
+  SfSelectOption(
     value: InstallmentAmountAlgorithm.nominalRate,
     label: '固定名义期利率',
   ),
-  AppSelectOption(
+  SfSelectOption(
     value: InstallmentAmountAlgorithm.actualRate,
     label: '动态实际期利率',
   ),
-  AppSelectOption(value: InstallmentAmountAlgorithm.fixed, label: '指定固定额'),
+  SfSelectOption(value: InstallmentAmountAlgorithm.fixed, label: '指定固定额'),
 ];

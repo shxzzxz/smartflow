@@ -19,8 +19,8 @@ class _SettingsSelectRowPreviewState extends State<SettingsSelectRowPreview> {
     description: '选择下拉触发所需的距离',
     value: _settingsSelectValue,
     options: const [
-      AppSelectOption(value: 0, label: '灵敏'),
-      AppSelectOption(value: 1, label: '稳妥'),
+      SfSelectOption(value: 0, label: '灵敏'),
+      SfSelectOption(value: 1, label: '稳妥'),
     ],
     onChanged: (value) => setState(() => _settingsSelectValue = value),
   );

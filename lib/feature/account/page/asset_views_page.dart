@@ -67,28 +67,31 @@ class AssetViewsPage extends ConsumerWidget {
                                 ),
                           title: Text(view.name),
                           subtitle: Text('${view.accountIds.length} 个账户'),
-                          trailing: AppPopupMenuButton(
-                            icon: RemixIcons.more_2_fill,
+                          trailing: SfPopupMenu.icon(
+                            icon: const Icon(RemixIcons.more_2_fill),
                             tooltip: '视图操作',
                             items: [
-                              AppPopupMenuAction(
+                              SfMenuItem.action(
                                 label: '编辑视图',
-                                icon: RemixIcons.edit_line,
+                                leading: const Icon(RemixIcons.edit_line),
                                 onPressed: busy
                                     ? null
                                     : () => _edit(context, view),
                               ),
-                              AppPopupMenuAction(
+                              SfMenuItem.action(
                                 label: '复制视图',
-                                icon: RemixIcons.file_copy_line,
+                                leading: const Icon(RemixIcons.file_copy_line),
                                 onPressed: busy
                                     ? null
                                     : () => _create(context, copyFrom: view),
                               ),
                               if (!view.isBuiltin)
-                                AppPopupMenuAction(
+                                SfMenuItem.action(
                                   label: '删除视图',
-                                  icon: RemixIcons.delete_bin_line,
+                                  tone: SfActionTone.danger,
+                                  leading: const Icon(
+                                    RemixIcons.delete_bin_line,
+                                  ),
                                   onPressed: busy
                                       ? null
                                       : () => _delete(context, ref, view),
