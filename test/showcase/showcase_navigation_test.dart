@@ -352,12 +352,12 @@ void main() {
   ) async {
     await pump(tester);
     await open(tester, 'labels');
-    await choose<AppLabelVariant>(tester, 'label-variant', '描边');
+    await choose<SfLabelVariant>(tester, 'label-variant', '描边');
     final label = find.byKey(const ValueKey('playground-label'));
-    expect(tester.widget<AppLabel>(label).variant, AppLabelVariant.outlined);
+    expect(tester.widget<SfLabel>(label).variant, SfLabelVariant.outlined);
     await tester.tap(find.byTooltip('恢复默认'));
     await tester.pumpAndSettle();
-    expect(tester.widget<AppLabel>(label).variant, AppLabelVariant.subtle);
+    expect(tester.widget<SfLabel>(label).variant, SfLabelVariant.tonal);
   });
 
   testWidgets(
@@ -514,7 +514,7 @@ void main() {
       await tester.pump();
       expect(find.text('已触发操作'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 500));
-      ScaffoldMessenger.of(tester.element(button)).removeCurrentSnackBar();
+      SfSnackBar.dismiss(tester.element(button));
       await tester.pump();
       await tester.tap(find.text('交互'));
       await tester.pump(const Duration(milliseconds: 400));

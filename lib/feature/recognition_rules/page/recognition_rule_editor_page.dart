@@ -74,7 +74,7 @@ class _RecognitionRuleEditorPageState
             AppPageHeader(title: widget.ruleId == null ? '新增识别规则' : '编辑识别规则'),
             Expanded(
               child: state.loading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const Center(child: SfProgressIndicator.circular())
                   : rule == null
                   ? Center(
                       child: Column(
@@ -95,9 +95,9 @@ class _RecognitionRuleEditorPageState
                         padding: const EdgeInsets.all(AppSpacing.space16),
                         children: [
                           if (state.error case final error?) ...[
-                            AppStatusBanner(
+                            SfBanner(
                               message: error.message,
-                              tone: AppStatusTone.warning,
+                              tone: SfStatusTone.warning,
                             ),
                             const SizedBox(height: AppSpacing.space12),
                           ],

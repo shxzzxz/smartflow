@@ -26,7 +26,7 @@ class AmortizationConfigurationEditPage extends ConsumerWidget {
       ),
       AsyncData(value: null) => const _StatusPage(child: Text('摊销计划不存在')),
       AsyncError() => const _StatusPage(child: Text('摊销计划加载失败')),
-      _ => const _StatusPage(child: CircularProgressIndicator()),
+      _ => const _StatusPage(child: SfProgressIndicator.circular()),
     };
   }
 }
@@ -198,9 +198,11 @@ class _ConfigurationFormState extends ConsumerState<_ConfigurationForm> {
           ..invalidate(amortizationPlansProvider());
         Navigator.of(context).pop();
       case UiActionFailure(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }

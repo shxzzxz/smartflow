@@ -113,10 +113,7 @@ void main() {
         title: '信用卡',
         amount: Money(minorUnits: 320000, currency: Currency.cny),
         supportingTexts: [AppSupportingItem('2 条明细')],
-        status: AppStatusBadgePresentation(
-          label: '已出账',
-          tone: AppStatusTone.warning,
-        ),
+        status: SfLabelData(label: '已出账', tone: SfStatusTone.warning),
       );
 
       await tester.pumpWidget(
@@ -156,10 +153,7 @@ void main() {
         amount: Money(minorUnits: 0, currency: Currency.cny),
         amountLabel: '待计算',
         supportingTexts: [AppSupportingItem('3 条明细')],
-        status: AppStatusBadgePresentation(
-          label: '未出账',
-          tone: AppStatusTone.neutral,
-        ),
+        status: SfLabelData(label: '未出账', tone: SfStatusTone.neutral),
         showChevron: true,
       );
 
@@ -194,10 +188,7 @@ void main() {
         title: '消费',
         supportingTexts: [AppSupportingItem('还款 2026-07-20')],
         amount: Money(minorUnits: 7550, currency: Currency.cny),
-        status: AppStatusBadgePresentation(
-          label: '部分已还',
-          tone: AppStatusTone.warning,
-        ),
+        status: SfLabelData(label: '部分已还', tone: SfStatusTone.warning),
       );
 
       await tester.pumpWidget(

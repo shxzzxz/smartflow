@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -7,16 +8,16 @@ import 'package:logging/logging.dart';
 import '../design_system/theme/app_text_styles.dart';
 import '../design_system/token/spacing.dart';
 
-final appScaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+final appNavigatorKey = GlobalKey<NavigatorState>();
 
 class AppGlobalErrorHandler {
   AppGlobalErrorHandler({
-    required this.scaffoldMessengerKey,
+    required this.navigatorKey,
     Logger? logger,
     this.showDebugDetails = kDebugMode,
   }) : _logger = logger ?? Logger('app.error');
 
-  final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey;
+  final GlobalKey<NavigatorState> navigatorKey;
   final bool showDebugDetails;
   final Logger _logger;
 
@@ -54,17 +55,14 @@ class AppGlobalErrorHandler {
   }
 
   void showUnexpectedErrorSnackBar() {
-    final messenger = scaffoldMessengerKey.currentState;
-    if (messenger == null) return;
-
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('发生了未预期错误，请稍后重试'),
-          behavior: SnackBarBehavior.floating,
-        ),
+    final context = navigatorKey.currentState?.overlay?.context;
+    if (context != null) {
+      showSfSnackBar(
+        context: context,
+        message: '发生了未预期错误，请稍后重试',
+        tone: SfStatusTone.danger,
       );
+    }
   }
 }
 

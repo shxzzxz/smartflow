@@ -54,7 +54,7 @@ class AmortizationDetailPage extends ConsumerWidget {
       ),
       AsyncData(value: null) => const _StatusPage(child: Text('摊销计划不存在')),
       AsyncError() => const _StatusPage(child: Text('摊销计划加载失败')),
-      _ => const _StatusPage(child: CircularProgressIndicator()),
+      _ => const _StatusPage(child: SfProgressIndicator.circular()),
     };
   }
 
@@ -191,8 +191,8 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSummaryCard(
       title: '摊销计划',
-      trailing: AppStatusBadge(
-        presentation: AppStatusBadgePresentation(
+      trailing: SfLabel.fromData(
+        data: SfLabelData(
           label: _statusLabel(plan.status),
           tone: _statusTone(plan.status),
         ),
@@ -405,10 +405,10 @@ String _statusLabel(AmortizationStatus status) => switch (status) {
   AmortizationStatus.terminated => '已终止',
 };
 
-AppStatusTone _statusTone(AmortizationStatus status) => switch (status) {
-  AmortizationStatus.active => AppStatusTone.info,
-  AmortizationStatus.completed => AppStatusTone.success,
-  AmortizationStatus.terminated => AppStatusTone.neutral,
+SfStatusTone _statusTone(AmortizationStatus status) => switch (status) {
+  AmortizationStatus.active => SfStatusTone.info,
+  AmortizationStatus.completed => SfStatusTone.success,
+  AmortizationStatus.terminated => SfStatusTone.neutral,
 };
 
 String _periodStatusLabel(AmortizationPeriod period) {
@@ -438,5 +438,5 @@ String _cadenceUnitLabel(AmortizationCadenceUnit unit) {
 }
 
 void _showMessage(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  showSfSnackBar(context: context, message: message);
 }

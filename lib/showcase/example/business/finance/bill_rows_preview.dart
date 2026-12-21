@@ -22,10 +22,7 @@ class BillRowsPreview extends StatelessWidget {
       title: '2026年07月',
       amount: Money(minorUnits: 320000, currency: Currency.cny),
       supportingTexts: [AppSupportingItem('2 条明细')],
-      status: AppStatusBadgePresentation(
-        label: '已出账',
-        tone: AppStatusTone.warning,
-      ),
+      status: SfLabelData(label: '已出账', tone: SfStatusTone.warning),
     );
     const item = BillItemRowPresentation(
       id: 'item',
@@ -33,10 +30,7 @@ class BillRowsPreview extends StatelessWidget {
       title: '消费',
       supportingTexts: [AppSupportingItem('还款 2026-07-25')],
       amount: Money(minorUnits: 120000, currency: Currency.cny),
-      status: AppStatusBadgePresentation(
-        label: '待还',
-        tone: AppStatusTone.warning,
-      ),
+      status: SfLabelData(label: '待还', tone: SfStatusTone.warning),
     );
     return Column(
       spacing: AppSpacing.space12,

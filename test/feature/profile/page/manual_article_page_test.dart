@@ -25,7 +25,7 @@ void main() {
     // 等待文章内容加载完成（加载指示器消失），避免对无限动画做 pumpAndSettle。
     for (var i = 0; i < 200; i++) {
       await tester.pump(const Duration(milliseconds: 50));
-      if (find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+      if (find.byType(SfProgressIndicator).evaluate().isEmpty) {
         break;
       }
     }

@@ -24,9 +24,7 @@ class ShowcasePreview extends StatelessWidget {
 }
 
 void showcaseMessage(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  showSfSnackBar(context: context, message: message);
 }
 
 class ShowcaseState extends StatelessWidget {
@@ -145,10 +143,10 @@ class ProgressSample extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: LinearProgressIndicator(
+          child: SfProgressIndicator.linear(
             value: value,
             color: color,
-            backgroundColor: colors.surfaceContainerHighest,
+            trackColor: colors.surfaceContainerHighest,
           ),
         ),
         const SizedBox(width: AppSpacing.space12),

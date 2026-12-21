@@ -52,8 +52,8 @@ class DataCleanupPage extends ConsumerWidget {
                     children: [_PreviewContent(preview: preview)],
                   ),
                   const SizedBox(height: AppSpacing.space24),
-                  const AppStatusBanner(
-                    tone: AppStatusTone.danger,
+                  const SfBanner(
+                    tone: SfStatusTone.danger,
                     message: '清理会永久删除匹配的交易组及其账务记录，无法恢复。',
                   ),
                   const SizedBox(height: AppSpacing.space12),
@@ -98,9 +98,7 @@ class DataCleanupPage extends ConsumerWidget {
       UiActionSuccess(:final value) => cleanupResultMessage(value),
       UiActionFailure(:final error) => error.message,
     };
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(context: context, message: message);
   }
 }
 
@@ -282,8 +280,8 @@ class _PreviewContent extends StatelessWidget {
             ),
             if (value.ownedGroupCount > 0) ...[
               const SizedBox(height: AppSpacing.space8),
-              AppStatusBanner(
-                tone: AppStatusTone.info,
+              SfBanner(
+                tone: SfStatusTone.info,
                 message:
                     '另有 ${value.ownedGroupCount} 组信贷关联交易不会被清理，'
                     '请在信贷模块中处理。',
@@ -292,8 +290,8 @@ class _PreviewContent extends StatelessWidget {
           ],
         );
       case AsyncError():
-        return const AppStatusBanner(
-          tone: AppStatusTone.warning,
+        return const SfBanner(
+          tone: SfStatusTone.warning,
           message: '预览加载失败，请返回后重试。',
         );
       default:

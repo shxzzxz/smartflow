@@ -13,8 +13,10 @@ Future<bool> confirmDiscardAssetViewChanges(BuildContext context) =>
 
 void showAssetViewFailure<T>(BuildContext context, UiActionOutcome<T> outcome) {
   if (outcome case UiActionFailure<T>(:final error)) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(error.message)));
+    showSfSnackBar(
+      context: context,
+      message: error.message,
+      tone: SfStatusTone.danger,
+    );
   }
 }

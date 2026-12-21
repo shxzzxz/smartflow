@@ -29,9 +29,9 @@ class HeaderAppearancePage extends ConsumerWidget {
       child: asyncState.when(
         skipLoadingOnRefresh: false,
         data: (state) => _buildEditor(context, state, notifier),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: SfProgressIndicator.circular()),
         error: (error, stackTrace) => Center(
-          child: AppEmptyState(
+          child: SfStateView.error(
             title: '无法加载顶部外观',
             message: '请稍后重试',
             action: SfButton(

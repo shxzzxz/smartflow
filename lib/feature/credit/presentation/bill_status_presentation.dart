@@ -9,19 +9,19 @@ String billStatusLabel(BillStatus status) {
   };
 }
 
-AppStatusBadgePresentation billStatusBadgePresentation(BillStatus status) {
+SfLabelData billStatusBadgePresentation(BillStatus status) {
   return switch (status) {
-    BillStatus.open => AppStatusBadgePresentation(
+    BillStatus.open => SfLabelData(
       label: billStatusLabel(status),
-      tone: AppStatusTone.primary,
+      tone: SfStatusTone.primary,
     ),
-    BillStatus.billed => AppStatusBadgePresentation(
+    BillStatus.billed => SfLabelData(
       label: billStatusLabel(status),
-      tone: AppStatusTone.warning,
+      tone: SfStatusTone.warning,
     ),
-    BillStatus.settled => AppStatusBadgePresentation(
+    BillStatus.settled => SfLabelData(
       label: billStatusLabel(status),
-      tone: AppStatusTone.success,
+      tone: SfStatusTone.success,
     ),
   };
 }

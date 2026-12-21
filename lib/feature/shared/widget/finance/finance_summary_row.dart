@@ -76,9 +76,9 @@ class FinanceSummaryRow extends StatelessWidget {
                             ),
                     ),
                     const SizedBox(height: AppSpacing.space4),
-                    AppStatusBadge(
-                      presentation: presentation.status,
-                      size: AppStatusBadgeSize.compact,
+                    SfLabel.fromData(
+                      data: presentation.status,
+                      size: SfLabelSize.small,
                     ),
                   ],
                 ),

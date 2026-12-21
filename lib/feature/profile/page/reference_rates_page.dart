@@ -78,15 +78,15 @@ class _ReferenceRatesPageState extends ConsumerState<ReferenceRatesPage> {
                           _OverviewCard(group: state.group, state: current),
                           if (current.loading) ...[
                             const SizedBox(height: AppSpacing.space12),
-                            const LinearProgressIndicator(
+                            const SfProgressIndicator.linear(
                               semanticsLabel: '正在更新参考利率',
                             ),
                           ],
                           if (state.warning case final message?) ...[
                             const SizedBox(height: AppSpacing.space12),
-                            AppStatusBanner(
+                            SfBanner(
                               message: message,
-                              tone: AppStatusTone.warning,
+                              tone: SfStatusTone.warning,
                             ),
                             Align(
                               alignment: Alignment.centerRight,

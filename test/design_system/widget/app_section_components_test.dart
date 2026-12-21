@@ -209,7 +209,7 @@ void main() {
             body: AppSupportingItems(
               items: [
                 AppSupportingItem('到期 07-25'),
-                AppSupportingItem('2 条逾期', tone: AppStatusTone.danger),
+                AppSupportingItem('2 条逾期', tone: SfStatusTone.danger),
               ],
             ),
           ),

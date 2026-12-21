@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/token/component.dart';
@@ -101,7 +102,9 @@ class TransactionProgressBadges extends StatelessWidget {
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    return painter.width + AppSpacing.space2 * 2;
+    final width = painter.width;
+    painter.dispose();
+    return width + AppSpacing.space2 * 2;
   }
 }
 
@@ -114,25 +117,17 @@ class _BadgeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = financeToneColor(context, badge.tone);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space2,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(
+    return SfLabel(
+      label: badge.label,
+      size: SfLabelSize.small,
+      style: SfLabelStyle(
+        foregroundColor: color,
+        backgroundColor: color.withValues(
           alpha: AppComponentTokens.statusBackgroundOpacity,
         ),
-        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-      ),
-      child: Text(
-        badge.label,
-        style: context.financeTextStyles.transactionBadge.copyWith(
-          color: color,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        softWrap: false,
+        cornerRadius: AppRadius.radiusSm,
+        padding: const EdgeInsets.all(AppSpacing.space2),
+        labelStyle: context.financeTextStyles.transactionBadge,
       ),
     );
   }

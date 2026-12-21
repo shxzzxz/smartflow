@@ -47,7 +47,7 @@ class AccountBillsPage extends ConsumerWidget {
                   child: Text(message),
                 ),
                 AccountBillsPageLoading() => const Center(
-                  child: CircularProgressIndicator(),
+                  child: SfProgressIndicator.circular(),
                 ),
               },
             ),
@@ -72,8 +72,6 @@ class AccountBillsPage extends ConsumerWidget {
       UiActionSuccess<void>() => '账单已生成',
       UiActionFailure<void>(:final error) => error.message,
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
+    showSfSnackBar(context: context, message: message);
   }
 }

@@ -98,20 +98,20 @@ class _CaptureReviewPageState extends ConsumerState<CaptureReviewPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (state.recognizing || state.pickingImage) ...[
-                        const CircularProgressIndicator(),
+                        const SfProgressIndicator.circular(),
                         const SizedBox(height: AppSpacing.space16),
                         Text(state.pickingImage ? '请选择支付或收款截图…' : '正在识别截图…'),
                       ] else ...[
                         if (state.error case final error?)
-                          AppStatusBanner(
+                          SfBanner(
                             message: error.message,
-                            tone: AppStatusTone.warning,
+                            tone: SfStatusTone.warning,
                           )
                         else if (state.review case final review?
                             when review.reviewMessage.isNotEmpty)
-                          AppStatusBanner(
+                          SfBanner(
                             message: review.reviewMessage,
-                            tone: AppStatusTone.warning,
+                            tone: SfStatusTone.warning,
                           )
                         else
                           const Text('选择单笔支付或收款截图。'),

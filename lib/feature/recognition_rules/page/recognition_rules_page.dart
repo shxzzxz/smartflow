@@ -105,7 +105,7 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
                             ],
                           ),
                         ),
-                        if (value.saving) const LinearProgressIndicator(),
+                        if (value.saving) const SfProgressIndicator.linear(),
                         Expanded(
                           child: RefreshIndicator(
                             onRefresh: vm.refresh,
@@ -119,21 +119,23 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   if (value.error case final error?) ...[
-                                    AppStatusBanner(
+                                    SfBanner(
                                       message: error.message,
-                                      tone: AppStatusTone.warning,
+                                      tone: SfStatusTone.warning,
                                     ),
                                     const SizedBox(height: AppSpacing.space12),
                                   ],
                                   if (rules.isEmpty)
-                                    AppEmptyState(
-                                      title: value.isSearching
-                                          ? '没有找到相关规则'
-                                          : '暂无识别规则',
-                                      message: value.isSearching
-                                          ? '试试其他$targetLabel名称或关键词。'
-                                          : '点击右上角添加关键词和目标。',
-                                    ),
+                                    if (value.isSearching)
+                                      SfStateView.noResults(
+                                        title: '没有找到相关规则',
+                                        message: '试试其他$targetLabel名称或关键词。',
+                                      )
+                                    else
+                                      const SfStateView.empty(
+                                        title: '暂无识别规则',
+                                        message: '点击右上角添加关键词和目标。',
+                                      ),
                                 ],
                               ),
                               itemCount: rules.length,
@@ -177,7 +179,7 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
                     ),
                   ),
                 AsyncError() => Center(
-                  child: AppEmptyState(
+                  child: SfStateView.error(
                     title: '无法读取识别规则',
                     action: SfButton(
                       onPressed: () =>
@@ -186,7 +188,7 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
                     ),
                   ),
                 ),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const SfStateView.loading(),
               },
             ),
           ],

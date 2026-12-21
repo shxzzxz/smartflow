@@ -75,7 +75,8 @@ class _CommercialInsuranceFormPageState
             ),
             Expanded(
               child: state.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, stackTrace) => Center(
                   child: SfButton(
                     onPressed: () => ref.invalidate(provider),
@@ -371,9 +372,11 @@ class _CommercialInsuranceFormContentState
       case UiActionSuccess<String>():
         context.pop();
       case UiActionFailure<String>(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }
@@ -385,7 +388,7 @@ class _NoInsuredPeople extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppEmptyState(
+    return SfStateView.empty(
       title: '请先添加被保险人',
       message: '商业保险至少需要关联一位被保险人。',
       icon: const Icon(RemixIcons.user_heart_line),

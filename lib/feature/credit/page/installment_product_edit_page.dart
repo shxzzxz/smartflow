@@ -50,7 +50,8 @@ class _InstallmentProductEditPageState
             ),
             Expanded(
               child: async.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (e, st) => const Center(child: Text('产品加载失败')),
                 data: (state) {
                   if (!initialized) {
@@ -91,8 +92,10 @@ class _InstallmentProductEditPageState
                               case UiActionSuccess<String>():
                                 context.pop();
                               case UiActionFailure<String>(:final error):
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(error.message)),
+                                showSfSnackBar(
+                                  context: context,
+                                  message: error.message,
+                                  tone: SfStatusTone.danger,
                                 );
                             }
                           },

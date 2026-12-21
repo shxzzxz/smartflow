@@ -96,10 +96,10 @@ class InvestmentPlatformCard extends StatelessWidget {
         ),
         if (!collapsed) ...[
           if (holdings.isEmpty)
-            const AppEmptyState(
+            const SfStateView.empty(
               title: '暂无持仓',
               message: '可登记期初或零期初持仓。',
-              layout: AppEmptyStateLayout.inline,
+              layout: SfStateViewLayout.inline,
             )
           else ...[
             Padding(

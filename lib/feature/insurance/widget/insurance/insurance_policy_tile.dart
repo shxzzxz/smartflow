@@ -63,9 +63,9 @@ class InsurancePolicyTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.space8),
-                      AppStatusBadge(
-                        presentation: insuranceStatusBadgePresentation(status),
-                        size: AppStatusBadgeSize.compact,
+                      SfLabel.fromData(
+                        data: insuranceStatusBadgePresentation(status),
+                        size: SfLabelSize.small,
                       ),
                     ],
                   ),

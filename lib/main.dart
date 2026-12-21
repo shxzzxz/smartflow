@@ -17,9 +17,7 @@ import 'app/user_business_icon_providers.dart';
 import 'infrastructure/intake/rules/recognition_rule_catalog_loader.dart';
 
 Future<void> main() async {
-  final errorHandler = AppGlobalErrorHandler(
-    scaffoldMessengerKey: appScaffoldMessengerKey,
-  );
+  final errorHandler = AppGlobalErrorHandler(navigatorKey: appNavigatorKey);
 
   await runZonedGuarded<Future<void>>(() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +49,7 @@ Future<void> main() async {
       runApp(
         UncontrolledProviderScope(
           container: container,
-          child: SmartFlowApp(scaffoldMessengerKey: appScaffoldMessengerKey),
+          child: const SmartFlowApp(),
         ),
       );
     } catch (_) {

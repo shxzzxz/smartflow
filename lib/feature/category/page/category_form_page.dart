@@ -53,7 +53,7 @@ class CategoryFormPage extends ConsumerWidget {
       ),
       _ => _CategoryFormStatusPage(
         title: categoryId == null ? '新增分类' : '编辑分类',
-        child: const CircularProgressIndicator(),
+        child: const SfProgressIndicator.circular(),
       ),
     };
   }
@@ -289,9 +289,11 @@ class _CategoryFormContentState extends ConsumerState<_CategoryFormContent> {
       case SubmitSuccess():
         context.pop();
       case SubmitFailure(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }

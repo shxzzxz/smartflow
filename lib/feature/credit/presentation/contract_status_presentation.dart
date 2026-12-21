@@ -1,17 +1,15 @@
 import 'package:smartflow/application/credit/credit_query_api.dart';
 import 'package:smartflow/design_system/design_system.dart';
 
-AppStatusBadgePresentation contractStatusBadgePresentation(
-  InstallmentContractStatus status,
-) {
+SfLabelData contractStatusBadgePresentation(InstallmentContractStatus status) {
   return switch (status) {
-    InstallmentContractStatus.active => const AppStatusBadgePresentation(
+    InstallmentContractStatus.active => const SfLabelData(
       label: '进行中',
-      tone: AppStatusTone.primary,
+      tone: SfStatusTone.primary,
     ),
-    InstallmentContractStatus.settled => const AppStatusBadgePresentation(
+    InstallmentContractStatus.settled => const SfLabelData(
       label: '已结清',
-      tone: AppStatusTone.success,
+      tone: SfStatusTone.success,
     ),
   };
 }

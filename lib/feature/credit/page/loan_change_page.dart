@@ -179,9 +179,11 @@ class LoanChangePage extends ConsumerWidget {
     if (!context.mounted) return;
     switch (outcome) {
       case UiActionFailure(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
       case UiActionSuccess(:final value):
         await Navigator.of(context).push<void>(
           MaterialPageRoute(

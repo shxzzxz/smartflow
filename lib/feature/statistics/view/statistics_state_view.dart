@@ -87,7 +87,7 @@ class _StateStructure extends ConsumerWidget {
       ),
       StatisticsStateContentLoading() => const SizedBox(
         height: AppSpacing.space48 + AppSpacing.space48,
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: SfProgressIndicator.circular()),
       ),
     };
   }
@@ -310,7 +310,7 @@ class _InstallmentCardBody extends StatelessWidget {
         SizedBox(
           height: AppSpacing.space2,
           child: loading
-              ? const LinearProgressIndicator(minHeight: AppSpacing.space2)
+              ? const SfProgressIndicator.linear(height: AppSpacing.space2)
               : null,
         ),
         const SizedBox(height: AppSpacing.space12),
@@ -327,7 +327,7 @@ class _InstallmentCardBody extends StatelessWidget {
         else
           const SizedBox(
             height: AppSpacing.space48,
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: SfProgressIndicator.circular()),
           ),
       ],
     );

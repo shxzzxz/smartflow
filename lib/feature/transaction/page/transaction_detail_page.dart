@@ -77,7 +77,8 @@ class TransactionDetailPage extends ConsumerWidget {
             ),
             Expanded(
               child: stateAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, stackTrace) =>
                     const Center(child: Text('交易详情加载失败，请稍后重试。')),
                 data: (state) {
@@ -233,9 +234,11 @@ class _DetailBody extends ConsumerWidget {
         .changeBook(id);
     if (!context.mounted) return;
     if (outcome case UiActionFailure<void>(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 
@@ -1052,5 +1055,5 @@ void _handleActionOutcome(
 }
 
 void _showMessage(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  showSfSnackBar(context: context, message: message);
 }

@@ -134,7 +134,7 @@ class _ManualEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSurface(
       variant: AppSurfaceVariant.outlined,
-      child: AppEmptyState(
+      child: SfStateView.noResults(
         icon: const Icon(RemixIcons.search_eye_line, size: 32),
         title: '没有找到相关内容',
         message: '可以换一个关键词试试。',

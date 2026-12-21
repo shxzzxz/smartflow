@@ -56,11 +56,14 @@ class _InvestmentPlatformsPageState
             ),
             Expanded(
               child: state.isLoading && !state.hasValue
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const SfStateView.loading()
                   : state.hasError
-                  ? const AppEmptyState(title: '平台读取失败', message: '请重新进入页面重试。')
+                  ? const SfStateView.error(
+                      title: '平台读取失败',
+                      message: '请重新进入页面重试。',
+                    )
                   : platforms.isEmpty
-                  ? AppEmptyState(
+                  ? SfStateView.empty(
                       icon: Icon(
                         widget.archived
                             ? RemixIcons.archive_line
@@ -173,9 +176,11 @@ class _InvestmentPlatformsPageState
         .archivePlatform(platform.id, archived);
     if (!context.mounted) return;
     if (outcome case UiActionFailure(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 }

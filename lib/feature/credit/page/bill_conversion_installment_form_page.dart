@@ -55,7 +55,7 @@ class _BillConversionInstallmentFormPageState
               child: switch (asyncState) {
                 AsyncData(value: final state) => _buildState(provider, state),
                 AsyncError() => const Center(child: Text('加载失败，请稍后重试')),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const Center(child: SfProgressIndicator.circular()),
               },
             ),
           ],
@@ -96,10 +96,7 @@ class _BillConversionInstallmentFormPageState
           AppSpacing.space24,
         ),
         children: [
-          const AppStatusBanner(
-            message: '仅支持消费账单明细进行账单分期还款',
-            tone: AppStatusTone.info,
-          ),
+          const SfBanner(message: '仅支持消费账单明细进行账单分期还款', tone: SfStatusTone.info),
           const SizedBox(height: AppSpacing.space12),
           AppFormSection(
             children: [
@@ -204,8 +201,10 @@ class _BillConversionInstallmentFormPageState
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    showSfSnackBar(
+      context: context,
+      message: message,
+      tone: SfStatusTone.danger,
     );
   }
 }

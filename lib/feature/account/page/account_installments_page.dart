@@ -43,7 +43,7 @@ class AccountInstallmentsPage extends ConsumerWidget {
                   ),
                 AsyncData(value: null) => const Center(child: Text('账户不存在')),
                 AsyncError() => const Center(child: Text('合同加载失败，请稍后重试')),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const Center(child: SfProgressIndicator.circular()),
               },
             ),
           ],

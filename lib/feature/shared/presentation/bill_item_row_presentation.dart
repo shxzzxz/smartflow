@@ -19,6 +19,6 @@ class BillItemRowPresentation {
   final String title;
   final List<AppSupportingItem> supportingTexts;
   final Money amount;
-  final AppStatusBadgePresentation status;
+  final SfLabelData status;
   final bool showChevron;
 }

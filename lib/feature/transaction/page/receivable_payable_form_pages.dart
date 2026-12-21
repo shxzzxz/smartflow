@@ -91,7 +91,7 @@ class _ReceivablePayableFormPage extends ConsumerWidget {
             ),
           AsyncData() => const Center(child: Text('原交易不存在')),
           AsyncError() => const Center(child: Text('加载失败，请稍后重试')),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => const Center(child: SfProgressIndicator.circular()),
         },
       ),
     );
@@ -295,9 +295,11 @@ class _ReceivablePayableFormContentState
       case SubmitSuccess():
         context.pop();
       case SubmitFailure(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 

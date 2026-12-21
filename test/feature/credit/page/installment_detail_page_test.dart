@@ -114,11 +114,11 @@ void main() {
       expect(find.byTooltip('重定价预览'), findsNothing);
       expect(find.textContaining('浮动利率计划：'), findsNothing);
       expect(
-        tester.getTopLeft(find.byType(AppStatusBanner)).dy,
+        tester.getTopLeft(find.byType(SfBanner)).dy,
         greaterThan(tester.getTopLeft(find.text('校验状态')).dy),
       );
       expect(
-        tester.getBottomLeft(find.byType(AppStatusBanner)).dy,
+        tester.getBottomLeft(find.byType(SfBanner)).dy,
         lessThan(tester.getTopLeft(find.text('还款计划')).dy),
       );
       await tester.tap(find.widgetWithText(TextButton, '确认'));
@@ -134,7 +134,7 @@ void main() {
       verify(
         () => service.confirm('contract-1', {'repricing-1', 'repricing-2'}),
       ).called(1);
-      expect(find.byType(AppStatusBanner), findsNothing);
+      expect(find.byType(SfBanner), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -162,7 +162,7 @@ void main() {
       await tester.tap(find.widgetWithText(TextButton, '确认'));
       await tester.pumpAndSettle();
       expect(find.text('确认失败，请重试'), findsOneWidget);
-      expect(find.byType(AppStatusBanner), findsOneWidget);
+      expect(find.byType(SfBanner), findsOneWidget);
       expect(
         tester
             .widget<TextButton>(find.widgetWithText(TextButton, '确认'))
@@ -174,7 +174,7 @@ void main() {
       });
       await tester.tap(find.widgetWithText(TextButton, '确认'));
       await tester.pumpAndSettle();
-      expect(find.byType(AppStatusBanner), findsNothing);
+      expect(find.byType(SfBanner), findsNothing);
     },
   );
 

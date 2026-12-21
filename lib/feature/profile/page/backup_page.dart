@@ -32,8 +32,8 @@ class BackupPage extends ConsumerWidget {
                   AppSpacing.space24,
                 ),
                 children: [
-                  const AppStatusBanner(
-                    tone: AppStatusTone.warning,
+                  const SfBanner(
+                    tone: SfStatusTone.warning,
                     message: '恢复会整体替换当前数据。恢复前请先导出一份安全快照。',
                   ),
                   const SizedBox(height: AppSpacing.space16),
@@ -86,16 +86,16 @@ class BackupPage extends ConsumerWidget {
                   ),
                   if (state.message != null) ...[
                     const SizedBox(height: AppSpacing.space16),
-                    AppStatusBanner(
+                    SfBanner(
                       message: state.message!,
-                      tone: AppStatusTone.success,
+                      tone: SfStatusTone.success,
                     ),
                   ],
                   if (state.error != null) ...[
                     const SizedBox(height: AppSpacing.space16),
-                    AppStatusBanner(
+                    SfBanner(
                       message: state.error!.message,
-                      tone: AppStatusTone.danger,
+                      tone: SfStatusTone.danger,
                     ),
                   ],
                 ],
@@ -125,9 +125,7 @@ class BackupPage extends ConsumerWidget {
       if (!context.mounted) return;
       final diff = plan.diff;
       if (diff.isNoop) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('数据完全一致，无需恢复。')));
+        showSfSnackBar(context: context, message: '数据完全一致，无需恢复。');
         return;
       }
       final confirmed = await showSfConfirmDialog(

@@ -37,9 +37,7 @@ final _supportedFrameworkLocales = List<Locale>.unmodifiable([
 ]);
 
 class SmartFlowApp extends ConsumerStatefulWidget {
-  const SmartFlowApp({super.key, this.scaffoldMessengerKey});
-
-  final GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey;
+  const SmartFlowApp({super.key});
 
   @override
   ConsumerState<SmartFlowApp> createState() => _SmartFlowAppState();
@@ -219,14 +217,13 @@ class _SmartFlowAppState extends ConsumerState<SmartFlowApp>
         }
         return supportedLocales.first;
       },
-      scaffoldMessengerKey: widget.scaffoldMessengerKey,
+
       theme: SmartFlowTheme.light(appearance: appearance),
       darkTheme: SmartFlowTheme.dark(appearance: appearance),
       themeMode: ThemeMode.system,
       builder: (context, child) {
         ErrorWidget.builder = AppGlobalErrorHandler(
-          scaffoldMessengerKey:
-              widget.scaffoldMessengerKey ?? appScaffoldMessengerKey,
+          navigatorKey: appRouter.routerDelegate.navigatorKey,
         ).buildErrorWidget;
         return BusinessIconScope(
           registry: iconRegistry,

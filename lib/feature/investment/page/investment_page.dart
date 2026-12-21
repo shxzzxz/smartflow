@@ -88,11 +88,11 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
                   ),
               ],
             ),
-            if (state.refreshing) const LinearProgressIndicator(),
+            if (state.refreshing) const SfProgressIndicator.linear(),
             if (state.error case final error?)
-              AppStatusBanner(
+              SfBanner(
                 message: error,
-                tone: AppStatusTone.warning,
+                tone: SfStatusTone.warning,
                 action: SfButton(
                   onPressed: () =>
                       ref.read(investmentViewModelProvider.notifier).load(),
@@ -102,9 +102,12 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
               ),
             Expanded(
               child: state.loading && portfolio == null
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const SfStateView.loading()
                   : portfolio == null
-                  ? const AppEmptyState(title: '理财数据读取失败', message: '请重试加载。')
+                  ? const SfStateView.error(
+                      title: '理财数据读取失败',
+                      message: '请重试加载。',
+                    )
                   : ListView(
                       padding: EdgeInsets.fromLTRB(
                         AppSpacing.space20,
@@ -139,7 +142,7 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
                           const SizedBox(height: AppSpacing.space16),
                         ],
                         if (platforms.isEmpty)
-                          AppEmptyState(
+                          SfStateView.empty(
                             icon: Icon(
                               widget.archived
                                   ? RemixIcons.archive_line
@@ -223,8 +226,10 @@ void showInvestmentOutcome(
   UiActionOutcome<void> outcome,
 ) {
   if (outcome case UiActionFailure(:final error)) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(error.message)));
+    showSfSnackBar(
+      context: context,
+      message: error.message,
+      tone: SfStatusTone.danger,
+    );
   }
 }

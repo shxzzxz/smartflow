@@ -74,7 +74,7 @@ class StatisticsTransactionsPage extends ConsumerWidget {
                   child: Text(message),
                 ),
                 StatisticsTransactionsContentLoading() => const Center(
-                  child: CircularProgressIndicator(),
+                  child: SfProgressIndicator.circular(),
                 ),
               },
             ),

@@ -75,7 +75,7 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
                   child: Text('负债账户不存在'),
                 ),
                 AsyncError() => const Center(child: Text('加载失败，请稍后重试')),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const Center(child: SfProgressIndicator.circular()),
               },
             ),
           ],
@@ -236,8 +236,10 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    showSfSnackBar(
+      context: context,
+      message: message,
+      tone: SfStatusTone.danger,
     );
   }
 }

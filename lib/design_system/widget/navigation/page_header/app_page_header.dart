@@ -1,3 +1,4 @@
+import '../../feedback/badge/sf_badge.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -238,7 +239,7 @@ class AppHeaderIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SfIconButton(
       onPressed: onPressed,
-      icon: Badge(isLabelVisible: showBadge, child: Icon(icon)),
+      icon: SfBadge.dot(visible: showBadge, child: Icon(icon)),
       tooltip: tooltip,
       selected: selected,
       style: SfIconButtonStyle.borderless(

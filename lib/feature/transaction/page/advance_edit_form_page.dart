@@ -32,7 +32,7 @@ class AdvanceEditFormPage extends ConsumerWidget {
         child: switch (asyncState) {
           AsyncData(value: final state) => _buildLoaded(provider, state),
           AsyncError() => const Center(child: Text('加载失败，请稍后重试')),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => const Center(child: SfProgressIndicator.circular()),
         },
       ),
     );
@@ -332,9 +332,11 @@ class _AdvanceEditFormContentState
       case SubmitSuccess():
         context.pop();
       case SubmitFailure(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }

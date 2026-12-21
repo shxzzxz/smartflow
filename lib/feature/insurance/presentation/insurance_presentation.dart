@@ -149,25 +149,23 @@ String insuranceCategoryDisplayLabel(CommercialInsuranceCategory category) {
   };
 }
 
-AppStatusBadgePresentation insuranceStatusBadgePresentation(
-  InsuranceCoverageStatus status,
-) {
+SfLabelData insuranceStatusBadgePresentation(InsuranceCoverageStatus status) {
   return switch (status) {
-    InsuranceCoverageStatus.notStarted => AppStatusBadgePresentation(
+    InsuranceCoverageStatus.notStarted => SfLabelData(
       label: status.label,
-      tone: AppStatusTone.neutral,
+      tone: SfStatusTone.neutral,
     ),
-    InsuranceCoverageStatus.active => AppStatusBadgePresentation(
+    InsuranceCoverageStatus.active => SfLabelData(
       label: status.label,
-      tone: AppStatusTone.success,
+      tone: SfStatusTone.success,
     ),
-    InsuranceCoverageStatus.ended => AppStatusBadgePresentation(
+    InsuranceCoverageStatus.ended => SfLabelData(
       label: status.label,
-      tone: AppStatusTone.neutral,
+      tone: SfStatusTone.neutral,
     ),
-    InsuranceCoverageStatus.lifetime => AppStatusBadgePresentation(
+    InsuranceCoverageStatus.lifetime => SfLabelData(
       label: status.label,
-      tone: AppStatusTone.info,
+      tone: SfStatusTone.info,
     ),
   };
 }

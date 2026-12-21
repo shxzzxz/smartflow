@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,10 +109,10 @@ void main() {
       );
       final router = await open(tester);
       final entry = find.byKey(const ValueKey('profile-notifications'));
-      Badge badge() => tester.widget<Badge>(
-        find.descendant(of: entry, matching: find.byType(Badge)),
+      SfBadge badge() => tester.widget<SfBadge>(
+        find.descendant(of: entry, matching: find.byType(SfBadge)),
       );
-      expect(badge().isLabelVisible, isFalse);
+      expect(badge().visible, isFalse);
       await tester.tap(entry);
       await tester.pumpAndSettle();
       expect(find.text('通知中心'), findsOneWidget);
@@ -136,7 +137,7 @@ void main() {
       await tester.pumpAndSettle();
       router.pop();
       await tester.pumpAndSettle();
-      expect(badge().isLabelVisible, isFalse);
+      expect(badge().visible, isFalse);
       expect(tester.takeException(), isNull);
     },
   );
@@ -167,8 +168,8 @@ void main() {
       expect(store.messages.first.isRead, isTrue);
       expect(store.messages.last.isRead, isFalse);
       expect(find.text('1 条未读'), findsNothing);
-      final badges = tester.widgetList<Badge>(find.byType(Badge));
-      expect(badges.every((badge) => !badge.isLabelVisible), isTrue);
+      final badges = tester.widgetList<SfBadge>(find.byType(SfBadge));
+      expect(badges.every((badge) => !badge.visible), isTrue);
       expect(tester.takeException(), isNull);
     },
   );

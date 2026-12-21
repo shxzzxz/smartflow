@@ -207,7 +207,7 @@ class _TransactionFeedSliver extends StatelessWidget {
           }
           return const Padding(
             padding: EdgeInsets.only(top: AppSpacing.space12),
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: SfProgressIndicator.circular()),
           );
         }
         return Padding(

@@ -62,7 +62,7 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
               child: switch (asyncState) {
                 AsyncData(value: final state) => _buildLoaded(provider, state),
                 AsyncError() => const Center(child: Text('加载失败，请稍后重试')),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const Center(child: SfProgressIndicator.circular()),
               },
             ),
           ],
@@ -316,8 +316,10 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    showSfSnackBar(
+      context: context,
+      message: message,
+      tone: SfStatusTone.danger,
     );
   }
 

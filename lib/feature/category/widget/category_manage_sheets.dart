@@ -117,9 +117,7 @@ Future<void> showCategoryMoveSheet(
   ];
   final canPromote = category.parentId != null;
   if (rootTargets.isEmpty && !canPromote) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('没有可移动到的分类')));
+    showSfSnackBar(context: context, message: '没有可移动到的分类');
     return;
   }
 
@@ -172,9 +170,11 @@ Future<void> showCategoryMoveSheet(
       );
   if (!context.mounted) return;
   if (outcome case UiActionFailure(:final error)) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(error.message)));
+    showSfSnackBar(
+      context: context,
+      message: error.message,
+      tone: SfStatusTone.danger,
+    );
   }
 }
 
@@ -214,7 +214,7 @@ Future<void> runCategoryMigrationFlow(
           : '已迁移 ${value.migratedGroupCount} 笔交易',
     UiActionFailure(:final error) => error.message,
   };
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  showSfSnackBar(context: context, message: message);
 }
 
 /// 删除流程：预演 → 有子分类或有交易引用则拒绝并提示；否则确认后物理删除。
@@ -231,9 +231,11 @@ Future<void> runCategoryDeleteFlow(
   final CategoryDeletionPreview preview;
   switch (previewOutcome) {
     case UiActionFailure(:final error):
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
       return;
     case UiActionSuccess(:final value):
       preview = value;
@@ -274,7 +276,7 @@ Future<void> runCategoryDeleteFlow(
     UiActionSuccess() => '分类已删除',
     UiActionFailure(:final error) => error.message,
   };
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  showSfSnackBar(context: context, message: message);
 }
 
 Future<void> _showDeleteBlockedDialog(

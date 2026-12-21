@@ -1,3 +1,4 @@
+import '../../feedback/progress_indicator/sf_progress_indicator.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -265,10 +266,9 @@ class _SfSwitchState extends State<SfSwitch> with TickerProviderStateMixin {
                 child: widget.loading
                     ? SizedBox.square(
                         dimension: diameter * .62,
-                        child: CircularProgressIndicator(
+                        child: SfProgressIndicator.circular(
                           color: icon,
                           strokeWidth: 2,
-                          value: _reduce ? .72 : null,
                         ),
                       )
                     : IconTheme(

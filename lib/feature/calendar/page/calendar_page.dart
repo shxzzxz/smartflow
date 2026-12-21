@@ -83,7 +83,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                   child: Text(message),
                 ),
                 CalendarContentLoading() => const Center(
-                  child: CircularProgressIndicator(),
+                  child: SfProgressIndicator.circular(),
                 ),
               },
             ),

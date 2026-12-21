@@ -8,9 +8,9 @@ class TagBadge extends StatelessWidget {
   final String name;
 
   @override
-  Widget build(BuildContext context) => AppLabel(
+  Widget build(BuildContext context) => SfLabel(
     label: name,
-    size: AppLabelSize.compact,
-    variant: AppLabelVariant.outlined,
+    size: SfLabelSize.small,
+    variant: SfLabelVariant.outlined,
   );
 }

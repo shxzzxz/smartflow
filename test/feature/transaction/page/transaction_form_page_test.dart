@@ -143,7 +143,7 @@ void main() {
         expect(fields.amountController.text, '12.35');
         expect(fields.noteController.text, '示例图书');
         expect(
-          find.byType(AppStatusBanner),
+          find.byType(SfBanner),
           reviewMessage.isEmpty ? findsNothing : findsOneWidget,
         );
         expect(find.text('支出账户为空'), findsOneWidget);
@@ -2011,7 +2011,7 @@ void main() {
     await tester.tap(find.text('自如'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppLabel, '自如'), findsOneWidget);
+    expect(find.widgetWithText(SfLabel, '自如'), findsOneWidget);
     expect(find.text('对手方'), findsNothing);
   });
 
@@ -2032,7 +2032,7 @@ void main() {
     await tester.tap(find.text('创建对手方“贝壳”'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppLabel, '贝壳'), findsOneWidget);
+    expect(find.widgetWithText(SfLabel, '贝壳'), findsOneWidget);
     await tester.tap(find.text('food'));
     await tester.tap(find.text('1'));
     await tester.tap(find.text('完成'));
@@ -2054,7 +2054,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, '确定'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppLabel, '装修'), findsOneWidget);
+      expect(find.widgetWithText(SfLabel, '装修'), findsOneWidget);
       await tester.tap(find.text('food'));
       await tester.tap(find.text('1'));
       await tester.tap(find.text('完成'));
@@ -2082,8 +2082,8 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, '确定'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppLabel, '工作'), findsOneWidget);
-    expect(find.widgetWithText(AppLabel, '旅行'), findsOneWidget);
+    expect(find.widgetWithText(SfLabel, '工作'), findsOneWidget);
+    expect(find.widgetWithText(SfLabel, '旅行'), findsOneWidget);
     expect(find.text('工作、旅行'), findsNothing);
 
     await tester.tap(find.text('工作'));
@@ -2124,7 +2124,7 @@ void main() {
     );
 
     expect(find.byType(TransactionAmountInput), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(SfProgressIndicator), findsNothing);
   });
 
   testWidgets(
@@ -2154,7 +2154,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SfProgressIndicator), findsOneWidget);
       expect(find.widgetWithText(AppPageHeader, '编辑交易'), findsOneWidget);
 
       details.add(_transactionDetail('tx-1', note: '原始备注'));

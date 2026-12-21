@@ -59,7 +59,7 @@ class _InstallmentOperationsPage extends ConsumerWidget {
                     style: const SfButtonStyle.borderless(),
                   ),
                 ),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const Center(child: SfProgressIndicator.circular()),
               },
             ),
           ],
@@ -287,9 +287,11 @@ class _InstallmentOperationsPage extends ConsumerWidget {
     if (!confirmed) return;
     final outcome = await action();
     if (context.mounted && outcome is UiActionFailure<void>) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(outcome.error.message)));
+      showSfSnackBar(
+        context: context,
+        message: outcome.error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 }

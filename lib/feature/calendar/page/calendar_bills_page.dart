@@ -45,7 +45,7 @@ class _CalendarBillsPageBody extends StatelessWidget {
     final (title, body) = switch (state) {
       CalendarBillsPageLoading(:final title) => (
         title,
-        const Center(child: CircularProgressIndicator()),
+        const Center(child: SfProgressIndicator.circular()),
       ),
       CalendarBillsPageError(:final title, :final message) => (
         title,

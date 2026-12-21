@@ -15,26 +15,26 @@ void main() {
 
       expect(billed.title, '2026年07月');
       expect(billed.status.label, '已出账');
-      expect(billed.status.tone, AppStatusTone.warning);
+      expect(billed.status.tone, SfStatusTone.warning);
       expect(billed.supportingTexts.map((item) => item.text), [
         '还款 07-25',
         '12 条明细',
       ]);
 
       expect(overdue.status.label, '已逾期');
-      expect(overdue.status.tone, AppStatusTone.danger);
+      expect(overdue.status.tone, SfStatusTone.danger);
       expect(overdue.supportingTexts.last.text, '2 条逾期');
-      expect(overdue.supportingTexts.last.tone, AppStatusTone.danger);
+      expect(overdue.supportingTexts.last.tone, SfStatusTone.danger);
     });
 
     test('uses primary for open bills and success for settled bills', () {
       expect(
         billAccountCreditSummary(_bill(status: BillStatus.open)).status.tone,
-        AppStatusTone.primary,
+        SfStatusTone.primary,
       );
       expect(
         billAccountCreditSummary(_bill(status: BillStatus.settled)).status.tone,
-        AppStatusTone.success,
+        SfStatusTone.success,
       );
     });
 
@@ -76,7 +76,7 @@ void main() {
         '等额本息',
       ]);
       expect(presentation.status.label, '进行中');
-      expect(presentation.status.tone, AppStatusTone.primary);
+      expect(presentation.status.tone, SfStatusTone.primary);
     });
 
     test('uses loan label and success for a settled loan contract', () {
@@ -87,7 +87,7 @@ void main() {
 
       expect(presentation.supportingTexts.first.text, '贷款分期');
       expect(presentation.status.label, '已结清');
-      expect(presentation.status.tone, AppStatusTone.success);
+      expect(presentation.status.tone, SfStatusTone.success);
     });
   });
 }

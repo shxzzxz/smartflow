@@ -246,7 +246,7 @@ void main() {
       await tester.tap(find.byType(SfIconButton));
       await tester.longPress(find.byType(SfIconButton));
       expect(taps, 10);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SfProgressIndicator), findsOneWidget);
     },
   );
 

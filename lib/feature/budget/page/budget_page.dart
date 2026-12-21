@@ -146,7 +146,7 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
                   icon: RemixIcons.error_warning_line,
                   message: message,
                 ),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const Center(child: SfProgressIndicator.circular()),
               },
             ),
           ],
@@ -196,9 +196,7 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
   }
 
   void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(context: context, message: message);
   }
 
   Future<void> _addCategoryBudget(
@@ -342,7 +340,7 @@ class BudgetDetailPage extends ConsumerWidget {
             icon: RemixIcons.error_warning_line,
             message: message,
           ),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => const Center(child: SfProgressIndicator.circular()),
         },
       ),
     );
@@ -401,8 +399,8 @@ class _BudgetContentState extends ConsumerState<_BudgetContent> {
             _TrendSection(month: report.month, progress: total),
           ] else
             const AppSurface(
-              child: AppEmptyState(
-                layout: AppEmptyStateLayout.inline,
+              child: SfStateView.empty(
+                layout: SfStateViewLayout.inline,
                 icon: Icon(RemixIcons.funds_line),
                 title: '还没有设置本月总预算',
               ),
@@ -983,5 +981,5 @@ void _showOutcome(
 }
 
 void _showMessage(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  showSfSnackBar(context: context, message: message);
 }

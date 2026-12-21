@@ -76,7 +76,7 @@ class _StatisticsPeriodViewState extends ConsumerState<StatisticsPeriodView> {
               message: message,
             ),
             StatisticsContentLoading() => switch (_lastLoaded) {
-              null => const Center(child: CircularProgressIndicator()),
+              null => const Center(child: SfProgressIndicator.circular()),
               final lastLoaded => IgnorePointer(
                 child: Opacity(
                   opacity: AppComponentTokens.staleContentOpacity,

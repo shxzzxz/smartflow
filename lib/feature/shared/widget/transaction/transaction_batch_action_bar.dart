@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
@@ -115,7 +116,7 @@ class _TopEdge extends StatelessWidget {
     return SizedBox(
       height: AppSpacing.space2,
       child: processing
-          ? const LinearProgressIndicator(minHeight: AppSpacing.space2)
+          ? const SfProgressIndicator.linear(height: AppSpacing.space2)
           : Align(
               alignment: Alignment.topCenter,
               child: ColoredBox(

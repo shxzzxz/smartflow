@@ -15,7 +15,7 @@ void main() {
         theme: AppTheme.light(),
         home: Scaffold(
           body: Center(
-            child: AppEmptyState(
+            child: SfStateView.noResults(
               icon: const Icon(RemixIcons.search_eye_line),
               title: '没有找到相关内容',
               message: '可以换一个关键词试试。',
@@ -42,8 +42,8 @@ void main() {
       MaterialApp(
         theme: AppTheme.light(),
         home: const Scaffold(
-          body: AppEmptyState(
-            layout: AppEmptyStateLayout.inline,
+          body: SfStateView.empty(
+            layout: SfStateViewLayout.inline,
             title: '暂无账单',
           ),
         ),
@@ -66,8 +66,8 @@ void main() {
           child: const Scaffold(
             body: SizedBox(
               width: 280,
-              child: AppEmptyState(
-                layout: AppEmptyStateLayout.inline,
+              child: SfStateView.empty(
+                layout: SfStateViewLayout.inline,
                 icon: Icon(RemixIcons.file_list_3_line),
                 title: '没有符合当前筛选条件的交易记录',
                 message: '可以调整筛选条件后重试。',

@@ -74,7 +74,7 @@ class _IconManagementPageState extends ConsumerState<IconManagementPage>
               ],
             ),
             if (state.busy)
-              const LinearProgressIndicator(minHeight: 2)
+              const SfProgressIndicator.linear(height: 2)
             else
               const SizedBox(height: 2),
             Expanded(
@@ -84,7 +84,7 @@ class _IconManagementPageState extends ConsumerState<IconManagementPage>
                 onChanged: _tabController.animateTo,
                 child: switch ((state.loading, state.loadError)) {
                   (true, null) when state.icons.isEmpty => const Center(
-                    child: CircularProgressIndicator(),
+                    child: SfProgressIndicator.circular(),
                   ),
                   (_, final error?) => _LoadError(
                     message: error.message,
@@ -146,9 +146,7 @@ class _IconManagementPageState extends ConsumerState<IconManagementPage>
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(context: context, message: message);
   }
 }
 
@@ -272,7 +270,7 @@ class _EmptyIcons extends StatelessWidget {
   Widget build(BuildContext context) {
     final typeLabel = type == UserBusinessIconType.account ? '账户' : '分类';
     return Center(
-      child: AppEmptyState(
+      child: SfStateView.empty(
         icon: const Icon(RemixIcons.image_add_line),
         title: '暂无$typeLabel图标',
         message: '支持 PNG、JPEG、WebP。上传后会出现在 $typeLabel 图标选择器中。',
@@ -295,7 +293,7 @@ class _LoadError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: AppEmptyState(
+      child: SfStateView.error(
         icon: const Icon(RemixIcons.error_warning_line),
         title: '图标加载失败',
         message: message,

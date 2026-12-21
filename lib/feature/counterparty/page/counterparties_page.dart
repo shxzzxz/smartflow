@@ -109,7 +109,8 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
             ),
             Expanded(
               child: counterparties.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, stackTrace) =>
                     const Center(child: Text('对手方加载失败，请稍后重试。')),
                 data: (items) => _buildContent(context, items),
@@ -127,7 +128,7 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
   ) {
     if (counterparties.isEmpty) {
       return Center(
-        child: AppEmptyState(
+        child: SfStateView.empty(
           icon: const Icon(RemixIcons.user_shared_line),
           title: '暂无对手方',
           message: '录入交易时也可以直接创建对手方。',
@@ -551,9 +552,7 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
   }
 
   void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(context: context, message: message);
   }
 
   void _showOutcome(BuildContext context, CounterpartyCommandOutcome outcome) {
@@ -563,9 +562,7 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
       CounterpartyCommandOutcome.unknown => '操作失败，请稍后重试',
     };
     if (message == null) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(context: context, message: message);
   }
 }
 

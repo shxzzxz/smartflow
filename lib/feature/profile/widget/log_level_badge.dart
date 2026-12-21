@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 
@@ -17,20 +18,20 @@ class LogLevelBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = logLevelColor(context, level);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(
+    return SfLabel(
+      label: logLevelLabel(level),
+      size: SfLabelSize.small,
+      style: SfLabelStyle(
+        foregroundColor: color,
+        backgroundColor: color.withValues(
           alpha: AppComponentTokens.statusBackgroundOpacity,
         ),
-        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-      ),
-      child: Text(
-        logLevelLabel(level),
-        style: context.appTextStyles.badgeLabel.copyWith(color: color),
+        cornerRadius: AppRadius.radiusSm,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space2,
+        ),
+        labelStyle: context.appTextStyles.badgeLabel,
       ),
     );
   }

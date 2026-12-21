@@ -41,7 +41,7 @@ class AutomaticBackupSection extends ConsumerWidget {
             if (page.automaticLoading)
               const Padding(
                 padding: EdgeInsets.all(AppSpacing.space16),
-                child: LinearProgressIndicator(),
+                child: SfProgressIndicator.linear(),
               ),
             AppSettingsSwitchRow(
               label: '开启自动备份',
@@ -77,7 +77,7 @@ class AutomaticBackupSection extends ConsumerWidget {
                     const SizedBox(
                       width: AppSpacing.space20,
                       height: AppSpacing.space20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: SfProgressIndicator.circular(strokeWidth: 2),
                     ),
                     const SizedBox(width: AppSpacing.space8),
                   ],
@@ -106,11 +106,11 @@ class AutomaticBackupSection extends ConsumerWidget {
         ),
         if (failureMessage != null) ...[
           const SizedBox(height: AppSpacing.space12),
-          AppStatusBanner(
+          SfBanner(
             message: failureMessage,
             tone: failureCode == AutomaticBackupErrorCode.cleanupFailed.code
-                ? AppStatusTone.warning
-                : AppStatusTone.danger,
+                ? SfStatusTone.warning
+                : SfStatusTone.danger,
           ),
         ],
       ],

@@ -142,47 +142,32 @@ void main() {
         status: BillItemStatus.pending,
         isOverdue: false,
       ),
-      const AppStatusBadgePresentation(
-        label: '待还',
-        tone: AppStatusTone.warning,
-      ),
+      const SfLabelData(label: '待还', tone: SfStatusTone.warning),
     );
     expect(
       billItemStatusPresentation(
         status: BillItemStatus.partiallyPaid,
         isOverdue: false,
       ),
-      const AppStatusBadgePresentation(
-        label: '部分已还',
-        tone: AppStatusTone.warning,
-      ),
+      const SfLabelData(label: '部分已还', tone: SfStatusTone.warning),
     );
     expect(
       billItemStatusPresentation(status: BillItemStatus.paid, isOverdue: false),
-      const AppStatusBadgePresentation(
-        label: '已核销',
-        tone: AppStatusTone.success,
-      ),
+      const SfLabelData(label: '已核销', tone: SfStatusTone.success),
     );
     expect(
       billItemStatusPresentation(
         status: BillItemStatus.skipped,
         isOverdue: false,
       ),
-      const AppStatusBadgePresentation(
-        label: '已跳过',
-        tone: AppStatusTone.neutral,
-      ),
+      const SfLabelData(label: '已跳过', tone: SfStatusTone.neutral),
     );
   });
 
   test('overdue takes precedence over the persisted item status', () {
     expect(
       billItemStatusPresentation(status: BillItemStatus.paid, isOverdue: true),
-      const AppStatusBadgePresentation(
-        label: '已逾期',
-        tone: AppStatusTone.danger,
-      ),
+      const SfLabelData(label: '已逾期', tone: SfStatusTone.danger),
     );
   });
 }

@@ -30,7 +30,8 @@ class AssetViewsPage extends ConsumerWidget {
             ),
             Expanded(
               child: views.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, trace) => Center(
                   child: SfButton(
                     onPressed: () => ref.invalidate(assetViewsProvider),

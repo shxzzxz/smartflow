@@ -66,7 +66,7 @@ class BillDetailPage extends ConsumerWidget {
                 ),
                 AsyncData(value: null) => const Center(child: Text('账单不存在')),
                 AsyncError() => const Center(child: Text('账单加载失败，请稍后重试')),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const Center(child: SfProgressIndicator.circular()),
               },
             ),
           ],
@@ -268,8 +268,8 @@ class _SummarySurface extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return AppSummaryCard(
       title: _periodLabel(summary.period),
-      trailing: AppStatusBadge(
-        presentation: billStatusBadgePresentation(summary.status),
+      trailing: SfLabel.fromData(
+        data: billStatusBadgePresentation(summary.status),
       ),
       mainItems: [
         AppSummaryItem(
@@ -440,11 +440,10 @@ void _showFailure(
   required String action,
 }) {
   if (outcome case UiActionFailure<void>(:final error)) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$action失败：${error.message}'),
-        behavior: SnackBarBehavior.floating,
-      ),
+    showSfSnackBar(
+      context: context,
+      message: '$action失败：${error.message}',
+      tone: SfStatusTone.danger,
     );
   }
 }

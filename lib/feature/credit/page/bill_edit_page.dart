@@ -55,11 +55,10 @@ class _BillEditPageState extends ConsumerState<BillEditPage> {
       case SubmitSuccess():
         context.pop(true);
       case SubmitFailure(:final error):
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('保存失败：${error.message}'),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showSfSnackBar(
+          context: context,
+          message: '保存失败：${error.message}',
+          tone: SfStatusTone.danger,
         );
     }
   }
@@ -80,7 +79,7 @@ class _BillEditPageState extends ConsumerState<BillEditPage> {
                 ),
                 AsyncData() => const Center(child: Text('账单不存在或暂无消费明细')),
                 AsyncError() => const Center(child: Text('加载失败，请稍后重试')),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const Center(child: SfProgressIndicator.circular()),
               },
             ),
           ],

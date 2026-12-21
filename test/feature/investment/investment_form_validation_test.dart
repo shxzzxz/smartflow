@@ -47,7 +47,7 @@ void main() {
       find.descendant(of: _row('平台名称'), matching: find.text('请输入平台名称。')),
       findsOneWidget,
     );
-    expect(find.byType(AppStatusBanner), findsNothing);
+    expect(find.byType(SfBanner), findsNothing);
     expect(model.submissions, 0);
 
     await tester.enterText(_field('平台名称'), '有效平台');

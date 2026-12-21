@@ -23,9 +23,11 @@ class BooksPage extends ConsumerStatefulWidget {
 class _BooksPageState extends ConsumerState<BooksPage> {
   void _showOutcome<T>(UiActionOutcome<T> outcome) {
     if (outcome case UiActionFailure<T>(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 
@@ -85,7 +87,8 @@ class _BooksPageState extends ConsumerState<BooksPage> {
             ),
             Expanded(
               child: selection.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, stack) => Center(
                   child: SfButton(
                     onPressed: () => ref
@@ -196,12 +199,12 @@ class _BookCard extends StatelessWidget {
                               style: context.appTextStyles.listSupporting,
                             ),
                           if (isCurrent)
-                            const AppStatusBadge(
-                              presentation: AppStatusBadgePresentation(
+                            const SfLabel.fromData(
+                              data: SfLabelData(
                                 label: '当前账本',
-                                tone: AppStatusTone.primary,
+                                tone: SfStatusTone.primary,
                               ),
-                              size: AppStatusBadgeSize.compact,
+                              size: SfLabelSize.small,
                             ),
                         ],
                       ),

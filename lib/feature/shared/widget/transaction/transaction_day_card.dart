@@ -166,12 +166,9 @@ class _DayHeader extends StatelessWidget {
           ],
         ),
         if (group.warning case final warning?)
-          AppStatusBadge(
-            presentation: AppStatusBadgePresentation(
-              label: warning,
-              tone: AppStatusTone.warning,
-            ),
-            size: AppStatusBadgeSize.compact,
+          SfLabel.fromData(
+            data: SfLabelData(label: warning, tone: SfStatusTone.warning),
+            size: SfLabelSize.small,
           ),
         if (showDailyTotals ||
             (showClosingBalance && group.closingBalance != null))

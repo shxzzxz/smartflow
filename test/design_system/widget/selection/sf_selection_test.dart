@@ -27,7 +27,7 @@ void main() {
     await tester.pumpWidget(
       host(SfSwitch(value: true, loading: true, onChanged: changes.add)),
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SfProgressIndicator), findsOneWidget);
     await tester.tap(find.byType(SfSwitch));
     await tester.drag(find.byType(SfSwitch), const Offset(-38, 0));
     expect(changes, [true]);

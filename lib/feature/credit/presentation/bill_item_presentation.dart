@@ -46,36 +46,33 @@ String? billItemDestination(BillItemReadModel item) {
   return contractId == null ? null : '/installments/$contractId';
 }
 
-AppStatusBadgePresentation billItemStatusPresentation({
+SfLabelData billItemStatusPresentation({
   required BillItemStatus status,
   required bool isOverdue,
 }) {
   if (isOverdue) {
-    return const AppStatusBadgePresentation(
-      label: '已逾期',
-      tone: AppStatusTone.danger,
-    );
+    return const SfLabelData(label: '已逾期', tone: SfStatusTone.danger);
   }
   return switch (status) {
-    BillItemStatus.pending => const AppStatusBadgePresentation(
+    BillItemStatus.pending => const SfLabelData(
       label: '待还',
-      tone: AppStatusTone.warning,
+      tone: SfStatusTone.warning,
     ),
-    BillItemStatus.partiallyPaid => const AppStatusBadgePresentation(
+    BillItemStatus.partiallyPaid => const SfLabelData(
       label: '部分已还',
-      tone: AppStatusTone.warning,
+      tone: SfStatusTone.warning,
     ),
-    BillItemStatus.paid => const AppStatusBadgePresentation(
+    BillItemStatus.paid => const SfLabelData(
       label: '已核销',
-      tone: AppStatusTone.success,
+      tone: SfStatusTone.success,
     ),
-    BillItemStatus.overpaid => const AppStatusBadgePresentation(
+    BillItemStatus.overpaid => const SfLabelData(
       label: '溢缴',
-      tone: AppStatusTone.primary,
+      tone: SfStatusTone.primary,
     ),
-    BillItemStatus.skipped => const AppStatusBadgePresentation(
+    BillItemStatus.skipped => const SfLabelData(
       label: '已跳过',
-      tone: AppStatusTone.neutral,
+      tone: SfStatusTone.neutral,
     ),
   };
 }

@@ -137,9 +137,11 @@ class ImportMappingPage extends ConsumerWidget {
     final outcome = await notifier.confirmMappingConfiguration();
     if (!context.mounted) return;
     if (outcome case ImportActionFailure<void>(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
       return;
     }
     Navigator.of(context).maybePop();
@@ -680,19 +682,16 @@ class _ImportProcessPageState extends ConsumerState<ImportProcessPage> {
       case ImportActionSuccess(:final value):
         final batch = value.batch;
         if (batch == null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('没有创建新批次，所选交易组均被跳过。')));
+          showSfSnackBar(context: context, message: '没有创建新批次，所选交易组均被跳过。');
           return;
         }
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
+        showSfSnackBar(
+          context: context,
+          message:
               '导入成功：${batch.importedGroupCount} 个交易组，'
               '${batch.createdTransactionCount} 条交易；'
               '跳过 ${batch.skippedGroupCount} 个交易组。',
-            ),
-          ),
+          tone: SfStatusTone.success,
         );
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
@@ -711,9 +710,11 @@ class _ImportProcessPageState extends ConsumerState<ImportProcessPage> {
   }
 
   void _showError(UiError error) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(error.message)));
+    showSfSnackBar(
+      context: context,
+      message: error.message,
+      tone: SfStatusTone.danger,
+    );
   }
 }
 
@@ -789,9 +790,9 @@ class _ImportLandingPageState extends ConsumerState<ImportPage> {
                     ),
                     const SizedBox(height: AppSpacing.space6),
                     if (state.error case final error?) ...[
-                      AppStatusBanner(
+                      SfBanner(
                         message: error.message,
-                        tone: AppStatusTone.danger,
+                        tone: SfStatusTone.danger,
                         action: SfIconButton(
                           onPressed: ref
                               .read(importViewModelProvider.notifier)
@@ -803,7 +804,7 @@ class _ImportLandingPageState extends ConsumerState<ImportPage> {
                     ] else if (state.historyLoading && state.batches.isEmpty)
                       const Padding(
                         padding: EdgeInsets.all(AppSpacing.space24),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: Center(child: SfProgressIndicator.circular()),
                       )
                     else if (state.batches.isEmpty)
                       const _EmptyImportHistoryCard()
@@ -828,9 +829,11 @@ class _ImportLandingPageState extends ConsumerState<ImportPage> {
         .loadHistory();
     if (!mounted || outcome is ImportActionSuccess<List<ImportBatch>>) return;
     final error = (outcome as ImportActionFailure<List<ImportBatch>>).error;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(error.message)));
+    showSfSnackBar(
+      context: context,
+      message: error.message,
+      tone: SfStatusTone.danger,
+    );
   }
 }
 
@@ -875,9 +878,11 @@ class _ImportHistoryPageState extends ConsumerState<ImportHistoryPage> {
         .loadHistory();
     if (!mounted || outcome is ImportActionSuccess<List<ImportBatch>>) return;
     final error = (outcome as ImportActionFailure<List<ImportBatch>>).error;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(error.message)));
+    showSfSnackBar(
+      context: context,
+      message: error.message,
+      tone: SfStatusTone.danger,
+    );
   }
 
   Future<void> _confirmRevert(ImportBatch batch) async {
@@ -896,13 +901,13 @@ class _ImportHistoryPageState extends ConsumerState<ImportHistoryPage> {
     if (!mounted) return;
     switch (outcome) {
       case ImportActionSuccess():
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('导入批次已撤销。')));
+        showSfSnackBar(context: context, message: '导入批次已撤销。');
       case ImportActionFailure(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }
@@ -990,7 +995,7 @@ class _EmptyImportHistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppSurface(
-      child: AppEmptyState(
+      child: SfStateView.empty(
         icon: const Icon(RemixIcons.history_line),
         title: '暂无导入记录',
         message: '完成一次导入后，任务记录会显示在这里。',
@@ -1070,9 +1075,9 @@ class _ImportReviewTab extends StatelessWidget {
           ),
           children: [
             if (state.error case final error?) ...[
-              AppStatusBanner(
+              SfBanner(
                 message: error.message,
-                tone: AppStatusTone.danger,
+                tone: SfStatusTone.danger,
                 action: SfIconButton(
                   onPressed: onClearError,
                   icon: const Icon(RemixIcons.close_line),
@@ -1082,7 +1087,7 @@ class _ImportReviewTab extends StatelessWidget {
               const SizedBox(height: AppSpacing.space16),
             ],
             if (source.importHint case final hint?) ...[
-              AppStatusBanner(message: hint, tone: AppStatusTone.info),
+              SfBanner(message: hint, tone: SfStatusTone.info),
               const SizedBox(height: AppSpacing.space16),
             ],
             _ImportFilesSection(
@@ -1115,7 +1120,7 @@ class _ImportReviewTab extends StatelessWidget {
               _ImportPreviewSection(state: state),
             ] else if (state.phase == ImportPagePhase.reviewing) ...[
               const SizedBox(height: AppSpacing.space16),
-              const Center(child: CircularProgressIndicator()),
+              const Center(child: SfProgressIndicator.circular()),
             ],
           ],
         ),
@@ -1263,7 +1268,7 @@ class _ImportFilesSection extends StatelessWidget {
             style: context.appTextStyles.pageSubtitle,
           ),
           const SizedBox(height: AppSpacing.space6),
-          const LinearProgressIndicator(),
+          const SfProgressIndicator.linear(),
         ],
       ],
     );
@@ -1473,13 +1478,13 @@ class _CommitResultBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final batch = result.batch;
-    return AppStatusBanner(
+    return SfBanner(
       message: batch == null
           ? '没有创建新批次；${result.skippedGroupCount} 个交易组被跳过。'
           : '已导入 ${batch.importedGroupCount} 个交易组，创建 '
                 '${batch.createdTransactionCount} 条交易，跳过 '
                 '${batch.skippedGroupCount} 个交易组。',
-      tone: batch == null ? AppStatusTone.info : AppStatusTone.success,
+      tone: batch == null ? SfStatusTone.info : SfStatusTone.success,
     );
   }
 }
@@ -2044,9 +2049,9 @@ class _ImportHistoryTab extends StatelessWidget {
         ),
         children: [
           if (state.error case final error?) ...[
-            AppStatusBanner(
+            SfBanner(
               message: error.message,
-              tone: AppStatusTone.danger,
+              tone: SfStatusTone.danger,
               action: SfIconButton(
                 onPressed: onClearError,
                 icon: const Icon(RemixIcons.close_line),
@@ -2110,10 +2115,10 @@ class _ImportBatchCard extends StatelessWidget {
         ? '部分导入'
         : '导入成功';
     final statusTone = reverted
-        ? _ImportStatusTone.info
+        ? SfStatusTone.info
         : partial
-        ? _ImportStatusTone.warning
-        : _ImportStatusTone.success;
+        ? SfStatusTone.warning
+        : SfStatusTone.success;
     return AppSurface(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.space16),
@@ -2145,7 +2150,11 @@ class _ImportBatchCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.space8),
-                _StatusBadge(label: statusLabel, tone: statusTone),
+                SfLabel(
+                  shape: SfLabelShape.pill,
+                  label: statusLabel,
+                  tone: statusTone,
+                ),
               ],
             ),
             if (batch.skippedGroupCount > 0) ...[
@@ -2194,46 +2203,6 @@ class _ImportBatchCard extends StatelessWidget {
   }
 }
 
-enum _ImportStatusTone { success, warning, error, info }
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.label, required this.tone});
-
-  final String label;
-  final _ImportStatusTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _toneColor(context, tone);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(
-          alpha: AppComponentTokens.statusBackgroundOpacity,
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-      ),
-      child: Text(
-        label,
-        style: context.appTextStyles.badgeLabel.copyWith(color: color),
-      ),
-    );
-  }
-}
-
 AppThemeExtension _themeExtension(BuildContext context) {
   return Theme.of(context).extension<AppThemeExtension>()!;
-}
-
-Color _toneColor(BuildContext context, _ImportStatusTone tone) {
-  final extension = _themeExtension(context);
-  return switch (tone) {
-    _ImportStatusTone.success => extension.success,
-    _ImportStatusTone.warning => extension.warning,
-    _ImportStatusTone.error => Theme.of(context).colorScheme.error,
-    _ImportStatusTone.info => extension.info,
-  };
 }

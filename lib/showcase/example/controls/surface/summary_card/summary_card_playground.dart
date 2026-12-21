@@ -26,7 +26,7 @@ class _SummaryCardPlaygroundState extends State<SummaryCardPlayground> {
       title: _longTitle ? '较长的概览标题与右侧标注根据实际宽度排列' : '示例概览',
       variant: _variant,
       trailing: _trailing
-          ? const AppLabel(label: '汇总', size: AppLabelSize.compact)
+          ? const SfLabel(label: '汇总', size: SfLabelSize.small)
           : null,
       mainItems: [
         for (var index = 0; index < _count; index++)

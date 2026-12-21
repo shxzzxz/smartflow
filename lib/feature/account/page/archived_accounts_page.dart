@@ -99,7 +99,7 @@ class _ArchivedAccountsPageState extends ConsumerState<ArchivedAccountsPage> {
                 ArchivedAccountsPageError(:final error) =>
                   _ArchivedAccountsError(message: error.message),
                 ArchivedAccountsPageLoading() => const Center(
-                  child: CircularProgressIndicator(),
+                  child: SfProgressIndicator.circular(),
                 ),
               },
             ),

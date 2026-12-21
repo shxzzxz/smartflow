@@ -98,12 +98,9 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                 ),
               ],
             ),
-            if (state.refreshing) const LinearProgressIndicator(),
+            if (state.refreshing) const SfProgressIndicator.linear(),
             if (state.error != null && holding != null)
-              AppStatusBanner(
-                message: state.error!,
-                tone: AppStatusTone.warning,
-              ),
+              SfBanner(message: state.error!, tone: SfStatusTone.warning),
             Expanded(
               child: holding == null
                   ? Center(
@@ -190,19 +187,19 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                                     InvestmentProductKind.fund &&
                                 holding.holding.key.venue ==
                                     HoldingVenue.offExchange))
-                          const AppStatusBanner(
+                          const SfBanner(
                             message: '请在产品资料中补充交易所，以便自动查询行情。',
-                            tone: AppStatusTone.info,
+                            tone: SfStatusTone.info,
                           ),
                         if (holding.quoteFailed)
-                          const AppStatusBanner(
+                          const SfBanner(
                             message: '行情暂不可用，已有报价按标注时间保留。',
-                            tone: AppStatusTone.warning,
+                            tone: SfStatusTone.warning,
                           ),
                         if (holding.archived) ...[
-                          const AppStatusBanner(
+                          const SfBanner(
                             message: '已归档，仅供查阅。恢复后可继续记录投资活动。',
-                            tone: AppStatusTone.info,
+                            tone: SfStatusTone.info,
                           ),
                           SfButton(
                             onPressed: state.detail!.platform.archived
@@ -272,9 +269,9 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                         AppListSection(
                           children: [
                             if (activities.isEmpty)
-                              const AppEmptyState(
+                              const SfStateView.empty(
                                 title: '暂无投资动态',
-                                layout: AppEmptyStateLayout.inline,
+                                layout: SfStateViewLayout.inline,
                               ),
                             for (final a in activities.reversed)
                               Dismissible(

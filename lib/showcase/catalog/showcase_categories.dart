@@ -65,7 +65,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'feedback',
     title: '反馈与状态',
     group: '弹出与反馈',
-    description: '提示、状态、进度与空状态',
+    description: '消息提示、提示条、进度指示器、状态视图与角标',
     icon: Icons.notifications_none_rounded,
   ),
   ShowcaseCategory(

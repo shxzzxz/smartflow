@@ -1,4 +1,5 @@
-import 'package:smartflow/design_system/design_system.dart' show SfDialog;
+import 'package:smartflow/design_system/design_system.dart'
+    show SfDialog, SfSnackBar;
 import 'dart:async';
 import 'dart:io';
 
@@ -227,7 +228,7 @@ void main() {
     service.fetchError = const FormatException();
     await withApp(tester, (container) async {
       expect(find.byType(SfDialog), findsNothing);
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(SfSnackBar), findsNothing);
       appRouter.go('/profile/software-version');
       await tester.pumpAndSettle();
 

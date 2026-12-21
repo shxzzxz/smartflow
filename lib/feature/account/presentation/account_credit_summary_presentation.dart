@@ -23,7 +23,7 @@ FinanceSummaryRowPresentation billAccountCreditSummary(
       if (bill.overdueItemCount > 0)
         AppSupportingItem(
           '${bill.overdueItemCount} 条逾期',
-          tone: AppStatusTone.danger,
+          tone: SfStatusTone.danger,
         ),
     ],
     status: status,
@@ -60,24 +60,21 @@ FinanceSummaryRowPresentation installmentAccountCreditSummary(
       ),
     ],
     status: switch (contract.status) {
-      InstallmentContractStatus.active => const AppStatusBadgePresentation(
+      InstallmentContractStatus.active => const SfLabelData(
         label: '进行中',
-        tone: AppStatusTone.primary,
+        tone: SfStatusTone.primary,
       ),
-      InstallmentContractStatus.settled => const AppStatusBadgePresentation(
+      InstallmentContractStatus.settled => const SfLabelData(
         label: '已结清',
-        tone: AppStatusTone.success,
+        tone: SfStatusTone.success,
       ),
     },
   );
 }
 
-AppStatusBadgePresentation _billStatus(BillSummaryReadModel bill) {
+SfLabelData _billStatus(BillSummaryReadModel bill) {
   if (bill.overdueItemCount > 0) {
-    return const AppStatusBadgePresentation(
-      label: '已逾期',
-      tone: AppStatusTone.danger,
-    );
+    return const SfLabelData(label: '已逾期', tone: SfStatusTone.danger);
   }
   return billStatusBadgePresentation(bill.status);
 }

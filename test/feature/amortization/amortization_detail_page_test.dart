@@ -40,7 +40,7 @@ void main() {
       ),
     );
     expect(find.widgetWithText(AppPageHeader, '摊销详情'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SfProgressIndicator), findsOneWidget);
   });
 
   testWidgets('unavailable plan actions remain visible and disabled', (

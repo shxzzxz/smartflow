@@ -33,7 +33,7 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: asyncState.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(child: SfProgressIndicator.circular()),
           error: (error, stackTrace) => Center(
             child: SfButton(
               onPressed: () => ref.invalidate(provider),
@@ -116,10 +116,10 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
                         if (visible.isEmpty)
                           AppSurface(
                             variant: AppSurfaceVariant.outlined,
-                            child: AppEmptyState(
+                            child: SfStateView.empty(
                               title: '还没有保障责任',
                               message: '新增卡片后填写责任类型和名称，要点可在卡片中补充。',
-                              layout: AppEmptyStateLayout.inline,
+                              layout: SfStateViewLayout.inline,
                               action: SfButton(
                                 onPressed: state.submitting
                                     ? null
@@ -305,9 +305,11 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
 
   void _showOutcome(BuildContext context, UiActionOutcome<String> outcome) {
     if (outcome case UiActionFailure<String>(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 }

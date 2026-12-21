@@ -13,7 +13,7 @@ void main() {
       final subscription = logger.onRecord.listen(records.add);
       addTearDown(subscription.cancel);
       final handler = AppGlobalErrorHandler(
-        scaffoldMessengerKey: GlobalKey<ScaffoldMessengerState>(),
+        navigatorKey: GlobalKey<NavigatorState>(),
         logger: logger,
         showDebugDetails: false,
       );
@@ -36,7 +36,7 @@ void main() {
 
     testWidgets('debug fallback UI includes technical detail', (tester) async {
       final handler = AppGlobalErrorHandler(
-        scaffoldMessengerKey: GlobalKey<ScaffoldMessengerState>(),
+        navigatorKey: GlobalKey<NavigatorState>(),
         logger: Logger.detached('test.app.error.debug'),
         showDebugDetails: true,
       );
@@ -57,15 +57,15 @@ void main() {
       final records = <LogRecord>[];
       final subscription = logger.onRecord.listen(records.add);
       addTearDown(subscription.cancel);
-      final messengerKey = GlobalKey<ScaffoldMessengerState>();
+      final navigatorKey = GlobalKey<NavigatorState>();
       final handler = AppGlobalErrorHandler(
-        scaffoldMessengerKey: messengerKey,
+        navigatorKey: navigatorKey,
         logger: logger,
       );
 
       await tester.pumpWidget(
         MaterialApp(
-          scaffoldMessengerKey: messengerKey,
+          navigatorKey: navigatorKey,
           home: const Scaffold(body: SizedBox.shrink()),
         ),
       );

@@ -180,7 +180,7 @@ class _CategoryMessagePage extends StatelessWidget {
             Expanded(
               child: Center(
                 child: loading
-                    ? const CircularProgressIndicator()
+                    ? const SfProgressIndicator.circular()
                     : Text(message ?? '加载失败，请稍后重试。'),
               ),
             ),

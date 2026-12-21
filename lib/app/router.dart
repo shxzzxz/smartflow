@@ -101,7 +101,10 @@ import '../feature/recognition_rules/page/recognition_rules_page.dart';
 import '../feature/recognition_rules/page/recognition_rule_editor_page.dart';
 import '../application/intake/intake_rules_api.dart' show RecognitionRuleKind;
 
+import 'app_error_boundary.dart' show appNavigatorKey;
+
 final appRouter = GoRouter(
+  navigatorKey: appNavigatorKey,
   routes: [
     ShellRoute(
       builder: (context, state, child) => AppShell(child: child),

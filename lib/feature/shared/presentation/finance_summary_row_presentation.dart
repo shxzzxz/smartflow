@@ -17,6 +17,6 @@ class FinanceSummaryRowPresentation {
   final Money amount;
   final String? amountLabel;
   final List<AppSupportingItem> supportingTexts;
-  final AppStatusBadgePresentation status;
+  final SfLabelData status;
   final bool showChevron;
 }

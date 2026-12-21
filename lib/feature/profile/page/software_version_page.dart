@@ -110,7 +110,7 @@ class _SoftwareVersionPageState extends ConsumerState<SoftwareVersionPage> {
                   if (state.downloadStatus ==
                       AppUpdateDownloadStatus.downloading) ...[
                     const SizedBox(height: AppSpacing.space16),
-                    LinearProgressIndicator(value: progress),
+                    SfProgressIndicator.linear(value: progress),
                     const SizedBox(height: AppSpacing.space8),
                     Text(
                       progress == null

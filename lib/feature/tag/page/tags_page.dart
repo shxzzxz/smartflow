@@ -110,7 +110,8 @@ class _TagsPageState extends ConsumerState<TagsPage> {
             ),
             Expanded(
               child: tagsAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, stackTrace) =>
                     const Center(child: Text('标签加载失败，请稍后重试。')),
                 data: (tags) => _buildTagContent(context, ref, tags, colors),
@@ -188,7 +189,7 @@ class _TagsPageState extends ConsumerState<TagsPage> {
 
   Widget _buildEmptyState(BuildContext context) {
     return Center(
-      child: AppEmptyState(
+      child: SfStateView.empty(
         icon: const Icon(RemixIcons.price_tag_3_line),
         title: '暂无标签',
         action: _batchMode
@@ -584,9 +585,7 @@ class _TagsPageState extends ConsumerState<TagsPage> {
   }
 
   void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(context: context, message: message);
   }
 }
 

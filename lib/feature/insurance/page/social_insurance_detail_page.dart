@@ -28,7 +28,8 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
         child: ref
             .watch(provider)
             .when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () =>
+                  const Center(child: SfProgressIndicator.circular()),
               error: (error, stackTrace) => Center(
                 child: SfButton(
                   onPressed: () => ref.invalidate(provider),
@@ -254,9 +255,11 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
 
   void _showOutcome(BuildContext context, UiActionOutcome<void> outcome) {
     if (outcome case UiActionFailure<void>(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 }

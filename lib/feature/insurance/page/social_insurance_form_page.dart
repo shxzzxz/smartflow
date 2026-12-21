@@ -39,7 +39,8 @@ class SocialInsuranceFormPage extends ConsumerWidget {
             AppPageHeader(title: title),
             Expanded(
               child: state.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, stackTrace) => Center(
                   child: SfButton(
                     onPressed: () => ref.invalidate(provider),
@@ -214,9 +215,11 @@ class _SocialInsuranceFormContentState
   }
 
   void _showError(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(
+      context: context,
+      message: message,
+      tone: SfStatusTone.danger,
+    );
   }
 
   Future<void> _pickRegion(ValueChanged<String?> onSelected) async {
@@ -257,7 +260,7 @@ class _NoInsuredPeople extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppEmptyState(
+    return SfStateView.empty(
       title: '请先添加被保险人',
       message: '社保记录必须关联一位被保险人。',
       icon: const Icon(RemixIcons.user_heart_line),

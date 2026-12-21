@@ -202,9 +202,11 @@ class SettingsPage extends ConsumerWidget {
     final outcome = await action;
     if (!context.mounted) return;
     if (outcome case UiActionFailure<void>(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 }

@@ -61,13 +61,10 @@ class _AppUpdateHostState extends ConsumerState<AppUpdateHost>
     if (navigatorContext == null) return;
     final controller = ref.read(appUpdateControllerProvider.notifier);
     final state = ref.read(appUpdateControllerProvider);
-    final messenger = ScaffoldMessenger.maybeOf(navigatorContext);
-    if (state.message != null && messenger != null) {
+    if (state.message != null) {
       final message = controller.takeMessage();
       if (message != null) {
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message)));
+        showSfSnackBar(context: navigatorContext, message: message);
       }
     }
     if (state.pendingUpdate != null && !_isDialogOpen) {

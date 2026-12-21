@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +24,7 @@ void main() {
     // 等待文章内容加载完成（加载指示器消失）。
     for (var i = 0; i < 200; i++) {
       await tester.pump(const Duration(milliseconds: 50));
-      if (find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+      if (find.byType(SfProgressIndicator).evaluate().isEmpty) {
         break;
       }
     }

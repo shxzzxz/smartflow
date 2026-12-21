@@ -79,9 +79,7 @@ class _AppearanceEditorScaffoldState extends State<AppearanceEditorScaffold> {
       UiActionSuccess() => '${widget.title}已保存',
       UiActionFailure(:final error) => error.message,
     };
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(context: context, message: message);
   }
 
   Future<void> _requestExit() async {

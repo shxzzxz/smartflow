@@ -16,7 +16,7 @@ class SupportingItemsPreview extends StatelessWidget {
           items: [
             AppSupportingItem('更新于 07-25'),
             AppSupportingItem('2 个阶段'),
-            AppSupportingItem('需关注', tone: AppStatusTone.warning),
+            AppSupportingItem('需关注', tone: SfStatusTone.warning),
           ],
         ),
         AppSupportingItems(

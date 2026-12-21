@@ -181,7 +181,7 @@ class _ShowcaseCatalogPageState extends State<ShowcaseCatalogPage> {
                       const SizedBox(height: AppSpacing.space24),
                     ]
                   else if (examples.isEmpty)
-                    const AppEmptyState(
+                    const SfStateView.noResults(
                       icon: Icon(Icons.search_off_rounded),
                       title: '未找到匹配组件',
                     )

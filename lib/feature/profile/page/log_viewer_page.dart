@@ -120,9 +120,7 @@ class LogViewerPage extends ConsumerWidget {
       UiActionSuccess() => '日志已清空',
       UiActionFailure(:final error) => error.message,
     };
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(context: context, message: message);
   }
 }
 
@@ -215,14 +213,14 @@ class _LogEntryList extends StatelessWidget {
           padding: EdgeInsets.all(AppSpacing.space16),
           child: Align(
             alignment: Alignment.topCenter,
-            child: AppStatusBanner(
-              tone: AppStatusTone.warning,
+            child: SfBanner(
+              tone: SfStatusTone.warning,
               message: '日志读取失败，请刷新重试。',
             ),
           ),
         );
       default:
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: SfProgressIndicator.circular());
     }
   }
 }
@@ -293,7 +291,7 @@ class _EmptyPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: AppEmptyState(
+      child: SfStateView.empty(
         icon: const Icon(RemixIcons.file_list_3_line),
         title: message,
       ),

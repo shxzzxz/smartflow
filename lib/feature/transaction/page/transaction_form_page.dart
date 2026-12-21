@@ -137,7 +137,7 @@ class TransactionFormPage extends ConsumerWidget {
       ),
       _ => _TransactionFormStatusPage(
         title: editTransactionId == null ? '新增交易' : '编辑交易',
-        child: const CircularProgressIndicator(),
+        child: const SfProgressIndicator.circular(),
       ),
     };
   }
@@ -281,9 +281,9 @@ class _TransactionFormContentState
                     ),
                     children: [
                       if (widget.prefill?.reviewMessage.isNotEmpty == true) ...[
-                        AppStatusBanner(
+                        SfBanner(
                           message: widget.prefill!.reviewMessage,
-                          tone: AppStatusTone.info,
+                          tone: SfStatusTone.info,
                         ),
                         const SizedBox(height: AppSpacing.space12),
                       ],
@@ -952,9 +952,11 @@ class _TransactionFormContentState
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(
+      context: context,
+      message: message,
+      tone: SfStatusTone.danger,
+    );
   }
 
   void _selectCategory({required String? rootId, required String? categoryId}) {

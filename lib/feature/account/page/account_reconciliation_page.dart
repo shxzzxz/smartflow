@@ -87,7 +87,7 @@ class _AccountReconciliationPageState
                   child: Text(message),
                 ),
                 AccountReconciliationLoading() => const Center(
-                  child: CircularProgressIndicator(),
+                  child: SfProgressIndicator.circular(),
                 ),
               },
             ),
@@ -130,14 +130,14 @@ class _AccountReconciliationPageState
     if (!mounted) return;
     switch (outcome) {
       case UiActionSuccess():
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('对账快照已更新')));
+        showSfSnackBar(context: context, message: '对账快照已更新');
         context.go('/account/${state.account.id}');
       case UiActionFailure(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }
@@ -208,15 +208,15 @@ class _LoadedContent extends StatelessWidget {
         ),
         if (state.changedDayCount > 0) ...[
           const SizedBox(height: AppSpacing.space12),
-          AppStatusBanner(
-            tone: AppStatusTone.warning,
+          SfBanner(
+            tone: SfStatusTone.warning,
             message: '有 ${state.changedDayCount} 天的流水与上次确认时不同。',
           ),
         ],
         if (state.unconfirmedDayCount > 0) ...[
           const SizedBox(height: AppSpacing.space12),
-          AppStatusBanner(
-            tone: AppStatusTone.info,
+          SfBanner(
+            tone: SfStatusTone.info,
             message: '有 ${state.unconfirmedDayCount} 天新增流水尚未对账。',
           ),
         ],

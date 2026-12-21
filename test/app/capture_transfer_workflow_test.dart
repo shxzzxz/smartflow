@@ -302,7 +302,7 @@ void main() {
         expect(state.expenseCategoryId, isNull);
         expect(state.incomeCategoryId, isNull);
         expect(state.counterpartyId, isNull);
-        expect(find.byType(AppStatusBanner), findsNothing);
+        expect(find.byType(SfBanner), findsNothing);
         final input = tester.widget<TransactionAmountInput>(
           find.byType(TransactionAmountInput),
         );

@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
@@ -88,7 +89,7 @@ void main() {
   testWidgets('批量操作进行中显示进度并禁用动作', (tester) async {
     await pumpBar(tester, selectedCount: 2, enabled: false, processing: true);
 
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(SfProgressIndicator), findsOneWidget);
     expect(actionOf(tester, '标签').onTap, isNull);
     expect(actionOf(tester, '删除').onTap, isNull);
   });

@@ -129,7 +129,7 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
                   child: Text(message),
                 ),
                 AccountDetailLoading() => const Center(
-                  child: CircularProgressIndicator(),
+                  child: SfProgressIndicator.circular(),
                 ),
               },
             ),
@@ -146,13 +146,13 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
     if (!context.mounted) return;
     switch (outcome) {
       case UiActionSuccess<void>():
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('账户已恢复')));
+        showSfSnackBar(context: context, message: '账户已恢复');
       case UiActionFailure<void>(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 
@@ -174,9 +174,11 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
       case UiActionSuccess<void>():
         context.go('/account');
       case UiActionFailure<void>(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 
@@ -199,9 +201,11 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
       case UiActionSuccess<void>():
         context.go('/account');
       case UiActionFailure<void>(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }
@@ -267,7 +271,7 @@ class _AccountDetailContent extends StatelessWidget {
             const AppSurface(
                   child: Padding(
                     padding: EdgeInsets.all(AppSpacing.space20),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(child: SfProgressIndicator.circular()),
                   ),
                 )
                 as Widget?,
@@ -624,7 +628,7 @@ class _BillSection extends StatelessWidget {
       AccountBillsLoading() => const AppSurface(
         child: Padding(
           padding: EdgeInsets.all(AppSpacing.space20),
-          child: Center(child: CircularProgressIndicator()),
+          child: Center(child: SfProgressIndicator.circular()),
         ),
       ),
       AccountBillsNotApplicable() => const SizedBox.shrink(),
@@ -671,7 +675,7 @@ class _InstallmentSection extends StatelessWidget {
       AccountContractsLoading() => const AppSurface(
         child: Padding(
           padding: EdgeInsets.all(AppSpacing.space20),
-          child: Center(child: CircularProgressIndicator()),
+          child: Center(child: SfProgressIndicator.circular()),
         ),
       ),
       AccountContractsNotApplicable() => const SizedBox.shrink(),

@@ -108,7 +108,7 @@ class _AccountGroupManagerSheet extends ConsumerWidget {
             ],
           ),
           AsyncError() => const Center(child: Text('分组加载失败，请稍后重试')),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => const Center(child: SfProgressIndicator.circular()),
         },
       ),
     );
@@ -202,5 +202,5 @@ void _showGroupOutcome(
     UiActionSuccess() => successMessage,
     UiActionFailure(:final error) => error.message,
   };
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  showSfSnackBar(context: context, message: message);
 }

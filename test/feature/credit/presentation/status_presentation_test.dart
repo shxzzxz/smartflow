@@ -11,11 +11,11 @@ void main() {
     final settled = billStatusBadgePresentation(BillStatus.settled);
 
     expect(open.label, '累积中');
-    expect(open.tone, AppStatusTone.primary);
+    expect(open.tone, SfStatusTone.primary);
     expect(billed.label, '已出账');
-    expect(billed.tone, AppStatusTone.warning);
+    expect(billed.tone, SfStatusTone.warning);
     expect(settled.label, '已了结');
-    expect(settled.tone, AppStatusTone.success);
+    expect(settled.tone, SfStatusTone.success);
   });
 
   test('maps contract statuses to semantic badge presentations', () {
@@ -27,8 +27,8 @@ void main() {
     );
 
     expect(active.label, '进行中');
-    expect(active.tone, AppStatusTone.primary);
+    expect(active.tone, SfStatusTone.primary);
     expect(settled.label, '已结清');
-    expect(settled.tone, AppStatusTone.success);
+    expect(settled.tone, SfStatusTone.success);
   });
 }

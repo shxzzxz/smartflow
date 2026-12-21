@@ -34,7 +34,7 @@ void main() {
       ),
     );
     expect(find.widgetWithText(AppPageHeader, '配置编辑'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SfProgressIndicator), findsOneWidget);
   });
 
   testWidgets('configuration editor only submits schedule configuration', (

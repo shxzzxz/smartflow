@@ -123,9 +123,7 @@ class _ManualArticlePageState extends State<ManualArticlePage> {
       context.push(href);
       return;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('暂不支持打开外部链接')));
+    showSfSnackBar(context: context, message: '暂不支持打开外部链接');
   }
 
   @override
@@ -170,7 +168,7 @@ class _ManualArticlePageState extends State<ManualArticlePage> {
     }
     final content = _content;
     if (content == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: SfProgressIndicator.circular());
     }
 
     final styles = context.appTextStyles;

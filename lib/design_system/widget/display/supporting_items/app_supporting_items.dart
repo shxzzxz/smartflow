@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/feedback/status_badge/app_status_tone.dart';
+import 'package:smartflow/design_system/widget/feedback/sf_status_tone.dart';
 
 @immutable
 class AppSupportingItem {
-  const AppSupportingItem(this.text, {this.tone = AppStatusTone.neutral});
+  const AppSupportingItem(this.text, {this.tone = SfStatusTone.neutral});
 
   final String text;
-  final AppStatusTone tone;
+  final SfStatusTone tone;
 }
 
 /// Wraps compact supporting labels under a primary list title.
@@ -28,7 +28,7 @@ class AppSupportingItems extends StatelessWidget {
           Text(
             item.text,
             style: context.appTextStyles.listSupporting.copyWith(
-              color: appStatusToneColor(context, item.tone),
+              color: sfStatusToneColor(context, item.tone),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

@@ -82,7 +82,7 @@ class _CategoryManageTabState extends ConsumerState<_CategoryManageTab> {
     final treeAsync = ref.watch(categoryTreeProvider(widget.type));
 
     return treeAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Center(child: SfProgressIndicator.circular()),
       error: (error, stackTrace) => _CategoryErrorView(error: error),
       data: (nodes) {
         if (nodes.isEmpty) {
@@ -100,7 +100,7 @@ class _CategoryManageTabState extends ConsumerState<_CategoryManageTab> {
           header: _savingOrder
               ? const Padding(
                   padding: EdgeInsets.only(bottom: AppSpacing.space8),
-                  child: LinearProgressIndicator(minHeight: 2),
+                  child: SfProgressIndicator.linear(height: 2),
                 )
               : null,
           itemCount: nodes.length,
@@ -207,9 +207,11 @@ class _CategoryManageTabState extends ConsumerState<_CategoryManageTab> {
     if (!mounted) return;
     setState(() => _savingOrder = false);
     if (outcome case UiActionFailure(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 
@@ -456,7 +458,7 @@ class _EmptyCategories extends StatelessWidget {
     final label = type == AccountType.income ? '暂无收入分类' : '暂无支出分类';
 
     return Center(
-      child: AppEmptyState(
+      child: SfStateView.empty(
         icon: const Icon(RemixIcons.apps_2_line),
         title: label,
         action: SfButton(

@@ -92,7 +92,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SfProgressIndicator), findsOneWidget);
     expect(find.widgetWithText(AppPageHeader, '编辑分类'), findsOneWidget);
 
     categories.add({category.id: category});

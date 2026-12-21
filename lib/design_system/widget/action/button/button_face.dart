@@ -1,3 +1,4 @@
+import '../../feedback/progress_indicator/sf_progress_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/material.dart' as m show ButtonStyle;
 
@@ -87,7 +88,7 @@ class SfButtonFace {
 
   Widget progress() => SizedBox.square(
     dimension: AppComponentTokens.loadingIndicatorSize,
-    child: CircularProgressIndicator(
+    child: SfProgressIndicator.circular(
       strokeWidth: AppComponentTokens.loadingIndicatorStrokeWidth,
       color: _resolve(style.colors?.foreground, _defaults.foreground!, {}),
       semanticsLabel: isIcon ? '加载中' : '提交中',

@@ -38,10 +38,10 @@ class InvestmentFormPage extends ConsumerWidget {
             Expanded(
               child: Center(
                 child: state.loading
-                    ? const CircularProgressIndicator()
-                    : AppStatusBanner(
+                    ? const SfProgressIndicator.circular()
+                    : SfBanner(
                         message: state.error ?? '投资表单加载失败。',
-                        tone: AppStatusTone.danger,
+                        tone: SfStatusTone.danger,
                       ),
               ),
             ),
@@ -218,7 +218,7 @@ class _InvestmentFormContentState
               ),
               Expanded(
                 child: state.loading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(child: SfProgressIndicator.circular())
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.space20,
@@ -228,17 +228,14 @@ class _InvestmentFormContentState
                         ),
                         children: [
                           if (state.readOnly) ...[
-                            const AppStatusBanner(
+                            const SfBanner(
                               message: '归档持仓只读，请先恢复后再更正。',
-                              tone: AppStatusTone.warning,
+                              tone: SfStatusTone.warning,
                             ),
                             const SizedBox(height: AppSpacing.space16),
                           ],
                           if (state.error case final error?) ...[
-                            AppStatusBanner(
-                              message: error,
-                              tone: AppStatusTone.danger,
-                            ),
+                            SfBanner(message: error, tone: SfStatusTone.danger),
                             const SizedBox(height: AppSpacing.space16),
                           ],
                           IgnorePointer(
@@ -524,9 +521,9 @@ class _InvestmentFormContentState
                                           validator: (_) =>
                                               _validateTrade(activityKind),
                                         ),
-                                        AppStatusBanner(
+                                        SfBanner(
                                           message: _tradePreview(activityKind),
-                                          tone: AppStatusTone.info,
+                                          tone: SfStatusTone.info,
                                         ),
                                       ],
                                       if ([

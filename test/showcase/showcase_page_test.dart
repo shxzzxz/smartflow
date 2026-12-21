@@ -240,7 +240,7 @@ void main() {
       '快捷编辑': ('交易行', TransactionRow, null),
       '币种精度': ('金额文本', SummaryMoneyText, null),
       'EmptyTransactionCard': ('交易 Feed', EmptyTransactionCard, null),
-      'AppEmptyState': ('空状态面板', AppEmptyState, null),
+      'SfStateView': ('状态视图', SfStateView, null),
       'AppPlainTextFormRow': ('文本输入行', AppPlainTextFormRow, SfButton),
       'AppPlainIntegerFormRow': ('整数输入行', AppPlainIntegerFormRow, null),
       'AppPlainTextAreaFormRow': ('多行文本行', AppPlainTextAreaFormRow, null),
@@ -255,13 +255,13 @@ void main() {
       'CashflowSummaryCard': ('现金流汇总卡', CashflowSummaryCard, null),
       'SfSegmentedButton': ('分段按钮', SfSegmentedButton<int>, null),
       'AppSurface': ('通用表面', AppSurface, null),
-      'AppLabel': ('内容标签', AppLabel, LinearProgressIndicator),
+      'SfLabel': ('标签', SfLabel, SfProgressIndicator),
       'AppMetric': ('指标', AppMetric, null),
-      'LinearProgressIndicator': ('进度条', LinearProgressIndicator, AppLabel),
+      'SfProgressIndicator': ('进度指示器', SfProgressIndicator, SfLabel),
       'AppPageHeader': ('页面头部', AppPageHeader, AppFormSection),
       'AppFormSection': ('表单分组', AppFormSection, null),
       'AppListSection': ('分组列表', AppListSection, null),
-      'AppStatusBadge': ('状态标签', AppStatusBadge, null),
+      'SfBadge': ('角标', SfBadge, null),
       'AppSupportingItems': ('辅助信息', AppSupportingItems, null),
       'AppListDivider': ('列表分隔线', AppListDivider, null),
     };
@@ -361,7 +361,7 @@ void main() {
     expect(find.byType(SfDialog), findsOneWidget);
     await tester.tap(find.text('确认'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(SnackBar, '已确认'), findsOneWidget);
+    expect(find.widgetWithText(SfSnackBar, '已确认'), findsOneWidget);
     expect(find.textContaining('结果：'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -576,10 +576,7 @@ void main() {
     expect(find.text('禁用'), findsNWidgets(2));
     expect(find.text('典型示例'), findsNothing);
     expect(
-      find.descendant(
-        of: fixed,
-        matching: find.byType(CircularProgressIndicator),
-      ),
+      find.descendant(of: fixed, matching: find.byType(SfProgressIndicator)),
       findsNWidgets(2),
     );
     await tester.ensureVisible(find.text('保存'));
@@ -612,15 +609,15 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('双操作已触发删除'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, '显示成功提示'), findsNothing);
+    expect(find.widgetWithText(SfButton, '显示成功提示'), findsNothing);
 
-    await searchAndOpen(tester, 'AppStatusBanner');
+    await searchAndOpen(tester, 'SfBanner');
 
-    expect(find.text('状态提示'), findsOneWidget);
+    expect(find.text('提示条'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('showcase-fixed-statusFeedback')),
-        matching: find.byType(AppStatusBanner),
+        matching: find.byType(SfBanner),
       ),
       findsNWidgets(4),
     );
@@ -628,11 +625,13 @@ void main() {
     expect(find.text('操作失败的提示文案'), findsOneWidget);
     expect(find.byType(AppSwipeAction), findsNothing);
 
-    await searchAndOpen(tester, 'SnackBar');
+    await searchAndOpen(tester, 'SfSnackBar');
 
     expect(find.text('消息提示'), findsOneWidget);
     expect(find.byType(AppSwipeAction), findsNothing);
-    await tester.tap(find.widgetWithText(FilledButton, '显示成功提示'));
+    await tester.ensureVisible(find.text('显示成功提示'));
+    await tester.pump();
+    await tester.tap(find.text('显示成功提示'));
     await tester.pump();
     expect(find.text('操作成功'), findsOneWidget);
   });

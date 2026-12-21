@@ -188,7 +188,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         child: Text(message),
                       ),
                       HomeContentLoading() => const Center(
-                        child: CircularProgressIndicator(),
+                        child: SfProgressIndicator.circular(),
                       ),
                     },
                   ),
@@ -302,9 +302,11 @@ class _HomePageState extends ConsumerState<HomePage> {
         .selectBook(id);
     if (!mounted) return;
     if (outcome case UiActionFailure<void>(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     } else {
       setState(() => _selectedTransactionIds.clear());
     }
@@ -478,24 +480,14 @@ class _HomePageState extends ConsumerState<HomePage> {
     String message, {
     Duration duration = const Duration(seconds: 4),
   }) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: duration,
-          // SnackBar 由根 Scaffold 承载，批量模式下根 Scaffold 没有底部栏，
-          // 需要自行让开挂在本页 Scaffold 上的批量操作栏。
-          margin: _batchMode
-              ? const EdgeInsets.fromLTRB(
-                  AppSpacing.space16,
-                  AppSpacing.space4,
-                  AppSpacing.space16,
-                  AppComponentTokens.navigationBarHeight + AppSpacing.space10,
-                )
-              : null,
-        ),
-      );
+    showSfSnackBar(
+      context: context,
+      message: message,
+      duration: duration,
+      offset: _batchMode
+          ? const Offset(0, -AppComponentTokens.navigationBarHeight)
+          : Offset.zero,
+    );
   }
 
   void _openNewTransaction() {
@@ -550,9 +542,9 @@ class _HomeFilterButton extends ConsumerWidget {
                   );
             }
           : null,
-      icon: Badge(
-        isLabelVisible: filter.isActive,
-        smallSize: AppSpacing.space8,
+      icon: SfBadge.dot(
+        visible: filter.isActive,
+
         child: const Icon(RemixIcons.filter_line),
       ),
     );

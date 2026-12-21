@@ -21,8 +21,8 @@ class BillSummaryList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) {
       return AppSurface(
-        child: AppEmptyState(
-          layout: AppEmptyStateLayout.inline,
+        child: SfStateView.empty(
+          layout: SfStateViewLayout.inline,
           title: emptyMessage,
         ),
       );

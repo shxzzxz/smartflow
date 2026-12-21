@@ -60,7 +60,7 @@ void main() {
     expect(find.text('7月14日'), findsOneWidget);
     expect(find.text('测试交易 0'), findsOneWidget);
     expect(find.text('收入 100.00'), findsNothing);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SfProgressIndicator), findsOneWidget);
   });
 
   testWidgets('requests one next page near the end and suppresses duplicates', (

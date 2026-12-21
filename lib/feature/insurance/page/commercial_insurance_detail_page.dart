@@ -29,7 +29,7 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: asyncDetail.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(child: SfProgressIndicator.circular()),
           error: (error, stackTrace) => Center(
             child: SfButton(
               onPressed: () => ref.invalidate(provider),
@@ -148,9 +148,7 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
     if (!context.mounted) return;
     switch (outcome) {
       case UiActionSuccess<int>(:final value) when value > 0:
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('已添加 $value 个附件')));
+        showSfSnackBar(context: context, message: '已添加 $value 个附件');
       case UiActionSuccess<int>():
         break;
       case UiActionFailure<int>(:final error):
@@ -177,8 +175,9 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
     if (!context.mounted) return;
     switch (outcome) {
       case UiActionSuccess<void>():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(draft.plan == null ? '缴费配置已清除' : '缴费配置已保存')),
+        showSfSnackBar(
+          context: context,
+          message: draft.plan == null ? '缴费配置已清除' : '缴费配置已保存',
         );
       case UiActionFailure<void>(:final error):
         _showError(context, error.message);
@@ -241,9 +240,11 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
   }
 
   void _showError(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(
+      context: context,
+      message: message,
+      tone: SfStatusTone.danger,
+    );
   }
 }
 
@@ -261,8 +262,8 @@ class _OverviewCard extends StatelessWidget {
         insurance.name,
         if (insurance.productForm?.isNotEmpty ?? false) insurance.productForm!,
       ].join(' · '),
-      trailing: AppStatusBadge(
-        presentation: insuranceStatusBadgePresentation(detail.status),
+      trailing: SfLabel.fromData(
+        data: insuranceStatusBadgePresentation(detail.status),
       ),
       mainItems: [
         AppSummaryItem(

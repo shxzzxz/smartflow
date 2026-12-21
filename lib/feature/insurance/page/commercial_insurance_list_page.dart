@@ -42,7 +42,8 @@ class _CommercialInsuranceListPageState
             ),
             Expanded(
               child: policies.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, stackTrace) => Center(
                   child: SfButton(
                     onPressed: () => ref.invalidate(
@@ -63,7 +64,7 @@ class _CommercialInsuranceListPageState
 
   Widget _buildContent(List<CommercialInsuranceListItem> items) {
     if (items.isEmpty) {
-      return AppEmptyState(
+      return SfStateView.empty(
         title: '还没有商业保单',
         message: '添加保单后，可在这里按险种筛选和查看保障状态。',
         icon: const Icon(RemixIcons.shield_check_line),

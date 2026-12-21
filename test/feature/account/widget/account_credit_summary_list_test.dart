@@ -23,10 +23,7 @@ void main() {
         AppSupportingItem('到期 07-25'),
         AppSupportingItem('12 条明细'),
       ],
-      status: AppStatusBadgePresentation(
-        label: '已出账',
-        tone: AppStatusTone.warning,
-      ),
+      status: SfLabelData(label: '已出账', tone: SfStatusTone.warning),
     );
 
     await tester.pumpWidget(

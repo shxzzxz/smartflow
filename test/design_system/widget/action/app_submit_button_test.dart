@@ -78,11 +78,11 @@ void main() {
       await pump(false);
       await pump(true, reduceMotion: true);
       expect(find.text('确认'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SfProgressIndicator), findsOneWidget);
       await tester.tap(find.byType(FilledButton));
       expect(actions, 0);
       await pump(false, reduceMotion: true);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(SfProgressIndicator), findsNothing);
       await tester.tap(find.byType(FilledButton));
       expect(actions, 1);
     },
@@ -111,8 +111,8 @@ void main() {
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
       final context = tester.element(find.byType(SfButton));
-      final indicator = tester.widget<CircularProgressIndicator>(
-        find.byType(CircularProgressIndicator),
+      final indicator = tester.widget<SfProgressIndicator>(
+        find.byType(SfProgressIndicator),
       );
       expect(indicator.color, Theme.of(context).colorScheme.onError);
       await tester.tap(find.byType(FilledButton));

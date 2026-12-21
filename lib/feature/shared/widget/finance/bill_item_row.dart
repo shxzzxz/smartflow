@@ -69,9 +69,9 @@ class BillItemRow extends StatelessWidget {
                       semantic: MoneySemantic.liability,
                     ),
                     const SizedBox(height: AppSpacing.space4),
-                    AppStatusBadge(
-                      presentation: presentation.status,
-                      size: AppStatusBadgeSize.compact,
+                    SfLabel.fromData(
+                      data: presentation.status,
+                      size: SfLabelSize.small,
                     ),
                   ],
                 ),

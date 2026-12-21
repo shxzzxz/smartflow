@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
@@ -38,9 +39,6 @@ class CategoryProgressListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(
-      AnalyticsTokens.categoryProgressHeight,
-    );
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -100,27 +98,11 @@ class CategoryProgressListItem extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.space6),
-                  SizedBox(
+                  SfProgressIndicator.linear(
                     height: AnalyticsTokens.categoryProgressHeight,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colors.surfaceContainerHighest,
-                        borderRadius: radius,
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: FractionallySizedBox(
-                          widthFactor: progress.clamp(0, 1),
-                          heightFactor: 1,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: color,
-                              borderRadius: radius,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    value: progress.clamp(0, 1),
+                    color: color,
+                    trackColor: colors.surfaceContainerHighest,
                   ),
                   if (footer != null) ...[
                     const SizedBox(height: AppSpacing.space6),

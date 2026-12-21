@@ -83,7 +83,7 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
       ),
       _ => _AccountFormStatusPage(
         title: accountId == null ? '新建账户' : '编辑账户',
-        child: const CircularProgressIndicator(),
+        child: const SfProgressIndicator.circular(),
       ),
     };
   }
@@ -485,9 +485,11 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
       case SubmitSuccess():
         context.pop();
       case SubmitFailure(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }

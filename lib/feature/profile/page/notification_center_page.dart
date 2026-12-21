@@ -55,9 +55,9 @@ class _NotificationCenterPageState
             Expanded(
               child: state.when(
                 skipLoadingOnReload: true,
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const SfStateView.loading(),
                 error: (error, stackTrace) => Center(
-                  child: AppEmptyState(
+                  child: SfStateView.error(
                     title: '通知加载失败',
                     message: '请稍后重试。',
                     action: SfButton(
@@ -70,7 +70,7 @@ class _NotificationCenterPageState
                 data: (value) {
                   if (value.messages.isEmpty) {
                     return const Center(
-                      child: AppEmptyState(
+                      child: SfStateView.empty(
                         title: '暂无通知',
                         icon: Icon(RemixIcons.notification_3_line),
                         message: '提醒会在指定时间出现在这里。',
@@ -102,8 +102,10 @@ class _NotificationCenterPageState
                               } else if (outcome case UiActionFailure<void>(
                                 :final error,
                               )) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(error.message)),
+                                showSfSnackBar(
+                                  context: context,
+                                  message: error.message,
+                                  tone: SfStatusTone.danger,
                                 );
                               }
                             },
@@ -128,9 +130,11 @@ class _NotificationCenterPageState
     final outcome = await action;
     if (!context.mounted) return;
     if (outcome case UiActionFailure<void>(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 }
@@ -154,8 +158,8 @@ class _NotificationRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Badge(
-                isLabelVisible: !message.isRead,
+              SfBadge.dot(
+                visible: !message.isRead,
                 child: Icon(
                   RemixIcons.notification_3_line,
                   color: Theme.of(context).colorScheme.primary,

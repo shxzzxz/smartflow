@@ -47,20 +47,20 @@ class _AutomaticBackupRecordsSheet extends ConsumerWidget {
             Text('自动备份记录', style: context.appTextStyles.sectionTitleStrong),
             const SizedBox(height: AppSpacing.space16),
             if (failureMessage != null) ...[
-              AppStatusBanner(
+              SfBanner(
                 message: failureMessage,
                 tone: failureCode == AutomaticBackupErrorCode.cleanupFailed.code
-                    ? AppStatusTone.warning
-                    : AppStatusTone.danger,
+                    ? SfStatusTone.warning
+                    : SfStatusTone.danger,
               ),
               const SizedBox(height: AppSpacing.space16),
             ],
             if (page.automaticLoading)
-              const LinearProgressIndicator()
+              const SfProgressIndicator.linear()
             else if (backups.isEmpty)
-              const AppEmptyState(
+              const SfStateView.empty(
                 title: '尚无自动备份',
-                layout: AppEmptyStateLayout.inline,
+                layout: SfStateViewLayout.inline,
               )
             else
               Flexible(

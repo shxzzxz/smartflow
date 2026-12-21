@@ -158,7 +158,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                 child: page.when(
                   data: (state) => _content(state, collapsed, filter),
                   loading: () =>
-                      const Center(child: CircularProgressIndicator()),
+                      const Center(child: SfProgressIndicator.circular()),
                   error: (error, stackTrace) => Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -209,8 +209,8 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
           if (content.layout.isEmpty) ...[
             const SizedBox(height: AppSpacing.space24),
             AppSurface(
-              child: AppEmptyState(
-                layout: AppEmptyStateLayout.inline,
+              child: SfStateView.empty(
+                layout: SfStateViewLayout.inline,
                 icon: const Icon(RemixIcons.wallet_3_line),
                 title: content.accounts.isEmpty
                     ? '还没有账户，点击右上角“＋”新建'
@@ -327,9 +327,11 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
 
   void _showOutcome(UiActionOutcome<void> outcome) {
     if (outcome case UiActionFailure<void>(:final error) when mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 }

@@ -15,7 +15,7 @@ class ManualCategoryTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AppLabel(label: label, tone: AppLabelTone.primary);
+      SfLabel(label: label, tone: SfStatusTone.primary);
 }
 
 /// 手册文章行：标题 + 摘要 + 箭头，与「设置」页行样式一致。

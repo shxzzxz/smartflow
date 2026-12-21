@@ -67,9 +67,9 @@ class _ThemeAppearancePageState extends ConsumerState<ThemeAppearancePage> {
                       skipLoadingOnRefresh: false,
                       data: (state) => _buildEditor(context, state, notifier),
                       loading: () =>
-                          const Center(child: CircularProgressIndicator()),
+                          const Center(child: SfProgressIndicator.circular()),
                       error: (error, stackTrace) => Center(
-                        child: AppEmptyState(
+                        child: SfStateView.error(
                           title: '无法加载主题外观',
                           message: '请稍后重试',
                           action: SfButton(
@@ -148,9 +148,7 @@ class _ThemeAppearancePageState extends ConsumerState<ThemeAppearancePage> {
       UiActionSuccess() => '主题外观已保存',
       UiActionFailure(:final error) => error.message,
     };
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showSfSnackBar(context: context, message: message);
   }
 
   Future<void> _requestExit(BuildContext context) async {

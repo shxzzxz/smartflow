@@ -30,7 +30,8 @@ class InstallmentProductsPage extends ConsumerWidget {
             ),
             Expanded(
               child: products.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (e, st) => Center(
                   child: SfButton(
                     onPressed: () =>
@@ -136,9 +137,11 @@ class InstallmentProductsPage extends ConsumerWidget {
 
   void _showFailure(BuildContext context, UiActionOutcome<void> outcome) {
     if (outcome case UiActionFailure<void>(:final error) when context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 }

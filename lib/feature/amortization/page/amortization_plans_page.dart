@@ -45,7 +45,7 @@ class AmortizationPlansPage extends ConsumerWidget {
             Expanded(
               child: switch (plans) {
                 AsyncData(value: final values) when values.isEmpty =>
-                  const AppEmptyState(
+                  const SfStateView.empty(
                     icon: Icon(RemixIcons.calendar_schedule_line),
                     title: '暂无摊销计划',
                     message: '预付费用或预收收入可以按日、月、年自动确认。',
@@ -72,7 +72,7 @@ class AmortizationPlansPage extends ConsumerWidget {
                   },
                 ),
                 AsyncError() => const Center(child: Text('摊销计划加载失败')),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const Center(child: SfProgressIndicator.circular()),
               },
             ),
           ],
@@ -138,8 +138,8 @@ class _PlanCard extends StatelessWidget {
                       style: context.appTextStyles.listTitle,
                     ),
                   ),
-                  AppStatusBadge(
-                    presentation: AppStatusBadgePresentation(
+                  SfLabel.fromData(
+                    data: SfLabelData(
                       label: _statusLabel(plan.status),
                       tone: _statusTone(plan.status),
                     ),
@@ -222,10 +222,10 @@ String _statusLabel(AmortizationStatus status) => switch (status) {
   AmortizationStatus.terminated => '已终止',
 };
 
-AppStatusTone _statusTone(AmortizationStatus status) => switch (status) {
-  AmortizationStatus.active => AppStatusTone.info,
-  AmortizationStatus.completed => AppStatusTone.success,
-  AmortizationStatus.terminated => AppStatusTone.neutral,
+SfStatusTone _statusTone(AmortizationStatus status) => switch (status) {
+  AmortizationStatus.active => SfStatusTone.info,
+  AmortizationStatus.completed => SfStatusTone.success,
+  AmortizationStatus.terminated => SfStatusTone.neutral,
 };
 
 String _date(DateTime value) =>

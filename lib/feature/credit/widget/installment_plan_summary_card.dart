@@ -26,15 +26,15 @@ class InstallmentPlanSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) => AppSummaryCard(
     title: title,
     trailing: contractStatus != null
-        ? AppStatusBadge(
-            presentation: contractStatusBadgePresentation(contractStatus!),
+        ? SfLabel.fromData(
+            data: contractStatusBadgePresentation(contractStatus!),
           )
         : periodCount == null
         ? null
-        : AppStatusBadge(
-            presentation: AppStatusBadgePresentation(
+        : SfLabel.fromData(
+            data: SfLabelData(
               label: '$periodCount 期',
-              tone: AppStatusTone.primary,
+              tone: SfStatusTone.primary,
             ),
           ),
     mainItems: [

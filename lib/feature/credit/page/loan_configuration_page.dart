@@ -267,8 +267,10 @@ class _LoanConfigurationPageState extends ConsumerState<LoanConfigurationPage>
     }
   }
 
-  void _showError(String message) => ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+  void _showError(String message) => showSfSnackBar(
+    context: context,
+    message: message,
+    tone: SfStatusTone.danger,
   );
 }
 

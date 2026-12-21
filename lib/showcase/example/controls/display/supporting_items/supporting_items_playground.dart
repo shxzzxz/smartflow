@@ -13,7 +13,7 @@ class SupportingItemsPlayground extends StatefulWidget {
 }
 
 class _SupportingItemsPlaygroundState extends State<SupportingItemsPlayground> {
-  var _tone = AppStatusTone.neutral;
+  var _tone = SfStatusTone.neutral;
   var _longText = false;
   var _multiple = true;
 
@@ -41,11 +41,11 @@ class _SupportingItemsPlaygroundState extends State<SupportingItemsPlayground> {
         onChanged: (value) => setState(() => _multiple = value),
       ),
       if (_multiple)
-        ShowcaseChoice<AppStatusTone>(
+        ShowcaseChoice<SfStatusTone>(
           label: '末项语义',
           property: 'items.tone',
           value: _tone,
-          options: {for (final tone in AppStatusTone.values) tone: tone.name},
+          options: {for (final tone in SfStatusTone.values) tone: tone.name},
           onChanged: (value) => setState(() => _tone = value),
         ),
     ],

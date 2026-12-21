@@ -32,7 +32,7 @@ class InsuranceMembersPage extends ConsumerWidget {
             ),
             Expanded(
               child: members.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const SfStateView.loading(),
                 error: (error, stackTrace) => Center(
                   child: SfButton(
                     onPressed: () =>
@@ -42,7 +42,7 @@ class InsuranceMembersPage extends ConsumerWidget {
                   ),
                 ),
                 data: (items) => items.isEmpty
-                    ? AppEmptyState(
+                    ? SfStateView.empty(
                         title: '还没有成员',
                         message: '先添加家庭成员，再记录商业保险和社保信息。',
                         icon: const Icon(RemixIcons.user_heart_line),
@@ -128,9 +128,11 @@ class InsuranceMembersPage extends ConsumerWidget {
         .delete(insuredPersonId);
     if (!context.mounted) return;
     if (outcome case UiActionFailure<void>(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 }

@@ -30,7 +30,8 @@ class InsuredPersonFormPage extends ConsumerWidget {
             AppPageHeader(title: title),
             Expanded(
               child: asyncState.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, stackTrace) => Center(
                   child: SfButton(
                     onPressed: () => ref.invalidate(provider),
@@ -227,9 +228,11 @@ class _InsuredPersonFormContentState
       case UiActionSuccess<String>():
         context.pop();
       case UiActionFailure<String>(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showSfSnackBar(
+          context: context,
+          message: error.message,
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }

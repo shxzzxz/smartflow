@@ -73,7 +73,8 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
             ),
             Expanded(
               child: coverage.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, stackTrace) => Center(
                   child: SfButton(
                     onPressed: () => ref.invalidate(provider),
@@ -195,9 +196,9 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
         if (rows.isEmpty)
           AppSurface(
             variant: AppSurfaceVariant.outlined,
-            child: AppEmptyState(
+            child: SfStateView.empty(
               title: emptyMessage,
-              layout: AppEmptyStateLayout.inline,
+              layout: SfStateViewLayout.inline,
             ),
           )
         else

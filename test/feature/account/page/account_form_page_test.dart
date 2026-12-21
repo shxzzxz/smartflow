@@ -40,7 +40,7 @@ void main() {
       ),
     );
     expect(find.widgetWithText(AppPageHeader, '编辑账户'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SfProgressIndicator), findsOneWidget);
   });
 
   testWidgets('shows every account profile when creating an account', (
@@ -427,7 +427,7 @@ void main() {
         child: const MaterialApp(home: AccountFormPage(accountId: 'loading')),
       ),
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SfProgressIndicator), findsOneWidget);
     expect(find.text('保存'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());

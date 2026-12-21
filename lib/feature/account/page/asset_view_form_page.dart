@@ -35,7 +35,9 @@ class AssetViewFormPage extends ConsumerWidget {
           child: Column(
             children: [
               AppPageHeader(title: title),
-              const Expanded(child: Center(child: CircularProgressIndicator())),
+              const Expanded(
+                child: Center(child: SfProgressIndicator.circular()),
+              ),
             ],
           ),
         ),
@@ -47,7 +49,7 @@ class AssetViewFormPage extends ConsumerWidget {
               AppPageHeader(title: title),
               Expanded(
                 child: Center(
-                  child: AppEmptyState(
+                  child: SfStateView.error(
                     title: '视图加载失败',
                     action: SfButton(
                       onPressed: () {

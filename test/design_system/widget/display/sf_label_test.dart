@@ -21,14 +21,14 @@ void main() {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final size in AppLabelSize.values)
-                        for (final variant in AppLabelVariant.values)
-                          AppLabel(
+                      for (final size in SfLabelSize.values)
+                        for (final variant in SfLabelVariant.values)
+                          SfLabel(
                             key: ValueKey('$size-$variant'),
                             label: label,
                             size: size,
                             variant: variant,
-                            tone: AppLabelTone.primary,
+                            tone: SfStatusTone.primary,
                             leading: const Icon(Icons.bookmark_outline),
                           ),
                     ],
@@ -38,8 +38,8 @@ void main() {
             ),
           ),
         );
-        for (final size in AppLabelSize.values) {
-          for (final variant in AppLabelVariant.values) {
+        for (final size in SfLabelSize.values) {
+          for (final variant in SfLabelVariant.values) {
             expect(
               tester.getSemantics(find.byKey(ValueKey('$size-$variant'))),
               matchesSemantics(label: label),

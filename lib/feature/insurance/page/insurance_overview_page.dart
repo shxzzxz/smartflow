@@ -42,7 +42,8 @@ class InsuranceOverviewPage extends ConsumerWidget {
             ),
             Expanded(
               child: overview.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () =>
+                    const Center(child: SfProgressIndicator.circular()),
                 error: (error, stackTrace) => Center(
                   child: SfButton(
                     onPressed: () =>
@@ -108,11 +109,11 @@ class InsuranceOverviewPage extends ConsumerWidget {
                     if (state.overview.members.isEmpty)
                       AppSurface(
                         variant: AppSurfaceVariant.outlined,
-                        child: AppEmptyState(
+                        child: SfStateView.empty(
                           title: '还没有家庭成员',
                           message: '先添加成员，再为家人记录商业保险和社保信息。',
                           icon: const Icon(RemixIcons.user_heart_line),
-                          layout: AppEmptyStateLayout.inline,
+                          layout: SfStateViewLayout.inline,
                           action: SfButton(
                             onPressed: () =>
                                 context.push('/insurance/members/new'),

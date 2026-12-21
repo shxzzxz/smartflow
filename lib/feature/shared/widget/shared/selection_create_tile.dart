@@ -1,3 +1,4 @@
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
@@ -25,7 +26,7 @@ class SelectionCreateTile extends StatelessWidget {
       leading: creating
           ? const SizedBox.square(
               dimension: AppComponentTokens.loadingIndicatorSize,
-              child: CircularProgressIndicator(
+              child: SfProgressIndicator.circular(
                 strokeWidth: AppComponentTokens.loadingIndicatorStrokeWidth,
               ),
             )

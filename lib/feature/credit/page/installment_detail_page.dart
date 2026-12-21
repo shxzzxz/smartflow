@@ -90,7 +90,7 @@ class InstallmentDetailPage extends ConsumerWidget {
                   child: Text('分期不存在'),
                 ),
                 AsyncError() => const Center(child: Text('加载失败，请稍后重试')),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const Center(child: SfProgressIndicator.circular()),
               },
             ),
           ],
@@ -116,9 +116,11 @@ class InstallmentDetailPage extends ConsumerWidget {
       case UiActionSuccess<void>():
         context.pop();
       case UiActionFailure<void>(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('删除失败：${error.message}')));
+        showSfSnackBar(
+          context: context,
+          message: '删除失败：${error.message}',
+          tone: SfStatusTone.danger,
+        );
     }
   }
 
@@ -128,9 +130,11 @@ class InstallmentDetailPage extends ConsumerWidget {
         .confirmRepricing();
     if (!context.mounted) return;
     if (outcome case UiActionFailure<void>(:final error)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      showSfSnackBar(
+        context: context,
+        message: error.message,
+        tone: SfStatusTone.danger,
+      );
     }
   }
 
@@ -156,9 +160,7 @@ class InstallmentDetailPage extends ConsumerWidget {
       ),
     );
     if (created != true || !context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('放款交易已创建并关联到当前分期')));
+    showSfSnackBar(context: context, message: '放款交易已创建并关联到当前分期');
   }
 
   Future<void> _confirmStatusValidation(
@@ -178,13 +180,16 @@ class InstallmentDetailPage extends ConsumerWidget {
     if (!context.mounted) return;
     switch (outcome) {
       case UiActionSuccess<ContractStatusValidationResult>(:final value):
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(contractStatusValidationMessage(value))),
+        showSfSnackBar(
+          context: context,
+          message: contractStatusValidationMessage(value),
         );
       case UiActionFailure<ContractStatusValidationResult>(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('校验失败：${error.message}')));
+        showSfSnackBar(
+          context: context,
+          message: '校验失败：${error.message}',
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }
@@ -223,9 +228,9 @@ class _Body extends StatelessWidget {
         _ActionBar(contract: installment, onValidate: onValidate),
         if (unconfirmedRepricingIds.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.space12),
-          AppStatusBanner(
+          SfBanner(
             message: '分期已执行重定价，请查看后确认',
-            tone: AppStatusTone.info,
+            tone: SfStatusTone.info,
             action: SfButton(
               onPressed: loaded.confirmingRepricing ? null : onConfirmRepricing,
               label: '确认',
@@ -288,8 +293,8 @@ class _Header extends StatelessWidget {
     );
     return AppSummaryCard(
       title: installment.name,
-      trailing: AppStatusBadge(
-        presentation: contractStatusBadgePresentation(installment.status),
+      trailing: SfLabel.fromData(
+        data: contractStatusBadgePresentation(installment.status),
       ),
       mainItems: [
         AppSummaryItem(
@@ -464,8 +469,10 @@ class _ScheduleActions extends ConsumerWidget {
     final outcome = await action;
     if (!context.mounted) return;
     if (outcome case UiActionFailure<void>(:final error)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$failurePrefix：${error.message}')),
+      showSfSnackBar(
+        context: context,
+        message: '$failurePrefix：${error.message}',
+        tone: SfStatusTone.danger,
       );
     }
   }
@@ -548,9 +555,11 @@ class _ContractActivityRow extends ConsumerWidget {
       case UiActionSuccess<void>():
         break;
       case UiActionFailure<void>(:final error):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('撤销失败：${error.message}')));
+        showSfSnackBar(
+          context: context,
+          message: '撤销失败：${error.message}',
+          tone: SfStatusTone.danger,
+        );
     }
   }
 }
