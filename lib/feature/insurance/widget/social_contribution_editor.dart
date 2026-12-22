@@ -65,7 +65,7 @@ class _SocialContributionEditorDialogState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppPlainIntegerFormRow(
+            SfTextField.integer(
               key: const ValueKey('contribution-year-input'),
               label: '缴费年份',
               hintText: '例如：2026',
@@ -78,7 +78,7 @@ class _SocialContributionEditorDialogState
                     : null;
               },
             ),
-            AppPlainSelectMenuFormRow<int>(
+            SfSelectField<int>.menu(
               key: const ValueKey('contribution-month-input'),
               label: '缴费月份',
               value: _month,
@@ -110,12 +110,14 @@ class _SocialContributionEditorDialogState
                   validateNonNegativeMoneyText(value, currency: _amountUnit),
               currency: _amountUnit,
             ),
-            AppPlainTextAreaFormRow(
+            SfTextField(
+              minLines: 3,
+              maxLines: 5,
               key: const ValueKey('contribution-note-input'),
               label: '缴费说明',
               controller: _note,
               hintText: '可选',
-              layout: AppPlainFormRowLayout.vertical,
+              layout: SfFormLayout.vertical,
             ),
           ],
         ),

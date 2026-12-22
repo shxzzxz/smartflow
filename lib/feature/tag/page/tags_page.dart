@@ -11,7 +11,6 @@ import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/shared/name_dialog.dart';
 import 'package:smartflow/feature/shared/widget/shared/transaction_reference_target_sheet.dart';
-import 'package:smartflow/feature/shared/widget/tag/tag_search_field.dart';
 import '../../shared/provider/tag_providers.dart';
 
 final _logger = Logger('feature.tag');
@@ -144,7 +143,8 @@ class _TagsPageState extends ConsumerState<TagsPage> {
             AppSpacing.space20,
             AppSpacing.space8,
           ),
-          child: TagSearchField(
+          child: SfSearchField(
+            hintText: '搜索标签',
             controller: _searchController,
             onChanged: (value) => setState(() => _searchQuery = value),
             enabled: !_batchProcessing,

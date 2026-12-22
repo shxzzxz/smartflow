@@ -134,19 +134,20 @@ class _HomeTransactionFilterSheetState
               ],
             ),
             const SizedBox(height: AppSpacing.space4),
-            AppPlainFormSection(
+            SfFormSection(
+              variant: SfFormSectionVariant.plain,
               children: [
-                AppPlainValueRow(
+                SfFormItem.value(
                   label: '分类',
                   value: _selectionLabel(_selectedCategoryIds, _allCategoryIds),
                   onTap: _selectCategories,
                 ),
-                AppPlainValueRow(
+                SfFormItem.value(
                   label: '账户',
                   value: _selectionLabel(_selectedAccountIds, _allAccountIds),
                   onTap: _selectAccounts,
                 ),
-                AppPlainValueRow(
+                SfFormItem.value(
                   label: '标签',
                   value: _tagLabel,
                   onTap: _selectTags,

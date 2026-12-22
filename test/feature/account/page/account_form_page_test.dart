@@ -175,7 +175,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(AppFormSection), findsAtLeastNWidgets(2));
+    expect(find.byType(SfFormSection), findsAtLeastNWidgets(2));
     expect(find.byType(Divider), findsNothing);
   });
 
@@ -636,9 +636,9 @@ void main() {
   });
 }
 
-List<TextField> _formTextFields(WidgetTester tester) {
+List<SfTextField> _formTextFields(WidgetTester tester) {
   return tester
-      .widgetList<TextField>(find.byType(TextField))
+      .widgetList<SfTextField>(find.byType(SfTextField))
       .where((field) => field.controller != null)
       .toList();
 }

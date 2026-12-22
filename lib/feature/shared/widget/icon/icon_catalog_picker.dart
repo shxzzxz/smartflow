@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:remixicon/remixicon.dart';
 
-import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
@@ -97,17 +95,10 @@ class _IconCatalogPickerState extends State<IconCatalogPicker> {
             ),
             const SizedBox(width: AppSpacing.space8),
             Expanded(
-              child: TextField(
+              child: SfSearchField(
+                hintText: '搜索图标',
                 onChanged: (value) => setState(() => _query = value),
                 onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                style: context.appTextStyles.inputText,
-                decoration: InputDecoration(
-                  hintText: '搜索图标',
-                  hintStyle: context.appTextStyles.inputText.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                  prefixIcon: Icon(RemixIcons.search_line),
-                ),
               ),
             ),
           ],

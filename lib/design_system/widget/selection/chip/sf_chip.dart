@@ -19,10 +19,14 @@ enum SfChipSize {
 
   const SfChipSize(this.height, this.fontSize, this.spacing, this.horizontal);
   final double height, fontSize, spacing, horizontal;
-  double minHeight(BuildContext context) => math.max(
-    height,
-    MediaQuery.textScalerOf(context).scale(fontSize) * 1.2 + 12,
-  );
+  double minHeight(BuildContext context, {int rows = 1}) {
+    assert(rows > 0);
+    final rowHeight = math.max(
+      height,
+      MediaQuery.textScalerOf(context).scale(fontSize) * 1.2 + 12,
+    );
+    return rows * rowHeight + (rows - 1) * spacing;
+  }
 }
 
 @immutable

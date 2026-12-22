@@ -196,10 +196,8 @@ void main() {
 
     expect(find.text('新增成员'), findsOneWidget);
     expect(find.text('0/100'), findsOneWidget);
-    final relationshipRow = find.byType(
-      AppPlainChoiceChipFormRow<MemberRelationship>,
-    );
-    final genderRow = find.byType(AppPlainChoiceChipFormRow<MemberGender>);
+    final relationshipRow = find.widgetWithText(SfFormItem, '关系');
+    final genderRow = find.widgetWithText(SfFormItem, '性别');
     expect(tester.widget<Text>(find.text('本人')).style?.fontSize, 12);
     expect(
       tester.getSize(genderRow).height,
@@ -1338,13 +1336,10 @@ void main() {
     expect(find.text('期缴金额'), findsNothing);
     expect(find.textContaining('张一 · 其他 ·'), findsOneWidget);
     expect(
-      find.byType(AppPlainChoiceChipFormRow<CommercialInsuranceCategory>),
+      find.byType(SfChipGroup<CommercialInsuranceCategory>),
       findsOneWidget,
     );
-    expect(
-      find.byType(AppPlainChoiceChipFormRow<PremiumFrequency>),
-      findsNothing,
-    );
+    expect(find.byType(SfChipGroup<PremiumFrequency>), findsNothing);
     await tester.ensureVisible(find.text('意外'));
     await tester.tap(find.text('意外'));
     await tester.tap(find.byKey(const ValueKey('commercial-form-save')));

@@ -133,11 +133,12 @@ class BookingRateField extends StatelessWidget {
         ),
         child: Form(
           key: key,
-          child: TextFormField(
+          child: SfTextField(
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             initialValue: currentAmount,
-            decoration: InputDecoration(labelText: currencyLabel),
+            label: currencyLabel,
+            layout: SfFormLayout.vertical,
             onChanged: (v) => text = v,
             validator: (v) {
               final amount = Money.tryParse(v, currency: base);

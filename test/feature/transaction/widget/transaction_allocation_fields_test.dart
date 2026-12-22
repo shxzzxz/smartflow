@@ -90,7 +90,7 @@ void main() {
             .getTopLeft(
               find.descendant(
                 of: find.byKey(const ValueKey('allocation-amount-food')),
-                matching: find.byType(TextFormField),
+                matching: find.byType(TextField),
               ),
             )
             .dy,
@@ -99,7 +99,7 @@ void main() {
 
     final transportAmount = find.descendant(
       of: find.byKey(const ValueKey('allocation-amount-transport')),
-      matching: find.byType(TextFormField),
+      matching: find.byType(TextField),
     );
     await tester.enterText(transportAmount, '40');
     await tester.pump();
@@ -114,10 +114,7 @@ void main() {
           .toList(),
       ['food:6000', 'transport:4000'],
     );
-    expect(
-      tester.widget<TextFormField>(transportAmount).controller?.text,
-      '40',
-    );
+    expect(tester.widget<TextField>(transportAmount).controller?.text, '40');
   });
 
   testWidgets('allows blank rows and validates a category maximum', (
@@ -153,7 +150,7 @@ void main() {
 
     final foodAmount = find.descendant(
       of: find.byKey(const ValueKey('allocation-amount-food')),
-      matching: find.byType(TextFormField),
+      matching: find.byType(TextField),
     );
     await tester.enterText(foodAmount, '31');
     expect(formKey.currentState!.validate(), isFalse);
@@ -189,7 +186,7 @@ void main() {
 
     final amount = find.descendant(
       of: find.byKey(const ValueKey('allocation-amount-credit')),
-      matching: find.byType(TextFormField),
+      matching: find.byType(TextField),
     );
     await tester.enterText(amount, '81');
 

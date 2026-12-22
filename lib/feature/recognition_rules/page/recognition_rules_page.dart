@@ -86,23 +86,10 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
                             AppSpacing.space16,
                             AppSpacing.space12,
                           ),
-                          child: SearchBar(
+                          child: SfSearchField(
                             controller: _searchController,
                             hintText: '搜索$targetLabel或关键词',
-                            leading: const Icon(RemixIcons.search_line),
-                            textInputAction: TextInputAction.search,
                             onChanged: vm.setSearchQuery,
-                            trailing: [
-                              if (value.searchQuery.isNotEmpty)
-                                SfIconButton(
-                                  tooltip: '清除搜索',
-                                  icon: const Icon(RemixIcons.close_line),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    vm.setSearchQuery('');
-                                  },
-                                ),
-                            ],
                           ),
                         ),
                         if (value.saving) const SfProgressIndicator.linear(),

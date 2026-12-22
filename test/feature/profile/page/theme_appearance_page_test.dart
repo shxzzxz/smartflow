@@ -64,7 +64,7 @@ void main() {
     await tester.ensureVisible(find.text(label));
     await tester.tap(find.text(label));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), hex);
+    await tester.enterText(find.byType(SfTextField), hex);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('完成'));
     await tester.tap(find.text('完成'));

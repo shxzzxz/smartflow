@@ -53,7 +53,8 @@ class _BusinessFormRowsPreviewState extends State<BusinessFormRowsPreview> {
   Widget build(BuildContext context) => _businessFormRowsPreview();
 
   Widget _businessFormRowsPreview() {
-    return AppPlainFormSection(
+    return SfFormSection(
+      variant: SfFormSectionVariant.plain,
       children: [
         AccountPlainFormRow(
           label: '账户',
@@ -74,7 +75,7 @@ class _BusinessFormRowsPreviewState extends State<BusinessFormRowsPreview> {
             setState(() => _selectedAccountId = value);
           },
         ),
-        AppPlainSelectMenuFormRow<int>(
+        SfSelectField<int>.menu(
           label: '菜单选择',
           value: _selectedCycle,
           options: const [

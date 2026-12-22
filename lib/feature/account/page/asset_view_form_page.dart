@@ -138,9 +138,9 @@ class _AssetViewEditorState extends ConsumerState<_AssetViewEditor> {
                   child: ListView(
                     padding: const EdgeInsets.all(AppSpacing.space16),
                     children: [
-                      AppFormSection(
+                      SfFormSection(
                         children: [
-                          AppPlainTextFormRow(
+                          SfTextField(
                             label: '视图名称',
                             controller: _name,
                             hintText: '例如 日常资金',
@@ -159,7 +159,7 @@ class _AssetViewEditorState extends ConsumerState<_AssetViewEditor> {
                                 ? '名称最多 120 个字符'
                                 : null,
                           ),
-                          AppPlainSelectFormRow<Set<String>>(
+                          SfSelectField<Set<String>>.picker(
                             label: '包含账户',
                             value: editor.accountIds,
                             placeholder: '请选择账户',
@@ -168,7 +168,7 @@ class _AssetViewEditorState extends ConsumerState<_AssetViewEditor> {
                                 : '${editor.accountIds.length} 个账户',
                             requiredIndicator: !editor.isBuiltin,
                             enabled: !editor.submitting,
-                            showChevron: true,
+                            showIndicator: true,
                             supportingText: unavailableIds.isEmpty
                                 ? '新建账户只加入创建时选中的视图，其他账户需编辑后加入'
                                 : '含 ${unavailableIds.length} 个已归档或已删除账户，恢复后会重新显示',
@@ -180,7 +180,7 @@ class _AssetViewEditorState extends ConsumerState<_AssetViewEditor> {
                             onChanged: (ids) {
                               if (ids != null) _controller.setAccounts(ids);
                             },
-                            onTap: (onSelected) async {
+                            onPick: (onSelected) async {
                               final ids = await showAccountMultiSelectSheet(
                                 context: context,
                                 accounts: page.accounts,

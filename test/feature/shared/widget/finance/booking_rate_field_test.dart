@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rational/rational.dart';
 import 'package:smartflow/application/shared/financial_data/cross_rate.dart';
@@ -34,7 +35,7 @@ void main() {
       expect(find.text('设置 CNY 本位币金额'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('booking-base-amount')));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), '722');
+      await tester.enterText(find.byType(SfTextField), '722');
       await tester.tap(find.text('确认'));
       await tester.pumpAndSettle();
       expect(pinned.toString(), '361/54');

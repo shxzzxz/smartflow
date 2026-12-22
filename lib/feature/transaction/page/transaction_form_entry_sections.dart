@@ -108,7 +108,7 @@ class _CategoryEntryArea extends StatelessWidget {
       );
     }
 
-    return AppControlledFormField<String>(
+    return SfControlledFormField<String>(
       key: ValueKey('${categoryType.name}-entry-normal'),
       value: state.mode == TransactionFormMode.expense
           ? state.expenseCategoryId

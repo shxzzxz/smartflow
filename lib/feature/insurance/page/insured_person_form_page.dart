@@ -113,9 +113,9 @@ class _InsuredPersonFormContentState
             onTap: () => _chooseAvatar(context, notifier, state),
           ),
           const SizedBox(height: AppSpacing.space20),
-          AppFormSection(
+          SfFormSection(
             children: [
-              AppPlainTextFormRow(
+              SfTextField(
                 label: '姓名',
                 controller: _nameController,
                 hintText: '请输入姓名',
@@ -124,20 +124,24 @@ class _InsuredPersonFormContentState
                 validator: (value) =>
                     value == null || value.trim().isEmpty ? '请输入姓名' : null,
               ),
-              AppPlainChoiceChipFormRow<MemberRelationship>(
+              SfFormItem(
                 label: '关系',
-                value: state.relationship,
                 requiredIndicator: true,
-                options: [
-                  for (final relationship in MemberRelationship.values)
-                    SfChipOption(
-                      value: relationship,
-                      label: relationship.label,
-                    ),
-                ],
-                onChanged: notifier.setRelationship,
+                minHeight: SfChipSize.small.minHeight(context, rows: 2),
+                child: SfChipGroup<MemberRelationship>.single(
+                  selected: state.relationship,
+                  style: const SfChipStyle(size: SfChipSize.small),
+                  options: [
+                    for (final relationship in MemberRelationship.values)
+                      SfChipOption(
+                        value: relationship,
+                        label: relationship.label,
+                      ),
+                  ],
+                  onChanged: notifier.setRelationship,
+                ),
               ),
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '出生日期',
                 value: state.birthDate == null
                     ? '请选择出生日期'
@@ -147,25 +151,29 @@ class _InsuredPersonFormContentState
                     : null,
                 onTap: () => _pickBirthDate(context, state),
               ),
-              AppPlainChoiceChipFormRow<MemberGender>(
+              SfFormItem(
                 label: '性别',
-                value: state.gender,
-                layout: SfChipLayout.equalWidth,
                 requiredIndicator: true,
-                options: [
-                  for (final gender in MemberGender.values)
-                    SfChipOption(value: gender, label: gender.label),
-                ],
-                onChanged: notifier.setGender,
+                minHeight: SfChipSize.small.minHeight(context, rows: 2),
+                child: SfChipGroup<MemberGender>.single(
+                  selected: state.gender,
+                  style: const SfChipStyle(size: SfChipSize.small),
+                  layout: SfChipLayout.equalWidth,
+                  options: [
+                    for (final gender in MemberGender.values)
+                      SfChipOption(value: gender, label: gender.label),
+                  ],
+                  onChanged: notifier.setGender,
+                ),
               ),
-              AppPlainTextAreaFormRow(
+              SfTextField(
                 label: '备注',
                 controller: _noteController,
                 hintText: '可选，填写相关备注',
                 maxLength: 100,
                 minLines: 3,
                 maxLines: 4,
-                layout: AppPlainFormRowLayout.vertical,
+                layout: SfFormLayout.vertical,
               ),
             ],
           ),

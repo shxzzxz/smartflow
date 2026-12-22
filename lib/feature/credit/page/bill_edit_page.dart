@@ -100,7 +100,7 @@ class _BillEditPageState extends ConsumerState<BillEditPage> {
         AppSpacing.space24,
       ),
       children: [
-        AppFormSection(
+        SfFormSection(
           title: '消费统计区间',
           description: '使用闭区间，结束日必须仍在原账单月份；分期明细不受此编辑影响。',
           children: [

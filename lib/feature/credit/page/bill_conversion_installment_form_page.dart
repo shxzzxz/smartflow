@@ -98,13 +98,13 @@ class _BillConversionInstallmentFormPageState
         children: [
           const SfBanner(message: '仅支持消费账单明细进行账单分期还款', tone: SfStatusTone.info),
           const SizedBox(height: AppSpacing.space12),
-          AppFormSection(
+          SfFormSection(
             children: [
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '账单',
                 value: _periodLabel(state.summary.period),
               ),
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '可分期本金',
                 value: state.convertiblePrincipal.format(),
               ),
@@ -118,15 +118,15 @@ class _BillConversionInstallmentFormPageState
             ],
           ),
           const SizedBox(height: AppSpacing.space12),
-          AppFormSection(
+          SfFormSection(
             children: [
-              AppPlainSelectFormRow<String>(
+              SfSelectField<String>.picker(
                 label: '分期配置',
                 value: state.productName ?? '自定义',
                 placeholder: '点击配置',
-                onTap: (_) => _configure(state),
+                onPick: (_) => _configure(state),
               ),
-              AppPlainTextFormRow(
+              SfTextField(
                 label: '分期名称',
                 controller: _nameController,
                 hintText: '选填，默认使用借款日期',

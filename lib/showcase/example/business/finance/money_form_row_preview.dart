@@ -25,7 +25,8 @@ class _MoneyFormRowPreviewState extends State<MoneyFormRowPreview> {
   Widget build(BuildContext context) => _moneyFormRowPreview();
 
   Widget _moneyFormRowPreview() {
-    return AppPlainFormSection(
+    return SfFormSection(
+      variant: SfFormSectionVariant.plain,
       children: [
         MoneyPlainFormRow(
           label: '必填状态',

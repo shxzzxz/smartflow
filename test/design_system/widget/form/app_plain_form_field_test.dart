@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/token/form.dart';
+import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/design_system.dart';
 
@@ -13,7 +15,7 @@ void main() {
         home: Scaffold(
           body: Form(
             key: formKey,
-            child: AppPlainTextFormRow(
+            child: SfTextField(
               label: '账户名称',
               requiredIndicator: true,
               controller: controller,
@@ -46,7 +48,7 @@ void main() {
         home: Scaffold(
           body: Form(
             key: formKey,
-            child: AppPlainTextFormRow(
+            child: SfTextField(
               label: '账户名称',
               controller: controller,
               validator: (value) =>
@@ -71,7 +73,7 @@ void main() {
         home: Scaffold(
           body: Form(
             key: formKey,
-            child: AppPlainTextFormRow(
+            child: SfTextField(
               label: '账户名称',
               controller: controller,
               validator: (value) =>
@@ -106,7 +108,7 @@ void main() {
               rebuild = setState;
               return Form(
                 key: formKey,
-                child: AppPlainTextFormRow(
+                child: SfTextField(
                   label: '账户名称',
                   controller: controller,
                   validator: (value) =>
@@ -142,7 +144,7 @@ void main() {
         home: Scaffold(
           body: Form(
             key: formKey,
-            child: AppPlainTextFormRow(
+            child: SfTextField(
               label: '账户名称',
               controller: controller,
               onChanged: (value) {
@@ -173,7 +175,7 @@ void main() {
         home: Scaffold(
           body: Form(
             key: formKey,
-            child: AppPlainTextFormRow(label: '账户名称', controller: controller),
+            child: SfTextField(label: '账户名称', controller: controller),
           ),
         ),
       ),
@@ -194,11 +196,11 @@ void main() {
         home: Scaffold(
           body: Form(
             key: formKey,
-            child: AppPlainSelectFormRow<String>(
+            child: SfSelectField<String>.picker(
               label: '账户',
               value: null,
               placeholder: '请选择账户',
-              onTap: (_) => taps++,
+              onPick: (_) => taps++,
               validator: (value) => value == null ? '请选择账户' : null,
             ),
           ),
@@ -220,18 +222,18 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: AppPlainSelectFormRow<String>(
+          body: SfSelectField<String>.picker(
             label: '账户',
             value: 'cash',
             valueText: '现金',
             placeholder: '请选择账户',
-            onTap: (_) {},
+            onPick: (_) {},
           ),
         ),
       ),
     );
 
-    expect(tester.widget<Text>(find.text('现金')).textAlign, TextAlign.left);
+    expect(tester.widget<Text>(find.text('现金')).textAlign, TextAlign.start);
   });
 
   testWidgets('integer row keeps digits only', (tester) async {
@@ -241,7 +243,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: AppPlainIntegerFormRow(
+          body: SfTextField.integer(
             label: '期数',
             controller: controller,
             hintText: '总期数',
@@ -260,19 +262,19 @@ void main() {
         home: Scaffold(
           body: Column(
             children: [
-              AppPlainSelectFormRow<String>(
+              SfSelectField<String>.picker(
                 label: '转出账户',
                 value: 'cash',
                 valueText: '现金',
                 placeholder: '请选择账户',
-                onTap: (_) {},
+                onPick: (_) {},
               ),
-              AppPlainSelectFormRow<String>(
+              SfSelectField<String>.picker(
                 label: '转入账户',
                 value: 'cash',
                 valueText: '现金',
                 placeholder: '请选择账户',
-                onTap: (_) {},
+                onPick: (_) {},
               ),
             ],
           ),
@@ -298,12 +300,12 @@ void main() {
               rebuild = setState;
               return Form(
                 key: formKey,
-                child: AppPlainSelectFormRow<String>(
+                child: SfSelectField<String>.picker(
                   label: '账户',
                   value: selectedId,
                   valueText: selectedId,
                   placeholder: '请选择账户',
-                  onTap: (onSelected) => onSelected('bank'),
+                  onPick: (onSelected) => onSelected('bank'),
                   onChanged: (value) => rebuild(() => selectedId = value),
                   validator: (value) => value == 'bank' ? null : '请选择银行卡',
                   autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -344,7 +346,7 @@ void main() {
             builder: (context, setState) {
               return Form(
                 key: formKey,
-                child: AppPlainSelectMenuFormRow<_TestChoice>(
+                child: SfSelectField<_TestChoice>.menu(
                   label: '分期方式',
                   value: selected,
                   options: const [
@@ -386,7 +388,7 @@ void main() {
                 key: formKey,
                 child: Column(
                   children: [
-                    AppPlainSelectMenuFormRow<_TestChoice>(
+                    SfSelectField<_TestChoice>.menu(
                       label: '菜单选择',
                       value: selected,
                       options: const [
@@ -398,7 +400,7 @@ void main() {
                       autovalidateMode: AutovalidateMode.always,
                       onChanged: (value) => setState(() => selected = value),
                     ),
-                    const AppPlainSelectMenuFormRow<_TestChoice>(
+                    const SfSelectField<_TestChoice>.menu(
                       label: '禁用菜单',
                       value: _TestChoice.first,
                       options: [
@@ -417,7 +419,12 @@ void main() {
     );
 
     expect(find.text('请选择第二项'), findsOneWidget);
-    expect(find.byType(Opacity), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Opacity && w.opacity == AppFormTokens.disabledOpacity,
+      ),
+      findsOneWidget,
+    );
     expect(formKey.currentState!.validate(), false);
   });
 
@@ -434,16 +441,26 @@ void main() {
               builder: (context, setState) {
                 return Form(
                   key: formKey,
-                  child: AppPlainSegmentedFormRow<_TestChoice>(
-                    label: '计息方式',
+                  child: SfControlledFormField<_TestChoice>(
                     value: selected,
-                    segments: const [
-                      SfSegment(value: _TestChoice.first, label: '按日'),
-                      SfSegment(value: _TestChoice.second, label: '按月'),
-                    ],
-                    onChanged: (value) => setState(() => selected = value),
+                    onChanged: (value) => setState(() => selected = value!),
                     validator: (value) =>
                         value == _TestChoice.second ? null : '请选择按月',
+                    builder: (context, current, error, change) => SfFormItem(
+                      errorText: error,
+                      label: '计息方式',
+                      child: SfSegmentedButton<_TestChoice>(
+                        selected: current!,
+                        style: SfButtonStyle(
+                          labelStyle: context.appTextStyles.formValue,
+                        ),
+                        segments: const [
+                          SfSegment(value: _TestChoice.first, label: '按日'),
+                          SfSegment(value: _TestChoice.second, label: '按月'),
+                        ],
+                        onChanged: change,
+                      ),
+                    ),
                   ),
                 );
               },
@@ -491,21 +508,28 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: AppPlainSegmentedFormRow<_TestChoice>(
-              label: '计息方式',
-              value: _TestChoice.first,
-              segments: const [
-                SfSegment(value: _TestChoice.first, label: '按日'),
-                SfSegment(value: _TestChoice.second, label: '按月'),
-              ],
+            body: SfFormItem(
               enabled: !explicitlyDisabled,
-              onChanged: explicitlyDisabled ? (_) => changed = true : null,
+              label: '计息方式',
+              child: SfSegmentedButton<_TestChoice>(
+                selected: _TestChoice.first,
+                segments: const [
+                  SfSegment(value: _TestChoice.first, label: '按日'),
+                  SfSegment(value: _TestChoice.second, label: '按月'),
+                ],
+                onChanged: explicitlyDisabled ? (_) => changed = true : null,
+              ),
             ),
           ),
         ),
       );
 
-      expect(find.byType(Opacity), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Opacity && w.opacity == AppFormTokens.disabledOpacity,
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.text('按月'), warnIfMissed: false);
       expect(changed, isFalse);
       expect(tester.takeException(), isNull);

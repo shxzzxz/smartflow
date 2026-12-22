@@ -84,15 +84,15 @@ class _CreateDisbursementTransactionDialogState
                 ),
               ),
               const SizedBox(height: AppSpacing.space12),
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '本金',
                 value: widget.installment.principal.format(),
-                valueAlignment: AppPlainRowValueAlignment.start,
+                contentAlignment: TextAlign.start,
               ),
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '借款日期',
                 value: formatDateLabel(widget.installment.borrowingDate),
-                valueAlignment: AppPlainRowValueAlignment.start,
+                contentAlignment: TextAlign.start,
               ),
               AccountPlainFormRow(
                 label: '到账账户',
@@ -120,10 +120,10 @@ class _CreateDisbursementTransactionDialogState
                 provider: widget.bookingRateProvider,
                 fixedAmount: widget.installment.principal,
               ),
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '交易时间',
                 value: formatDateTimeLabel(_occurredAt),
-                valueAlignment: AppPlainRowValueAlignment.start,
+                contentAlignment: TextAlign.start,
                 onTap: _submitting ? null : () => _selectDateTime(context),
               ),
               if (_error != null) ...[

@@ -174,10 +174,11 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
                   ],
                   discountController: _discountController,
                 ),
-              DropdownPlainFormRow<BillRepaymentAllocationMode>(
+              SfSelectField<BillRepaymentAllocationMode>.menu(
+                contentAlignment: TextAlign.start,
                 label: '分摊方式',
                 value: state.allocationMode,
-                items: billRepaymentAllocationModeItems,
+                options: billRepaymentAllocationModeItems,
                 onChanged: (value) =>
                     ref.read(provider.notifier).setAllocationMode(value),
               ),
@@ -349,17 +350,11 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
       : BillRepaymentFormArgs.edit(widget.repaymentId!);
 }
 
-const List<DropdownMenuItem<BillRepaymentAllocationMode>>
+const List<SfSelectOption<BillRepaymentAllocationMode>>
 billRepaymentAllocationModeItems = [
-  DropdownMenuItem(
-    value: BillRepaymentAllocationMode.fifo,
-    child: Text('FIFO'),
-  ),
-  DropdownMenuItem(value: BillRepaymentAllocationMode.equal, child: Text('均摊')),
-  DropdownMenuItem(
-    value: BillRepaymentAllocationMode.manual,
-    child: Text('手工'),
-  ),
+  SfSelectOption(value: BillRepaymentAllocationMode.fifo, label: 'FIFO'),
+  SfSelectOption(value: BillRepaymentAllocationMode.equal, label: '均摊'),
+  SfSelectOption(value: BillRepaymentAllocationMode.manual, label: '手工'),
 ];
 
 typedef _ApplyAllocationAmount =
@@ -807,11 +802,13 @@ class _EditableAllocationMoneyCellState
           borderRadius: BorderRadius.circular(AppRadius.radiusSm),
         ),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space2),
-        child: AppPlainTextFormField(
+        child: SfTextField(
+          variant: SfFieldVariant.plain,
+          clearButtonMode: SfClearButtonMode.never,
           controller: _controller,
           focusNode: _focusNode,
-          textAlign: TextAlign.right,
-          style: widget.style,
+          contentAlignment: TextAlign.right,
+          style: SfFieldStyle(textStyle: widget.style),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textInputAction: TextInputAction.done,
           inputFormatters: [moneyInputFormatterFor(widget.value.currency)],
@@ -819,7 +816,7 @@ class _EditableAllocationMoneyCellState
             value,
             currency: widget.value.currency,
           ),
-          onFieldSubmitted: (_) => _commit(),
+          onSubmitted: (_) => _commit(),
           onSaved: (_) => _commit(),
         ),
       );

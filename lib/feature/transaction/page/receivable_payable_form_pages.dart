@@ -162,7 +162,7 @@ class _ReceivablePayableFormContentState
                 AppSpacing.space24,
               ),
               children: [
-                AppFormSection(
+                SfFormSection(
                   title: _sectionTitle(state.kind),
                   children: [
                     MoneyPlainFormRow(
@@ -224,13 +224,13 @@ class _ReceivablePayableFormContentState
                     NotePlainFormRow(controller: _noteController),
                     if (state.kind == ReceivablePayableFormKind.badDebt ||
                         state.kind == ReceivablePayableFormKind.debtRelief)
-                      AppPlainSwitchRow(
+                      SfFormItem.toggle(
                         label: '不计收支',
                         value: state.excludeStats,
                         onChanged: ref.read(provider.notifier).setExcludeStats,
                       ),
                     if (state.kind == ReceivablePayableFormKind.badDebt)
-                      AppPlainSwitchRow(
+                      SfFormItem.toggle(
                         label: '不计预算',
                         value: state.excludeBudget,
                         onChanged: ref.read(provider.notifier).setExcludeBudget,

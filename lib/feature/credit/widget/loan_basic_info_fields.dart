@@ -54,7 +54,7 @@ class LoanBasicInfoFields extends StatelessWidget {
           onChanged: onPrincipalChanged,
         )
       else
-        AppPlainValueRow(label: '本金', value: principal!.format()),
+        SfFormItem.value(label: '本金', value: principal!.format()),
       if (onBorrowingDateChanged case final onChanged?)
         DateTimePlainFormRow(
           label: selectTime ? '借款时间' : '借款日期',
@@ -81,7 +81,7 @@ class LoanBasicInfoFields extends StatelessWidget {
           },
         )
       else
-        AppPlainValueRow(label: '借款日期', value: formatDateLabel(borrowingDate)),
+        SfFormItem.value(label: '借款日期', value: formatDateLabel(borrowingDate)),
     ],
   );
 }

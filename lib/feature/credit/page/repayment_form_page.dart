@@ -104,7 +104,7 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
           AppSpacing.space24,
         ),
         children: [
-          AppFormSection(
+          SfFormSection(
             title: '还款信息',
             children: [
               AccountPlainFormRow(
@@ -198,7 +198,7 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
                 validator: (value) => value == null ? '请选择还款账户' : null,
               ),
               NotePlainFormRow(controller: _noteController),
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '标签',
                 value: state.selectedTagIds.isEmpty
                     ? '不限'

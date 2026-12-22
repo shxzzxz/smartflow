@@ -192,10 +192,10 @@ class _CommercialInsuranceFormContentState
           AppSpacing.space32,
         ),
         children: [
-          AppFormSection(
+          SfFormSection(
             title: '基本信息',
             children: [
-              AppPlainTextFormRow(
+              SfTextField(
                 label: '保险名称',
                 controller: _nameController,
                 hintText: '例如：百万医疗险',
@@ -207,7 +207,7 @@ class _CommercialInsuranceFormContentState
                   return null;
                 },
               ),
-              AppPlainTextFormRow(
+              SfTextField(
                 label: '保险公司',
                 controller: _insurerController,
                 hintText: '例如：平安保险',
@@ -219,19 +219,23 @@ class _CommercialInsuranceFormContentState
                   return null;
                 },
               ),
-              AppPlainChoiceChipFormRow<CommercialInsuranceCategory>(
+              SfFormItem(
                 key: const ValueKey('commercial-category-choice'),
                 label: '险种大类',
-                value: state.category,
                 requiredIndicator: true,
-                layout: SfChipLayout.wrap,
-                options: [
-                  for (final category in CommercialInsuranceCategory.values)
-                    SfChipOption(value: category, label: category.label),
-                ],
-                onChanged: notifier.setCategory,
+                minHeight: SfChipSize.small.minHeight(context, rows: 2),
+                child: SfChipGroup<CommercialInsuranceCategory>.single(
+                  selected: state.category,
+                  style: const SfChipStyle(size: SfChipSize.small),
+                  layout: SfChipLayout.wrap,
+                  options: [
+                    for (final category in CommercialInsuranceCategory.values)
+                      SfChipOption(value: category, label: category.label),
+                  ],
+                  onChanged: notifier.setCategory,
+                ),
               ),
-              AppPlainTextFormRow(
+              SfTextField(
                 label: '产品形态',
                 controller: _productFormController,
                 hintText: '例如：定期寿险、增额终身寿',
@@ -239,21 +243,21 @@ class _CommercialInsuranceFormContentState
             ],
           ),
           const SizedBox(height: AppSpacing.space16),
-          AppFormSection(
+          SfFormSection(
             key: const ValueKey('commercial-contract-information'),
             title: '合同信息',
             children: [
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '开始日期',
                 value: insuranceDateLabel(state.coverageStartDate),
                 onTap: () => _pickCoverageStartDate(notifier, state),
               ),
-              AppPlainSwitchRow(
+              SfFormItem.toggle(
                 label: '终身保障',
                 value: state.lifetime,
                 onChanged: notifier.setLifetime,
               ),
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '结束日期',
                 value: state.lifetime
                     ? '终身'
@@ -275,23 +279,25 @@ class _CommercialInsuranceFormContentState
                 ),
                 currency: state.currency,
               ),
-              AppPlainTextFormRow(
+              SfTextField(
                 key: const ValueKey('commercial-policyholder'),
                 label: '投保人',
                 controller: _policyholderController,
                 hintText: '可选，填写个人或单位名称',
               ),
-              AppPlainTextAreaFormRow(
+              SfTextField(
+                minLines: 3,
+                maxLines: 5,
                 key: const ValueKey('commercial-beneficiary'),
                 label: '受益人',
                 controller: _beneficiaryController,
                 hintText: '可选，填写姓名或合同约定',
-                layout: AppPlainFormRowLayout.vertical,
+                layout: SfFormLayout.vertical,
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.space16),
-          AppFormSection(
+          SfFormSection(
             title: '被保险人',
             children: [
               for (
@@ -299,7 +305,7 @@ class _CommercialInsuranceFormContentState
                 index < state.insuredPeople.length;
                 index++
               ) ...[
-                AppPlainSwitchRow(
+                SfFormItem.toggle(
                   key: ValueKey(
                     'commercial-insured-person-'
                     '${state.insuredPeople[index].id}',

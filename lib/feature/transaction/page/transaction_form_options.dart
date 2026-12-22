@@ -209,7 +209,7 @@ class _TransactionOptionsPanel extends StatelessWidget {
 
     if (!showPrimaryAccount) return buildPanel(primaryChanged, null);
 
-    return AppControlledFormField<String>(
+    return SfControlledFormField<String>(
       value: requireAccountSelection
           ? primaryAccounts
                 .where((account) => account.id == primaryAccountId)

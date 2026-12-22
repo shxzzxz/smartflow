@@ -23,12 +23,15 @@ void main() {
             MaterialApp(
               home: Scaffold(
                 body: inForm
-                    ? AppPlainChoiceChipFormRow<int>(
+                    ? SfFormItem(
+                        enabled: enabled && onChanged != null,
                         label: '周期',
-                        options: _options,
-                        value: 1,
-                        enabled: enabled,
-                        onChanged: onChanged,
+                        child: SfChipGroup<int>.single(
+                          options: _options,
+                          selected: 1,
+                          enabled: enabled,
+                          onChanged: onChanged,
+                        ),
                       )
                     : SfChipGroup<int>.single(
                         options: _options,
@@ -80,14 +83,21 @@ void main() {
               child: StatefulBuilder(
                 builder: (context, setState) {
                   rebuild = setState;
-                  return AppPlainChoiceChipFormRow<int>(
-                    label: '周期',
-                    options: _options,
+                  return SfControlledFormField<int>(
                     value: selected,
-                    supportingText: '请选择周期',
+                    builder: (context, current, error, change) => SfFormItem(
+                      label: '周期',
+                      errorText: error,
+                      supportingText: '请选择周期',
+                      child: SfChipGroup<int>.single(
+                        options: _options,
+                        selected: current!,
+                        onChanged: change,
+                      ),
+                    ),
                     validator: (value) => value == 1 ? null : '仅支持按年',
                     onChanged: (value) {
-                      changes.add(value);
+                      changes.add(value!);
                       setState(() => selected = value);
                     },
                   );

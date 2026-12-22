@@ -37,7 +37,7 @@ class DataCleanupPage extends ConsumerWidget {
                   AppSpacing.space24,
                 ),
                 children: [
-                  AppFormSection(
+                  SfFormSection(
                     title: '清理条件',
                     description: '未设置的条件不做限制',
                     children: [
@@ -47,7 +47,7 @@ class DataCleanupPage extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.space16),
-                  AppFormSection(
+                  SfFormSection(
                     title: '清理预览',
                     children: [_PreviewContent(preview: preview)],
                   ),
@@ -110,22 +110,16 @@ class _TimeRangeRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
-    return AppPlainFormRow(
+    return SfFormItem.value(
       label: '时间范围',
+      value: cleanupTimeRangeLabel(
+        state.occurredFrom,
+        state.occurredUntilExclusive,
+      ),
       onTap: () => _pickRange(context, ref),
-      child: Row(
-        children: [
-          Expanded(
-            child: AppPlainValueText(
-              text: cleanupTimeRangeLabel(
-                state.occurredFrom,
-                state.occurredUntilExclusive,
-              ),
-              textAlign: TextAlign.right,
-            ),
-          ),
-          if (state.hasTimeRange)
-            SfIconButton(
+      showIndicator: !state.hasTimeRange,
+      trailing: state.hasTimeRange
+          ? SfIconButton(
               onPressed: () => ref
                   .read(dataCleanupViewModelProvider.notifier)
                   .clearTimeRange(),
@@ -138,10 +132,7 @@ class _TimeRangeRow extends ConsumerWidget {
                 ),
               ),
             )
-          else
-            Icon(RemixIcons.arrow_right_s_line, color: colors.onSurfaceVariant),
-        ],
-      ),
+          : null,
     );
   }
 
@@ -246,18 +237,11 @@ class _SelectValueRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return AppPlainFormRow(
+    return SfFormItem.value(
       label: label,
+      value: value,
+      showIndicator: true,
       onTap: onTap,
-      child: Row(
-        children: [
-          Expanded(
-            child: AppPlainValueText(text: value, textAlign: TextAlign.right),
-          ),
-          Icon(RemixIcons.arrow_right_s_line, color: colors.onSurfaceVariant),
-        ],
-      ),
     );
   }
 }
@@ -274,7 +258,7 @@ class _PreviewContent extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppPlainValueRow(
+            SfFormItem.value(
               label: '可清理交易组',
               value: '${value.deletableGroupCount} 组',
             ),
@@ -295,7 +279,7 @@ class _PreviewContent extends StatelessWidget {
           message: '预览加载失败，请返回后重试。',
         );
       default:
-        return const AppPlainValueRow(label: '可清理交易组', value: '统计中…');
+        return const SfFormItem.value(label: '可清理交易组', value: '统计中…');
     }
   }
 }

@@ -63,9 +63,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('期中重定价'), findsOneWidget);
       expect(find.text('尾差处理'), findsOneWidget);
-      await tester.tap(
-        find.byType(AppPlainSelectMenuFormRow<InPeriodRepricingPolicy>),
-      );
+      await tester.tap(find.byType(SfSelectField<InPeriodRepricingPolicy>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('保留当期本金').last);
       await tester.pumpAndSettle();
@@ -106,9 +104,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(
-        find.byType(AppPlainSelectMenuFormRow<InterestRateType>),
-      );
+      await tester.tap(find.byType(SfSelectField<InterestRateType>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('LPR 五年期以上').last);
       await tester.pumpAndSettle();
@@ -174,10 +170,9 @@ void main() {
       await tester.pump();
       expect(draft.stages.single.text(StageInput.rate), '4.35');
       expect(draft.contractTerms().repayments.single.rate!.ppm, 43500);
-      final timing = tester
-          .widget<AppPlainSelectMenuFormRow<InPeriodRepricingPolicy>>(
-            find.byType(AppPlainSelectMenuFormRow<InPeriodRepricingPolicy>),
-          );
+      final timing = tester.widget<SfSelectField<InPeriodRepricingPolicy>>(
+        find.byType(SfSelectField<InPeriodRepricingPolicy>),
+      );
       expect(timing.value, InPeriodRepricingPolicy.preservePrincipal);
       expect(draft.contractTerms().repayments.single.floatingRate, isNull);
     },
@@ -206,18 +201,14 @@ void main() {
       expect(find.byTooltip('删除阶段'), findsOneWidget);
       expect(
         tester
-            .widget<AppPlainIntegerFormRow>(
-              find.widgetWithText(AppPlainIntegerFormRow, '间隔月数'),
-            )
+            .widget<SfTextField>(find.widgetWithText(SfTextField, '间隔月数'))
             .enabled,
         isTrue,
       );
       expect(
         tester
-            .widget<AppPlainSelectMenuFormRow<InstallmentRepaymentMethod>>(
-              find.byType(
-                AppPlainSelectMenuFormRow<InstallmentRepaymentMethod>,
-              ),
+            .widget<SfSelectField<InstallmentRepaymentMethod>>(
+              find.byType(SfSelectField<InstallmentRepaymentMethod>),
             )
             .enabled,
         isTrue,
@@ -256,14 +247,13 @@ void main() {
         ),
       );
       expect(find.text('添加还款阶段'), findsNothing);
-      final method = tester
-          .widget<AppPlainSelectMenuFormRow<InstallmentRepaymentMethod>>(
-            find.byType(AppPlainSelectMenuFormRow<InstallmentRepaymentMethod>),
-          );
+      final method = tester.widget<SfSelectField<InstallmentRepaymentMethod>>(
+        find.byType(SfSelectField<InstallmentRepaymentMethod>),
+      );
       expect(method.enabled, isFalse);
       final rate = find.descendant(
         of: find.byKey(const ValueKey('draft-1:rate')),
-        matching: find.byType(TextFormField),
+        matching: find.byType(SfTextField),
       );
       await tester.enterText(rate, '7.25');
       await tester.pump();
@@ -277,7 +267,7 @@ void main() {
       await tester.pump();
       expect(draft.stages.last.id, 'draft-1');
       expect(draft.stages.last.text(StageInput.rate), '7.25');
-      final input = tester.widget<TextFormField>(rate);
+      final input = tester.widget<SfTextField>(rate);
       expect(input.controller!.text, '7.25');
       expect(tester.takeException(), isNull);
     },

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
@@ -59,7 +60,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('booking-base-amount')));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), '80');
+      await tester.enterText(find.byType(SfTextField), '80');
       await tester.tap(find.text('确认'));
       await tester.pumpAndSettle();
       form.currentState!.save();

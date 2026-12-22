@@ -19,7 +19,7 @@ class CreditRepaymentFormSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppFormSection(
+    return SfFormSection(
       title: title,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.space16,
@@ -111,20 +111,20 @@ class CreditRepaymentTransactionFields extends StatelessWidget {
   final ValueChanged<bool>? onCreateTransactionChanged;
   final DateTime occurredAt;
   final String occurredAtText;
-  final AppPlainSelectTap<DateTime> onPickDate;
+  final SfFieldPicker<DateTime> onPickDate;
   final ValueChanged<DateTime?> onOccurredAtChanged;
   final Account? repaymentAccount;
   final String? selectedRepaymentAccountId;
   final List<Account> repaymentAccounts;
   final ValueChanged<String?> onRepaymentAccountChanged;
-  final AppPlainSelectTap<String> onPickAccount;
+  final SfFieldPicker<String> onPickAccount;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         if (onCreateTransactionChanged != null)
-          AppPlainSwitchRow(
+          SfFormItem.toggle(
             label: '生成交易',
             value: createTransaction,
             onChanged: onCreateTransactionChanged!,

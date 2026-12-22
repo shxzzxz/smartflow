@@ -146,18 +146,17 @@ class _SettingsColorPickerState extends State<_SettingsColorPicker> {
               ],
             ),
             const SizedBox(height: AppSpacing.space16),
-            TextFormField(
+            SfTextField(
               controller: _hexController,
-              decoration: const InputDecoration(
-                labelText: 'HEX 色值',
-                prefixText: '#',
-              ),
+              label: 'HEX 色值',
+              prefix: const Text('#'),
+              layout: SfFormLayout.vertical,
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp('[0-9a-fA-F]')),
                 LengthLimitingTextInputFormatter(6),
               ],
               textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) => _finish(),
+              onSubmitted: (_) => _finish(),
               validator: (value) =>
                   (value?.length ?? 0) == 6 ? null : '请输入 6 位 HEX 色值',
               onChanged: (value) {

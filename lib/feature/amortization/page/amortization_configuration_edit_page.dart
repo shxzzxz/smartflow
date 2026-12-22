@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
@@ -88,7 +89,7 @@ class _ConfigurationFormState extends ConsumerState<_ConfigurationForm> {
                     AppSpacing.space24,
                   ),
                   children: [
-                    AppFormSection(
+                    SfFormSection(
                       title: '摊销配置',
                       children: [
                         DateTimePlainFormRow(
@@ -100,35 +101,40 @@ class _ConfigurationFormState extends ConsumerState<_ConfigurationForm> {
                           onChanged: (_) {},
                           showChevron: true,
                         ),
-                        AppPlainSegmentedFormRow<AmortizationCadenceUnit>(
+                        SfFormItem(
                           label: '间隔方式',
-                          value: _cadenceUnit,
-                          segments: const [
-                            SfSegment(
-                              value: AmortizationCadenceUnit.daily,
-                              label: '天',
+                          child: SfSegmentedButton<AmortizationCadenceUnit>(
+                            style: SfButtonStyle(
+                              labelStyle: context.appTextStyles.formValue,
                             ),
-                            SfSegment(
-                              value: AmortizationCadenceUnit.monthly,
-                              label: '月',
-                            ),
-                            SfSegment(
-                              value: AmortizationCadenceUnit.yearly,
-                              label: '年',
-                            ),
-                          ],
-                          onChanged: (value) {
-                            setState(() => _cadenceUnit = value);
-                          },
+                            selected: _cadenceUnit,
+                            segments: const [
+                              SfSegment(
+                                value: AmortizationCadenceUnit.daily,
+                                label: '天',
+                              ),
+                              SfSegment(
+                                value: AmortizationCadenceUnit.monthly,
+                                label: '月',
+                              ),
+                              SfSegment(
+                                value: AmortizationCadenceUnit.yearly,
+                                label: '年',
+                              ),
+                            ],
+                            onChanged: (value) {
+                              setState(() => _cadenceUnit = value);
+                            },
+                          ),
                         ),
-                        AppPlainIntegerFormRow(
+                        SfTextField.integer(
                           label: '间隔数',
                           controller: _intervalController,
                           hintText: '请输入间隔',
                           requiredIndicator: true,
                           validator: _positiveIntegerValidator,
                         ),
-                        AppPlainIntegerFormRow(
+                        SfTextField.integer(
                           label: '摊销期数',
                           controller: _countController,
                           hintText: '请输入摊销期数',

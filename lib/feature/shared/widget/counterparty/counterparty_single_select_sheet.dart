@@ -7,7 +7,6 @@ import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 
 import '../shared/selection_create_tile.dart';
-import '../tag/tag_search_field.dart';
 
 /// 单值对手方选择结果；[counterparty] 为 null 表示明确清除。
 class CounterpartySelection {
@@ -134,7 +133,7 @@ class _CounterpartySingleSelectSheetState
               AppSpacing.space16,
               AppSpacing.space8,
             ),
-            child: TagSearchField(
+            child: SfSearchField(
               key: const ValueKey('counterparty-search-field'),
               controller: _searchController,
               hintText: '搜索对手方',

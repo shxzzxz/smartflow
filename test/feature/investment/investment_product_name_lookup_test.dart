@@ -126,7 +126,7 @@ void main() {
     await tester.enterText(_field('产品代码'), '000011');
     await tester.pumpAndSettle();
     final nameRow = find.byWidgetPredicate(
-      (widget) => widget is AppPlainTextFormRow && widget.label == '产品名称',
+      (widget) => widget is SfTextField && widget.label == '产品名称',
     );
     expect(
       find.descendant(of: nameRow, matching: find.text('网络获取失败')),
@@ -203,7 +203,7 @@ void main() {
 
 Finder _field(String label) => find.descendant(
   of: find.byWidgetPredicate(
-    (widget) => widget is AppPlainTextFormRow && widget.label == label,
+    (widget) => widget is SfTextField && widget.label == label,
   ),
   matching: find.byType(TextField),
 );

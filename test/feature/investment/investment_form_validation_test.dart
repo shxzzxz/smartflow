@@ -112,7 +112,7 @@ void main() {
 }
 
 Finder _row(String label) => find.byWidgetPredicate(
-  (widget) => widget is AppPlainTextFormRow && widget.label == label,
+  (widget) => widget is SfTextField && widget.label == label,
 );
 
 Finder _field(String label) =>

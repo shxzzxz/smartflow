@@ -31,7 +31,7 @@ class _LoanBasicInfoPreviewState extends State<LoanBasicInfoPreview> {
 
   @override
   Widget build(BuildContext context) => Form(
-    child: AppFormSection(
+    child: SfFormSection(
       children: [
         LoanBasicInfoFields(
           principalController: principal,
@@ -84,12 +84,12 @@ class _InstallmentTermsPreviewState extends State<InstallmentTermsPreview> {
     key: formKey,
     child: Column(
       children: [
-        AppPlainSwitchRow(
+        SfFormItem.toggle(
           label: '产品规则模式',
           value: product,
           onChanged: (value) => setState(() => product = value),
         ),
-        AppPlainSwitchRow(
+        SfFormItem.toggle(
           label: '允许修改规则',
           value: rulesEditable,
           onChanged: (value) => setState(() => rulesEditable = value),

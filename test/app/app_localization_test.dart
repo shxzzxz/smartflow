@@ -128,7 +128,7 @@ void main() {
           showDialog<void>(
             context: tester.element(find.byType(Scaffold).first),
             builder: (context) => AlertDialog(
-              content: AppPlainTextFormRow(label: '备注', controller: controller),
+              content: SfTextField(label: '备注', controller: controller),
             ),
           ),
         );

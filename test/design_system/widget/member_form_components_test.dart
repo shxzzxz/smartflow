@@ -14,14 +14,16 @@ void main() {
         theme: AppTheme.light(),
         home: Scaffold(
           body: StatefulBuilder(
-            builder: (context, setState) => AppPlainChoiceChipFormRow<_Choice>(
+            builder: (context, setState) => SfFormItem(
               label: '关系',
-              value: selected,
-              options: const [
-                SfChipOption(value: _Choice.first, label: '本人'),
-                SfChipOption(value: _Choice.second, label: '配偶'),
-              ],
-              onChanged: (value) => setState(() => selected = value),
+              child: SfChipGroup<_Choice>.single(
+                selected: selected,
+                options: const [
+                  SfChipOption(value: _Choice.first, label: '本人'),
+                  SfChipOption(value: _Choice.second, label: '配偶'),
+                ],
+                onChanged: (value) => setState(() => selected = value),
+              ),
             ),
           ),
         ),
@@ -42,7 +44,7 @@ void main() {
         options: const [SfChipOption(value: _Choice.first, label: '本人')],
       ),
     );
-    final oneRowHeight = tester.getSize(find.byType(AppPlainFormRow)).height;
+    final oneRowHeight = tester.getSize(find.byType(SfFormItem)).height;
     final labelStyle = tester.widget<Text>(find.text('本人')).style;
 
     await tester.pumpWidget(
@@ -57,7 +59,7 @@ void main() {
         ],
       ),
     );
-    final twoRowHeight = tester.getSize(find.byType(AppPlainFormRow)).height;
+    final twoRowHeight = tester.getSize(find.byType(SfFormItem)).height;
     final twoRowLabelStyle = tester.widget<Text>(find.text('月缴')).style;
 
     expect(twoRowHeight, oneRowHeight);
@@ -74,7 +76,9 @@ void main() {
       MaterialApp(
         theme: AppTheme.light(),
         home: Scaffold(
-          body: AppPlainTextAreaFormRow(
+          body: SfTextField(
+            minLines: 3,
+            maxLines: 5,
             label: '备注',
             controller: controller,
             maxLength: 5,
@@ -116,10 +120,12 @@ void main() {
           body: SingleChildScrollView(
             child: Form(
               key: formKey,
-              child: AppPlainTextAreaFormRow(
+              child: SfTextField(
+                minLines: 3,
+                maxLines: 5,
                 label: '说明',
                 controller: controller,
-                layout: AppPlainFormRowLayout.vertical,
+                layout: SfFormLayout.vertical,
                 requiredIndicator: true,
                 supportingText: '支持输入多行说明',
                 validator: (value) =>
@@ -136,7 +142,7 @@ void main() {
       tester.getBottomLeft(find.text('说明')).dy,
       lessThan(tester.getTopLeft(input).dy),
     );
-    expect(tester.getSize(input).width, 360);
+    expect(tester.getSize(find.byType(SfFormItem)).width, 360);
     final paragraph = '住院医疗保障\n${List.filled(100, '合同约定').join()}';
     await tester.enterText(input, paragraph);
     await tester.pump();
@@ -150,7 +156,7 @@ void main() {
     expect(find.text('支持输入多行说明'), findsNothing);
     expect(
       tester.getTopLeft(find.text('请填写说明')).dx,
-      tester.getTopLeft(input).dx,
+      tester.getTopLeft(find.byType(SfFormItem)).dx,
     );
     expect(tester.takeException(), isNull);
   });
@@ -163,12 +169,17 @@ Widget _choiceForm({required List<SfChipOption<_Choice>> options}) {
       body: Center(
         child: SizedBox(
           width: 360,
-          child: AppPlainChoiceChipFormRow<_Choice>(
-            label: '选项',
-            value: _Choice.first,
-            options: options,
-            size: SfChipSize.small,
-            reservedRows: 2,
+          child: Builder(
+            builder: (context) => SfFormItem(
+              label: '选项',
+              minHeight: SfChipSize.small.minHeight(context, rows: 2),
+              child: SfChipGroup<_Choice>.single(
+                selected: _Choice.first,
+                onChanged: null,
+                options: options,
+                style: const SfChipStyle(size: SfChipSize.small),
+              ),
+            ),
           ),
         ),
       ),

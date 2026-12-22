@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
@@ -165,37 +164,17 @@ class _LoadedContent extends StatelessWidget {
         AppSpacing.space24,
       ),
       leading: [
-        AppFormSection(
+        SfFormSection(
           title: '对账范围',
           description: '结束日期望余额用于从结束日向前推算每日期望余额',
           children: [
-            AppPlainFormRow(
+            SfFormItem.value(
               label: '日期范围',
+              contentAlignment: TextAlign.start,
+              showIndicator: true,
               onTap: onPickRange,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.space4),
-                      child: AppPlainValueText(
-                        text:
-                            '${_dateLabel(state.from)} - '
-                            '${_dateLabel(state.untilInclusive)}',
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: AppSpacing.space48,
-                    height: AppSpacing.space48,
-                    child: Center(
-                      child: Icon(
-                        RemixIcons.arrow_right_s_line,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              value:
+                  '${_dateLabel(state.from)} - ${_dateLabel(state.untilInclusive)}',
             ),
             MoneyPlainFormRow(
               label: '期望余额',

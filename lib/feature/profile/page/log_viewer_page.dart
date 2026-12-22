@@ -5,7 +5,6 @@ import 'package:remixicon/remixicon.dart';
 import '../../../core/logging/app_log_reader.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
-import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -63,7 +62,8 @@ class LogViewerPage extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _SearchField(
+                    SfSearchField(
+                      hintText: '搜索消息、来源或错误内容',
                       onChanged: ref
                           .read(logViewerViewModelProvider.notifier)
                           .setQuery,
@@ -121,57 +121,6 @@ class LogViewerPage extends ConsumerWidget {
       UiActionFailure(:final error) => error.message,
     };
     showSfSnackBar(context: context, message: message);
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.onChanged});
-
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return TextField(
-      onChanged: onChanged,
-      textInputAction: TextInputAction.search,
-      style: context.appTextStyles.inputText,
-      decoration: InputDecoration(
-        hintText: '搜索消息、来源或错误内容',
-        hintStyle: context.appTextStyles.inputText.copyWith(
-          color: colors.onSurfaceVariant,
-        ),
-        prefixIcon: Icon(
-          RemixIcons.search_line,
-          size: 20,
-          color: colors.onSurfaceVariant,
-        ),
-        isDense: true,
-        filled: true,
-        fillColor: colors.surfaceContainerLowest,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space16,
-          vertical: AppSpacing.space10,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusLg),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusLg),
-          borderSide: BorderSide(
-            color: colors.outlineVariant.withValues(
-              alpha: AppComponentTokens.mutedOutlineOpacity,
-            ),
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusLg),
-          borderSide: BorderSide(color: colors.primary),
-        ),
-      ),
-    );
   }
 }
 

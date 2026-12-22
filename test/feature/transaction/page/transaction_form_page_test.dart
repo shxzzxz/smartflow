@@ -1427,7 +1427,7 @@ void main() {
 
     final principalRow = find.ancestor(
       of: find.text('本金'),
-      matching: find.byType(AppPlainTextFormRow),
+      matching: find.byType(SfTextField),
     );
     expect(principalRow, findsOneWidget);
     await tester.enterText(
@@ -1720,7 +1720,7 @@ void main() {
 
       final categoryAmount = find.descendant(
         of: find.byKey(const ValueKey('allocation-amount-food')),
-        matching: find.byType(TextFormField),
+        matching: find.byType(TextField),
       );
       await tester.enterText(categoryAmount, '70');
       await tester.pump();
@@ -1737,10 +1737,10 @@ void main() {
         find.byKey(const ValueKey('allocation-option-drink')),
         findsOneWidget,
       );
-      final switchedCategoryAmount = tester.widget<TextFormField>(
+      final switchedCategoryAmount = tester.widget<TextField>(
         find.descendant(
           of: find.byKey(const ValueKey('allocation-amount-drink')),
-          matching: find.byType(TextFormField),
+          matching: find.byType(TextField),
         ),
       );
       expect(switchedCategoryAmount.controller?.text, '70');
@@ -1802,9 +1802,9 @@ void main() {
 
     final categoryAmount = find.descendant(
       of: find.byKey(const ValueKey('allocation-amount-food')),
-      matching: find.byType(TextFormField),
+      matching: find.byType(TextField),
     );
-    expect(tester.widget<TextFormField>(categoryAmount).controller?.text, '');
+    expect(tester.widget<TextField>(categoryAmount).controller?.text, '');
     expect(find.byType(SfDialog), findsNothing);
     await tester.enterText(categoryAmount, '60');
     await tester.pump();
@@ -1827,13 +1827,13 @@ void main() {
 
     final accountAmount = find.descendant(
       of: find.byKey(const ValueKey('allocation-amount-card')),
-      matching: find.byType(TextFormField),
+      matching: find.byType(TextField),
     );
-    expect(tester.widget<TextFormField>(accountAmount).controller?.text, '');
+    expect(tester.widget<TextField>(accountAmount).controller?.text, '');
     expect(find.byType(SfDialog), findsNothing);
     await tester.enterText(accountAmount, '40');
     await tester.pump();
-    expect(tester.widget<TextFormField>(accountAmount).controller?.text, '40');
+    expect(tester.widget<TextField>(accountAmount).controller?.text, '40');
   });
 
   testWidgets('keeps category full width and expense account on option row', (
@@ -1908,7 +1908,7 @@ void main() {
       );
 
       tester
-              .widget<TextFormField>(
+              .widget<SfTextField>(
                 find.byKey(const ValueKey('transaction-amount-input')),
               )
               .controller!
@@ -2545,7 +2545,7 @@ Future<void> _setBookingRate(
   await tester.pumpAndSettle();
   final dialog = find.byType(SfDialog);
   await tester.enterText(
-    find.descendant(of: dialog, matching: find.byType(TextFormField)),
+    find.descendant(of: dialog, matching: find.byType(TextField)),
     baseAmount.format(),
   );
   await tester.tap(find.descendant(of: dialog, matching: find.text('确认')));
@@ -2563,7 +2563,7 @@ Future<void> _editFlowAmount(
   await tester.pumpAndSettle();
   final dialog = find.byType(SfDialog);
   await tester.enterText(
-    find.descendant(of: dialog, matching: find.byType(TextFormField)),
+    find.descendant(of: dialog, matching: find.byType(TextField)),
     value,
   );
   await tester.tap(find.descendant(of: dialog, matching: find.text('确认')));

@@ -37,7 +37,7 @@ void main() {
       const ValueKey('refund-remaining-summary'),
     );
     expect(
-      find.descendant(of: remainingCard, matching: find.byType(AppFormSection)),
+      find.descendant(of: remainingCard, matching: find.byType(SfFormSection)),
       findsOneWidget,
     );
     expect(
@@ -70,7 +70,7 @@ void main() {
     expect(
       find.descendant(
         of: confirmationCard,
-        matching: find.byType(AppFormSection),
+        matching: find.byType(SfFormSection),
       ),
       findsOneWidget,
     );

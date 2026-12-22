@@ -90,7 +90,7 @@ class _AdvanceCollectionFormPageState
                     padding: const EdgeInsets.only(bottom: AppSpacing.space12),
                     child: Text('剩余应收：${state.outstanding!.format()}'),
                   ),
-                AppFormSection(
+                SfFormSection(
                   title: '到账信息',
                   children: [
                     MoneyPlainFormRow(

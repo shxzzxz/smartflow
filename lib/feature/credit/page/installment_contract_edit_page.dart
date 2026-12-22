@@ -89,39 +89,39 @@ class _InstallmentContractEditPageState
           else
             const Text('已保存分期指标加载失败，请稍后重试'),
           const SizedBox(height: AppSpacing.space12),
-          AppFormSection(
+          SfFormSection(
             title: '分期基本信息',
             children: [
-              AppPlainTextFormRow(
+              SfTextField(
                 label: '分期名称',
                 controller: nameController,
                 validator: (value) =>
                     value == null || value.trim().isEmpty ? '请输入分期名称' : null,
               ),
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '借款日期',
                 value: formatDateLabel(installment.borrowingDate),
-                valueAlignment: AppPlainRowValueAlignment.start,
+                contentAlignment: TextAlign.start,
               ),
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '分期类型',
                 value: switch (installment.installmentType) {
                   InstallmentType.billConversion => '账单分期',
                   InstallmentType.purchase => '消费分期',
                   InstallmentType.disbursement => '放款分期',
                 },
-                valueAlignment: AppPlainRowValueAlignment.start,
+                contentAlignment: TextAlign.start,
               ),
-              AppPlainValueRow(
+              SfFormItem.value(
                 label: '本金',
                 value: installment.principal.format(),
-                valueAlignment: AppPlainRowValueAlignment.start,
+                contentAlignment: TextAlign.start,
               ),
-              AppPlainSelectFormRow<String>(
+              SfSelectField<String>.picker(
                 label: '分期配置',
                 value: '${loaded.stageDraft.stages.length} 个阶段',
                 placeholder: '点击配置',
-                onTap: (_) => _configure(loaded),
+                onPick: (_) => _configure(loaded),
               ),
               SfButton(label: '按配置重算', onPressed: _recalculate),
               if (!loaded.stagePlanPreviewed) const Text('修改配置不会自动重算还款计划。'),

@@ -323,11 +323,13 @@ class _EditableMoneyCellState extends State<_EditableMoneyCell> {
           borderRadius: BorderRadius.circular(AppRadius.radiusSm),
         ),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space2),
-        child: AppPlainTextFormField(
+        child: SfTextField(
+          variant: SfFieldVariant.plain,
+          clearButtonMode: SfClearButtonMode.never,
           controller: _controller,
           focusNode: _focusNode,
-          textAlign: TextAlign.right,
-          style: widget.style,
+          contentAlignment: TextAlign.right,
+          style: SfFieldStyle(textStyle: widget.style),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textInputAction: TextInputAction.done,
           inputFormatters: [moneyInputFormatterFor(widget.value.currency)],
@@ -340,7 +342,7 @@ class _EditableMoneyCellState extends State<_EditableMoneyCell> {
                   value,
                   currency: widget.value.currency,
                 ),
-          onFieldSubmitted: (_) => _commit(),
+          onSubmitted: (_) => _commit(),
           onSaved: (_) => _commit(),
         ),
       );

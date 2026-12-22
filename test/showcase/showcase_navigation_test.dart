@@ -52,6 +52,13 @@ void main() {
         'segmentedControl',
       ]),
     );
+    expect(showcaseExamples.where((e) => e.category == '表单').map((e) => e.id), [
+      'formSection',
+      'formItem',
+      'textField',
+      'selectField',
+      'searchField',
+    ]);
     expect(
       showcaseExamples.singleWhere((e) => e.id == 'swipeAction').category,
       '列表与分组',
@@ -304,7 +311,7 @@ void main() {
       await pump(tester);
       await tester.enterText(find.byType(SearchBar), '表单');
       await tester.pump();
-      final entry = find.byKey(const ValueKey('showcase-entry-choiceFormRows'));
+      final entry = find.byKey(const ValueKey('showcase-entry-selectField'));
       await tester.ensureVisible(entry);
       await tester.pump();
       final position = tester.getTopLeft(entry);
@@ -696,6 +703,11 @@ void main() {
         'slider',
         'chip',
         'choiceChips',
+        'formSection',
+        'formItem',
+        'textField',
+        'selectField',
+        'searchField',
         'groupedChoiceGrid',
         'surface',
         'frostedSurface',

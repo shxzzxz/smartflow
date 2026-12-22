@@ -137,18 +137,18 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (widget.showAdvanced) ...[
-        AppFormSection(
+        SfFormSection(
           title: '计算约定',
           padding: _sectionPadding,
           children: [
-            AppPlainSelectMenuFormRow(
+            SfSelectField.menu(
               label: '标准天数',
               value: value.dayCount,
               options: dayCountConventionOptions,
               enabled: rulesEditable,
               onChanged: (v) => onChanged(value.copyWith(dayCount: v)),
             ),
-            AppPlainSelectMenuFormRow(
+            SfSelectField.menu(
               label: '舍入方式',
               value: value.rounding,
               options: roundingModeOptions,
@@ -267,7 +267,8 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
         ],
       ],
       children: [
-        AppPlainFormSection(
+        SfFormSection(
+          variant: SfFormSectionVariant.plain,
           children: s.deferment
               ? [
                   if (productMode)
@@ -281,7 +282,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
                     ),
                 ]
               : [
-                  AppPlainSelectMenuFormRow(
+                  SfSelectField.menu(
                     label: '还款方式',
                     value: s.method,
                     options: mode == InstallmentTermsEditorMode.calculator
@@ -327,7 +328,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
                       ),
                   ],
                   if (!flat && !custom && productMode)
-                    AppPlainSelectMenuFormRow<InterestRateType>(
+                    SfSelectField<InterestRateType>.menu(
                       label: '利率类型',
                       value: s.rateType,
                       enabled: rulesEditable,
@@ -342,7 +343,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
                           update(s.changeRateType(v, productMode: productMode)),
                     ),
                   if (!flat && !custom && productMode) ...[
-                    AppPlainSelectMenuFormRow(
+                    SfSelectField.menu(
                       label: '利率单位',
                       value: s.ratePeriod,
                       options: interestRatePeriodOptions,
@@ -369,7 +370,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
                       validator: _validateRate,
                     ),
                   if (!flat && !custom)
-                    AppPlainSelectMenuFormRow(
+                    SfSelectField.menu(
                       label: '计息方式',
                       value: s.accrual,
                       options: interestAccrualMethodOptions,
@@ -414,7 +415,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
         ),
         if (widget.showAdvanced && !s.deferment) ...[
           if (s.method == InstallmentRepaymentMethod.equalInstallment) ...[
-            AppPlainSelectMenuFormRow(
+            SfSelectField.menu(
               label: '固定额算法',
               value: s.algorithm,
               enabled: rulesEditable,
@@ -428,7 +429,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
               onChanged: (v) => update(s.changeAlgorithm(v)),
             ),
             if (s.algorithm != InstallmentAmountAlgorithm.fixed)
-              AppPlainSelectMenuFormRow<InPeriodRepricingPolicy>(
+              SfSelectField<InPeriodRepricingPolicy>.menu(
                 label: '期中重定价',
                 value: s.inPeriodRepricingPolicy,
                 enabled: rulesEditable,
@@ -446,7 +447,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
                     update(s.copyWith(inPeriodRepricingPolicy: v)),
               ),
           ],
-          AppPlainSelectMenuFormRow<TailDifferencePolicy>(
+          SfSelectField<TailDifferencePolicy>.menu(
             label: '尾差处理',
             value: s.tailDifference,
             enabled: rulesEditable,
@@ -466,7 +467,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
   Widget _repricingCycle(
     InstallmentStageDraft s,
     ValueChanged<InstallmentStageDraft> update,
-  ) => AppPlainSelectMenuFormRow<int>(
+  ) => SfSelectField<int>.menu(
     label: '重定价周期',
     value: s.repricingCycleMonths,
     enabled: rulesEditable,
@@ -513,14 +514,14 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
     DateTime? date,
     ValueChanged<DateTime> onChanged, {
     String placeholder = '请选择日期',
-  }) => AppPlainSelectFormRow<DateTime>(
+  }) => SfSelectField<DateTime>.picker(
     label: label,
     value: date,
     validator: (value) =>
         value == null && label != '末期还款日' ? '请选择$label' : null,
     placeholder: placeholder,
     valueText: date == null ? null : formatDateLabel(date),
-    onTap: (selected) async {
+    onPick: (selected) async {
       final picked = await showAppDatePicker(
         context: context,
         initialDate: date ?? DateTime.now(),
@@ -650,7 +651,7 @@ class _DraftInputState extends State<_DraftInput> {
           onChanged: widget.onChanged,
           validator: widget.validator,
         )
-      : AppPlainIntegerFormRow(
+      : SfTextField.integer(
           label: widget.label,
           controller: controller,
           hintText: widget.hint ?? '',

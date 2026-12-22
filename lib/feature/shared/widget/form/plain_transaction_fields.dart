@@ -48,12 +48,12 @@ class NotePlainFormRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPlainTextFormRow(
+    return SfTextField(
       label: label,
       controller: controller,
       hintText: hintText,
       maxLines: 1,
-      textAlign: textAlign,
+      contentAlignment: textAlign,
       minHeight: minHeight,
     );
   }
@@ -68,7 +68,7 @@ class DateTimePlainFormRow extends StatelessWidget {
     required this.onChanged,
     super.key,
     this.showChevron = false,
-    this.valueAlignment = AppPlainRowValueAlignment.start,
+    this.valueAlignment = TextAlign.start,
     this.supportingText,
     this.minHeight = AppFormTokens.rowMinHeight,
   });
@@ -76,24 +76,24 @@ class DateTimePlainFormRow extends StatelessWidget {
   final String label;
   final DateTime? dateTime;
   final String value;
-  final AppPlainSelectTap<DateTime>? onTap;
+  final SfFieldPicker<DateTime>? onTap;
   final ValueChanged<DateTime?> onChanged;
   final bool showChevron;
-  final AppPlainRowValueAlignment valueAlignment;
+  final TextAlign valueAlignment;
   final String? supportingText;
   final double minHeight;
 
   @override
   Widget build(BuildContext context) {
-    return AppPlainSelectFormRow<DateTime>(
+    return SfSelectField<DateTime>.picker(
       label: label,
       value: dateTime,
       valueText: value,
       placeholder: value,
-      onTap: onTap,
+      onPick: onTap,
       onChanged: onChanged,
-      showChevron: showChevron,
-      valueAlignment: valueAlignment,
+      showIndicator: showChevron,
+      contentAlignment: valueAlignment,
       supportingText: supportingText,
       minHeight: minHeight,
     );
@@ -148,68 +148,11 @@ class _MonthlyDayPlainField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppPlainValueRow(
+    return SfFormItem.value(
       label: label,
       value: day == null ? '请选择' : '每月 $day 日',
       valueColor: day == null ? colors.onSurfaceVariant : null,
       onTap: onTap,
-    );
-  }
-}
-
-class DropdownPlainFormRow<T> extends StatelessWidget {
-  const DropdownPlainFormRow({
-    required this.label,
-    required this.value,
-    required this.items,
-    required this.onChanged,
-    super.key,
-    this.isExpanded = true,
-    this.minHeight = AppFormTokens.rowMinHeight,
-  });
-
-  final String label;
-  final T value;
-  final List<DropdownMenuItem<T>> items;
-
-  /// 传 null 表示禁用（Dropdown 灰显不可点）。
-  final ValueChanged<T>? onChanged;
-  final bool isExpanded;
-  final double minHeight;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final cb = onChanged;
-    return AppControlledFormField<T>(
-      value: value,
-      enabled: cb != null,
-      onChanged: cb == null
-          ? null
-          : (nextValue) {
-              if (nextValue != null) cb(nextValue);
-            },
-      builder: (context, fieldValue, _, fieldChanged) {
-        return AppPlainFormRow(
-          label: label,
-          minHeight: minHeight,
-          child: DropdownButton<T>(
-            value: fieldValue,
-            isExpanded: isExpanded,
-            isDense: true,
-            style: context.appTextStyles.formValue.copyWith(
-              color: colors.onSurface,
-            ),
-            underline: const SizedBox.shrink(),
-            items: items,
-            onChanged: cb == null
-                ? null
-                : (nextValue) {
-                    if (nextValue != null) fieldChanged(nextValue);
-                  },
-          ),
-        );
-      },
     );
   }
 }
@@ -249,77 +192,40 @@ class ValueWithUnitPlainFormRow<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final valueStyle = context.appTextStyles.formValue;
-    return AppControlledFormField<T>(
-      value: unit,
-      onChanged: (nextUnit) {
-        if (nextUnit != null) onUnitChanged(nextUnit);
-      },
-      builder: (context, fieldUnit, _, fieldChanged) {
-        return AppPlainFormRow(
-          label: label,
-          minHeight: minHeight,
-          child: Row(
-            children: [
-              Expanded(
-                child: AppPlainTextFormField(
-                  controller: controller,
-                  keyboardType: keyboardType,
-                  inputFormatters: inputFormatters,
-                  style: valueStyle,
-                  validator: validator,
-                  hintText: hintText,
-                  onChanged: onChanged,
-                ),
-              ),
-              if (suffixText != null) ...[
-                const SizedBox(width: AppSpacing.space4),
-                Text(suffixText!, style: valueStyle),
-              ],
-              const SizedBox(width: AppSpacing.space8),
-              SizedBox(
-                width: 32 + MediaQuery.textScalerOf(context).scale(20),
-                child: !unitEnabled
-                    ? Text(
-                        unitOptions
-                            .firstWhere((option) => option.value == unit)
-                            .label,
-                        style: valueStyle,
-                        textAlign: TextAlign.end,
-                      )
-                    : SfSelectMenu<T>.custom(
-                        options: unitOptions,
-                        value: fieldUnit ?? unit,
-                        onChanged: (nextValue) => fieldChanged(nextValue),
-                        alignment: SfMenuAlignment.end,
-                        triggerBuilder: (context, selected, open, onPressed) =>
-                            InkWell(
-                              onTap: onPressed,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      selected?.label ?? '请选择',
-                                      style: valueStyle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.space2),
-                                  Icon(
-                                    Icons.arrow_drop_down,
-                                    size: AppSpacing.space20,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                  ),
-                                ],
-                              ),
-                            ),
-                      ),
-              ),
-            ],
+    return SfTextField(
+      label: label,
+      minHeight: minHeight,
+      controller: controller,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      validator: validator,
+      hintText: hintText,
+      onChanged: onChanged,
+      clearButtonMode: SfClearButtonMode.never,
+      suffix: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (suffixText != null) ...[
+            const SizedBox(width: AppSpacing.space4),
+            Text(suffixText!, style: valueStyle),
+          ],
+          const SizedBox(width: AppSpacing.space8),
+          SizedBox(
+            width:
+                AppSpacing.space32 +
+                MediaQuery.textScalerOf(context).scale(AppSpacing.space20),
+            child: SfSelectField<T>.menu(
+              variant: SfFieldVariant.plain,
+              value: unit,
+              options: unitOptions,
+              enabled: unitEnabled,
+              showIndicator: unitEnabled,
+              tooltip: '选择单位',
+              onChanged: onUnitChanged,
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
@@ -334,32 +240,32 @@ class AccountPlainFormRow extends StatelessWidget {
     this.onTap,
     this.onChanged,
     this.validator,
-    this.valueAlignment = AppPlainRowValueAlignment.start,
+    this.valueAlignment = TextAlign.start,
   });
 
   final String label;
   final Account? account;
   final String placeholder;
   final String? selectedId;
-  final AppPlainSelectTap<String>? onTap;
+  final SfFieldPicker<String>? onTap;
   final ValueChanged<String?>? onChanged;
   final FormFieldValidator<String>? validator;
-  final AppPlainRowValueAlignment valueAlignment;
+  final TextAlign valueAlignment;
 
   @override
   Widget build(BuildContext context) {
-    return AppControlledFormField<String>(
+    return SfControlledFormField<String>(
       value: selectedId,
       onChanged: onChanged,
       validator: validator,
       builder: (context, _, errorText, fieldChanged) {
         final handleTap = onTap;
-        return AppPlainFormRow(
+        return SfFormItem(
           label: label,
           onTap: handleTap == null ? null : () => handleTap(fieldChanged),
           errorText: errorText,
           child: Align(
-            alignment: valueAlignment == AppPlainRowValueAlignment.end
+            alignment: valueAlignment == TextAlign.end
                 ? Alignment.centerRight
                 : Alignment.centerLeft,
             child: AccountPlainValue(
@@ -379,33 +285,37 @@ class AccountPlainValue extends StatelessWidget {
     required this.account,
     required this.placeholder,
     super.key,
-    this.valueAlignment = AppPlainRowValueAlignment.start,
+    this.valueAlignment = TextAlign.start,
   });
 
   final Account? account;
   final String placeholder;
-  final AppPlainRowValueAlignment valueAlignment;
+  final TextAlign valueAlignment;
 
   @override
   Widget build(BuildContext context) {
     final account = this.account;
     final colors = Theme.of(context).colorScheme;
-    final textAlign = valueAlignment == AppPlainRowValueAlignment.end
+    final textAlign = valueAlignment == TextAlign.end
         ? TextAlign.right
         : TextAlign.left;
     if (account == null) {
-      return AppPlainValueText(
-        text: placeholder,
+      return Text(
+        placeholder,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         textAlign: textAlign,
-        color: colors.onSurfaceVariant,
+        style: context.appTextStyles.formValue.copyWith(
+          color: colors.onSurfaceVariant,
+        ),
       );
     }
 
     return Row(
-      mainAxisSize: valueAlignment == AppPlainRowValueAlignment.end
+      mainAxisSize: valueAlignment == TextAlign.end
           ? MainAxisSize.min
           : MainAxisSize.max,
-      mainAxisAlignment: valueAlignment == AppPlainRowValueAlignment.end
+      mainAxisAlignment: valueAlignment == TextAlign.end
           ? MainAxisAlignment.end
           : MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.center,

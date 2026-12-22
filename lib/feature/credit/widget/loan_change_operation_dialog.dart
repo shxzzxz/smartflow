@@ -144,30 +144,29 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
         width: double.maxFinite,
         child: Form(
           key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: SfFormSection(
+            variant: SfFormSectionVariant.plain,
+            layout: SfFormLayout.vertical,
+            spacing: AppSpacing.space16,
+            enabled: !_submitting,
             children: [
               if (kind == LoanChangeOperationKind.prepayment) ...[
                 _dateField('提前还款日', _start, (date) => _start = date),
-                _field(
-                  '提前还本金',
-                  AppTextFormField(
-                    key: const ValueKey('operation-principal'),
-                    controller: _number,
-                    enabled: !_submitting,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+                SfTextField(
+                  label: '提前还本金',
+                  key: const ValueKey('operation-principal'),
+                  controller: _number,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    moneyInputFormatterFor(
+                      widget.state.configuration!.principal.currency,
                     ),
-                    inputFormatters: [
-                      moneyInputFormatterFor(
-                        widget.state.configuration!.principal.currency,
-                      ),
-                    ],
-                    validator: (value) => validatePositiveMoneyText(
-                      value,
-                      currency: widget.state.configuration!.principal.currency,
-                    ),
+                  ],
+                  validator: (value) => validatePositiveMoneyText(
+                    value,
+                    currency: widget.state.configuration!.principal.currency,
                   ),
                 ),
               ],
@@ -201,18 +200,15 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
                   _dateField('重定价日', _start, (date) => _start = date),
                 _dateField('重定价生效日', _end, (date) => _end = date),
                 if (_directRate) ...[
-                  _field(
-                    '执行利率（%）',
-                    AppTextFormField(
-                      key: const ValueKey('operation-rate'),
-                      controller: _rate,
-                      enabled: !_submitting,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (text) =>
-                          validateLoanChangePercent(text, label: '利率'),
+                  SfTextField(
+                    label: '执行利率（%）',
+                    key: const ValueKey('operation-rate'),
+                    controller: _rate,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
+                    validator: (text) =>
+                        validateLoanChangePercent(text, label: '利率'),
                   ),
                   _selectField<InterestRatePeriod>(
                     label: '利率单位',
@@ -234,33 +230,27 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
                     ],
                     onChanged: (type) => _type = type,
                   ),
-                  _field(
-                    '试算参考年利率（%）',
-                    AppTextFormField(
-                      key: const ValueKey('operation-reference-rate'),
-                      controller: _referenceRate,
-                      enabled: !_submitting,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (text) =>
-                          validateLoanChangePercent(text, label: '试算参考利率'),
+                  SfTextField(
+                    label: '试算参考年利率（%）',
+                    key: const ValueKey('operation-reference-rate'),
+                    controller: _referenceRate,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
+                    validator: (text) =>
+                        validateLoanChangePercent(text, label: '试算参考利率'),
                   ),
-                  _field(
-                    '加减基点（BP）',
-                    AppTextFormField(
-                      key: const ValueKey('operation-spread'),
-                      controller: _spread,
-                      enabled: !_submitting,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        signed: true,
-                      ),
-                      validator: (text) =>
-                          int.tryParse(text?.trim() ?? '') == null
-                          ? '请输入整数基点，可为负数'
-                          : null,
+                  SfTextField(
+                    label: '加减基点（BP）',
+                    key: const ValueKey('operation-spread'),
+                    controller: _spread,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      signed: true,
                     ),
+                    validator: (text) =>
+                        int.tryParse(text?.trim() ?? '') == null
+                        ? '请输入整数基点，可为负数'
+                        : null,
                   ),
                   Text(
                     '填写本次假设的参考利率，加减基点后确定执行年利率。',
@@ -271,17 +261,14 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
               if (kind == LoanChangeOperationKind.interestAdjustment) ...[
                 _dateField('开始日期', _start, (date) => _start = date),
                 _dateField('结束日期', _end, (date) => _end = date),
-                _field(
-                  '利息比例（%）',
-                  AppTextFormField(
-                    key: const ValueKey('operation-interest-percent'),
-                    controller: _number,
-                    enabled: !_submitting,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    validator: validateLoanChangePercent,
+                SfTextField(
+                  label: '利息比例（%）',
+                  key: const ValueKey('operation-interest-percent'),
+                  controller: _number,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
+                  validator: validateLoanChangePercent,
                 ),
                 Text(
                   '不含开始日、包含结束日。0% 免息，50% 减半，100% 不变，120% 增加 20%。',
@@ -305,81 +292,41 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
     );
   }
 
-  Widget _field(String label, Widget child) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.space16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(label, style: context.appTextStyles.formLabel),
-        const SizedBox(height: AppSpacing.space8),
-        child,
-      ],
-    ),
-  );
-
-  Widget _selectionValue(String value, IconData icon) => InputDecorator(
-    decoration: appFormInputDecoration(context).copyWith(enabled: !_submitting),
-    child: Row(
-      children: [
-        Expanded(child: Text(value, style: context.appTextStyles.formValue)),
-        const SizedBox(width: AppSpacing.space8),
-        Icon(
-          icon,
-          size: AppSpacing.space20,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-      ],
-    ),
+  Widget _selectField<T>({
+    required String label,
+    required T value,
+    required List<SfSelectOption<T>> options,
+    required ValueChanged<T> onChanged,
+  }) => SfSelectField<T>.menu(
+    label: label,
+    tooltip: label,
+    value: value,
+    options: options,
+    contentAlignment: TextAlign.start,
+    onChanged: (next) => setState(() => onChanged(next)),
   );
 
   Widget _dateField(
     String label,
     DateTime value,
     ValueChanged<DateTime> changed,
-  ) => _field(
-    label,
-    InkWell(
-      onTap: _submitting
-          ? null
-          : () async {
-              final date = await showAppDatePicker(
-                context: context,
-                initialDate: value,
-                title: label,
-              );
-              if (date != null && mounted) setState(() => changed(date));
-            },
-      child: _selectionValue(formatDateLabel(value), RemixIcons.calendar_line),
-    ),
-  );
-
-  Widget _selectField<T>({
-    required String label,
-    required T value,
-    required List<SfSelectOption<T>> options,
-    required ValueChanged<T> onChanged,
-  }) => _field(
-    label,
-    ExcludeFocus(
-      excluding: _submitting,
-      child: IgnorePointer(
-        ignoring: _submitting,
-        child: SfSelectMenu<T>.custom(
-          tooltip: label,
-          value: value,
-          options: options,
-          onChanged: (value) => setState(() => onChanged(value)),
-          enabled: !_submitting,
-          triggerBuilder: (context, selected, open, onPressed) => InkWell(
-            onTap: onPressed,
-            child: _selectionValue(
-              selected?.label ?? '请选择',
-              RemixIcons.arrow_down_s_line,
-            ),
-          ),
-        ),
-      ),
-    ),
+  ) => SfSelectField<DateTime>.picker(
+    label: label,
+    value: value,
+    valueText: formatDateLabel(value),
+    showIndicator: false,
+    trailing: const Icon(RemixIcons.calendar_line, size: AppSpacing.space20),
+    onPick: (select) async {
+      final date = await showAppDatePicker(
+        context: context,
+        initialDate: value,
+        title: label,
+      );
+      if (date != null && mounted) select(date);
+    },
+    onChanged: (date) {
+      if (date != null) setState(() => changed(date));
+    },
   );
 
   Future<void> _submit() async {

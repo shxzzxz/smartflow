@@ -66,18 +66,9 @@ class _ManualPageState extends State<ManualPage> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.space16),
-                  SearchBar(
-                    leading: const Icon(RemixIcons.search_line),
+                  SfSearchField(
                     hintText: '搜索手册',
                     onChanged: (value) => setState(() => _query = value),
-                    trailing: [
-                      if (_query.isNotEmpty)
-                        SfIconButton(
-                          tooltip: '清除搜索',
-                          icon: const Icon(RemixIcons.close_line),
-                          onPressed: () => setState(() => _query = ''),
-                        ),
-                    ],
                   ),
                   if (groups.isEmpty) ...[
                     const SizedBox(height: AppSpacing.space24),

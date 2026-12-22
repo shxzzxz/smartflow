@@ -478,7 +478,9 @@ class _AllocationAmountRowState extends State<_AllocationAmountRow> {
             Expanded(child: _buildOption(context)),
             SizedBox(
               width: 96,
-              child: AppPlainTextFormField(
+              child: SfTextField(
+                variant: SfFieldVariant.plain,
+                clearButtonMode: SfClearButtonMode.never,
                 key: ValueKey('allocation-amount-${widget.option.accountId}'),
                 controller: _amountController,
                 focusNode: _amountFocusNode,
@@ -490,8 +492,10 @@ class _AllocationAmountRowState extends State<_AllocationAmountRow> {
                   moneyInputFormatterFor(widget.amount.currency),
                 ],
                 validator: _validateAmount,
-                textAlign: TextAlign.end,
-                style: context.appTextStyles.formValueEmphasis,
+                contentAlignment: TextAlign.end,
+                style: SfFieldStyle(
+                  textStyle: context.appTextStyles.formValueEmphasis,
+                ),
                 onChanged: (value) => widget.onAmountChanged(
                   Money.tryParse(value, currency: widget.amount.currency) ??
                       Money.zero(widget.amount.currency),

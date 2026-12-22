@@ -72,19 +72,23 @@ class _InsurancePremiumPlanEditorDialogState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppPlainChoiceChipFormRow<PremiumFrequency>(
+            SfFormItem(
               key: const ValueKey('commercial-premium-frequency-choice'),
               label: '缴费频率',
-              value: _frequency,
               requiredIndicator: true,
-              layout: SfChipLayout.wrap,
-              options: [
-                for (final frequency in PremiumFrequency.values)
-                  SfChipOption(value: frequency, label: frequency.label),
-              ],
-              onChanged: (value) => setState(() => _frequency = value),
+              minHeight: SfChipSize.small.minHeight(context, rows: 2),
+              child: SfChipGroup<PremiumFrequency>.single(
+                selected: _frequency,
+                style: const SfChipStyle(size: SfChipSize.small),
+                layout: SfChipLayout.wrap,
+                options: [
+                  for (final frequency in PremiumFrequency.values)
+                    SfChipOption(value: frequency, label: frequency.label),
+                ],
+                onChanged: (value) => setState(() => _frequency = value),
+              ),
             ),
-            AppPlainIntegerFormRow(
+            SfTextField.integer(
               key: const ValueKey('commercial-premium-term-count'),
               label: '缴费期数',
               controller: _termCount,

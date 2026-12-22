@@ -128,7 +128,10 @@ class _InstallmentStageCardState extends State<InstallmentStageCard> {
                   horizontal: AppSpacing.space16,
                   vertical: AppSpacing.space8,
                 ),
-                child: AppPlainFormSection(children: widget.children),
+                child: SfFormSection(
+                  variant: SfFormSectionVariant.plain,
+                  children: widget.children,
+                ),
               ),
             ),
           ),

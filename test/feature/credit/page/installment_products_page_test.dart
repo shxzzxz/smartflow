@@ -137,14 +137,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('借呗先息后本'));
       await tester.pumpAndSettle();
-      final selector = find.byType(
-        AppPlainSelectMenuFormRow<InstallmentRepaymentMethod>,
-      );
+      final selector = find.byType(SfSelectField<InstallmentRepaymentMethod>);
       expect(
         tester
-            .widget<AppPlainSelectMenuFormRow<InstallmentRepaymentMethod>>(
-              selector,
-            )
+            .widget<SfSelectField<InstallmentRepaymentMethod>>(selector)
             .enabled,
         isTrue,
       );

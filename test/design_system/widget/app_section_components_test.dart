@@ -5,7 +5,7 @@ import 'package:smartflow/design_system/theme/app_theme_extension.dart';
 import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
-  group('AppFormSection', () {
+  group('SfFormSection', () {
     testWidgets('keeps a section action beside a wrapping title', (
       tester,
     ) async {
@@ -17,7 +17,7 @@ void main() {
               data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
               child: SizedBox(
                 width: 320,
-                child: AppFormSection(
+                child: SfFormSection(
                   title: '较长的分组标题与操作',
                   trailing: TextButton(
                     onPressed: () => tapped = true,
@@ -43,7 +43,7 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: AppFormSection(
+            body: SfFormSection(
               children: [
                 SizedBox(key: Key('first-row'), height: 10),
                 SizedBox(key: Key('second-row'), height: 10),
@@ -67,7 +67,7 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: AppFormSection(
+            body: SfFormSection(
               title: '基本信息',
               description: '用于日常展示和记账',
               children: [Text('账户名称'), Text('备注')],

@@ -122,13 +122,13 @@ class _LoanConfigurationPageState extends ConsumerState<LoanConfigurationPage>
                     ),
                     children: [
                       if (state.canSelectProduct) ...[
-                        AppFormSection(
+                        SfFormSection(
                           children: [
-                            AppPlainSelectFormRow<String>(
+                            SfSelectField<String>.picker(
                               label: '产品模板',
                               value: state.productName,
                               placeholder: '请选择',
-                              onTap: (_) => _pickProduct(notifier),
+                              onPick: (_) => _pickProduct(notifier),
                             ),
                           ],
                         ),
@@ -138,7 +138,7 @@ class _LoanConfigurationPageState extends ConsumerState<LoanConfigurationPage>
                         padding: const EdgeInsets.only(
                           bottom: AppSpacing.space12,
                         ),
-                        child: AppFormSection(
+                        child: SfFormSection(
                           title: '贷款',
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.space16,

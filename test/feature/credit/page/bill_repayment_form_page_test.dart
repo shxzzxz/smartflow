@@ -205,7 +205,7 @@ void main() {
 
     final principalField = find.descendant(
       of: find.byWidgetPredicate(
-        (widget) => widget is AppPlainTextFormRow && widget.label == '本金',
+        (widget) => widget is SfTextField && widget.label == '本金',
       ),
       matching: find.byType(TextField),
     );

@@ -7,7 +7,6 @@ import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/feature/shared/view_model/ui_action_outcome.dart';
 
 import '../shared/selection_create_tile.dart';
-import 'tag_search_field.dart';
 
 class TagMultiSelectResult {
   const TagMultiSelectResult({
@@ -146,7 +145,8 @@ class _TagMultiSelectSheetState extends State<_TagMultiSelectSheet> {
               AppSpacing.space16,
               AppSpacing.space8,
             ),
-            child: TagSearchField(
+            child: SfSearchField(
+              hintText: '搜索标签',
               controller: _searchController,
               enabled: !_creating,
               onChanged: (_) => setState(() => _creationError = null),

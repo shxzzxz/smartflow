@@ -165,7 +165,7 @@ class _CategoryFormContentState extends ConsumerState<_CategoryFormContent> {
                     AppSpacing.space24,
                   ),
                   children: [
-                    AppFormSection(
+                    SfFormSection(
                       title: '分类图标',
                       description: '图标会用于记账和统计展示',
                       children: [
@@ -177,10 +177,10 @@ class _CategoryFormContentState extends ConsumerState<_CategoryFormContent> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.space24),
-                    AppFormSection(
+                    SfFormSection(
                       title: '基本信息',
                       children: [
-                        AppPlainTextFormRow(
+                        SfTextField(
                           label: '分类名称',
                           requiredIndicator: true,
                           controller: _nameController,
@@ -190,22 +190,22 @@ class _CategoryFormContentState extends ConsumerState<_CategoryFormContent> {
                               ? '请输入分类名称'
                               : null,
                         ),
-                        AppPlainSelectFormRow<String>(
+                        SfSelectField<String>.picker(
                           label: '父分类',
                           value: formState.parentId,
                           valueText: effectiveParent?.name ?? '无',
                           placeholder: '无',
-                          onTap: (onSelected) =>
+                          onPick: (onSelected) =>
                               _showParentSheet(parentOptions, onSelected),
                           onChanged: notifier.setParentId,
                         ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.space24),
-                    AppFormSection(
+                    SfFormSection(
                       title: '其他',
                       children: [
-                        AppPlainTextFormRow(
+                        SfTextField(
                           label: '备注',
                           controller: _noteController,
                           hintText: '请输入备注（可选）',

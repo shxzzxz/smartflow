@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../../helper/ledger_configuration_override.dart';
 import 'package:flutter/material.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/core/money/booking_rates.dart';
@@ -48,7 +49,7 @@ void main() {
     expect(find.text('待核销金额折算'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('booking-base-amount')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), '720');
+    await tester.enterText(find.byType(SfTextField), '720');
     await tester.tap(find.text('确认'));
     await tester.pumpAndSettle();
     expect(form.currentState!.validate(), isTrue);
@@ -98,7 +99,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('booking-base-amount')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), '900');
+    await tester.enterText(find.byType(SfTextField), '900');
     await tester.tap(find.text('确认'));
     await tester.pumpAndSettle();
     observations.add(_snapshot('10'));

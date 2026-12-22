@@ -64,9 +64,9 @@ class _InstallmentProductEditPageState
                     child: ListView(
                       padding: const EdgeInsets.all(AppSpacing.space16),
                       children: [
-                        AppFormSection(
+                        SfFormSection(
                           children: [
-                            AppPlainTextFormRow(
+                            SfTextField(
                               label: '产品名称',
                               controller: name,
                               hintText: '例如：借呗等额本息',

@@ -91,7 +91,7 @@ void main() {
 
       Future<void> fill(String label, String value) async {
         final row = find.byWidgetPredicate(
-          (w) => w is AppPlainTextFormRow && w.label.startsWith(label),
+          (w) => w is SfTextField && (w.label?.startsWith(label) ?? false),
         );
         final field = find.descendant(
           of: row,
@@ -153,9 +153,7 @@ void main() {
       await show(form);
       expect(
         find.byWidgetPredicate(
-          (widget) =>
-              widget is AppPlainSelectMenuFormRow<String> &&
-              widget.label == '产品',
+          (widget) => widget is SfSelectField<String> && widget.label == '产品',
         ),
         findsOneWidget,
       );
@@ -193,7 +191,7 @@ void main() {
       );
       await show(form);
       final settlementRow = find.byWidgetPredicate(
-        (w) => w is AppPlainSelectFormRow<String> && w.label == '结算账户',
+        (w) => w is SfSelectField<String> && w.label == '结算账户',
       );
       await tester.ensureVisible(settlementRow);
       await tester.tap(settlementRow);

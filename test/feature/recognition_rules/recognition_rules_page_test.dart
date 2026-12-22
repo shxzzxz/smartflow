@@ -131,7 +131,7 @@ void main() {
   Future<void> search(WidgetTester tester, String query) async {
     await tester.enterText(
       find.descendant(
-        of: find.byType(SearchBar),
+        of: find.byType(SfSearchField),
         matching: find.byType(TextField),
       ),
       query,
@@ -190,7 +190,7 @@ void main() {
   ) async {
     await open(tester);
     expect(
-      tester.getTopLeft(find.byType(SearchBar)).dy,
+      tester.getTopLeft(find.byType(SfSearchField)).dy,
       greaterThanOrEqualTo(tester.getBottomLeft(find.byType(AppPageHeader)).dy),
     );
     await search(tester, '关键词');
@@ -224,7 +224,7 @@ void main() {
     );
     expect(find.byKey(const ValueKey('builtin-tea')), findsOneWidget);
     expect(
-      tester.widget<SearchBar>(find.byType(SearchBar)).controller!.text,
+      tester.widget<SfSearchField>(find.byType(SfSearchField)).controller!.text,
       '食品',
     );
     for (final query in ['茶饮', '食品餐饮 / 茶饮', '咖啡']) {
@@ -242,7 +242,7 @@ void main() {
     await tester.tap(find.byTooltip('清除搜索'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<SearchBar>(find.byType(SearchBar)).controller!.text,
+      tester.widget<SfSearchField>(find.byType(SfSearchField)).controller!.text,
       isEmpty,
     );
     expect(find.byTooltip('清除搜索'), findsNothing);
@@ -316,7 +316,7 @@ void main() {
     await tester.tap(find.text('禁用'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<SearchBar>(find.byType(SearchBar)).controller!.text,
+      tester.widget<SfSearchField>(find.byType(SfSearchField)).controller!.text,
       '第二',
     );
     expect(find.byKey(const ValueKey('account-a')), findsNothing);
@@ -411,7 +411,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(
         find.descendant(
-          of: find.byType(AppPlainTextAreaFormRow),
+          of: find.widgetWithText(SfTextField, '关键词'),
           matching: find.byType(TextField),
         ),
         '我的咖啡店',
@@ -442,7 +442,7 @@ void main() {
     expect(find.textContaining('优先级'), findsNothing);
     await tester.enterText(
       find.descendant(
-        of: find.byType(AppPlainTextAreaFormRow),
+        of: find.widgetWithText(SfTextField, '关键词'),
         matching: find.byType(TextField),
       ),
       '6620',

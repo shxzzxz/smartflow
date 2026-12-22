@@ -221,18 +221,12 @@ void main() {
             builder: (context, setState) {
               return Form(
                 key: formKey,
-                child: DropdownPlainFormRow<_TestChoice>(
+                child: SfSelectField<_TestChoice>.menu(
                   label: '选项',
                   value: selected,
-                  items: const [
-                    DropdownMenuItem(
-                      value: _TestChoice.first,
-                      child: Text('第一项'),
-                    ),
-                    DropdownMenuItem(
-                      value: _TestChoice.second,
-                      child: Text('第二项'),
-                    ),
+                  options: const [
+                    SfSelectOption(value: _TestChoice.first, label: '第一项'),
+                    SfSelectOption(value: _TestChoice.second, label: '第二项'),
                   ],
                   onChanged: (value) => setState(() => selected = value),
                 ),
@@ -311,7 +305,12 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    expect(
+      tester
+          .widget<SfSelectField<DateTime>>(find.byType(SfSelectField<DateTime>))
+          .showIndicator,
+      isFalse,
+    );
   });
 
   testWidgets('billing and repayment fields always stack', (tester) async {
@@ -397,7 +396,7 @@ void main() {
 
     expect(find.text('%'), findsOneWidget);
     expect(find.byType(DropdownButton<_TestChoice>), findsNothing);
-    expect(find.byType(SfSelectMenu<_TestChoice>), findsOneWidget);
+    expect(find.byType(SfSelectField<_TestChoice>), findsOneWidget);
 
     await tester.tap(find.text('月'));
     await tester.pumpAndSettle();

@@ -78,11 +78,15 @@ class TransactionAmountInput extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpacing.space8),
                         Expanded(
-                          child: AppPlainTextFormField(
+                          child: SfTextField(
+                            variant: SfFieldVariant.plain,
+                            clearButtonMode: SfClearButtonMode.never,
                             key: const ValueKey('transaction-note-input'),
                             controller: noteController,
                             maxLines: 1,
-                            style: textStyles.inputText,
+                            style: SfFieldStyle(
+                              textStyle: textStyles.inputText,
+                            ),
                             hintText: '添加备注',
                           ),
                         ),
@@ -93,27 +97,25 @@ class TransactionAmountInput extends StatelessWidget {
                       const SizedBox(width: AppSpacing.space4),
                       SizedBox(
                         width: layout.amountWidth,
-                        child: TextFormField(
+                        child: SfTextField(
+                          variant: SfFieldVariant.plain,
                           key: const ValueKey('transaction-amount-input'),
                           controller: amountController,
                           readOnly: true,
                           showCursor: false,
-                          textAlign: TextAlign.end,
+                          contentAlignment: TextAlign.end,
                           inputFormatters: [moneyInputFormatterFor(currency)],
                           validator: amountValidator,
                           scrollPhysics: const NeverScrollableScrollPhysics(),
-                          style: amountStyle,
-                          decoration:
-                              appPlainInputDecoration(
-                                context,
-                                hintText: currency.digits == 0 ? '0' : '0.00',
-                              ).copyWith(
-                                hintStyle: amountStyle.copyWith(
-                                  color: amountColor.withValues(
-                                    alpha: AppFormTokens.subduedOpacity,
-                                  ),
-                                ),
+                          hintText: currency.digits == 0 ? '0' : '0.00',
+                          style: SfFieldStyle(
+                            textStyle: amountStyle,
+                            hintStyle: amountStyle.copyWith(
+                              color: amountColor.withValues(
+                                alpha: AppFormTokens.subduedOpacity,
                               ),
+                            ),
+                          ),
                         ),
                       ),
                     ],

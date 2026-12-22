@@ -1,4 +1,5 @@
-import 'package:smartflow/design_system/design_system.dart' show SfDialog;
+import 'package:smartflow/design_system/design_system.dart'
+    show SfDialog, SfTextField;
 import 'package:smartflow/domain/shared/financial_data/reference_rate.dart';
 import 'dart:async';
 
@@ -94,8 +95,8 @@ void main() {
       await tester.ensureVisible(find.text('直接指定'));
       await selectReference(tester);
       expect(find.text('重定价日'), findsOneWidget);
-      await tester.ensureVisible(find.byType(TextFormField));
-      await tester.enterText(find.byType(TextFormField), '-30');
+      await tester.ensureVisible(find.byType(SfTextField));
+      await tester.enterText(find.byType(SfTextField), '-30');
       await tester.ensureVisible(find.text('参考利率计算'));
       await tester.tap(find.text('参考利率计算'));
       await tester.pumpAndSettle();
@@ -128,7 +129,7 @@ void main() {
       expect(find.text('利率类型'), findsOneWidget);
       expect(find.text('加减基点（BP）'), findsOneWidget);
       expect(find.text('重定价周期'), findsNothing);
-      await tester.enterText(find.byType(TextFormField), '-30');
+      await tester.enterText(find.byType(SfTextField), '-30');
       await tester.tap(find.text('保存'));
       await tester.pumpAndSettle();
       expect(repricing.created.single.bp, -30);
@@ -147,8 +148,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('配置生效日'), findsOneWidget);
       expect(find.text('首次重定价日'), findsOneWidget);
-      await tester.ensureVisible(find.byType(TextFormField));
-      await tester.enterText(find.byType(TextFormField), '-15');
+      await tester.ensureVisible(find.byType(SfTextField));
+      await tester.enterText(find.byType(SfTextField), '-15');
       await tester.tap(find.text('保存'));
       await tester.pumpAndSettle();
       expect(repricing.configurations.single.rule.spreadBp, -15);
@@ -165,7 +166,7 @@ void main() {
       await tester.tap(find.text('利息比例 50% · 点击修改'));
       await tester.pumpAndSettle();
       expect(find.text('50'), findsOneWidget);
-      await tester.enterText(find.byType(TextFormField), '75.25');
+      await tester.enterText(find.byType(SfTextField), '75.25');
       final pending = Completer<void>();
       adjustments.onWrite = () => pending.future;
       await tester.tap(find.text('保存'));
@@ -213,12 +214,12 @@ void main() {
         final records = <LogRecord>[];
         final subscription = Logger.root.onRecord.listen(records.add);
         addTearDown(subscription.cancel);
-        await tester.enterText(find.byType(TextFormField), sample.value);
+        await tester.enterText(find.byType(SfTextField), sample.value);
         await tester.tap(find.text('保存'));
         await tester.pumpAndSettle();
         expect(
           tester
-              .state<FormFieldState<String>>(find.byType(TextFormField))
+              .state<FormFieldState<String>>(find.byType(SfTextField))
               .errorText,
           sample.error,
         );
@@ -285,9 +286,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('阶段 2').last);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byType(TextFormField));
+      await tester.ensureVisible(find.byType(SfTextField));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), '-20');
+      await tester.enterText(find.byType(SfTextField), '-20');
       await tester.tap(find.text('保存'));
       await tester.pumpAndSettle();
       expect(

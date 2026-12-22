@@ -31,14 +31,15 @@ class _TransactionPickersPreviewState extends State<TransactionPickersPreview> {
       for (final tag in _tags)
         if (_selectedIds.contains(tag.id)) tag.name,
     ];
-    return AppPlainFormSection(
+    return SfFormSection(
+      variant: SfFormSectionVariant.plain,
       children: [
-        AppPlainValueRow(
+        SfFormItem.value(
           label: '标签',
           value: selectedNames.isEmpty ? '未选择' : selectedNames.join('、'),
           onTap: _selectTags,
         ),
-        AppPlainValueRow(
+        SfFormItem.value(
           label: '对手方',
           value: _counterparty?.name ?? '未设置',
           onTap: _selectCounterparty,

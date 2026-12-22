@@ -13,7 +13,6 @@ import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/shared/name_dialog.dart';
 import 'package:smartflow/feature/shared/widget/shared/transaction_reference_target_sheet.dart';
-import 'package:smartflow/feature/shared/widget/tag/tag_search_field.dart';
 import '../../shared/provider/counterparty_providers.dart';
 import '../view_model/counterparty_management_view_model.dart';
 
@@ -150,7 +149,7 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
             AppSpacing.space20,
             AppSpacing.space12,
           ),
-          child: TagSearchField(
+          child: SfSearchField(
             controller: _searchController,
             hintText: '搜索对手方',
             onChanged: (value) => setState(() => _searchQuery = value),

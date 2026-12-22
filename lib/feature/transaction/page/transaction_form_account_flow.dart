@@ -377,7 +377,7 @@ class _FlowAccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final styles = context.appTextStyles;
-    return AppControlledFormField<String>(
+    return SfControlledFormField<String>(
       value: account?.id,
       onChanged: onChanged,
       validator: (value) => value == null ? '请选择$label' : accountError,
@@ -537,7 +537,9 @@ class _FlowAmountDialogState extends State<_FlowAmountDialog> {
       primaryAction: SfDialogAction(label: '确认', onPressed: _confirm),
       child: Form(
         key: _key,
-        child: AppPlainTextFormField(
+        child: SfTextField(
+          variant: SfFieldVariant.plain,
+          clearButtonMode: SfClearButtonMode.never,
           controller: _controller,
           autofocus: true,
           hintText: Money.zero(widget.currency).format(),
@@ -546,8 +548,8 @@ class _FlowAmountDialogState extends State<_FlowAmountDialog> {
           ),
           inputFormatters: [moneyInputFormatterFor(widget.currency)],
           validator: widget.validator,
-          textAlign: TextAlign.right,
-          onFieldSubmitted: (_) => _confirm(),
+          contentAlignment: TextAlign.right,
+          onSubmitted: (_) => _confirm(),
         ),
       ),
     );

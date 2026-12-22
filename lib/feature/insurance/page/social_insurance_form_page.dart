@@ -123,11 +123,11 @@ class _SocialInsuranceFormContentState
           AppSpacing.space32,
         ),
         children: [
-          AppFormSection(
+          SfFormSection(
             title: '参保信息',
             description: locked ? '社保类型或参保类型发生变化时，请新建社保记录以保留历史。' : null,
             children: [
-              AppPlainSelectFormRow<String>(
+              SfSelectField<String>.picker(
                 key: const ValueKey('social-insured-person-select'),
                 label: '参保人',
                 requiredIndicator: true,
@@ -138,7 +138,7 @@ class _SocialInsuranceFormContentState
                 onChanged: (value) {
                   if (value != null) notifier.setInsuredPersonId(value);
                 },
-                onTap: (onSelected) async {
+                onPick: (onSelected) async {
                   final selected = await showInsuredPersonPickerSheet(
                     context: context,
                     people: state.insuredPeople,
@@ -147,7 +147,7 @@ class _SocialInsuranceFormContentState
                   if (mounted && selected != null) onSelected(selected);
                 },
               ),
-              AppPlainSelectFormRow<String>(
+              SfSelectField<String>.picker(
                 key: const ValueKey('social-region-select'),
                 label: '参保地区',
                 value: state.region.isEmpty ? null : state.region,
@@ -158,32 +158,40 @@ class _SocialInsuranceFormContentState
                 onChanged: (value) {
                   if (value != null) notifier.setRegion(value);
                 },
-                onTap: (onSelected) => _pickRegion(onSelected),
+                onPick: (onSelected) => _pickRegion(onSelected),
               ),
-              AppPlainChoiceChipFormRow<SocialInsuranceType>(
+              SfFormItem(
                 key: const ValueKey('social-type-choice'),
                 label: '社保类型',
-                value: state.insuranceType,
                 requiredIndicator: true,
                 enabled: !locked,
-                options: [
-                  for (final type in SocialInsuranceType.values)
-                    SfChipOption(value: type, label: type.label),
-                ],
-                onChanged: notifier.setInsuranceType,
+                minHeight: SfChipSize.small.minHeight(context, rows: 2),
+                child: SfChipGroup<SocialInsuranceType>.single(
+                  selected: state.insuranceType,
+                  style: const SfChipStyle(size: SfChipSize.small),
+                  enabled: !locked,
+                  options: [
+                    for (final type in SocialInsuranceType.values)
+                      SfChipOption(value: type, label: type.label),
+                  ],
+                  onChanged: notifier.setInsuranceType,
+                ),
               ),
-              AppPlainChoiceChipFormRow<SocialParticipantType>(
+              SfFormItem(
                 key: const ValueKey('social-participant-type-choice'),
                 label: '参保类型',
-                value: state.participantType,
                 requiredIndicator: true,
                 enabled: !locked,
-                reservedRows: 1,
-                options: [
-                  for (final type in SocialParticipantType.values)
-                    SfChipOption(value: type, label: type.label),
-                ],
-                onChanged: notifier.setParticipantType,
+                child: SfChipGroup<SocialParticipantType>.single(
+                  selected: state.participantType,
+                  style: const SfChipStyle(size: SfChipSize.small),
+                  enabled: !locked,
+                  options: [
+                    for (final type in SocialParticipantType.values)
+                      SfChipOption(value: type, label: type.label),
+                  ],
+                  onChanged: notifier.setParticipantType,
+                ),
               ),
             ],
           ),

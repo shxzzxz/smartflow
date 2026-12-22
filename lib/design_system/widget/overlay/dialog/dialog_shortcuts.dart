@@ -91,16 +91,15 @@ Future<String?> showSfInputDialog({
           label: cancelLabel,
           onPressed: () => Navigator.pop(context),
         ),
-        child: TextFormField(
+        child: SfTextField(
           key: field,
           initialValue: initialValue,
           maxLength: maxLength,
           maxLines: maxLines,
           autofocus: autofocus,
           validator: validator,
-          style: context.appTextStyles.inputText,
-          decoration: appFormInputDecoration(context, hintText: hintText),
-          onFieldSubmitted: maxLines == 1 ? (_) => submit() : null,
+          hintText: hintText,
+          onSubmitted: maxLines == 1 ? (_) => submit() : null,
         ),
       );
     },

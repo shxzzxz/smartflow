@@ -11,7 +11,6 @@ import '../example/overlay_feedback/menu/menu_examples.dart';
 import '../example/overlay_feedback/feedback/feedback_examples.dart';
 import '../example/input/selection/selection_examples.dart';
 import '../example/input/form/form_examples.dart';
-import '../example/input/form_row/form_row_examples.dart';
 import '../example/input/picker/picker_examples.dart';
 import '../example/page_structure/layout/layout_examples.dart';
 import '../example/page_structure/navigation/navigation_examples.dart';
@@ -36,7 +35,6 @@ final showcaseExamples = <ShowcaseExample>[
   ...feedbackExamples,
   ...selectionExamples,
   ...formsExamples,
-  ...formRowsExamples,
   ...pickersExamples,
   ...layoutExamples,
   ...navigationExamples,

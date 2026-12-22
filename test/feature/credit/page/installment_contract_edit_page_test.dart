@@ -1,5 +1,7 @@
 import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
+import 'package:smartflow/feature/credit/widget/installment_schedule_editor.dart';
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/app/provider.dart';
@@ -69,7 +71,7 @@ void main() {
       await tester.enterText(
         find.descendant(
           of: find.byKey(const ValueKey('contract-1:stage:1:rate')),
-          matching: find.byType(TextFormField),
+          matching: find.byType(SfTextField),
         ),
         '2',
       );
@@ -95,7 +97,7 @@ void main() {
       await tester.pump();
       final editor = find.descendant(
         of: find.byKey(const ValueKey('p-1')),
-        matching: find.byType(TextFormField),
+        matching: find.byType(SfTextField),
       );
       await tester.enterText(editor, '60');
 
@@ -174,13 +176,19 @@ void main() {
         await tester.tap(cell);
         await tester.pumpAndSettle();
         expect(
-          find.descendant(of: cell, matching: find.byType(TextFormField)),
+          find.descendant(of: cell, matching: find.byType(SfTextField)),
           findsOneWidget,
         );
       }
       await tester.tap(find.byKey(const ValueKey('p-1')));
       await tester.pumpAndSettle();
-      expect(find.byType(TextFormField), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(InstallmentScheduleEditor),
+          matching: find.byType(SfTextField),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );

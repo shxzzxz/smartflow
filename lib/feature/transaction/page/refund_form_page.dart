@@ -36,7 +36,8 @@ class _RefundQuoteRow extends ConsumerWidget {
         ? quote?.value?.rate
         : historical?.value?.bookingRates.rates[unit];
     final date = quote?.value?.originalDate;
-    return AppPlainValueRow(
+    return SfFormItem(
+      contentAlignment: TextAlign.end,
       label: id == null ? '退款参考汇率' : '历史入账汇率',
       child: Text(
         rate != null
@@ -189,7 +190,7 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                   ),
                   const SizedBox(height: AppSpacing.space14),
                 ],
-                AppFormSection(
+                SfFormSection(
                   title: termination ? '终止信息' : '退款信息',
                   children: [
                     MoneyPlainFormRow(
@@ -267,7 +268,8 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.space8),
-                  AppPlainValueRow(
+                  SfFormItem(
+                    contentAlignment: TextAlign.end,
                     label: '可退款还本',
                     child: state.refundLimitLoading
                         ? Text(
@@ -462,7 +464,7 @@ class _AmountSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppFormSection(
+    return SfFormSection(
       children: [
         Text(
           '$label：${formatMoney(amount, style: MoneyFormatStyle.plain)}',

@@ -214,7 +214,7 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                     AppSpacing.space24,
                   ),
                   children: [
-                    AppFormSection(
+                    SfFormSection(
                       title: '账户图标',
                       children: [
                         IconCatalogPicker(
@@ -225,10 +225,10 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.space24),
-                    AppFormSection(
+                    SfFormSection(
                       title: '基本信息',
                       children: [
-                        AppPlainTextFormRow(
+                        SfTextField(
                           label: '账户名称',
                           requiredIndicator: true,
                           controller: _nameController,
@@ -240,13 +240,13 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                               ? '请输入账户名称'
                               : null,
                         ),
-                        AppPlainSelectFormRow<Currency>(
+                        SfSelectField<Currency>.picker(
                           label: '账户币种',
                           placeholder: '选择币种',
-                          showChevron: !_isEditMode,
+                          showIndicator: !_isEditMode,
                           value: _currency,
                           valueText: '${_currency.label} (${_currency.code})',
-                          onTap: _isEditMode
+                          onPick: _isEditMode
                               ? null
                               : (select) async {
                                   final c = await showSfBottomSheet<Currency>(
@@ -326,7 +326,7 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                             },
                           ),
                         if (!_isEditMode || formState.isInView)
-                          AppPlainSelectFormRow<String>(
+                          SfSelectField<String>.picker(
                             label: '账户分组',
                             value: formState.groupId,
                             valueText: formState.groupId == null
@@ -336,11 +336,11 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                             supportingText: _isEditMode
                                 ? '仅修改当前视图内的分组'
                                 : '账户将加入当前视图',
-                            onTap: (onSelected) =>
+                            onPick: (onSelected) =>
                                 _showGroupSheet(groups, onSelected),
                             onChanged: notifier.setGroupId,
                           ),
-                        AppPlainTextFormRow(
+                        SfTextField(
                           label: '备注',
                           controller: _noteController,
                           hintText: '请输入备注（可选）',
@@ -349,7 +349,7 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                     ),
                     if (isCreditManagedAccountKind(formState.kind)) ...[
                       const SizedBox(height: AppSpacing.space24),
-                      AppFormSection(
+                      SfFormSection(
                         title: formState.kind == AccountProfileKind.credit
                             ? '信用设置'
                             : '负债设置',
@@ -380,7 +380,7 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                                 onChanged: notifier.setRepaymentDay,
                               ),
                             ),
-                            AppPlainSwitchRow(
+                            SfFormItem.toggle(
                               label: '出账日计入下期',
                               value: formState.billingDayToNext,
                               onChanged: notifier.setBillingDayToNext,

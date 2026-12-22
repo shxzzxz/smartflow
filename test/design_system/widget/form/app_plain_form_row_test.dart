@@ -12,10 +12,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.light(),
         home: Scaffold(
-          body: AppPlainFormRow(
-            label: '本金',
-            child: AppPlainValueText(text: '10000.00'),
-          ),
+          body: SfFormItem.value(label: '本金', value: '10000.00'),
         ),
       ),
     );
@@ -55,11 +52,7 @@ void main() {
         home: Scaffold(
           body: ListView(
             children: [
-              AppPlainFormRow(
-                key: Key('plain-row'),
-                label: '账户',
-                child: Text('现金'),
-              ),
+              SfFormItem(key: Key('plain-row'), label: '账户', child: Text('现金')),
             ],
           ),
         ),
@@ -73,7 +66,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: AppPlainFormRow(
+          body: SfFormItem(
             label: '账户名称',
             requiredIndicator: true,
             supportingText: '用于账单和统计展示',
@@ -92,7 +85,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: AppPlainFormRow(
+          body: SfFormItem(
             label: '账户名称',
             supportingText: '用于账单和统计展示',
             errorText: '请输入账户名称',
@@ -111,7 +104,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: AppPlainFormRow(
+          body: SfFormItem(
             label: '账户',
             enabled: false,
             onTap: () => taps++,
@@ -130,7 +123,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: AppPlainValueRow(
+          body: SfFormItem.value(
             label: '账户',
             value: '现金',
             enabled: false,
@@ -149,12 +142,12 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: AppPlainValueRow(label: '账户', value: '现金'),
+          body: SfFormItem.value(label: '账户', value: '现金'),
         ),
       ),
     );
 
-    expect(tester.widget<Text>(find.text('现金')).textAlign, TextAlign.right);
+    expect(tester.widget<Text>(find.text('现金')).textAlign, TextAlign.end);
   });
 
   testWidgets('switch row shows optional description with weaker hierarchy', (
@@ -168,15 +161,15 @@ void main() {
               width: 220,
               child: Column(
                 children: [
-                  const AppPlainFormRow(label: '账户', child: Text('现金')),
-                  AppPlainSwitchRow(
+                  const SfFormItem(label: '账户', child: Text('现金')),
+                  SfFormItem.toggle(
                     key: const Key('described-switch'),
                     label: '创建放款交易',
-                    description: '迁移已有贷款时可关闭，仅创建合同和还款计划',
+                    supportingText: '迁移已有贷款时可关闭，仅创建合同和还款计划',
                     value: true,
                     onChanged: (_) {},
                   ),
-                  AppPlainSwitchRow(
+                  SfFormItem.toggle(
                     key: const Key('plain-switch'),
                     label: '参与统计',
                     value: false,
@@ -213,7 +206,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: AppPlainSwitchRow(
+          body: SfFormItem.toggle(
             label: '参与统计',
             value: false,
             enabled: false,
@@ -241,7 +234,7 @@ void main() {
             builder: (context, setState) {
               return Form(
                 key: formKey,
-                child: AppPlainSwitchRow(
+                child: SfFormItem.toggle(
                   label: '参与统计',
                   value: value,
                   onChanged: (next) => setState(() => value = next),

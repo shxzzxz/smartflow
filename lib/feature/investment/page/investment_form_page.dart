@@ -244,10 +244,10 @@ class _InvestmentFormContentState
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 if (mode == InvestmentFormMode.holding) ...[
-                                  AppFormSection(
+                                  SfFormSection(
                                     title: '交易平台',
                                     children: [
-                                      AppPlainSelectMenuFormRow<String>(
+                                      SfSelectField<String>.menu(
                                         label: '交易平台',
                                         requiredIndicator: true,
                                         validator: (value) =>
@@ -281,7 +281,7 @@ class _InvestmentFormContentState
                                   const SizedBox(height: AppSpacing.space24),
                                 ],
                                 if (mode == InvestmentFormMode.platform) ...[
-                                  AppFormSection(
+                                  SfFormSection(
                                     title: '基本信息',
                                     children: [
                                       _field(
@@ -300,11 +300,11 @@ class _InvestmentFormContentState
                                   const SizedBox(height: AppSpacing.space24),
                                 ],
                                 if (productMode) ...[
-                                  AppFormSection(
+                                  SfFormSection(
                                     title: '产品信息',
                                     children: [
                                       if (mode == InvestmentFormMode.holding)
-                                        AppPlainSelectMenuFormRow<String>(
+                                        SfSelectField<String>.menu(
                                           label: '产品',
                                           value: _selectedProduct ?? '',
                                           options: [
@@ -327,7 +327,7 @@ class _InvestmentFormContentState
                                           },
                                         ),
                                       if (_selectedProduct == null) ...[
-                                        AppPlainSelectMenuFormRow<String>(
+                                        SfSelectField<String>.menu(
                                           label: '交易所',
                                           value: state.exchange?.code ?? '',
                                           options: [
@@ -353,9 +353,9 @@ class _InvestmentFormContentState
                                             _lookup();
                                           },
                                         ),
-                                        AppPlainSelectMenuFormRow<
+                                        SfSelectField<
                                           InvestmentProductKind
-                                        >(
+                                        >.menu(
                                           label: '类别',
                                           value: _kind,
                                           options: [
@@ -425,7 +425,7 @@ class _InvestmentFormContentState
                                       ],
                                       if (_kind == InvestmentProductKind.fund &&
                                           mode == InvestmentFormMode.holding)
-                                        AppPlainSelectMenuFormRow<HoldingVenue>(
+                                        SfSelectField<HoldingVenue>.menu(
                                           label: '持有方式',
                                           value: _venue,
                                           options: [
@@ -451,7 +451,7 @@ class _InvestmentFormContentState
                                 ],
                                 if (!platformMode &&
                                     mode != InvestmentFormMode.product) ...[
-                                  AppFormSection(
+                                  SfFormSection(
                                     title: mode == InvestmentFormMode.holding
                                         ? '期初持仓'
                                         : '活动信息',
@@ -459,12 +459,11 @@ class _InvestmentFormContentState
                                         ? null
                                         : '${state.product!.name} · ${state.product!.code} · ${_currency.code}',
                                     children: [
-                                      AppPlainValueRow(
+                                      SfFormItem.value(
                                         label: '发生时间',
                                         value: formatDateTimeLabel(_date),
                                         maxLines: 2,
-                                        valueAlignment:
-                                            AppPlainRowValueAlignment.start,
+                                        contentAlignment: TextAlign.start,
                                         onTap: () async {
                                           final date =
                                               await showAppDateTimePicker(
@@ -542,7 +541,7 @@ class _InvestmentFormContentState
                                         ),
                                       if (activityKind ==
                                           InvestmentActivityKind.dividend)
-                                        AppPlainValueRow(
+                                        SfFormItem.value(
                                           label: '净到账预览',
                                           value:
                                               '${_netDividend()} ${_currency.code}',
@@ -554,10 +553,10 @@ class _InvestmentFormContentState
                                           InvestmentActivityKind.buy ||
                                       activityKind ==
                                           InvestmentActivityKind.sell) ...[
-                                    AppFormSection(
+                                    SfFormSection(
                                       title: '资金结算',
                                       children: [
-                                        AppPlainSelectFormRow<String>(
+                                        SfSelectField<String>.picker(
                                           label: '结算账户',
                                           value: _settlementAccount,
                                           valueText: externalAccount == null
@@ -565,7 +564,7 @@ class _InvestmentFormContentState
                                               : '${externalAccount.name} · ${externalAccount.balance.currency.code}',
                                           placeholder:
                                               '平台 ${_currency.code} 投资账户',
-                                          onTap: (_) async {
+                                          onPick: (_) async {
                                             final selection =
                                                 await showOptionalAccountPickerSheet(
                                                   context: context,
@@ -618,7 +617,7 @@ class _InvestmentFormContentState
                                     const SizedBox(height: AppSpacing.space24),
                                   ],
                                   if (mode != InvestmentFormMode.holding)
-                                    AppFormSection(
+                                    SfFormSection(
                                       children: [
                                         NotePlainFormRow(controller: _note),
                                       ],
@@ -628,7 +627,7 @@ class _InvestmentFormContentState
                                 if (mode == InvestmentFormMode.account ||
                                     (mode == InvestmentFormMode.platform &&
                                         widget.target.platformId == null)) ...[
-                                  AppFormSection(
+                                  SfFormSection(
                                     title: mode == InvestmentFormMode.platform
                                         ? '可用资金'
                                         : '期初现金',
@@ -656,7 +655,7 @@ class _InvestmentFormContentState
                                     (mode != InvestmentFormMode.platform ||
                                         widget.target.platformId == null) &&
                                     currencies.isNotEmpty)
-                                  AppFormSection(
+                                  SfFormSection(
                                     title: '入账汇率',
                                     children: [
                                       for (final c in currencies)
@@ -687,7 +686,7 @@ class _InvestmentFormContentState
     );
   }
 
-  Widget _currencyField() => AppPlainSelectMenuFormRow<Currency>(
+  Widget _currencyField() => SfSelectField<Currency>.menu(
     label: '交易币种',
     value: _currency,
     options: [
@@ -729,7 +728,7 @@ class _InvestmentFormContentState
     ValueChanged<String>? onChanged,
     bool requiredIndicator = false,
     FormFieldValidator<String>? validator,
-  }) => AppPlainTextFormRow(
+  }) => SfTextField(
     controller: controller,
     label: label,
     hintText: hintText,

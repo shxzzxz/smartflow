@@ -822,7 +822,11 @@ void main() {
         expect(tester.widget<SfSwitch>(menuSwitch).onChanged, isNull);
         expect(
           tester
-              .widget<AppPlainSwitchRow>(find.byType(AppPlainSwitchRow))
+              .widget<SfFormItem>(
+                find.byWidgetPredicate(
+                  (w) => w is SfFormItem && w.toggleValue != null,
+                ),
+              )
               .enabled,
           isFalse,
         );
@@ -888,10 +892,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       final rows = tester
-          .widgetList<AppPlainSwitchRow>(find.byType(AppPlainSwitchRow))
+          .widgetList<SfFormItem>(
+            find.byWidgetPredicate(
+              (w) => w is SfFormItem && w.toggleValue != null,
+            ),
+          )
           .toList();
       expect(rows, hasLength(1));
-      expect(rows.every((row) => row.value && !row.enabled), isTrue);
+      expect(rows.every((row) => row.toggleValue! && !row.enabled), isTrue);
       expect(find.text('不计入收支'), findsNothing);
       await tester.tap(find.byTooltip('更多'));
       await tester.pumpAndSettle();
@@ -1046,14 +1054,12 @@ void main() {
     expect(find.text('应收：100'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is AppControlledFormField<DateTime>,
+        (widget) => widget is SfControlledFormField<DateTime>,
       ),
       findsOneWidget,
     );
     expect(
-      find.byWidgetPredicate(
-        (widget) => widget is AppControlledFormField<bool>,
-      ),
+      find.byWidgetPredicate((widget) => widget is SfControlledFormField<bool>),
       findsOneWidget,
     );
     final settlementCard = find.byKey(
@@ -1065,7 +1071,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.ancestor(of: settlementCard, matching: find.byType(AppFormSection)),
+      find.ancestor(of: settlementCard, matching: find.byType(SfFormSection)),
       findsNothing,
     );
 

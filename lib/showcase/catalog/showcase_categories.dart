@@ -79,15 +79,8 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'forms',
     title: '表单',
     group: '输入',
-    description: '输入字段、下拉字段、校验与表单分组',
+    description: '分组、表单项、文本输入、选择与搜索',
     icon: Icons.edit_outlined,
-  ),
-  ShowcaseCategory(
-    id: 'formRows',
-    title: '表单行',
-    group: '输入',
-    description: '文本、整数、选择、开关与只读行',
-    icon: Icons.view_list_outlined,
   ),
   ShowcaseCategory(
     id: 'pickers',

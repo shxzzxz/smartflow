@@ -422,7 +422,8 @@ class _AllocationBreakdownCard extends StatelessWidget {
     return _RowCard(
       rows: [
         for (final breakdown in breakdowns)
-          AppPlainValueRow(
+          SfFormItem(
+            contentAlignment: TextAlign.end,
             key: ValueKey('detail-allocation-row-${breakdown.kind.name}'),
             label: breakdown.title,
             onTap: () => _showAllocationSheet(context, breakdown),
@@ -502,9 +503,9 @@ class _RefundAdvanceCard extends StatelessWidget {
     final refund = this.refund;
     if (refund != null) {
       rows.add(
-        AppPlainValueRow(
+        SfFormItem(
+          contentAlignment: TextAlign.end,
           label: '退款金额',
-          value: refund.hasRefund ? null : '无退款',
           enabled: refund.hasRefund,
           onTap: refund.hasRefund
               ? () => _showChildrenSheet(
@@ -519,14 +520,14 @@ class _RefundAdvanceCard extends StatelessWidget {
                   semantic: MoneySemantic.income,
                   style: context.appTextStyles.formValue,
                 )
-              : null,
+              : Text('无退款', style: context.appTextStyles.formValue),
         ),
       );
     }
     final advance = this.advance;
     if (advance != null) {
       rows.add(
-        AppPlainValueRow(
+        SfFormItem.value(
           label: '垫付详情',
           value: advance.summaryText,
           enabled: advance.hasActivity,
@@ -563,7 +564,8 @@ class _TransferAdjustmentCard extends StatelessWidget {
     final baseStyle = context.appTextStyles.formSupporting;
     return _RowCard(
       rows: [
-        AppPlainValueRow(
+        SfFormItem(
+          contentAlignment: TextAlign.end,
           key: const ValueKey('detail-transfer-adjustment-row'),
           label: '转账调整',
           child: FittedBox(
@@ -629,7 +631,7 @@ class _BusinessModulesCard extends StatelessWidget {
       rows: [
         for (final module in modules)
           switch (module) {
-            DetailBusinessLinkModule() => AppPlainValueRow(
+            DetailBusinessLinkModule() => SfFormItem.value(
               key: ValueKey('detail-business-module-${module.key}'),
               label: module.title,
               value: module.summary,
@@ -667,26 +669,27 @@ class _PrimaryMetaCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return _RowCard(
       rows: [
-        AppPlainValueRow(
+        SfFormItem.value(
           label: '账本',
           value: state.bookName,
           onTap: state.detail.ownership?.ownerType == 'investment'
               ? null
               : onBookTap,
         ),
-        AppPlainValueRow(
+        SfFormItem.value(
           label: '交易时间',
           value: state.occurredAtText,
           onTap: onOccurredAtTap,
         ),
-        AppPlainValueRow(
+        SfFormItem.value(
           label: '入账时间',
           value: state.postedAtText,
           onTap: onPostedAtTap,
         ),
-        AppPlainValueRow(label: '创建时间', value: state.createdAtText),
+        SfFormItem.value(label: '创建时间', value: state.createdAtText),
         for (final rows in _groupAccountRows(state.accountRows))
-          AppPlainValueRow(
+          SfFormItem(
+            contentAlignment: TextAlign.end,
             label: rows.first.label,
             onTap: rows.first.editPurpose == null
                 ? null
@@ -702,7 +705,7 @@ class _PrimaryMetaCard extends StatelessWidget {
               style: context.appTextStyles.formValue,
             ),
           ),
-        AppPlainValueRow(
+        SfFormItem.value(
           label: '备注',
           value: hasNote ? note : '点击添加备注',
           valueColor: hasNote ? null : colors.onSurfaceVariant,
@@ -746,14 +749,16 @@ class _TagBudgetCard extends ConsumerWidget {
     return _RowCard(
       rows: [
         if (tagIds != null && tags != null)
-          AppPlainValueRow(
+          SfFormItem(
+            contentAlignment: TextAlign.end,
             label: '标签',
-            value: tagIds.isEmpty ? '无' : null,
-            valueColor: tagIds.isEmpty
-                ? Theme.of(context).colorScheme.onSurfaceVariant
-                : null,
             child: tagIds.isEmpty
-                ? null
+                ? Text(
+                    '无',
+                    style: context.appTextStyles.formValue.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  )
                 : Wrap(
                     alignment: WrapAlignment.end,
                     spacing: AppSpacing.space4,
@@ -767,7 +772,7 @@ class _TagBudgetCard extends ConsumerWidget {
             onTap: () => _editTags(context, ref, tagIds, tags),
           ),
         if (state.showExcludeBudget)
-          AppPlainSwitchRow(
+          SfFormItem.toggle(
             label: '不计入预算',
             enabled: state.canEditReportingFlags && !state.submitting,
             value: state.excludeBudget,
@@ -840,7 +845,10 @@ class _RowCard extends StatelessWidget {
           horizontal: AppSpacing.space16,
           vertical: AppSpacing.space6,
         ),
-        child: AppPlainFormSection(children: rows),
+        child: SfFormSection(
+          variant: SfFormSectionVariant.plain,
+          children: rows,
+        ),
       ),
     );
   }

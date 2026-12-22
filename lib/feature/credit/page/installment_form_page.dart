@@ -97,7 +97,7 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
           AppSpacing.space24,
         ),
         children: [
-          AppFormSection(
+          SfFormSection(
             padding: _installmentSectionPadding,
             children: [
               AccountPlainFormRow(
@@ -113,9 +113,9 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
                 onBorrowingDateChanged: notifier.setBorrowingAt,
                 selectTime: true,
               ),
-              AppPlainSwitchRow(
+              SfFormItem.toggle(
                 label: '创建交易',
-                description: '关闭则仅记录分期和计划',
+                supportingText: '关闭则仅记录分期和计划',
                 value: state.createDisbursementTransaction,
                 onChanged: notifier.setCreateDisbursementTransaction,
               ),
@@ -148,16 +148,16 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
             ],
           ),
           const SizedBox(height: AppSpacing.space12),
-          AppFormSection(
+          SfFormSection(
             padding: _installmentSectionPadding,
             children: [
-              AppPlainSelectFormRow<String>(
+              SfSelectField<String>.picker(
                 label: '分期配置',
                 value: state.productName ?? '自定义',
                 placeholder: '点击配置',
-                onTap: (_) => _configure(state),
+                onPick: (_) => _configure(state),
               ),
-              AppPlainTextFormRow(
+              SfTextField(
                 label: '分期名称',
                 controller: _nameController,
                 hintText: '选填，默认使用借款日期',

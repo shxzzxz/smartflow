@@ -122,7 +122,7 @@ class _AdvanceEditFormContentState
               ),
               children: [
                 if (state.outstandingBeforeTransaction != null) ...[
-                  AppFormSection(
+                  SfFormSection(
                     children: [
                       Text(
                         '应收：${formatMoney(state.outstandingBeforeTransaction!, style: MoneyFormatStyle.plain)}',
@@ -132,7 +132,7 @@ class _AdvanceEditFormContentState
                   ),
                   const SizedBox(height: AppSpacing.space14),
                 ],
-                AppFormSection(
+                SfFormSection(
                   title: '到账信息',
                   children: [
                     MoneyPlainFormRow(
@@ -253,10 +253,10 @@ class _AdvanceEditFormContentState
           padding: const EdgeInsets.only(top: AppSpacing.space14),
           child: Column(
             children: [
-              AppPlainSwitchRow(
+              SfFormItem.toggle(
                 key: const ValueKey('advance-edit-self-borne-switch'),
                 label: '自承担',
-                description:
+                supportingText:
                     state.shortfallKind == AdvanceShortfallKind.selfBorne
                     ? '差额计入所选支出分类'
                     : '差额计入内置坏账损失分类',

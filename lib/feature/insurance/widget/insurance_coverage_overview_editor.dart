@@ -74,12 +74,14 @@ class _CoverageFieldEditorState extends State<_CoverageFieldEditor> {
               style: context.appTextStyles.subsectionTitleStrong,
             ),
             const SizedBox(height: AppSpacing.space16),
-            AppPlainTextAreaFormRow(
+            SfTextField(
+              minLines: 3,
+              maxLines: 5,
               key: ValueKey(inputKey),
               label: widget.field.label,
               controller: _controller,
               hintText: hintText,
-              layout: AppPlainFormRowLayout.vertical,
+              layout: SfFormLayout.vertical,
               autofocus: true,
             ),
             const SizedBox(height: AppSpacing.space24),

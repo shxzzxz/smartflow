@@ -16,7 +16,7 @@ void main() {
               MaterialApp(
                 home: Scaffold(
                   body: inForm
-                      ? AppPlainSwitchRow(
+                      ? SfFormItem.toggle(
                           label: '显示余额',
                           value: value,
                           onChanged: onChanged,

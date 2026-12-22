@@ -33,7 +33,7 @@ class AutomaticBackupSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppFormSection(
+        SfFormSection(
           title: '自动备份',
           padding: EdgeInsets.zero,
           spacing: 0,
@@ -197,13 +197,13 @@ class _AutomaticBackupRulesDialogState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppPlainIntegerFormRow(
+            SfTextField.integer(
               label: '间隔天数',
               controller: _days,
               hintText: '7',
               validator: BackupViewModel.automaticNumberError,
             ),
-            AppPlainIntegerFormRow(
+            SfTextField.integer(
               label: '保留份数',
               controller: _count,
               hintText: '10',

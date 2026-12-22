@@ -3,7 +3,6 @@ import 'package:smartflow/design_system/design_system.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import '../tag/tag_search_field.dart';
 
 enum TransactionReferenceOperation { merge, migrate }
 
@@ -105,7 +104,7 @@ class _TargetPickerSheetState extends State<_TargetPickerSheet> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space20),
-            child: TagSearchField(
+            child: SfSearchField(
               controller: _searchController,
               hintText: '搜索目标${widget.entityLabel}',
               onChanged: (value) => setState(() => _query = value),

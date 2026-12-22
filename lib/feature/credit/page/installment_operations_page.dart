@@ -87,7 +87,7 @@ class _InstallmentOperationsPage extends ConsumerWidget {
           const SizedBox(height: AppSpacing.space12),
         ],
         if (!interestAdjustments) ...[
-          AppFormSection(
+          SfFormSection(
             title: '重定价配置',
             children: [
               if (repricing?.configurations.isEmpty ?? true)
@@ -134,7 +134,7 @@ class _InstallmentOperationsPage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.space12),
-          AppFormSection(
+          SfFormSection(
             title: '重定价记录',
             children: [
               if (repricing?.records.isEmpty ?? true) const Text('暂无重定价记录'),
@@ -177,7 +177,7 @@ class _InstallmentOperationsPage extends ConsumerWidget {
           ),
         ],
         if (interestAdjustments)
-          AppFormSection(
+          SfFormSection(
             title: '利息调整记录',
             children: [
               if (interestAdjustment?.adjustments.isEmpty ?? true)
@@ -409,9 +409,11 @@ class _OperationDialogState extends State<_OperationDialog> {
         width: double.maxFinite,
         child: Form(
           key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: SfFormSection(
+            variant: SfFormSectionVariant.plain,
+            layout: SfFormLayout.vertical,
+            spacing: AppSpacing.space16,
+            enabled: !_submitting,
             children: [
               if (widget.kind != _OperationKind.adjustment) ...[
                 _selectField<String>(
@@ -447,18 +449,14 @@ class _OperationDialogState extends State<_OperationDialog> {
                   _dateField('重定价日', _reset, (date) => _reset = date),
                 _dateField('重定价生效日', _end, (date) => _end = date),
                 if (_directRate) ...[
-                  _field(
-                    '执行利率（%）',
-                    AppTextFormField(
-                      key: const ValueKey('repricing-rate'),
-                      controller: _rate,
-                      enabled: !_submitting,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (value) =>
-                          _validatePercent(value, label: '利率'),
+                  SfTextField(
+                    label: '执行利率（%）',
+                    key: const ValueKey('repricing-rate'),
+                    controller: _rate,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
+                    validator: (value) => _validatePercent(value, label: '利率'),
                   ),
                   _selectField<InterestRatePeriod>(
                     label: '利率单位',
@@ -494,19 +492,16 @@ class _OperationDialogState extends State<_OperationDialog> {
                     onChanged: (months) => _cycle = months,
                   ),
                 ],
-                _field(
-                  '加减基点（BP）',
-                  AppTextFormField(
-                    controller: _number,
-                    validator: (value) =>
-                        int.tryParse(value?.trim() ?? '') == null
-                        ? '请输入整数基点，可为负数'
-                        : null,
-                    hintText: '例如 -30',
-                    enabled: !_submitting,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      signed: true,
-                    ),
+                SfTextField(
+                  label: '加减基点（BP）',
+                  controller: _number,
+                  validator: (value) =>
+                      int.tryParse(value?.trim() ?? '') == null
+                      ? '请输入整数基点，可为负数'
+                      : null,
+                  hintText: '例如 -30',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    signed: true,
                   ),
                 ),
               ],
@@ -519,19 +514,15 @@ class _OperationDialogState extends State<_OperationDialog> {
               if (widget.kind == _OperationKind.adjustment) ...[
                 _dateField('开始日期', _start, (date) => _start = date),
                 _dateField('结束日期', _end, (date) => _end = date),
-                _field(
-                  '利息比例（%）',
-                  AppTextFormField(
-                    controller: _number,
-                    validator: _validatePercent,
-                    enabled: !_submitting,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
+                SfTextField(
+                  label: '利息比例（%）',
+                  controller: _number,
+                  validator: _validatePercent,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
                 ),
                 _supporting('0% 免息，100% 保持原利息，120% 增加 20%。'),
-                const SizedBox(height: AppSpacing.space8),
                 _supporting('不包含开始日，包含结束日。区间不能重叠；按月、按年计息时需覆盖完整计息单位。'),
               ],
               if (_error != null)
@@ -551,84 +542,44 @@ class _OperationDialogState extends State<_OperationDialog> {
     );
   }
 
-  Widget _field(String label, Widget child) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.space16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(label, style: context.appTextStyles.formLabel),
-        const SizedBox(height: AppSpacing.space8),
-        child,
-      ],
-    ),
-  );
-
   Widget _supporting(String text) =>
       Text(text, style: context.appTextStyles.formSupporting);
-
-  Widget _selectionValue(String value, IconData icon) => InputDecorator(
-    decoration: appFormInputDecoration(context).copyWith(enabled: !_submitting),
-    child: Row(
-      children: [
-        Expanded(child: Text(value, style: context.appTextStyles.formValue)),
-        const SizedBox(width: AppSpacing.space8),
-        Icon(
-          icon,
-          size: AppSpacing.space20,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-      ],
-    ),
-  );
 
   Widget _selectField<T>({
     required String label,
     required T value,
     required List<SfSelectOption<T>> options,
     required ValueChanged<T> onChanged,
-  }) => _field(
-    label,
-    ExcludeFocus(
-      excluding: _submitting,
-      child: IgnorePointer(
-        ignoring: _submitting,
-        child: SfSelectMenu<T>.custom(
-          tooltip: label,
-          value: value,
-          options: options,
-          onChanged: (value) => setState(() => onChanged(value)),
-          enabled: !_submitting,
-          triggerBuilder: (context, selected, open, onPressed) => InkWell(
-            onTap: onPressed,
-            child: _selectionValue(
-              selected?.label ?? '请选择',
-              RemixIcons.arrow_down_s_line,
-            ),
-          ),
-        ),
-      ),
-    ),
+  }) => SfSelectField<T>.menu(
+    label: label,
+    tooltip: label,
+    value: value,
+    options: options,
+    contentAlignment: TextAlign.start,
+    onChanged: (next) => setState(() => onChanged(next)),
   );
 
   Widget _dateField(
     String label,
     DateTime value,
     ValueChanged<DateTime> changed,
-  ) => _field(
-    label,
-    InkWell(
-      onTap: _submitting
-          ? null
-          : () async {
-              final date = await showAppDatePicker(
-                context: context,
-                initialDate: value,
-                title: label,
-              );
-              if (date != null && mounted) setState(() => changed(date));
-            },
-      child: _selectionValue(formatDateLabel(value), RemixIcons.calendar_line),
-    ),
+  ) => SfSelectField<DateTime>.picker(
+    label: label,
+    value: value,
+    valueText: formatDateLabel(value),
+    showIndicator: false,
+    trailing: const Icon(RemixIcons.calendar_line, size: AppSpacing.space20),
+    onPick: (select) async {
+      final date = await showAppDatePicker(
+        context: context,
+        initialDate: value,
+        title: label,
+      );
+      if (date != null && mounted) select(date);
+    },
+    onChanged: (date) {
+      if (date != null) setState(() => changed(date));
+    },
   );
 
   Future<void> _submit() async {

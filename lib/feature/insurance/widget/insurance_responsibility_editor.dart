@@ -93,20 +93,24 @@ class _ResponsibilityEditorDialogState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppPlainChoiceChipFormRow<ResponsibilityKind>(
+            SfFormItem(
               key: const ValueKey('responsibility-kind-choice'),
               label: '责任类型',
-              value: _kind,
-              options: [
-                for (final kind in ResponsibilityKind.values)
-                  SfChipOption(value: kind, label: kind.label),
-              ],
-              onChanged: (value) => setState(() {
-                _kind = value;
-                _error = null;
-              }),
+              minHeight: SfChipSize.small.minHeight(context, rows: 2),
+              child: SfChipGroup<ResponsibilityKind>.single(
+                selected: _kind,
+                style: const SfChipStyle(size: SfChipSize.small),
+                options: [
+                  for (final kind in ResponsibilityKind.values)
+                    SfChipOption(value: kind, label: kind.label),
+                ],
+                onChanged: (value) => setState(() {
+                  _kind = value;
+                  _error = null;
+                }),
+              ),
             ),
-            AppPlainTextFormRow(
+            SfTextField(
               key: const ValueKey('responsibility-name'),
               label: '责任名称',
               controller: _nameController,
@@ -126,12 +130,14 @@ class _ResponsibilityEditorDialogState
                 _error = null;
               }),
             ),
-            AppPlainTextAreaFormRow(
+            SfTextField(
+              minLines: 3,
+              maxLines: 5,
               key: const ValueKey('responsibility-description'),
               label: '责任说明',
               controller: _descriptionController,
               hintText: '简要说明这项责任的保障范围',
-              layout: AppPlainFormRowLayout.vertical,
+              layout: SfFormLayout.vertical,
             ),
             if (_error case final error?)
               Align(
@@ -242,7 +248,7 @@ class _InsurancePointEditorDialogState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppPlainTextFormRow(
+            SfTextField(
               key: const ValueKey('responsibility-point-name'),
               label: '要点名称',
               controller: _labelController,
@@ -263,7 +269,7 @@ class _InsurancePointEditorDialogState
                   _error = null;
                 }),
               ),
-            AppPlainTextFormRow(
+            SfTextField(
               key: const ValueKey('responsibility-point-value'),
               label: '要点内容',
               controller: _valueController,

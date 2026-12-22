@@ -45,7 +45,7 @@ void main() {
     await tester.enterText(
       find.descendant(
         of: find.byKey(const ValueKey('transaction-note-input')),
-        matching: find.byType(TextFormField),
+        matching: find.byType(TextField),
       ),
       '午餐',
     );

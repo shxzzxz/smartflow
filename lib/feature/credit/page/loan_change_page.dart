@@ -39,7 +39,7 @@ class LoanChangePage extends ConsumerWidget {
                         _configure(context, notifier, state.configuration),
                   ),
                   const SizedBox(height: AppSpacing.space16),
-                  AppFormSection(
+                  SfFormSection(
                     title: '试算操作',
                     children: [
                       if (state.operations.isEmpty)

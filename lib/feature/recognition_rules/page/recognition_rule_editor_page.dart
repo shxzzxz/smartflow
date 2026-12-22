@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:remixicon/remixicon.dart';
 
 import '../../../application/intake/intake_rules_api.dart';
 import '../../../application/ledger/ledger_query_api.dart' show AccountType;
-import '../../../design_system/theme/app_text_styles.dart';
-import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/account/account_picker_sheet.dart';
@@ -101,12 +98,12 @@ class _RecognitionRuleEditorPageState
                             ),
                             const SizedBox(height: AppSpacing.space12),
                           ],
-                          AppFormSection(
+                          SfFormSection(
                             title: rule.kind == RecognitionRuleKind.account
                                 ? '账户规则'
                                 : '分类规则',
                             children: [
-                              AppPlainTextAreaFormRow(
+                              SfTextField(
                                 label: '关键词',
                                 controller: _keywords,
                                 enabled: enabled,
@@ -120,7 +117,7 @@ class _RecognitionRuleEditorPageState
                                     rule.keywords.isEmpty ? '请输入至少一个关键词' : null,
                                 onChanged: vm.setKeywords,
                               ),
-                              AppPlainSelectFormRow<String>(
+                              SfSelectField<String>.picker(
                                 label: rule.kind == RecognitionRuleKind.account
                                     ? '目标账户'
                                     : '目标分类',
@@ -141,7 +138,7 @@ class _RecognitionRuleEditorPageState
                                 onChanged: (id) {
                                   if (id != null) vm.setTarget(id);
                                 },
-                                onTap: (onSelected) async {
+                                onPick: (onSelected) async {
                                   final id = await _pickTarget(state);
                                   if (mounted && id != null) onSelected(id);
                                 },
@@ -157,7 +154,7 @@ class _RecognitionRuleEditorPageState
                                       : RecognitionRuleSource.values[value - 1],
                                 ),
                               ),
-                              AppPlainSwitchRow(
+                              SfFormItem.toggle(
                                 label: '启用规则',
                                 value: rule.enabled,
                                 enabled: enabled,
@@ -257,38 +254,17 @@ class _SourceSelectRow extends StatelessWidget {
   final ValueChanged<int> onChanged;
   final bool enabled;
   @override
-  Widget build(BuildContext context) => AppPlainFormRow(
+  Widget build(BuildContext context) => SfSelectField<int>.menu(
     label: '适用来源',
+    tooltip: '适用来源',
+    contentAlignment: TextAlign.start,
     enabled: enabled,
-    child: SfSelectMenu<int>.custom(
-      value: value,
-      options: const [
-        SfSelectOption(value: 0, label: '全部来源'),
-        SfSelectOption(value: 1, label: '微信'),
-        SfSelectOption(value: 2, label: '支付宝'),
-      ],
-      onChanged: onChanged,
-      tooltip: '适用来源',
-      enabled: enabled,
-      triggerBuilder: (context, option, open, onPressed) => InkWell(
-        onTap: onPressed,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: AppComponentTokens.controlMinHeight,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  option?.label ?? '请选择',
-                  style: context.appTextStyles.formValue,
-                ),
-              ),
-              const Icon(RemixIcons.arrow_right_s_line),
-            ],
-          ),
-        ),
-      ),
-    ),
+    value: value,
+    onChanged: onChanged,
+    options: const [
+      SfSelectOption(value: 0, label: '全部来源'),
+      SfSelectOption(value: 1, label: '微信'),
+      SfSelectOption(value: 2, label: '支付宝'),
+    ],
   );
 }

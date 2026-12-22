@@ -145,7 +145,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(AppFormSection), findsWidgets);
+      expect(find.byType(SfFormSection), findsWidgets);
       expect(find.text('分期配置'), findsOneWidget);
       expect(find.text('借款时间'), findsOneWidget);
       expect(find.text('放款信息'), findsNothing);
@@ -153,7 +153,7 @@ void main() {
       expect(find.text('计算约定'), findsNothing);
       expect(find.byType(InstallmentStageCard), findsNothing);
 
-      expect(tester.getTopLeft(find.byType(AppFormSection).first).dx, 16);
+      expect(tester.getTopLeft(find.byType(SfFormSection).first).dx, 16);
 
       final provider = installmentFormViewModelProvider(
         const InstallmentFormArgs(liabilityAccountId: 'loan'),
@@ -170,14 +170,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '12000');
       final note = find.descendant(
-        of: find.widgetWithText(AppPlainTextFormRow, '备注'),
+        of: find.widgetWithText(SfTextField, '备注'),
         matching: find.byType(TextField),
       );
       await tester.enterText(note, '保留备注');
       await tester.enterText(find.byType(TextField).last, '家庭贷款');
       final configurationCard = find.ancestor(
         of: find.text('分期配置'),
-        matching: find.byType(AppFormSection),
+        matching: find.byType(SfFormSection),
       );
       expect(
         find.descendant(of: configurationCard, matching: find.text('分期名称')),
