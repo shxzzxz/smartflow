@@ -7,8 +7,18 @@ import 'package:smartflow/showcase/example/business/object_picker/category_picke
 import 'package:smartflow/showcase/example/business/object_picker/icon_catalog_picker_preview.dart';
 import 'package:smartflow/showcase/example/business/object_picker/icon_choice_grid_preview.dart';
 import 'transaction_pickers_preview.dart';
+import 'package:smartflow/showcase/example/input/picker/region_picker/region_picker_preview.dart';
 
 final objectPickersExamples = <ShowcaseExample>[
+  ShowcaseExample(
+    id: 'regionPicker',
+    category: '业务对象选择',
+    title: '地区选择',
+    componentNames: 'SfRegionPicker / SfCascader',
+    keywords: ['地区', '省市区', '参保地区', '级联'],
+    description: '按地区层级选择省市或省市区。',
+    previewBuilder: (_) => const RegionPickerPreview(),
+  ),
   ShowcaseExample(
     id: 'bookPicker',
     category: '业务对象选择',
@@ -32,7 +42,7 @@ final objectPickersExamples = <ShowcaseExample>[
     id: 'categoryTreeSelect',
     category: '业务对象选择',
     title: '分类树选择',
-    componentNames: 'AppTreeSelect<Account> / BusinessIcon',
+    componentNames: 'SfTreeSelect<Account> / BusinessIcon',
     keywords: ['分类', '树形', '业务适配', '图标'],
     description: '使用通用树节点与内容槽定制分类选择。',
     previewBuilder: (_) => const CategoryTreeSelectPreview(),

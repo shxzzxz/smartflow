@@ -3,17 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/design_system.dart';
 
-const _nodes = <TreeNode<String>>[
-  TreeNode(
+const _nodes = <SfTreeNode<String>>[
+  SfTreeNode(
     key: 'root',
     label: 'Root',
     data: 'root-data',
     children: [
-      TreeNode(
+      SfTreeNode(
         key: 'branch',
         label: 'Branch',
         data: 'branch-data',
-        children: [TreeNode(key: 'leaf', label: 'Leaf', data: 'leaf-data')],
+        children: [SfTreeNode(key: 'leaf', label: 'Leaf', data: 'leaf-data')],
       ),
     ],
   ),
@@ -27,13 +27,48 @@ Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
 );
 
 void main() {
+  testWidgets('multiple selection defaults to independent node selection', (
+    tester,
+  ) async {
+    Set<Object>? selected;
+    await _pump(
+      tester,
+      SfTreeSelect<String>.multiple(
+        nodes: _nodes,
+        selectedKeys: const {},
+        onChanged: (keys) => selected = keys,
+      ),
+    );
+
+    await tester.tap(find.text('Root'));
+    expect(selected, {'root'});
+  });
+
+  testWidgets('multiple selection can explicitly link parent and descendants', (
+    tester,
+  ) async {
+    Set<Object>? selected;
+    await _pump(
+      tester,
+      SfTreeSelect<String>.multiple(
+        nodes: _nodes,
+        selectedKeys: const {},
+        selectionBehavior: SfTreeSelectSelectionBehavior.linked,
+        onChanged: (keys) => selected = keys,
+      ),
+    );
+
+    await tester.tap(find.text('Root'));
+    expect(selected, {'root', 'branch', 'leaf'});
+  });
+
   testWidgets('expands independently and returns a selectable parent payload', (
     tester,
   ) async {
-    TreeNode<String>? selected;
+    SfTreeNode<String>? selected;
     await _pump(
       tester,
-      AppTreeSelect<String>(
+      SfTreeSelect<String>.single(
         nodes: _nodes,
         onSelected: (node) => selected = node,
       ),
@@ -54,7 +89,7 @@ void main() {
     final selected = <String>[];
     await _pump(
       tester,
-      AppTreeSelect<String>(
+      SfTreeSelect<String>.single(
         nodes: _nodes,
         isEnabled: (node) => node.key != 'root',
         isSelectable: (node) => node.children.isEmpty,
@@ -85,8 +120,8 @@ void main() {
       StatefulBuilder(
         builder: (context, setState) {
           update = setState;
-          return AppTreeSelect<({int id, String description})>(
-            nodes: const [TreeNode(key: 42, label: 'Record', data: payload)],
+          return SfTreeSelect<({int id, String description})>.single(
+            nodes: const [SfTreeNode(key: 42, label: 'Record', data: payload)],
             selectedKey: selectedKey,
             onSelected: (node) => result = node.data,
             trailingBuilder: (_, node) => Text('${node.data.id}'),
@@ -114,14 +149,14 @@ void main() {
       StatefulBuilder(
         builder: (context, setState) {
           update = setState;
-          return AppTreeSelect<String>(
+          return SfTreeSelect<String>.single(
             nodes: [
-              TreeNode(
+              SfTreeNode(
                 key: 'root',
                 label: 'Root $revision',
                 data: 'root-$revision',
                 children: [
-                  TreeNode(
+                  SfTreeNode(
                     key: 'leaf',
                     label: 'Leaf $revision',
                     data: 'leaf-$revision',
@@ -163,9 +198,9 @@ void main() {
       StatefulBuilder(
         builder: (context, setState) {
           update = setState;
-          return AppTreeSelect<String>(
+          return SfTreeSelect<String>.single(
             nodes: [
-              TreeNode(
+              SfTreeNode(
                 key: 'root',
                 label: 'Root',
                 data: 'root',
@@ -202,7 +237,7 @@ void main() {
           child: child!,
         ),
         home: Scaffold(
-          body: AppTreeSelect<String>(
+          body: SfTreeSelect<String>.single(
             nodes: _nodes,
             initialExpandedKeys: const {'root', 'branch'},
             onSelected: (_) {},
@@ -214,7 +249,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await _pump(
       tester,
-      AppTreeSelect<String>(
+      SfTreeSelect<String>.single(
         nodes: const [],
         emptyMessage: 'No items',
         onSelected: (_) {},

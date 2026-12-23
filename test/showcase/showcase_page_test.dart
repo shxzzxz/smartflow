@@ -369,10 +369,10 @@ void main() {
   testWidgets('opens the cascade multi-select example', (tester) async {
     await pumpShowcase(tester);
 
-    await searchAndOpen(tester, 'AppCascadeMultiSelect');
-    expect(find.text('级联多选'), findsOneWidget);
+    await searchAndOpen(tester, 'SfCascader');
+    expect(find.text('级联选择'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(OutlinedButton, '打开'));
+    await tester.tap(find.widgetWithText(OutlinedButton, '多选'));
     await tester.pumpAndSettle();
 
     expect(find.text('选择项目'), findsOneWidget);
@@ -393,7 +393,7 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await searchAndOpen(tester, 'AppDatePicker');
+    await searchAndOpen(tester, 'SfDatePicker');
     expect(find.text('日期选择器'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, '选择日期'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, '选择时间'), findsNothing);
@@ -402,7 +402,7 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, '选择日期'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppDatePickerDialog), findsOneWidget);
+    expect(find.byType(SfDialog), findsOneWidget);
   });
 
   testWidgets('selects a sample account through the account picker sheet', (

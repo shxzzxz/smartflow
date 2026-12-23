@@ -53,7 +53,7 @@ void main() {
     await tester.tap(find.text('餐饮'));
     await tester.pump();
     expect(find.text('午餐'), findsOneWidget);
-    expect(find.byType(VerticalDivider), findsNWidgets(2));
+    expect(find.byType(VerticalDivider), findsOneWidget);
     expect(find.byType(BusinessIcon), findsNothing);
 
     await tester.tap(find.byType(SfCheckbox).first);

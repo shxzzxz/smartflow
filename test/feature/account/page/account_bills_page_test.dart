@@ -49,7 +49,10 @@ void main() {
     await tester.tap(find.byTooltip('创建账单'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppMonthPickerDialog), findsOneWidget);
+    expect(
+      tester.widget<SfDatePicker>(find.byType(SfDatePicker)).granularity,
+      SfDatePickerGranularity.month,
+    );
   });
 }
 

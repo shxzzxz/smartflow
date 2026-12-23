@@ -609,7 +609,7 @@ void main() {
   });
 
   testWidgets(
-    'preserves preview theme and text scaling in a root-navigator date dialog and restores the app environment',
+    'preserves preview theme and text scaling in a nested date dialog and restores the app environment',
     (tester) async {
       const appearance = AppAppearanceSettings(
         incomeColor: 0xFF9254DE,
@@ -652,7 +652,7 @@ void main() {
       expect(MediaQuery.textScalerOf(detailContext).scale(20), 30);
       await tester.tap(find.text('选择日期'));
       await tester.pumpAndSettle();
-      final dialogContext = tester.element(find.byType(AppDatePickerDialog));
+      final dialogContext = tester.element(find.byType(SfDialog));
       expect(Theme.of(dialogContext).brightness, Brightness.dark);
       expect(MediaQuery.textScalerOf(dialogContext).scale(20), 30);
       expect(MediaQuery.disableAnimationsOf(dialogContext), isTrue);

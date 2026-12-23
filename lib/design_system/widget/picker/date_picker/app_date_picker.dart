@@ -1,27 +1,24 @@
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/design_system/widget/overlay/dialog/sf_dialog.dart';
-import 'package:smartflow/design_system/widget/picker/picker_dialog_style.dart';
-import 'package:smartflow/design_system/widget/picker/date_picker_panel/app_date_picker_panel.dart';
+import '../../overlay/dialog/sf_dialog.dart';
+import '../picker_dialog_style.dart';
+import '../sf_date_picker.dart';
 
-/// 仅选日期，点选即回传。返回的 [DateTime] 时分秒为 0。
 Future<DateTime?> showAppDatePicker({
   required BuildContext context,
   required DateTime initialDate,
   int firstYear = 2000,
   int lastYear = 2100,
   String title = '选择日期',
-}) {
-  return showSfDialog<DateTime>(
-    context: context,
-    builder: (context) => AppDatePickerDialog(
-      initialDate: initialDate,
-      firstYear: firstYear,
-      lastYear: lastYear,
-      title: title,
-    ),
-  );
-}
+  bool useRootNavigator = true,
+}) => showSfDatePicker(
+  context: context,
+  initialDate: initialDate,
+  firstYear: firstYear,
+  lastYear: lastYear,
+  title: title,
+  useRootNavigator: useRootNavigator,
+);
 
 class AppDatePickerDialog extends StatelessWidget {
   const AppDatePickerDialog({
@@ -38,17 +35,15 @@ class AppDatePickerDialog extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    return SfDialog(
-      style: pickerDialogStyle,
-      title: title,
-      child: AppDatePickerPanel(
-        granularity: AppDatePickerGranularity.date,
-        initialValue: initialDate,
-        firstDate: DateTime(firstYear),
-        lastDate: DateTime(lastYear, 12, 31),
-        onSelected: (date) => Navigator.of(context).pop(date),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SfDialog(
+    style: pickerDialogStyle,
+    title: title,
+    child: SfDatePicker.single(
+      granularity: SfDatePickerGranularity.date,
+      initialValue: initialDate,
+      firstDate: DateTime(firstYear),
+      lastDate: DateTime(lastYear, 12, 31),
+      onSelected: (date) => Navigator.of(context).pop(date),
+    ),
+  );
 }

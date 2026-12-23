@@ -98,7 +98,7 @@ class _AccountReconciliationPageState
 
   Future<void> _pickRange(AccountReconciliationLoaded state) async {
     final now = ref.read(currentDateTimeProvider);
-    final range = await showAppDateRangePicker(
+    final range = await showSfDateRangePicker(
       context: context,
       initialRange: DateTimeRange(start: state.from, end: state.untilInclusive),
       firstDate: DateTime(2000),

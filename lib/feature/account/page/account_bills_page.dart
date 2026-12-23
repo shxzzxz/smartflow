@@ -58,9 +58,10 @@ class AccountBillsPage extends ConsumerWidget {
   }
 
   Future<void> _generateBill(BuildContext context, WidgetRef ref) async {
-    final selected = await showAppMonthPicker(
+    final selected = await showSfDatePicker(
       context: context,
-      initialMonth: DateTime.now(),
+      initialDate: DateTime.now(),
+      granularity: SfDatePickerGranularity.month,
       title: '选择账单月份',
     );
     if (selected == null) return;

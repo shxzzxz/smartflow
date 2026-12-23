@@ -268,7 +268,7 @@ class _ReceivablePayableFormContentState
     DateTime occurredAt,
     ValueChanged<DateTime?> onSelected,
   ) async {
-    final picked = await showAppDateTimePicker(
+    final picked = await showSfDateTimePicker(
       context: context,
       initialDateTime: occurredAt,
       title: '选择交易日期',

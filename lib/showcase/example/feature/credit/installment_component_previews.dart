@@ -214,7 +214,7 @@ class _InstallmentScheduleEditorPreviewState
             InstallmentAmountField.fee => row.copyWith(fee: value),
           }),
           onEditDate: (row) async {
-            final date = await showAppDatePicker(
+            final date = await showSfDatePicker(
               context: context,
               initialDate: row.date,
             );

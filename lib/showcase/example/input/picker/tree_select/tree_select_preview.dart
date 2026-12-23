@@ -21,7 +21,7 @@ class _TreeSelectPreviewState extends State<TreeSelectPreview> {
     children: [
       SizedBox(
         height: AppSpacing.space48 * 6,
-        child: AppTreeSelect<String>(
+        child: SfTreeSelect<String>.single(
           nodes: sampleTreeNodes,
           selectedKey: _selectedKey,
           initialExpandedKeys: const {'documents'},

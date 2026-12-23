@@ -85,9 +85,9 @@ class _StatisticsPeriodSheetState extends State<_StatisticsPeriodSheet> {
   @override
   Widget build(BuildContext context) {
     final panelGranularity = switch (_granularity) {
-      StatisticsPeriodGranularity.year => AppDatePickerGranularity.year,
-      StatisticsPeriodGranularity.month => AppDatePickerGranularity.month,
-      StatisticsPeriodGranularity.date => AppDatePickerGranularity.date,
+      StatisticsPeriodGranularity.year => SfDatePickerGranularity.year,
+      StatisticsPeriodGranularity.month => SfDatePickerGranularity.month,
+      StatisticsPeriodGranularity.date => SfDatePickerGranularity.date,
     };
     return SafeArea(
       child: Padding(
@@ -134,12 +134,12 @@ class _StatisticsPeriodSheetState extends State<_StatisticsPeriodSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.space12),
-            AppDatePickerPanel(
+            SfDatePicker(
               key: ValueKey((_granularity, _mode)),
               granularity: panelGranularity,
               mode: _mode == StatisticsPeriodMode.single
-                  ? AppDatePickerMode.single
-                  : AppDatePickerMode.range,
+                  ? SfDatePickerMode.single
+                  : SfDatePickerMode.range,
               initialValue: _rangeStart,
               initialRange: DateTimeRange(start: _rangeStart, end: _rangeEnd),
               firstDate: DateTime(2000),

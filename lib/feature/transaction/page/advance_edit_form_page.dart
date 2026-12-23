@@ -308,7 +308,7 @@ class _AdvanceEditFormContentState
     ValueChanged<DateTime?> onSelected,
     bool isClose,
   ) async {
-    final picked = await showAppDateTimePicker(
+    final picked = await showSfDateTimePicker(
       context: context,
       initialDateTime: occurredAt,
       title: isClose ? '选择结清时间' : '选择到账时间',

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/design_system/widget/overlay/dialog/sf_dialog.dart';
-import 'package:smartflow/design_system/widget/picker/date_picker_panel/app_date_picker_panel.dart';
-import 'package:smartflow/design_system/widget/picker/picker_dialog_style.dart';
+import '../../overlay/dialog/sf_dialog.dart';
+import '../picker_dialog_style.dart';
+import '../sf_date_picker.dart';
 
 Future<int?> showAppYearPicker({
   required BuildContext context,
@@ -10,16 +10,18 @@ Future<int?> showAppYearPicker({
   int firstYear = 2000,
   int lastYear = 2100,
   String title = '选择年份',
-}) {
-  return showSfDialog<int>(
+  bool useRootNavigator = true,
+}) async {
+  final date = await showSfDatePicker(
     context: context,
-    builder: (context) => AppYearPickerDialog(
-      initialYear: initialYear,
-      firstYear: firstYear,
-      lastYear: lastYear,
-      title: title,
-    ),
+    initialDate: DateTime(initialYear),
+    granularity: SfDatePickerGranularity.year,
+    firstYear: firstYear,
+    lastYear: lastYear,
+    title: title,
+    useRootNavigator: useRootNavigator,
   );
+  return date?.year;
 }
 
 class AppYearPickerDialog extends StatelessWidget {
@@ -37,17 +39,15 @@ class AppYearPickerDialog extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    return SfDialog(
-      style: pickerDialogStyle,
-      title: title,
-      child: AppDatePickerPanel(
-        granularity: AppDatePickerGranularity.year,
-        initialValue: DateTime(initialYear),
-        firstDate: DateTime(firstYear),
-        lastDate: DateTime(lastYear, 12, 31),
-        onSelected: (year) => Navigator.of(context).pop(year.year),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SfDialog(
+    style: pickerDialogStyle,
+    title: title,
+    child: SfDatePicker.single(
+      granularity: SfDatePickerGranularity.year,
+      initialValue: DateTime(initialYear),
+      firstDate: DateTime(firstYear),
+      lastDate: DateTime(lastYear, 12, 31),
+      onSelected: (year) => Navigator.of(context).pop(year.year),
+    ),
+  );
 }

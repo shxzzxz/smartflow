@@ -466,7 +466,7 @@ class _InvestmentFormContentState
                                         contentAlignment: TextAlign.start,
                                         onTap: () async {
                                           final date =
-                                              await showAppDateTimePicker(
+                                              await showSfDateTimePicker(
                                                 context: context,
                                                 initialDateTime: _date,
                                               );

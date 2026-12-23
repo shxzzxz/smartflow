@@ -410,7 +410,7 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
     DateTime occurredAt,
     ValueChanged<DateTime?> onSelected,
   ) async {
-    final picked = await showAppDateTimePicker(
+    final picked = await showSfDateTimePicker(
       context: context,
       initialDateTime: occurredAt,
       title: widget.state.amortizationTermination ? '选择终止时间' : '选择退款时间',

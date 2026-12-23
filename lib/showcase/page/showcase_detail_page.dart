@@ -61,7 +61,8 @@ class _ShowcaseDetailPageState extends State<ShowcaseDetailPage> {
                     children: [
                       if (example.playgroundBuilder case final builder?)
                         builder(context),
-                      if (!example.previewHasHeadings)
+                      if (!example.previewHasHeadings &&
+                          example.description.isNotEmpty)
                         AppSectionHeader(
                           title: example.playgroundBuilder == null
                               ? '预览'

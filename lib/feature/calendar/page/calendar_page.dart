@@ -106,9 +106,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }
 
   Future<void> _pickMonth() async {
-    final selected = await showAppMonthPicker(
+    final selected = await showSfDatePicker(
       context: context,
-      initialMonth: ref.read(calendarViewModelProvider).visibleMonth,
+      initialDate: ref.read(calendarViewModelProvider).visibleMonth,
+      granularity: SfDatePickerGranularity.month,
     );
     if (!mounted || selected == null) {
       return;

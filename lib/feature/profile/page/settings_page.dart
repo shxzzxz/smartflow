@@ -147,9 +147,9 @@ class SettingsPage extends ConsumerWidget {
                           style: textStyles.listSupporting,
                         ),
                         onTap: () async {
-                          final time = await showAppTimePicker(
+                          final time = await showSfTimePicker(
                             context: context,
-                            initialTime: TimeOfDay(
+                            initialTime: SfTimeValue(
                               hour: settings.repaymentReminderTime.hour,
                               minute: settings.repaymentReminderTime.minute,
                             ),

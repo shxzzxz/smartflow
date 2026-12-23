@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
-import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/presentation/china_region_data.dart';
+import 'package:smartflow/feature/shared/widget/region/sf_region_picker.dart';
 
 const _regions = [
-  AppRegionNode(
+  SfRegionNode(
     code: 'p1',
     name: '省甲',
     children: [
-      AppRegionNode(
+      SfRegionNode(
         code: 'c1',
         name: '市甲',
-        children: [AppRegionNode(code: 'd1', name: '区甲')],
+        children: [SfRegionNode(code: 'd1', name: '区甲')],
       ),
     ],
   ),
-  AppRegionNode(
+  SfRegionNode(
     code: 'p2',
     name: '省乙',
     children: [
-      AppRegionNode(
+      SfRegionNode(
         code: 'c2',
         name: '市乙',
-        children: [AppRegionNode(code: 'd2', name: '区乙')],
+        children: [SfRegionNode(code: 'd2', name: '区乙')],
       ),
     ],
   ),
@@ -34,19 +34,22 @@ void main() {
     tester,
   ) async {
     final regions = (await tester.runAsync(() => loadChinaRegions()))!;
-    AppRegionSelection? result;
+    SfRegionSelection? result;
     await _pump(
       tester,
       regions: regions,
-      level: AppRegionLevel.city,
+      level: SfRegionLevel.city,
       onSelected: (value) => result = value,
     );
 
-    await tester.tap(find.byKey(const ValueKey('region-option-110000')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-0-110000')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('region-option-110100')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('sf-cascader-option-1-110100')),
+      findsOneWidget,
+    );
     expect(find.text('东城区'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('region-option-110100')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-1-110100')));
     await tester.pumpAndSettle();
 
     expect(result!.codes, ['110000', '110100']);
@@ -57,19 +60,19 @@ void main() {
     tester,
   ) async {
     final regions = (await tester.runAsync(() => loadChinaRegions()))!;
-    AppRegionSelection? result;
+    SfRegionSelection? result;
     await _pump(
       tester,
       regions: regions,
       onSelected: (value) => result = value,
     );
 
-    await tester.tap(find.byKey(const ValueKey('region-option-110000')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-0-110000')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('region-option-110100')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-1-110100')));
     await tester.pumpAndSettle();
     expect(result, isNull);
-    await tester.tap(find.byKey(const ValueKey('region-option-110101')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-2-110101')));
     await tester.pumpAndSettle();
 
     expect(result!.codes, ['110000', '110100', '110101']);
@@ -79,17 +82,17 @@ void main() {
   testWidgets('city selection requires province and city and hides districts', (
     tester,
   ) async {
-    AppRegionSelection? result;
+    SfRegionSelection? result;
     await _pump(
       tester,
-      level: AppRegionLevel.city,
+      level: SfRegionLevel.city,
       onSelected: (value) => result = value,
     );
-    await tester.tap(find.byKey(const ValueKey('region-option-p1')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-0-p1')));
     await tester.pumpAndSettle();
     expect(result, isNull);
     expect(find.text('区甲'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('region-option-c1')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-1-c1')));
     await tester.pumpAndSettle();
     expect(result!.codes, ['p1', 'c1']);
     expect(result!.label, '省甲 / 市甲');
@@ -98,14 +101,14 @@ void main() {
   testWidgets('district selection only completes at the third level', (
     tester,
   ) async {
-    AppRegionSelection? result;
+    SfRegionSelection? result;
     await _pump(tester, onSelected: (value) => result = value);
-    await tester.tap(find.byKey(const ValueKey('region-option-p1')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-0-p1')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('region-option-c1')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-1-c1')));
     await tester.pumpAndSettle();
     expect(result, isNull);
-    await tester.tap(find.byKey(const ValueKey('region-option-d1')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-2-d1')));
     await tester.pumpAndSettle();
     expect(result!.codes, ['p1', 'c1', 'd1']);
   });
@@ -113,22 +116,25 @@ void main() {
   testWidgets('changing a parent discards the previous lower-level selection', (
     tester,
   ) async {
-    AppRegionSelection? result;
+    SfRegionSelection? result;
     await _pump(
       tester,
       selectedCodes: ['p1', 'c1', 'd1'],
       onSelected: (value) => result = value,
     );
-    expect(find.byKey(const ValueKey('region-option-d1')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('region-level-0')));
+    expect(
+      find.byKey(const ValueKey('sf-cascader-option-2-d1')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-path-0')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('region-option-p2')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-0-p2')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('region-option-c1')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('region-option-c2')));
+    expect(find.byKey(const ValueKey('sf-cascader-option-1-c1')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-1-c2')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('region-option-d1')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('region-option-d2')));
+    expect(find.byKey(const ValueKey('sf-cascader-option-2-d1')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-2-d2')));
     await tester.pumpAndSettle();
     expect(result!.codes, ['p2', 'c2', 'd2']);
   });
@@ -136,7 +142,7 @@ void main() {
   testWidgets('empty data can be dismissed without selecting a parent', (
     tester,
   ) async {
-    AppRegionSelection? result;
+    SfRegionSelection? result;
     await _pump(
       tester,
       regions: const [],
@@ -146,7 +152,7 @@ void main() {
     await tester.tap(find.byTooltip('关闭地区选择'));
     await tester.pumpAndSettle();
     expect(result, isNull);
-    expect(find.byType(AppRegionPickerSheet), findsNothing);
+    expect(find.byType(SfRegionPicker), findsNothing);
   });
 
   testWidgets('fits a narrow screen with enlarged text', (tester) async {
@@ -161,7 +167,7 @@ void main() {
       onSelected: (_) {},
     );
     expect(tester.takeException(), isNull);
-    await tester.tap(find.byKey(const ValueKey('region-level-0')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-path-0')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
@@ -169,9 +175,9 @@ void main() {
 
 Future<void> _pump(
   WidgetTester tester, {
-  required ValueChanged<AppRegionSelection?> onSelected,
-  AppRegionLevel level = AppRegionLevel.district,
-  List<AppRegionNode> regions = _regions,
+  required ValueChanged<SfRegionSelection?> onSelected,
+  SfRegionLevel level = SfRegionLevel.district,
+  List<SfRegionNode> regions = _regions,
   List<String> selectedCodes = const [],
   double textScale = 1,
 }) async {
@@ -188,7 +194,7 @@ Future<void> _pump(
         body: Builder(
           builder: (context) => TextButton(
             onPressed: () async => onSelected(
-              await showAppRegionPickerSheet(
+              await showSfRegionPicker(
                 context: context,
                 regions: regions,
                 level: level,

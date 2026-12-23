@@ -150,7 +150,7 @@ class _TimeRangeRow extends ConsumerWidget {
             start: DateTime(today.year, today.month, 1),
             end: today,
           );
-    final range = await showAppDateRangePicker(
+    final range = await showSfDateRangePicker(
       context: context,
       initialRange: initialRange,
       firstDate: DateTime(2000),

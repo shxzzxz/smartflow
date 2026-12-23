@@ -215,6 +215,20 @@ void main() {
       ),
       findsNWidgets(2),
     );
+
+    await tester.tap(find.text('请选择').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(SfChoiceGrid<int>), findsOneWidget);
+    await tester.tap(find.text('28 日'));
+    await tester.pumpAndSettle();
+    expect(find.text('每月 28 日'), findsOneWidget);
+
+    await tester.tap(find.text('请选择'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(find.text('每月 28 日'), findsOneWidget);
+    expect(find.text('请选择'), findsOneWidget);
   });
 
   testWidgets('keeps the selected currency when choosing a credit profile', (

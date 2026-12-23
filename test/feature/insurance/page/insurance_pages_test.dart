@@ -11,6 +11,7 @@ import 'package:smartflow/core/money/money.dart';
 import 'package:smartflow/feature/shared/theme/smart_flow_theme.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
+import 'package:smartflow/feature/shared/widget/region/sf_region_picker.dart';
 import 'package:smartflow/domain/insurance/entity/commercial_insurance.dart';
 import 'package:smartflow/domain/insurance/entity/insured_person.dart';
 import 'package:smartflow/domain/insurance/entity/social_insurance.dart';
@@ -643,19 +644,19 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('social-region-select')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('region-option-330000')),
+      find.byKey(const ValueKey('sf-cascader-option-0-330000')),
       300,
       scrollable: find
           .descendant(
-            of: find.byType(AppRegionPickerSheet),
+            of: find.byType(SfRegionPicker),
             matching: find.byType(Scrollable),
           )
           .last,
     );
-    await tester.tap(find.byKey(const ValueKey('region-option-330000')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-0-330000')));
     await tester.pumpAndSettle();
     expect(find.text('选择参保地区'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('region-option-330100')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-1-330100')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('保存记录'));
     await tester.tap(find.text('保存记录'));
@@ -709,9 +710,13 @@ void main() {
       await tester.runAsync(() => loadChinaRegions());
       await tester.tap(find.byKey(const ValueKey('social-region-select')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('region-option-110000')));
+      await tester.tap(
+        find.byKey(const ValueKey('sf-cascader-option-0-110000')),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('region-option-110100')));
+      await tester.tap(
+        find.byKey(const ValueKey('sf-cascader-option-1-110100')),
+      );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('保存修改'));
       await tester.tap(find.text('保存修改'));
@@ -753,9 +758,9 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('social-region-select')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('region-option-110000')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-0-110000')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('region-option-110100')));
+    await tester.tap(find.byKey(const ValueKey('sf-cascader-option-1-110100')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('保存修改'));
     await tester.pumpAndSettle();
@@ -784,9 +789,12 @@ void main() {
       await tester.runAsync(() => loadChinaRegions());
       await tester.tap(find.byKey(const ValueKey('social-region-select')));
       await tester.pumpAndSettle();
-      final city = find.byKey(const ValueKey('region-option-110100'));
+      final city = find.byKey(const ValueKey('sf-cascader-option-1-110100'));
       expect(city, findsOneWidget);
-      expect(tester.widget<ListTile>(city).selected, isTrue);
+      expect(
+        find.descendant(of: city, matching: find.byIcon(Icons.check_rounded)),
+        findsOneWidget,
+      );
       expect(find.text('东城区'), findsNothing);
       await tester.tap(find.byTooltip('关闭地区选择'));
       await tester.pumpAndSettle();

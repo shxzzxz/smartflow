@@ -1,28 +1,26 @@
 import 'package:flutter/material.dart';
 
-import 'package:smartflow/design_system/widget/overlay/dialog/sf_dialog.dart';
-import 'package:smartflow/design_system/theme/app_text_styles.dart';
-import 'package:smartflow/design_system/token/radius.dart';
-import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/picker/picker_dialog_style.dart';
+import '../../overlay/dialog/sf_dialog.dart';
+import '../picker_dialog_style.dart';
+import '../sf_picker.dart';
 
 Future<int?> showAppDayOfMonthPicker({
   required BuildContext context,
   required int? selectedDay,
   String title = '选择日期',
   int maxDay = 31,
+  bool useRootNavigator = true,
 }) async {
-  final picked = await showSfDialog<int>(
+  final picked = await showSfNumberPicker(
     context: context,
-    builder: (context) => AppDayOfMonthPickerDialog(
-      selectedDay: selectedDay,
-      title: title,
-      maxDay: maxDay,
-    ),
+    title: title,
+    value: selectedDay ?? 0,
+    min: 0,
+    max: maxDay,
+    labelBuilder: (day) => day == 0 ? '不设置' : '$day日',
+    useRootNavigator: useRootNavigator,
   );
-  if (picked == null) {
-    return selectedDay;
-  }
+  if (picked == null) return selectedDay;
   return picked == 0 ? null : picked;
 }
 
@@ -44,85 +42,30 @@ class AppDayOfMonthPickerDialog extends StatefulWidget {
 }
 
 class _AppDayOfMonthPickerDialogState extends State<AppDayOfMonthPickerDialog> {
-  late int? _selectedDay;
+  late int _selected = (widget.selectedDay ?? 0).clamp(0, widget.maxDay);
 
   @override
-  void initState() {
-    super.initState();
-    _selectedDay = widget.selectedDay?.clamp(1, widget.maxDay);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SfDialog(
-      title: widget.title,
-      style: pickerDialogStyle,
-      primaryAction: SfDialogAction(
-        label: '确定',
-        onPressed: () => Navigator.of(context).pop(_selectedDay),
-      ),
-      secondaryAction: SfDialogAction(
-        label: '取消',
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-      neutralAction: SfDialogAction(
-        label: '不设置',
-        onPressed: () => Navigator.of(context).pop(0),
-      ),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: widget.maxDay,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 7,
-          mainAxisSpacing: AppSpacing.space2,
-          crossAxisSpacing: AppSpacing.space2,
-          childAspectRatio: 1,
-        ),
-        itemBuilder: (context, index) {
-          final day = index + 1;
-          return _DayOfMonthButton(
-            day: day,
-            selected: day == _selectedDay,
-            onTap: () => setState(() => _selectedDay = day),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _DayOfMonthButton extends StatelessWidget {
-  const _DayOfMonthButton({
-    required this.day,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final int day;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Material(
-      color: selected ? colors.primary : Colors.transparent,
-      borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-        child: Center(
-          child: Text(
-            '$day',
-            style: context.appTextStyles.detailValue.copyWith(
-              color: selected ? colors.onPrimary : colors.onSurface,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SfDialog(
+    style: pickerDialogStyle,
+    title: widget.title,
+    primaryAction: SfDialogAction(
+      label: '确定',
+      onPressed: () => Navigator.of(context).pop(_selected),
+    ),
+    secondaryAction: SfDialogAction(
+      label: '取消',
+      onPressed: () => Navigator.of(context).pop(),
+    ),
+    neutralAction: SfDialogAction(
+      label: '不设置',
+      onPressed: () => Navigator.of(context).pop(0),
+    ),
+    child: SfPicker<int>.number(
+      value: _selected,
+      min: 0,
+      max: widget.maxDay,
+      labelBuilder: (day) => day == 0 ? '不设置' : '$day日',
+      onChanged: (day) => setState(() => _selected = day),
+    ),
+  );
 }

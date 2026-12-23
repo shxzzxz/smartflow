@@ -495,9 +495,10 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Future<void> _pickMonth() async {
-    final selected = await showAppMonthPicker(
+    final selected = await showSfDatePicker(
       context: context,
-      initialMonth: ref.read(homeViewModelProvider).visibleMonth,
+      initialDate: ref.read(homeViewModelProvider).visibleMonth,
+      granularity: SfDatePickerGranularity.month,
     );
     if (!mounted || selected == null) {
       return;

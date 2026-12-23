@@ -277,7 +277,7 @@ class _DetailBody extends ConsumerWidget {
         break;
     }
     final current = state.detail.occurredAt;
-    final updated = await showAppDateTimePicker(
+    final updated = await showSfDateTimePicker(
       context: context,
       initialDateTime: current,
       title: '选择交易时间',
@@ -299,7 +299,7 @@ class _DetailBody extends ConsumerWidget {
         break;
     }
     final current = state.detail.postedAt;
-    final updated = await showAppDateTimePicker(
+    final updated = await showSfDateTimePicker(
       context: context,
       initialDateTime: current,
       title: '选择入账时间',

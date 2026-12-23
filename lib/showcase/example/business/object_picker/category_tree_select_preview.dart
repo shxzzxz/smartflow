@@ -16,20 +16,20 @@ class CategoryTreeSelectPreview extends StatefulWidget {
 }
 
 class _CategoryTreeSelectPreviewState extends State<CategoryTreeSelectPreview> {
-  late final _nodes = <TreeNode<Account>>[
-    TreeNode(
+  late final _nodes = <SfTreeNode<Account>>[
+    SfTreeNode(
       key: 'dining',
       label: '餐饮',
       data: sampleCategory('dining', '餐饮', 'meal'),
       children: [
-        TreeNode(
+        SfTreeNode(
           key: 'lunch',
           label: '午餐',
           data: sampleCategory('lunch', '午餐', 'bowl-line'),
         ),
       ],
     ),
-    TreeNode(
+    SfTreeNode(
       key: 'transport',
       label: '交通',
       data: sampleCategory('transport', '交通', 'metro'),
@@ -40,7 +40,7 @@ class _CategoryTreeSelectPreviewState extends State<CategoryTreeSelectPreview> {
   @override
   Widget build(BuildContext context) => SizedBox(
     height: AppSpacing.space48 * 5,
-    child: AppTreeSelect<Account>(
+    child: SfTreeSelect<Account>.single(
       nodes: _nodes,
       selectedKey: _selectedKey,
       initialExpandedKeys: const {'dining'},

@@ -210,7 +210,7 @@ class _InsuredPersonFormContentState
         : state.birthDate!;
     final provider = insuredPersonFormViewModelProvider(widget.personId);
     final notifier = ref.read(provider.notifier);
-    final selected = await showAppDatePicker(
+    final selected = await showSfDatePicker(
       context: context,
       initialDate: initialDate,
       firstYear: 1900,

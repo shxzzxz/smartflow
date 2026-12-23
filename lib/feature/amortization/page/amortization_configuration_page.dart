@@ -144,7 +144,7 @@ class _AmortizationConfigurationPageState
   }
 
   Future<void> _pickDate({required ValueChanged<DateTime?> onSelected}) async {
-    final selected = await showAppDatePicker(
+    final selected = await showSfDatePicker(
       context: context,
       initialDate: _firstRecognitionAt,
     );

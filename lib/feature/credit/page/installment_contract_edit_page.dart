@@ -197,7 +197,7 @@ class _InstallmentContractEditPageState
 
   Future<void> _editScheduleDate(InstallmentContractDraftRow row) async {
     if (row.status != InstallmentScheduleStatus.pending) return;
-    final picked = await showAppDatePicker(
+    final picked = await showSfDatePicker(
       context: context,
       initialDate: row.date,
       title: '选择第 ${row.periodNo} 期还款日',

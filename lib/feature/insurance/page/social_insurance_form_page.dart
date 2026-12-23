@@ -10,6 +10,7 @@ import 'package:smartflow/design_system/design_system.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
 import '../../shared/view_model/action_guard.dart';
 import '../../shared/presentation/china_region_data.dart';
+import '../../shared/widget/region/sf_region_picker.dart';
 import '../view_model/social_insurance_form_view_model.dart';
 import '../widget/insured_person_picker_sheet.dart';
 
@@ -102,7 +103,7 @@ class _SocialInsuranceFormContent extends ConsumerStatefulWidget {
 class _SocialInsuranceFormContentState
     extends ConsumerState<_SocialInsuranceFormContent> {
   final _formKey = GlobalKey<FormState>();
-  AppRegionSelection? _selectedRegion;
+  SfRegionSelection? _selectedRegion;
 
   @override
   Widget build(BuildContext context) {
@@ -231,18 +232,18 @@ class _SocialInsuranceFormContentState
   }
 
   Future<void> _pickRegion(ValueChanged<String?> onSelected) async {
-    final outcome = await guardUiAction<List<AppRegionNode>>(
+    final outcome = await guardUiAction<List<SfRegionNode>>(
       Logger('feature.insurance.social_form'),
       'Load region data',
       loadChinaRegions,
     );
     if (!mounted) return;
     switch (outcome) {
-      case UiActionSuccess<List<AppRegionNode>>(:final value):
-        final selected = await showAppRegionPickerSheet(
+      case UiActionSuccess<List<SfRegionNode>>(:final value):
+        final selected = await showSfRegionPicker(
           context: context,
           regions: value,
-          level: AppRegionLevel.city,
+          level: SfRegionLevel.city,
           selectedCodes:
               _selectedRegion?.codes ??
               findChinaRegionCitySelection(
@@ -255,7 +256,7 @@ class _SocialInsuranceFormContentState
         if (!mounted || selected == null) return;
         _selectedRegion = selected;
         onSelected(selected.label);
-      case UiActionFailure<List<AppRegionNode>>(:final error):
+      case UiActionFailure<List<SfRegionNode>>(:final error):
         _showError(context, error.message);
     }
   }

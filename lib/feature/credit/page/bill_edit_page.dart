@@ -24,7 +24,7 @@ class _BillEditPageState extends ConsumerState<BillEditPage> {
     DateTime current,
     ValueChanged<DateTime?> onSelected,
   ) async {
-    final picked = await showAppDatePicker(
+    final picked = await showSfDatePicker(
       context: context,
       initialDate: current,
       title: '选择消费统计起始日',
@@ -37,7 +37,7 @@ class _BillEditPageState extends ConsumerState<BillEditPage> {
     DateTime current,
     ValueChanged<DateTime?> onSelected,
   ) async {
-    final picked = await showAppDatePicker(
+    final picked = await showSfDatePicker(
       context: context,
       initialDate: current,
       title: '选择消费统计结束日',

@@ -119,8 +119,10 @@ void main() {
   testWidgets(
     'configuration round trip preserves basic info and cancellation',
     (tester) async {
-      await tester.binding.setSurfaceSize(const Size(480, 1400));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(480, 1400);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
       final container = ProviderContainer(
         overrides: [
           testLedgerConfigurationOverride(),
@@ -165,8 +167,9 @@ void main() {
       expect(find.text('2026-01-01 14:30'), findsOneWidget);
       await tester.tap(find.text('2026-01-01 14:30'));
       await tester.pumpAndSettle();
-      expect(find.byType(AppDateTimePickerDialog), findsOneWidget);
-      Navigator.of(tester.element(find.byType(AppDateTimePickerDialog))).pop();
+      expect(find.byType(SfDatePicker), findsOneWidget);
+      expect(find.byType(SfTimePicker), findsOneWidget);
+      await tester.tap(find.widgetWithText(SfButton, '取消'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '12000');
       final note = find.descendant(

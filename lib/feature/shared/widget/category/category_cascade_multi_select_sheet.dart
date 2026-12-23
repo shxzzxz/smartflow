@@ -9,34 +9,32 @@ Future<Set<String>?> showCategoryCascadeMultiSelectSheet({
   required List<CategoryNode> incomeTree,
   required Set<String> selectedIds,
 }) {
-  return showAppCascadeMultiSelectSheet<String>(
+  return showSfMultiCascaderSheet<String>(
     context: context,
     title: '选择分类',
-    sections: [
-      AppCascadeSelectionSection(
-        nodes: [
-          AppCascadeSelectionNode.group(
-            label: '支出',
-            children: [for (final node in expenseTree) _categoryNode(node)],
-          ),
-          AppCascadeSelectionNode.group(
-            label: '收入',
-            children: [for (final node in incomeTree) _categoryNode(node)],
-          ),
-        ],
+    options: [
+      SfPickerOption<String>(
+        value: null,
+        label: '支出',
+        children: [for (final node in expenseTree) _categoryNode(node)],
+      ),
+      SfPickerOption<String>(
+        value: null,
+        label: '收入',
+        children: [for (final node in incomeTree) _categoryNode(node)],
       ),
     ],
     selectedValues: selectedIds,
   );
 }
 
-AppCascadeSelectionNode<String> _categoryNode(CategoryNode node) {
-  return AppCascadeSelectionNode(
+SfPickerOption<String> _categoryNode(CategoryNode node) {
+  return SfPickerOption(
     value: node.account.id,
     label: node.account.name,
     children: [
       for (final child in node.children)
-        AppCascadeSelectionNode(value: child.id, label: child.name),
+        SfPickerOption(value: child.id, label: child.name),
     ],
   );
 }

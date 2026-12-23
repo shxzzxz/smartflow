@@ -4,6 +4,105 @@ import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
+  testWidgets('renders untitled text items and preserves disabled selection', (
+    tester,
+  ) async {
+    Set<String>? changed;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: SfChoiceGrid<String>.multiple(
+            groups: const [
+              SfChoiceGridGroup(
+                id: 'plain',
+                items: [
+                  SfChoiceGridItem(
+                    id: 'locked',
+                    value: 'value',
+                    label: '纯文本项',
+                    enabled: false,
+                  ),
+                ],
+              ),
+            ],
+            selectedIds: const {'locked'},
+            onSelectionChanged: (ids) => changed = ids,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('纯文本项'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('app-choice-grid-group-plain')),
+      findsNothing,
+    );
+    expect(find.byType(Icon), findsNothing);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('纯文本项')),
+      isSemantics(isSelected: true, isEnabled: false, hasTapAction: false),
+    );
+    await tester.tap(find.text('纯文本项'));
+    expect(changed, isNull);
+  });
+
+  testWidgets('multiple grid displays selected IDs without a change callback', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: SfChoiceGrid<String>.multiple(
+            groups: const [
+              SfChoiceGridGroup(
+                id: 'plain',
+                items: [
+                  SfChoiceGridItem(
+                    id: 'selected',
+                    value: 'value',
+                    label: '已选项',
+                  ),
+                ],
+              ),
+            ],
+            selectedIds: const {'selected'},
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('已选项')),
+      isSemantics(isSelected: true, isEnabled: false, hasTapAction: false),
+    );
+  });
+
+  testWidgets('multiple mode returns the updated stable id set', (
+    tester,
+  ) async {
+    Set<String>? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 328,
+            child: SfChoiceGrid<String>.multiple(
+              groups: [_group(2)],
+              selectedIds: const {'item-0'},
+              onSelectionChanged: (value) => selected = value,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(_item(1));
+    expect(selected, {'item-0', 'item-1'});
+  });
+
   testWidgets('fits four aligned columns inside a 360dp phone sheet', (
     tester,
   ) async {

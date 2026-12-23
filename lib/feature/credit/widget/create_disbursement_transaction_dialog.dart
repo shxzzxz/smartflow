@@ -151,7 +151,7 @@ class _CreateDisbursementTransactionDialogState
   }
 
   Future<void> _selectDateTime(BuildContext context) async {
-    final dateTime = await showAppDateTimePicker(
+    final dateTime = await showSfDateTimePicker(
       context: context,
       initialDateTime: _occurredAt,
       title: '选择交易时间',

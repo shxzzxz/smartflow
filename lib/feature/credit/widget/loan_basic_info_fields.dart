@@ -64,12 +64,12 @@ class LoanBasicInfoFields extends StatelessWidget {
               : formatDateLabel(borrowingDate),
           onTap: (onSelected) async {
             final date = selectTime
-                ? await showAppDateTimePicker(
+                ? await showSfDateTimePicker(
                     context: context,
                     initialDateTime: borrowingDate,
                     title: '选择借款时间',
                   )
-                : await showAppDatePicker(
+                : await showSfDatePicker(
                     context: context,
                     initialDate: borrowingDate,
                     title: '选择借款日期',

@@ -335,7 +335,7 @@ class _CommercialInsuranceFormContentState
     CommercialInsuranceFormViewModel notifier,
     CommercialInsuranceFormState state,
   ) async {
-    final selected = await showAppDatePicker(
+    final selected = await showSfDatePicker(
       context: context,
       initialDate: state.coverageStartDate,
       firstYear: 1900,
@@ -349,7 +349,7 @@ class _CommercialInsuranceFormContentState
     CommercialInsuranceFormViewModel notifier,
     CommercialInsuranceFormState state,
   ) async {
-    final selected = await showAppDatePicker(
+    final selected = await showSfDatePicker(
       context: context,
       initialDate: state.coverageEndDate ?? state.coverageStartDate,
       firstYear: 1900,

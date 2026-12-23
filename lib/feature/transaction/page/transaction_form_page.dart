@@ -519,7 +519,7 @@ class _TransactionFormContentState
   }
 
   Future<void> _pickDate() async {
-    final picked = await showAppDateTimePicker(
+    final picked = await showSfDateTimePicker(
       context: context,
       initialDateTime: ref.read(_formProvider).requireValue!.occurredAt,
       title: '选择交易时间',

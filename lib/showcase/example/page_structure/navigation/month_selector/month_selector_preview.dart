@@ -22,9 +22,10 @@ class _MonthSelectorPreviewState extends State<MonthSelectorPreview> {
   }
 
   Future<void> _pickMonth() async {
-    final month = await showAppMonthPicker(
+    final month = await showSfDatePicker(
       context: context,
-      initialMonth: _month,
+      initialDate: _month,
+      granularity: SfDatePickerGranularity.month,
     );
     if (month != null && mounted) setState(() => _month = month);
   }

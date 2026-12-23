@@ -222,7 +222,7 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
     DateTime occurredAt,
     ValueChanged<DateTime?> onSelected,
   ) async {
-    final picked = await showAppDateTimePicker(
+    final picked = await showSfDateTimePicker(
       context: context,
       initialDateTime: occurredAt,
       title: '选择还款日期',

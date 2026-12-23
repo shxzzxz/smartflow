@@ -1099,12 +1099,9 @@ void main() {
     await tester.tap(find.byTooltip('下个月'));
     await tester.pump();
     await tester.tap(
-      find.descendant(
-        of: find.byType(AppDateTimePickerDialog),
-        matching: find.text('1'),
-      ),
+      find.descendant(of: find.byType(SfDatePicker), matching: find.text('1')),
     );
-    await tester.tap(find.widgetWithText(FilledButton, '确定'));
+    await tester.tap(find.widgetWithText(SfButton, '确定'));
     await tester.pumpAndSettle();
 
     expect(tester.widget<SfSwitch>(formSwitch).value, isFalse);

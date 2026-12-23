@@ -108,7 +108,7 @@ void main() {
       expect(find.text('22:00'), findsOneWidget);
       await tester.tap(find.text('还款提醒时间'));
       await tester.pumpAndSettle();
-      expect(find.byType(AppTimePickerDialog), findsOneWidget);
+      expect(find.byType(SfTimePicker), findsOneWidget);
       final wheels = tester
           .widgetList<ListWheelScrollView>(find.byType(ListWheelScrollView))
           .toList();

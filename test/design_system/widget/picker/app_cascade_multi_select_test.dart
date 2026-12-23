@@ -12,16 +12,14 @@ void main() {
         onResult: (_) {},
         selectedValues: const {},
         nodes: const [
-          AppCascadeSelectionNode(
+          SfPickerOption(
             value: 'parent',
             label: '父级',
             children: [
-              AppCascadeSelectionNode(
+              SfPickerOption(
                 value: 'child',
                 label: '子级',
-                children: [
-                  AppCascadeSelectionNode(value: 'grandchild', label: '孙级'),
-                ],
+                children: [SfPickerOption(value: 'grandchild', label: '孙级')],
               ),
             ],
           ),
@@ -31,21 +29,67 @@ void main() {
 
     await tester.tap(find.text('打开'));
     await tester.pumpAndSettle();
-    expect(find.text('父级'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sf-cascader-options-0')),
+        matching: find.text('父级'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('子级'), findsNothing);
     expect(find.text('孙级'), findsNothing);
 
-    await tester.tap(find.text('父级'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('sf-cascader-options-0')),
+        matching: find.text('父级'),
+      ),
+    );
     await tester.pump();
-    expect(find.text('父级'), findsOneWidget);
-    expect(find.text('子级'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sf-cascader-options-0')),
+        matching: find.text('父级'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sf-cascader-options-1')),
+        matching: find.text('子级'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('孙级'), findsNothing);
 
-    await tester.tap(find.text('子级'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('sf-cascader-options-1')),
+        matching: find.text('子级'),
+      ),
+    );
     await tester.pump();
-    expect(find.text('父级'), findsOneWidget);
-    expect(find.text('子级'), findsOneWidget);
-    expect(find.text('孙级'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sf-cascader-options-0')),
+        matching: find.text('父级'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sf-cascader-options-1')),
+        matching: find.text('子级'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sf-cascader-options-2')),
+        matching: find.text('孙级'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('selecting a parent selects every descendant', (tester) async {
@@ -58,27 +102,19 @@ void main() {
             builder: (context) {
               return TextButton(
                 onPressed: () async {
-                  result = await showAppCascadeMultiSelectSheet<String>(
+                  result = await showSfMultiCascaderSheet<String>(
                     context: context,
                     title: '选择项目',
-                    sections: const [
-                      AppCascadeSelectionSection(
-                        label: '分组',
-                        nodes: [
-                          AppCascadeSelectionNode(
-                            value: 'parent',
-                            label: '父级',
+                    options: const [
+                      SfPickerOption(
+                        value: 'parent',
+                        label: '父级',
+                        children: [
+                          SfPickerOption(
+                            value: 'child',
+                            label: '子级',
                             children: [
-                              AppCascadeSelectionNode(
-                                value: 'child',
-                                label: '子级',
-                                children: [
-                                  AppCascadeSelectionNode(
-                                    value: 'grandchild',
-                                    label: '孙级',
-                                  ),
-                                ],
-                              ),
+                              SfPickerOption(value: 'grandchild', label: '孙级'),
                             ],
                           ),
                         ],
@@ -148,21 +184,15 @@ void main() {
               builder: (context) {
                 return TextButton(
                   onPressed: () async {
-                    result = await showAppCascadeMultiSelectSheet<String>(
+                    result = await showSfMultiCascaderSheet<String>(
                       context: context,
                       title: '选择项目',
-                      sections: const [
-                        AppCascadeSelectionSection(
-                          nodes: [
-                            AppCascadeSelectionNode.group(
-                              label: '分组',
-                              children: [
-                                AppCascadeSelectionNode(
-                                  value: 'child',
-                                  label: '子级',
-                                ),
-                              ],
-                            ),
+                      options: const [
+                        SfPickerOption(
+                          value: null,
+                          label: '分组',
+                          children: [
+                            SfPickerOption(value: 'child', label: '子级'),
                           ],
                         ),
                       ],
@@ -179,6 +209,8 @@ void main() {
 
       await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('分组'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(SfCheckbox).first);
       await tester.tap(find.text('确定'));
       await tester.pumpAndSettle();
@@ -193,17 +225,17 @@ class _TestHost extends StatelessWidget {
     required this.onResult,
     this.selectedValues = const {},
     this.nodes = const [
-      AppCascadeSelectionNode(
+      SfPickerOption(
         value: 'parent',
         label: '父级',
-        children: [AppCascadeSelectionNode(value: 'child', label: '子级')],
+        children: [SfPickerOption(value: 'child', label: '子级')],
       ),
     ],
   });
 
   final ValueChanged<Set<String>?> onResult;
   final Set<String> selectedValues;
-  final List<AppCascadeSelectionNode<String>> nodes;
+  final List<SfPickerOption<String>> nodes;
 
   @override
   Widget build(BuildContext context) {
@@ -215,10 +247,10 @@ class _TestHost extends StatelessWidget {
             return TextButton(
               onPressed: () async {
                 onResult(
-                  await showAppCascadeMultiSelectSheet<String>(
+                  await showSfMultiCascaderSheet<String>(
                     context: context,
                     title: '选择项目',
-                    sections: [AppCascadeSelectionSection(nodes: nodes)],
+                    options: nodes,
                     selectedValues: selectedValues,
                   ),
                 );

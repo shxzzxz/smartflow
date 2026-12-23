@@ -11,53 +11,57 @@ class CascadeMultiSelectPreview extends StatefulWidget {
 }
 
 class _CascadeMultiSelectPreviewState extends State<CascadeMultiSelectPreview> {
-  Set<String> _selectedCascadeValues = {'parent', 'child'};
+  Set<String> _selected = {'parent', 'child'};
 
   @override
-  Widget build(BuildContext context) => _cascadeMultiSelectPreview();
-
-  Widget _cascadeMultiSelectPreview() {
-    return Row(
-      children: [
-        Expanded(child: Text('已选 ${_selectedCascadeValues.length} 项')),
-        OutlinedButton.icon(
-          onPressed: () async {
-            final selected = await showAppCascadeMultiSelectSheet<String>(
-              context: context,
-              title: '选择项目',
-              sections: const [
-                AppCascadeSelectionSection(
-                  label: '示例分组',
-                  nodes: [
-                    AppCascadeSelectionNode(
-                      value: 'parent',
-                      label: '父级项目',
-                      children: [
-                        AppCascadeSelectionNode(
-                          value: 'child',
-                          label: '子级项目',
-                          children: [
-                            AppCascadeSelectionNode(
-                              value: 'grandchild',
-                              label: '孙级项目',
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    AppCascadeSelectionNode(value: 'sibling', label: '同级项目'),
-                  ],
-                ),
-              ],
-              selectedValues: _selectedCascadeValues,
-            );
-            if (selected == null || !mounted) return;
-            setState(() => _selectedCascadeValues = selected);
-          },
-          icon: const Icon(RemixIcons.node_tree),
-          label: const Text('打开'),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      OutlinedButton(
+        onPressed: () async {
+          final selected = await showSfSingleCascaderSheet<String>(
+            context: context,
+            title: '选择项目',
+            options: _options,
+            layout: SfCascaderLayout.tabs,
+          );
+          if (selected != null && mounted) {
+            setState(() => _selected = {selected});
+          }
+        },
+        child: const Text('单选'),
+      ),
+      OutlinedButton.icon(
+        onPressed: () async {
+          final selected = await showSfMultiCascaderSheet<String>(
+            context: context,
+            title: '选择项目',
+            options: _options,
+            selectedValues: _selected,
+            layout: SfCascaderLayout.columns,
+          );
+          if (selected != null && mounted) {
+            setState(() => _selected = selected);
+          }
+        },
+        icon: const Icon(RemixIcons.node_tree),
+        label: const Text('多选'),
+      ),
+    ],
+  );
 }
+
+const _options = <SfPickerOption<String>>[
+  SfPickerOption(
+    value: 'parent',
+    label: '父级项目',
+    children: [
+      SfPickerOption(
+        value: 'child',
+        label: '子级项目',
+        children: [SfPickerOption(value: 'grandchild', label: '孙级项目')],
+      ),
+    ],
+  ),
+  SfPickerOption(value: 'sibling', label: '同级项目'),
+];

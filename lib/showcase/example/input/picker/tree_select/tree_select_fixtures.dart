@@ -1,19 +1,19 @@
 import 'package:smartflow/design_system/design_system.dart';
 
-const sampleTreeNodes = <TreeNode<String>>[
-  TreeNode(
+const sampleTreeNodes = <SfTreeNode<String>>[
+  SfTreeNode(
     key: 'documents',
     label: '文档',
     data: 'documents',
     children: [
-      TreeNode(
+      SfTreeNode(
         key: 'work',
         label: '工作',
         data: 'work',
-        children: [TreeNode(key: 'report', label: '报告', data: 'report')],
+        children: [SfTreeNode(key: 'report', label: '报告', data: 'report')],
       ),
-      TreeNode(key: 'personal', label: '个人', data: 'personal'),
+      SfTreeNode(key: 'personal', label: '个人', data: 'personal'),
     ],
   ),
-  TreeNode(key: 'archive', label: '归档', data: 'archive'),
+  SfTreeNode(key: 'archive', label: '归档', data: 'archive'),
 ];

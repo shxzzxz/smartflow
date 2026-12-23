@@ -293,7 +293,7 @@ class _AdvanceSettlementFormPageState
     DateTime occurredAt,
     ValueChanged<DateTime?> onSelected,
   ) async {
-    final picked = await showAppDateTimePicker(
+    final picked = await showSfDateTimePicker(
       context: context,
       initialDateTime: occurredAt,
       title: '选择结清时间',

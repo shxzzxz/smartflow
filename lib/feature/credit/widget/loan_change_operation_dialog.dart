@@ -317,7 +317,7 @@ class _LoanChangeOperationDialogState extends State<LoanChangeOperationDialog> {
     showIndicator: false,
     trailing: const Icon(RemixIcons.calendar_line, size: AppSpacing.space20),
     onPick: (select) async {
-      final date = await showAppDatePicker(
+      final date = await showSfDatePicker(
         context: context,
         initialDate: value,
         title: label,

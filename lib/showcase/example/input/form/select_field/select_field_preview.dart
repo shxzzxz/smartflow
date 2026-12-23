@@ -107,7 +107,7 @@ class _SelectExamplesState extends State<_SelectExamples> {
         placeholder: '选择日期',
         valueText: date?.toIso8601String().split('T').first,
         onPick: (select) async {
-          final picked = await showAppDatePicker(
+          final picked = await showSfDatePicker(
             context: context,
             initialDate: date ?? DateTime.now(),
           );

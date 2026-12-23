@@ -249,16 +249,16 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
                 ),
               ),
               Expanded(
-                child: AppTreeSelect<Account>(
+                child: SfTreeSelect<Account>.single(
                   nodes: [
                     for (final node in available)
-                      TreeNode(
+                      SfTreeNode(
                         key: node.account.id,
                         label: node.account.name,
                         data: node.account,
                         children: [
                           for (final child in node.children)
-                            TreeNode(
+                            SfTreeNode(
                               key: child.id,
                               label: child.name,
                               data: child,

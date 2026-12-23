@@ -431,14 +431,40 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
     required int? selectedDay,
     required ValueChanged<int?> onChanged,
   }) async {
-    final selected = await showAppDayOfMonthPicker(
+    final selected = await showSfDialog<int>(
       context: context,
-      title: title,
-      selectedDay: selectedDay,
-      maxDay: 28,
+      builder: (dialogContext) => SfDialog(
+        title: title,
+        secondaryAction: SfDialogAction(
+          label: '取消',
+          onPressed: () => Navigator.of(dialogContext).pop(),
+        ),
+        child: SfChoiceGrid<int>(
+          groups: [
+            SfChoiceGridGroup<int>(
+              id: 'monthly-day',
+              items: [
+                const SfChoiceGridItem(
+                  id: 'monthly-day-unset',
+                  value: 0,
+                  label: '不设置',
+                ),
+                for (var day = 1; day <= 28; day++)
+                  SfChoiceGridItem(
+                    id: 'monthly-day-$day',
+                    value: day,
+                    label: '$day 日',
+                  ),
+              ],
+            ),
+          ],
+          selectedId: 'monthly-day-${selectedDay ?? 0}',
+          onSelected: (item) => Navigator.of(dialogContext).pop(item.value),
+        ),
+      ),
     );
-    if (!mounted) return;
-    onChanged(selected);
+    if (!mounted || selected == null) return;
+    onChanged(selected == 0 ? null : selected);
   }
 
   void _setKind(AccountProfileKind kind) {

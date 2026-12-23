@@ -1209,7 +1209,7 @@ void main() {
     await tester.tap(find.byTooltip('上个月'));
     await tester.pumpAndSettle();
     expect(find.text('2025年12月'), findsOneWidget);
-    final panel = find.byType(AppDatePickerPanel);
+    final panel = find.byType(SfDatePicker);
     await tester.tap(find.descendant(of: panel, matching: find.text('10')));
     await tester.pump();
     await tester.tap(find.descendant(of: panel, matching: find.text('12')));

@@ -522,7 +522,7 @@ class _InstallmentTermsEditorState extends State<InstallmentTermsEditor> {
     placeholder: placeholder,
     valueText: date == null ? null : formatDateLabel(date),
     onPick: (selected) async {
-      final picked = await showAppDatePicker(
+      final picked = await showSfDatePicker(
         context: context,
         initialDate: date ?? DateTime.now(),
         title: label,
