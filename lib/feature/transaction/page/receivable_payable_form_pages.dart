@@ -202,7 +202,9 @@ class _ReceivablePayableFormContentState
                       ),
                     ],
                     RepaymentBookingRateInput(
-                      provider: ref.read(provider.notifier).bookingRateProvider,
+                      provider: ref
+                          .read(provider.notifier)
+                          .bookingRatesFor(state),
                       amountControllers: [
                         _amountController,
                         if (state.kind == ReceivablePayableFormKind.collection)

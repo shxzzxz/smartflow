@@ -148,7 +148,7 @@ class InstallmentDetailPage extends ConsumerWidget {
       builder: (dialogContext) => CreateDisbursementTransactionDialog(
         bookingRateProvider: ref
             .read(installmentDetailViewModelProvider(contractId).notifier)
-            .bookingRateProvider,
+            .bookingRatesFor(loaded),
         installment: loaded.installment,
         fundAccounts: loaded.fundAccounts,
         submit: ({required receiveAccountId, required occurredAt}) => ref

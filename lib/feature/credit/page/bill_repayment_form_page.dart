@@ -166,7 +166,7 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
               ),
               if (state.createTransaction)
                 RepaymentBookingRateInput(
-                  provider: ref.read(provider.notifier).bookingRateProvider,
+                  provider: ref.read(provider.notifier).bookingRatesFor(state),
                   amountControllers: [
                     _principalController,
                     _interestController,

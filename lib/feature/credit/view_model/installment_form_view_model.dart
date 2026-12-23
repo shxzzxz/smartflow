@@ -33,8 +33,8 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
         currency: currency,
       );
 
-  BookingRateViewModelProvider get bookingRateProvider =>
-      _ratesFor((state.requireValue as InstallmentFormLoaded).currency);
+  BookingRateViewModelProvider bookingRatesFor(InstallmentFormLoaded form) =>
+      _ratesFor(form.currency);
 
   @override
   Future<InstallmentFormState> build(InstallmentFormArgs args) async {
@@ -153,7 +153,7 @@ class InstallmentFormViewModel extends _$InstallmentFormViewModel {
   }) async {
     final current = state.asData?.value;
     if (current is! InstallmentFormLoaded) return _invalidAction('分期表单尚未加载');
-    final rateState = ref.read(bookingRateProvider);
+    final rateState = ref.read(bookingRatesFor(current));
     final bookingRates = rateState.bookingRates;
     final principal = _parsePositiveMoney(principalText, current.currency);
     if (principal == null) return _invalidAction('请输入有效本金');

@@ -224,7 +224,7 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                       RepaymentBookingRateInput(
                         provider: ref
                             .read(provider.notifier)
-                            .bookingRateProvider,
+                            .bookingRatesFor(state),
                         amountControllers: [_amountController],
                       )
                     else if (state.currency !=

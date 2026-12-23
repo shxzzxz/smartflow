@@ -58,11 +58,12 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
     historicalRates: historicalRates,
   );
 
-  BookingRateViewModelProvider get bookingRateProvider {
-    final current = state.requireValue;
-    final id = current.transactionId;
+  BookingRateViewModelProvider bookingRatesFor(
+    ReceivablePayableFormState form,
+  ) {
+    final id = form.transactionId;
     return _ratesFor(
-      current.currency,
+      form.currency,
       id == null
           ? null
           : ref.read(transactionDetailProvider(id)).requireValue!.bookingRates,
@@ -173,7 +174,7 @@ class ReceivablePayableFormViewModel extends _$ReceivablePayableFormViewModel {
     if (accountId == null) {
       return _invalidCommand(current.accountMissingMessage);
     }
-    bookingRates ??= ref.read(bookingRateProvider).bookingRates;
+    bookingRates ??= ref.read(bookingRatesFor(current)).bookingRates;
     if (bookingRates == null ||
         !bookingRates.rates.containsKey(current.currency)) {
       return _invalidCommand('请补充 ${current.currency.code} 入账汇率');

@@ -44,13 +44,14 @@ class RefundFormViewModel extends _$RefundFormViewModel {
     historicalRates: historicalRates,
   );
 
-  BookingRateViewModelProvider get bookingRateProvider => _ratesFor(
-    state.requireValue.currency,
-    ref
-        .read(transactionDetailProvider(transactionId))
-        .requireValue!
-        .bookingRates,
-  );
+  BookingRateViewModelProvider bookingRatesFor(RefundFormState form) =>
+      _ratesFor(
+        form.currency,
+        ref
+            .read(transactionDetailProvider(transactionId))
+            .requireValue!
+            .bookingRates,
+      );
 
   int _refundLimitRevision = 0;
   AmortizationPlan? _amortizationPlan;
@@ -464,7 +465,7 @@ class RefundFormViewModel extends _$RefundFormViewModel {
       );
     }
     if (current.editing) {
-      bookingRates ??= ref.read(bookingRateProvider).bookingRates;
+      bookingRates ??= ref.read(bookingRatesFor(current)).bookingRates;
       if (bookingRates == null) return _invalidCommand('请补充入账汇率');
     }
     final amount = Money.tryParse(amountText, currency: current.currency);

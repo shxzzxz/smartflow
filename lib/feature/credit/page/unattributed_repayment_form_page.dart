@@ -118,7 +118,7 @@ class _UnattributedRepaymentFormPageState
                 ),
               ),
               RepaymentBookingRateInput(
-                provider: ref.read(provider.notifier).bookingRateProvider,
+                provider: ref.read(provider.notifier).bookingRatesFor(state),
                 amountControllers: [
                   _principalController,
                   _interestController,

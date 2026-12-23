@@ -152,16 +152,15 @@ void main() {
           CategoryNode(account: _account('food', type: AccountType.expense)),
         ],
       );
-      final provider = transactionFormViewModelProvider(
-        prefill: TransactionFormPrefill(
-          amount: Money.parse('10', currency: Currency.cny),
-          occurredAt: DateTime(2026, 12, 7),
-          note: '',
-          reviewMessage: '',
-          settlementAccountId: 'cash',
-          categoryId: 'food',
-        ),
+      final prefill = TransactionFormPrefill(
+        amount: Money.parse('10', currency: Currency.cny),
+        occurredAt: DateTime(2026, 12, 7),
+        note: '',
+        reviewMessage: '',
+        settlementAccountId: 'cash',
+        categoryId: 'food',
       );
+      final provider = transactionFormViewModelProvider(prefill: prefill);
       final subscription = container.listen(provider, (_, _) {});
       addTearDown(subscription.close);
       final model = container.read(provider.notifier);

@@ -106,7 +106,7 @@ void main() {
     expect(state.receiveAccounts.map((account) => account.id), ['fund']);
 
     container
-        .read(viewModel.bookingRateProvider.notifier)
+        .read(viewModel.bookingRatesFor(state).notifier)
         .confirm(Rational.fromInt(7));
     await viewModel.submit(
       amountText: '10.25',

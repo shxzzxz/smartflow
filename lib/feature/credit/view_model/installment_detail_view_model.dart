@@ -27,12 +27,9 @@ class InstallmentDetailViewModel extends _$InstallmentDetailViewModel {
         currency: currency,
       );
 
-  BookingRateViewModelProvider get bookingRateProvider => _ratesFor(
-    (state.requireValue as InstallmentDetailLoaded)
-        .installment
-        .principal
-        .currency,
-  );
+  BookingRateViewModelProvider bookingRatesFor(
+    InstallmentDetailLoaded detail,
+  ) => _ratesFor(detail.installment.principal.currency);
 
   @override
   Future<InstallmentDetailState> build(String contractId) async {
@@ -123,7 +120,7 @@ class InstallmentDetailViewModel extends _$InstallmentDetailViewModel {
     if (!loaded.fundAccounts.any((account) => account.id == receiveAccountId)) {
       return _invalidAction('请选择有效的到账账户');
     }
-    final bookingRates = ref.read(bookingRateProvider).bookingRates;
+    final bookingRates = ref.read(bookingRatesFor(loaded)).bookingRates;
     if (bookingRates == null) return _invalidAction('请补充入账汇率');
     return guardUiAction(_logger, 'Create disbursement transaction', () async {
       final result = await ref

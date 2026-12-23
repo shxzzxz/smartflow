@@ -31,8 +31,9 @@ class UnattributedRepaymentFormViewModel
         currency: currency,
       );
 
-  BookingRateViewModelProvider get bookingRateProvider =>
-      _ratesFor(state.requireValue.currency);
+  BookingRateViewModelProvider bookingRatesFor(
+    UnattributedRepaymentFormState form,
+  ) => _ratesFor(form.currency);
 
   @override
   Future<UnattributedRepaymentFormState> build(String accountId) async {
@@ -90,7 +91,7 @@ class UnattributedRepaymentFormViewModel
       return _invalidCommand('未归属还款表单尚未加载');
     }
     final currency = current.currency;
-    final bookingRates = ref.read(bookingRateProvider).bookingRates;
+    final bookingRates = ref.read(bookingRatesFor(current)).bookingRates;
     final principal = _parsePositiveMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
     final interest = _parseOptionalNonNegativeMoney(interestText, currency);

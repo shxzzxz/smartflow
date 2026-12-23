@@ -141,7 +141,7 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
                 RepaymentBookingRateInput(
                   provider: ref
                       .read(installmentFormViewModelProvider(_args).notifier)
-                      .bookingRateProvider,
+                      .bookingRatesFor(state),
                   amountControllers: [_principalController],
                 ),
               NotePlainFormRow(controller: _noteController),

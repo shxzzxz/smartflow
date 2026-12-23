@@ -17,12 +17,13 @@ void main() {
       final amount = TextEditingController(text: '10');
       addTearDown(amount.dispose);
       final form = GlobalKey<FormState>();
+      final historicalRates = BookingRates(Currency.cny, {
+        Currency.usd: BookingRates.decodeRate('7'),
+      });
       final provider = bookingRateViewModelProvider(
         scope: 'editing-test',
         currency: Currency.usd,
-        historicalRates: BookingRates(Currency.cny, {
-          Currency.usd: BookingRates.decodeRate('7'),
-        }),
+        historicalRates: historicalRates,
       );
       final container = ProviderContainer(
         overrides: [

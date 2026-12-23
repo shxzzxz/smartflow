@@ -36,10 +36,8 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
     historicalRates: historicalRates,
   );
 
-  BookingRateViewModelProvider get bookingRateProvider => _ratesFor(
-    state.requireValue.currency,
-    state.requireValue.historicalRates,
-  );
+  BookingRateViewModelProvider bookingRatesFor(RepaymentFormState form) =>
+      _ratesFor(form.currency, form.historicalRates);
 
   @override
   Future<RepaymentFormState> build(RepaymentFormArgs args) async {
@@ -226,7 +224,7 @@ class RepaymentFormViewModel extends _$RepaymentFormViewModel {
       current.liabilityAccountId,
     );
     final currency = liabilityAccount?.balance.currency ?? defaultInputCurrency;
-    final bookingRates = ref.read(bookingRateProvider).bookingRates;
+    final bookingRates = ref.read(bookingRatesFor(current)).bookingRates;
     final principal = _parseNonNegativeMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
     final interest = _parseOptionalNonNegativeMoney(interestText, currency);

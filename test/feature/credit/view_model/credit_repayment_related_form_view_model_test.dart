@@ -128,7 +128,9 @@ void main() {
       ]);
 
       container
-          .read(container.read(provider.notifier).bookingRateProvider.notifier)
+          .read(
+            container.read(provider.notifier).bookingRatesFor(state).notifier,
+          )
           .confirm(Rational.fromInt(7));
 
       final outcome = await container
@@ -167,7 +169,7 @@ void main() {
     expect(state.repaymentAccounts, isEmpty);
 
     container
-        .read(container.read(provider.notifier).bookingRateProvider.notifier)
+        .read(container.read(provider.notifier).bookingRatesFor(state).notifier)
         .confirm(Rational.fromInt(7));
 
     final outcome = await container
@@ -530,7 +532,12 @@ void main() {
       );
 
       container
-          .read(container.read(provider.notifier).bookingRateProvider.notifier)
+          .read(
+            container
+                .read(provider.notifier)
+                .bookingRatesFor(container.read(provider).requireValue)
+                .notifier,
+          )
           .confirm(Rational(BigInt.one, BigInt.from(20)));
 
       final outcome = await viewModel.submit(
@@ -1112,7 +1119,9 @@ void main() {
       final state = await container.read(provider.future);
 
       container
-          .read(container.read(provider.notifier).bookingRateProvider.notifier)
+          .read(
+            container.read(provider.notifier).bookingRatesFor(state).notifier,
+          )
           .confirm(Rational.fromInt(7));
 
       final outcome = await container

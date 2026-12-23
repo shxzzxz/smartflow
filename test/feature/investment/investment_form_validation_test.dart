@@ -48,7 +48,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(SfBanner), findsNothing);
-    expect(model.submissions, 0);
+    expect(model._submissions, 0);
 
     await tester.enterText(_field('平台名称'), '有效平台');
     await tester.enterText(_field('CNY'), '-1');
@@ -63,13 +63,13 @@ void main() {
     );
     await tester.tap(find.widgetWithText(AppHeaderTextButton, '保存'));
     await tester.pumpAndSettle();
-    expect(model.submissions, 0);
+    expect(model._submissions, 0);
 
     await tester.enterText(_field('CNY'), '0');
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(AppHeaderTextButton, '保存'));
     await tester.pumpAndSettle();
-    expect(model.submissions, 1);
+    expect(model._submissions, 1);
   });
 
   testWidgets('trade mismatch is inline and blocks submission', (tester) async {
@@ -96,7 +96,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(model.submissions, 0);
+    expect(model._submissions, 0);
     expect(find.byType(SfDialog), findsNothing);
   });
 
@@ -141,7 +141,7 @@ Future<void> _show(
 class _ReadyForm extends InvestmentFormViewModel {
   _ReadyForm(super.target, {this.initialName = ''});
   final String initialName;
-  int submissions = 0;
+  int _submissions = 0;
 
   @override
   InvestmentFormState build() => InvestmentFormState(
@@ -162,7 +162,7 @@ class _ReadyForm extends InvestmentFormViewModel {
 
   @override
   Future<UiActionOutcome<String>> submit(InvestmentFormInput input) async {
-    submissions++;
+    _submissions++;
     return const UiActionOutcome.failure(
       UiError(code: 'test', message: '页面测试无需导航。'),
     );

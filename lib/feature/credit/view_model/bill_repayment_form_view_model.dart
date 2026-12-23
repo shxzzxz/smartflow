@@ -40,10 +40,8 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
     historicalRates: historicalRates,
   );
 
-  BookingRateViewModelProvider get bookingRateProvider => _ratesFor(
-    state.requireValue.currency,
-    state.requireValue.historicalRates,
-  );
+  BookingRateViewModelProvider bookingRatesFor(BillRepaymentFormState form) =>
+      _ratesFor(form.currency, form.historicalRates);
 
   @override
   Future<BillRepaymentFormState> build(BillRepaymentFormArgs args) async {
@@ -228,7 +226,7 @@ class BillRepaymentFormViewModel extends _$BillRepaymentFormViewModel {
       return _invalidCommand('存在无明细分项，请先移除并纠正还款分摊');
     }
     final currency = current.currency;
-    final bookingRates = ref.read(bookingRateProvider).bookingRates;
+    final bookingRates = ref.read(bookingRatesFor(current)).bookingRates;
     final principal = _parseOptionalNonNegativeMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
     final interest = _parseOptionalNonNegativeMoney(interestText, currency);

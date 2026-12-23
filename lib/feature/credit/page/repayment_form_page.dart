@@ -163,7 +163,7 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
                 ),
               ),
               RepaymentBookingRateInput(
-                provider: ref.read(provider.notifier).bookingRateProvider,
+                provider: ref.read(provider.notifier).bookingRatesFor(state),
                 amountControllers: [
                   _principalController,
                   _interestController,

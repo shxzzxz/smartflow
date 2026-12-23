@@ -52,12 +52,13 @@ void main() {
       );
       addTearDown(container.dispose);
       addTearDown(observations.close);
+      final historicalRates = BookingRates(Currency.cny, {
+        Currency.usd: BookingRates.decodeRate('7'),
+      });
       final provider = bookingRateViewModelProvider(
         scope: 'editing',
         currency: Currency.usd,
-        historicalRates: BookingRates(Currency.cny, {
-          Currency.usd: BookingRates.decodeRate('7'),
-        }),
+        historicalRates: historicalRates,
       );
       container.listen(provider, (_, _) {});
       observations.add(_snapshot('8'));
@@ -93,10 +94,11 @@ void main() {
       );
       container.listen(provider, (_, _) {});
       expect(container.read(provider).bookingRates!.baseCurrency, Currency.usd);
+      final inconsistentRates = BookingRates.baseOnly(Currency.cny);
       final invalid = bookingRateViewModelProvider(
         scope: 'invalid',
         currency: Currency.usd,
-        historicalRates: BookingRates.baseOnly(Currency.cny),
+        historicalRates: inconsistentRates,
       );
       expect(
         () => container.read(invalid),

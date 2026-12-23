@@ -33,8 +33,9 @@ class InstallmentRepaymentFormViewModel
         currency: currency,
       );
 
-  BookingRateViewModelProvider get bookingRateProvider =>
-      _ratesFor(state.requireValue.currency);
+  BookingRateViewModelProvider bookingRatesFor(
+    InstallmentRepaymentFormState form,
+  ) => _ratesFor(form.currency);
 
   @override
   Future<InstallmentRepaymentFormState> build(
@@ -98,7 +99,7 @@ class InstallmentRepaymentFormViewModel
       return _invalidCommand('分期还款表单尚未加载');
     }
     final currency = current.currency;
-    final bookingRates = ref.read(bookingRateProvider).bookingRates;
+    final bookingRates = ref.read(bookingRatesFor(current)).bookingRates;
     final principal = _parseNonNegativeMoney(principalText, currency);
     if (principal == null) return _invalidCommand('请输入有效本金');
     final interest = _parseOptionalNonNegativeMoney(interestText, currency);
