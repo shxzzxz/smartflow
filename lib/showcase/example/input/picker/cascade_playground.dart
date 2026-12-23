@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/design_system.dart';
+import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/showcase/framework/showcase_controls.dart';
 import 'package:smartflow/showcase/framework/showcase_playground.dart';
 
@@ -16,24 +17,28 @@ class CascadePlayground extends StatefulWidget {
 class _CascadePlaygroundState extends State<CascadePlayground> {
   var _mode = _CascadeMode.single;
   var _layout = SfCascaderLayout.columns;
+  var _selectionBehavior = SfCascaderSelectionBehavior.includeNode;
   List<String> _path = const ['浙江', '杭州', '上城'];
   Set<String> _selected = {'杭州'};
 
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
-    preview: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        OutlinedButton(
-          onPressed: _open,
-          child: Text(_mode == _CascadeMode.single ? '选择层级' : '选择多个项目'),
-        ),
-        Text(
-          _mode == _CascadeMode.single
-              ? '当前路径：${_path.join(' / ')}'
-              : '已选 ${_selected.length} 项：${_selected.join('、')}',
-        ),
-      ],
+    preview: SizedBox(
+      height: AppSpacing.space48 * 5,
+      child: _mode == _CascadeMode.single
+          ? SfCascader<String>.single(
+              options: _options,
+              value: _path.last,
+              layout: _layout,
+              onSelected: (path) => setState(() => _path = path),
+            )
+          : SfCascader<String>.multiple(
+              options: _options,
+              selectedValues: _selected,
+              layout: _layout,
+              selectionBehavior: _selectionBehavior,
+              onChanged: (values) => setState(() => _selected = values),
+            ),
     ),
     controls: [
       ShowcaseChoice<_CascadeMode>(
@@ -54,30 +59,24 @@ class _CascadePlaygroundState extends State<CascadePlayground> {
         },
         onChanged: (value) => setState(() => _layout = value),
       ),
+      if (_mode == _CascadeMode.multiple)
+        ShowcaseChoice<SfCascaderSelectionBehavior>(
+          label: '多选范围',
+          property: 'selectionBehavior',
+          value: _selectionBehavior,
+          options: const {
+            SfCascaderSelectionBehavior.includeNode: '包含父节点',
+            SfCascaderSelectionBehavior.descendantsOnly: '仅叶节点',
+          },
+          onChanged: (behavior) => setState(() {
+            _selectionBehavior = behavior;
+            _selected = behavior == SfCascaderSelectionBehavior.includeNode
+                ? {'杭州'}
+                : {'上城'};
+          }),
+        ),
     ],
   );
-
-  Future<void> _open() async {
-    if (_mode == _CascadeMode.single) {
-      final path = await showSfSingleCascaderSheet<String>(
-        context: context,
-        title: '选择项目',
-        options: _options,
-        value: _path.last,
-        layout: _layout,
-      );
-      if (path != null && mounted) setState(() => _path = [path]);
-      return;
-    }
-    final selected = await showSfMultiCascaderSheet<String>(
-      context: context,
-      title: '选择项目',
-      options: _options,
-      selectedValues: _selected,
-      layout: _layout,
-    );
-    if (selected != null && mounted) setState(() => _selected = selected);
-  }
 }
 
 const _options = <SfPickerOption<String>>[

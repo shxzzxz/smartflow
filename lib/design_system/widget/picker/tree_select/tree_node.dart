@@ -14,5 +14,3 @@ class SfTreeNode<T> {
   final T data;
   final List<SfTreeNode<T>> children;
 }
-
-typedef TreeNode<T> = SfTreeNode<T>;

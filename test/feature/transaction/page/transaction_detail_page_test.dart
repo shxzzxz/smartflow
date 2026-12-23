@@ -1097,9 +1097,11 @@ void main() {
     await tester.tap(find.text('到账时间'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('下个月'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(of: find.byType(SfDatePicker), matching: find.text('1')),
+      find
+          .descendant(of: find.byType(SfDatePicker), matching: find.text('1'))
+          .first,
     );
     await tester.tap(find.widgetWithText(SfButton, '确定'));
     await tester.pumpAndSettle();

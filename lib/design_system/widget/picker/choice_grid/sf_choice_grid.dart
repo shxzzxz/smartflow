@@ -185,31 +185,36 @@ class _ChoiceGroupGrid<T> extends StatelessWidget {
     final selected = multiple
         ? selectedIds.contains(item.id)
         : item.id == selectedId;
-    final foreground = selected ? colors.primary : colors.onSurface;
+    final foreground = selected ? colors.onPrimaryContainer : colors.onSurface;
+    final VoidCallback? onTap = !item.enabled
+        ? null
+        : multiple && onSelectionChanged != null
+        ? () {
+            final next = Set<String>.of(selectedIds);
+            selected ? next.remove(item.id) : next.add(item.id);
+            onSelectionChanged!(Set.unmodifiable(next));
+          }
+        : onSelected == null
+        ? null
+        : () => onSelected!(item);
 
     final content = SfPressSurface(
       scaleEnabled: true,
       followPointer: false,
-      enabled: item.enabled,
+      enabled: onTap != null,
+      pressDepth: .04,
       child: ChoiceSurface(
         selected: selected,
         label: item.label,
         background: colors.surfaceContainerLow,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+          borderRadius: BorderRadius.circular(AppRadius.radiusLg),
+        ),
+        selectedShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.radiusXl),
         ),
         inkKey: ValueKey('app-choice-grid-item-${group.id}-${item.id}'),
-        onTap: !item.enabled
-            ? null
-            : multiple && onSelectionChanged != null
-            ? () {
-                final next = Set<String>.of(selectedIds);
-                selected ? next.remove(item.id) : next.add(item.id);
-                onSelectionChanged!(Set.unmodifiable(next));
-              }
-            : onSelected == null
-            ? null
-            : () => onSelected!(item),
+        onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: AppComponentTokens.choiceGridMinItemHeight,

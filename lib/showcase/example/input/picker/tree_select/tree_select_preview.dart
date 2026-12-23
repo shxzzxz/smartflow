@@ -16,26 +16,20 @@ class _TreeSelectPreviewState extends State<TreeSelectPreview> {
   Object? _selectedKey;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SizedBox(
-        height: AppSpacing.space48 * 6,
-        child: SfTreeSelect<String>.single(
-          nodes: sampleTreeNodes,
-          selectedKey: _selectedKey,
-          initialExpandedKeys: const {'documents'},
-          isSelectable: (node) => node.children.isEmpty,
-          isEnabled: (node) => node.key != 'personal',
-          leadingBuilder: (_, node) => Icon(
-            node.children.isEmpty
-                ? Icons.insert_drive_file_outlined
-                : Icons.folder_outlined,
-          ),
-          onSelected: (node) => setState(() => _selectedKey = node.key),
-        ),
+  Widget build(BuildContext context) => SizedBox(
+    height: AppSpacing.space48 * 6,
+    child: SfTreeSelect<String>.single(
+      nodes: sampleTreeNodes,
+      selectedKey: _selectedKey,
+      initialExpandedKeys: const {'documents'},
+      isSelectable: (node) => node.children.isEmpty,
+      isEnabled: (node) => node.key != 'personal',
+      leadingBuilder: (_, node) => Icon(
+        node.children.isEmpty
+            ? Icons.insert_drive_file_outlined
+            : Icons.folder_outlined,
       ),
-      Text('当前选中：${_selectedKey ?? '未选择'}'),
-    ],
+      onSelected: (node) => setState(() => _selectedKey = node.key),
+    ),
   );
 }

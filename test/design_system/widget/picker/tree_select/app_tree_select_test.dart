@@ -62,6 +62,39 @@ void main() {
     expect(selected, {'root', 'branch', 'leaf'});
   });
 
+  testWidgets('linked parents stay half selected after a leaf update', (
+    tester,
+  ) async {
+    var selected = <Object>{'leaf'};
+    await _pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => SfTreeSelect<String>.multiple(
+          nodes: _nodes,
+          selectedKeys: selected,
+          selectionBehavior: SfTreeSelectSelectionBehavior.linked,
+          initialExpandedKeys: const {'root', 'branch'},
+          onChanged: (keys) => setState(() => selected = keys),
+        ),
+      ),
+    );
+
+    final checkboxes = find.byType(SfCheckbox);
+    expect(tester.widgetList<SfCheckbox>(checkboxes).map((box) => box.value), [
+      null,
+      null,
+      true,
+    ]);
+    await tester.tap(find.text('Leaf'));
+    await tester.pumpAndSettle();
+    expect(selected, isEmpty);
+    expect(tester.widgetList<SfCheckbox>(checkboxes).map((box) => box.value), [
+      false,
+      false,
+      false,
+    ]);
+  });
+
   testWidgets('expands independently and returns a selectable parent payload', (
     tester,
   ) async {

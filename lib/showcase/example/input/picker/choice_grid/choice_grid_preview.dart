@@ -18,6 +18,8 @@ class GroupedChoiceGridPlayground extends StatefulWidget {
 class _GroupedChoiceGridPlaygroundState
     extends State<GroupedChoiceGridPlayground> {
   var _selectedId = 'expense-ordinary';
+  Set<String> _selectedIds = {'expense-ordinary', 'income-ordinary'};
+  var _multiple = false;
   var _minItemWidth = AppComponentTokens.choiceGridMinItemWidth;
   var _disabled = false;
 
@@ -32,38 +34,50 @@ class _GroupedChoiceGridPlaygroundState
       );
     }
 
-    return ShowcasePlayground(
-      preview: SfChoiceGrid<String>(
-        groups: [
-          SfChoiceGridGroup(
-            id: 'expense',
-            label: '支出',
-            items: [
-              item('expense-ordinary', '普通支出', RemixIcons.wallet_line),
-              item('expense-aa', 'AA', RemixIcons.user_shared_line),
-              item('expense-reimbursement', '报销', RemixIcons.file_list_3_line),
-            ],
-          ),
-          SfChoiceGridGroup(
-            id: 'income',
-            label: '收入',
-            items: [
-              item(
-                'income-ordinary',
-                '普通收入',
-                RemixIcons.money_dollar_circle_line,
-              ),
-              item('income-transfer', '转账收入', RemixIcons.arrow_left_right_line),
-            ],
-          ),
+    final groups = <SfChoiceGridGroup<String>>[
+      SfChoiceGridGroup(
+        id: 'expense',
+        label: '支出',
+        items: [
+          item('expense-ordinary', '普通支出', RemixIcons.wallet_line),
+          item('expense-aa', 'AA', RemixIcons.user_shared_line),
+          item('expense-reimbursement', '报销', RemixIcons.file_list_3_line),
         ],
-        selectedId: _selectedId,
-        minItemWidth: _minItemWidth,
-        onSelected: _disabled
-            ? null
-            : (item) => setState(() => _selectedId = item.id),
       ),
+      SfChoiceGridGroup(
+        id: 'income',
+        label: '收入',
+        items: [
+          item('income-ordinary', '普通收入', RemixIcons.money_dollar_circle_line),
+          item('income-transfer', '转账收入', RemixIcons.arrow_left_right_line),
+        ],
+      ),
+    ];
+    return ShowcasePlayground(
+      preview: _multiple
+          ? SfChoiceGrid<String>.multiple(
+              groups: groups,
+              selectedIds: _selectedIds,
+              minItemWidth: _minItemWidth,
+              onSelectionChanged: _disabled
+                  ? null
+                  : (ids) => setState(() => _selectedIds = ids),
+            )
+          : SfChoiceGrid<String>(
+              groups: groups,
+              selectedId: _selectedId,
+              minItemWidth: _minItemWidth,
+              onSelected: _disabled
+                  ? null
+                  : (item) => setState(() => _selectedId = item.id),
+            ),
       controls: [
+        ShowcaseChoice<bool>(
+          label: '选择方式',
+          value: _multiple,
+          options: const {false: '单选', true: '多选'},
+          onChanged: (value) => setState(() => _multiple = value),
+        ),
         ShowcaseChoice<double>(
           label: '最小项宽',
           property: 'minItemWidth',
@@ -80,7 +94,7 @@ class _GroupedChoiceGridPlaygroundState
         ),
         ShowcaseToggle(
           label: '禁用',
-          property: 'onSelected',
+          property: _multiple ? 'onSelectionChanged' : 'onSelected',
           value: _disabled,
           onChanged: (value) => setState(() => _disabled = value),
         ),

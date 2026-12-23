@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_text_styles.dart';
+import '../../../token/motion.dart';
+import '../../../token/radius.dart';
 import '../../../token/spacing.dart';
+import '../../../util/app_motion_builder.dart';
 import '../../action/icon_button/sf_icon_button.dart';
 import '../../selection/checkbox/sf_checkbox.dart';
 import 'tree_node.dart';
@@ -66,6 +69,7 @@ class SfTreeSelect<T> extends StatefulWidget {
 class _SfTreeSelectState<T> extends State<SfTreeSelect<T>> {
   late final Set<Object> _expanded = Set.of(widget.initialExpandedKeys);
   late Set<Object> _selected = Set.of(widget.selectedKeys);
+  Set<Object> _entering = const {};
 
   @override
   void didUpdateWidget(covariant SfTreeSelect<T> oldWidget) {
@@ -108,13 +112,36 @@ class _SfTreeSelectState<T> extends State<SfTreeSelect<T>> {
       );
     }
     final rows = _visibleNodes(widget.nodes).toList(growable: false);
+    final indexes = {
+      for (var index = 0; index < rows.length; index++)
+        ValueKey(rows[index].$1.key): index,
+    };
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return ListView.builder(
       itemCount: rows.length,
+      findChildIndexCallback: (key) => indexes[key],
       itemBuilder: (context, index) {
         final (node, depth) = rows[index];
         final enabled = widget.isEnabled?.call(node) ?? true;
         final selectable = widget.isSelectable?.call(node) ?? true;
-        return _buildRow(context, node, depth, enabled, selectable);
+        return TweenAnimationBuilder<double>(
+          key: ValueKey(node.key),
+          duration: _entering.contains(node.key) && !reduceMotion
+              ? AppMotion.durationStandard
+              : Duration.zero,
+          curve: AppMotion.dialogDecelerate,
+          tween: Tween(begin: 0.0, end: 1.0),
+          builder: (context, progress, child) => reduceMotion
+              ? child!
+              : Opacity(
+                  opacity: .65 + .35 * progress,
+                  child: Transform.translate(
+                    offset: Offset(0, (progress - 1) * AppSpacing.space8),
+                    child: child,
+                  ),
+                ),
+          child: _buildRow(context, node, depth, enabled, selectable),
+        );
       },
     );
   }
@@ -128,12 +155,21 @@ class _SfTreeSelectState<T> extends State<SfTreeSelect<T>> {
   ) {
     final hasChildren = node.children.isNotEmpty;
     final expanded = _expanded.contains(node.key);
+    final multiple = widget.mode == SfTreeSelectMode.multiple;
+    final checked = multiple ? _checkValue(node) : false;
     final selected = widget.mode == SfTreeSelectMode.single
         ? widget.selectedKey == node.key
-        : _checkValue(node) == true;
+        : checked == true;
+    final canSelect =
+        enabled &&
+        selectable &&
+        (multiple ? widget.onChanged != null : widget.onSelected != null);
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppMotion.durationStandard;
     final colors = Theme.of(context).colorScheme;
+    final indent = AppSpacing.space8 + depth.clamp(0, 5) * AppSpacing.space20;
     return Semantics(
-      key: ValueKey(node.key),
       container: true,
       selected: selected,
       expanded: hasChildren ? expanded : null,
@@ -141,44 +177,66 @@ class _SfTreeSelectState<T> extends State<SfTreeSelect<T>> {
         color: Colors.transparent,
         child: Row(
           children: [
-            if (widget.mode == SfTreeSelectMode.multiple)
+            if (multiple)
               Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: AppSpacing.space8 + depth * AppSpacing.space20,
-                ),
+                padding: EdgeInsetsDirectional.only(start: indent),
                 child: SfCheckbox(
-                  value: _checkValue(node),
+                  value: checked,
                   semanticLabel: node.label,
-                  onChanged: enabled && selectable
-                      ? (_) => _toggle(node)
-                      : null,
+                  onChanged: canSelect ? (_) => _toggle(node) : null,
                 ),
               )
             else
-              SizedBox(width: AppSpacing.space8 + depth * AppSpacing.space20),
+              SizedBox(width: indent),
             Expanded(
-              child: ListTile(
-                contentPadding: const EdgeInsetsDirectional.only(
-                  end: AppSpacing.space8,
+              child: AppMotionBuilder<double>(
+                duration: duration,
+                tween: Tween(end: selected ? 1.0 : 0.0),
+                builder: (context, progress, child) => Material(
+                  animationDuration: Duration.zero,
+                  color: Color.lerp(
+                    Colors.transparent,
+                    colors.primaryContainer,
+                    progress,
+                  ),
+                  borderRadius: BorderRadius.circular(AppRadius.radiusLg),
+                  clipBehavior: Clip.antiAlias,
+                  child: child,
                 ),
-                leading: widget.leadingBuilder?.call(context, node),
-                title: Text(node.label),
-                trailing: widget.trailingBuilder?.call(context, node),
-                selected: selected,
-                selectedColor: colors.primary,
-                selectedTileColor: colors.secondaryContainer,
-                enabled: enabled,
-                onTap: enabled && selectable ? () => _select(node) : null,
+                child: ListTile(
+                  contentPadding: const EdgeInsetsDirectional.only(
+                    end: AppSpacing.space8,
+                  ),
+                  leading: widget.leadingBuilder?.call(context, node),
+                  title: Text(node.label),
+                  trailing: widget.trailingBuilder?.call(context, node),
+                  selected: selected,
+                  selectedColor: colors.onPrimaryContainer,
+                  enabled: enabled,
+                  onTap: canSelect ? () => _select(node) : null,
+                ),
               ),
             ),
             if (hasChildren)
               SfIconButton(
                 tooltip: (expanded ? '收起' : '展开') + node.label,
-                icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
+                icon: AnimatedRotation(
+                  turns: expanded ? .5 : 0,
+                  duration: duration,
+                  curve: AppMotion.dialogDecelerate,
+                  child: const Icon(Icons.expand_more),
+                ),
                 onPressed: () => setState(() {
-                  expanded
-                      ? _expanded.remove(node.key)
-                      : _expanded.add(node.key);
+                  if (expanded) {
+                    _expanded.remove(node.key);
+                    _entering = const {};
+                  } else {
+                    _expanded.add(node.key);
+                    _entering = {
+                      for (final (child, _) in _visibleNodes(node.children))
+                        child.key,
+                    };
+                  }
                 }),
               )
             else

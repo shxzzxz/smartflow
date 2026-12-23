@@ -134,22 +134,25 @@ class _StatisticsPeriodSheetState extends State<_StatisticsPeriodSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.space12),
-            SfDatePicker(
-              key: ValueKey((_granularity, _mode)),
-              granularity: panelGranularity,
-              mode: _mode == StatisticsPeriodMode.single
-                  ? SfDatePickerMode.single
-                  : SfDatePickerMode.range,
-              initialValue: _rangeStart,
-              initialRange: DateTimeRange(start: _rangeStart, end: _rangeEnd),
-              firstDate: DateTime(2000),
-              lastDate: widget.lastSelectableDate,
-              onSelected: _confirmSingle,
-              onRangeChanged: (range, _) => setState(() {
-                _rangeStart = range.start;
-                _rangeEnd = range.end;
-              }),
-            ),
+            if (_mode == StatisticsPeriodMode.single)
+              SfDatePicker.single(
+                granularity: panelGranularity,
+                initialValue: _rangeStart,
+                firstDate: DateTime(2000),
+                lastDate: widget.lastSelectableDate,
+                onSelected: _confirmSingle,
+              )
+            else
+              SfDatePicker.range(
+                granularity: panelGranularity,
+                initialRange: DateTimeRange(start: _rangeStart, end: _rangeEnd),
+                firstDate: DateTime(2000),
+                lastDate: widget.lastSelectableDate,
+                onRangeChanged: (range, _) => setState(() {
+                  _rangeStart = range.start;
+                  _rangeEnd = range.end;
+                }),
+              ),
             if (_mode == StatisticsPeriodMode.range) ...[
               const SizedBox(height: AppSpacing.space12),
               Row(

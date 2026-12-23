@@ -388,18 +388,16 @@ void main() {
     expect(find.text('孙级项目'), findsOneWidget);
   });
 
-  testWidgets('opens the app date picker from the date examples', (
-    tester,
-  ) async {
+  testWidgets('opens the date picker from the date examples', (tester) async {
     await pumpShowcase(tester);
 
     await searchAndOpen(tester, 'SfDatePicker');
     expect(find.text('日期选择器'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, '选择日期'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, '选择时间'), findsNothing);
+    expect(find.widgetWithText(SfButton, '选择日期'), findsOneWidget);
+    expect(find.text('选择时间'), findsNothing);
     expect(find.text('色彩语义'), findsNothing);
 
-    await tester.tap(find.widgetWithText(OutlinedButton, '选择日期'));
+    await tester.tap(find.widgetWithText(SfButton, '选择日期'));
     await tester.pumpAndSettle();
 
     expect(find.byType(SfDialog), findsOneWidget);

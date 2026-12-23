@@ -46,7 +46,11 @@ class _TimePickerPlaygroundState extends State<TimePickerPlayground> {
           '当前时间：$_formattedTime',
           style: context.appTextStyles.formValueEmphasis,
         ),
-        OutlinedButton(onPressed: _open, child: const Text('打开确认弹窗')),
+        SfButton(
+          label: '打开确认弹窗',
+          style: const SfButtonStyle.outlined(),
+          onPressed: _open,
+        ),
       ],
     ),
     controls: [
@@ -96,26 +100,21 @@ class _TimePickerPreviewState extends State<TimePickerPreview> {
   var _time = const SfTimeValue(hour: 13, minute: 25);
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      OutlinedButton(
-        onPressed: () async {
-          final value = await showSfTimePicker(
-            context: context,
-            initialTime: _time,
-            use24HourFormat: false,
-            useRootNavigator: false,
-          );
-          if (value != null && mounted) setState(() => _time = value);
-        },
-        child: const Text('12 小时制确认选择'),
-      ),
-      Text(
-        '当前时间：${(_time.hour + 11) % 12 + 1}:'
+  Widget build(BuildContext context) => SfButton(
+    label: '12 小时制确认选择',
+    description:
+        '${(_time.hour + 11) % 12 + 1}:'
         '${_time.minute.toString().padLeft(2, '0')} '
         '${_time.hour < 12 ? '上午' : '下午'}',
-      ),
-    ],
+    style: const SfButtonStyle.outlined(),
+    onPressed: () async {
+      final value = await showSfTimePicker(
+        context: context,
+        initialTime: _time,
+        use24HourFormat: false,
+        useRootNavigator: false,
+      );
+      if (value != null && mounted) setState(() => _time = value);
+    },
   );
 }

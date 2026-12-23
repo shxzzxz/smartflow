@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartflow/design_system/widget/overlay/overlay_surface.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 
@@ -488,6 +489,120 @@ void main() {
     expect(selected, isNull);
   });
 
+  testWidgets('calendar reflects an external date update in the same widget', (
+    tester,
+  ) async {
+    var value = DateTime(2026, 5, 20);
+    late StateSetter update;
+    final edits = <DateTime>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              return SfDatePicker.single(
+                granularity: SfDatePickerGranularity.date,
+                initialValue: value,
+                onSelected: edits.add,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('2026年5月'), findsOneWidget);
+    update(() => value = DateTime(2027, 1, 5));
+    await tester.pumpAndSettle();
+    expect(find.text('2027年1月'), findsOneWidget);
+    expect(edits, isEmpty);
+    await tester.tap(find.text('6'));
+    expect(edits, [DateTime(2027, 1, 6)]);
+  });
+
+  testWidgets('calendar shows adjacent month dates and selects them', (
+    tester,
+  ) async {
+    DateTime? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: SfDatePicker.single(
+            granularity: SfDatePickerGranularity.date,
+            initialValue: DateTime(2026, 1, 15),
+            onSelected: (value) => selected = value,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('2026年1月'), findsOneWidget);
+    expect(find.text('29'), findsNWidgets(2));
+    await tester.tap(find.text('31').first);
+    await tester.pumpAndSettle();
+    expect(selected, DateTime(2025, 12, 31));
+    expect(find.text('2025年12月'), findsOneWidget);
+  });
+
+  testWidgets('date picker alignment defaults to center and can move low', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    Future<void> open({SfDialogAlignment? alignment}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Builder(
+            builder: (context) => Center(
+              child: TextButton(
+                onPressed: () {
+                  if (alignment == null) {
+                    showSfDatePicker(
+                      context: context,
+                      initialDate: DateTime(2026, 5, 20),
+                      useRootNavigator: false,
+                    );
+                  } else {
+                    showSfDatePicker(
+                      context: context,
+                      initialDate: DateTime(2026, 5, 20),
+                      alignment: alignment,
+                      useRootNavigator: false,
+                    );
+                  }
+                },
+                child: const Text('打开日期'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('打开日期'));
+      await tester.pumpAndSettle();
+    }
+
+    await open();
+    final centerRect = tester.getRect(find.byType(OverlaySurface));
+    expect(
+      (centerRect.center.dy - tester.view.physicalSize.height / 2).abs(),
+      lessThan(1),
+    );
+    Navigator.of(tester.element(find.byType(Dialog))).pop();
+    await tester.pumpAndSettle();
+
+    await open(alignment: SfDialogAlignment.bottom);
+    final bottomRect = tester.getRect(find.byType(OverlaySurface));
+    expect(bottomRect.bottom, greaterThan(centerRect.bottom));
+    expect(bottomRect.bottom, closeTo(tester.view.physicalSize.height - 16, 1));
+  });
+
   testWidgets('renders date range through the unified date picker', (
     tester,
   ) async {
@@ -497,9 +612,8 @@ void main() {
       MaterialApp(
         theme: AppTheme.light(),
         home: Scaffold(
-          body: SfDatePicker(
+          body: SfDatePicker.range(
             granularity: SfDatePickerGranularity.date,
-            mode: SfDatePickerMode.range,
             initialRange: DateTimeRange(
               start: DateTime(2026, 5, 1),
               end: DateTime(2026, 5, 20),

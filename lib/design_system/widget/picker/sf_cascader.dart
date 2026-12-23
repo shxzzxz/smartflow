@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_text_styles.dart';
 import '../../token/component.dart';
+import '../../token/motion.dart';
+import '../../token/radius.dart';
 import '../../token/spacing.dart';
+import '../../util/app_motion_builder.dart';
 import '../action/button/sf_button.dart';
 import '../action/button/sf_button_style.dart';
 import '../overlay/bottom_sheet/sf_bottom_sheet.dart';
@@ -149,7 +152,11 @@ class _SfCascaderState<T> extends State<SfCascader<T>> {
     final restored = <SfPickerOption<T>>[];
     for (final previous in _path) {
       final current = siblings
-          .where((option) => option.value == previous.value)
+          .where(
+            (option) =>
+                option.value == previous.value &&
+                (option.value != null || option.label == previous.label),
+          )
           .firstOrNull;
       if (current == null) break;
       restored.add(current);
@@ -263,6 +270,41 @@ class _SfCascaderState<T> extends State<SfCascader<T>> {
 
   Widget _buildColumn(BuildContext context, int depth) {
     final options = _optionsAt(depth);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final direction = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+    final parent = depth == 0 ? null : _path[depth - 1];
+    return TweenAnimationBuilder<double>(
+      key: ValueKey((
+        depth,
+        parent?.value,
+        parent?.value == null ? parent?.label : null,
+      )),
+      duration: depth == 0 || reduceMotion
+          ? Duration.zero
+          : AppMotion.durationStandard,
+      curve: AppMotion.dialogDecelerate,
+      tween: Tween(begin: 0.0, end: 1.0),
+      builder: (context, progress, child) => reduceMotion
+          ? child!
+          : Opacity(
+              opacity: .65 + .35 * progress,
+              child: Transform.translate(
+                offset: Offset(
+                  (1 - progress) * AppSpacing.space12 * direction,
+                  0,
+                ),
+                child: child,
+              ),
+            ),
+      child: _buildOptionsList(context, depth, options),
+    );
+  }
+
+  Widget _buildOptionsList(
+    BuildContext context,
+    int depth,
+    List<SfPickerOption<T>> options,
+  ) {
     if (options.isEmpty) {
       return Center(
         child: Text('暂无选项', style: context.appTextStyles.listSupporting),
@@ -273,84 +315,129 @@ class _SfCascaderState<T> extends State<SfCascader<T>> {
       itemCount: options.length,
       itemBuilder: (context, index) {
         final option = options[index];
-        final active =
-            _path.length > depth && _path[depth].value == option.value;
+        final active = _path.length > depth && identical(_path[depth], option);
+        final hasChildren = option.children.isNotEmpty;
+        final single = widget.mode == SfCascaderMode.single;
+        final selected =
+            single && option.value != null && option.value == widget.value;
+        final canSelect =
+            single &&
+            option.enabled &&
+            option.value != null &&
+            widget.onSelected != null;
         final descendants = widget.mode == SfCascaderMode.multiple
             ? _selectableValues(option, widget.selectionBehavior).toList()
             : <T>[];
         final checkValue = _checkValue(descendants);
         final colors = Theme.of(context).colorScheme;
-        return AnimatedContainer(
+        final highlighted = active || selected;
+        final usePrimary = selected || MediaQuery.highContrastOf(context);
+        final highlight = usePrimary
+            ? colors.primaryContainer
+            : colors.secondaryContainer;
+        final foreground = highlighted
+            ? (usePrimary
+                  ? colors.onPrimaryContainer
+                  : colors.onSecondaryContainer)
+            : (!option.enabled && !hasChildren
+                  ? colors.onSurfaceVariant
+                  : colors.onSurface);
+        const shape = RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.radiusLg)),
+        );
+        return Padding(
           key: ValueKey(
             'sf-cascader-option-$depth-${option.value?.toString() ?? option.label}',
           ),
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          color: active
-              ? colors.secondaryContainer.withValues(alpha: .62)
-              : null,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: AppComponentTokens.controlMinHeight,
-            ),
-            child: Row(
-              children: [
-                if (widget.mode == SfCascaderMode.multiple &&
-                    option.value != null)
-                  SfCheckbox(
-                    value: checkValue,
-                    semanticLabel: option.label,
-                    onChanged: descendants.isEmpty || !option.enabled
-                        ? null
-                        : (_) => _toggle(descendants),
-                  ),
-                Expanded(
-                  child: InkWell(
-                    onTap: () => _activate(depth, option),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space12,
-                        vertical: AppSpacing.space12,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+          child: Semantics(
+            selected: single ? selected : null,
+            child: AppMotionBuilder<double>(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppMotion.durationStandard,
+              tween: Tween(end: highlighted ? 1.0 : 0.0),
+              builder: (context, progress, child) => Material(
+                animationDuration: Duration.zero,
+                color: Color.lerp(Colors.transparent, highlight, progress),
+                shape: shape,
+                clipBehavior: Clip.antiAlias,
+                child: child,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppComponentTokens.controlMinHeight,
+                ),
+                child: Row(
+                  children: [
+                    if (widget.mode == SfCascaderMode.multiple &&
+                        option.value != null)
+                      SfCheckbox(
+                        value: checkValue,
+                        semanticLabel: option.label,
+                        onChanged:
+                            descendants.isEmpty ||
+                                !option.enabled ||
+                                widget.onChanged == null
+                            ? null
+                            : (_) => _toggle(descendants),
                       ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              option.label,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.appTextStyles.formValue,
-                            ),
+                    Expanded(
+                      child: InkWell(
+                        onTap: hasChildren || canSelect
+                            ? () => _activate(depth, option)
+                            : null,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.space12,
+                            vertical: AppSpacing.space12,
                           ),
-                          if (option.children.isNotEmpty)
-                            Icon(
-                              widget.layout == SfCascaderLayout.step
-                                  ? Icons.chevron_right_rounded
-                                  : Icons.arrow_right_rounded,
-                              color: colors.onSurfaceVariant,
-                            ),
-                          if (widget.mode == SfCascaderMode.single &&
-                              option.value != null &&
-                              option.value == widget.value)
-                            Icon(Icons.check_rounded, color: colors.primary),
-                          if (widget.mode == SfCascaderMode.single &&
-                              option.value != null &&
-                              option.children.isNotEmpty)
-                            IconButton(
-                              tooltip: '选择${option.label}',
-                              onPressed: option.enabled
-                                  ? () => _select(depth, option)
-                                  : null,
-                              icon: const Icon(Icons.check_rounded),
-                            ),
-                        ],
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  option.label,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.appTextStyles.formValue
+                                      .copyWith(
+                                        color: foreground,
+                                        fontWeight: highlighted
+                                            ? FontWeight.w600
+                                            : null,
+                                      ),
+                                ),
+                              ),
+                              if (hasChildren)
+                                Icon(
+                                  widget.layout == SfCascaderLayout.step
+                                      ? Icons.chevron_right_rounded
+                                      : Icons.arrow_right_rounded,
+                                  color: foreground,
+                                ),
+                              if (selected && !hasChildren)
+                                Icon(Icons.check_rounded, color: foreground),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    if (single && option.value != null && hasChildren)
+                      IconButton(
+                        tooltip: '选择${option.label}',
+                        onPressed: canSelect
+                            ? () => _select(depth, option)
+                            : null,
+                        icon: Icon(
+                          selected
+                              ? Icons.check_circle_rounded
+                              : Icons.check_rounded,
+                          color: canSelect ? foreground : null,
+                        ),
+                      ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );

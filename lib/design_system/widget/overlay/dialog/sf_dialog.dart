@@ -44,14 +44,17 @@ class SfDialogStyle {
     ),
     this.titleStyle,
     this.descriptionStyle,
+    this.actionSpacing,
   }) : assert(maxWidth > 0),
-       assert(cornerRadius >= 0);
+       assert(cornerRadius >= 0),
+       assert(actionSpacing == null || actionSpacing >= 0);
 
   final SfSurfaceFinish material;
   final Color? backgroundColor;
   final double cornerRadius, maxWidth;
   final EdgeInsetsGeometry padding;
   final TextStyle? titleStyle, descriptionStyle;
+  final double? actionSpacing;
 }
 
 /// 调用方决定何时关闭对话框。空回调表示禁用。
@@ -165,9 +168,11 @@ class SfDialog extends StatelessWidget {
         padding: style.padding,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final gap = constraints.maxHeight < AppSpacing.space48 * 3
-                ? AppSpacing.space8
-                : AppSpacing.space24;
+            final gap =
+                style.actionSpacing ??
+                (constraints.maxHeight < AppSpacing.space48 * 3
+                    ? AppSpacing.space8
+                    : AppSpacing.space24);
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

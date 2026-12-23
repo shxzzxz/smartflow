@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../overlay/dialog/sf_dialog.dart';
 import 'picker_dialog_style.dart';
 import '../../theme/app_text_styles.dart';
+import '../../token/component.dart';
 import '../../token/motion.dart';
 import '../../token/radius.dart';
 import '../../token/spacing.dart';
@@ -335,9 +336,26 @@ class _SfPickerState<T> extends State<SfPicker<T>> {
     required List<Widget> children,
   }) {
     final colors = Theme.of(context).colorScheme;
+    final contrast = MediaQuery.highContrastOf(context);
     final material = widget.selectionMaterial.resolve(
       context,
       automatic: SfSurfaceFinish.soft,
+    );
+    final bandHeight = math.min(extent, height);
+    final edge = Container(
+      height: AppComponentTokens.outlineWidth,
+      decoration: BoxDecoration(
+        color: contrast ? colors.primary : null,
+        gradient: contrast
+            ? null
+            : LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  colors.primary.withValues(alpha: .42),
+                  Colors.transparent,
+                ],
+              ),
+      ),
     );
     return SizedBox(
       height: height,
@@ -350,45 +368,49 @@ class _SfPickerState<T> extends State<SfPicker<T>> {
               material: material,
               backdrop: material.supportsBlur,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.radiusLg),
+                borderRadius: BorderRadius.circular(AppRadius.radiusXl),
               ),
               color: colors.primaryContainer,
-              child: SizedBox(height: extent, width: double.infinity),
+              child: SizedBox(height: bandHeight, width: double.infinity),
             ),
           ),
-          Positioned(
-            left: AppSpacing.space8,
-            right: AppSpacing.space8,
-            top: (height - extent) / 2,
-            child: IgnorePointer(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _selectionEdge(context),
-                  SizedBox(height: extent - 1),
-                  _selectionEdge(context),
-                ],
+          if (bandHeight >= 2 * AppComponentTokens.outlineWidth)
+            Positioned(
+              left: AppSpacing.space16,
+              right: AppSpacing.space16,
+              top: (height - bandHeight) / 2,
+              height: bandHeight,
+              child: IgnorePointer(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [edge, edge],
+                ),
               ),
             ),
+          ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) {
+              final gradient = contrast || height <= extent
+                  ? const LinearGradient(colors: [Colors.white, Colors.white])
+                  : const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.white,
+                        Colors.white,
+                        Colors.transparent,
+                      ],
+                      stops: [0, .26, .74, 1],
+                    );
+              return gradient.createShader(bounds);
+            },
+            child: Row(children: children),
           ),
-          Row(children: children),
         ],
       ),
     );
   }
-
-  Widget _selectionEdge(BuildContext context) => Container(
-    height: 1,
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        colors: [
-          Colors.transparent,
-          Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .72),
-          Colors.transparent,
-        ],
-      ),
-    ),
-  );
 
   Widget _buildWheel(
     BuildContext context,
@@ -400,18 +422,19 @@ class _SfPickerState<T> extends State<SfPicker<T>> {
     final controller = _controllers[column];
     final wrap = _wraps(column, options);
     final reduce = MediaQuery.disableAnimationsOf(context);
+    final contrast = MediaQuery.highContrastOf(context);
     final editable = _editable && options.where(_isSelectable).length > 1;
     Widget buildItem(SfPickerOption<T> option) {
       final selected = option.value != null && option.value == _values[column];
       return Center(
         child: AnimatedScale(
-          duration: reduce ? Duration.zero : AppMotion.durationStandard,
+          duration: reduce ? Duration.zero : AppMotion.durationFast,
           curve: AppMotion.dialogDecelerate,
-          scale: selected ? 1.06 : .96,
+          scale: selected ? 1.08 : .94,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space8),
             child: AnimatedDefaultTextStyle(
-              duration: reduce ? Duration.zero : AppMotion.durationStandard,
+              duration: reduce ? Duration.zero : AppMotion.durationFast,
               curve: AppMotion.dialogDecelerate,
               style: context.appTextStyles.detailValue.copyWith(
                 color: selected
@@ -448,12 +471,12 @@ class _SfPickerState<T> extends State<SfPicker<T>> {
         physics: editable
             ? const FixedExtentScrollPhysics()
             : const NeverScrollableScrollPhysics(),
-        diameterRatio: 1.65,
-        perspective: reduce ? 0.0001 : .003,
+        diameterRatio: reduce ? 10 : 2.2,
+        perspective: reduce ? 0.0001 : .002,
         squeeze: 1.08,
         useMagnifier: false,
         magnification: 1,
-        overAndUnderCenterOpacity: .52,
+        overAndUnderCenterOpacity: contrast ? 1 : .8,
         onSelectedItemChanged: editable
             ? (index) => _select(column, index)
             : null,

@@ -1,35 +1,27 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/app_text_styles.dart';
+import '../../token/component.dart';
+import '../../token/motion.dart';
+import '../../token/radius.dart';
 import '../../token/spacing.dart';
+import '../../util/app_motion_builder.dart';
+import '../action/button/sf_button_style.dart';
+import '../action/icon_button/sf_icon_button.dart';
 import '../action/segmented_button/sf_segmented_button.dart';
 import '../overlay/dialog/sf_dialog.dart';
 import '../surface/surface_material/sf_surface_material.dart';
-import 'date_picker_panel/sf_date_picker_calendar.dart';
 import 'picker_dialog_style.dart';
 import 'sf_picker.dart';
 import 'sf_time_picker.dart';
 
-export 'date_picker_panel/sf_date_picker_calendar.dart'
-    show SfDatePickerGranularity, SfDatePickerMode;
+part 'date_picker_panel/sf_date_picker_calendar.dart';
+
+enum SfDatePickerGranularity { date, month, year }
 
 enum SfDatePickerPresentation { calendar, wheel }
 
 class SfDatePicker extends StatelessWidget {
-  const SfDatePicker({
-    required this.granularity,
-    this.mode = SfDatePickerMode.single,
-    this.initialValue,
-    this.initialRange,
-    this.firstDate,
-    this.lastDate,
-    this.onSelected,
-    this.onRangeChanged,
-    super.key,
-  }) : presentation = SfDatePickerPresentation.calendar,
-       itemExtent = 44,
-       visibleItemCount = 5,
-       selectionMaterial = SfSurfaceFinish.soft;
-
   const SfDatePicker.single({
     required this.granularity,
     this.presentation = SfDatePickerPresentation.calendar,
@@ -41,7 +33,7 @@ class SfDatePicker extends StatelessWidget {
     this.visibleItemCount = 5,
     this.selectionMaterial = SfSurfaceFinish.soft,
     super.key,
-  }) : mode = SfDatePickerMode.single,
+  }) : _isRange = false,
        initialRange = null,
        onRangeChanged = null;
 
@@ -52,7 +44,7 @@ class SfDatePicker extends StatelessWidget {
     this.lastDate,
     this.onRangeChanged,
     super.key,
-  }) : mode = SfDatePickerMode.range,
+  }) : _isRange = true,
        presentation = SfDatePickerPresentation.calendar,
        initialValue = null,
        onSelected = null,
@@ -61,7 +53,7 @@ class SfDatePicker extends StatelessWidget {
        selectionMaterial = SfSurfaceFinish.soft;
 
   final SfDatePickerGranularity granularity;
-  final SfDatePickerMode mode;
+  final bool _isRange;
   final SfDatePickerPresentation presentation;
   final DateTime? initialValue;
   final DateTimeRange? initialRange;
@@ -89,9 +81,9 @@ class SfDatePicker extends StatelessWidget {
     }
     return SingleChildScrollView(
       primary: false,
-      child: SfDatePickerCalendar(
+      child: _SfDatePickerCalendar(
         granularity: granularity,
-        mode: mode,
+        isRange: _isRange,
         initialValue: initialValue,
         initialRange: initialRange,
         firstDate: firstDate,
@@ -114,16 +106,18 @@ Future<DateTime?> showSfDatePicker({
   int firstYear = 2000,
   int lastYear = 2100,
   String title = '选择日期',
+  SfDialogAlignment alignment = SfDialogAlignment.center,
   bool useRootNavigator = true,
 }) => showSfDialog<DateTime>(
   context: context,
+  alignment: alignment,
   useRootNavigator: useRootNavigator,
   builder: (context) {
     final first = DateTime(firstYear);
     final last = DateTime(lastYear, 12, 31);
     if (presentation == SfDatePickerPresentation.calendar) {
       return SfDialog(
-        style: pickerDialogStyle,
+        style: datePickerDialogStyle,
         title: title,
         child: SfDatePicker.single(
           granularity: granularity,
@@ -142,7 +136,7 @@ Future<DateTime?> showSfDatePicker({
       granularity,
     );
     return SfDialog(
-      style: pickerDialogStyle,
+      style: datePickerDialogStyle,
       title: title,
       primaryAction: SfDialogAction(
         label: '确定',
@@ -182,6 +176,20 @@ DateTime _datePeriod(DateTime date, SfDatePickerGranularity granularity) =>
       SfDatePickerGranularity.month => DateTime(date.year, date.month),
       SfDatePickerGranularity.date => date,
     };
+
+DateTimeRange _boundedRange(
+  DateTimeRange range,
+  DateTime first,
+  DateTime last,
+  SfDatePickerGranularity granularity,
+) {
+  final start = _datePeriod(
+    _boundedDate(range.start, first, last),
+    granularity,
+  );
+  final end = _datePeriod(_boundedDate(range.end, first, last), granularity);
+  return DateTimeRange(start: start, end: end.isBefore(start) ? start : end);
+}
 
 class _SfDateWheel extends StatefulWidget {
   const _SfDateWheel({
@@ -301,70 +309,57 @@ Future<DateTimeRange?> showSfDateRangePicker({
   required DateTimeRange initialRange,
   required DateTime firstDate,
   required DateTime lastDate,
+  SfDatePickerGranularity granularity = SfDatePickerGranularity.date,
   String title = '选择日期范围',
+  SfDialogAlignment alignment = SfDialogAlignment.center,
   bool useRootNavigator = true,
 }) => showSfDialog<DateTimeRange>(
   context: context,
+  alignment: alignment,
   useRootNavigator: useRootNavigator,
-  builder: (context) => SfDateRangePickerDialog(
+  builder: (context) => _SfDateRangePickerDialog(
     initialRange: initialRange,
     firstDate: firstDate,
     lastDate: lastDate,
+    granularity: granularity,
     title: title,
   ),
 );
 
-class SfDateRangePickerDialog extends StatefulWidget {
-  const SfDateRangePickerDialog({
+class _SfDateRangePickerDialog extends StatefulWidget {
+  const _SfDateRangePickerDialog({
     required this.initialRange,
     required this.firstDate,
     required this.lastDate,
-    this.title = '选择日期范围',
-    super.key,
+    required this.granularity,
+    required this.title,
   });
 
   final DateTimeRange initialRange;
   final DateTime firstDate;
   final DateTime lastDate;
+  final SfDatePickerGranularity granularity;
   final String title;
 
   @override
-  State<SfDateRangePickerDialog> createState() =>
+  State<_SfDateRangePickerDialog> createState() =>
       _SfDateRangePickerDialogState();
 }
 
-class _SfDateRangePickerDialogState extends State<SfDateRangePickerDialog> {
-  late DateTimeRange _range = _clampRange(widget.initialRange);
+class _SfDateRangePickerDialogState extends State<_SfDateRangePickerDialog> {
+  late DateTimeRange _range = _boundedRange(
+    widget.initialRange,
+    widget.firstDate,
+    widget.lastDate,
+    widget.granularity,
+  );
   var _rangeComplete = true;
-
-  DateTimeRange _clampRange(DateTimeRange range) {
-    final first = DateTime(
-      widget.firstDate.year,
-      widget.firstDate.month,
-      widget.firstDate.day,
-    );
-    final last = DateTime(
-      widget.lastDate.year,
-      widget.lastDate.month,
-      widget.lastDate.day,
-    );
-    DateTime clamp(DateTime value) {
-      final date = DateTime(value.year, value.month, value.day);
-      if (date.isBefore(first)) return first;
-      if (date.isAfter(last)) return last;
-      return date;
-    }
-
-    final start = clamp(range.start);
-    final end = clamp(range.end);
-    return DateTimeRange(start: start, end: end.isBefore(start) ? start : end);
-  }
 
   @override
   Widget build(BuildContext context) => SfDialog(
     title: widget.title,
     description: _rangeComplete ? null : '请选择结束日期',
-    style: pickerDialogStyle,
+    style: datePickerDialogStyle,
     primaryAction: SfDialogAction(
       label: '确定',
       onPressed: _rangeComplete
@@ -376,7 +371,7 @@ class _SfDateRangePickerDialogState extends State<SfDateRangePickerDialog> {
       onPressed: () => Navigator.of(context).pop(),
     ),
     child: SfDatePicker.range(
-      granularity: SfDatePickerGranularity.date,
+      granularity: widget.granularity,
       initialRange: _range,
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
@@ -396,11 +391,13 @@ Future<DateTime?> showSfDateTimePicker({
   int firstYear = 2000,
   int lastYear = 2100,
   String title = '选择日期时间',
+  SfDialogAlignment alignment = SfDialogAlignment.center,
   bool useRootNavigator = true,
 }) => showSfDialog<DateTime>(
   context: context,
+  alignment: alignment,
   useRootNavigator: useRootNavigator,
-  builder: (context) => SfDateTimePickerDialog(
+  builder: (context) => _SfDateTimePickerDialog(
     initialDateTime: initialDateTime,
     use24HourFormat: use24HourFormat,
     precision: precision,
@@ -410,15 +407,14 @@ Future<DateTime?> showSfDateTimePicker({
   ),
 );
 
-class SfDateTimePickerDialog extends StatefulWidget {
-  const SfDateTimePickerDialog({
+class _SfDateTimePickerDialog extends StatefulWidget {
+  const _SfDateTimePickerDialog({
     required this.initialDateTime,
     required this.use24HourFormat,
     required this.precision,
     required this.firstYear,
     required this.lastYear,
     required this.title,
-    super.key,
   });
 
   final DateTime initialDateTime;
@@ -429,12 +425,13 @@ class SfDateTimePickerDialog extends StatefulWidget {
   final String title;
 
   @override
-  State<SfDateTimePickerDialog> createState() => _SfDateTimePickerDialogState();
+  State<_SfDateTimePickerDialog> createState() =>
+      _SfDateTimePickerDialogState();
 }
 
 enum _DateTimeSection { date, time }
 
-class _SfDateTimePickerDialogState extends State<SfDateTimePickerDialog> {
+class _SfDateTimePickerDialogState extends State<_SfDateTimePickerDialog> {
   late final DateTime _initialDateTime = _clampDateTime(
     widget.initialDateTime,
     widget.firstYear,
@@ -481,7 +478,7 @@ class _SfDateTimePickerDialogState extends State<SfDateTimePickerDialog> {
     final compact = screen.height - padding.vertical < 670 || scale > 1.3;
     return SfDialog(
       title: widget.title,
-      style: pickerDialogStyle,
+      style: datePickerDialogStyle,
       primaryAction: SfDialogAction(
         label: '确定',
         onPressed: () => Navigator.of(context).pop(_result()),

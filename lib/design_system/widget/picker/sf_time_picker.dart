@@ -123,7 +123,7 @@ Future<SfTimeValue?> showSfTimePicker({
 }) => showSfDialog<SfTimeValue>(
   context: context,
   useRootNavigator: useRootNavigator,
-  builder: (context) => SfTimePickerDialog(
+  builder: (context) => _SfTimePickerDialog(
     initialTime: initialTime,
     title: title,
     use24HourFormat: use24HourFormat,
@@ -131,13 +131,12 @@ Future<SfTimeValue?> showSfTimePicker({
   ),
 );
 
-class SfTimePickerDialog extends StatefulWidget {
-  const SfTimePickerDialog({
+class _SfTimePickerDialog extends StatefulWidget {
+  const _SfTimePickerDialog({
     required this.initialTime,
     required this.title,
     required this.use24HourFormat,
     required this.precision,
-    super.key,
   });
 
   final SfTimeValue initialTime;
@@ -146,10 +145,10 @@ class SfTimePickerDialog extends StatefulWidget {
   final SfTimePickerPrecision precision;
 
   @override
-  State<SfTimePickerDialog> createState() => _SfTimePickerDialogState();
+  State<_SfTimePickerDialog> createState() => _SfTimePickerDialogState();
 }
 
-class _SfTimePickerDialogState extends State<SfTimePickerDialog> {
+class _SfTimePickerDialogState extends State<_SfTimePickerDialog> {
   late SfTimeValue _value = widget.initialTime.withPrecision(widget.precision);
 
   @override
