@@ -11,7 +11,7 @@ class LoanCalculatorPage extends StatelessWidget {
   const LoanCalculatorPage({super.key});
 
   @override
-  Widget build(BuildContext context) => AppScaffold(
+  Widget build(BuildContext context) => SfScaffold(
     body: SafeArea(
       child: Column(
         children: [

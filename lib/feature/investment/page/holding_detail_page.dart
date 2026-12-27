@@ -38,7 +38,7 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
     final state = ref.watch(holdingDetailViewModelProvider(widget.holdingKey));
     final holding = state.detail?.holding;
     final activities = state.detail?.activities ?? const <InvestmentActivity>[];
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

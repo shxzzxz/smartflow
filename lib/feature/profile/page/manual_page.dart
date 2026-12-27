@@ -41,7 +41,7 @@ class _ManualPageState extends State<ManualPage> {
     final styles = context.appTextStyles;
     final groups = _groups;
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

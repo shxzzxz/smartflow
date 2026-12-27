@@ -22,7 +22,7 @@ class InsuredPersonFormPage extends ConsumerWidget {
     final provider = insuredPersonFormViewModelProvider(personId);
     final asyncState = ref.watch(provider);
     final title = personId == null ? '新增成员' : '编辑成员';
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

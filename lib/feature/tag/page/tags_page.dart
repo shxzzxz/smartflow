@@ -42,7 +42,7 @@ class _TagsPageState extends ConsumerState<TagsPage> {
     final colors = Theme.of(context).colorScheme;
     final tagsAsync = ref.watch(tagListProvider);
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

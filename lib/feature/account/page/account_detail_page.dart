@@ -46,7 +46,7 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
     final state = ref.watch(accountDetailViewModelProvider(accountId));
     final loadedAccount = state is AccountDetailLoaded ? state.account : null;
 
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

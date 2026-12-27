@@ -30,7 +30,7 @@ class AssetViewFormPage extends ConsumerWidget {
         title: title,
         page: page,
       ),
-      loading: () => AppScaffold(
+      loading: () => SfScaffold(
         body: SafeArea(
           child: Column(
             children: [
@@ -42,7 +42,7 @@ class AssetViewFormPage extends ConsumerWidget {
           ),
         ),
       ),
-      error: (error, trace) => AppScaffold(
+      error: (error, trace) => SfScaffold(
         body: SafeArea(
           child: Column(
             children: [
@@ -114,7 +114,7 @@ class _AssetViewEditorState extends ConsumerState<_AssetViewEditor> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) _requestExit();
       },
-      child: AppScaffold(
+      child: SfScaffold(
         body: SafeArea(
           child: Column(
             children: [

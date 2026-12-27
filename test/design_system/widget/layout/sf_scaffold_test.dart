@@ -14,7 +14,7 @@ void main() {
       const key = ValueKey('background-capture');
       Future<ui.Image> render(
         double depth, {
-        AppPageBackgroundStyle style = AppPageBackgroundStyle.multiGlow,
+        SfPageBackgroundStyle style = SfPageBackgroundStyle.multiGlow,
       }) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -30,7 +30,7 @@ void main() {
                 child: const SizedBox(
                   width: 100,
                   height: 200,
-                  child: AppScaffold(body: SizedBox.expand()),
+                  child: SfScaffold(body: SizedBox.expand()),
                 ),
               ),
             ),
@@ -67,14 +67,14 @@ void main() {
       expect(await pixel(plain, 15, 190), [246, 246, 246, 255]);
       plain.dispose();
 
-      final solid = await render(1, style: AppPageBackgroundStyle.solid);
+      final solid = await render(1, style: SfPageBackgroundStyle.solid);
       expect(await pixel(solid, 15, 10), [246, 246, 246, 255]);
       expect(await pixel(solid, 15, 190), [246, 246, 246, 255]);
       solid.dispose();
 
       final singleGlow = await render(
         1,
-        style: AppPageBackgroundStyle.singleGlow,
+        style: SfPageBackgroundStyle.singleGlow,
       );
       final glowTop = await pixel(singleGlow, 15, 10);
       expect(glowTop[2], greaterThan(glowTop[0]));

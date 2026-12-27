@@ -39,7 +39,7 @@ class _ReferenceRatesPageState extends ConsumerState<ReferenceRatesPage> {
     final styles = context.appTextStyles;
     final colors = Theme.of(context).colorScheme;
     final current = state.current;
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

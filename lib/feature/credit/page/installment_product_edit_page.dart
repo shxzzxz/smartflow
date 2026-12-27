@@ -39,7 +39,7 @@ class _InstallmentProductEditPageState
       widget.copy,
     );
     final async = ref.watch(provider);
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

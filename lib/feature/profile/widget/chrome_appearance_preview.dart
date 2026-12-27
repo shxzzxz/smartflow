@@ -134,8 +134,8 @@ class _PreviewFrame extends StatelessWidget {
               type: MaterialType.transparency,
               child: SizedBox(
                 height: AppComponentTokens.chromeAppearancePreviewHeight,
-                child: AppPageBackground(
-                  child: overlayBody
+                child: SfScaffold(
+                  body: overlayBody
                       ? Stack(
                           children: [
                             const Positioned.fill(child: _PreviewContent()),

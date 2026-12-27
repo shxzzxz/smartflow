@@ -28,7 +28,7 @@ class AmortizationPlansPage extends ConsumerWidget {
       amortizationPlansProvider(deferralAccountId: deferralAccountId),
     );
     final accounts = ref.watch(accountsByIdProvider).value ?? const {};
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

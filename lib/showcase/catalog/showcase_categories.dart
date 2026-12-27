@@ -93,7 +93,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'layout',
     title: '页面布局',
     group: '页面结构',
-    description: '页面骨架与背景',
+    description: '页面骨架与背景风格',
     icon: Icons.view_quilt_outlined,
   ),
   ShowcaseCategory(

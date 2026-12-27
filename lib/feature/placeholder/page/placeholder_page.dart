@@ -13,7 +13,7 @@ class PlaceholderPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

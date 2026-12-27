@@ -20,7 +20,7 @@ class InsuranceOverviewPage extends ConsumerWidget {
     final overview = ref.watch(insuranceOverviewViewModelProvider);
     final value = overview.asData?.value;
     final hasMembers = value?.overview.members.isNotEmpty ?? false;
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

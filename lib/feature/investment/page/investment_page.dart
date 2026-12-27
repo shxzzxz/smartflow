@@ -46,7 +46,7 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
             )
             .toList() ??
         <InvestmentPlatformSummary>[];
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

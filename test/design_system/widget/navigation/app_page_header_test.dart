@@ -34,7 +34,7 @@ void main() {
             ),
             child: child!,
           ),
-          home: AppScaffold(
+          home: SfScaffold(
             body: RepaintBoundary(
               key: imageKey,
               child: CustomPaint(

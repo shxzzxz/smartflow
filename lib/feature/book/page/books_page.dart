@@ -70,7 +70,7 @@ class _BooksPageState extends ConsumerState<BooksPage> {
   Widget build(BuildContext context) {
     final selection = ref.watch(bookSelectionViewModelProvider);
     final submitting = selection.value?.submitting ?? false;
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

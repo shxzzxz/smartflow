@@ -41,7 +41,7 @@ class TransactionDetailPage extends ConsumerWidget {
     );
     final loaded = stateAsync.asData?.value;
 
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

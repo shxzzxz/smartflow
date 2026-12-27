@@ -97,7 +97,7 @@ class _AccountFormStatusPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -190,7 +190,7 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
     final selectedGroupName =
         selectedGroup?.name ?? (groupsAsync.isLoading ? '分组加载中' : '未分组');
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Form(

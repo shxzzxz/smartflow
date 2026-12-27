@@ -33,7 +33,7 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
     final provider = memberCoverageViewModelProvider(widget.insuredPersonId);
     final coverage = ref.watch(provider);
     final member = coverage.asData?.value;
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

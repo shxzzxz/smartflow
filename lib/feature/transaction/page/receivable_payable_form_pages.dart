@@ -79,7 +79,7 @@ class _ReceivablePayableFormPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncState = ref.watch(receivablePayableFormViewModelProvider(args));
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: switch (asyncState) {

@@ -78,7 +78,7 @@ class StatisticsCategoryPage extends ConsumerWidget {
       0,
       (sum, child) => sum + statisticsCategoryMagnitude(child),
     );
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(
@@ -171,7 +171,7 @@ class _CategoryMessagePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

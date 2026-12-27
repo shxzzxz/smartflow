@@ -39,7 +39,7 @@ class _AppearanceEditorScaffoldState extends State<AppearanceEditorScaffold> {
     onPopInvokedWithResult: (didPop, result) {
       if (!didPop) _requestExit();
     },
-    child: AppScaffold(
+    child: SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

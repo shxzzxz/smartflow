@@ -248,7 +248,7 @@ class _TransactionFormContentState
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     final keyboardVisible = keyboardInset > 0;
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
       resizeToAvoidBottomInset: false,
       body: SafeArea(

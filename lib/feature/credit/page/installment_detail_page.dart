@@ -35,7 +35,7 @@ class InstallmentDetailPage extends ConsumerWidget {
       _ => null,
     };
 
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

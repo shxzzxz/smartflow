@@ -130,7 +130,7 @@ class _ManualArticlePageState extends State<ManualArticlePage> {
   Widget build(BuildContext context) {
     final article = _article;
 
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

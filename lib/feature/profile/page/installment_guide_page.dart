@@ -10,7 +10,7 @@ class InstallmentGuidePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

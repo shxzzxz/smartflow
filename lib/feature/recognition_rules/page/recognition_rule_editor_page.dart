@@ -64,7 +64,7 @@ class _RecognitionRuleEditorPageState
     final target = state.targets
         .where((target) => target.id == rule?.targetAccountId)
         .firstOrNull;
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

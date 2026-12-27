@@ -35,7 +35,7 @@ class LoanPlanPage extends StatelessWidget {
             calculation!.periods,
             stages: calculation.stages,
           );
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

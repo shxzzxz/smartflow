@@ -35,7 +35,7 @@ class _NotificationCenterPageState
     final state = ref.watch(notificationCenterViewModelProvider);
     final notifier = ref.read(notificationCenterViewModelProvider.notifier);
     final unreadCount = state.value?.unreadCount ?? 0;
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

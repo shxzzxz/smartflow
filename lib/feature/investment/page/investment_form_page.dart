@@ -30,7 +30,7 @@ class InvestmentFormPage extends ConsumerWidget {
         initialValues: state.initialValues,
       );
     }
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -193,7 +193,7 @@ class _InvestmentFormContentState
     final currencies = state.rateCurrencies;
     final settlementAccounts = state.settlementAccounts;
     final enabled = !state.submitting && !state.readOnly;
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Form(

@@ -23,7 +23,7 @@ class LogViewerPage extends ConsumerWidget {
     final state = ref.watch(logViewerViewModelProvider);
     final entries = ref.watch(logEntriesProvider);
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

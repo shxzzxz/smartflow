@@ -46,7 +46,7 @@ class StatisticsTransactionsPage extends ConsumerWidget {
         accountType: accountType,
       ),
     );
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

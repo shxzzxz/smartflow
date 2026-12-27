@@ -26,7 +26,7 @@ class AdvanceEditFormPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = advanceEditFormViewModelProvider(transactionId);
     final asyncState = ref.watch(provider);
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: switch (asyncState) {

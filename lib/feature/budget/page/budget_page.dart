@@ -64,7 +64,7 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
         (loaded.report.totalBudget != null ||
             loaded.report.categoryGroups.isNotEmpty);
     final totalBudget = loaded?.report.totalBudget;
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -316,7 +316,7 @@ class BudgetDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(budgetDetailPageProvider(budgetId, month));
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: switch (state) {
           BudgetDetailPageLoaded(

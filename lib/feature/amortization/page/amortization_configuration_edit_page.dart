@@ -70,7 +70,7 @@ class _ConfigurationFormState extends ConsumerState<_ConfigurationForm> {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -220,7 +220,7 @@ class _StatusPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

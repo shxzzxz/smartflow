@@ -42,7 +42,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
             assetSectionCollapseKey(content.view, section.id),
           ),
         );
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

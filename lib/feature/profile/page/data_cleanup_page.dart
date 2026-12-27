@@ -22,7 +22,7 @@ class DataCleanupPage extends ConsumerWidget {
     final preview = ref.watch(dataCleanupPreviewProvider);
     final deletableCount = preview.value?.deletableGroupCount ?? 0;
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

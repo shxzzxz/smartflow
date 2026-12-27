@@ -21,7 +21,7 @@ class _ShowcaseDetailPageState extends State<ShowcaseDetailPage> {
   @override
   Widget build(BuildContext context) {
     final example = widget.example;
-    return AppScaffold(
+    return SfScaffold(
       body: ColoredBox(
         color: Theme.of(context).colorScheme.surface,
         child: SafeArea(

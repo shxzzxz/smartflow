@@ -50,7 +50,7 @@ class _AccountReconciliationPageState
     final state = ref.watch(accountReconciliationViewModelProvider(accountId));
     final loaded = state is AccountReconciliationLoaded ? state : null;
 
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

@@ -120,7 +120,7 @@ class _ShowcaseCatalogPageState extends State<ShowcaseCatalogPage> {
         icon: Icons.tune_rounded,
       ),
     ];
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

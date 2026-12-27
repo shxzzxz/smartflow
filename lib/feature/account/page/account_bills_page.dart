@@ -19,7 +19,7 @@ class AccountBillsPage extends ConsumerWidget {
     final canGenerateBill =
         state is AccountBillsPageLoaded && state.canGenerateBill;
 
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

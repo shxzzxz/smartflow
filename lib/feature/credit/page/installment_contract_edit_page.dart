@@ -42,7 +42,7 @@ class _InstallmentContractEditPageState
       installmentContractEditViewModelProvider(widget.contractId),
     );
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

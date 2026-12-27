@@ -23,7 +23,7 @@ class CategoriesPage extends ConsumerWidget {
 
     return DefaultTabController(
       length: 2,
-      child: AppScaffold(
+      child: SfScaffold(
         backgroundColor: colors.surface,
         body: SafeArea(
           child: Column(

@@ -30,7 +30,7 @@ class _InvestmentPlatformsPageState
             .toList() ??
         const <InvestmentPlatformSummary>[];
 
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

@@ -12,14 +12,14 @@ void main() {
     expect(background.gradientDepth, 0.35);
     expect(background.gradientRange, 0.65);
     expect(background.gradientColor, const Color(0xFF1677FF));
-    expect(background.backgroundStyle, AppPageBackgroundStyle.multiGlow);
+    expect(background.backgroundStyle, SfPageBackgroundStyle.multiGlow);
   });
 
   test('theme and background colors remain independent in both themes', () {
     const primary = Color(0xFFFFA940);
     const appearance = AppAppearanceTheme(
       gradientColor: Color(0xFF1677FF),
-      backgroundStyle: AppPageBackgroundStyle.singleGlow,
+      backgroundStyle: SfPageBackgroundStyle.singleGlow,
     );
     for (final themeFor in [AppTheme.light, AppTheme.dark]) {
       final original = themeFor(primaryColor: primary, appearance: appearance);
@@ -46,7 +46,7 @@ void main() {
       );
       expect(
         changedBackground.extension<AppAppearanceTheme>()!.backgroundStyle,
-        AppPageBackgroundStyle.singleGlow,
+        SfPageBackgroundStyle.singleGlow,
       );
     }
   });

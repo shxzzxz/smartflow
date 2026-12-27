@@ -32,7 +32,7 @@ class SocialInsuranceFormPage extends ConsumerWidget {
     );
     final state = ref.watch(provider);
     final title = insuranceId == null ? '新增社保' : '编辑社保';
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

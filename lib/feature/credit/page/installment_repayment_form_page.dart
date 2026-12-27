@@ -46,7 +46,7 @@ class _InstallmentRepaymentFormPageState
   Widget build(BuildContext context) {
     final provider = installmentRepaymentFormViewModelProvider(_args);
     final asyncState = ref.watch(provider);
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

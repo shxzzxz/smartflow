@@ -55,7 +55,7 @@ class _IconManagementPageState extends ConsumerState<IconManagementPage>
         .where((entry) => entry.icon.type == type)
         .toList(growable: false);
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

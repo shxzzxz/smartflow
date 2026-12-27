@@ -66,7 +66,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         if (didPop) return;
         _exitBatchMode();
       },
-      child: AppScaffold(
+      child: SfScaffold(
         body: SafeArea(
           child: Column(
             children: [

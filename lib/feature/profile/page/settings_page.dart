@@ -34,7 +34,7 @@ class SettingsPage extends ConsumerWidget {
     final seeds = SmartFlowTheme.financeSeeds(settings.appearance);
     final textStyles = context.appTextStyles;
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

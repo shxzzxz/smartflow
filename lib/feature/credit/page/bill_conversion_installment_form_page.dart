@@ -45,7 +45,7 @@ class _BillConversionInstallmentFormPageState
       widget.billId,
     );
     final asyncState = ref.watch(provider);
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

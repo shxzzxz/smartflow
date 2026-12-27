@@ -71,7 +71,7 @@ class _SoftwareVersionPageState extends ConsumerState<SoftwareVersionPage> {
     final textStyles = context.appTextStyles;
     final progress = state.downloadProgress?.fraction;
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

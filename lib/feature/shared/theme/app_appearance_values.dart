@@ -85,9 +85,9 @@ abstract final class AppAppearanceValues {
         gradientDepth: resolved.gradientDepth,
         gradientRange: resolved.gradientRange,
         backgroundStyle: switch (resolved.backgroundStyle) {
-          AppBackgroundStyle.solid => AppPageBackgroundStyle.solid,
-          AppBackgroundStyle.singleGlow => AppPageBackgroundStyle.singleGlow,
-          AppBackgroundStyle.multiGlow => AppPageBackgroundStyle.multiGlow,
+          AppBackgroundStyle.solid => SfPageBackgroundStyle.solid,
+          AppBackgroundStyle.singleGlow => SfPageBackgroundStyle.singleGlow,
+          AppBackgroundStyle.multiGlow => SfPageBackgroundStyle.multiGlow,
         },
       );
 

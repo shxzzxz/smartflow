@@ -50,7 +50,7 @@ class _CommercialInsuranceFormPageState
     final state = ref.watch(provider);
     final loaded = state.asData?.value;
     final title = insuranceId == null ? '新增商业保险' : '编辑商业保险';
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

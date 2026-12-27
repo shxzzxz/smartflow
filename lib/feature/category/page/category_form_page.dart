@@ -67,7 +67,7 @@ class _CategoryFormStatusPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -141,7 +141,7 @@ class _CategoryFormContentState extends ConsumerState<_CategoryFormContent> {
         .where((parent) => parent.id == formState.parentId)
         .firstOrNull;
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Form(

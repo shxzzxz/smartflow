@@ -42,7 +42,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     );
     final navigationLayout = AppBottomNavigationLayoutScope.of(context);
 
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

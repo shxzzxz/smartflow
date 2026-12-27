@@ -74,7 +74,7 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
   Widget build(BuildContext context) {
     final provider = billRepaymentFormViewModelProvider(_args);
     final asyncState = ref.watch(provider);
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

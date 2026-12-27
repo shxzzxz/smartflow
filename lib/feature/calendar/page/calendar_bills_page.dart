@@ -54,7 +54,7 @@ class _CalendarBillsPageBody extends StatelessWidget {
       CalendarBillsPageLoaded(:final title, :final emptyMessage, :final rows) =>
         (title, _CalendarBillList(rows: rows, emptyMessage: emptyMessage)),
     };
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -16,7 +16,7 @@ class StatisticsPage extends ConsumerWidget {
       statisticsPageProvider.select((page) => page.control.viewType),
     );
     final notifier = ref.read(statisticsViewModelProvider.notifier);
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

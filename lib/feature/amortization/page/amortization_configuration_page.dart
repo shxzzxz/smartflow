@@ -51,7 +51,7 @@ class _AmortizationConfigurationPageState
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

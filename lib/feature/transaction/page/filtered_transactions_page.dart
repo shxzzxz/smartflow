@@ -57,7 +57,7 @@ class _FilteredTransactionsPageState
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _viewModel.exitBatchMode();
       },
-      child: AppScaffold(
+      child: SfScaffold(
         body: SafeArea(
           child: Column(
             children: [

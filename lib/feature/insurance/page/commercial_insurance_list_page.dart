@@ -25,7 +25,7 @@ class _CommercialInsuranceListPageState
   @override
   Widget build(BuildContext context) {
     final policies = ref.watch(commercialInsuranceListViewModelProvider);
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

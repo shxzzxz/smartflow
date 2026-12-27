@@ -61,7 +61,7 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
   Widget build(BuildContext context) {
     final asyncState = ref.watch(installmentFormViewModelProvider(_args));
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

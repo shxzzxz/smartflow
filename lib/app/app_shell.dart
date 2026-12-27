@@ -46,7 +46,7 @@ class AppShell extends ConsumerWidget {
       child: child,
     );
 
-    return AppScaffold(
+    return SfScaffold(
       extendBody: showsBottomNavigation,
       // Scaffold normally adds the bottom bar's height to the body inset. The
       // navigation always overlays the page, so keep only the system safe-area

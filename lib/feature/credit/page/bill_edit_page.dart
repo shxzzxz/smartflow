@@ -66,7 +66,7 @@ class _BillEditPageState extends ConsumerState<BillEditPage> {
   @override
   Widget build(BuildContext context) {
     final asyncState = ref.watch(billEditViewModelProvider(widget.billId));
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(

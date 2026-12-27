@@ -39,7 +39,7 @@ class _InstallmentOperationsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(installmentOperationsViewModelProvider(contractId));
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

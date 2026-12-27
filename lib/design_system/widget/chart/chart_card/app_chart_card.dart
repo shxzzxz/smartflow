@@ -5,7 +5,7 @@ import 'package:smartflow/design_system/token/chart.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/surface/section_card/app_section_card.dart';
 import 'package:smartflow/design_system/widget/chart/chart_expand_button/app_chart_expand_button.dart';
-import 'package:smartflow/design_system/widget/layout/scaffold/app_scaffold.dart';
+import 'package:smartflow/design_system/widget/layout/scaffold/sf_scaffold.dart';
 
 typedef ExpandedChartBuilder = Widget Function(double height);
 
@@ -122,7 +122,7 @@ class _ExpandedChartPageState extends State<_ExpandedChartPage> {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.space8),

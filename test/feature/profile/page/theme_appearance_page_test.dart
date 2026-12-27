@@ -82,7 +82,7 @@ void main() {
     expect(find.text('#1677FF'), findsNWidgets(2));
 
     await chooseColor(tester, '主题色', 'E7AE47');
-    final pageContext = tester.element(find.byType(AppScaffold));
+    final pageContext = tester.element(find.byType(SfScaffold));
     expect(Theme.of(pageContext).colorScheme.primary, const Color(0xFFE7AE47));
     expect(
       Theme.of(pageContext).extension<AppAppearanceTheme>()!.gradientColor,
@@ -153,7 +153,7 @@ void main() {
     (tester) async {
       final store = _SettingsStore();
       await open(tester, store, screenWidth: 360);
-      final pageContext = tester.element(find.byType(AppScaffold));
+      final pageContext = tester.element(find.byType(SfScaffold));
       final savedBackground = Theme.of(
         tester.element(find.byType(ThemeAppearancePage)),
       ).extension<AppAppearanceTheme>()!;
@@ -175,7 +175,7 @@ void main() {
       );
       expect(
         Theme.of(pageContext).extension<AppAppearanceTheme>()!.backgroundStyle,
-        AppPageBackgroundStyle.solid,
+        SfPageBackgroundStyle.solid,
       );
       expect(store.writes, 0);
       expect(
@@ -194,7 +194,7 @@ void main() {
       expect(find.byType(SfSlider), findsNWidgets(2));
       expect(tester.getTopLeft(find.text('背景风格')).dx, closeTo(labelLeft, 0.01));
       final selected = Theme.of(pageContext).extension<AppAppearanceTheme>()!;
-      expect(selected.backgroundStyle, AppPageBackgroundStyle.singleGlow);
+      expect(selected.backgroundStyle, SfPageBackgroundStyle.singleGlow);
       expect(selected.gradientDepth, 0.35);
       expect(selected.gradientRange, 0.65);
 

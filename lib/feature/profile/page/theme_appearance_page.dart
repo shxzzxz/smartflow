@@ -43,7 +43,7 @@ class _ThemeAppearancePageState extends ConsumerState<ThemeAppearancePage> {
           onPopInvokedWithResult: (didPop, result) {
             if (!didPop) _requestExit(context);
           },
-          child: AppScaffold(
+          child: SfScaffold(
             body: SafeArea(
               child: Column(
                 children: [

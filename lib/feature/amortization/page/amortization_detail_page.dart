@@ -26,7 +26,7 @@ class AmortizationDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncState = ref.watch(amortizationDetailViewModelProvider(planId));
     return switch (asyncState) {
-      AsyncData(value: final state) when state != null => AppScaffold(
+      AsyncData(value: final state) when state != null => SfScaffold(
         body: SafeArea(
           child: Column(
             children: [
@@ -384,7 +384,7 @@ class _StatusPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

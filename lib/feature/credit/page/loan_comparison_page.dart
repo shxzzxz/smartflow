@@ -20,7 +20,7 @@ class LoanComparisonPage extends ConsumerWidget {
     final provider = loanComparisonViewModelProvider(initial: initial);
     final state = ref.watch(provider);
     final notifier = ref.read(provider.notifier);
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

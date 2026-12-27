@@ -66,7 +66,7 @@ class _LoanConfigurationPageState extends ConsumerState<LoanConfigurationPage>
       final index = advanced ? 1 : 0;
       if (_tabs.index != index) _tabs.animateTo(index);
     });
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

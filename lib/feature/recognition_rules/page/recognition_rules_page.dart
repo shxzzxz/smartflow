@@ -35,7 +35,7 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
     final targetLabel = state?.kind == RecognitionRuleKind.category
         ? '分类'
         : '账户';
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

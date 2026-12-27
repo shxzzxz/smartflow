@@ -27,7 +27,7 @@ void main() {
       const defaults = AppChromeTheme.defaults;
       expect(buildTheme().colorScheme.primary, const Color(0xFF1677FF));
       expect(background.gradientColor, const Color(0xFF9254DE));
-      expect(background.backgroundStyle, AppPageBackgroundStyle.multiGlow);
+      expect(background.backgroundStyle, SfPageBackgroundStyle.multiGlow);
       expect(background.gradientRange, AppAppearanceTokens.minGradientRange);
       expect(chrome.usesGlassHeader, isTrue);
       expect(

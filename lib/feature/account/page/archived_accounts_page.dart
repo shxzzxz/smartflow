@@ -66,7 +66,7 @@ class _ArchivedAccountsPageState extends ConsumerState<ArchivedAccountsPage> {
       ),
     );
 
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

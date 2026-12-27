@@ -64,7 +64,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       context,
     ).contentInset;
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

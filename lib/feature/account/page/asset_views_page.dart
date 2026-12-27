@@ -14,7 +14,7 @@ class AssetViewsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final views = ref.watch(assetViewsProvider);
     final busy = ref.watch(assetViewManagementViewModelProvider);
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

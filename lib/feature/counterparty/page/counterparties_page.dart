@@ -43,7 +43,7 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
     final colors = Theme.of(context).colorScheme;
     final counterparties = ref.watch(counterpartyListProvider);
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(

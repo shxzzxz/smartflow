@@ -4,10 +4,53 @@ import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
 import 'package:smartflow/design_system/token/appearance.dart';
+import 'package:smartflow/design_system/widget/navigation/page_header/app_page_header_background_scope.dart';
 
-/// 以不透明基底承载页面渐变，路由切换和局部预览不会透出其他页面。
-class AppPageBackground extends StatelessWidget {
-  const AppPageBackground({required this.child, super.key, this.color});
+/// SmartFlow 页面骨架，保留 Flutter Scaffold 的原生布局与交互行为。
+class SfScaffold extends StatelessWidget {
+  const SfScaffold({
+    super.key,
+    this.body,
+    this.appBar,
+    this.backgroundColor,
+    this.floatingActionButton,
+    this.bottomNavigationBar,
+    this.extendBody = false,
+    this.resizeToAvoidBottomInset,
+  });
+
+  final Widget? body;
+  final PreferredSizeWidget? appBar;
+  final Color? backgroundColor;
+  final Widget? floatingActionButton;
+  final Widget? bottomNavigationBar;
+  final bool extendBody;
+  final bool? resizeToAvoidBottomInset;
+
+  @override
+  Widget build(BuildContext context) => _ScaffoldBackground(
+    color: backgroundColor,
+    child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: appBar,
+      body: body == null
+          ? null
+          : Builder(
+              builder: (context) => AppPageHeaderBackgroundScope(
+                topInset: MediaQuery.paddingOf(context).top,
+                child: body!,
+              ),
+            ),
+      floatingActionButton: floatingActionButton,
+      bottomNavigationBar: bottomNavigationBar,
+      extendBody: extendBody,
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+    ),
+  );
+}
+
+class _ScaffoldBackground extends StatelessWidget {
+  const _ScaffoldBackground({required this.child, this.color});
 
   final Widget child;
   final Color? color;
@@ -17,7 +60,7 @@ class AppPageBackground extends StatelessWidget {
     final theme = Theme.of(context);
     final appearance =
         theme.extension<AppAppearanceTheme>() ??
-        const AppAppearanceTheme(backgroundStyle: AppPageBackgroundStyle.solid);
+        const AppAppearanceTheme(backgroundStyle: SfPageBackgroundStyle.solid);
     return CustomPaint(
       painter: _PageBackgroundPainter(
         background: color ?? theme.colorScheme.surface,
@@ -54,7 +97,7 @@ class _PageBackgroundPainter extends CustomPainter {
   final Color tertiaryTint;
   final double depth;
   final double range;
-  final AppPageBackgroundStyle style;
+  final SfPageBackgroundStyle style;
   final double maxOpacity;
 
   @override
@@ -63,7 +106,7 @@ class _PageBackgroundPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(bounds);
     canvas.drawRect(bounds, Paint()..color = background);
-    if (style != AppPageBackgroundStyle.solid && depth > 0 && !size.isEmpty) {
+    if (style != SfPageBackgroundStyle.solid && depth > 0 && !size.isEmpty) {
       _paintGlow(
         canvas,
         color: tint,
@@ -72,7 +115,7 @@ class _PageBackgroundPainter extends CustomPainter {
         height: size.height * range * AppAppearanceTokens.primaryGradientHeight,
         opacity: depth * maxOpacity,
       );
-      if (style == AppPageBackgroundStyle.multiGlow) {
+      if (style == SfPageBackgroundStyle.multiGlow) {
         _paintGlow(
           canvas,
           color: secondaryTint,

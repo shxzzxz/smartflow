@@ -85,7 +85,7 @@ class _CaptureReviewPageState extends ConsumerState<CaptureReviewPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(_viewModelProvider);
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [

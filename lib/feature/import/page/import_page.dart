@@ -67,7 +67,7 @@ class ImportMappingPage extends ConsumerWidget {
     final categoryItems = mappingItems
         .where((item) => item.key.entityKind == ImportEntityKind.category)
         .toList(growable: false);
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -177,7 +177,7 @@ class ImportPreviewPage extends ConsumerWidget {
         .where((group) => group.canSelect)
         .length;
     final notifier = ref.read(importViewModelProvider.notifier);
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -398,7 +398,7 @@ class ImportIssuesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return SfScaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -550,7 +550,7 @@ class _ImportProcessPageState extends ConsumerState<ImportProcessPage> {
     final notifier = ref.read(importViewModelProvider.notifier);
     final colors = Theme.of(context).colorScheme;
 
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(
@@ -732,7 +732,7 @@ class _ImportLandingPageState extends ConsumerState<ImportPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(importViewModelProvider);
     final colors = Theme.of(context).colorScheme;
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(
@@ -850,7 +850,7 @@ class _ImportHistoryPageState extends ConsumerState<ImportHistoryPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(importViewModelProvider);
-    return AppScaffold(
+    return SfScaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(
