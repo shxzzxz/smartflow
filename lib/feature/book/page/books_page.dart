@@ -74,12 +74,12 @@ class _BooksPageState extends ConsumerState<BooksPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '账本管理',
               onBack: () => context.pop(),
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.add_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.add_line),
                   tooltip: '新增账本',
                   onPressed: submitting ? null : () => _editName(),
                 ),

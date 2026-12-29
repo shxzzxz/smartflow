@@ -41,7 +41,7 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                 if (detail == null) {
                   return const Column(
                     children: [
-                      AppPageHeader(title: '社保详情'),
+                      SfTopAppBar(title: '社保详情'),
                       Expanded(child: Center(child: Text('社保记录不存在'))),
                     ],
                   );
@@ -52,11 +52,11 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                 );
                 return Column(
                   children: [
-                    AppPageHeader(
+                    SfTopAppBar(
                       title: '社保详情',
                       actions: [
-                        AppHeaderIconButton(
-                          icon: RemixIcons.edit_line,
+                        SfIconButton(
+                          icon: const Icon(RemixIcons.edit_line),
                           tooltip: '编辑社保记录',
                           onPressed: () => context.push(
                             '/insurance/social/$insuranceId/edit',

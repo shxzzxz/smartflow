@@ -311,7 +311,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final headerCenter = tester.getCenter(find.byType(AppPageHeader));
+      final headerCenter = tester.getCenter(find.byType(SfTopAppBar));
       for (final tooltip in ['折叠全部分组', '新建账户', '更多操作']) {
         expect(tester.getSize(find.byTooltip(tooltip)), const Size(36, 36));
       }

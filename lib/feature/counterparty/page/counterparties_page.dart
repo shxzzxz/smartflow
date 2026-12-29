@@ -48,13 +48,13 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: _batchMode ? '批量操作对手方' : '对手方管理',
               actions: _batchMode
                   ? [
-                      AppHeaderIconButton(
+                      SfIconButton(
                         onPressed: _batchProcessing ? null : _leaveBatchMode,
-                        icon: RemixIcons.close_line,
+                        icon: const Icon(RemixIcons.close_line),
                         tooltip: '取消批量操作',
                       ),
                       SfPopupMenu.icon(
@@ -85,23 +85,23 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
                           ),
                         ],
                       ),
-                      AppHeaderIconButton(
+                      SfIconButton(
                         onPressed: _selectedIds.isEmpty || _batchProcessing
                             ? null
                             : () => _deleteSelectedCounterparties(context),
-                        icon: RemixIcons.delete_bin_line,
+                        icon: const Icon(RemixIcons.delete_bin_line),
                         tooltip: '删除已选对手方',
                       ),
                     ]
                   : [
-                      AppHeaderIconButton(
+                      SfIconButton(
                         onPressed: _enterBatchMode,
-                        icon: RemixIcons.list_check_3,
+                        icon: const Icon(RemixIcons.list_check_3),
                         tooltip: '批量操作对手方',
                       ),
-                      AppHeaderIconButton(
+                      SfIconButton(
                         onPressed: () => _createCounterparty(context),
-                        icon: RemixIcons.add_circle_line,
+                        icon: const Icon(RemixIcons.add_circle_line),
                         tooltip: '新建对手方',
                       ),
                     ],

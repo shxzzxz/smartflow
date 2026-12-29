@@ -28,7 +28,7 @@ class BillDetailPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '账单详情',
               actions: switch (detail) {
                 AsyncData(value: final bill?) => [
@@ -36,13 +36,13 @@ class BillDetailPage extends ConsumerWidget {
                         (item) => item.itemType == BillItemType.consumption,
                       ) ||
                       bill.summary.windowStartDate != null)
-                    AppHeaderIconButton(
-                      icon: RemixIcons.edit_2_line,
+                    SfIconButton(
+                      icon: const Icon(RemixIcons.edit_2_line),
                       tooltip: '编辑区间',
                       onPressed: () => _openEdit(context, ref),
                     ),
-                  AppHeaderIconButton(
-                    icon: RemixIcons.delete_bin_line,
+                  SfIconButton(
+                    icon: const Icon(RemixIcons.delete_bin_line),
                     tooltip: '删除账单',
                     onPressed: bill.repayments.isEmpty
                         ? () => _deleteBill(context, ref)

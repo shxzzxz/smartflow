@@ -57,7 +57,7 @@ class _RepaymentFormPageState extends ConsumerState<RepaymentFormPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(title: _pageTitle),
+            SfTopAppBar(title: _pageTitle),
             Expanded(
               child: switch (asyncState) {
                 AsyncData(value: final state) => _buildLoaded(provider, state),

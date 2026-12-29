@@ -25,16 +25,16 @@ class InsuranceOverviewPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '保险',
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.user_heart_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.user_heart_line),
                   tooltip: '成员管理',
                   onPressed: () => context.push('/insurance/members'),
                 ),
-                AppHeaderIconButton(
-                  icon: RemixIcons.shield_check_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.shield_check_line),
                   tooltip: '保单管理',
                   onPressed: () => context.push('/insurance/policies'),
                 ),

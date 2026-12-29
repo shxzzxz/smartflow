@@ -38,7 +38,7 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader.custom(
+            SfTopAppBar.custom(
               titleContent: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: SfSegmentedButton<InsuranceSourceType>(
@@ -52,8 +52,8 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
                 ),
               ),
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.edit_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.edit_line),
                   tooltip: '编辑成员',
                   onPressed: member == null
                       ? null
@@ -61,10 +61,10 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
                           '/insurance/members/${widget.insuredPersonId}/edit',
                         ),
                 ),
-                AppHeaderIconButton(
+                SfIconButton(
                   key: const ValueKey('coverage-add-insurance'),
                   tooltip: '新增${_selectedSource.label}',
-                  icon: RemixIcons.add_circle_line,
+                  icon: const Icon(RemixIcons.add_circle_line),
                   onPressed: member == null
                       ? null
                       : () => context.push(_newRoute()),
@@ -84,7 +84,7 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
                 ),
                 data: (value) => value == null
                     ? const Center(child: Text('成员不存在'))
-                    : AppTabSwipeRegion<InsuranceSourceType>(
+                    : SfTabSwipeRegion<InsuranceSourceType>(
                         values: InsuranceSourceType.values,
                         selected: _selectedSource,
                         onChanged: _selectSource,

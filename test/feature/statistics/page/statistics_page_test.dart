@@ -41,7 +41,7 @@ void main() {
     expect(find.text('统计'), findsNothing);
     expect(find.text('查看收支结构与资产变化'), findsNothing);
     expect(find.text('本期概览'), findsNothing);
-    expect(find.byType(AppPageHeader), findsOneWidget);
+    expect(find.byType(SfTopAppBar), findsOneWidget);
     expect(find.byType(StatisticsPeriodView), findsOneWidget);
     final viewSwitcher = tester.widget<SfSegmentedButton<StatisticsViewType>>(
       find.byKey(const ValueKey('statistics-view-switcher')),
@@ -451,7 +451,7 @@ void main() {
           .selected,
       StatisticsViewType.state,
     );
-    expect(find.byType(AppPageHeader), findsOneWidget);
+    expect(find.byType(SfTopAppBar), findsOneWidget);
     expect(find.textContaining('截至'), findsNothing);
     expect(find.text('净资产'), findsNothing);
     expect(find.text('本月预算'), findsNothing);
@@ -632,7 +632,7 @@ void main() {
       findsOneWidget,
     );
     final region = tester.getRect(
-      find.byType(AppTabSwipeRegion<StatisticsViewType>),
+      find.byType(SfTabSwipeRegion<StatisticsViewType>),
     );
     await tester.dragFrom(
       Offset(region.left + 8, region.top + 4),

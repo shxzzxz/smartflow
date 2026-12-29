@@ -42,7 +42,7 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: holding?.product.name ?? '持仓详情',
               actions: [
                 if (holding != null && !holding.archived)
@@ -83,8 +83,8 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                       ),
                     ],
                   ),
-                AppHeaderIconButton(
-                  icon: RemixIcons.refresh_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.refresh_line),
                   tooltip: '刷新行情',
                   onPressed: state.refreshing
                       ? null

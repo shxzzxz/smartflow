@@ -93,7 +93,7 @@ void main() {
       ),
     );
     expect(find.byType(SfProgressIndicator), findsOneWidget);
-    expect(find.widgetWithText(AppPageHeader, '编辑分类'), findsOneWidget);
+    expect(find.widgetWithText(SfTopAppBar, '编辑分类'), findsOneWidget);
 
     categories.add({category.id: category});
     await tester.pumpAndSettle();

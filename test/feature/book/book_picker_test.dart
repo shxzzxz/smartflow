@@ -2,6 +2,7 @@
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -248,7 +249,8 @@ void main() {
     expect(selection.currentBook.id, Book.dailyId);
     expect(selection.showAllBooks, isTrue);
     expect(find.byTooltip('切换账本：全部账本'), findsOneWidget);
-    expect(find.text('全部账本'), findsOneWidget);
+    final label = tester.renderObject<RenderParagraph>(find.text('全部账本'));
+    expect(label.didExceedMaxLines, isFalse);
     expect(find.text('新建'), findsNothing);
 
     await tester.tap(find.byType(BookPickerButton));
@@ -335,9 +337,10 @@ void main() {
             child: Scaffold(
               body: Column(
                 children: [
-                  AppPageHeader.custom(
+                  SfTopAppBar.custom(
                     showBackButton: false,
                     singleRow: true,
+                    titleAlignment: SfTopAppBarTitleAlignment.remainingSpace,
                     leading: BookPickerButton(
                       books: _bookOptions(),
                       bookId: 'a',
@@ -345,20 +348,20 @@ void main() {
                       onCreateBook: () {},
                       onManageBooks: () {},
                     ),
-                    titleContent: AppMonthSelector(
-                      visibleMonth: DateTime(2026, 1),
-                      onPreviousMonth: () {},
-                      onMonthPressed: () {},
-                      onNextMonth: () {},
+                    titleContent: SfPeriodNavigator(
+                      value: DateTime(2026, 1),
+                      onPrevious: () {},
+                      onSelect: () {},
+                      onNext: () {},
                     ),
                     actions: [
-                      AppHeaderIconButton(
-                        icon: RemixIcons.filter_line,
+                      SfIconButton(
+                        icon: const Icon(RemixIcons.filter_line),
                         tooltip: '筛选',
                         onPressed: () {},
                       ),
-                      AppHeaderIconButton(
-                        icon: RemixIcons.settings_3_line,
+                      SfIconButton(
+                        icon: const Icon(RemixIcons.settings_3_line),
                         tooltip: '设置',
                         onPressed: () {},
                       ),
@@ -374,8 +377,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final bookBounds = tester.getRect(find.byType(BookPickerButton));
-    final headerBounds = tester.getRect(find.byType(AppPageHeader));
-    final monthBounds = tester.getRect(find.byType(AppMonthSelector));
+    final headerBounds = tester.getRect(find.byType(SfTopAppBar));
+    final monthBounds = tester.getRect(find.byType(SfPeriodNavigator));
     expect(monthBounds.center.dy, moreOrLessEquals(bookBounds.center.dy));
     expect(bookBounds.center.dx, lessThan(headerBounds.center.dx));
     expect(headerBounds.contains(bookBounds.topLeft), isTrue);

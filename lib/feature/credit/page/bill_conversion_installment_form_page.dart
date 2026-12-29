@@ -50,7 +50,7 @@ class _BillConversionInstallmentFormPageState
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '账单分期'),
+            const SfTopAppBar(title: '账单分期'),
             Expanded(
               child: switch (asyncState) {
                 AsyncData(value: final state) => _buildState(provider, state),

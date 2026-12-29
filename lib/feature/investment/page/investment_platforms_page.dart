@@ -34,17 +34,17 @@ class _InvestmentPlatformsPageState
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: widget.archived ? '归档交易平台' : '交易平台管理',
               actions: [
                 if (!widget.archived)
-                  AppHeaderIconButton(
-                    icon: RemixIcons.add_line,
+                  SfIconButton(
+                    icon: const Icon(RemixIcons.add_line),
                     tooltip: '新建交易平台',
                     onPressed: () => context.push('/investment/platform/new'),
                   ),
-                AppHeaderIconButton(
-                  icon: RemixIcons.archive_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.archive_line),
                   tooltip: widget.archived ? '返回交易平台' : '归档交易平台',
                   onPressed: () => context.pushReplacement(
                     widget.archived

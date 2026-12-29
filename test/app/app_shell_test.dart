@@ -327,8 +327,8 @@ void main() {
     );
     final classicScaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     final classicLayout = tester
-        .widget<AppBottomNavigationLayoutScope>(
-          find.byType(AppBottomNavigationLayoutScope),
+        .widget<SfBottomNavigationLayoutScope>(
+          find.byType(SfBottomNavigationLayoutScope),
         )
         .layout;
     expect(classicScaffold.extendBody, isTrue);
@@ -433,8 +433,8 @@ void main() {
       BorderRadius.circular(AppComponentTokens.frostedNavigationBarRadius),
     );
     final frostedLayout = tester
-        .widget<AppBottomNavigationLayoutScope>(
-          find.byType(AppBottomNavigationLayoutScope),
+        .widget<SfBottomNavigationLayoutScope>(
+          find.byType(SfBottomNavigationLayoutScope),
         )
         .layout;
     expect(

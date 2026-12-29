@@ -25,7 +25,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.descendant(
-          of: find.byType(AppPageHeader),
+          of: find.byType(SfTopAppBar),
           matching: find.byType(SfSegmentedButton<ReferenceRateGroup>),
         ),
         findsOneWidget,
@@ -212,7 +212,7 @@ void main() {
     );
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
-    final tabsY = tester.getTopLeft(find.byType(AppPageHeader)).dy;
+    final tabsY = tester.getTopLeft(find.byType(SfTopAppBar)).dy;
     await tester.drag(find.byType(ListView), const Offset(0, -250));
     await tester.pumpAndSettle();
     final offset = tester
@@ -220,9 +220,9 @@ void main() {
         .controller!
         .offset;
     expect(offset, greaterThan(0));
-    expect(tester.getTopLeft(find.byType(AppPageHeader)).dy, tabsY);
+    expect(tester.getTopLeft(find.byType(SfTopAppBar)).dy, tabsY);
     var region = tester.getRect(
-      find.byType(AppTabSwipeRegion<ReferenceRateGroup>),
+      find.byType(SfTabSwipeRegion<ReferenceRateGroup>),
     );
     await tester.dragFrom(
       Offset(region.right - 8, region.top + 4),
@@ -233,7 +233,7 @@ void main() {
       tester.widget<ListView>(find.byType(ListView)).controller!.offset,
       0,
     );
-    region = tester.getRect(find.byType(AppTabSwipeRegion<ReferenceRateGroup>));
+    region = tester.getRect(find.byType(SfTabSwipeRegion<ReferenceRateGroup>));
     await tester.dragFrom(
       Offset(region.left + 8, region.top + 4),
       const Offset(200, 0),
@@ -259,7 +259,7 @@ void main() {
         const scale = 1.5;
         await tester.pumpWidget(_app(_service(), dark: dark, scale: scale));
         await tester.pumpAndSettle();
-        final header = tester.getRect(find.byType(AppPageHeader));
+        final header = tester.getRect(find.byType(SfTopAppBar));
         expect(header.left, 0);
         expect(header.width, size.width);
         expect(tester.takeException(), isNull);

@@ -70,15 +70,17 @@ class _ArchivedAccountsPageState extends ConsumerState<ArchivedAccountsPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '已归档账户',
               actions: [
-                AppHeaderIconButton(
+                SfIconButton(
                   onPressed: () =>
                       setState(() => _hideBalances = !_hideBalances),
-                  icon: _hideBalances
-                      ? RemixIcons.eye_off_line
-                      : RemixIcons.eye_line,
+                  icon: Icon(
+                    _hideBalances
+                        ? RemixIcons.eye_off_line
+                        : RemixIcons.eye_line,
+                  ),
                   tooltip: _hideBalances ? '显示余额' : '隐藏余额',
                 ),
               ],

@@ -45,15 +45,15 @@ class TransactionDetailPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '交易详情',
               actions: [
                 if (loaded is TransactionDetailLoaded) ...[
-                  AppHeaderIconButton(
+                  SfIconButton(
                     onPressed: loaded.submitting
                         ? null
                         : () => _confirmDelete(context, ref),
-                    icon: RemixIcons.delete_bin_line,
+                    icon: const Icon(RemixIcons.delete_bin_line),
                     tooltip: '删除',
                   ),
                   SfPopupMenu.icon(

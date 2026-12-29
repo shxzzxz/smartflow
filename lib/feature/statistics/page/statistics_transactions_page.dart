@@ -50,7 +50,7 @@ class StatisticsTransactionsPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: title,
               subtitle: occurredFrom == null
                   ? '截至${cutoffDate.year}年${cutoffDate.month}月的贡献流水'

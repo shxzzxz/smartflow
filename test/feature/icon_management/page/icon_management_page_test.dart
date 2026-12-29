@@ -54,18 +54,13 @@ void main() {
       ),
     );
     expect(delete.onPressed, isNull);
-    final region = tester.getRect(find.byType(AppTabSwipeRegion<int>));
+    final region = tester.getRect(find.byType(SfTabSwipeRegion<int>));
     await tester.dragFrom(
       Offset(region.right - 8, region.top + 20),
       const Offset(-200, 0),
     );
     await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<SfSegmentedButton<int>>(find.byType(SfSegmentedButton<int>))
-          .selected,
-      1,
-    );
+    expect(tester.widget<SfTabBar>(find.byType(SfTabBar)).controller!.index, 1);
     expect(find.text('自定义账户'), findsNothing);
     await tester.tap(find.text('账户图标'));
     await tester.pumpAndSettle();

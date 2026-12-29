@@ -45,7 +45,7 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
             if (state == null) {
               return const Column(
                 children: [
-                  AppPageHeader(title: '保障责任'),
+                  SfTopAppBar(title: '保障责任'),
                   Expanded(child: Center(child: Text('商业保险不存在'))),
                 ],
               );
@@ -54,11 +54,11 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
             final visible = state.visibleResponsibilities;
             return Column(
               children: [
-                AppPageHeader(
+                SfTopAppBar(
                   title: '保障责任',
                   actions: [
-                    AppHeaderIconButton(
-                      icon: RemixIcons.add_line,
+                    SfIconButton(
+                      icon: const Icon(RemixIcons.add_line),
                       tooltip: '新增卡片',
                       onPressed: state.submitting
                           ? null

@@ -29,12 +29,17 @@ class _NavigationAppearancePreviewState
   Widget build(BuildContext context) => _PreviewFrame(
     appearance: AppAppearanceValues.chrome(widget.settings.appearance),
     overlayBody: true,
-    child: AppBottomNavigationBar<String>(
+    child: SfBottomNavigationBar<String>(
       destinations: bottomNavigationDestinations,
-      style: AppAppearanceValues.navigationStyle(
+      variant: AppAppearanceValues.navigationVariant(
         widget.settings.bottomNavigationStyle,
       ),
-      showLabels: widget.settings.showBottomNavLabels,
+      material: AppAppearanceValues.navigationMaterial(
+        widget.settings.bottomNavigationStyle,
+      ),
+      labelBehavior: widget.settings.showBottomNavLabels
+          ? SfNavigationLabelBehavior.all
+          : SfNavigationLabelBehavior.none,
       selected: _selected,
       onDestinationSelected: (value) => setState(() => _selected = value),
     ),
@@ -60,12 +65,12 @@ class _HeaderAppearancePreviewState extends State<HeaderAppearancePreview> {
     overlayBody: false,
     child: Padding(
       padding: const EdgeInsets.only(top: AppSpacing.space24),
-      child: AppPageHeaderBackgroundScope(
+      child: SfTopAppBarBackgroundScope(
         topInset: AppSpacing.space24,
-        child: AppPageHeader.custom(
+        child: SfTopAppBar.custom(
           showBackButton: false,
-          leading: AppHeaderIconButton(
-            icon: RemixIcons.arrow_left_s_line,
+          leading: SfIconButton(
+            icon: const Icon(RemixIcons.arrow_left_s_line),
             tooltip: '预览返回按钮',
             onPressed: () {},
           ),
@@ -79,13 +84,13 @@ class _HeaderAppearancePreviewState extends State<HeaderAppearancePreview> {
             onChanged: (index) => setState(() => _selected = index),
           ),
           actions: [
-            AppHeaderIconButton(
-              icon: RemixIcons.add_line,
+            SfIconButton(
+              icon: const Icon(RemixIcons.add_line),
               tooltip: '预览新增按钮',
               onPressed: () {},
             ),
-            AppHeaderIconButton(
-              icon: RemixIcons.more_2_fill,
+            SfIconButton(
+              icon: const Icon(RemixIcons.more_2_fill),
               tooltip: '预览更多按钮',
               onPressed: () {},
             ),

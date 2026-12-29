@@ -66,7 +66,7 @@ class _InstallmentFormPageState extends ConsumerState<InstallmentFormPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '新建分期'),
+            const SfTopAppBar(title: '新建分期'),
             Expanded(
               child: switch (asyncState) {
                 AsyncData(value: final InstallmentFormLoaded state) =>

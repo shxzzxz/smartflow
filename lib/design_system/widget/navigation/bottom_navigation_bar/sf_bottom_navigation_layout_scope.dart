@@ -1,13 +1,13 @@
 import 'package:flutter/widgets.dart';
 
 @immutable
-class AppBottomNavigationLayout {
-  const AppBottomNavigationLayout({
+class SfBottomNavigationLayout {
+  const SfBottomNavigationLayout({
     required this.contentInset,
     required this.floatingActionInset,
   });
 
-  static const none = AppBottomNavigationLayout(
+  static const none = SfBottomNavigationLayout(
     contentInset: 0,
     floatingActionInset: 0,
   );
@@ -20,7 +20,7 @@ class AppBottomNavigationLayout {
 
   @override
   bool operator ==(Object other) {
-    return other is AppBottomNavigationLayout &&
+    return other is SfBottomNavigationLayout &&
         other.contentInset == contentInset &&
         other.floatingActionInset == floatingActionInset;
   }
@@ -33,26 +33,24 @@ class AppBottomNavigationLayout {
 ///
 /// 页面只消费避让尺寸，不感知经典或毛玻璃等具体导航样式。页面脱离 Shell
 /// 单独使用时退化为不需要额外避让的普通布局。
-class AppBottomNavigationLayoutScope extends InheritedWidget {
-  const AppBottomNavigationLayoutScope({
+class SfBottomNavigationLayoutScope extends InheritedWidget {
+  const SfBottomNavigationLayoutScope({
     required this.layout,
     required super.child,
     super.key,
   });
 
-  final AppBottomNavigationLayout layout;
+  final SfBottomNavigationLayout layout;
 
-  static AppBottomNavigationLayout of(BuildContext context) {
+  static SfBottomNavigationLayout of(BuildContext context) {
     return context
-            .dependOnInheritedWidgetOfExactType<
-              AppBottomNavigationLayoutScope
-            >()
+            .dependOnInheritedWidgetOfExactType<SfBottomNavigationLayoutScope>()
             ?.layout ??
-        AppBottomNavigationLayout.none;
+        SfBottomNavigationLayout.none;
   }
 
   @override
-  bool updateShouldNotify(AppBottomNavigationLayoutScope oldWidget) {
+  bool updateShouldNotify(SfBottomNavigationLayoutScope oldWidget) {
     return layout != oldWidget.layout;
   }
 }

@@ -46,11 +46,11 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader.custom(
+            SfTopAppBar.custom(
               showBackButton: false,
               singleRow: true,
-              singleRowTitleAlignment: AppHeaderTitleAlignment.page,
-              leading: AppHeaderSelectButton<String>(
+              titleAlignment: SfTopAppBarTitleAlignment.page,
+              leading: SfSelectMenu<String>.navigation(
                 label: viewName,
                 tooltip: '切换视图：$viewName',
                 value: content?.view.id ?? '',
@@ -90,10 +90,12 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
               ),
               actions: [
                 if (sections.isNotEmpty)
-                  AppHeaderIconButton(
-                    icon: allCollapsed
-                        ? RemixIcons.expand_up_down_line
-                        : RemixIcons.contract_up_down_line,
+                  SfIconButton(
+                    icon: Icon(
+                      allCollapsed
+                          ? RemixIcons.expand_up_down_line
+                          : RemixIcons.contract_up_down_line,
+                    ),
                     tooltip: allCollapsed ? '展开全部分组' : '折叠全部分组',
                     onPressed: () {
                       final controller = ref.read(
@@ -110,8 +112,8 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                       }
                     },
                   ),
-                AppHeaderIconButton(
-                  icon: RemixIcons.add_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.add_line),
                   tooltip: '新建账户',
                   onPressed: content == null ? null : _addAccount,
                 ),
@@ -149,7 +151,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
               ],
             ),
             Expanded(
-              child: AppTabSwipeRegion<AssetAccountFilter>(
+              child: SfTabSwipeRegion<AssetAccountFilter>(
                 values: AssetAccountFilter.values,
                 selected: filter,
                 onChanged: (value) => ref
@@ -190,7 +192,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
   ) {
     final content = state.content;
     final view = content.view;
-    final inset = AppBottomNavigationLayoutScope.of(context).contentInset;
+    final inset = SfBottomNavigationLayoutScope.of(context).contentInset;
     return ReorderableListView.builder(
       buildDefaultDragHandles: false,
       padding: EdgeInsets.fromLTRB(

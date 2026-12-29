@@ -50,25 +50,25 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '账户概览',
               actions: [
                 if (loadedAccount != null && !loadedAccount.isArchived)
-                  AppHeaderIconButton(
+                  SfIconButton(
                     onPressed: () => context.push('/account/$accountId/edit'),
-                    icon: RemixIcons.edit_line,
+                    icon: const Icon(RemixIcons.edit_line),
                     tooltip: '编辑账户',
                   ),
                 if (loadedAccount != null && loadedAccount.isArchived)
-                  AppHeaderIconButton(
+                  SfIconButton(
                     onPressed: () => _restore(context),
-                    icon: RemixIcons.restart_line,
+                    icon: const Icon(RemixIcons.restart_line),
                     tooltip: '恢复账户',
                   ),
                 if (loadedAccount != null && loadedAccount.isArchived)
-                  AppHeaderIconButton(
+                  SfIconButton(
                     onPressed: () => _confirmPermanentDelete(context),
-                    icon: RemixIcons.delete_bin_line,
+                    icon: const Icon(RemixIcons.delete_bin_line),
                     tooltip: '永久删除账户',
                   ),
                 if (loadedAccount != null)

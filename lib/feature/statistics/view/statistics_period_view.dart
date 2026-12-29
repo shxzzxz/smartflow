@@ -142,9 +142,7 @@ class _PeriodContentView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contentInset = AppBottomNavigationLayoutScope.of(
-      context,
-    ).contentInset;
+    final contentInset = SfBottomNavigationLayoutScope.of(context).contentInset;
     return ListView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.space16,

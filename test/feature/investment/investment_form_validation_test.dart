@@ -40,7 +40,7 @@ void main() {
   ) async {
     final model = _ReadyForm(_platformTarget);
     await _show(tester, _platformTarget, model);
-    await tester.tap(find.widgetWithText(AppHeaderTextButton, '保存'));
+    await tester.tap(find.widgetWithText(SfButton, '保存'));
     await tester.pumpAndSettle();
 
     expect(
@@ -61,13 +61,13 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.widgetWithText(AppHeaderTextButton, '保存'));
+    await tester.tap(find.widgetWithText(SfButton, '保存'));
     await tester.pumpAndSettle();
     expect(model._submissions, 0);
 
     await tester.enterText(_field('CNY'), '0');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(AppHeaderTextButton, '保存'));
+    await tester.tap(find.widgetWithText(SfButton, '保存'));
     await tester.pumpAndSettle();
     expect(model._submissions, 1);
   });
@@ -87,7 +87,7 @@ void main() {
       await tester.ensureVisible(_field(field.$1));
       await tester.enterText(_field(field.$1), field.$2);
     }
-    await tester.tap(find.widgetWithText(AppHeaderTextButton, '保存'));
+    await tester.tap(find.widgetWithText(SfButton, '保存'));
     await tester.pumpAndSettle();
     expect(
       find.descendant(

@@ -43,18 +43,18 @@ class _AppearanceEditorScaffoldState extends State<AppearanceEditorScaffold> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: widget.title,
               onBack: _requestExit,
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.refresh_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.refresh_line),
                   tooltip: '恢复默认',
                   onPressed: widget.submitting
                       ? null
                       : widget.onRestoreDefaults,
                 ),
-                AppHeaderTextButton(
+                SfButton(
                   label: widget.submitting ? '保存中' : '保存',
                   onPressed:
                       !widget.submitting &&

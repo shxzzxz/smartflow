@@ -156,7 +156,7 @@ void main() {
       final preview = find.byType(HeaderAppearancePreview);
       final previewHeader = find.descendant(
         of: preview,
-        matching: find.byType(AppPageHeader),
+        matching: find.byType(SfTopAppBar),
       );
       final size = tester.getSize(previewHeader);
       expect(

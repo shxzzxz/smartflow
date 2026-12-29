@@ -12,9 +12,8 @@ import '../../../token/spacing.dart';
 import '../../../token/typography.dart';
 import '../../../util/app_disabled_opacity.dart';
 import '../../surface/surface_material/sf_surface_material.dart';
-import '../../navigation/header_select_button/app_header_select_button.dart';
 import '../../menu/sf_menu.dart';
-import '../../navigation/page_header/app_header_control_surface.dart';
+import '../../navigation/top_app_bar/sf_top_app_bar_control_surface.dart';
 import '../press_feedback/sf_press_feedback.dart';
 import '../button/sf_button_style.dart';
 
@@ -172,7 +171,7 @@ class SfSegmentedButton<T> extends StatelessWidget {
               ));
     Widget surface(Widget child) {
       if (header && spec.material == null) {
-        return AppHeaderControlSurface(child: child);
+        return SfTopAppBarControlSurface(child: child);
       }
       return SfSurfaceLayer(
         backdrop: spec.materialBackdrop ?? true,
@@ -198,7 +197,7 @@ class SfSegmentedButton<T> extends StatelessWidget {
             child: Semantics(
               selected: true,
               child: surface(
-                AppHeaderSelectButton<T>(
+                SfSelectMenu<T>.navigation(
                   label: current.label,
                   tooltip: '选择：${current.label}',
                   value: selected,

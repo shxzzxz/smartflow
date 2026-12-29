@@ -87,7 +87,7 @@ class _AdvanceSettlementFormPageState
       key: _formKey,
       child: Column(
         children: [
-          const AppPageHeader(title: '垫付结清', subtitle: '记录最后一笔到账并对账差额'),
+          const SfTopAppBar(title: '垫付结清', subtitle: '记录最后一笔到账并对账差额'),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(

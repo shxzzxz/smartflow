@@ -101,7 +101,7 @@ class _AccountFormStatusPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(title: title),
+            SfTopAppBar(title: title),
             Expanded(child: Center(child: child)),
           ],
         ),
@@ -533,16 +533,10 @@ class _AccountFormHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPageHeader(
+    return SfTopAppBar(
       title: title,
       onBack: () => context.pop(),
-      actions: [
-        AppHeaderTextButton(
-          label: '保存',
-          onPressed: onSave,
-          loading: submitting,
-        ),
-      ],
+      actions: [SfButton(label: '保存', onPressed: onSave, loading: submitting)],
     );
   }
 }

@@ -55,10 +55,10 @@ class _CommercialInsuranceFormPageState
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: title,
               actions: [
-                AppHeaderTextButton(
+                SfButton(
                   key: const ValueKey('commercial-form-save'),
                   label: '保存',
                   onPressed:

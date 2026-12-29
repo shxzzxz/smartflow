@@ -71,7 +71,7 @@ class _BillEditPageState extends ConsumerState<BillEditPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '编辑消费统计区间'),
+            const SfTopAppBar(title: '编辑消费统计区间'),
             Expanded(
               child: switch (asyncState) {
                 AsyncData(value: final state) when state.loaded => _buildForm(

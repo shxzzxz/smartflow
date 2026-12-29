@@ -51,7 +51,7 @@ class _InstallmentRepaymentFormPageState
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '提前还款'),
+            const SfTopAppBar(title: '提前还款'),
             Expanded(
               child: switch (asyncState) {
                 AsyncData(value: final state) => _buildLoaded(provider, state),

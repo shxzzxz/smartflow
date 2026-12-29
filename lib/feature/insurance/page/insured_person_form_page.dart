@@ -27,7 +27,7 @@ class InsuredPersonFormPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(title: title),
+            SfTopAppBar(title: title),
             Expanded(
               child: asyncState.when(
                 loading: () =>

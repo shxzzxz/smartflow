@@ -121,7 +121,7 @@ class BookPickerButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final book = books.where((book) => book.id == bookId).firstOrNull;
     final name = bookId == null ? '全部账本' : book?.name ?? '账本';
-    return AppHeaderSelectButton<String?>(
+    return SfSelectMenu<String?>.navigation(
       label: name,
       tooltip: '切换账本：$name',
       value: bookId,

@@ -3,6 +3,7 @@ import 'package:smartflow/application/shared/app_settings_store.dart';
 import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
 import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
 import 'package:smartflow/design_system/token/appearance.dart';
+import 'package:smartflow/design_system/design_system.dart';
 
 /// 将用户覆盖值解析为完整视觉参数，默认值只在 token 层定义。
 abstract final class AppAppearanceValues {
@@ -73,10 +74,17 @@ abstract final class AppAppearanceValues {
     );
   }
 
-  static AppChromeStyle navigationStyle(BottomNavigationStyle style) =>
+  static SfBottomNavigationVariant navigationVariant(
+    BottomNavigationStyle style,
+  ) => switch (style) {
+    BottomNavigationStyle.classic => SfBottomNavigationVariant.fixed,
+    BottomNavigationStyle.frostedGlass => SfBottomNavigationVariant.floating,
+  };
+
+  static SfSurfaceFinish navigationMaterial(BottomNavigationStyle style) =>
       switch (style) {
-        BottomNavigationStyle.classic => AppChromeStyle.classic,
-        BottomNavigationStyle.frostedGlass => AppChromeStyle.frostedGlass,
+        BottomNavigationStyle.classic => SfSurfaceFinish.flat,
+        BottomNavigationStyle.frostedGlass => SfSurfaceFinish.glass,
       };
 
   static AppAppearanceTheme background(AppAppearanceSettings resolved) =>

@@ -21,7 +21,7 @@ class StatisticsPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader.custom(
+            SfTopAppBar.custom(
               showBackButton: false,
               titleContent: StatisticsViewSwitcher(
                 selected: viewType,
@@ -29,7 +29,7 @@ class StatisticsPage extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: AppTabSwipeRegion<StatisticsViewType>(
+              child: SfTabSwipeRegion<StatisticsViewType>(
                 values: StatisticsViewType.values,
                 selected: viewType,
                 onChanged: notifier.selectView,

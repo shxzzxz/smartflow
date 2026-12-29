@@ -40,11 +40,11 @@ class _NotificationCenterPageState
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '通知中心',
               subtitle: unreadCount > 0 ? '$unreadCount 条未读' : null,
               actions: [
-                AppHeaderTextButton(
+                SfButton(
                   label: '全部已读',
                   onPressed: unreadCount == 0
                       ? null

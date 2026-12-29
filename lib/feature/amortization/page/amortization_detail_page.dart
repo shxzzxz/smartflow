@@ -30,7 +30,7 @@ class AmortizationDetailPage extends ConsumerWidget {
         body: SafeArea(
           child: Column(
             children: [
-              AppPageHeader(
+              SfTopAppBar(
                 title: '摊销详情',
                 actions: [
                   SfPopupMenu.icon(
@@ -388,7 +388,7 @@ class _StatusPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '摊销详情'),
+            const SfTopAppBar(title: '摊销详情'),
             Expanded(child: Center(child: child)),
           ],
         ),

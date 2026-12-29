@@ -153,7 +153,7 @@ void main() {
       await tap(tester, '指定固定额产品');
       expect(find.text('固定额算法'), findsNothing);
       expect(find.text('固定还款额'), findsOneWidget);
-      final region = tester.getRect(find.byType(AppTabSwipeRegion<bool>));
+      final region = tester.getRect(find.byType(SfTabSwipeRegion<bool>));
       await tester.dragFrom(
         Offset(region.right - 8, region.top + 4),
         const Offset(-200, 0),

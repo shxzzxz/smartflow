@@ -24,7 +24,7 @@ class LoanComparisonPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '贷款比较'),
+            const SfTopAppBar(title: '贷款比较'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.space16),

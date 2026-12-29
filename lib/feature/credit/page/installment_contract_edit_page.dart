@@ -47,7 +47,7 @@ class _InstallmentContractEditPageState
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '编辑分期'),
+            const SfTopAppBar(title: '编辑分期'),
             Expanded(
               child: switch (editAsync) {
                 AsyncData(value: InstallmentContractEditLoaded loaded) =>

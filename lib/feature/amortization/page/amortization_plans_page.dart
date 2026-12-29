@@ -32,11 +32,11 @@ class AmortizationPlansPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '摊销计划',
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.add_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.add_line),
                   tooltip: '新建摊销',
                   onPressed: () => _openNew(context),
                 ),

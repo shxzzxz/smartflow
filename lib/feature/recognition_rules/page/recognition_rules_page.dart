@@ -39,7 +39,7 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader.custom(
+            SfTopAppBar.custom(
               titleContent: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: SfSegmentedButton<RecognitionRuleKind>(
@@ -61,9 +61,9 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
                 ),
               ),
               actions: [
-                AppHeaderIconButton(
+                SfIconButton(
                   tooltip: '新增识别规则',
-                  icon: RemixIcons.add_line,
+                  icon: const Icon(RemixIcons.add_line),
                   onPressed: state == null || state.saving
                       ? null
                       : () => _edit(context, vm, kind: state.kind),
@@ -73,7 +73,7 @@ class _RecognitionRulesPageState extends ConsumerState<RecognitionRulesPage> {
             Expanded(
               child: switch (asyncState) {
                 AsyncData(:final value) =>
-                  AppTabSwipeRegion<RecognitionRuleKind>(
+                  SfTabSwipeRegion<RecognitionRuleKind>(
                     values: RecognitionRuleKind.values,
                     selected: value.kind,
                     onChanged: value.saving ? null : vm.selectKind,

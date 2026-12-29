@@ -33,7 +33,7 @@ void main() {
         ),
       ),
     );
-    expect(find.widgetWithText(AppPageHeader, '配置编辑'), findsOneWidget);
+    expect(find.widgetWithText(SfTopAppBar, '配置编辑'), findsOneWidget);
     expect(find.byType(SfProgressIndicator), findsOneWidget);
   });
 

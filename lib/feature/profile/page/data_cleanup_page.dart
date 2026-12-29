@@ -27,7 +27,7 @@ class DataCleanupPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '数据清理', subtitle: '按条件批量删除交易数据'),
+            const SfTopAppBar(title: '数据清理', subtitle: '按条件批量删除交易数据'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(

@@ -30,7 +30,7 @@ void main() {
             : SmartFlowTheme.light(appearance: appearance),
       );
 
-      final header = tester.getRect(find.byType(AppPageHeader));
+      final header = tester.getRect(find.byType(SfTopAppBar));
       expect(header.left, 0);
       expect(header.width, config.width);
       expect(header.top, 24);

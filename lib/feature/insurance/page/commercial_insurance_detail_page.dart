@@ -41,7 +41,7 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
             if (detail == null) {
               return const Column(
                 children: [
-                  AppPageHeader(title: '商业保险'),
+                  SfTopAppBar(title: '商业保险'),
                   Expanded(child: Center(child: Text('商业保险不存在'))),
                 ],
               );
@@ -49,11 +49,11 @@ class CommercialInsuranceDetailPage extends ConsumerWidget {
             final insurance = detail.insurance;
             return Column(
               children: [
-                AppPageHeader(
+                SfTopAppBar(
                   title: '保单详情',
                   actions: [
-                    AppHeaderIconButton(
-                      icon: RemixIcons.edit_line,
+                    SfIconButton(
+                      icon: const Icon(RemixIcons.edit_line),
                       tooltip: '编辑商业保险',
                       onPressed: () => context.push(
                         '/insurance/commercial/$insuranceId/edit',

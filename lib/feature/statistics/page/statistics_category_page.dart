@@ -83,7 +83,7 @@ class StatisticsCategoryPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(title: primary.title, subtitle: '二级分类构成'),
+            SfTopAppBar(title: primary.title, subtitle: '二级分类构成'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
@@ -176,7 +176,7 @@ class _CategoryMessagePage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(title: title),
+            SfTopAppBar(title: title),
             Expanded(
               child: Center(
                 child: loading

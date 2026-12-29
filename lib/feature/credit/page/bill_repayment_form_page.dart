@@ -79,9 +79,7 @@ class _BillRepaymentFormPageState extends ConsumerState<BillRepaymentFormPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
-              title: widget.repaymentId == null ? '账单还款' : '编辑账单还款',
-            ),
+            SfTopAppBar(title: widget.repaymentId == null ? '账单还款' : '编辑账单还款'),
             Expanded(
               child: switch (asyncState) {
                 AsyncData(value: final state) => _buildState(provider, state),

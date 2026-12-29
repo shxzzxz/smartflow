@@ -47,16 +47,16 @@ class _ThemeAppearancePageState extends ConsumerState<ThemeAppearancePage> {
             body: SafeArea(
               child: Column(
                 children: [
-                  AppPageHeader(
+                  SfTopAppBar(
                     title: '主题外观',
                     onBack: () => _requestExit(context),
                     actions: [
-                      AppHeaderIconButton(
-                        icon: RemixIcons.refresh_line,
+                      SfIconButton(
+                        icon: const Icon(RemixIcons.refresh_line),
                         tooltip: '恢复默认',
                         onPressed: enabled ? notifier.restoreDefaults : null,
                       ),
-                      AppHeaderTextButton(
+                      SfButton(
                         label: state?.submitting == true ? '保存中' : '保存',
                         onPressed: enabled && state.hasChanges ? _save : null,
                       ),

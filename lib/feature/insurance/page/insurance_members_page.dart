@@ -20,11 +20,11 @@ class InsuranceMembersPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '成员管理',
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.user_add_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.user_add_line),
                   tooltip: '新增成员',
                   onPressed: () => context.push('/insurance/members/new'),
                 ),

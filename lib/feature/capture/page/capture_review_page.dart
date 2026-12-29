@@ -89,7 +89,7 @@ class _CaptureReviewPageState extends ConsumerState<CaptureReviewPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '截图记账'),
+            const SfTopAppBar(title: '截图记账'),
             Expanded(
               child: Center(
                 child: Padding(

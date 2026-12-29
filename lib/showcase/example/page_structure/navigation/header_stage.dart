@@ -2,42 +2,59 @@ import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/theme/app_text_styles.dart';
-import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
 
-Widget headerExample(BuildContext context, String label, Widget header) =>
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.space16,
-            bottom: AppSpacing.space8,
+const navigationFinishes = {
+  SfSurfaceFinish.auto: '自动',
+  SfSurfaceFinish.flat: '平面',
+  SfSurfaceFinish.soft: '柔光',
+  SfSurfaceFinish.translucent: '半透',
+  SfSurfaceFinish.frosted: '磨砂',
+  SfSurfaceFinish.glass: '玻璃',
+};
+
+class NavigationStage extends StatelessWidget {
+  const NavigationStage({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.radiusXl),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              colors.primaryContainer,
+              colors.surface,
+              colors.tertiaryContainer,
+            ],
           ),
-          child: Text(label, style: context.appTextStyles.listSupporting),
         ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.radiusXl),
-          child: SizedBox(
-            height: AppComponentTokens.pageBackgroundPreviewHeight,
-            child: SfScaffold(
-              body: AppPageHeaderBackgroundScope(
-                topInset: AppSpacing.space24,
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    top: AppSpacing.space24,
-                    bottom: AppSpacing.space12,
-                  ),
-                  child: header,
-                ),
-              ),
+        child: SfTopAppBarBackgroundScope(
+          topInset: AppSpacing.space16,
+          child: Padding(
+            padding: const EdgeInsets.only(
+              top: AppSpacing.space16,
+              bottom: AppSpacing.space12,
             ),
+            child: child,
           ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+Widget headerExample(BuildContext context, String label, Widget header) =>
+    ShowcaseState(
+      label: label,
+      child: NavigationStage(child: header),
     );
 
 SfPopupMenu headerMenu(BuildContext context) => SfPopupMenu.icon(

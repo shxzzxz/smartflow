@@ -359,7 +359,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.drag(
-      find.byType(AppTabSwipeRegion<InsuranceSourceType>),
+      find.byType(SfTabSwipeRegion<InsuranceSourceType>),
       const Offset(300, 0),
     );
     await tester.pumpAndSettle();
@@ -373,7 +373,7 @@ void main() {
     expect(find.byKey(pensionKey), findsNothing);
 
     await tester.drag(
-      find.byType(AppTabSwipeRegion<InsuranceSourceType>),
+      find.byType(SfTabSwipeRegion<InsuranceSourceType>),
       const Offset(-300, 0),
     );
     await tester.pumpAndSettle();

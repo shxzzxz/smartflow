@@ -51,12 +51,12 @@ class _CategoryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPageHeader.custom(
-      titleContent: const AppHeaderTabs(labels: ['支出', '收入']),
+    return SfTopAppBar.custom(
+      titleContent: const SfTabBar(labels: ['支出', '收入']),
       actions: [
-        AppHeaderIconButton(
+        SfIconButton(
           onPressed: () => context.push('/category/new'),
-          icon: RemixIcons.add_circle_line,
+          icon: const Icon(RemixIcons.add_circle_line),
           tooltip: '新建分类',
         ),
       ],

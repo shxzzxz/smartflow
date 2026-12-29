@@ -55,7 +55,7 @@ class _AmortizationConfigurationPageState
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '摊销配置',
               onBack: () => Navigator.of(context).maybePop(),
             ),

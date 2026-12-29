@@ -12,7 +12,7 @@ class _TransactionFormStatusPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(title: title),
+            SfTopAppBar(title: title),
             Expanded(child: Center(child: child)),
           ],
         ),
@@ -40,20 +40,20 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final actions = [
       if (editing)
-        AppHeaderIconButton(
+        SfIconButton(
           onPressed: onDelete,
-          icon: RemixIcons.delete_bin_line,
+          icon: const Icon(RemixIcons.delete_bin_line),
           tooltip: '删除',
         ),
     ];
     if (editing) {
-      return AppPageHeader(
+      return SfTopAppBar(
         title: '编辑${_modeTabFor(mode).label}',
         onBack: onBack,
         actions: actions,
       );
     }
-    return AppPageHeader.custom(
+    return SfTopAppBar.custom(
       onBack: onBack,
       titleContent: _ModeTabs(mode: mode, onChanged: onModeChanged),
     );

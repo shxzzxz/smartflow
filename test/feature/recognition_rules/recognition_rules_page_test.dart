@@ -143,7 +143,7 @@ void main() {
     'two-line rows and four menu actions fit narrow screens with larger text',
     (tester) async {
       await open(tester, width: 320, textScaler: const TextScaler.linear(1.5));
-      final header = find.byType(AppPageHeader);
+      final header = find.byType(SfTopAppBar);
       for (final label in ['账户规则', '分类规则']) {
         final tab = find.descendant(of: header, matching: find.text(label));
         expect(tab, findsOneWidget);
@@ -191,7 +191,7 @@ void main() {
     await open(tester);
     expect(
       tester.getTopLeft(find.byType(SfSearchField)).dy,
-      greaterThanOrEqualTo(tester.getBottomLeft(find.byType(AppPageHeader)).dy),
+      greaterThanOrEqualTo(tester.getBottomLeft(find.byType(SfTopAppBar)).dy),
     );
     await search(tester, '关键词');
     expect(find.byKey(const ValueKey('account-a')), findsOneWidget);
@@ -207,7 +207,7 @@ void main() {
     expect(find.text('没有找到相关规则'), findsOneWidget);
     expect(find.text('暂无识别规则'), findsNothing);
     final region = tester.getRect(
-      find.byType(AppTabSwipeRegion<RecognitionRuleKind>),
+      find.byType(SfTabSwipeRegion<RecognitionRuleKind>),
     );
     await tester.dragFrom(
       Offset(region.right - 8, region.top + 100),

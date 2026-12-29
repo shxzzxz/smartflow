@@ -8,6 +8,7 @@ import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
 import 'package:smartflow/design_system/token/header.dart';
+import 'package:smartflow/design_system/token/component.dart';
 
 void main() {
   Widget wrap(Widget header) {
@@ -43,7 +44,7 @@ void main() {
                   bottom: false,
                   child: Column(
                     children: [
-                      AppPageHeader(title: '账户', onBack: () => backPressed++),
+                      SfTopAppBar(title: '账户', onBack: () => backPressed++),
                       const Expanded(child: SizedBox.expand()),
                     ],
                   ),
@@ -54,7 +55,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final header = tester.getRect(find.byType(AppPageHeader));
+      final header = tester.getRect(find.byType(SfTopAppBar));
       expect(header.top, 24);
       expect(header.height, AppHeaderTokens.minHeight);
       expect(
@@ -105,7 +106,7 @@ void main() {
               painter: _StripedHeaderBackdrop(),
               child: const Column(
                 children: [
-                  AppPageHeader(title: '日历', showBackButton: false),
+                  SfTopAppBar(title: '日历', showBackButton: false),
                   Expanded(child: SizedBox.expand()),
                 ],
               ),
@@ -115,7 +116,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final headerBottom = tester.getRect(find.byType(AppPageHeader)).bottom;
+    final headerBottom = tester.getRect(find.byType(SfTopAppBar)).bottom;
     final samples = await tester.runAsync(() async {
       final boundary =
           imageKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -156,10 +157,10 @@ void main() {
       var saved = 0;
       final header = DefaultTabController(
         length: 2,
-        child: AppPageHeader.custom(
+        child: SfTopAppBar.custom(
           onBack: () {},
-          titleContent: const AppHeaderTabs(labels: ['概览', '明细']),
-          actions: [AppHeaderTextButton(label: '保存', onPressed: () => saved++)],
+          titleContent: const SfTabBar(labels: ['概览', '明细']),
+          actions: [SfButton(label: '保存', onPressed: () => saved++)],
         ),
       );
       Future<void> pump(AppChromeStyle style) async {
@@ -191,9 +192,9 @@ void main() {
       }
 
       await pump(AppChromeStyle.frostedGlass);
-      final headerFinder = find.byType(AppPageHeader);
+      final headerFinder = find.byType(SfTopAppBar);
       final headerSize = tester.getSize(headerFinder);
-      final tabsSize = tester.getSize(find.byType(AppHeaderTabs));
+      final tabsSize = tester.getSize(find.byType(SfTabBar));
       expect(
         find.descendant(
           of: headerFinder,
@@ -210,7 +211,7 @@ void main() {
         findsNothing,
       );
       expect(tester.getSize(headerFinder), headerSize);
-      expect(tester.getSize(find.byType(AppHeaderTabs)), tabsSize);
+      expect(tester.getSize(find.byType(SfTabBar)), tabsSize);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('standalone-glass')),
@@ -221,9 +222,7 @@ void main() {
       await tester.tap(find.text('明细'));
       await tester.pumpAndSettle();
       expect(
-        DefaultTabController.of(
-          tester.element(find.byType(AppHeaderTabs)),
-        ).index,
+        DefaultTabController.of(tester.element(find.byType(SfTabBar))).index,
         1,
       );
       await tester.tap(find.text('保存'));
@@ -235,7 +234,7 @@ void main() {
   testWidgets('page header hides the back button on a root route', (
     tester,
   ) async {
-    await tester.pumpWidget(wrap(const AppPageHeader(title: '资产')));
+    await tester.pumpWidget(wrap(const SfTopAppBar(title: '资产')));
 
     expect(find.byTooltip('返回'), findsNothing);
     expect(find.text('资产'), findsOneWidget);
@@ -253,7 +252,7 @@ void main() {
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) =>
-                      const Scaffold(body: AppPageHeader(title: '账户概览')),
+                      const Scaffold(body: SfTopAppBar(title: '账户概览')),
                 ),
               ),
               child: const Text('打开'),
@@ -284,7 +283,7 @@ void main() {
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const Scaffold(
-                    body: AppPageHeader(title: '账户概览', showBackButton: false),
+                    body: SfTopAppBar(title: '账户概览', showBackButton: false),
                   ),
                 ),
               ),
@@ -304,7 +303,7 @@ void main() {
   testWidgets('page header routes the back action to onBack', (tester) async {
     var backPressed = 0;
     await tester.pumpWidget(
-      wrap(AppPageHeader(title: '数据导入', onBack: () => backPressed += 1)),
+      wrap(SfTopAppBar(title: '数据导入', onBack: () => backPressed += 1)),
     );
 
     await tester.tap(find.byTooltip('返回'));
@@ -316,7 +315,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      wrap(const AppPageHeader(title: '餐饮', subtitle: '二级分类构成')),
+      wrap(const SfTopAppBar(title: '餐饮', subtitle: '二级分类构成')),
     );
 
     expect(
@@ -331,7 +330,7 @@ void main() {
 
   testWidgets('page header keeps a long title on one line', (tester) async {
     const longTitle = '这是一个非常长的页面标题用来验证溢出行为不会换行也不会溢出布局';
-    await tester.pumpWidget(wrap(const AppPageHeader(title: longTitle)));
+    await tester.pumpWidget(wrap(const SfTopAppBar(title: longTitle)));
 
     final title = tester.widget<Text>(find.text(longTitle));
     expect(title.maxLines, 1);
@@ -342,11 +341,11 @@ void main() {
   testWidgets('page header normalises action button geometry', (tester) async {
     await tester.pumpWidget(
       wrap(
-        AppPageHeader(
+        SfTopAppBar(
           title: '资产',
           actions: [
-            AppHeaderIconButton(
-              icon: RemixIcons.add_line,
+            SfIconButton(
+              icon: const Icon(RemixIcons.add_line),
               tooltip: '新建账户',
               onPressed: () {},
             ),
@@ -376,11 +375,9 @@ void main() {
     var confirmed = 0;
     await tester.pumpWidget(
       wrap(
-        AppPageHeader(
+        SfTopAppBar(
           title: '导入预览',
-          actions: [
-            AppHeaderTextButton(label: '确认', onPressed: () => confirmed += 1),
-          ],
+          actions: [SfButton(label: '确认', onPressed: () => confirmed += 1)],
         ),
       ),
     );
@@ -398,12 +395,12 @@ void main() {
   ) async {
     await tester.pumpWidget(
       wrap(
-        AppPageHeader(
+        SfTopAppBar(
           title: '账户概览',
           onBack: () {},
           actions: [
-            AppHeaderIconButton(
-              icon: RemixIcons.add_line,
+            SfIconButton(
+              icon: const Icon(RemixIcons.add_line),
               tooltip: '新建账户',
               onPressed: () {},
             ),
@@ -412,7 +409,7 @@ void main() {
       ),
     );
 
-    final width = tester.getSize(find.byType(AppPageHeader)).width;
+    final width = tester.getSize(find.byType(SfTopAppBar)).width;
     expect(
       tester
           .getTopLeft(
@@ -433,7 +430,7 @@ void main() {
   testWidgets('page header hosts a custom title control', (tester) async {
     await tester.pumpWidget(
       wrap(
-        const AppPageHeader.custom(
+        const SfTopAppBar.custom(
           titleContent: Text('2026年5月'),
           showBackButton: false,
         ),
@@ -442,7 +439,7 @@ void main() {
 
     expect(
       tester.getCenter(find.text('2026年5月')).dx,
-      tester.getCenter(find.byType(AppPageHeader)).dx,
+      tester.getCenter(find.byType(SfTopAppBar)).dx,
     );
   });
 
@@ -453,17 +450,17 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       wrap(
-        AppPageHeader(
+        SfTopAppBar(
           title: '账户详情',
           onBack: () {},
           actions: [
-            AppHeaderIconButton(
-              icon: RemixIcons.edit_line,
+            SfIconButton(
+              icon: const Icon(RemixIcons.edit_line),
               tooltip: '编辑',
               onPressed: () {},
             ),
-            AppHeaderIconButton(
-              icon: RemixIcons.more_2_line,
+            SfIconButton(
+              icon: const Icon(RemixIcons.more_2_line),
               tooltip: '更多',
               onPressed: () {},
             ),
@@ -485,11 +482,11 @@ void main() {
     var changed = 0;
     await tester.pumpWidget(
       wrap(
-        AppPageHeader(
+        SfTopAppBar(
           title: '日历',
           onBack: () {},
-          leading: AppHeaderIconButton(
-            icon: RemixIcons.eye_line,
+          leading: SfIconButton(
+            icon: const Icon(RemixIcons.eye_line),
             tooltip: '切换农历',
             selected: true,
             onPressed: () => changed++,
@@ -508,16 +505,16 @@ void main() {
     const coreKey = ValueKey('wide-core');
     await tester.pumpWidget(
       wrap(
-        AppPageHeader.custom(
+        SfTopAppBar.custom(
           onBack: () {},
           titleContent: const SizedBox(key: coreKey, width: 240, height: 36),
           actions: [
-            AppHeaderIconButton(
-              icon: RemixIcons.add_line,
+            SfIconButton(
+              icon: const Icon(RemixIcons.add_line),
               tooltip: '新建',
               onPressed: () {},
             ),
-            AppHeaderTextButton(label: '保存', onPressed: () {}),
+            SfButton(label: '保存', onPressed: () {}),
           ],
         ),
       ),
@@ -541,8 +538,9 @@ void main() {
         wrap(
           Directionality(
             textDirection: direction,
-            child: AppPageHeader.custom(
+            child: SfTopAppBar.custom(
               singleRow: true,
+              titleAlignment: SfTopAppBarTitleAlignment.remainingSpace,
               leading: const SizedBox(key: leadingKey, width: 100, height: 36),
               titleContent: const SizedBox(
                 key: coreKey,
@@ -550,13 +548,13 @@ void main() {
                 height: 36,
               ),
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.filter_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.filter_line),
                   tooltip: '筛选',
                   onPressed: () {},
                 ),
-                AppHeaderIconButton(
-                  icon: RemixIcons.settings_3_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.settings_3_line),
                   tooltip: '设置',
                   onPressed: () {},
                 ),
@@ -594,9 +592,9 @@ void main() {
           wrap(
             Directionality(
               textDirection: direction,
-              child: AppPageHeader.custom(
+              child: SfTopAppBar.custom(
                 singleRow: true,
-                singleRowTitleAlignment: AppHeaderTitleAlignment.page,
+                titleAlignment: SfTopAppBarTitleAlignment.page,
                 leading: const SizedBox(key: leadingKey, width: 68, height: 36),
                 titleContent: SfSegmentedButton<int>(
                   header: true,
@@ -610,13 +608,13 @@ void main() {
                   onChanged: (_) {},
                 ),
                 actions: [
-                  AppHeaderIconButton(
-                    icon: RemixIcons.contract_up_down_line,
+                  SfIconButton(
+                    icon: const Icon(RemixIcons.contract_up_down_line),
                     tooltip: '折叠',
                     onPressed: () {},
                   ),
-                  AppHeaderIconButton(
-                    icon: RemixIcons.add_line,
+                  SfIconButton(
+                    icon: const Icon(RemixIcons.add_line),
                     tooltip: '新建',
                     onPressed: () {},
                   ),
@@ -665,12 +663,12 @@ void main() {
       wrap(
         Directionality(
           textDirection: TextDirection.rtl,
-          child: AppPageHeader(
+          child: SfTopAppBar(
             title: '账户',
             onBack: () {},
             actions: [
-              AppHeaderIconButton(
-                icon: RemixIcons.add_line,
+              SfIconButton(
+                icon: const Icon(RemixIcons.add_line),
                 tooltip: '新建',
                 onPressed: () {},
               ),
@@ -687,18 +685,166 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'large title collapses with the list and preserves bottom content',
+    (tester) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(
+        wrap(
+          Column(
+            children: [
+              SfTopAppBar.large(
+                title: '收藏',
+                scrollController: scroll,
+                bottom: const Text('筛选'),
+              ),
+              Expanded(
+                child: ListView(
+                  controller: scroll,
+                  children: const [SizedBox(height: 1500)],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      final bar = find.byType(SfTopAppBar);
+      final expandedHeight = tester.getSize(bar).height;
+      expect(find.text('收藏'), findsOneWidget);
+      scroll.jumpTo(AppHeaderTokens.collapseDistance);
+      await tester.pump();
+      expect(tester.getSize(bar).height, lessThan(expandedHeight));
+      expect(find.text('收藏'), findsOneWidget);
+      expect(find.text('筛选'), findsOneWidget);
+      scroll.jumpTo(0);
+      await tester.pump();
+      expect(tester.getSize(bar).height, expandedHeight);
+    },
+  );
+
+  testWidgets('a daily period stays readable at double text scale', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: Center(
+            child: SizedBox(
+              width: 340,
+              child: SfPeriodNavigator(
+                value: DateTime(2026, 5, 1),
+                granularity: SfPeriodGranularity.day,
+                onPrevious: () {},
+                onSelect: () {},
+                onNext: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final date = tester.renderObject<RenderParagraph>(find.text('2026年05月01日'));
+    expect(date.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets(
+    'period navigation respects disabled directions, cancellation and reduced motion',
+    (tester) async {
+      var value = DateTime(2026, 12);
+      await tester.pumpWidget(
+        wrap(
+          MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: StatefulBuilder(
+              builder: (context, setState) => Center(
+                child: SfPeriodNavigator(
+                  value: value,
+                  onPrevious: null,
+                  onNext: () => setState(
+                    () => value = DateTime(value.year, value.month + 1),
+                  ),
+                  onSelect: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final period = find.byType(SfPeriodNavigator);
+      await tester.drag(period, const Offset(120, 0));
+      final gesture = await tester.startGesture(tester.getCenter(period));
+      await gesture.moveBy(const Offset(-120, 0));
+      await gesture.cancel();
+      await tester.pump();
+      expect(find.text('2026年12月'), findsOneWidget);
+      await tester.tap(find.byTooltip('下个月'));
+      await tester.pump();
+      expect(find.text('2027年01月'), findsOneWidget);
+      expect(find.text('2026年12月'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'floating flat navigation keeps six destinations in the reserved height',
+    (tester) async {
+      final changes = <int>[];
+      await tester.pumpWidget(
+        wrap(
+          Center(
+            child: SizedBox(
+              width: 320,
+              child: MediaQuery(
+                data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+                child: SfBottomNavigationBar<int>(
+                  destinations: [
+                    for (var i = 0; i < 6; i++)
+                      SfNavigationDestination(
+                        value: i,
+                        label: '选项$i',
+                        icon: Icons.home,
+                        enabled: i != 1,
+                      ),
+                  ],
+                  selected: 0,
+                  variant: SfBottomNavigationVariant.floating,
+                  material: SfSurfaceFinish.flat,
+                  labelBehavior: SfNavigationLabelBehavior.selectedOnly,
+                  onDestinationSelected: changes.add,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final bar = find.byType(SfBottomNavigationBar<int>);
+      expect(
+        tester.getSize(bar).height,
+        AppComponentTokens.frostedNavigationBarClearance,
+      );
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(find.text('选项0'), findsOneWidget);
+      expect(find.text('选项1'), findsNothing);
+      await tester.tap(find.byIcon(Icons.home).at(1));
+      await tester.tap(find.byIcon(Icons.home).last);
+      expect(changes, [5]);
+    },
+  );
+
   testWidgets('month selector supports picking, arrow taps and swipes', (
     tester,
   ) async {
     final events = <String>[];
     await tester.pumpWidget(
       wrap(
-        AppPageHeader.custom(
-          titleContent: AppMonthSelector(
-            visibleMonth: DateTime(2018, 9),
-            onMonthPressed: () => events.add('pick'),
-            onPreviousMonth: () => events.add('previous'),
-            onNextMonth: () => events.add('next'),
+        SfTopAppBar.custom(
+          titleContent: SfPeriodNavigator(
+            value: DateTime(2018, 9),
+            onSelect: () => events.add('pick'),
+            onPrevious: () => events.add('previous'),
+            onNext: () => events.add('next'),
           ),
         ),
       ),
@@ -706,8 +852,8 @@ void main() {
     await tester.tap(find.byTooltip('上个月'));
     await tester.tap(find.byTooltip('下个月'));
     await tester.tap(find.text('2018年09月'));
-    await tester.drag(find.byType(AppMonthSelector), const Offset(-120, 0));
-    await tester.drag(find.byType(AppMonthSelector), const Offset(120, 0));
+    await tester.drag(find.byType(SfPeriodNavigator), const Offset(-120, 0));
+    await tester.drag(find.byType(SfPeriodNavigator), const Offset(120, 0));
     expect(events, ['previous', 'next', 'pick', 'next', 'previous']);
   });
 
@@ -720,9 +866,7 @@ void main() {
           length: 2,
           child: Column(
             children: [
-              AppPageHeader.custom(
-                titleContent: AppHeaderTabs(labels: ['支出', '收入']),
-              ),
+              SfTopAppBar.custom(titleContent: SfTabBar(labels: ['支出', '收入'])),
               Expanded(
                 child: TabBarView(
                   children: [

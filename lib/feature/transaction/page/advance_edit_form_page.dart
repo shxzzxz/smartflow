@@ -111,7 +111,7 @@ class _AdvanceEditFormContentState
       key: _formKey,
       child: Column(
         children: [
-          AppPageHeader(title: isClose ? '编辑垫付结清' : '编辑垫付到账'),
+          SfTopAppBar(title: isClose ? '编辑垫付结清' : '编辑垫付到账'),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(

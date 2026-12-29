@@ -8,7 +8,7 @@ import '../../../token/spacing.dart';
 import '../../action/button/sf_button.dart';
 import '../../action/button/sf_button_style.dart';
 import '../../action/icon_button/sf_icon_button.dart';
-import '../../navigation/bottom_navigation_bar/app_bottom_navigation_layout_scope.dart';
+import '../../navigation/bottom_navigation_bar/sf_bottom_navigation_layout_scope.dart';
 import '../../overlay/overlay_surface.dart';
 import '../../surface/surface_material/sf_surface_material.dart';
 import '../feedback_transition.dart';
@@ -106,7 +106,7 @@ class SfSnackBar extends StatelessWidget {
     final channel = _channels[overlay] ??= _Channel(overlay);
     final bottom =
         context
-            .getInheritedWidgetOfExactType<AppBottomNavigationLayoutScope>()
+            .getInheritedWidgetOfExactType<SfBottomNavigationLayoutScope>()
             ?.layout
             .floatingActionInset ??
         0;

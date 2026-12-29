@@ -22,7 +22,7 @@ class BackupPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '数据备份', subtitle: '导出或恢复完整数据快照'),
+            const SfTopAppBar(title: '数据备份', subtitle: '导出或恢复完整数据快照'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(

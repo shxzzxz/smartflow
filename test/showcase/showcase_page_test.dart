@@ -156,7 +156,7 @@ void main() {
       await tester.tap(entry);
       await tester.pumpAndSettle();
       expect(
-        find.widgetWithText(AppPageHeader, category.title),
+        find.widgetWithText(SfTopAppBar, category.title),
         findsOneWidget,
         reason: category.id,
       );
@@ -258,7 +258,7 @@ void main() {
       'SfLabel': ('标签', SfLabel, SfProgressIndicator),
       'AppMetric': ('指标', AppMetric, null),
       'SfProgressIndicator': ('进度指示器', SfProgressIndicator, SfLabel),
-      'AppPageHeader': ('页面头部', AppPageHeader, SfFormSection),
+      'SfTopAppBar': ('顶部导航栏', SfTopAppBar, SfFormSection),
       'SfFormSection': ('表单分组', SfFormSection, null),
       'AppListSection': ('分组列表', AppListSection, null),
       'SfBadge': ('角标', SfBadge, null),

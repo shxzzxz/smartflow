@@ -60,15 +60,15 @@ class _IconManagementPageState extends ConsumerState<IconManagementPage>
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader.custom(
-              titleContent: AppHeaderTabs(
+            SfTopAppBar.custom(
+              titleContent: SfTabBar(
                 controller: _tabController,
                 labels: const ['账户图标', '分类图标'],
               ),
               actions: [
-                AppHeaderIconButton(
+                SfIconButton(
                   onPressed: state.busy ? null : () => _upload(type),
-                  icon: RemixIcons.add_circle_line,
+                  icon: const Icon(RemixIcons.add_circle_line),
                   tooltip: '上传图标',
                 ),
               ],
@@ -78,7 +78,7 @@ class _IconManagementPageState extends ConsumerState<IconManagementPage>
             else
               const SizedBox(height: 2),
             Expanded(
-              child: AppTabSwipeRegion<int>(
+              child: SfTabSwipeRegion<int>(
                 values: const [0, 1],
                 selected: _tabController.index,
                 onChanged: _tabController.animateTo,

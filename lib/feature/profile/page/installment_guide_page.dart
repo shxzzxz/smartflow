@@ -15,7 +15,7 @@ class InstallmentGuidePage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '使用说明'),
+            const SfTopAppBar(title: '使用说明'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(

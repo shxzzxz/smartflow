@@ -15,7 +15,7 @@ class LoanCalculatorPage extends StatelessWidget {
     body: SafeArea(
       child: Column(
         children: [
-          const AppPageHeader(title: '贷款计算器'),
+          const SfTopAppBar(title: '贷款计算器'),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.space16),

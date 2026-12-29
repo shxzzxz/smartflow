@@ -40,7 +40,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             : null,
       ),
     );
-    final navigationLayout = AppBottomNavigationLayoutScope.of(context);
+    final navigationLayout = SfBottomNavigationLayoutScope.of(context);
 
     return SfScaffold(
       body: SafeArea(
@@ -173,24 +173,24 @@ class _CalendarHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.read(appSettingsViewModelProvider.notifier);
-    return AppPageHeader.custom(
-      leading: AppHeaderIconButton(
+    return SfTopAppBar.custom(
+      leading: SfIconButton(
         onPressed: onToggleLunar,
         tooltip: showLunar ? '隐藏农历' : '显示农历',
-        icon: showLunar ? RemixIcons.eye_line : RemixIcons.eye_off_line,
+        icon: Icon(showLunar ? RemixIcons.eye_line : RemixIcons.eye_off_line),
         selected: showLunar,
       ),
-      titleContent: AppMonthSelector(
-        visibleMonth: visibleMonth,
-        onPreviousMonth: onPreviousMonth,
-        onMonthPressed: onMonthPressed,
-        onNextMonth: onNextMonth,
+      titleContent: SfPeriodNavigator(
+        value: visibleMonth,
+        onPrevious: onPreviousMonth,
+        onSelect: onMonthPressed,
+        onNext: onNextMonth,
       ),
       actions: [
-        AppHeaderIconButton(
+        SfIconButton(
           onPressed: onTodayPressed,
           tooltip: '回到今天',
-          icon: RemixIcons.calendar_check_line,
+          icon: const Icon(RemixIcons.calendar_check_line),
         ),
         SfPopupMenu.icon(
           tooltip: '更多',

@@ -27,7 +27,7 @@ class LoanChangePage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '贷款变更试算'),
+            const SfTopAppBar(title: '贷款变更试算'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.space16),

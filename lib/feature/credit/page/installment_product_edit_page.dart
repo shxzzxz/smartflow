@@ -43,7 +43,7 @@ class _InstallmentProductEditPageState
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: widget.productId == null || widget.copy
                   ? '新建分期产品'
                   : '编辑分期产品',

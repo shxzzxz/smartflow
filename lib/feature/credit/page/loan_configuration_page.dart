@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../application/credit/credit_query_api.dart';
-import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import '../../shared/view_model/ui_action_outcome.dart';
@@ -70,7 +69,7 @@ class _LoanConfigurationPageState extends ConsumerState<LoanConfigurationPage>
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '贷款配置',
               actions: [
                 if (state.canUseCalculatorActions) ...[
@@ -95,19 +94,16 @@ class _LoanConfigurationPageState extends ConsumerState<LoanConfigurationPage>
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.space16,
               ),
-              child: TabBar(
+              child: SfTabBar(
                 controller: _tabs,
-                labelStyle: context.appTextStyles.formValueEmphasis,
-                unselectedLabelStyle: context.appTextStyles.formValue,
+                variant: SfTabBarVariant.underline,
+                layout: SfTabBarLayout.equal,
                 onTap: (index) => _selectAdvanced(index == 1),
-                tabs: const [
-                  Tab(text: '基础配置'),
-                  Tab(text: '高级配置'),
-                ],
+                labels: const ['基础配置', '高级配置'],
               ),
             ),
             Expanded(
-              child: AppTabSwipeRegion<bool>(
+              child: SfTabSwipeRegion<bool>(
                 values: const [false, true],
                 selected: state.advanced,
                 onChanged: _selectAdvanced,

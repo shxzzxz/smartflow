@@ -34,7 +34,7 @@ class InvestmentFormPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '投资表单'),
+            const SfTopAppBar(title: '投资表单'),
             Expanded(
               child: Center(
                 child: state.loading
@@ -203,10 +203,10 @@ class _InvestmentFormContentState
               : AutovalidateMode.disabled,
           child: Column(
             children: [
-              AppPageHeader(
+              SfTopAppBar(
                 title: title,
                 actions: [
-                  AppHeaderTextButton(
+                  SfButton(
                     label: '保存',
                     loading: state.submitting,
                     onPressed:

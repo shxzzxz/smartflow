@@ -71,10 +71,10 @@ class ImportMappingPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '账户与分类映射',
               actions: [
-                AppHeaderTextButton(
+                SfButton(
                   label: '确认',
                   onPressed: state.isBusy || state.missingMappingCount > 0
                       ? null
@@ -181,10 +181,10 @@ class ImportPreviewPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '导入预览',
               actions: [
-                AppHeaderTextButton(
+                SfButton(
                   label: state.allSelectableSelected ? '全不选' : '全选',
                   onPressed: state.isBusy || bulkSelectableCount == 0
                       ? null
@@ -192,7 +192,7 @@ class ImportPreviewPage extends ConsumerWidget {
                           !state.allSelectableSelected,
                         ),
                 ),
-                AppHeaderTextButton(
+                SfButton(
                   label: '确认',
                   onPressed: state.isBusy
                       ? null
@@ -402,7 +402,7 @@ class ImportIssuesPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '解析详情'),
+            const SfTopAppBar(title: '解析详情'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
@@ -555,11 +555,11 @@ class _ImportProcessPageState extends ConsumerState<ImportProcessPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '导入中',
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.close_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.close_line),
                   tooltip: '取消导入',
                   onPressed: _cancel,
                 ),
@@ -737,7 +737,7 @@ class _ImportLandingPageState extends ConsumerState<ImportPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '数据导入',
               onBack: () {
                 if (Navigator.of(context).canPop()) {
@@ -747,8 +747,8 @@ class _ImportLandingPageState extends ConsumerState<ImportPage> {
                 }
               },
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.question_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.question_line),
                   tooltip: '导入帮助',
                   onPressed: () {},
                 ),
@@ -855,7 +855,7 @@ class _ImportHistoryPageState extends ConsumerState<ImportHistoryPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '导入记录'),
+            const SfTopAppBar(title: '导入记录'),
             Expanded(
               child: _ImportHistoryTab(
                 state: state,

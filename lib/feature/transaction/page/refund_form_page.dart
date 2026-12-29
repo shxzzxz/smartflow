@@ -172,7 +172,7 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
       key: _formKey,
       child: Column(
         children: [
-          AppPageHeader(title: _pageTitle(state)),
+          SfTopAppBar(title: _pageTitle(state)),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(

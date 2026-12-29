@@ -17,7 +17,7 @@ class PlaceholderPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(title: title),
+            SfTopAppBar(title: title),
             Expanded(
               child: Center(
                 child: Padding(

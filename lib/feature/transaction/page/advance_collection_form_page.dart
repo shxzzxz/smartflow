@@ -75,7 +75,7 @@ class _AdvanceCollectionFormPageState
       key: _formKey,
       child: Column(
         children: [
-          const AppPageHeader(title: '记一笔到账', subtitle: '将垫付到账记入资金账户'),
+          const SfTopAppBar(title: '记一笔到账', subtitle: '将垫付到账记入资金账户'),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(

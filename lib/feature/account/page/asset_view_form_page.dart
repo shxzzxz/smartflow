@@ -34,7 +34,7 @@ class AssetViewFormPage extends ConsumerWidget {
         body: SafeArea(
           child: Column(
             children: [
-              AppPageHeader(title: title),
+              SfTopAppBar(title: title),
               const Expanded(
                 child: Center(child: SfProgressIndicator.circular()),
               ),
@@ -46,7 +46,7 @@ class AssetViewFormPage extends ConsumerWidget {
         body: SafeArea(
           child: Column(
             children: [
-              AppPageHeader(title: title),
+              SfTopAppBar(title: title),
               Expanded(
                 child: Center(
                   child: SfStateView.error(
@@ -118,11 +118,11 @@ class _AssetViewEditorState extends ConsumerState<_AssetViewEditor> {
         body: SafeArea(
           child: Column(
             children: [
-              AppPageHeader(
+              SfTopAppBar(
                 title: widget.title,
                 onBack: _requestExit,
                 actions: [
-                  AppHeaderTextButton(
+                  SfButton(
                     label: editor.submitting
                         ? '保存中'
                         : widget.viewId == null

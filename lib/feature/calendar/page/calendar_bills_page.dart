@@ -59,7 +59,7 @@ class _CalendarBillsPageBody extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppPageHeader(title: title),
+            SfTopAppBar(title: title),
             Expanded(child: body),
           ],
         ),

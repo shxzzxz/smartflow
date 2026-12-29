@@ -47,13 +47,13 @@ class _TagsPageState extends ConsumerState<TagsPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: _batchMode ? '批量操作标签' : '标签管理',
               actions: _batchMode
                   ? [
-                      AppHeaderIconButton(
+                      SfIconButton(
                         onPressed: _batchProcessing ? null : _leaveBatchMode,
-                        icon: RemixIcons.close_line,
+                        icon: const Icon(RemixIcons.close_line),
                         tooltip: '取消批量操作',
                       ),
                       SfPopupMenu.icon(
@@ -86,23 +86,23 @@ class _TagsPageState extends ConsumerState<TagsPage> {
                           ),
                         ],
                       ),
-                      AppHeaderIconButton(
+                      SfIconButton(
                         onPressed: _selectedTagIds.isEmpty || _batchProcessing
                             ? null
                             : () => _deleteSelectedTags(context),
-                        icon: RemixIcons.delete_bin_line,
+                        icon: const Icon(RemixIcons.delete_bin_line),
                         tooltip: '删除已选标签',
                       ),
                     ]
                   : [
-                      AppHeaderIconButton(
+                      SfIconButton(
                         onPressed: _enterBatchMode,
-                        icon: RemixIcons.list_check_3,
+                        icon: const Icon(RemixIcons.list_check_3),
                         tooltip: '批量操作标签',
                       ),
-                      AppHeaderIconButton(
+                      SfIconButton(
                         onPressed: () => _createTag(context, ref),
-                        icon: RemixIcons.add_circle_line,
+                        icon: const Icon(RemixIcons.add_circle_line),
                         tooltip: '新建标签',
                       ),
                     ],

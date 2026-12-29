@@ -14,8 +14,8 @@ void main() {
           ),
           child: child!,
         ),
-        home: const AppBottomNavigationLayoutScope(
-          layout: AppBottomNavigationLayout(
+        home: const SfBottomNavigationLayoutScope(
+          layout: SfBottomNavigationLayout(
             contentInset: 64,
             floatingActionInset: 64,
           ),

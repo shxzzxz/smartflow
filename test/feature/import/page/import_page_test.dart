@@ -277,7 +277,7 @@ void main() {
     expect(find.text('来源账户6'), findsWidgets);
     expect(find.text('映射概览'), findsOneWidget);
     expect(find.text('保存映射配置'), findsNothing);
-    expect(find.widgetWithText(AppHeaderTextButton, '确认'), findsOneWidget);
+    expect(find.widgetWithText(SfButton, '确认'), findsOneWidget);
 
     await tester.tap(find.text('确认'));
     await tester.pumpAndSettle();
@@ -546,7 +546,13 @@ void main() {
     expect(find.text('导入预览'), findsOneWidget);
     expect(find.text('解析概览'), findsOneWidget);
     expect(find.text('餐饮'), findsWidgets);
-    expect(find.byType(AppHeaderTextButton), findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(SfTopAppBar),
+        matching: find.byType(SfButton),
+      ),
+      findsNWidgets(2),
+    );
     expect(find.text('全不选'), findsOneWidget);
     expect(find.text('确认'), findsOneWidget);
     expect(find.text('清除'), findsNothing);

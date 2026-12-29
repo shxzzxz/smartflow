@@ -26,9 +26,7 @@ class StatisticsStateView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final contentInset = AppBottomNavigationLayoutScope.of(
-      context,
-    ).contentInset;
+    final contentInset = SfBottomNavigationLayoutScope.of(context).contentInset;
     final asOf = ref.watch(
       statisticsPageProvider.select((page) => page.asOfDate),
     );

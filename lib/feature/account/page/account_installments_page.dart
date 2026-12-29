@@ -20,7 +20,7 @@ class AccountInstallmentsPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '全部分期合同'),
+            const SfTopAppBar(title: '全部分期合同'),
             Expanded(
               child: switch (state) {
                 AsyncData(value: final AccountInstallmentsState value) =>

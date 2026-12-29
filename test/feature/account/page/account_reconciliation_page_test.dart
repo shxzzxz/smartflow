@@ -193,7 +193,7 @@ void main() {
     expect(find.text('该日流水与上次确认时不同'), findsWidgets);
 
     await tester.enterText(find.byType(TextField), '100');
-    await tester.tap(find.widgetWithText(AppHeaderTextButton, '确认'));
+    await tester.tap(find.widgetWithText(SfButton, '确认'));
     await tester.pumpAndSettle();
 
     expect(find.text('更新对账快照？'), findsOneWidget);
@@ -259,7 +259,7 @@ void main() {
 
     final headerButton = tester.widget<TextButton>(
       find.descendant(
-        of: find.byType(AppHeaderTextButton),
+        of: find.widgetWithText(SfButton, '确认'),
         matching: find.byType(TextButton),
       ),
     );
@@ -340,7 +340,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNothing);
 
-    await tester.tap(find.widgetWithText(AppHeaderTextButton, '确认'));
+    await tester.tap(find.widgetWithText(SfButton, '确认'));
     await tester.pumpAndSettle();
 
     expect(appService.commands, hasLength(1));

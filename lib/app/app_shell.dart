@@ -32,7 +32,7 @@ class AppShell extends ConsumerWidget {
         settings.bottomNavigationStyle == BottomNavigationStyle.frostedGlass;
     final shellMediaQuery = MediaQuery.of(context);
     final navigationLayout = showsBottomNavigation
-        ? AppBottomNavigationLayout(
+        ? SfBottomNavigationLayout(
             contentInset: usesFrostedSurface
                 ? AppComponentTokens.frostedNavigationBarClearance
                 : AppComponentTokens.navigationBarHeight,
@@ -40,8 +40,8 @@ class AppShell extends ConsumerWidget {
                 ? AppComponentTokens.frostedNavigationBarClearance
                 : AppComponentTokens.navigationBarHeight,
           )
-        : AppBottomNavigationLayout.none;
-    final scopedBody = AppBottomNavigationLayoutScope(
+        : SfBottomNavigationLayout.none;
+    final scopedBody = SfBottomNavigationLayoutScope(
       layout: navigationLayout,
       child: child,
     );
@@ -56,13 +56,18 @@ class AppShell extends ConsumerWidget {
           : scopedBody,
       bottomNavigationBar: !showsBottomNavigation
           ? null
-          : AppBottomNavigationBar<String>(
-              style: AppAppearanceValues.navigationStyle(
+          : SfBottomNavigationBar<String>(
+              variant: AppAppearanceValues.navigationVariant(
+                settings.bottomNavigationStyle,
+              ),
+              material: AppAppearanceValues.navigationMaterial(
                 settings.bottomNavigationStyle,
               ),
               destinations: bottomNavigationDestinations,
               selected: selected.value,
-              showLabels: settings.showBottomNavLabels,
+              labelBehavior: settings.showBottomNavLabels
+                  ? SfNavigationLabelBehavior.all
+                  : SfNavigationLabelBehavior.none,
               onDestinationSelected: context.go,
             ),
     );

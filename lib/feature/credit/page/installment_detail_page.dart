@@ -39,7 +39,7 @@ class InstallmentDetailPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '分期详情',
               actions: [
                 if (loaded != null)

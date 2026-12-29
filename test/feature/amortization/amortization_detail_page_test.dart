@@ -39,7 +39,7 @@ void main() {
         ),
       ),
     );
-    expect(find.widgetWithText(AppPageHeader, '摊销详情'), findsOneWidget);
+    expect(find.widgetWithText(SfTopAppBar, '摊销详情'), findsOneWidget);
     expect(find.byType(SfProgressIndicator), findsOneWidget);
   });
 

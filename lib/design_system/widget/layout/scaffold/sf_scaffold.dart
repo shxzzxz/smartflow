@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/theme/app_appearance_theme.dart';
 import 'package:smartflow/design_system/token/appearance.dart';
-import 'package:smartflow/design_system/widget/navigation/page_header/app_page_header_background_scope.dart';
+import 'package:smartflow/design_system/widget/navigation/top_app_bar/sf_top_app_bar_background_scope.dart';
 
 /// SmartFlow 页面骨架，保留 Flutter Scaffold 的原生布局与交互行为。
 class SfScaffold extends StatelessWidget {
@@ -36,7 +36,7 @@ class SfScaffold extends StatelessWidget {
       body: body == null
           ? null
           : Builder(
-              builder: (context) => AppPageHeaderBackgroundScope(
+              builder: (context) => SfTopAppBarBackgroundScope(
                 topInset: MediaQuery.paddingOf(context).top,
                 child: body!,
               ),

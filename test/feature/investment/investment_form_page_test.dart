@@ -103,7 +103,7 @@ void main() {
       }
 
       Future<void> save(InvestmentFormTarget form) async {
-        final button = find.widgetWithText(AppHeaderTextButton, '保存');
+        final button = find.widgetWithText(SfButton, '保存');
         await tester.ensureVisible(button);
         await tester.runAsync(() => tester.tap(button));
         await tester.pump();
@@ -163,7 +163,7 @@ void main() {
       expect(find.text('备注'), findsNothing);
       expect(find.text('请选择交易平台'), findsOneWidget);
       await tester.runAsync(
-        () => tester.tap(find.widgetWithText(AppHeaderTextButton, '保存')),
+        () => tester.tap(find.widgetWithText(SfButton, '保存')),
       );
       await tester.pumpAndSettle();
       expect(find.text('请选择可用的交易平台。'), findsOneWidget);

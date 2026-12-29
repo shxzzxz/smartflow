@@ -46,7 +46,7 @@ class _ManualPageState extends State<ManualPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '使用手册'),
+            const SfTopAppBar(title: '使用手册'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(

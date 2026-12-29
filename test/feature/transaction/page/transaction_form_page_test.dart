@@ -105,7 +105,7 @@ void main() {
       fields.amountController.text = '28.50';
       await tester.tap(
         find.descendant(
-          of: find.byType(AppPageHeader),
+          of: find.byType(SfTopAppBar),
           matching: find.text('收入'),
         ),
       );
@@ -169,7 +169,7 @@ void main() {
       textScaler: const TextScaler.linear(1.5),
     );
 
-    final header = find.byType(AppPageHeader);
+    final header = find.byType(SfTopAppBar);
     for (final label in const ['收入', '转账', '往来', '支出']) {
       final tab = find.descendant(of: header, matching: find.text(label));
       expect(tab, findsOneWidget);
@@ -221,9 +221,9 @@ void main() {
 
     Future<void> swipe(double dx, TransactionFormMode expected) async {
       final region = tester.getRect(
-        find.byWidgetPredicate((widget) => widget is AppTabSwipeRegion),
+        find.byWidgetPredicate((widget) => widget is SfTabSwipeRegion),
       );
-      final header = find.byType(AppPageHeader);
+      final header = find.byType(SfTopAppBar);
       await tester.dragFrom(
         Offset(
           dx > 0 ? region.left + 32 : region.right - 32,
@@ -2155,7 +2155,7 @@ void main() {
         ),
       );
       expect(find.byType(SfProgressIndicator), findsOneWidget);
-      expect(find.widgetWithText(AppPageHeader, '编辑交易'), findsOneWidget);
+      expect(find.widgetWithText(SfTopAppBar, '编辑交易'), findsOneWidget);
 
       details.add(_transactionDetail('tx-1', note: '原始备注'));
       await tester.pumpAndSettle();

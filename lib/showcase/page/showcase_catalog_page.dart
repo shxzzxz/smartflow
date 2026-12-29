@@ -114,10 +114,10 @@ class _ShowcaseCatalogPageState extends State<ShowcaseCatalogPage> {
           (query.isEmpty || example.matches(query)),
     );
     final actions = [
-      AppHeaderIconButton(
+      SfIconButton(
         tooltip: '预览环境',
         onPressed: () => widget.onEnvironment(context),
-        icon: Icons.tune_rounded,
+        icon: const Icon(Icons.tune_rounded),
       ),
     ];
     return SfScaffold(
@@ -126,20 +126,20 @@ class _ShowcaseCatalogPageState extends State<ShowcaseCatalogPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (category == null)
-              AppPageHeader(
+              SfTopAppBar(
                 title: '组件',
                 showBackButton: false,
                 leading: widget.onExit == null
                     ? null
-                    : AppHeaderIconButton(
+                    : SfIconButton(
                         tooltip: '返回',
                         onPressed: widget.onExit,
-                        icon: Icons.arrow_back_rounded,
+                        icon: const Icon(Icons.arrow_back_rounded),
                       ),
                 actions: actions,
               )
             else
-              AppPageHeader(title: category.title, actions: actions),
+              SfTopAppBar(title: category.title, actions: actions),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.space16,

@@ -277,7 +277,7 @@ void main() {
       header: true,
       overflow: SfSegmentOverflow.menu,
     );
-    expect(find.byType(AppHeaderSelectButton<int>), findsNothing);
+    expect(find.byType(SfSelectMenu<int>), findsNothing);
     expect(find.text('支出'), findsOneWidget);
 
     await pumpControl(
@@ -289,9 +289,9 @@ void main() {
       overflow: SfSegmentOverflow.menu,
       onChanged: (value) => picked = value,
     );
-    expect(find.byType(AppHeaderSelectButton<int>), findsOneWidget);
+    expect(find.byType(SfSelectMenu<int>), findsOneWidget);
     expect(find.text('支出'), findsNothing);
-    await tester.tap(find.byType(AppHeaderSelectButton<int>));
+    await tester.tap(find.byType(SfSelectMenu<int>));
     await tester.pumpAndSettle();
     expect(
       tester.getSemantics(find.text('收入').last),
@@ -313,12 +313,12 @@ void main() {
       header: true,
       overflow: SfSegmentOverflow.menu,
     );
-    expect(find.byType(AppHeaderSelectButton<int>), findsOneWidget);
+    expect(find.byType(SfSelectMenu<int>), findsOneWidget);
     expect(
       tester.getSemantics(find.text('收入')),
       isSemantics(isSelected: true, isEnabled: false, hasTapAction: false),
     );
-    await tester.tap(find.byType(AppHeaderSelectButton<int>));
+    await tester.tap(find.byType(SfSelectMenu<int>));
     await tester.pumpAndSettle();
     expect(find.byType(MenuItemButton), findsNothing);
     expect(tester.takeException(), isNull);

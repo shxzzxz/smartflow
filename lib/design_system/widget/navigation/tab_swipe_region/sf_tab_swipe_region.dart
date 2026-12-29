@@ -5,8 +5,8 @@ import 'package:smartflow/design_system/token/header.dart';
 
 /// 内容区左右滑动时切换相邻页签，沿用页面已有的选择状态与回调。
 /// [onChanged] 为空时禁用；首尾不循环，子组件的横向手势优先。
-class AppTabSwipeRegion<T> extends StatefulWidget {
-  const AppTabSwipeRegion({
+class SfTabSwipeRegion<T> extends StatefulWidget {
+  const SfTabSwipeRegion({
     required this.values,
     required this.selected,
     required this.onChanged,
@@ -20,10 +20,10 @@ class AppTabSwipeRegion<T> extends StatefulWidget {
   final Widget child;
 
   @override
-  State<AppTabSwipeRegion<T>> createState() => _AppTabSwipeRegionState<T>();
+  State<SfTabSwipeRegion<T>> createState() => _SfTabSwipeRegionState<T>();
 }
 
-class _AppTabSwipeRegionState<T> extends State<AppTabSwipeRegion<T>> {
+class _SfTabSwipeRegionState<T> extends State<SfTabSwipeRegion<T>> {
   double _dragDistance = 0;
 
   @override

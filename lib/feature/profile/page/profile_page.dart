@@ -60,28 +60,28 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final colors = Theme.of(context).colorScheme;
     final versionInfo = _versionInfo;
     final unreadCount = ref.watch(notificationUnreadCountProvider);
-    final contentInset = AppBottomNavigationLayoutScope.of(
-      context,
-    ).contentInset;
+    final contentInset = SfBottomNavigationLayoutScope.of(context).contentInset;
 
     return SfScaffold(
       backgroundColor: colors.surface,
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '我的',
               actions: [
-                AppHeaderIconButton(
+                SfIconButton(
                   key: const ValueKey('profile-notifications'),
-                  icon: RemixIcons.notification_3_line,
+                  icon: SfBadge.dot(
+                    visible: unreadCount > 0,
+                    child: const Icon(RemixIcons.notification_3_line),
+                  ),
                   tooltip: unreadCount > 0 ? '通知中心，$unreadCount 条未读' : '通知中心',
-                  showBadge: unreadCount > 0,
                   onPressed: () => context.push('/profile/notifications'),
                 ),
-                AppHeaderIconButton(
+                SfIconButton(
                   key: const ValueKey('profile-settings'),
-                  icon: RemixIcons.settings_3_line,
+                  icon: const Icon(RemixIcons.settings_3_line),
                   tooltip: '设置',
                   onPressed: () => context.push('/profile/settings'),
                 ),

@@ -68,7 +68,7 @@ class _RecognitionRuleEditorPageState
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(title: widget.ruleId == null ? '新增识别规则' : '编辑识别规则'),
+            SfTopAppBar(title: widget.ruleId == null ? '新增识别规则' : '编辑识别规则'),
             Expanded(
               child: state.loading
                   ? const Center(child: SfProgressIndicator.circular())

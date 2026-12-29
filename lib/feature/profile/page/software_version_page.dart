@@ -76,7 +76,7 @@ class _SoftwareVersionPageState extends ConsumerState<SoftwareVersionPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '软件版本'),
+            const SfTopAppBar(title: '软件版本'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(

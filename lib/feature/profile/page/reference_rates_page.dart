@@ -45,7 +45,7 @@ class _ReferenceRatesPageState extends ConsumerState<ReferenceRatesPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppPageHeader.custom(
+            SfTopAppBar.custom(
               titleContent: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: SfSegmentedButton<ReferenceRateGroup>(
@@ -60,7 +60,7 @@ class _ReferenceRatesPageState extends ConsumerState<ReferenceRatesPage> {
               ),
             ),
             Expanded(
-              child: AppTabSwipeRegion<ReferenceRateGroup>(
+              child: SfTabSwipeRegion<ReferenceRateGroup>(
                 values: ReferenceRateGroup.values,
                 selected: state.group,
                 onChanged: vm.selectGroup,

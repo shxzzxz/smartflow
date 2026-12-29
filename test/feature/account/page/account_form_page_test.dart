@@ -39,7 +39,7 @@ void main() {
         child: const MaterialApp(home: AccountFormPage(accountId: 'account-1')),
       ),
     );
-    expect(find.widgetWithText(AppPageHeader, '编辑账户'), findsOneWidget);
+    expect(find.widgetWithText(SfTopAppBar, '编辑账户'), findsOneWidget);
     expect(find.byType(SfProgressIndicator), findsOneWidget);
   });
 

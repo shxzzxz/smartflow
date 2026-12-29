@@ -39,7 +39,7 @@ class SettingsPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '设置'),
+            const SfTopAppBar(title: '设置'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(

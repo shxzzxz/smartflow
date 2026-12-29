@@ -87,7 +87,7 @@ void main() {
     await pumpArticle(tester, 'not-a-real-slug');
 
     expect(find.text('手册文章不存在'), findsOneWidget);
-    expect(tester.getRect(find.byType(AppPageHeader)).width, 360);
+    expect(tester.getRect(find.byType(SfTopAppBar)).width, 360);
     expect(tester.takeException(), isNull);
   });
 }

@@ -58,7 +58,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         visibleTransactionIds.isNotEmpty &&
         selectedVisibleCount == visibleCount;
     final hasMore = content is HomeContentLoaded && content.hasMore;
-    final navigationLayout = AppBottomNavigationLayoutScope.of(context);
+    final navigationLayout = SfBottomNavigationLayoutScope.of(context);
 
     return PopScope(
       canPop: !_batchMode,
@@ -73,7 +73,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               AnimatedSwitcher(
                 duration: AppMotion.durationFast,
                 child: _batchMode
-                    ? AppPageHeader(
+                    ? SfTopAppBar(
                         key: const ValueKey('home-batch-header'),
                         title: selectedVisibleCount > 0
                             ? '已选 $selectedVisibleCount 笔'
@@ -81,10 +81,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                         subtitle: hasMore ? '已加载 $visibleCount 笔' : null,
                         onBack: _exitBatchMode,
                         actions: [
-                          AppHeaderIconButton(
-                            icon: allVisibleTransactionsSelected
-                                ? RemixIcons.checkbox_circle_fill
-                                : RemixIcons.checkbox_circle_line,
+                          SfIconButton(
+                            icon: Icon(
+                              allVisibleTransactionsSelected
+                                  ? RemixIcons.checkbox_circle_fill
+                                  : RemixIcons.checkbox_circle_line,
+                            ),
                             tooltip: allVisibleTransactionsSelected
                                 ? '取消全选'
                                 : '全选已加载',
@@ -96,9 +98,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                           ),
                         ],
                       )
-                    : AppPageHeader.custom(
+                    : SfTopAppBar.custom(
                         key: const ValueKey('home-header'),
                         singleRow: true,
+                        titleAlignment:
+                            SfTopAppBarTitleAlignment.remainingSpace,
                         leading: BookPickerButton(
                           books: bookSelection.value?.books ?? const [],
                           bookId: bookSelection.value == null
@@ -111,11 +115,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                           onCreateBook: _createBook,
                           onManageBooks: () => context.push('/books'),
                         ),
-                        titleContent: AppMonthSelector(
-                          visibleMonth: state.visibleMonth,
-                          onPreviousMonth: () => _shiftMonth(-1),
-                          onMonthPressed: _pickMonth,
-                          onNextMonth: () => _shiftMonth(1),
+                        titleContent: SfPeriodNavigator(
+                          value: state.visibleMonth,
+                          onPrevious: () => _shiftMonth(-1),
+                          onSelect: _pickMonth,
+                          onNext: () => _shiftMonth(1),
                         ),
                         actions: [
                           _HomeFilterButton(filter: state.transactionFilter),

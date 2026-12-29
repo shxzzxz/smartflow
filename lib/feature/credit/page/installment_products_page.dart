@@ -18,11 +18,11 @@ class InstallmentProductsPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '分期产品',
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.add_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.add_line),
                   tooltip: '新建产品',
                   onPressed: () => context.push('/installment-products/new'),
                 ),

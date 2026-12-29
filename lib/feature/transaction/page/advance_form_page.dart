@@ -110,7 +110,7 @@ class _AdvanceFormContentState extends ConsumerState<_AdvanceFormContent> {
       key: _formKey,
       child: Column(
         children: [
-          const AppPageHeader(title: '垫付'),
+          const SfTopAppBar(title: '垫付'),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(

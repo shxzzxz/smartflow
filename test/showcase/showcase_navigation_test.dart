@@ -52,6 +52,10 @@ void main() {
         'segmentedControl',
       ]),
     );
+    expect(
+      showcaseExamples.where((e) => e.category == '页面导航').map((e) => e.id),
+      ['topAppBar', 'bottomNavigation', 'tabBar', 'periodNavigator'],
+    );
     expect(showcaseExamples.where((e) => e.category == '表单').map((e) => e.id), [
       'formSection',
       'formItem',
@@ -697,6 +701,10 @@ void main() {
       );
       for (final id in [
         'motion',
+        'topAppBar',
+        'bottomNavigation',
+        'tabBar',
+        'periodNavigator',
         'switch',
         'checkbox',
         'radio',

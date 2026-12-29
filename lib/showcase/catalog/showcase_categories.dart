@@ -100,7 +100,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'navigation',
     title: '页面导航',
     group: '页面结构',
-    description: '页头、页签、月份与底部导航',
+    description: '顶部导航栏、底部导航栏、页签与周期导航',
     icon: Icons.navigation_outlined,
   ),
   ShowcaseCategory(

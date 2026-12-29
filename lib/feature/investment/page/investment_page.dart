@@ -50,12 +50,12 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: widget.archived ? '归档理财' : '理财',
               actions: [
                 if (!widget.archived)
-                  AppHeaderIconButton(
-                    icon: RemixIcons.add_line,
+                  SfIconButton(
+                    icon: const Icon(RemixIcons.add_line),
                     tooltip: '新增持仓',
                     onPressed: () => context.push('/investment/holding/new'),
                   ),
@@ -114,7 +114,7 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
                         AppSpacing.space16,
                         AppSpacing.space20,
                         AppSpacing.space24 +
-                            AppBottomNavigationLayoutScope.of(
+                            SfBottomNavigationLayoutScope.of(
                               context,
                             ).contentInset,
                       ),

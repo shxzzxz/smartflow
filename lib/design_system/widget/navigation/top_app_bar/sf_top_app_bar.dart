@@ -1,4 +1,3 @@
-import '../../feedback/badge/sf_badge.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,7 +5,9 @@ import 'package:flutter/material.dart' as m show ButtonStyle, IconButton;
 import 'package:flutter/rendering.dart';
 import 'package:remixicon/remixicon.dart';
 
-import 'package:smartflow/design_system/widget/action/button/sf_button.dart';
+import '../../../theme/sf_button_theme.dart';
+import '../../../token/motion.dart';
+import '../../surface/surface_material/sf_surface_material.dart';
 import 'package:smartflow/design_system/widget/action/button/sf_button_style.dart';
 import 'package:smartflow/design_system/widget/action/icon_button/sf_icon_button.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
@@ -16,21 +17,15 @@ import 'package:smartflow/design_system/token/header.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/widget/surface/frosted_surface/app_frosted_surface.dart';
-import 'package:smartflow/design_system/widget/navigation/page_header/app_header_appearance_scope.dart';
-import 'package:smartflow/design_system/widget/navigation/page_header/app_header_control_surface.dart';
-import 'package:smartflow/design_system/widget/navigation/page_header/app_page_header_background_scope.dart';
+import 'package:smartflow/design_system/widget/navigation/top_app_bar/sf_top_app_bar_appearance_scope.dart';
+import 'package:smartflow/design_system/widget/navigation/top_app_bar/sf_top_app_bar_control_surface.dart';
+import 'package:smartflow/design_system/widget/navigation/top_app_bar/sf_top_app_bar_background_scope.dart';
 
-enum AppHeaderTitleAlignment { page, remainingSpace }
+enum SfTopAppBarTitleAlignment { page, remainingSpace, start }
 
-/// 三段页头：左侧控制、中间核心内容、右侧操作。
-///
-/// 标题位需要放置月份选择器、周期选择器或页签等控件时使用 [AppPageHeader.custom]。
-///
-/// 返回键默认按当前路由能否 pop 自动出现：一级 tab 页不显示，二级页显示。
-/// 页面只在需要抑制返回键（[showBackButton] 传 false）或需要接管返回动作
-/// （[onBack]，例如离开前确认）时才显式配置。
-class AppPageHeader extends StatelessWidget {
-  const AppPageHeader({
+/// 将大标题的 [scrollController] 同时交给下方列表，滚动时标题折叠到工具栏。
+class SfTopAppBar extends StatelessWidget {
+  const SfTopAppBar({
     required String this.title,
     super.key,
     this.subtitle,
@@ -38,44 +33,91 @@ class AppPageHeader extends StatelessWidget {
     this.onBack,
     this.leading,
     this.actions = const [],
-    this.singleRow = false,
-    this.singleRowTitleAlignment = AppHeaderTitleAlignment.remainingSpace,
-  }) : titleContent = null;
+    this.bottom,
+    this.titleAlignment = SfTopAppBarTitleAlignment.page,
+    this.material = SfSurfaceFinish.auto,
+  }) : titleContent = null,
+       singleRow = false,
+       large = false,
+       scrollController = null;
 
-  const AppPageHeader.custom({
+  const SfTopAppBar.large({
+    required String this.title,
+    super.key,
+    this.subtitle,
+    this.showBackButton = true,
+    this.onBack,
+    this.leading,
+    this.actions = const [],
+    this.bottom,
+    this.titleAlignment = SfTopAppBarTitleAlignment.start,
+    this.material = SfSurfaceFinish.auto,
+    this.scrollController,
+  }) : titleContent = null,
+       singleRow = true,
+       large = true;
+
+  const SfTopAppBar.custom({
     required Widget this.titleContent,
     super.key,
     this.showBackButton = true,
     this.onBack,
     this.leading,
     this.actions = const [],
+    this.bottom,
     this.singleRow = false,
-    this.singleRowTitleAlignment = AppHeaderTitleAlignment.remainingSpace,
+    this.titleAlignment = SfTopAppBarTitleAlignment.page,
+    this.material = SfSurfaceFinish.auto,
   }) : title = null,
-       subtitle = null;
+       subtitle = null,
+       large = false,
+       scrollController = null;
 
-  final String? title;
-  final Widget? titleContent;
-  final String? subtitle;
-  final bool showBackButton;
-  final VoidCallback? onBack;
-
-  /// 三段始终同行，核心内容按 [singleRowTitleAlignment] 选择居中基准。
-  final bool singleRow;
-
-  /// 单行模式以整屏或左右控件之间的剩余空间作为居中基准。
-  final AppHeaderTitleAlignment singleRowTitleAlignment;
-
-  /// 选择器或切换控件；提供时替代自动返回按钮。
-  final Widget? leading;
-
-  /// 只放 [AppHeaderIconButton]、[AppHeaderTextButton] 或
-  /// `SfPopupMenu`，尺寸由页头统一约束。
+  final String? title, subtitle;
+  final Widget? titleContent, leading, bottom;
   final List<Widget> actions;
+  final bool showBackButton, singleRow, large;
+  final VoidCallback? onBack;
+  final SfTopAppBarTitleAlignment titleAlignment;
+  final SfSurfaceFinish material;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
-    final appearance = AppChromeTheme.of(context);
+    final controller = scrollController;
+    if (controller == null) return _buildBar(context, 0);
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final offset = controller.hasClients
+            ? controller.position.pixels
+            : controller.initialScrollOffset;
+        final fraction = (offset / AppHeaderTokens.collapseDistance).clamp(
+          0.0,
+          1.0,
+        );
+        return _buildBar(
+          context,
+          AppMotion.dialogDecelerate.transform(fraction),
+        );
+      },
+    );
+  }
+
+  Widget _buildBar(BuildContext context, double collapse) {
+    final theme = AppChromeTheme.of(context);
+    final finish = material.resolve(
+      context,
+      automatic: theme.usesGlassHeader
+          ? SfSurfaceFinish.glass
+          : SfSurfaceFinish.flat,
+    );
+    final appearance = theme.copyWith(
+      headerStyle: finish == SfSurfaceFinish.glass
+          ? AppChromeStyle.frostedGlass
+          : AppChromeStyle.classic,
+    );
+    final colors = Theme.of(context).colorScheme;
     final showBack =
         showBackButton &&
         (onBack != null || (Navigator.maybeOf(context)?.canPop() ?? false));
@@ -83,8 +125,12 @@ class AppPageHeader extends StatelessWidget {
     final left =
         leading ??
         (showBack
-            ? AppHeaderIconButton(
-                icon: RemixIcons.arrow_left_s_line,
+            ? SfIconButton(
+                icon: Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? RemixIcons.arrow_right_s_line
+                      : RemixIcons.arrow_left_s_line,
+                ),
                 tooltip: '返回',
                 onPressed: onBack ?? () => Navigator.of(context).maybePop(),
               )
@@ -92,23 +138,33 @@ class AppPageHeader extends StatelessWidget {
 
     final leadingControl = left == null
         ? const SizedBox.shrink()
-        : AppHeaderControlSurface(
+        : SfTopAppBarControlSurface(
             borderRadius: AppHeaderTokens.controlRadius,
             child: IconButtonTheme(
               data: IconButtonThemeData(
-                style: appHeaderIconButtonStyle.copyWith(
+                style: _headerIconButtonStyle.copyWith(
                   foregroundColor: WidgetStatePropertyAll(
                     Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
-              child: left,
+              child: _barButtons(left),
             ),
           );
-    final centerContent = titleContent ?? _buildTitle(context);
+    final centerContent =
+        titleContent ??
+        (large && collapse == 0
+            ? const SizedBox.shrink()
+            : ExcludeSemantics(
+                excluding: large && collapse < .5,
+                child: Opacity(
+                  opacity: large ? collapse : 1,
+                  child: _buildTitle(context),
+                ),
+              ));
     final trailingControls = actions.isEmpty
         ? const SizedBox.shrink()
-        : _HeaderActions(actions: actions);
+        : _barButtons(_HeaderActions(actions: actions));
 
     final content = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: AppHeaderTokens.minHeight),
@@ -117,16 +173,21 @@ class AppPageHeader extends StatelessWidget {
           horizontal: AppHeaderTokens.edgeInset,
           vertical: AppHeaderTokens.verticalInset,
         ),
-        child:
-            singleRow &&
-                singleRowTitleAlignment ==
-                    AppHeaderTitleAlignment.remainingSpace
+        child: titleAlignment != SfTopAppBarTitleAlignment.page
             ? Row(
                 children: [
                   leadingControl,
                   if (left != null)
                     const SizedBox(width: AppHeaderTokens.titleActionGap),
-                  Expanded(child: Center(child: centerContent)),
+                  Expanded(
+                    child: Align(
+                      alignment:
+                          titleAlignment == SfTopAppBarTitleAlignment.start
+                          ? AlignmentDirectional.centerStart
+                          : Alignment.center,
+                      child: centerContent,
+                    ),
+                  ),
                   if (actions.isNotEmpty)
                     const SizedBox(width: AppHeaderTokens.titleActionGap),
                   trailingControls,
@@ -142,58 +203,105 @@ class AppPageHeader extends StatelessWidget {
               ),
       ),
     );
-    return AppHeaderAppearanceScope(
+    return SfTopAppBarAppearanceScope(
       appearance: appearance,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Positioned(
-            top: -AppPageHeaderBackgroundScope.topInsetOf(context),
+            top: -SfTopAppBarBackgroundScope.topInsetOf(context),
             bottom: 0,
             left: 0,
             right: 0,
-            child: appearance.usesGlassHeader
-                ? AppFrostedSurface(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (finish == SfSurfaceFinish.glass)
+                  AppFrostedSurface(
                     variant: AppFrostedSurfaceVariant.background,
                     borderRadius: AppSpacing.space0,
                     glass: appearance.headerBackgroundGlass,
                     child: const SizedBox.expand(),
                   )
-                : DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.surfaceContainerLowest,
-                      border: Border(
-                        bottom: BorderSide(
-                          color: Theme.of(context).colorScheme.outlineVariant
-                              .withValues(
-                                alpha: AppComponentTokens.mutedOutlineOpacity,
-                              ),
-                          width: AppComponentTokens.outlineWidth,
+                else
+                  SfSurfaceLayer(
+                    material: finish,
+                    backdrop: true,
+                    shape: const RoundedRectangleBorder(),
+                    color: colors.surfaceContainerLowest,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: colors.outlineVariant.withValues(
+                              alpha: AppComponentTokens.mutedOutlineOpacity,
+                            ),
+                            width: AppComponentTokens.outlineWidth,
+                          ),
                         ),
                       ),
                     ),
-                    child: const SizedBox.expand(),
                   ),
+                if (large)
+                  ColoredBox(
+                    color: colors.surfaceContainerHigh.withValues(
+                      alpha:
+                          collapse *
+                          AppComponentTokens.frostedBackgroundBottomOpacity,
+                    ),
+                  ),
+              ],
+            ),
           ),
-          content,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              content,
+              if (large && collapse < 1)
+                ClipRect(
+                  child: Align(
+                    alignment: AlignmentDirectional.bottomStart,
+                    heightFactor: 1 - collapse,
+                    child: ExcludeSemantics(
+                      excluding: collapse >= .5,
+                      child: Opacity(
+                        opacity: 1 - collapse,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppHeaderTokens.edgeInset,
+                            vertical: AppSpacing.space8,
+                          ),
+                          child: _buildTitle(context, expanded: true),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ?bottom,
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildTitle(BuildContext context) {
+  Widget _buildTitle(BuildContext context, {bool expanded = false}) {
+    final start = expanded || titleAlignment == SfTopAppBarTitleAlignment.start;
     final subtitle = this.subtitle;
     final textStyles = context.appTextStyles;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: start
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           title!,
-          textAlign: TextAlign.center,
-          style: textStyles.pageTitle,
+          textAlign: start ? TextAlign.start : TextAlign.center,
+          style: expanded
+              ? Theme.of(context).textTheme.headlineMedium
+              : textStyles.pageTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -201,7 +309,7 @@ class AppPageHeader extends StatelessWidget {
           const SizedBox(height: AppHeaderTokens.subtitleGap),
           Text(
             subtitle,
-            textAlign: TextAlign.center,
+            textAlign: start ? TextAlign.start : TextAlign.center,
             style: textStyles.pageSubtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -212,74 +320,24 @@ class AppPageHeader extends StatelessWidget {
   }
 }
 
-/// 页头右上角的图标操作。
-class AppHeaderIconButton extends StatelessWidget {
-  const AppHeaderIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    super.key,
-    this.selected,
-    this.showBadge = false,
-    this.compact = false,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final bool? selected;
-  final bool showBadge;
-
-  /// 收紧水平占位，保留页头图标和触控高度，供空间受限的页头使用。
-  final bool compact;
-
-  /// 传 null 表示操作当前不可用。
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SfIconButton(
-      onPressed: onPressed,
-      icon: SfBadge.dot(visible: showBadge, child: Icon(icon)),
-      tooltip: tooltip,
-      selected: selected,
-      style: SfIconButtonStyle.borderless(
-        constraints: BoxConstraints.tightFor(
-          width: compact
-              ? AppHeaderTokens.compactIconButtonWidth
-              : AppHeaderTokens.iconButtonSize,
-          height: AppHeaderTokens.iconButtonSize,
-        ),
-        colors: const SfButtonColors(tone: SfActionTone.primary),
-        cornerRadius: AppHeaderTokens.controlRadius,
-        iconSize: AppHeaderTokens.iconSize,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+/// 只在导航与操作槽内应用紧凑样式，标题、页签与底部扩展区独立布局。
+Widget _barButtons(Widget child) => SfButtonTheme.merge(
+  family: SfButtonFamily.icon,
+  data: const SfButtonThemeData(
+    style: SfIconButtonStyle.borderless(
+      constraints: BoxConstraints.tightFor(
+        width: AppHeaderTokens.iconButtonSize,
+        height: AppHeaderTokens.iconButtonSize,
       ),
-    );
-  }
-}
-
-/// 页头右上角的文字操作，使用与图标操作一致的触控高度和圆角。
-class AppHeaderTextButton extends StatelessWidget {
-  const AppHeaderTextButton({
-    required this.label,
-    required this.onPressed,
-    super.key,
-    this.loading = false,
-  });
-
-  final String label;
-  final bool loading;
-
-  /// 传 null 表示操作当前不可用。
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SfButton(
-      label: label,
-      loading: loading,
-      onPressed: onPressed,
-      style: const SfButtonStyle.borderless(
+      colors: SfButtonColors(tone: SfActionTone.primary),
+      cornerRadius: AppHeaderTokens.controlRadius,
+      iconSize: AppHeaderTokens.iconSize,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+  ),
+  child: SfButtonTheme.merge(
+    data: const SfButtonThemeData(
+      style: SfButtonStyle.borderless(
         constraints: BoxConstraints(
           minWidth: AppHeaderTokens.iconButtonSize,
           minHeight: AppHeaderTokens.iconButtonSize,
@@ -289,12 +347,13 @@ class AppHeaderTextButton extends StatelessWidget {
         maxLines: 1,
         cornerRadius: AppRadius.radiusFull,
       ),
-    );
-  }
-}
+    ),
+    child: child,
+  ),
+);
 
 /// 页头图标按钮的共享样式，几何参数由页头 token 提供。
-final m.ButtonStyle appHeaderIconButtonStyle = m.IconButton.styleFrom(
+final m.ButtonStyle _headerIconButtonStyle = m.IconButton.styleFrom(
   iconSize: AppHeaderTokens.iconSize,
   fixedSize: const Size.square(AppHeaderTokens.iconButtonSize),
   minimumSize: const Size.square(AppHeaderTokens.iconButtonSize),
@@ -316,14 +375,14 @@ class _HeaderActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppHeaderControlSurface(
+    return SfTopAppBarControlSurface(
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppHeaderTokens.actionGroupInset,
         ),
         child: IconButtonTheme(
           data: IconButtonThemeData(
-            style: appHeaderIconButtonStyle.copyWith(
+            style: _headerIconButtonStyle.copyWith(
               foregroundColor: WidgetStateProperty.resolveWith((states) {
                 return states.contains(WidgetState.disabled)
                     ? colors.onSurface.withValues(

@@ -30,11 +30,11 @@ class _CommercialInsuranceListPageState
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '保单管理',
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.add_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.add_line),
                   tooltip: '新增保单',
                   onPressed: () => context.push('/insurance/commercial/new'),
                 ),

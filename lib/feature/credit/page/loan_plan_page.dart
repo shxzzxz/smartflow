@@ -39,7 +39,7 @@ class LoanPlanPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: repayment == null ? '还款计划' : '贷款变更结果',
               actions: [
                 if (configuration case final source?) ...[

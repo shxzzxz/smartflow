@@ -29,23 +29,23 @@ class LogViewerPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '日志',
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.refresh_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.refresh_line),
                   tooltip: '刷新',
                   onPressed: () =>
                       ref.read(logViewerViewModelProvider.notifier).refresh(),
                 ),
-                AppHeaderIconButton(
-                  icon: RemixIcons.settings_3_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.settings_3_line),
                   tooltip: '清理设置',
                   onPressed: () =>
                       showLogRetentionSettingsSheet(context: context),
                 ),
-                AppHeaderIconButton(
-                  icon: RemixIcons.delete_bin_6_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.delete_bin_6_line),
                   tooltip: '清空日志',
                   onPressed: () => _confirmClear(context, ref),
                 ),

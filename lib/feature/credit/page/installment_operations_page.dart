@@ -43,7 +43,7 @@ class _InstallmentOperationsPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(title: interestAdjustments ? '利息调整' : '重定价'),
+            SfTopAppBar(title: interestAdjustments ? '利息调整' : '重定价'),
             Expanded(
               child: switch (value) {
                 AsyncData(:final value) =>

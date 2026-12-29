@@ -68,12 +68,12 @@ class _BudgetPageState extends ConsumerState<BudgetPage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title:
                   '${state.visibleMonth.year}年${state.visibleMonth.month}月预算',
               actions: [
-                AppHeaderIconButton(
-                  icon: RemixIcons.add_line,
+                SfIconButton(
+                  icon: const Icon(RemixIcons.add_line),
                   tooltip: '新增预算',
                   onPressed: () => _addCategoryBudget(
                     context,
@@ -492,11 +492,11 @@ class _BudgetDetailContent extends ConsumerWidget {
     );
     return Column(
       children: [
-        AppPageHeader(
+        SfTopAppBar(
           title: progress.name,
           actions: [
-            AppHeaderIconButton(
-              icon: RemixIcons.edit_line,
+            SfIconButton(
+              icon: const Icon(RemixIcons.edit_line),
               tooltip: isTotalBudget ? '编辑总预算' : '编辑分类预算',
               onPressed: () => _editBudget(
                 context,

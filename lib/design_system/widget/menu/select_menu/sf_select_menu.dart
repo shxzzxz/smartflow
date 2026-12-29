@@ -60,6 +60,87 @@ class SfSelectMenu<T> extends StatelessWidget {
        showIndicator = true,
        expanded = false;
 
+  /// 顶栏和窄屏分段控件共用的紧凑文字入口。
+  factory SfSelectMenu.navigation({
+    Key? key,
+    required String label,
+    required String tooltip,
+    required List<SfSelectOption<T>> options,
+    required T value,
+    required ValueChanged<T>? onChanged,
+    List<SfMenuItem> actions = const [],
+    bool showDropdownIcon = false,
+    bool hapticFeedback = true,
+    double maxWidth = AppHeaderTokens.selectorMaxWidth,
+    TextStyle? textStyle,
+  }) {
+    return SfSelectMenu<T>.custom(
+      key: key,
+      value: value,
+      options: options,
+      actions: actions,
+      hapticFeedback: hapticFeedback,
+      onChanged: onChanged,
+      alignment: SfMenuAlignment.start,
+      tooltip: tooltip,
+      triggerBuilder: (context, selected, open, onPressed) {
+        final colors = Theme.of(context).colorScheme;
+        final text = Text(
+          label,
+          style: textStyle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        );
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: SfButton.custom(
+            style: SfButtonStyle.borderless(
+              colors: SfButtonColors(
+                foreground: WidgetStatePropertyAll(
+                  open ? colors.primary : colors.onSurface,
+                ),
+              ),
+              constraints: const BoxConstraints(
+                minHeight: AppHeaderTokens.iconButtonSize,
+              ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.space4,
+              ),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.standard,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  AppHeaderTokens.controlRadius,
+                ),
+              ),
+            ),
+            onPressed: onPressed,
+            child: showDropdownIcon
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: text),
+                      const SizedBox(width: AppSpacing.space4),
+                      AnimatedRotation(
+                        turns: open ? .5 : 0,
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : AppMotion.durationStandard,
+                        curve: AppMotion.dialogDecelerate,
+                        child: const Icon(
+                          RemixIcons.arrow_down_s_line,
+                          size: AppSpacing.space16,
+                        ),
+                      ),
+                    ],
+                  )
+                : text,
+          ),
+        );
+      },
+    );
+  }
+
   final List<SfSelectOption<T>> options;
   final T value;
   final ValueChanged<T>? onChanged;

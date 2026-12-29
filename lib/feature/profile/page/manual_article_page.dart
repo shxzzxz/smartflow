@@ -134,19 +134,19 @@ class _ManualArticlePageState extends State<ManualArticlePage> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: article?.title ?? '使用手册',
               actions: article == null
                   ? const []
                   : [
-                      AppHeaderIconButton(
+                      SfIconButton(
                         tooltip: '文章目录',
-                        icon: RemixIcons.menu_2_line,
+                        icon: const Icon(RemixIcons.menu_2_line),
                         onPressed: _openArticleDirectory,
                       ),
-                      AppHeaderIconButton(
+                      SfIconButton(
                         tooltip: '本页目录',
-                        icon: RemixIcons.list_ordered_2,
+                        icon: const Icon(RemixIcons.list_ordered_2),
                         onPressed: _headings.isEmpty ? null : _openArticleToc,
                       ),
                     ],

@@ -86,7 +86,7 @@ void main() {
     expect(find.text('信用卡'), findsOneWidget);
     expect(find.text('消费明细'), findsOneWidget);
     expect(find.text('120.00'), findsOneWidget);
-    expect(tester.getRect(find.byType(AppPageHeader)).width, 600);
+    expect(tester.getRect(find.byType(SfTopAppBar)).width, 600);
     await tester.tap(find.byTooltip('返回'));
     await tester.pumpAndSettle();
     expect(find.byType(CalendarPage), findsOneWidget);
@@ -113,7 +113,7 @@ void main() {
     expect(find.text('信用卡'), findsNWidgets(2));
     expect(find.text('已出账'), findsOneWidget);
     expect(find.text('已了结'), findsOneWidget);
-    expect(tester.getRect(find.byType(AppPageHeader)).width, 600);
+    expect(tester.getRect(find.byType(SfTopAppBar)).width, 600);
     await tester.tap(find.byTooltip('返回'));
     await tester.pumpAndSettle();
     expect(find.byType(CalendarPage), findsOneWidget);

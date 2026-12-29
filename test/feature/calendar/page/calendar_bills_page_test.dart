@@ -67,7 +67,7 @@ void main() {
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
 
-          final header = tester.getRect(find.byType(AppPageHeader));
+          final header = tester.getRect(find.byType(SfTopAppBar));
           expect(header.left, 0);
           expect(header.width, 320);
           expect(header.top, 24);

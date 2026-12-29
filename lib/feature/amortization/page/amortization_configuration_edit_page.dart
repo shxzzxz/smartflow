@@ -74,7 +74,7 @@ class _ConfigurationFormState extends ConsumerState<_ConfigurationForm> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '配置编辑',
               onBack: () => Navigator.of(context).maybePop(),
             ),
@@ -224,7 +224,7 @@ class _StatusPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '配置编辑'),
+            const SfTopAppBar(title: '配置编辑'),
             Expanded(child: Center(child: child)),
           ],
         ),

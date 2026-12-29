@@ -27,19 +27,19 @@ class _ShowcaseDetailPageState extends State<ShowcaseDetailPage> {
         child: SafeArea(
           child: Column(
             children: [
-              AppPageHeader(
+              SfTopAppBar(
                 title: example.title,
                 subtitle: example.componentNames.split(' / ').first,
                 actions: [
-                  AppHeaderIconButton(
+                  SfIconButton(
                     tooltip: '预览环境',
                     onPressed: () => widget.onEnvironment(context),
-                    icon: Icons.tune_rounded,
+                    icon: const Icon(Icons.tune_rounded),
                   ),
-                  AppHeaderIconButton(
+                  SfIconButton(
                     tooltip: '恢复默认',
                     onPressed: () => setState(() => _revision++),
-                    icon: Icons.refresh_rounded,
+                    icon: const Icon(Icons.refresh_rounded),
                   ),
                 ],
               ),

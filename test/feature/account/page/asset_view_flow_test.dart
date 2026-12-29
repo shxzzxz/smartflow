@@ -319,22 +319,17 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
     _expectHeaderCentered(tester);
-    expect(
-      find.byType(AppHeaderSelectButton<AssetAccountFilter>),
-      findsNothing,
-    );
+    expect(find.byType(SfSelectMenu<AssetAccountFilter>), findsNothing);
 
     await tester.tap(_type('资产'));
     await tester.pumpAndSettle();
-    final dropdown = find.byType(AppHeaderSelectButton<AssetAccountFilter>);
+    final dropdown = find.byType(SfSelectMenu<AssetAccountFilter>);
     for (final width in [390.0, 360.0, 320.0]) {
       tester.view.physicalSize = Size(width, 900);
       await tester.pumpAndSettle();
       _expectHeaderCentered(tester);
       expect(
-        tester
-            .widget<AppHeaderSelectButton<AssetAccountFilter>>(dropdown)
-            .value,
+        tester.widget<SfSelectMenu<AssetAccountFilter>>(dropdown).value,
         AssetAccountFilter.asset,
       );
     }
@@ -351,10 +346,7 @@ void main() {
     tester.view.physicalSize = const Size(430, 900);
     await tester.pumpAndSettle();
     _expectHeaderCentered(tester);
-    expect(
-      find.byType(AppHeaderSelectButton<AssetAccountFilter>),
-      findsNothing,
-    );
+    expect(find.byType(SfSelectMenu<AssetAccountFilter>), findsNothing);
     expect(
       tester
           .widget<SfSegmentedButton<AssetAccountFilter>>(
@@ -404,10 +396,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       _expectHeaderCentered(tester);
-      expect(
-        find.byType(AppHeaderSelectButton<AssetAccountFilter>),
-        findsOneWidget,
-      );
+      expect(find.byType(SfSelectMenu<AssetAccountFilter>), findsOneWidget);
       final trigger = tester.getRect(find.byTooltip('切换视图：${view.name}'));
       await tester.tap(find.byTooltip('切换视图：${view.name}'));
       await tester.pumpAndSettle();
@@ -455,8 +444,8 @@ Finder _type(String text) => find.descendant(
 );
 
 void _expectHeaderCentered(WidgetTester tester) {
-  final header = tester.getRect(find.byType(AppPageHeader));
-  final views = tester.getRect(find.byType(AppHeaderSelectButton<String>));
+  final header = tester.getRect(find.byType(SfTopAppBar));
+  final views = tester.getRect(find.byType(SfSelectMenu<String>));
   final filter = tester.getRect(
     find.byType(SfSegmentedButton<AssetAccountFilter>),
   );

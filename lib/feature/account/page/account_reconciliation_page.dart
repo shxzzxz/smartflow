@@ -54,10 +54,10 @@ class _AccountReconciliationPageState
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '账户对账',
               actions: [
-                AppHeaderTextButton(
+                SfButton(
                   label: loaded?.submitting == true ? '确认中…' : '确认',
                   onPressed: loaded?.canConfirm == true
                       ? () => _confirm(loaded!)

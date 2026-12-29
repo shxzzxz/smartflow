@@ -64,7 +64,7 @@ class _FilteredTransactionsPageState
               AnimatedSwitcher(
                 duration: AppMotion.durationFast,
                 child: batch.active
-                    ? AppPageHeader(
+                    ? SfTopAppBar(
                         key: const ValueKey('filtered-batch-header'),
                         title: selectedIds.isEmpty
                             ? '选择交易'
@@ -74,10 +74,12 @@ class _FilteredTransactionsPageState
                             : null,
                         onBack: () => _viewModel.exitBatchMode(),
                         actions: [
-                          AppHeaderIconButton(
-                            icon: allSelected
-                                ? RemixIcons.checkbox_circle_fill
-                                : RemixIcons.checkbox_circle_line,
+                          SfIconButton(
+                            icon: Icon(
+                              allSelected
+                                  ? RemixIcons.checkbox_circle_fill
+                                  : RemixIcons.checkbox_circle_line,
+                            ),
                             tooltip: allSelected ? '取消全选' : '全选已加载',
                             onPressed:
                                 !batch.submitting && visibleIds.isNotEmpty
@@ -86,7 +88,7 @@ class _FilteredTransactionsPageState
                           ),
                         ],
                       )
-                    : AppPageHeader(
+                    : SfTopAppBar(
                         key: const ValueKey('filtered-header'),
                         title: loaded?.title ?? '交易流水',
                         subtitle: loaded?.subtitle,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:smartflow/design_system/design_system.dart';
-import 'package:smartflow/design_system/theme/app_chrome_theme.dart';
 import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 
@@ -19,22 +18,23 @@ class ScaffoldPreview extends StatelessWidget {
         tooltip: '新建记录',
         onPressed: () {},
       ),
-      bottomNavigationBar: AppBottomNavigationBar<String>(
-        style: AppChromeStyle.classic,
+      bottomNavigationBar: SfBottomNavigationBar<String>(
+        variant: SfBottomNavigationVariant.fixed,
+        material: SfSurfaceFinish.flat,
         destinations: const [
-          AppBottomNavigationDestination(
+          SfNavigationDestination(
             value: 'home',
             label: '首页',
             icon: RemixIcons.home_5_line,
             selectedIcon: RemixIcons.home_5_fill,
           ),
-          AppBottomNavigationDestination(
+          SfNavigationDestination(
             value: 'reports',
             label: '报表',
             icon: RemixIcons.pie_chart_line,
             selectedIcon: RemixIcons.pie_chart_fill,
           ),
-          AppBottomNavigationDestination(
+          SfNavigationDestination(
             value: 'mine',
             label: '我的',
             icon: RemixIcons.user_3_line,
@@ -42,11 +42,10 @@ class ScaffoldPreview extends StatelessWidget {
           ),
         ],
         selected: 'home',
-        showLabels: true,
       ),
       body: Column(
         children: [
-          const AppPageHeader(title: '示例页面', showBackButton: false),
+          const SfTopAppBar(title: '示例页面', showBackButton: false),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.space16),

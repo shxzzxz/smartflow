@@ -12,7 +12,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: StatefulBuilder(
-            builder: (context, setState) => AppTabSwipeRegion<int>(
+            builder: (context, setState) => SfTabSwipeRegion<int>(
               values: const [0, 1, 2],
               selected: selected,
               onChanged: (value) {
@@ -42,7 +42,7 @@ void main() {
   testWidgets('ignores short, reversed and cancelled drags', (tester) async {
     final changes = <int>[];
     await tester.pumpWidget(_app(onChanged: changes.add));
-    final region = find.byType(AppTabSwipeRegion<int>);
+    final region = find.byType(SfTabSwipeRegion<int>);
 
     await tester.drag(region, const Offset(-24, 0));
     final reversed = await tester.startGesture(const Offset(400, 300));
@@ -113,7 +113,7 @@ void main() {
     await tester.pumpWidget(
       _app(onChanged: changes.add, direction: TextDirection.rtl),
     );
-    final region = find.byType(AppTabSwipeRegion<int>);
+    final region = find.byType(SfTabSwipeRegion<int>);
     await tester.drag(region, const Offset(200, 0));
     await tester.drag(region, const Offset(-200, 0));
     expect(changes, [2, 0]);
@@ -129,7 +129,7 @@ void main() {
     await tester.pumpWidget(_app(onChanged: null));
     await gesture.up();
     await tester.drag(
-      find.byType(AppTabSwipeRegion<int>),
+      find.byType(SfTabSwipeRegion<int>),
       const Offset(-200, 0),
     );
     expect(changes, isEmpty);
@@ -144,7 +144,7 @@ Widget _app({
   home: Scaffold(
     body: Directionality(
       textDirection: direction,
-      child: AppTabSwipeRegion<int>(
+      child: SfTabSwipeRegion<int>(
         values: const [0, 1, 2],
         selected: 1,
         onChanged: onChanged,

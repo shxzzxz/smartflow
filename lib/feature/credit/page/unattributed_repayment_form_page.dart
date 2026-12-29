@@ -55,7 +55,7 @@ class _UnattributedRepaymentFormPageState
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(title: '未归属还款'),
+            const SfTopAppBar(title: '未归属还款'),
             Expanded(
               child: switch (asyncState) {
                 AsyncData(value: final state) => _buildState(provider, state),

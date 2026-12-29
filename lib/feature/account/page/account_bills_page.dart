@@ -23,13 +23,13 @@ class AccountBillsPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(
+            SfTopAppBar(
               title: '全部账单',
               actions: [
                 if (canGenerateBill)
-                  AppHeaderIconButton(
+                  SfIconButton(
                     onPressed: () => _generateBill(context, ref),
-                    icon: RemixIcons.file_add_line,
+                    icon: const Icon(RemixIcons.file_add_line),
                     tooltip: '创建账单',
                   ),
               ],

@@ -254,7 +254,7 @@ class _TransactionFormContentState
       body: SafeArea(
         child: Form(
           key: _formKey,
-          child: AppTabSwipeRegion<_TransactionModeTab>(
+          child: SfTabSwipeRegion<_TransactionModeTab>(
             values: _TransactionModeTab.values,
             selected: _modeTabFor(formState.mode),
             onChanged: editTransactionId == null && !formState.submitting
