@@ -9,8 +9,10 @@ import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/presentation/finance_summary_row_presentation.dart';
 
 import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
-import 'money_text.dart';
 import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
+
+import 'finance_supporting_labels.dart';
+import 'money_text.dart';
 
 class FinanceSummaryRow extends StatelessWidget {
   const FinanceSummaryRow({
@@ -49,7 +51,9 @@ class FinanceSummaryRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: AppSpacing.space4),
-                    AppSupportingItems(items: presentation.supportingTexts),
+                    FinanceSupportingLabels(
+                      items: presentation.supportingTexts,
+                    ),
                   ],
                 ),
               ),

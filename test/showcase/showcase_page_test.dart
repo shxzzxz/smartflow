@@ -256,13 +256,13 @@ void main() {
       'SfSegmentedButton': ('分段按钮', SfSegmentedButton<int>, null),
       'AppSurface': ('通用表面', AppSurface, null),
       'SfLabel': ('标签', SfLabel, SfProgressIndicator),
-      'AppMetric': ('指标', AppMetric, null),
+      'SfMetric': ('指标', SfMetric, null),
       'SfProgressIndicator': ('进度指示器', SfProgressIndicator, SfLabel),
       'SfTopAppBar': ('顶部导航栏', SfTopAppBar, SfFormSection),
       'SfFormSection': ('表单分组', SfFormSection, null),
       'SfListSection': ('列表分组', SfListSection, null),
       'SfBadge': ('角标', SfBadge, null),
-      'AppSupportingItems': ('辅助信息', AppSupportingItems, null),
+      'SfRollingNumber': ('滚动数字', SfRollingNumber, null),
       'SfListDivider': ('列表分组', SfListDivider, null),
     };
 

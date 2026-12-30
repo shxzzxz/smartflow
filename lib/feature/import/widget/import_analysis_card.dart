@@ -82,10 +82,10 @@ class ImportAnalysisCard extends StatelessWidget {
                 for (var index = 0; index < metrics.length; index++) ...[
                   if (index > 0) const SizedBox(width: AppSpacing.space8),
                   Expanded(
-                    child: AppMetric(
+                    child: SfMetric(
                       label: metrics[index].label,
                       value: Text('${metrics[index].value}'),
-                      labelPosition: AppMetricLabelPosition.below,
+                      layout: SfMetricLayout.labelBelow,
                     ),
                   ),
                 ],

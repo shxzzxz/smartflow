@@ -158,7 +158,7 @@ void main() {
       ),
     );
     await pump(600, 1);
-    final metrics = find.byType(AppMetric);
+    final metrics = find.byType(SfMetric);
     expect(
       tester.getTopLeft(metrics.at(0)).dy,
       tester.getTopLeft(metrics.at(2)).dy,

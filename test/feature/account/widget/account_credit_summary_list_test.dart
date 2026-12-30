@@ -20,8 +20,8 @@ void main() {
       title: '2026年07月',
       amount: Money(minorUnits: 320000, currency: Currency.cny),
       supportingTexts: [
-        AppSupportingItem('到期 07-25'),
-        AppSupportingItem('12 条明细'),
+        SfLabelData(label: '到期 07-25'),
+        SfLabelData(label: '12 条明细'),
       ],
       status: SfLabelData(label: '已出账', tone: SfStatusTone.warning),
     );

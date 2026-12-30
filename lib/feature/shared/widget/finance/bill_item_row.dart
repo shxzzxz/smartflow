@@ -5,12 +5,12 @@ import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/list.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
-
 import 'package:smartflow/feature/shared/presentation/bill_item_row_presentation.dart';
-
 import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
-import 'money_text.dart';
 import 'package:smartflow/feature/shared/theme/finance_text_styles.dart';
+
+import 'finance_supporting_labels.dart';
+import 'money_text.dart';
 
 class BillItemRow extends StatelessWidget {
   const BillItemRow({required this.presentation, this.onTap, super.key});
@@ -51,7 +51,9 @@ class BillItemRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: AppSpacing.space2),
-                    AppSupportingItems(items: presentation.supportingTexts),
+                    FinanceSupportingLabels(
+                      items: presentation.supportingTexts,
+                    ),
                   ],
                 ),
               ),

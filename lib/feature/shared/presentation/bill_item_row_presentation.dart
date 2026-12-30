@@ -17,7 +17,7 @@ class BillItemRowPresentation {
   final String id;
   final IconData leadingIcon;
   final String title;
-  final List<AppSupportingItem> supportingTexts;
+  final List<SfLabelData> supportingTexts;
   final Money amount;
   final SfLabelData status;
   final bool showChevron;

@@ -44,6 +44,10 @@ void main() {
       unorderedEquals(['credit', 'insurance']),
     );
     expect(
+      showcaseExamples.where((e) => e.category == '基础展示').map((e) => e.id),
+      ['labels', 'metric', 'rollingNumber'],
+    );
+    expect(
       showcaseExamples.where((e) => e.category == '按钮').map((e) => e.id),
       unorderedEquals([
         'buttons',
@@ -363,12 +367,44 @@ void main() {
   ) async {
     await pump(tester);
     await open(tester, 'labels');
+    await tester.tap(find.widgetWithText(Tab, '外观'));
+    await tester.pumpAndSettle();
     await choose<SfLabelVariant>(tester, 'label-variant', '描边');
     final label = find.byKey(const ValueKey('playground-label'));
     expect(tester.widget<SfLabel>(label).variant, SfLabelVariant.outlined);
     await tester.tap(find.byTooltip('恢复默认'));
     await tester.pumpAndSettle();
     expect(tester.widget<SfLabel>(label).variant, SfLabelVariant.tonal);
+  });
+
+  testWidgets('plays and resets the rolling number preview without a footer', (
+    tester,
+  ) async {
+    await pump(tester);
+    await open(tester, 'rollingNumber');
+    final example = showcaseExamples.singleWhere(
+      (e) => e.id == 'rollingNumber',
+    );
+    final liveNumber = find.descendant(
+      of: find.byType(ShowcaseTabbedPlayground),
+      matching: find.byType(SfRollingNumber),
+    );
+    num value() => tester.widget<SfRollingNumber>(liveNumber).value;
+    expect(value(), 999);
+    await tapVisible(tester, find.widgetWithText(SfButton, '+1'));
+    expect(value(), 1000);
+    await tester.tap(find.widgetWithText(SfButton, '连续变化'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(value(), greaterThan(1000));
+    await tester.tap(find.widgetWithText(SfButton, '停止'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(Tab, '动效'));
+    expect(find.text('动画效果'), findsOneWidget);
+    expect(find.text(example.description), findsNothing);
+    await tester.tap(find.byTooltip('恢复默认'));
+    await tester.pumpAndSettle();
+    expect(value(), 999);
   });
 
   testWidgets(
@@ -798,7 +834,7 @@ void main() {
         'categoryGridPicker',
         'categoryPicker',
         'installmentSummary',
-        'supportingItems',
+        'rollingNumber',
         'buttons',
         'iconButton',
         'floatingActionButton',

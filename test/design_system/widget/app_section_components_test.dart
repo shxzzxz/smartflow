@@ -201,7 +201,7 @@ void main() {
     });
   });
 
-  group('AppSupportingItems', () {
+  group('SfLabelVariant.plain', () {
     testWidgets('renders supporting labels with semantic tone colors', (
       tester,
     ) async {
@@ -209,10 +209,14 @@ void main() {
         MaterialApp(
           theme: AppTheme.light(),
           home: const Scaffold(
-            body: AppSupportingItems(
-              items: [
-                AppSupportingItem('到期 07-25'),
-                AppSupportingItem('2 条逾期', tone: SfStatusTone.danger),
+            body: Wrap(
+              children: [
+                SfLabel(label: '到期 07-25', variant: SfLabelVariant.plain),
+                SfLabel(
+                  label: '2 条逾期',
+                  variant: SfLabelVariant.plain,
+                  tone: SfStatusTone.danger,
+                ),
               ],
             ),
           ),

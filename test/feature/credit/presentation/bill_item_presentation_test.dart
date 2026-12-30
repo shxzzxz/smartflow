@@ -107,7 +107,7 @@ void main() {
     final presentation = billItemRowPresentation(item);
     expect(presentation.title, '本期消费');
     expect(
-      presentation.supportingTexts.map((text) => text.text),
+      presentation.supportingTexts.map((text) => text.label),
       contains('统计 11-08 - 12-07'),
     );
   });

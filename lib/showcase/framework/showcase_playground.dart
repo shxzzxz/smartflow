@@ -32,15 +32,6 @@ class ShowcasePlayground extends StatelessWidget {
   );
 }
 
-enum _ParameterTab {
-  common('常用'),
-  appearance('外观'),
-  interaction('交互');
-
-  const _ParameterTab(this.label);
-  final String label;
-}
-
 /// 切换参数页签时保留预览子树和局部交互状态。
 class ShowcaseTabbedPlayground extends StatefulWidget {
   const ShowcaseTabbedPlayground({
@@ -50,11 +41,15 @@ class ShowcaseTabbedPlayground extends StatefulWidget {
     required this.appearance,
     required this.interaction,
     this.defaultBackground = ShowcaseBackground.dots,
-  });
+    this.tabLabels = const ['常用', '外观', '交互'],
+    this.backgroundTab = 1,
+  }) : assert(tabLabels.length == 3);
 
   final Widget preview;
   final List<Widget> common, appearance, interaction;
   final ShowcaseBackground defaultBackground;
+  final List<String> tabLabels;
+  final int? backgroundTab;
 
   @override
   State<ShowcaseTabbedPlayground> createState() =>
@@ -64,7 +59,7 @@ class ShowcaseTabbedPlayground extends StatefulWidget {
 class _ShowcaseTabbedPlaygroundState extends State<ShowcaseTabbedPlayground>
     with SingleTickerProviderStateMixin {
   late final _tabs = TabController(
-    length: _ParameterTab.values.length,
+    length: widget.tabLabels.length,
     vsync: this,
   );
   ShowcaseBackground? _background;
@@ -90,12 +85,15 @@ class _ShowcaseTabbedPlaygroundState extends State<ShowcaseTabbedPlayground>
       previewOnPage: true,
       controlTabs: LayoutBuilder(
         builder: (context, constraints) {
-          final labelWidth =
-              MediaQuery.textScalerOf(context).scale(AppTypography.fontSizeMd) *
-              2;
-          final scrollable =
-              (labelWidth + AppSpacing.space24) * _tabs.length >
-              constraints.maxWidth;
+          final glyphWidth = MediaQuery.textScalerOf(
+            context,
+          ).scale(AppTypography.fontSizeMd);
+          final tabWidth = widget.tabLabels.fold<double>(
+            0,
+            (width, label) =>
+                width + glyphWidth * label.length + AppSpacing.space24,
+          );
+          final scrollable = tabWidth > constraints.maxWidth;
           return TabBar(
             controller: _tabs,
             isScrollable: scrollable,
@@ -103,16 +101,13 @@ class _ShowcaseTabbedPlaygroundState extends State<ShowcaseTabbedPlayground>
             labelPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.space12,
             ),
-            tabs: [
-              for (final tab in _ParameterTab.values) Tab(text: tab.label),
-            ],
+            tabs: [for (final label in widget.tabLabels) Tab(text: label)],
           );
         },
       ),
-      controls: switch (_ParameterTab.values[_tabs.index]) {
-        _ParameterTab.common => widget.common,
-        _ParameterTab.appearance => [
-          ...widget.appearance,
+      controls: [
+        ...[widget.common, widget.appearance, widget.interaction][_tabs.index],
+        if (_tabs.index == widget.backgroundTab)
           ShowcaseChoice(
             label: '预览背景',
             controlKey: const ValueKey('showcase-stage-background'),
@@ -125,9 +120,7 @@ class _ShowcaseTabbedPlaygroundState extends State<ShowcaseTabbedPlayground>
             },
             onChanged: (v) => setState(() => _background = v),
           ),
-        ],
-        _ParameterTab.interaction => widget.interaction,
-      },
+      ],
     ),
   );
 }

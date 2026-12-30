@@ -46,10 +46,12 @@ List<CalendarBillRowPresentation> buildCalendarDayBillRows({
             leadingIcon: RemixIcons.bill_line,
             title: accountLookup.find(item.accountId)?.name ?? '未知账户',
             supportingTexts: [
-              AppSupportingItem(switch (item.itemType) {
-                BillItemType.consumption => '消费明细',
-                BillItemType.installment => '分期明细',
-              }),
+              SfLabelData(
+                label: switch (item.itemType) {
+                  BillItemType.consumption => '消费明细',
+                  BillItemType.installment => '分期明细',
+                },
+              ),
             ],
             amount: item.pendingTotal,
             status: billItemStatusPresentation(
@@ -72,7 +74,7 @@ List<CalendarBillRowPresentation> buildCalendarMonthBillRows({
         summary: FinanceSummaryRowPresentation(
           id: bill.billId,
           title: accountLookup.find(bill.accountId)?.name ?? '未知账户',
-          supportingTexts: [AppSupportingItem('${bill.itemCount} 条明细')],
+          supportingTexts: [SfLabelData(label: '${bill.itemCount} 条明细')],
           amount: bill.status == BillStatus.settled
               ? bill.expectedPrincipal +
                     bill.expectedInterest +

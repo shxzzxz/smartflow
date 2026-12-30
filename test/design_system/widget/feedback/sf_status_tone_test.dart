@@ -29,7 +29,7 @@ void main() {
       await tester.pumpAndSettle();
       final context = tester.element(find.text('进行中'));
       final style = DefaultTextStyle.of(context).style;
-      expect(style.fontSize, [10, 12, 13][size.index]);
+      expect(style.fontSize, [10, 12, 14][size.index]);
       expect(style.color, Theme.of(context).colorScheme.primary);
       expect(
         tester.getSize(find.byType(SfLabel)).height,

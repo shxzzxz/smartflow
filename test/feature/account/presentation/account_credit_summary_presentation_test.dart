@@ -16,14 +16,14 @@ void main() {
       expect(billed.title, '2026年07月');
       expect(billed.status.label, '已出账');
       expect(billed.status.tone, SfStatusTone.warning);
-      expect(billed.supportingTexts.map((item) => item.text), [
+      expect(billed.supportingTexts.map((item) => item.label), [
         '还款 07-25',
         '12 条明细',
       ]);
 
       expect(overdue.status.label, '已逾期');
       expect(overdue.status.tone, SfStatusTone.danger);
-      expect(overdue.supportingTexts.last.text, '2 条逾期');
+      expect(overdue.supportingTexts.last.label, '2 条逾期');
       expect(overdue.supportingTexts.last.tone, SfStatusTone.danger);
     });
 
@@ -70,7 +70,7 @@ void main() {
 
       expect(presentation.title, '家庭贷款');
       expect(presentation.amount.minorUnits, 1200000);
-      expect(presentation.supportingTexts.map((item) => item.text), [
+      expect(presentation.supportingTexts.map((item) => item.label), [
         '现金分期',
         '12 期',
         '等额本息',
@@ -85,7 +85,7 @@ void main() {
         accountKind: AccountProfileKind.loan,
       );
 
-      expect(presentation.supportingTexts.first.text, '贷款分期');
+      expect(presentation.supportingTexts.first.label, '贷款分期');
       expect(presentation.status.label, '已结清');
       expect(presentation.status.tone, SfStatusTone.success);
     });

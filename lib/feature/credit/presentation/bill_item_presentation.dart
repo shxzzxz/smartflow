@@ -86,14 +86,15 @@ BillItemRowPresentation billItemRowPresentation(BillItemReadModel item) {
     title: billItemTitle(item),
     supportingTexts: [
       if (item.itemType == BillItemType.installment)
-        AppSupportingItem(billItemLabel(item)),
-      AppSupportingItem('还款 ${formatDateLabel(item.repaymentDate)}'),
+        SfLabelData(label: billItemLabel(item)),
+      SfLabelData(label: '还款 ${formatDateLabel(item.repaymentDate)}'),
       if (item.itemType == BillItemType.consumption &&
           item.startInclusive != null &&
           item.endInclusive != null)
-        AppSupportingItem(
-          '统计 ${_formatMonthDay(item.startInclusive!)} - '
-          '${_formatMonthDay(item.endInclusive!)}',
+        SfLabelData(
+          label:
+              '统计 ${_formatMonthDay(item.startInclusive!)} - '
+              '${_formatMonthDay(item.endInclusive!)}',
         ),
     ],
     amount: item.remainingTotal,

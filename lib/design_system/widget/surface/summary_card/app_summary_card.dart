@@ -8,7 +8,7 @@ import 'package:smartflow/design_system/token/display.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/token/typography.dart';
-import 'package:smartflow/design_system/widget/display/metric/app_metric.dart';
+import 'package:smartflow/design_system/widget/display/metric/sf_metric.dart';
 import 'package:smartflow/design_system/widget/surface/surface/app_surface.dart';
 
 enum AppSummaryCardVariant { surface, accent }
@@ -217,9 +217,10 @@ class _MainGrid extends StatelessWidget {
         ),
       ),
     );
-    return AppMetric(
+    return SfMetric(
       label: item.label,
-      foregroundColor: foreground,
+      size: SfMetricSize.small,
+      style: SfMetricStyle(foregroundColor: foreground),
       value: item.maxLines > 1
           ? value
           : FittedBox(

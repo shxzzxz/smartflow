@@ -16,7 +16,7 @@ class FinanceSummaryRowPresentation {
   final String title;
   final Money amount;
   final String? amountLabel;
-  final List<AppSupportingItem> supportingTexts;
+  final List<SfLabelData> supportingTexts;
   final SfLabelData status;
   final bool showChevron;
 }

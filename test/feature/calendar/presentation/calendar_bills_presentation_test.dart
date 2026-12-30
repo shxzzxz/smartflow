@@ -29,7 +29,9 @@ void main() {
     expect(rows, hasLength(1));
     final row = rows.single as CalendarBillDueRowPresentation;
     expect(row.presentation.title, '信用卡');
-    expect(row.presentation.supportingTexts.map((item) => item.text), ['分期明细']);
+    expect(row.presentation.supportingTexts.map((item) => item.label), [
+      '分期明细',
+    ]);
     expect(
       row.presentation.amount,
       const Money(minorUnits: 9300, currency: Currency.cny),
@@ -51,13 +53,13 @@ void main() {
       final open = rows.first as CalendarBillSummaryRowPresentation;
       final settled = rows.last as CalendarBillSummaryRowPresentation;
       expect(open.summary.title, '未知账户');
-      expect(open.summary.supportingTexts.map((item) => item.text), ['2 条明细']);
+      expect(open.summary.supportingTexts.map((item) => item.label), ['2 条明细']);
       expect(open.summary.status.label, '累积中');
       expect(
         open.summary.amount,
         const Money(minorUnits: 8000, currency: Currency.cny),
       );
-      expect(settled.summary.supportingTexts.map((item) => item.text), [
+      expect(settled.summary.supportingTexts.map((item) => item.label), [
         '2 条明细',
       ]);
       expect(settled.summary.status.label, '已了结');

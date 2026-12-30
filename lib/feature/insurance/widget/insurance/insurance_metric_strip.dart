@@ -66,9 +66,9 @@ class _MetricItem extends StatelessWidget {
     return Semantics(
       label: '${metric.label}，${metric.value}${metric.unit ?? ''}',
       excludeSemantics: true,
-      child: AppMetric(
+      child: SfMetric(
         label: metric.label,
-        size: AppMetricSize.emphasized,
+        size: SfMetricSize.large,
         alignment: CrossAxisAlignment.center,
         leading: metric.icon == null
             ? null

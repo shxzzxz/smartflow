@@ -23,7 +23,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'display',
     title: '基础展示',
     group: '基础控件',
-    description: '标签、指标与辅助信息',
+    description: '标签、指标与滚动数字',
     icon: Icons.layers_outlined,
   ),
   ShowcaseCategory(

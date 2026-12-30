@@ -14,8 +14,8 @@ export 'widget/chart/chart_empty_state/app_chart_empty_state.dart';
 export 'widget/chart/chart_expand_button/app_chart_expand_button.dart';
 export 'widget/chart/donut_chart/app_donut_chart.dart';
 export 'widget/display/label/sf_label.dart';
-export 'widget/display/metric/app_metric.dart';
-export 'widget/display/supporting_items/app_supporting_items.dart';
+export 'widget/display/metric/sf_metric.dart';
+export 'widget/display/rolling_number/sf_rolling_number.dart';
 export 'widget/feedback/sf_status_tone.dart'
     show SfStatusTone, sfStatusToneColor;
 export 'widget/feedback/badge/sf_badge.dart';

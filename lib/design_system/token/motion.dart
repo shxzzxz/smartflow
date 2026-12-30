@@ -1,6 +1,8 @@
 import 'package:flutter/animation.dart';
 
 abstract final class AppMotion {
+  static const numberRoll = Duration(milliseconds: 280);
+  static const numberDecelerate = Cubic(.22, 1, .36, 1);
   static const listExpand = Duration(milliseconds: 280);
   static const listCollapse = Duration(milliseconds: 220);
   static const listArrow = Duration(milliseconds: 240);

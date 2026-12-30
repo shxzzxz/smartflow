@@ -112,7 +112,7 @@ void main() {
         id: 'bill-1',
         title: '信用卡',
         amount: Money(minorUnits: 320000, currency: Currency.cny),
-        supportingTexts: [AppSupportingItem('2 条明细')],
+        supportingTexts: [SfLabelData(label: '2 条明细')],
         status: SfLabelData(label: '已出账', tone: SfStatusTone.warning),
       );
 
@@ -152,7 +152,7 @@ void main() {
         title: '招商银行',
         amount: Money(minorUnits: 0, currency: Currency.cny),
         amountLabel: '待计算',
-        supportingTexts: [AppSupportingItem('3 条明细')],
+        supportingTexts: [SfLabelData(label: '3 条明细')],
         status: SfLabelData(label: '未出账', tone: SfStatusTone.neutral),
         showChevron: true,
       );
@@ -186,7 +186,7 @@ void main() {
         id: 'item-1',
         leadingIcon: Icons.receipt_long,
         title: '消费',
-        supportingTexts: [AppSupportingItem('还款 2026-07-20')],
+        supportingTexts: [SfLabelData(label: '还款 2026-07-20')],
         amount: Money(minorUnits: 7550, currency: Currency.cny),
         status: SfLabelData(label: '部分已还', tone: SfStatusTone.warning),
       );
