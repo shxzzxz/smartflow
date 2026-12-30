@@ -15,7 +15,6 @@ import '../example/input/picker/picker_examples.dart';
 import '../example/page_structure/layout/layout_examples.dart';
 import '../example/page_structure/navigation/navigation_examples.dart';
 import '../example/page_structure/list/list_examples.dart';
-import '../example/page_structure/settings/settings_examples.dart';
 import '../example/business/finance/finance_examples.dart';
 import '../example/business/transaction/transaction_examples.dart';
 import '../example/business/identity/identity_examples.dart';
@@ -39,7 +38,6 @@ final showcaseExamples = <ShowcaseExample>[
   ...layoutExamples,
   ...navigationExamples,
   ...listsExamples,
-  ...settingsExamples,
   ...financeExamples,
   ...transactionsExamples,
   ...identityExamples,

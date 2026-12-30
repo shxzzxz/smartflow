@@ -201,14 +201,14 @@ class _LoanConfigurationPageState extends ConsumerState<LoanConfigurationPage>
             child: ListView(
               shrinkWrap: true,
               children: [
-                const ListTile(
-                  title: Text('选择产品模板'),
-                  subtitle: Text('加载产品规则后，填写本次贷款的金额、期限和利率'),
+                const SfListItem(
+                  title: '选择产品模板',
+                  description: '加载产品规则后，填写本次贷款的金额、期限和利率',
                 ),
-                if (value.isEmpty) const ListTile(title: Text('暂无可用的产品模板')),
+                if (value.isEmpty) const SfListItem(title: '暂无可用的产品模板'),
                 for (final product in value)
-                  ListTile(
-                    title: Text(product.name),
+                  SfListItem(
+                    title: product.name,
                     onTap: () => Navigator.of(context).pop(product),
                   ),
               ],

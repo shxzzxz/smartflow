@@ -7,9 +7,10 @@ class AppMotionBuilder<T extends Object> extends ImplicitlyAnimatedWidget {
     required this.tween,
     required this.builder,
     required super.duration,
+    super.curve = AppMotion.curveDecelerate,
     this.child,
     super.key,
-  }) : super(curve: AppMotion.curveDecelerate);
+  });
 
   final Tween<T> tween;
   final ValueWidgetBuilder<T> builder;

@@ -264,9 +264,9 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                           ),
                         ],
                         const SizedBox(height: AppSpacing.space16),
-                        const AppSectionHeader(title: '投资动态'),
+                        const SfSectionHeader(title: '投资动态'),
                         const SizedBox(height: AppSpacing.space8),
-                        AppListSection(
+                        SfListSection(
                           children: [
                             if (activities.isEmpty)
                               const SfStateView.empty(

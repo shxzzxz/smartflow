@@ -22,7 +22,7 @@ class ActivityRowsPreview extends StatelessWidget {
             icon: RemixIcons.refund_2_line,
             onTap: () => showcaseMessage(context, '打开退款详情'),
           ),
-          const AppListDivider(),
+          const SfListDivider(),
           for (final period in ['2026年', '2026年11月'])
             FinanceActivityRow.period(
               label: '缴费',

@@ -562,7 +562,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(AppSwipeAction), findsOneWidget);
+    expect(find.byType(SfSwipeAction), findsOneWidget);
     await tester.drag(find.byType(TransactionRow), const Offset(240, 0));
     await tester.pumpAndSettle();
 

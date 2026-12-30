@@ -123,9 +123,9 @@ class _TargetPickerSheetState extends State<_TargetPickerSheet> {
                     itemCount: filtered.length,
                     itemBuilder: (context, index) {
                       final target = filtered[index];
-                      return ListTile(
-                        title: Text(target.name),
-                        subtitle: Text('${target.usageCount} 笔交易'),
+                      return SfListItem(
+                        title: target.name,
+                        description: '${target.usageCount} 笔交易',
                         onTap: () => Navigator.of(context).pop(target),
                       );
                     },

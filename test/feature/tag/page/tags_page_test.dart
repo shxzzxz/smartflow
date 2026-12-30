@@ -1,4 +1,5 @@
-import 'package:smartflow/design_system/design_system.dart' show SfDialog;
+import 'package:smartflow/design_system/design_system.dart'
+    show SfDialog, SfListItem;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,7 +132,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('迁移到…'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, '出差'));
+    await tester.tap(find.widgetWithText(SfListItem, '出差'));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(of: find.byType(SfDialog), matching: find.text('迁移')),
@@ -244,7 +245,7 @@ void main() {
     await tester.tap(find.byTooltip('批量操作标签'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('旅行'));
-    await tester.tap(find.text('出差'));
+    await tester.tap(find.widgetWithText(SfListItem, '出差'));
     await tester.pump();
     await tester.tap(find.byTooltip('更多批量操作'));
     await tester.pumpAndSettle();
@@ -309,7 +310,7 @@ void main() {
     await tester.tap(find.byTooltip('批量操作标签'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('旅行'));
-    await tester.tap(find.text('出差'));
+    await tester.tap(find.widgetWithText(SfListItem, '出差'));
     await tester.pump();
     await tester.tap(find.byTooltip('更多批量操作'));
     await tester.pumpAndSettle();

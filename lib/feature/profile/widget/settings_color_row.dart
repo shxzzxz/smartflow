@@ -20,8 +20,8 @@ class SettingsColorRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSettingsRow(
-      label: label,
+    return SfListItem(
+      title: label,
       description: example == null
           ? '#${(value & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}'
           : null,
@@ -34,7 +34,7 @@ class SettingsColorRow extends StatelessWidget {
               color: value,
               onChanged: onChanged!,
             ),
-      child:
+      trailing:
           example ??
           Container(
             width: AppComponentTokens.settingsColorSwatchSize,

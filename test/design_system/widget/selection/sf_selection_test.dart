@@ -18,7 +18,7 @@ void main() {
     final changes = <bool>[];
     await tester.pumpWidget(
       host(
-        AppSettingsSwitchRow(label: '同步', value: false, onChanged: changes.add),
+        SfListItem.toggle(title: '同步', value: false, onChanged: changes.add),
       ),
     );
     await tester.drag(find.byType(SfSwitch), const Offset(38, 0));

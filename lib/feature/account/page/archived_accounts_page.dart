@@ -4,9 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../application/ledger/ledger_query_api.dart' show AccountType;
 
-import '../../../design_system/theme/app_text_styles.dart';
-import '../../../design_system/token/motion.dart';
-import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/presentation/money_semantic.dart';
@@ -167,75 +164,29 @@ class _ArchivedAccountGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space16,
-          vertical: AppSpacing.space4,
-        ),
-        child: Column(
-          children: [
-            Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-                onTap: onToggleCollapsed,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: AppSpacing.space48,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          section.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.appTextStyles.groupTitle,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.space12),
-                      Text(
-                        '${section.accounts.length} 个账户',
-                        style: context.appTextStyles.listSupporting,
-                      ),
-                      const SizedBox(width: AppSpacing.space4),
-                      SizedBox.square(
-                        dimension: AppSpacing.space24,
-                        child: AnimatedRotation(
-                          turns: collapsed ? -0.25 : 0,
-                          duration: AppMotion.durationFast,
-                          child: Icon(
-                            RemixIcons.arrow_down_s_line,
-                            size: AppSpacing.space18,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (!collapsed) ...[
-              const SizedBox(height: AppSpacing.space4),
-              for (final account in section.accounts)
-                AccountListRow(
-                  account: account,
-                  amountSemantic: MoneySemantic.neutral,
-                  hideBalance: hideBalances,
-                  onTap: () => context.push('/account/${account.id}'),
-                  trailing: const Icon(
-                    RemixIcons.arrow_right_s_line,
-                    size: AppSpacing.space18,
-                  ),
-                ),
-            ],
-          ],
-        ),
+    return SfListSection.expandable(
+      title: section.title,
+      trailing: Text('${section.accounts.length} 个账户'),
+      expanded: !collapsed,
+      onExpandedChanged: (_) => onToggleCollapsed(),
+      divider: SfListDividerMode.none,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space16,
+        vertical: AppSpacing.space4,
       ),
+      children: [
+        for (final account in section.accounts)
+          AccountListRow(
+            account: account,
+            amountSemantic: MoneySemantic.neutral,
+            hideBalance: hideBalances,
+            onTap: () => context.push('/account/${account.id}'),
+            trailing: const Icon(
+              RemixIcons.arrow_right_s_line,
+              size: AppSpacing.space18,
+            ),
+          ),
+      ],
     );
   }
 }

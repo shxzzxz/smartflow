@@ -170,7 +170,8 @@ void main() {
       expect(find.text('收入颜色'), findsOneWidget);
       expect(find.text('支出颜色'), findsOneWidget);
       expect(find.text('主题外观'), findsOneWidget);
-      expect(find.byIcon(RemixIcons.arrow_right_s_line), findsNWidgets(5));
+      expect(find.byIcon(RemixIcons.arrow_right_s_line), findsNWidgets(3));
+      expect(find.byIcon(RemixIcons.arrow_down_s_line), findsNWidgets(2));
       expect(find.text('保存'), findsNothing);
 
       await tester.tap(find.text('记账悬浮按钮'));

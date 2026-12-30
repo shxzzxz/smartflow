@@ -171,7 +171,7 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                                         ),
                                         if (index <
                                             contributionRecords.length - 1)
-                                          const AppListDivider(),
+                                          const SfListDivider(),
                                       ],
                                     ],
                                   ),
@@ -296,14 +296,16 @@ class _ContributionRow extends StatelessWidget {
       onTap: enabled ? onEdit : null,
     );
     if (!enabled) return row;
-    return AppSwipeAction(
+    return SfSwipeAction(
       key: ValueKey('social-contribution-swipe-${record.period}'),
-      primaryAction: AppSwipeActionItem(
-        label: '删除',
-        icon: RemixIcons.delete_bin_line,
-        tone: SfActionTone.danger,
-        onTriggered: onDelete,
-      ),
+      startActions: [
+        SfSwipeActionItem(
+          label: '删除',
+          icon: RemixIcons.delete_bin_line,
+          tone: SfActionTone.danger,
+          onTriggered: onDelete,
+        ),
+      ],
       child: row,
     );
   }

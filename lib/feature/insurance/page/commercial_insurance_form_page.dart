@@ -322,7 +322,7 @@ class _CommercialInsuranceFormContentState
                   ),
                 ),
                 if (index < state.insuredPeople.length - 1)
-                  const AppListDivider(),
+                  const SfListDivider(),
               ],
             ],
           ),

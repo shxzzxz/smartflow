@@ -1,6 +1,12 @@
 import 'package:flutter/animation.dart';
 
 abstract final class AppMotion {
+  static const listExpand = Duration(milliseconds: 280);
+  static const listCollapse = Duration(milliseconds: 220);
+  static const listArrow = Duration(milliseconds: 240);
+  static const listPress = Cubic(.2, 0, 0, 1);
+  static const listRelease = Cubic(.22, 1.18, .4, 1);
+  static const swipeResponse = .28;
   static const formPress = Duration(milliseconds: 100);
   static const formExit = Duration(milliseconds: 180);
   static const searchExpand = Duration(milliseconds: 280);

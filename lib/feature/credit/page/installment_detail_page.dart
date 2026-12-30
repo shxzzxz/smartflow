@@ -416,20 +416,20 @@ class _ScheduleActions extends ConsumerWidget {
     if (action == null) return row;
 
     final primaryAction = switch (action) {
-      InstallmentScheduleAction.skip => AppSwipeActionItem(
+      InstallmentScheduleAction.skip => SfSwipeActionItem(
         label: '跳过',
         icon: RemixIcons.skip_forward_line,
         onTriggered: () => _confirmSkip(context, ref),
       ),
-      InstallmentScheduleAction.restore => AppSwipeActionItem(
+      InstallmentScheduleAction.restore => SfSwipeActionItem(
         label: '撤销跳过',
         icon: RemixIcons.arrow_go_back_line,
         onTriggered: () => _restore(context, ref),
       ),
     };
-    return AppSwipeAction(
+    return SfSwipeAction(
       key: ValueKey('installment-schedule-${schedule.id}'),
-      primaryAction: primaryAction,
+      startActions: [primaryAction],
       child: row,
     );
   }
@@ -519,14 +519,16 @@ class _ContractActivityRow extends ConsumerWidget {
           : () => context.push('/transaction/${activity.transactionId}'),
     );
     if (activity case final ContractRepaymentActivity repayment) {
-      return AppSwipeAction(
+      return SfSwipeAction(
         key: ValueKey('installment-repayment-${activity.id}'),
-        primaryAction: AppSwipeActionItem(
-          label: '撤销',
-          icon: RemixIcons.arrow_go_back_line,
-          tone: SfActionTone.danger,
-          onTriggered: () => _confirmRevert(context, ref, repayment),
-        ),
+        startActions: [
+          SfSwipeActionItem(
+            label: '撤销',
+            icon: RemixIcons.arrow_go_back_line,
+            tone: SfActionTone.danger,
+            onTriggered: () => _confirmRevert(context, ref, repayment),
+          ),
+        ],
         child: row,
       );
     }

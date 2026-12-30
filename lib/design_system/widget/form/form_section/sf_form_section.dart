@@ -98,9 +98,9 @@ class SfFormSection extends StatelessWidget {
           children: [
             if (title != null || description != null || trailing != null) ...[
               if (title != null)
-                AppSectionHeader(
+                SfSectionHeader(
                   title: title!,
-                  subtitle: description,
+                  description: description,
                   trailing: trailing,
                 )
               else

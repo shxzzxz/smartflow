@@ -194,12 +194,7 @@ void main() {
     await tester.tap(find.text('开启自动备份'));
     await tester.pumpAndSettle();
     expect(f.storage.pickerCalls, 1);
-    expect(
-      tester
-          .widget<AppSettingsSwitchRow>(find.byType(AppSettingsSwitchRow))
-          .value,
-      isFalse,
-    );
+    expect(tester.widget<SfSwitch>(find.byType(SfSwitch)).value, isFalse);
     expect(f.container.read(backupViewModelProvider).automaticError, isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

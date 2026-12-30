@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 
+import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/colors.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 
-enum ButtonBackground { dots, card, accent, landscape }
+enum ShowcaseBackground { dots, card, accent, landscape }
 
 /// 预览和固定示例共用同一背景，便于比较材质的采样范围。
-class ButtonStage extends StatelessWidget {
-  const ButtonStage({
+class ShowcaseStage extends StatelessWidget {
+  const ShowcaseStage({
     super.key,
-    this.background = ButtonBackground.card,
+    this.background = ShowcaseBackground.card,
+    this.padding = const EdgeInsets.all(AppSpacing.space16),
     required this.child,
   });
-  final ButtonBackground background;
+  final ShowcaseBackground background;
+  final EdgeInsetsGeometry padding;
   final Widget child;
 
   @override
@@ -22,19 +25,19 @@ class ButtonStage extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.radiusXl),
       child: ColoredBox(
-        color: background == ButtonBackground.accent
+        color: background == ShowcaseBackground.accent
             ? colors.primary
             : colors.surfaceContainerLowest,
         child: CustomPaint(
           painter: switch (background) {
-            ButtonBackground.dots => _DotGrid(
+            ShowcaseBackground.dots => _DotGrid(
               colors.onSurfaceVariant.withValues(alpha: .22),
             ),
-            ButtonBackground.landscape => const _Landscape(),
+            ShowcaseBackground.landscape => const _Landscape(),
             _ => null,
           },
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.space16),
+            padding: padding,
             child: Center(child: child),
           ),
         ),
@@ -42,6 +45,47 @@ class ButtonStage extends StatelessWidget {
     );
   }
 }
+
+Widget showcaseGroup(
+  String title,
+  List<Widget> rows, {
+  ShowcaseBackground background = ShowcaseBackground.card,
+  EdgeInsetsGeometry padding = const EdgeInsets.all(AppSpacing.space16),
+}) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  spacing: AppSpacing.space8,
+  children: [
+    SfSectionHeader(title: title),
+    ShowcaseStage(
+      background: background,
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.space12,
+        children: rows,
+      ),
+    ),
+  ],
+);
+
+Widget showcasePair(Widget first, Widget second) => LayoutBuilder(
+  builder: (context, constraints) {
+    if (constraints.maxWidth < MediaQuery.textScalerOf(context).scale(240)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.space12,
+        children: [first, second],
+      );
+    }
+    return Row(
+      spacing: AppSpacing.space12,
+      children: [
+        Expanded(child: first),
+        Expanded(child: second),
+      ],
+    );
+  },
+);
 
 class _DotGrid extends CustomPainter {
   const _DotGrid(this.color);

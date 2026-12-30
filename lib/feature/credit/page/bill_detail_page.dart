@@ -378,19 +378,21 @@ class _BillRepaymentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final styles = context.appTextStyles;
-    return AppSwipeAction(
+    return SfSwipeAction(
       key: ValueKey('bill-repayment-${repayment.id}'),
-      primaryAction: AppSwipeActionItem(
-        label: '编辑',
-        icon: RemixIcons.edit_2_line,
-        onTriggered: onEdit,
-      ),
-      secondaryAction: AppSwipeActionItem(
-        label: '删除',
-        icon: RemixIcons.delete_bin_line,
-        onTriggered: onDelete,
-        tone: SfActionTone.danger,
-      ),
+      startActions: [
+        SfSwipeActionItem(
+          label: '编辑',
+          icon: RemixIcons.edit_2_line,
+          onTriggered: onEdit,
+        ),
+        SfSwipeActionItem(
+          label: '删除',
+          icon: RemixIcons.delete_bin_line,
+          onTriggered: onDelete,
+          tone: SfActionTone.danger,
+        ),
+      ],
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.space12,

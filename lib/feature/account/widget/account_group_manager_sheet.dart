@@ -71,13 +71,13 @@ class _AccountGroupManagerSheet extends ConsumerWidget {
                       _reorderGroups(context, ref, groups, oldIndex, newIndex),
                   itemBuilder: (context, index) {
                     final group = groups[index];
-                    return ListTile(
+                    return SfListItem(
                       key: ValueKey(group.id),
                       leading: ReorderableDelayedDragStartListener(
                         index: index,
                         child: const Icon(RemixIcons.draggable),
                       ),
-                      title: Text(group.name),
+                      title: group.name,
                       trailing: SfPopupMenu.icon(
                         tooltip: MaterialLocalizations.of(
                           context,

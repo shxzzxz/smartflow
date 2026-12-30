@@ -68,8 +68,8 @@ class NavigationAppearancePage extends ConsumerWidget {
         style: context.appTextStyles.listSupporting,
       ),
       const SizedBox(height: AppSpacing.space16),
-      AppListSection(
-        header: const AppSectionHeader(title: '导航栏设置'),
+      SfListSection(
+        title: '导航栏设置',
         children: [
           Padding(
             padding: const EdgeInsets.all(AppSpacing.space16),
@@ -86,8 +86,8 @@ class NavigationAppearancePage extends ConsumerWidget {
               ],
             ),
           ),
-          AppSettingsSwitchRow(
-            label: '导航栏文字',
+          SfListItem.toggle(
+            title: '导航栏文字',
             value: state.showLabels,
             onChanged: state.submitting ? null : notifier.setShowLabels,
           ),
@@ -95,8 +95,8 @@ class NavigationAppearancePage extends ConsumerWidget {
       ),
       if (state.style == BottomNavigationStyle.frostedGlass) ...[
         const SizedBox(height: AppSpacing.space16),
-        AppListSection(
-          header: const AppSectionHeader(title: '玻璃效果'),
+        SfListSection(
+          title: '玻璃效果',
           children: [
             GlassSettingsEditor(
               value: state.glass,

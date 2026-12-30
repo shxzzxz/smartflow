@@ -140,29 +140,22 @@ class _SoftwareVersionPageState extends ConsumerState<SoftwareVersionPage> {
                   const SizedBox(height: AppSpacing.space32),
                   Text('更新渠道', style: textStyles.sectionTitleStrong),
                   const SizedBox(height: AppSpacing.space12),
-                  AppSurface(
-                    variant: AppSurfaceVariant.outlined,
-                    child: Column(
-                      children: [
-                        for (final channel in AppUpdateChannel.values) ...[
-                          _UpdateChannelRow(
-                            channel: channel,
+                  SfListSection(
+                    variant: SfListSectionVariant.outlined,
+                    children: [
+                      for (final channel in AppUpdateChannel.values)
+                        SfListItem(
+                          title: channel.displayName,
+                          description: channel.userFacingDescription,
+                          selected: channel == state.channel,
+                          enabled: !state.isBusy && state.isInitialized,
+                          onTap: () =>
+                              unawaited(controller.setChannel(channel)),
+                          trailing: _ChannelSelectionIndicator(
                             selected: channel == state.channel,
-                            onSelected: state.isBusy || !state.isInitialized
-                                ? null
-                                : () =>
-                                      unawaited(controller.setChannel(channel)),
                           ),
-                          if (channel != AppUpdateChannel.values.last)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: AppSpacing.space16,
-                              ),
-                              child: Divider(height: 1),
-                            ),
-                        ],
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.space20),
                   Row(
@@ -248,52 +241,6 @@ class _UpdateOrbitDot extends StatelessWidget {
         border: outlined
             ? Border.all(color: color.withValues(alpha: 0.62))
             : null,
-      ),
-    );
-  }
-}
-
-class _UpdateChannelRow extends StatelessWidget {
-  const _UpdateChannelRow({
-    required this.channel,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final AppUpdateChannel channel;
-  final bool selected;
-  final VoidCallback? onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final textStyles = context.appTextStyles;
-
-    return InkWell(
-      onTap: onSelected,
-      borderRadius: BorderRadius.circular(AppRadius.radiusLg),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space16,
-          vertical: AppSpacing.space16,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(channel.displayName, style: textStyles.listTitle),
-                  const SizedBox(height: AppSpacing.space6),
-                  Text(
-                    channel.userFacingDescription,
-                    style: textStyles.detailLabel,
-                  ),
-                ],
-              ),
-            ),
-            _ChannelSelectionIndicator(selected: selected),
-          ],
-        ),
       ),
     );
   }

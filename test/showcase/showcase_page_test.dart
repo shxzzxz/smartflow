@@ -260,10 +260,10 @@ void main() {
       'SfProgressIndicator': ('进度指示器', SfProgressIndicator, SfLabel),
       'SfTopAppBar': ('顶部导航栏', SfTopAppBar, SfFormSection),
       'SfFormSection': ('表单分组', SfFormSection, null),
-      'AppListSection': ('分组列表', AppListSection, null),
+      'SfListSection': ('列表分组', SfListSection, null),
       'SfBadge': ('角标', SfBadge, null),
       'AppSupportingItems': ('辅助信息', AppSupportingItems, null),
-      'AppListDivider': ('列表分隔线', AppListDivider, null),
+      'SfListDivider': ('列表分组', SfListDivider, null),
     };
 
     String? previousTitle;
@@ -548,10 +548,12 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await searchAndOpen(tester, 'AppSettingsSelectRow');
+    await searchAndOpen(tester, 'SfListItem');
 
-    expect(find.text('选择设置行'), findsOneWidget);
-    expect(find.byType(AppSettingsSelectRow<int>), findsOneWidget);
+    expect(find.text('列表项'), findsOneWidget);
+    expect(find.byType(SfListItem), findsWidgets);
+    await tester.ensureVisible(find.text('下拉灵敏度'));
+    await tester.pumpAndSettle();
     expect(find.text('下拉灵敏度'), findsOneWidget);
     await tester.tap(find.text('下拉灵敏度'));
     await tester.pumpAndSettle();
@@ -589,21 +591,27 @@ void main() {
   ) async {
     await pumpShowcase(tester);
 
-    await searchAndOpen(tester, 'AppSwipeAction');
+    await searchAndOpen(tester, 'SfSwipeAction');
 
     expect(find.text('滑动操作'), findsOneWidget);
-    final rows = find.byType(AppSwipeAction);
-    expect(rows, findsNWidgets(2));
+    final rows = find.descendant(
+      of: find.byKey(const ValueKey('showcase-fixed-swipeAction')),
+      matching: find.byType(SfSwipeAction),
+    );
+    expect(rows, findsNWidgets(3));
+    await tester.ensureVisible(rows.first);
+    await tester.pumpAndSettle();
     await tester.drag(
       rows.first,
       Offset(tester.getSize(rows.first).width * .5, 0),
     );
     await tester.pumpAndSettle();
     expect(find.text('单操作已触发编辑'), findsOneWidget);
-    await tester.ensureVisible(rows.last);
+    await tester.ensureVisible(rows.at(1));
+    await tester.pumpAndSettle();
     await tester.drag(
-      rows.last,
-      Offset(tester.getSize(rows.last).width * .6, 0),
+      rows.at(1),
+      Offset(tester.getSize(rows.at(1)).width * .6, 0),
     );
     await tester.pumpAndSettle();
     expect(find.text('双操作已触发删除'), findsOneWidget);
@@ -621,12 +629,12 @@ void main() {
     );
     expect(find.text('操作成功的提示文案'), findsOneWidget);
     expect(find.text('操作失败的提示文案'), findsOneWidget);
-    expect(find.byType(AppSwipeAction), findsNothing);
+    expect(find.byType(SfSwipeAction), findsNothing);
 
     await searchAndOpen(tester, 'SfSnackBar');
 
     expect(find.text('消息提示'), findsOneWidget);
-    expect(find.byType(AppSwipeAction), findsNothing);
+    expect(find.byType(SfSwipeAction), findsNothing);
     await tester.ensureVisible(find.text('显示成功提示'));
     await tester.pump();
     await tester.tap(find.text('显示成功提示'));

@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
+import 'package:smartflow/showcase/framework/showcase_stage.dart';
 
 import '../button_preview_layout.dart';
-import '../button_stage.dart';
 
 class FloatingActionButtonPreview extends StatefulWidget {
   const FloatingActionButtonPreview({super.key});
@@ -31,7 +31,7 @@ class _FloatingActionButtonPreviewState
   );
 
   List<Widget> _floating() => [
-    buttonGroup('尺寸对比', [
+    showcaseGroup('尺寸对比', [
       buttonRow([
         for (final size in SfButtonSize.values)
           SfFloatingActionButton(
@@ -42,7 +42,7 @@ class _FloatingActionButtonPreviewState
           ),
       ]),
     ]),
-    buttonGroup('展开与收起', [
+    showcaseGroup('展开与收起', [
       buttonRow([
         SfFloatingActionButton(
           icon: const Icon(Icons.edit_outlined),
@@ -53,7 +53,7 @@ class _FloatingActionButtonPreviewState
         ),
       ]),
     ]),
-    buttonGroup('显隐过渡', [
+    showcaseGroup('显隐过渡', [
       buttonRow([
         SfButton(
           label: _visible ? '隐藏' : '显示',
@@ -68,7 +68,7 @@ class _FloatingActionButtonPreviewState
         ),
       ]),
     ]),
-    buttonGroup('玻璃表面', [
+    showcaseGroup('玻璃表面', [
       buttonRow([
         SfFloatingActionButton(
           icon: const Icon(Icons.add_rounded),
@@ -77,6 +77,6 @@ class _FloatingActionButtonPreviewState
           onPressed: _notify,
         ),
       ]),
-    ], background: ButtonBackground.landscape),
+    ], background: ShowcaseBackground.landscape),
   ];
 }

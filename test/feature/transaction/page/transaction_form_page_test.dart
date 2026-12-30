@@ -313,7 +313,7 @@ void main() {
     expect(find.text('押金账户'), findsOneWidget);
     expect(find.text('应收账户'), findsNothing);
     final swap = find.byKey(const ValueKey('swap-relation-accounts'));
-    final divider = find.byType(AppListDivider);
+    final divider = find.byType(SfListDivider);
     expect(tester.getCenter(swap), tester.getCenter(divider));
     await tester.tap(swap);
     await tester.pumpAndSettle();
@@ -631,7 +631,7 @@ void main() {
       final swap = find.byKey(const ValueKey('swap-transfer-accounts'));
       final divider = find.descendant(
         of: find.byKey(const ValueKey('transfer-account-card')),
-        matching: find.byType(AppListDivider),
+        matching: find.byType(SfListDivider),
       );
       expect(tester.getCenter(swap), tester.getCenter(divider));
       final controller = tester

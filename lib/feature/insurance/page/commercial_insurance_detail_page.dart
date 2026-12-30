@@ -401,7 +401,7 @@ class _AttachmentSection extends StatelessWidget {
               onOpen: () => onOpen(attachments[index].id),
               onDelete: () => onDelete(attachments[index].id),
             ),
-            if (index < attachments.length - 1) const AppListDivider(),
+            if (index < attachments.length - 1) const SfListDivider(),
           ],
         ],
       ),

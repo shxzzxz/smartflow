@@ -165,22 +165,19 @@ class _CounterpartySingleSelectSheetState
                     ),
                   ),
                 for (final counterparty in filtered)
-                  ListTile(
+                  SfListItem(
                     leading: const Icon(Icons.account_circle_outlined),
-                    title: Text(
-                      counterparty.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.appTextStyles.formValue,
-                    ),
+                    title: counterparty.name,
                     trailing: counterparty.id == widget.initialSelectedId
                         ? Icon(
                             Icons.check_rounded,
                             color: Theme.of(context).colorScheme.primary,
                           )
                         : null,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space16,
+                    style: const SfListItemStyle(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.space16,
+                      ),
                     ),
                     onTap: _creating
                         ? null

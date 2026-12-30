@@ -225,7 +225,7 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
                                   _deleteCounterparty(context, filtered[index]),
                             ),
                             if (index < filtered.length - 1)
-                              const AppListDivider(),
+                              const SfListDivider(),
                           ],
                         ],
                       ),
@@ -281,7 +281,7 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
                   ),
                   subtitle: Text('${counterparties[index].usageCount} 笔交易'),
                 ),
-                if (index < counterparties.length - 1) const AppListDivider(),
+                if (index < counterparties.length - 1) const SfListDivider(),
               ],
             ],
           ),

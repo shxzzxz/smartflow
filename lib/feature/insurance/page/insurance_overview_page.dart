@@ -62,7 +62,7 @@ class InsuranceOverviewPage extends ConsumerWidget {
                   children: [
                     const InsuranceOverviewHero(),
                     const SizedBox(height: AppSpacing.space20),
-                    const AppSectionHeader(title: '家庭保障概况'),
+                    const SfSectionHeader(title: '家庭保障概况'),
                     const SizedBox(height: AppSpacing.space8),
                     AppSurface(
                       variant: AppSurfaceVariant.filled,
@@ -97,7 +97,7 @@ class InsuranceOverviewPage extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.space20),
-                    AppSectionHeader(
+                    SfSectionHeader(
                       title: '家庭成员保障',
                       trailing: SfButton(
                         onPressed: () => context.push('/insurance/members'),

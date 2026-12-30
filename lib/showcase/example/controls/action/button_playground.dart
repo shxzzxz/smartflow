@@ -2,28 +2,16 @@ import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/radius.dart';
-import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/token/typography.dart';
 import 'package:smartflow/showcase/framework/showcase_controls.dart';
 import 'package:smartflow/showcase/framework/showcase_playground.dart';
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
-
-import 'button_stage.dart';
+import 'package:smartflow/showcase/framework/showcase_stage.dart';
 
 enum _Width { wrap, medium, large, fill }
 
 enum _Shape { capsule, smooth, rounded }
 
 enum _Content { label, leading, trailing, description }
-
-enum _ParameterTab {
-  common('常用'),
-  appearance('外观'),
-  interaction('交互');
-
-  const _ParameterTab(this.label);
-  final String label;
-}
 
 class ButtonPlayground extends StatefulWidget {
   const ButtonPlayground({super.key, required this.family});
@@ -32,13 +20,7 @@ class ButtonPlayground extends StatefulWidget {
   State<ButtonPlayground> createState() => _ButtonPlaygroundState();
 }
 
-class _ButtonPlaygroundState extends State<ButtonPlayground>
-    with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(
-    length: _ParameterTab.values.length,
-    vsync: this,
-  );
-
+class _ButtonPlaygroundState extends State<ButtonPlayground> {
   bool get _segments => widget.family == SfButtonFamily.segmented;
   bool get _icon => widget.family == SfButtonFamily.icon;
   bool get _floating => widget.family == SfButtonFamily.floating;
@@ -53,12 +35,6 @@ class _ButtonPlaygroundState extends State<ButtonPlayground>
   var _shape = _Shape.capsule;
   var _content = _Content.label;
   var _width = _Width.wrap;
-  ButtonBackground? _background;
-  ButtonBackground get _previewBackground =>
-      _background ??
-      (_preset == SfButtonPreset.transparent
-          ? ButtonBackground.accent
-          : ButtonBackground.dots);
   var _finish = SfSurfaceFinish.auto;
   var _blurEnabled = true;
   var _layout = SfSegmentLayout.compact;
@@ -192,56 +168,19 @@ class _ButtonPlaygroundState extends State<ButtonPlayground>
   }
 
   @override
-  void dispose() {
-    _tabs.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _tabs,
-    child: ButtonStage(
-      background: _previewBackground,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSpacing.space48 * 2),
-        child: Align(
-          alignment: _position,
-          heightFactor: 1,
-          widthFactor: _floating ? null : 1,
-          child: _preview(),
-        ),
-      ),
+  Widget build(BuildContext context) => ShowcaseTabbedPlayground(
+    defaultBackground: _preset == SfButtonPreset.transparent
+        ? ShowcaseBackground.accent
+        : ShowcaseBackground.dots,
+    preview: Align(
+      alignment: _position,
+      heightFactor: 1,
+      widthFactor: _floating ? null : 1,
+      child: _preview(),
     ),
-    builder: (context, preview) => ShowcasePlayground(
-      preview: preview!,
-      previewOnPage: true,
-      controlTabs: LayoutBuilder(
-        builder: (context, constraints) {
-          final labelWidth =
-              MediaQuery.textScalerOf(context).scale(AppTypography.fontSizeMd) *
-              2;
-          final scrollable =
-              (labelWidth + AppSpacing.space24) * _tabs.length >
-              constraints.maxWidth;
-          return TabBar(
-            controller: _tabs,
-            isScrollable: scrollable,
-            tabAlignment: scrollable ? TabAlignment.center : TabAlignment.fill,
-            labelPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.space12,
-            ),
-            tabs: [
-              for (final tab in _ParameterTab.values) Tab(text: tab.label),
-            ],
-          );
-        },
-      ),
-      controls: switch (_ParameterTab.values[_tabs.index]) {
-        _ParameterTab.common => _commonControls(),
-        _ParameterTab.appearance => _appearanceControls(),
-        _ParameterTab.interaction => _interactionControls(),
-      },
-    ),
+    common: _commonControls(),
+    appearance: _appearanceControls(),
+    interaction: _interactionControls(),
   );
 
   List<Widget> _commonControls() => [
@@ -411,17 +350,6 @@ class _ButtonPlaygroundState extends State<ButtonPlayground>
           SfSurfaceFinish.glass: '玻璃',
         },
         onChanged: (v) => setState(() => _finish = v),
-      ),
-      ShowcaseChoice(
-        label: '预览背景',
-        value: _previewBackground,
-        options: const {
-          ButtonBackground.dots: '点阵',
-          ButtonBackground.card: '纯色',
-          ButtonBackground.accent: '主题色',
-          ButtonBackground.landscape: '风景图',
-        },
-        onChanged: (v) => setState(() => _background = v),
       ),
       if (material.supportsBlur && !MediaQuery.highContrastOf(context))
         ShowcaseToggle(

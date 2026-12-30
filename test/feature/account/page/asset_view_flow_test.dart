@@ -138,7 +138,7 @@ void main() {
     await tester.pumpAndSettle();
     final row = find.ancestor(
       of: find.text('日常'),
-      matching: find.byType(ListTile),
+      matching: find.byType(SfListItem),
     );
     await tester.tap(
       find.descendant(of: row, matching: find.byTooltip('视图操作')),
@@ -219,7 +219,7 @@ void main() {
       await tester.tap(find.text('账户分组'));
       await tester.pumpAndSettle();
       expect(find.text('仅此视图'), findsOneWidget);
-      expect(find.widgetWithText(ListTile, '信用'), findsNothing);
+      expect(find.widgetWithText(SfListItem, '信用'), findsNothing);
       await tester.tap(find.text('仅此视图'));
       await tester.pumpAndSettle();
       final name = tester
@@ -289,7 +289,7 @@ void main() {
     await tester.pumpAndSettle();
     final row = find.ancestor(
       of: find.text('待删除'),
-      matching: find.byType(ListTile),
+      matching: find.byType(SfListItem),
     );
     await tester.tap(
       find.descendant(of: row, matching: find.byTooltip('视图操作')),

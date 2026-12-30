@@ -1838,15 +1838,13 @@ class _MappingCreationSheet extends StatelessWidget {
               shrinkWrap: true,
               children: [
                 for (final creation in options)
-                  ListTile(
+                  SfListItem(
                     key: ValueKey(
                       'import-mapping-create-${creation.descriptor.name}',
                     ),
                     leading: const Icon(RemixIcons.add_line),
-                    title: Text(importTargetDescription(creation.descriptor)),
-                    subtitle: creation.defaultParametersHint == null
-                        ? null
-                        : Text(creation.defaultParametersHint!),
+                    title: importTargetDescription(creation.descriptor),
+                    description: creation.defaultParametersHint,
                     onTap: () => Navigator.of(context).pop(creation),
                   ),
               ],

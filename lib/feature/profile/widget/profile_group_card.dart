@@ -3,7 +3,6 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
-import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/icon/business_icon_bubble.dart';
@@ -16,17 +15,20 @@ class ProfileGroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (group.layout == ProfileGroupLayout.list) {
+      return SfListSection(
+        title: group.title,
+        children: [
+          for (final entry in group.entries) _profileListItem(context, entry),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.space8,
       children: [
-        AppSectionHeader(title: group.title),
-        const SizedBox(height: AppSpacing.space8),
-        AppSurface(
-          child: switch (group.layout) {
-            ProfileGroupLayout.grid => _ProfileGrid(entries: group.entries),
-            ProfileGroupLayout.list => _ProfileList(entries: group.entries),
-          },
-        ),
+        SfSectionHeader(title: group.title),
+        AppSurface(child: _ProfileGrid(entries: group.entries)),
       ],
     );
   }
@@ -118,85 +120,32 @@ class _ProfileGrid extends StatelessWidget {
   }
 }
 
-class _ProfileList extends StatelessWidget {
-  const _ProfileList({required this.entries});
-
-  final List<ProfileMenuEntry> entries;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        for (var index = 0; index < entries.length; index++) ...[
-          _ProfileListRow(entry: entries[index]),
-          if (index < entries.length - 1) const AppListDivider(),
-        ],
-      ],
-    );
-  }
-}
-
-class _ProfileListRow extends StatelessWidget {
-  const _ProfileListRow({required this.entry});
-
-  final ProfileMenuEntry entry;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: entry.onTap,
-      borderRadius: BorderRadius.circular(AppRadius.radiusLg),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space16,
-          vertical: AppSpacing.space10,
-        ),
-        child: Row(
-          key: ValueKey('profile-entry-row-${entry.title}'),
-          children: [
-            BusinessIconBubble(
-              size: AppSpacing.space32,
-              bubbleColor: colors.primary.withValues(
-                alpha: AppComponentTokens.selectedContainerOpacity,
-              ),
-              iconColor: colors.primary,
-              child: Icon(
-                profileIconFor(entry.iconKey),
-                size: AppSpacing.space24,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.space12),
-            Expanded(
-              flex: 3,
-              child: Text(entry.title, style: context.appTextStyles.listTitle),
-            ),
-            if (entry.value case final value?) ...[
-              const SizedBox(width: AppSpacing.space8),
-              Flexible(
-                flex: 2,
-                fit: FlexFit.tight,
-                child: Text(
-                  key: ValueKey('profile-entry-value-${entry.title}'),
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: context.appTextStyles.listSupporting,
-                ),
-              ),
-            ],
-            const SizedBox(width: AppSpacing.space4),
-            Icon(
-              RemixIcons.arrow_right_s_line,
-              size: AppSpacing.space20,
-              color: colors.onSurfaceVariant,
-            ),
-          ],
-        ),
+Widget _profileListItem(BuildContext context, ProfileMenuEntry entry) {
+  final colors = Theme.of(context).colorScheme;
+  return SfListItem.navigation(
+    key: ValueKey('profile-entry-row-${entry.title}'),
+    title: entry.title,
+    style: const SfListItemStyle(leadingWidth: AppSpacing.space32),
+    onTap: entry.onTap,
+    leading: BusinessIconBubble(
+      size: AppSpacing.space32,
+      bubbleColor: colors.primary.withValues(
+        alpha: AppComponentTokens.selectedContainerOpacity,
       ),
-    );
-  }
+      iconColor: colors.primary,
+      child: Icon(profileIconFor(entry.iconKey), size: AppSpacing.space24),
+    ),
+    trailing: entry.value == null
+        ? null
+        : Text(
+            entry.value!,
+            key: ValueKey('profile-entry-value-${entry.title}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.end,
+            style: context.appTextStyles.listSupporting,
+          ),
+  );
 }
 
 IconData profileIconFor(String iconKey) => switch (iconKey) {

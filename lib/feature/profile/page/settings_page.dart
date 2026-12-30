@@ -2,7 +2,6 @@ import 'package:smartflow/core/money/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:remixicon/remixicon.dart';
 
 import '../../../application/shared/app_settings_store.dart';
 import '../../../app/notification_providers.dart';
@@ -52,13 +51,13 @@ class SettingsPage extends ConsumerWidget {
                   _SettingsSection(
                     title: '操作设置',
                     rows: [
-                      AppSettingsSwitchRow(
-                        label: '记账悬浮按钮',
+                      SfListItem.toggle(
+                        title: '记账悬浮按钮',
                         value: settings.showAddTransactionFab,
                         onChanged: notifier.setShowAddTransactionFab,
                       ),
-                      AppSettingsSelectRow<PullToCreateSensitivity>(
-                        label: '首页下拉灵敏度',
+                      SfListItem.select<PullToCreateSensitivity>(
+                        title: '首页下拉灵敏度',
                         value: settings.pullToCreateSensitivity,
                         options: pullToCreateSensitivityOptions,
                         onChanged: notifier.setPullToCreateSensitivity,
@@ -69,8 +68,8 @@ class SettingsPage extends ConsumerWidget {
                   _SettingsSection(
                     title: '交易设置',
                     rows: [
-                      AppSettingsSelectRow<TransactionListDisplayMode>(
-                        label: '交易列表信息',
+                      SfListItem.select<TransactionListDisplayMode>(
+                        title: '交易列表信息',
                         value: settings.transactionListDisplayMode,
                         options: transactionListDisplayModeOptions,
                         onChanged: notifier.setTransactionListDisplayMode,
@@ -108,21 +107,18 @@ class SettingsPage extends ConsumerWidget {
                   _SettingsSection(
                     title: '外观设置',
                     rows: [
-                      AppSettingsRow(
-                        label: '导航栏外观',
+                      SfListItem.navigation(
+                        title: '导航栏外观',
                         onTap: () =>
                             context.push('/profile/navigation-appearance'),
-                        child: const Icon(RemixIcons.arrow_right_s_line),
                       ),
-                      AppSettingsRow(
-                        label: '顶部外观',
+                      SfListItem.navigation(
+                        title: '顶部外观',
                         onTap: () => context.push('/profile/header-appearance'),
-                        child: const Icon(RemixIcons.arrow_right_s_line),
                       ),
-                      AppSettingsRow(
-                        label: '主题外观',
+                      SfListItem.navigation(
+                        title: '主题外观',
                         onTap: () => context.push('/profile/theme-appearance'),
-                        child: const Icon(RemixIcons.arrow_right_s_line),
                       ),
                     ],
                   ),
@@ -130,8 +126,8 @@ class SettingsPage extends ConsumerWidget {
                   _SettingsSection(
                     title: '通知设置',
                     rows: [
-                      AppSettingsSwitchRow(
-                        label: '还款提醒',
+                      SfListItem.toggle(
+                        title: '还款提醒',
                         description: '同日待还合并为一条通知',
                         value: settings.repaymentRemindersEnabled,
                         onChanged: (value) => _showOutcome(
@@ -139,10 +135,10 @@ class SettingsPage extends ConsumerWidget {
                           notifier.setRepaymentRemindersEnabled(value),
                         ),
                       ),
-                      AppSettingsRow(
-                        label: '还款提醒时间',
+                      SfListItem(
+                        title: '还款提醒时间',
                         description: '还款日前一天提醒',
-                        child: Text(
+                        trailing: Text(
                           settings.repaymentReminderTime.toString(),
                           style: textStyles.listSupporting,
                         ),
@@ -167,10 +163,10 @@ class SettingsPage extends ConsumerWidget {
                           );
                         },
                       ),
-                      AppSettingsRow(
-                        label: '系统通知权限',
+                      SfListItem(
+                        title: '系统通知权限',
                         enabled: notificationsSupported,
-                        child: Text(
+                        trailing: Text(
                           !notificationsSupported
                               ? '当前平台不支持'
                               : notificationPermission
@@ -219,9 +215,6 @@ class _SettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppListSection(
-      header: AppSectionHeader(title: title),
-      children: rows,
-    );
+    return SfListSection(title: title, children: rows);
   }
 }

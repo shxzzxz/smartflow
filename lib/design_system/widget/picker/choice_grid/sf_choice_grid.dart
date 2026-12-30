@@ -8,7 +8,7 @@ import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/util/app_disabled_opacity.dart';
 import 'package:smartflow/design_system/widget/action/press_feedback/sf_press_feedback.dart';
-import 'package:smartflow/design_system/widget/list/section_header/app_section_header.dart';
+import 'package:smartflow/design_system/widget/list/sf_list.dart';
 import 'package:smartflow/design_system/widget/picker/choice_grid/choice_surface.dart';
 
 typedef SfChoiceIconBuilder =
@@ -86,7 +86,7 @@ class SfChoiceGrid<T> extends StatelessWidget {
           if (index > 0) const SizedBox(height: AppSpacing.space12),
           if (visibleGroups[index].label case final label?
               when label.isNotEmpty) ...[
-            AppSectionHeader(
+            SfSectionHeader(
               key: ValueKey('app-choice-grid-group-${visibleGroups[index].id}'),
               title: label,
             ),

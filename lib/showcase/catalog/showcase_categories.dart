@@ -107,15 +107,8 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'lists',
     title: '列表与分组',
     group: '页面结构',
-    description: '分组标题、列表、分隔线与滑动操作',
+    description: '列表项、设置行、折叠分组与滑动操作',
     icon: Icons.view_agenda_outlined,
-  ),
-  ShowcaseCategory(
-    id: 'settings',
-    title: '设置项',
-    group: '页面结构',
-    description: '设置行、开关、选择与整行点击',
-    icon: Icons.settings_outlined,
   ),
   ShowcaseCategory(
     id: 'finance',

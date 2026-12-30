@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../list/sf_list.dart';
 import '../../surface/surface_material/sf_surface_material.dart';
 import '../selection_indicator.dart';
 import '../selection_style.dart';
@@ -54,14 +55,17 @@ class SfCheckbox extends StatelessWidget {
   }) {
     final checkbox = SfCheckbox(value: value, onChanged: onChanged);
     return MergeSemantics(
-      child: ListTile(
-        title: title,
-        subtitle: subtitle,
-        contentPadding: contentPadding,
+      child: SfListItem.custom(
+        size: SfListItemSize.small,
+        style: SfListItemStyle(padding: contentPadding),
         enabled: onChanged != null,
         leading: ExcludeFocus(child: IgnorePointer(child: checkbox)),
-        enableFeedback: false,
         onTap: onChanged == null ? null : checkbox._toggle,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [title, ?subtitle],
+        ),
       ),
     );
   }

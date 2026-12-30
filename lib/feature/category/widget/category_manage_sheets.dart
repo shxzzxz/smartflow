@@ -31,46 +31,50 @@ Future<void> showCategoryActionSheet(
         child: ListView(
           shrinkWrap: true,
           children: [
-            ListTile(
+            SfListItem(
+              style: const SfListItemStyle(leadingWidth: AppSpacing.space32),
               leading: BusinessIconBubble(
                 size: AppSpacing.space32,
                 child: BusinessIcon(iconRef: category.iconKey, size: 24),
               ),
-              title: Text(category.name),
-              subtitle: isRoot ? null : const Text('子分类'),
+              title: category.name,
+              description: isRoot ? null : '子分类',
             ),
             const Divider(height: 1),
             if (category.isManageableCategory)
-              ListTile(
+              SfListItem(
                 leading: const Icon(RemixIcons.edit_line),
-                title: const Text('编辑'),
+                title: '编辑',
                 onTap: () =>
                     Navigator.of(sheetContext).pop(_CategoryAction.edit),
               ),
             if (isRoot)
-              ListTile(
+              SfListItem(
                 leading: const Icon(RemixIcons.add_line),
-                title: const Text('新增子分类'),
+                title: '新增子分类',
                 onTap: () =>
                     Navigator.of(sheetContext).pop(_CategoryAction.addChild),
               ),
             if (category.isManageableCategory && !hasActiveChildren)
-              ListTile(
+              SfListItem(
                 leading: const Icon(RemixIcons.folder_transfer_line),
-                title: const Text('移动到…'),
+                title: '移动到…',
                 onTap: () =>
                     Navigator.of(sheetContext).pop(_CategoryAction.move),
               ),
             if (category.isManageableCategory) ...[
-              ListTile(
+              SfListItem(
                 leading: const Icon(RemixIcons.swap_line),
-                title: const Text('迁移交易'),
+                title: '迁移交易',
                 onTap: () =>
                     Navigator.of(sheetContext).pop(_CategoryAction.migrate),
               ),
-              ListTile(
+              SfListItem(
                 leading: Icon(RemixIcons.delete_bin_line, color: colors.error),
-                title: Text('删除', style: TextStyle(color: colors.error)),
+                title: '删除',
+                style: SfListItemStyle(
+                  titleStyle: TextStyle(color: colors.error),
+                ),
                 onTap: () =>
                     Navigator.of(sheetContext).pop(_CategoryAction.delete),
               ),
@@ -141,18 +145,19 @@ Future<void> showCategoryMoveSheet(
               ),
             ),
             if (canPromote)
-              ListTile(
+              SfListItem(
                 leading: const Icon(RemixIcons.corner_up_right_line),
-                title: const Text('设为一级分类'),
+                title: '设为一级分类',
                 onTap: () => Navigator.of(sheetContext).pop(''),
               ),
             for (final target in rootTargets)
-              ListTile(
+              SfListItem(
+                style: const SfListItemStyle(leadingWidth: AppSpacing.space32),
                 leading: BusinessIconBubble(
                   size: AppSpacing.space32,
                   child: BusinessIcon(iconRef: target.iconKey, size: 24),
                 ),
-                title: Text(target.name),
+                title: target.name,
                 onTap: () => Navigator.of(sheetContext).pop(target.id),
               ),
           ],
@@ -371,16 +376,19 @@ class _MigrationTargetSheetState extends ConsumerState<_MigrationTargetSheet> {
                   ),
                 ),
               for (final (candidate, isChild) in candidates)
-                ListTile(
-                  contentPadding: EdgeInsets.only(
-                    left: isChild ? AppSpacing.space48 : AppSpacing.space16,
-                    right: AppSpacing.space16,
+                SfListItem(
+                  style: SfListItemStyle(
+                    leadingWidth: AppSpacing.space32,
+                    padding: EdgeInsetsDirectional.only(
+                      start: isChild ? AppSpacing.space48 : AppSpacing.space16,
+                      end: AppSpacing.space16,
+                    ),
                   ),
                   leading: BusinessIconBubble(
                     size: AppSpacing.space32,
                     child: BusinessIcon(iconRef: candidate.iconKey, size: 24),
                   ),
-                  title: Text(candidate.name),
+                  title: candidate.name,
                   trailing: Icon(
                     _selectedId == candidate.id
                         ? RemixIcons.checkbox_circle_fill

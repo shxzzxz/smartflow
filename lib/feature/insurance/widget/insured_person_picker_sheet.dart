@@ -70,20 +70,18 @@ class InsuredPersonPickerSheet extends StatelessWidget {
                       itemCount: people.length,
                       itemBuilder: (context, index) {
                         final person = people[index];
-                        return ListTile(
+                        return SfListItem(
+                          style: const SfListItemStyle(
+                            leadingWidth: AppSpacing.space40,
+                          ),
                           key: ValueKey('insured-person-option-${person.id}'),
                           leading: MemberAvatarView(
                             preset: person.avatarPreset,
                             size: AppSpacing.space40,
                           ),
-                          title: Text(
-                            person.name,
-                            style: context.appTextStyles.formValue,
-                          ),
-                          subtitle: Text(
-                            '${person.relationship.label} · ${person.ageAt(DateTime.now())} 岁',
-                            style: context.appTextStyles.listSupporting,
-                          ),
+                          title: person.name,
+                          description:
+                              '${person.relationship.label} · ${person.ageAt(DateTime.now())} 岁',
                           selected: person.id == selectedId,
                           trailing: person.id == selectedId
                               ? Icon(

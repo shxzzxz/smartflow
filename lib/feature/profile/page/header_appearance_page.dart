@@ -67,8 +67,8 @@ class HeaderAppearancePage extends ConsumerWidget {
         style: context.appTextStyles.listSupporting,
       ),
       const SizedBox(height: AppSpacing.space16),
-      AppListSection(
-        header: const AppSectionHeader(title: '顶部样式'),
+      SfListSection(
+        title: '顶部样式',
         children: [
           Padding(
             padding: const EdgeInsets.all(AppSpacing.space16),
@@ -100,8 +100,8 @@ class HeaderAppearancePage extends ConsumerWidget {
       ),
       if (state.appearance.headerStyle == AppHeaderStyle.frostedGlass) ...[
         const SizedBox(height: AppSpacing.space16),
-        AppListSection(
-          header: const AppSectionHeader(title: '背景玻璃'),
+        SfListSection(
+          title: '背景玻璃',
           children: [
             GlassSettingsEditor(
               value: state.appearance.headerBackgroundGlass,
@@ -111,8 +111,8 @@ class HeaderAppearancePage extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.space16),
-        AppListSection(
-          header: const AppSectionHeader(title: '控件玻璃'),
+        SfListSection(
+          title: '控件玻璃',
           children: [
             GlassSettingsEditor(
               value: state.appearance.headerControlGlass,

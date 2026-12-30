@@ -58,11 +58,11 @@ class LoanCalculatorPage extends StatelessWidget {
     IconData icon,
     Widget page,
   ) => AppSurface(
-    child: ListTile(
+    child: SfListItem.navigation(
       leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-      title: Text(title),
-      subtitle: Text(description),
-      trailing: const Icon(RemixIcons.arrow_right_s_line),
+      title: title,
+      description: description,
+
       onTap: () => Navigator.of(
         context,
       ).push<void>(MaterialPageRoute(builder: (_) => page)),

@@ -99,8 +99,8 @@ class _ManualSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppListSection(
-      header: AppSectionHeader(
+    return SfListSection(
+      header: SfSectionHeader(
         title: category,
         trailing: Text(
           '${articles.length} 篇',

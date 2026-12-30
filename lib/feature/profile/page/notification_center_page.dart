@@ -89,7 +89,7 @@ class _NotificationCenterPageState
                         const SizedBox(height: AppSpacing.space12),
                     itemBuilder: (_, index) {
                       final message = value.messages[index];
-                      return AppListSection(
+                      return SfListSection(
                         key: ValueKey(message.identity),
                         children: [
                           _NotificationRow(
@@ -151,40 +151,26 @@ class _NotificationRow extends StatelessWidget {
     return Semantics(
       button: true,
       label: message.isRead ? '已读' : '未读',
-      child: InkWell(
+      child: SfListItem(
+        title: message.plan.title,
+        description: message.plan.body,
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SfBadge.dot(
-                visible: !message.isRead,
-                child: Icon(
-                  RemixIcons.notification_3_line,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(message.plan.title, style: styles.listTitle),
-                    const SizedBox(height: AppSpacing.space8),
-                    Text(message.plan.body, style: styles.formSupporting),
-                    const SizedBox(height: AppSpacing.space8),
-                    Text(
-                      DateFormat(
-                        'yyyy年M月d日 HH:mm',
-                      ).format(message.plan.scheduledAt.toLocal()),
-                      style: styles.listSupporting,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        leading: SfBadge.dot(
+          visible: !message.isRead,
+          child: Icon(
+            RemixIcons.notification_3_line,
+            color: Theme.of(context).colorScheme.primary,
           ),
+        ),
+        style: SfListItemStyle(
+          padding: const EdgeInsets.all(AppSpacing.space16),
+          descriptionStyle: styles.formSupporting,
+        ),
+        bottom: Text(
+          DateFormat(
+            'yyyy年M月d日 HH:mm',
+          ).format(message.plan.scheduledAt.toLocal()),
+          style: styles.listSupporting,
         ),
       ),
     );

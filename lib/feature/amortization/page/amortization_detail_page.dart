@@ -263,24 +263,28 @@ class _ActivityEntry extends ConsumerWidget {
     final row = _ActivityRow(planKind: kind, activity: activity);
     return switch (activity.kind) {
       AmortizationActivityKind.initial => row,
-      AmortizationActivityKind.refund => AppSwipeAction(
+      AmortizationActivityKind.refund => SfSwipeAction(
         key: ValueKey('amortization-refund-${activity.id}'),
-        primaryAction: AppSwipeActionItem(
-          label: '删除退款',
-          icon: RemixIcons.delete_bin_6_line,
-          tone: SfActionTone.danger,
-          onTriggered: () => _confirmDeleteRefund(context, ref),
-        ),
+        startActions: [
+          SfSwipeActionItem(
+            label: '删除退款',
+            icon: RemixIcons.delete_bin_6_line,
+            tone: SfActionTone.danger,
+            onTriggered: () => _confirmDeleteRefund(context, ref),
+          ),
+        ],
         child: row,
       ),
-      AmortizationActivityKind.termination => AppSwipeAction(
+      AmortizationActivityKind.termination => SfSwipeAction(
         key: ValueKey('amortization-termination-${activity.id}'),
-        primaryAction: AppSwipeActionItem(
-          label: '删除摊销终止',
-          icon: RemixIcons.delete_bin_6_line,
-          tone: SfActionTone.danger,
-          onTriggered: () => _confirmDeleteTermination(context, ref),
-        ),
+        startActions: [
+          SfSwipeActionItem(
+            label: '删除摊销终止',
+            icon: RemixIcons.delete_bin_6_line,
+            tone: SfActionTone.danger,
+            onTriggered: () => _confirmDeleteTermination(context, ref),
+          ),
+        ],
         child: row,
       ),
     };

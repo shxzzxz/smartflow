@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
+import 'package:smartflow/showcase/framework/showcase_stage.dart';
 
 import '../button_preview_layout.dart';
-import '../button_stage.dart';
 
 class IconButtonPreview extends StatefulWidget {
   const IconButtonPreview({super.key});
@@ -34,20 +34,20 @@ class _IconButtonPreviewState extends State<IconButtonPreview> {
       onPressed: _notify,
     );
     return [
-      buttonGroup('图标样式', [
+      showcaseGroup('图标样式', [
         buttonRow([
           for (final preset in SfButtonPreset.values)
             if (preset != SfButtonPreset.transparent)
               icon(SfButtonStyle(preset: preset)),
         ]),
       ]),
-      buttonGroup('尺寸对比', [
+      showcaseGroup('尺寸对比', [
         buttonRow([
           for (final size in SfButtonSize.values)
             icon(SfButtonStyle.primary(size: size)),
         ]),
       ]),
-      buttonGroup('选中与状态', [
+      showcaseGroup('选中与状态', [
         buttonRow([
           SfIconButton(
             icon: const Icon(Icons.star_outline_rounded),
@@ -71,7 +71,7 @@ class _IconButtonPreviewState extends State<IconButtonPreview> {
           ),
         ]),
       ]),
-      buttonGroup('透明与玻璃', [
+      showcaseGroup('透明与玻璃', [
         buttonRow([
           icon(const SfButtonStyle.transparent(material: SfSurfaceFinish.flat)),
           icon(const SfButtonStyle.transparent()),
@@ -79,7 +79,7 @@ class _IconButtonPreviewState extends State<IconButtonPreview> {
             const SfButtonStyle.transparent(cornerRadius: AppSpacing.space12),
           ),
         ]),
-      ], background: ButtonBackground.landscape),
+      ], background: ShowcaseBackground.landscape),
     ];
   }
 }

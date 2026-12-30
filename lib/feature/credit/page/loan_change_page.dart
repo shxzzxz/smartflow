@@ -50,12 +50,15 @@ class LoanChangePage extends ConsumerWidget {
                           child: Text('添加提前还款、重定价或利息调整，可组合多次操作。'),
                         ),
                       for (final operation in state.operations)
-                        ListTile(
+                        SfListItem(
                           key: ValueKey('loan-operation-${operation.id}'),
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(loanChangeOperationLabel(operation.kind)),
-                          subtitle: Text(
-                            loanChangeOperationDescription(operation, state),
+                          style: const SfListItemStyle(
+                            padding: EdgeInsets.zero,
+                          ),
+                          title: loanChangeOperationLabel(operation.kind),
+                          description: loanChangeOperationDescription(
+                            operation,
+                            state,
                           ),
                           onTap: () => _edit(
                             context,

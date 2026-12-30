@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
+import 'package:smartflow/showcase/framework/showcase_stage.dart';
 
 import '../button_preview_layout.dart';
-import '../button_stage.dart';
 
 class ButtonPreview extends StatelessWidget {
   const ButtonPreview({super.key});
@@ -15,25 +15,6 @@ class ButtonPreview extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: AppSpacing.space20,
     children: _buttons(context),
-  );
-
-  Widget _pair(Widget first, Widget second) => LayoutBuilder(
-    builder: (context, constraints) {
-      if (constraints.maxWidth < MediaQuery.textScalerOf(context).scale(240)) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.space12,
-          children: [first, second],
-        );
-      }
-      return Row(
-        spacing: AppSpacing.space12,
-        children: [
-          Expanded(child: first),
-          Expanded(child: second),
-        ],
-      );
-    },
   );
 
   List<Widget> _buttons(BuildContext context) {
@@ -56,12 +37,12 @@ class ButtonPreview extends StatelessWidget {
       onPressed: notify,
     );
     return [
-      buttonGroup('按钮样式', [
-        _pair(
+      showcaseGroup('按钮样式', [
+        showcasePair(
           SfButton(label: '次要按钮', style: secondary, onPressed: notify),
           SfButton(label: '主要按钮', onPressed: notify),
         ),
-        _pair(
+        showcasePair(
           SfButton(
             label: '柔和按钮',
             style: const SfButtonStyle.tonal(),
@@ -73,7 +54,7 @@ class ButtonPreview extends StatelessWidget {
             onPressed: notify,
           ),
         ),
-        _pair(
+        showcasePair(
           SfButton(
             label: '无边框按钮',
             style: const SfButtonStyle.borderless(),
@@ -87,16 +68,16 @@ class ButtonPreview extends StatelessWidget {
           ),
         ),
       ]),
-      buttonGroup('按钮状态', [
-        _pair(
+      showcaseGroup('按钮状态', [
+        showcasePair(
           SfButton(label: '取消', style: secondary, onPressed: notify),
           SfButton(label: '保存', onPressed: notify),
         ),
-        _pair(
+        showcasePair(
           const SfButton(label: '禁用', style: secondary, onPressed: null),
           const SfButton(label: '禁用', onPressed: null),
         ),
-        _pair(
+        showcasePair(
           const SfButton(
             label: '加载中',
             style: secondary,
@@ -106,7 +87,7 @@ class ButtonPreview extends StatelessWidget {
           const SfButton(label: '提交中', loading: true, onPressed: null),
         ),
       ]),
-      buttonGroup('按钮尺寸', [
+      showcaseGroup('按钮尺寸', [
         buttonRow([
           for (final size in SfButtonSize.values)
             SfButton(
@@ -117,17 +98,17 @@ class ButtonPreview extends StatelessWidget {
         ]),
         SfButton(label: '铺满容器', onPressed: notify),
       ]),
-      buttonGroup('表面材质', [
-        _pair(
+      showcaseGroup('表面材质', [
+        showcasePair(
           sample('平面', SfSurfaceFinish.flat),
           sample('轻质感', SfSurfaceFinish.soft),
         ),
-        _pair(
+        showcasePair(
           sample('磨砂', SfSurfaceFinish.frosted),
           sample('玻璃', SfSurfaceFinish.glass),
         ),
       ]),
-      buttonGroup('彩色背景', [
+      showcaseGroup('彩色背景', [
         buttonRow([
           SfButton(
             label: '小按钮',
@@ -140,19 +121,19 @@ class ButtonPreview extends StatelessWidget {
             onPressed: notify,
           ),
         ]),
-      ], background: ButtonBackground.accent),
-      buttonGroup('背景模糊对比', [
-        _pair(
+      ], background: ShowcaseBackground.accent),
+      showcaseGroup('背景模糊对比', [
+        showcasePair(
           sample('半透明', SfSurfaceFinish.glass, backdrop: false, overlay: true),
           SfButton(label: '背景模糊', style: transparent, onPressed: notify),
         ),
-        _pair(
+        showcasePair(
           sample('磨砂材质', SfSurfaceFinish.frosted, overlay: true),
           sample('玻璃材质', SfSurfaceFinish.glass, overlay: true),
         ),
-      ], background: ButtonBackground.landscape),
-      buttonGroup('图标与描述', [
-        _pair(
+      ], background: ShowcaseBackground.landscape),
+      showcaseGroup('图标与描述', [
+        showcasePair(
           SfButton(
             label: '添加',
             leading: const Icon(Icons.add_rounded),
@@ -165,7 +146,7 @@ class ButtonPreview extends StatelessWidget {
             onPressed: notify,
           ),
         ),
-        _pair(
+        showcasePair(
           SfButton(
             label: '稍后提醒',
             description: '明天再说',
@@ -175,14 +156,14 @@ class ButtonPreview extends StatelessWidget {
           SfButton(label: '立即更新', description: '约需 2 分钟', onPressed: notify),
         ),
       ]),
-      buttonGroup('按压反馈', [
-        _pair(
+      showcaseGroup('按压反馈', [
+        showcasePair(
           SfButton(label: '仅变色', pressScaleEnabled: false, onPressed: notify),
           SfButton(label: '按压缩放', onPressed: notify),
         ),
       ]),
-      buttonGroup('危险操作', [
-        _pair(
+      showcaseGroup('危险操作', [
+        showcasePair(
           SfButton(label: '保留', style: secondary, onPressed: notify),
           SfButton(
             label: '确认删除',
@@ -190,7 +171,7 @@ class ButtonPreview extends StatelessWidget {
             onPressed: notify,
           ),
         ),
-        _pair(
+        showcasePair(
           SfButton(
             label: '柔和警示',
             style: const SfButtonStyle.tonal(colors: SfButtonDefaults.danger),

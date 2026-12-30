@@ -9,7 +9,7 @@ import 'package:smartflow/design_system/token/motion.dart';
 import 'package:smartflow/feature/shared/theme/finance_theme.dart';
 import 'package:smartflow/showcase/showcase_page.dart';
 import 'package:smartflow/showcase/catalog/showcase_catalog.dart';
-import 'package:smartflow/showcase/example/controls/action/button_stage.dart';
+import 'package:smartflow/showcase/framework/showcase_stage.dart';
 import 'package:smartflow/showcase/page/showcase_detail_page.dart';
 import 'package:smartflow/showcase/framework/showcase_environment.dart';
 import 'package:smartflow/showcase/framework/showcase_playground.dart';
@@ -153,7 +153,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
-    await tester.tap(find.text(label).last);
+    await tester.tap(find.widgetWithText(MenuItemButton, label));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
@@ -418,10 +418,7 @@ void main() {
       final slider = find.byKey(const ValueKey('playground-radius'));
       expect(card.hitTestable(), findsOneWidget);
       expect(slider.hitTestable(), findsOneWidget);
-      expect(
-        find.byType(AppSettingsSelectRow<AppSurfaceVariant>),
-        findsOneWidget,
-      );
+      expect(find.byType(SfSelectMenu<AppSurfaceVariant>), findsOneWidget);
       final cardElement = tester.element(card);
       final before = tester.widget<AppSurface>(card).borderRadius;
       await tester.drag(slider, const Offset(70, 0));
@@ -447,20 +444,20 @@ void main() {
       await open(tester, 'buttons');
       final button = find.byKey(const ValueKey('playground-button'));
       final preview = tester.element(button);
-      ButtonBackground background() => tester
-          .widget<ButtonStage>(
-            find.ancestor(of: button, matching: find.byType(ButtonStage)),
+      ShowcaseBackground background() => tester
+          .widget<ShowcaseStage>(
+            find.ancestor(of: button, matching: find.byType(ShowcaseStage)),
           )
           .background;
-      expect(background(), ButtonBackground.dots);
+      expect(background(), ShowcaseBackground.dots);
       expect(find.byType(Tab), findsNWidgets(3));
       expect(find.text('恢复默认'), findsNothing);
       expect(find.byType(ExpansionTile), findsNothing);
       expect(find.text('材质效果'), findsNothing);
       await choose<SfButtonPreset>(tester, 'button-style', '透明');
-      expect(background(), ButtonBackground.accent);
+      expect(background(), ShowcaseBackground.accent);
       await choose<SfButtonPreset>(tester, 'button-style', '主要');
-      expect(background(), ButtonBackground.dots);
+      expect(background(), ShowcaseBackground.dots);
       await choose<SfButtonPreset>(tester, 'button-style', '透明');
       await tester.ensureVisible(button);
       await tester.pump();
@@ -475,7 +472,7 @@ void main() {
         find.descendant(of: button, matching: find.byType(BackdropFilter)),
         findsOneWidget,
       );
-      await tester.tap(find.widgetWithText(AppSettingsSwitchRow, '背景模糊'));
+      await tester.tap(find.widgetWithText(SfListItem, '背景模糊'));
       await tester.pump(const Duration(milliseconds: 400));
       expect(
         find.descendant(of: button, matching: find.byType(BackdropFilter)),
@@ -500,7 +497,7 @@ void main() {
       await tester.drag(find.text('材质效果'), const Offset(0, -250));
       await tester.pump(const Duration(milliseconds: 400));
       expect(button.hitTestable(), findsNothing);
-      await tester.tap(find.widgetWithText(AppSettingsSwitchRow, '背景模糊'));
+      await tester.tap(find.widgetWithText(SfListItem, '背景模糊'));
       await tester.pump();
       expect(tester.widget<SfButton>(button).style?.materialBackdrop, isTrue);
       await tester.tap(find.byTooltip('恢复默认'));
@@ -512,6 +509,78 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'list group shares the button preview controls and resets its sample',
+    (tester) async {
+      await pump(tester);
+      await open(tester, 'listSection');
+      final preview = find.byKey(const ValueKey('playground-list-section'));
+      final element = tester.element(preview);
+      final stage = find.ancestor(
+        of: preview,
+        matching: find.byType(ShowcaseStage),
+      );
+      ShowcaseBackground background() =>
+          tester.widget<ShowcaseStage>(stage).background;
+      final withinPreview = find.descendant(
+        of: preview,
+        matching: find.byType(SfListSection),
+      );
+      SfListSection section() => tester.widget(withinPreview);
+      final tab = find.byType(Tab);
+      expect(tab, findsNWidgets(3));
+      expect(background(), ShowcaseBackground.dots);
+      await choose<int>(tester, 'list-section-count', '两行');
+      expect(section().children, hasLength(2));
+      await tapVisible(tester, find.widgetWithText(Tab, '外观'));
+      await choose<SfSurfaceFinish>(tester, 'list-section-material', '玻璃');
+      expect(background(), ShowcaseBackground.landscape);
+      final blur = find.descendant(
+        of: preview,
+        matching: find.byType(BackdropFilter),
+      );
+      expect(blur, findsOneWidget);
+      await tapVisible(tester, find.widgetWithText(SfListItem, '背景模糊'));
+      expect(blur, findsNothing);
+      await choose<ShowcaseBackground>(
+        tester,
+        'showcase-stage-background',
+        '纯色',
+      );
+      expect(background(), ShowcaseBackground.card);
+      await tapVisible(tester, find.widgetWithText(Tab, '交互'));
+      await tapVisible(tester, find.widgetWithText(SfListItem, '展开'));
+      expect(section().expanded, isFalse);
+      expect(tester.element(preview), same(element));
+      await tapVisible(tester, find.byTooltip('恢复默认'));
+      expect(background(), ShowcaseBackground.dots);
+      expect(section().style.material, SfSurfaceFinish.auto);
+      expect(section().expanded, isTrue);
+      expect(section().children, hasLength(3));
+      expect(find.text('行数'), findsOneWidget);
+    },
+  );
+
+  testWidgets('swipe playground shows action width only for the reveal mode', (
+    tester,
+  ) async {
+    await pump(tester);
+    await open(tester, 'swipeAction');
+    final appearance = find.widgetWithText(Tab, '外观');
+    await tapVisible(tester, appearance);
+    expect(find.text('展开按钮宽度'), findsNothing);
+    await tapVisible(tester, find.widgetWithText(Tab, '常用'));
+    await choose<SfSwipeActionMode>(tester, 'swipe-mode', '展开操作');
+    await tapVisible(tester, appearance);
+    expect(find.text('展开按钮宽度'), findsOneWidget);
+    final preview = find.byKey(const ValueKey('playground-swipe'));
+    final swipe = find.descendant(
+      of: preview,
+      matching: find.byType(SfSwipeAction),
+    );
+    expect(tester.widget<SfSwipeAction>(swipe).mode, SfSwipeActionMode.reveal);
+  });
 
   testWidgets(
     'keeps loading and disabled previews from triggering actions and resets fixture state',
@@ -738,6 +807,8 @@ void main() {
         'statusBadge',
         'statusFeedback',
         'listSection',
+        'listItem',
+        'sectionHeader',
       ]) {
         await open(tester, id);
         if (showcaseExamples.singleWhere((e) => e.id == id).category == '按钮') {
@@ -751,7 +822,7 @@ void main() {
           }
           expect(
             find.widgetWithText(
-              AppSettingsSwitchRow,
+              SfListItem,
               id == 'segmentedControl' ? '触觉反馈' : '按压缩放',
             ),
             findsOneWidget,

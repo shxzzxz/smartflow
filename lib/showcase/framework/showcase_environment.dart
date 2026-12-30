@@ -91,15 +91,15 @@ class _ShowcaseEnvironmentControlsState
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.space16,
               children: [
-                AppSectionHeader(
+                SfSectionHeader(
                   title: '预览环境',
-                  subtitle: '仅影响组件预览',
+                  description: '仅影响组件预览',
                   trailing: TextButton(
                     onPressed: () => _change(const ShowcaseEnvironment()),
                     child: const Text('恢复默认'),
                   ),
                 ),
-                AppListSection(
+                SfListSection(
                   children: [
                     ShowcaseChoice<ThemeMode>(
                       controlKey: const ValueKey('showcase-theme-mode'),

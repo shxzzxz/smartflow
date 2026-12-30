@@ -202,7 +202,7 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
             ),
           )
         else
-          AppListSection(border: true, children: rows),
+          SfListSection(variant: SfListSectionVariant.outlined, children: rows),
       ],
     );
   }

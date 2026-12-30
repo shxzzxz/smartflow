@@ -113,8 +113,8 @@ class _ThemeAppearancePageState extends ConsumerState<ThemeAppearancePage> {
           ),
         ),
         const SizedBox(height: AppSpacing.space16),
-        AppListSection(
-          header: const AppSectionHeader(title: '颜色'),
+        SfListSection(
+          title: '颜色',
           children: [
             SettingsColorRow(
               label: '主题色',
@@ -131,8 +131,8 @@ class _ThemeAppearancePageState extends ConsumerState<ThemeAppearancePage> {
           ],
         ),
         const SizedBox(height: AppSpacing.space16),
-        AppListSection(
-          header: const AppSectionHeader(title: '背景'),
+        SfListSection(
+          title: '背景',
           children: [_BackgroundSettings(state: state, notifier: notifier)],
         ),
       ],

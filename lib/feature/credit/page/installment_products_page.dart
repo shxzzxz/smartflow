@@ -83,18 +83,16 @@ class InstallmentProductsPage extends ConsumerWidget {
           child: Row(
             children: [
               Expanded(
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${p.name}${p.archived ? '（已归档）' : ''}'),
-                  subtitle: Text(
-                    p.stages
-                        .map(
-                          (s) => s.method == null
-                              ? '免还期'
-                              : loanRepaymentMethodLabel(s.method!),
-                        )
-                        .join(' → '),
-                  ),
+                child: SfListItem(
+                  style: const SfListItemStyle(padding: EdgeInsets.zero),
+                  title: '${p.name}${p.archived ? '（已归档）' : ''}',
+                  description: p.stages
+                      .map(
+                        (s) => s.method == null
+                            ? '免还期'
+                            : loanRepaymentMethodLabel(s.method!),
+                      )
+                      .join(' → '),
                 ),
               ),
               SfPopupMenu.icon(

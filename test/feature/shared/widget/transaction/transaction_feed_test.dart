@@ -147,7 +147,7 @@ void main() {
       MaterialApp.router(theme: SmartFlowTheme.light(), routerConfig: router),
     );
 
-    expect(find.byType(AppSwipeAction), findsOneWidget);
+    expect(find.byType(SfSwipeAction), findsOneWidget);
     await tester.drag(find.byType(TransactionRow), const Offset(400, 0));
     await tester.pumpAndSettle();
 

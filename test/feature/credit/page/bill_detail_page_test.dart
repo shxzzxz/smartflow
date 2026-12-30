@@ -202,7 +202,7 @@ void main() {
     expect(find.text('待还金额'), findsOneWidget);
     expect(find.text('6.00'), findsNWidgets(2));
     expect(find.textContaining('should-not-show'), findsNothing);
-    final row = find.byType(AppSwipeAction);
+    final row = find.byType(SfSwipeAction);
     await tester.ensureVisible(row);
     final width = tester.getSize(row).width;
     await tester.drag(row, Offset(width * .35, 0));

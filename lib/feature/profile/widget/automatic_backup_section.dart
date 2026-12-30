@@ -33,44 +33,43 @@ class AutomaticBackupSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SfFormSection(
+        SfListSection(
           title: '自动备份',
-          padding: EdgeInsets.zero,
-          spacing: 0,
+          divider: SfListDividerMode.none,
           children: [
             if (page.automaticLoading)
               const Padding(
                 padding: EdgeInsets.all(AppSpacing.space16),
                 child: SfProgressIndicator.linear(),
               ),
-            AppSettingsSwitchRow(
-              label: '开启自动备份',
+            SfListItem.toggle(
+              title: '开启自动备份',
               value: settings.enabled,
               enabled: enabled,
               onChanged: notifier.setAutomaticEnabled,
             ),
-            AppSettingsRow(
-              label: '备份规则',
+            SfListItem(
+              title: '备份规则',
               description: '每 $interval 天备份，保留最近 $count 份',
               enabled: enabled,
               onTap: () => _editRules(context, ref, settings),
-              child: const Icon(RemixIcons.arrow_right_s_line),
+              trailing: const Icon(RemixIcons.arrow_right_s_line),
             ),
-            AppSettingsRow(
-              label: '保存目录',
+            SfListItem(
+              title: '保存目录',
               description: directory?.label ?? '开启时选择保存目录',
               enabled: enabled,
               onTap: notifier.changeAutomaticDirectory,
-              child: const Icon(RemixIcons.folder_line),
+              trailing: const Icon(RemixIcons.folder_line),
             ),
-            AppSettingsRow(
-              label: '备份记录',
+            SfListItem(
+              title: '备份记录',
               description: lastSuccessfulAt == null
                   ? '尚未完成自动备份'
                   : formatBackupTime(lastSuccessfulAt),
               enabled: !page.automaticLoading && status != null,
               onTap: () => _showRecords(context),
-              child: Row(
+              trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (status?.running == true) ...[
@@ -86,12 +85,11 @@ class AutomaticBackupSection extends ConsumerWidget {
               ),
             ),
             if (settings.enabled)
-              AppSettingsRow(
-                label: '下次备份',
+              SfListItem(
+                title: '下次备份',
                 description: nextBackupAt == null
                     ? '等待首次备份'
                     : formatBackupTime(nextBackupAt),
-                child: const SizedBox.shrink(),
               ),
             if (status == null && !page.automaticLoading)
               Padding(

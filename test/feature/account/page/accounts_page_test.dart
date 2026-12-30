@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final groupSurface = find
-        .ancestor(of: find.text('资金'), matching: find.byType(AppSurface))
+        .ancestor(of: find.text('资金'), matching: find.byType(SfListSection))
         .first;
 
     expect(

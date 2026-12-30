@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:remixicon/remixicon.dart';
 
 import '../../../application/data_management/backup/automatic_backup_models.dart';
 import '../../../design_system/theme/app_text_styles.dart';
@@ -70,11 +69,11 @@ class _AutomaticBackupRecordsSheet extends ConsumerWidget {
                   itemCount: backups.length,
                   itemBuilder: (context, index) {
                     final entry = backups[index];
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(formatBackupTime(entry.createdAt)),
-                      subtitle: Text(formatBackupSize(entry.byteCount)),
-                      trailing: const Icon(RemixIcons.arrow_right_s_line),
+                    return SfListItem.navigation(
+                      style: const SfListItemStyle(padding: EdgeInsets.zero),
+                      title: formatBackupTime(entry.createdAt),
+                      description: formatBackupSize(entry.byteCount),
+
                       enabled: !page.working,
                       onTap: () => Navigator.of(context).pop(entry),
                     );

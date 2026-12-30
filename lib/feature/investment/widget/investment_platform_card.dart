@@ -1,6 +1,5 @@
 import '../presentation/investment_cost_price.dart';
 import 'package:flutter/material.dart';
-import 'package:remixicon/remixicon.dart';
 
 import '../../../application/investment/investment_query_api.dart';
 import '../../../core/money/money.dart';
@@ -8,7 +7,6 @@ import '../../../core/money/currency.dart';
 import '../../../core/money/money_formatter.dart';
 import '../presentation/investment_quote_description.dart';
 import '../../../design_system/theme/app_text_styles.dart';
-import '../../../design_system/token/motion.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/finance/adaptive_money_text.dart';
@@ -40,101 +38,66 @@ class InvestmentPlatformCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = context.appTextStyles;
-    return AppListSection(
+    return SfListSection.expandable(
+      expanded: !collapsed,
+      onExpandedChanged: (_) => onToggleCollapsed(),
+      title: platform.name,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Tooltip(
+              message: '持仓市值 · ${baseCurrency.code}',
+              child: Text(
+                '${marketValue?.format() ?? '待估'} ${baseCurrency.code}',
+                style: context.financeTextStyles.amountList,
+                textAlign: TextAlign.end,
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                button: true,
-                expanded: !collapsed,
-                child: InkWell(
-                  onTap: onToggleCollapsed,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.space12),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            platform.name,
-                            style: styles.groupTitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.space8),
-                        Expanded(
-                          child: Tooltip(
-                            message: '持仓市值 · ${baseCurrency.code}',
-                            child: Text(
-                              '${marketValue?.format() ?? '待估'} ${baseCurrency.code}',
-                              style: context.financeTextStyles.amountList,
-                              textAlign: TextAlign.end,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.space4),
-                        AnimatedRotation(
-                          turns: collapsed ? -0.25 : 0,
-                          duration: AppMotion.durationFast,
-                          child: Icon(
-                            RemixIcons.arrow_down_s_line,
-                            size: AppSpacing.space18,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+        if (holdings.isEmpty)
+          const SfStateView.empty(
+            title: '暂无持仓',
+            message: '可登记期初或零期初持仓。',
+            layout: SfStateViewLayout.inline,
+          )
+        else ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.space12,
+              vertical: AppSpacing.space8,
+            ),
+            child: _HoldingColumns(
+              first: Text('产品 / 代码', style: styles.listSupporting),
+              second: Text(
+                '实时 / 成本',
+                style: styles.listSupporting,
+                textAlign: TextAlign.end,
+              ),
+              third: Text(
+                '市值 / 数量',
+                style: styles.listSupporting,
+                textAlign: TextAlign.end,
               ),
             ),
-            ?trailing,
-          ],
-        ),
-        if (!collapsed) ...[
-          if (holdings.isEmpty)
-            const SfStateView.empty(
-              title: '暂无持仓',
-              message: '可登记期初或零期初持仓。',
-              layout: SfStateViewLayout.inline,
-            )
-          else ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.space12,
-                vertical: AppSpacing.space8,
+          ),
+          for (final historical in [false, true]) ...[
+            if (historical && holdings.any((h) => h.holding.quantity == 0))
+              const Padding(
+                padding: EdgeInsets.all(AppSpacing.space12),
+                child: SfSectionHeader(title: '历史持仓'),
               ),
-              child: _HoldingColumns(
-                first: Text('产品 / 代码', style: styles.listSupporting),
-                second: Text(
-                  '实时 / 成本',
-                  style: styles.listSupporting,
-                  textAlign: TextAlign.end,
-                ),
-                third: Text(
-                  '市值 / 数量',
-                  style: styles.listSupporting,
-                  textAlign: TextAlign.end,
-                ),
+            for (final holding in holdings.where(
+              (h) => (h.holding.quantity == 0) == historical,
+            ))
+              _HoldingRow(
+                holding: holding,
+                onTap: () => onHoldingTap(holding.holding.key),
               ),
-            ),
-            for (final historical in [false, true]) ...[
-              if (historical && holdings.any((h) => h.holding.quantity == 0))
-                const Padding(
-                  padding: EdgeInsets.all(AppSpacing.space12),
-                  child: AppSectionHeader(title: '历史持仓'),
-                ),
-              for (final holding in holdings.where(
-                (h) => (h.holding.quantity == 0) == historical,
-              ))
-                _HoldingRow(
-                  holding: holding,
-                  onTap: () => onHoldingTap(holding.holding.key),
-                ),
-            ],
           ],
         ],
       ],

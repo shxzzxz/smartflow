@@ -84,7 +84,7 @@ void main() {
     });
   });
 
-  group('AppSectionHeader', () {
+  group('SfSectionHeader', () {
     testWidgets('renders title, subtitle, and trailing action', (tester) async {
       var tapped = false;
 
@@ -92,9 +92,9 @@ void main() {
         MaterialApp(
           theme: AppTheme.light(),
           home: Scaffold(
-            body: AppSectionHeader(
+            body: SfSectionHeader(
               title: '界面设置',
-              subtitle: '控制应用的基础显示行为',
+              description: '控制应用的基础显示行为',
               trailing: TextButton(
                 onPressed: () => tapped = true,
                 child: const Text('重置'),
@@ -122,7 +122,7 @@ void main() {
               data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
               child: const SizedBox(
                 width: 320,
-                child: AppSectionHeader(
+                child: SfSectionHeader(
                   title: '较长的分组标题与操作',
                   trailing: Text('2 项'),
                 ),
@@ -140,13 +140,13 @@ void main() {
     });
   });
 
-  group('AppListSection', () {
+  group('SfListSection', () {
     testWidgets('renders a header and dividers between rows', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: AppListSection(
-              header: AppSectionHeader(title: '界面设置'),
+            body: SfListSection(
+              header: SfSectionHeader(title: '界面设置'),
               children: [Text('第一行'), Text('第二行'), Text('第三行')],
             ),
           ),
@@ -157,43 +157,46 @@ void main() {
       expect(find.text('第一行'), findsOneWidget);
       expect(find.text('第二行'), findsOneWidget);
       expect(find.text('第三行'), findsOneWidget);
-      expect(find.byType(AppListDivider), findsNWidgets(2));
+      expect(find.byType(SfListDivider), findsNWidgets(2));
     });
 
     testWidgets('does not add dividers for an empty list', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(body: AppListSection(children: [])),
+          home: Scaffold(body: SfListSection(children: [])),
         ),
       );
 
-      expect(find.byType(AppListDivider), findsNothing);
+      expect(find.byType(SfListDivider), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
 
-  group('AppListDivider', () {
+  group('SfListDivider', () {
     testWidgets('renders the inset list divider geometry', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(),
-          home: const Scaffold(body: AppListDivider()),
+          home: const Scaffold(body: SfListDivider()),
         ),
       );
 
-      final context = tester.element(find.byType(AppListDivider));
-      final container = tester.widget<Container>(
-        find.descendant(
-          of: find.byType(AppListDivider),
-          matching: find.byType(Container),
-        ),
+      final context = tester.element(find.byType(SfListDivider));
+      final line = find.descendant(
+        of: find.byType(SfListDivider),
+        matching: find.byType(ColoredBox),
       );
       final colors = Theme.of(context).colorScheme;
-      final decorationColor = container.color;
-
-      expect(container.margin, const EdgeInsets.symmetric(horizontal: 16));
-      expect(container.constraints?.maxHeight, 1);
-      expect(decorationColor, colors.outlineVariant.withValues(alpha: 0.45));
+      expect(tester.getTopLeft(line).dx, 16);
+      expect(
+        tester.getSize(line).width,
+        tester.getSize(find.byType(SfListDivider)).width - 32,
+      );
+      expect(tester.getSize(line).height, 1);
+      expect(
+        tester.widget<ColoredBox>(line).color,
+        colors.outlineVariant.withValues(alpha: 0.45),
+      );
       expect(tester.takeException(), isNull);
     });
   });

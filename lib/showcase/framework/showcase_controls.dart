@@ -45,9 +45,9 @@ class ShowcaseChoice<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: AppSpacing.space4),
-    child: AppSettingsSelectRow<T>(
+    child: SfListItem.select<T>(
       key: controlKey,
-      label: label,
+      title: label,
       description: ShowcasePropertyNames.description(context, property),
       value: value,
       options: [
@@ -76,8 +76,8 @@ class ShowcaseToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: AppSpacing.space4),
-    child: AppSettingsSwitchRow(
-      label: label,
+    child: SfListItem.toggle(
+      title: label,
       description: ShowcasePropertyNames.description(context, property),
       value: value,
       onChanged: onChanged,
@@ -113,10 +113,10 @@ class ShowcaseSlider extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSettingsRow(
-          label: label,
+        SfListItem(
+          title: label,
           description: ShowcasePropertyNames.description(context, property),
-          child: Text(
+          trailing: Text(
             '${value.round()} $unit',
             style: context.appTextStyles.formValueEmphasis.copyWith(
               color: Theme.of(context).colorScheme.primary,

@@ -91,7 +91,7 @@ class _InvestmentPlatformsPageState
                         AppSpacing.space24,
                       ),
                       children: [
-                        AppListSection(
+                        SfListSection(
                           children: [
                             for (final platform in platforms)
                               _platformRow(context, platform),
@@ -122,10 +122,10 @@ class _InvestmentPlatformsPageState
         child: Row(
           children: [
             Expanded(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(platform.name),
-                subtitle: Text(platform.archived ? '已归档' : '点击编辑交易平台'),
+              child: SfListItem(
+                style: const SfListItemStyle(padding: EdgeInsets.zero),
+                title: platform.name,
+                description: platform.archived ? '已归档' : '点击编辑交易平台',
               ),
             ),
             SfPopupMenu.icon(

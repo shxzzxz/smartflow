@@ -887,13 +887,13 @@ void _showAllocationSheet(
               ),
             ),
             for (final item in breakdown.items)
-              ListTile(
+              SfListItem(
                 leading: BusinessIcon(
                   iconRef: item.iconKey,
                   size: AppSpacing.space20,
                   usage: usage,
                 ),
-                title: Text(item.title),
+                title: item.title,
                 trailing: MoneyText(
                   money: item.amount,
                   semantic: MoneySemantic.neutral,
@@ -1023,10 +1023,10 @@ void _showChildrenSheet(
                 child: Text(title, style: ctx.appTextStyles.subsectionTitle),
               ),
               for (final item in items)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(item.title),
-                  subtitle: Text(item.occurredAtText),
+                SfListItem(
+                  style: const SfListItemStyle(padding: EdgeInsets.zero),
+                  title: item.title,
+                  description: item.occurredAtText,
                   trailing: MoneyText(
                     money: item.amount,
                     semantic: item.semantic,

@@ -256,10 +256,8 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
                                         shrinkWrap: true,
                                         children: [
                                           for (final c in Currency.values)
-                                            ListTile(
-                                              title: Text(
-                                                '${c.label} (${c.code})',
-                                              ),
+                                            SfListItem(
+                                              title: '${c.label} (${c.code})',
                                               onTap: () =>
                                                   Navigator.pop(ctx, c),
                                             ),
@@ -409,13 +407,13 @@ class _AccountFormContentState extends ConsumerState<_AccountFormContent> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            ListTile(
-              title: const Text('未分组'),
+            SfListItem(
+              title: '未分组',
               onTap: () => Navigator.of(sheetContext).pop(''),
             ),
             for (final group in groups)
-              ListTile(
-                title: Text(group.name),
+              SfListItem(
+                title: group.name,
                 onTap: () => Navigator.of(sheetContext).pop(group.id),
               ),
           ],

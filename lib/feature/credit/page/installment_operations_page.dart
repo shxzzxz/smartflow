@@ -95,15 +95,13 @@ class _InstallmentOperationsPage extends ConsumerWidget {
               for (final configuration
                   in repricing?.configurations ??
                       const <InstallmentRepricingConfigurationDTO>[])
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    '${_stageLabel(installment, configuration.stageId)} · ${formatDateLabel(configuration.effectiveFrom)} 起生效',
-                  ),
-                  subtitle: Text(
-                    '${referenceRateTypeLabel(configuration.rule.referenceRateType)} · ${configuration.rule.spreadBp} BP · 每 ${configuration.rule.cycleMonths} 个月\n'
-                    '首次重定价日 ${formatDateLabel(configuration.rule.firstResetDate)}，首次生效 ${formatDateLabel(configuration.rule.firstEffectiveDate)}',
-                  ),
+                SfListItem(
+                  style: const SfListItemStyle(padding: EdgeInsets.zero),
+                  title:
+                      '${_stageLabel(installment, configuration.stageId)} · ${formatDateLabel(configuration.effectiveFrom)} 起生效',
+                  description:
+                      '${referenceRateTypeLabel(configuration.rule.referenceRateType)} · ${configuration.rule.spreadBp} BP · 每 ${configuration.rule.cycleMonths} 个月\n'
+                      '首次重定价日 ${formatDateLabel(configuration.rule.firstResetDate)}，首次生效 ${formatDateLabel(configuration.rule.firstEffectiveDate)}',
                   trailing: SfIconButton(
                     tooltip: '删除重定价配置',
                     icon: const Icon(RemixIcons.delete_bin_line),
@@ -141,12 +139,11 @@ class _InstallmentOperationsPage extends ConsumerWidget {
               for (final record
                   in repricing?.records ??
                       const <InstallmentRepricingRecordDTO>[])
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    '${_stageLabel(installment, record.stageId)} · ${formatDateLabel(record.change.effectiveDate)} 起 · ${repricingRateLabel(record.change)}',
-                  ),
-                  subtitle: Text(repricingBasisLabel(record.change)),
+                SfListItem(
+                  style: const SfListItemStyle(padding: EdgeInsets.zero),
+                  title:
+                      '${_stageLabel(installment, record.stageId)} · ${formatDateLabel(record.change.effectiveDate)} 起 · ${repricingRateLabel(record.change)}',
+                  description: repricingBasisLabel(record.change),
                   trailing: SfIconButton(
                     tooltip: '删除重定价',
                     icon: const Icon(RemixIcons.delete_bin_line),
@@ -188,14 +185,12 @@ class _InstallmentOperationsPage extends ConsumerWidget {
               for (final record
                   in interestAdjustment?.adjustments ??
                       const <InstallmentInterestAdjustmentItemDTO>[])
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    '${formatDateLabel(record.adjustment.start)} — ${formatDateLabel(record.adjustment.end)}',
-                  ),
-                  subtitle: Text(
-                    '利息比例 ${_percent(record.adjustment.ratioPpm)}% · 点击修改',
-                  ),
+                SfListItem(
+                  style: const SfListItemStyle(padding: EdgeInsets.zero),
+                  title:
+                      '${formatDateLabel(record.adjustment.start)} — ${formatDateLabel(record.adjustment.end)}',
+                  description:
+                      '利息比例 ${_percent(record.adjustment.ratioPpm)}% · 点击修改',
                   onTap: state.busy
                       ? null
                       : () => _edit(

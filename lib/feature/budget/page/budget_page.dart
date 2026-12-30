@@ -615,118 +615,65 @@ class _CategoryBudgetGroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final root = group.rootBudget;
-    return AppSurface(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space16),
-        child: Column(
-          children: [
-            _BudgetGroupHeader(
-              name: group.name,
-              iconKey: group.iconKey,
-              expanded: expanded,
-              onToggle: onToggleExpanded,
-              groupIndex: groupIndex,
-              reorderEnabled: reorderEnabled,
+    return SfListSection.expandable(
+      expanded: expanded,
+      onExpandedChanged: (_) => onToggleExpanded(),
+      divider: SfListDividerMode.none,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space16),
+      header: ReorderableDelayedDragStartListener(
+        index: groupIndex,
+        enabled: reorderEnabled,
+        child: SfSectionHeader(
+          title: group.name,
+          style: const SfSectionHeaderStyle(padding: EdgeInsets.zero),
+          leading: BusinessIconBubble(
+            size: AppSpacing.space40,
+            child: BusinessIcon(
+              iconRef: group.iconKey,
+              size: AppSpacing.space24,
             ),
-            if (expanded) ...[
-              if (root case final root?)
-                _BudgetRow(
-                  name: root.name,
-                  iconKey: root.iconKey,
-                  progress: root,
-                  onTap: () => _openBudgetDetail(context, root.id, month),
-                ),
-              ReorderableListView.builder(
-                shrinkWrap: true,
-                primary: false,
-                physics: const NeverScrollableScrollPhysics(),
-                buildDefaultDragHandles: false,
-                itemCount: group.childBudgets.length,
-                onReorderItem: onReorderChild,
-                itemBuilder: (context, index) {
-                  final child = group.childBudgets[index];
-                  return Column(
-                    key: ValueKey(child.id),
-                    children: [
-                      Divider(
-                        height: 1,
-                        color: Theme.of(context).colorScheme.outlineVariant,
-                      ),
-                      ReorderableDelayedDragStartListener(
-                        index: index,
-                        enabled: reorderEnabled,
-                        child: _BudgetRow(
-                          name: child.name,
-                          iconKey: child.iconKey,
-                          progress: child,
-                          onTap: () =>
-                              _openBudgetDetail(context, child.id, month),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BudgetGroupHeader extends StatelessWidget {
-  const _BudgetGroupHeader({
-    required this.name,
-    required this.iconKey,
-    required this.expanded,
-    required this.onToggle,
-    required this.groupIndex,
-    required this.reorderEnabled,
-  });
-
-  final String name;
-  final String? iconKey;
-  final bool expanded;
-  final VoidCallback onToggle;
-  final int groupIndex;
-  final bool reorderEnabled;
-
-  @override
-  Widget build(BuildContext context) {
-    return ReorderableDelayedDragStartListener(
-      index: groupIndex,
-      enabled: reorderEnabled,
-      child: InkWell(
-        onTap: onToggle,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: AppSpacing.space48 + AppSpacing.space16,
-          ),
-          child: Row(
-            children: [
-              BusinessIconBubble(
-                size: AppSpacing.space40,
-                child: BusinessIcon(iconRef: iconKey, size: AppSpacing.space24),
-              ),
-              const SizedBox(width: AppSpacing.space8),
-              Expanded(
-                child: Text(
-                  name,
-                  style: context.appTextStyles.groupTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              SfIconButton(
-                tooltip: expanded ? '收起分组' : '展开分组',
-                icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
-                onPressed: onToggle,
-              ),
-            ],
           ),
         ),
       ),
+      children: [
+        if (root case final root?)
+          _BudgetRow(
+            name: root.name,
+            iconKey: root.iconKey,
+            progress: root,
+            onTap: () => _openBudgetDetail(context, root.id, month),
+          ),
+        ReorderableListView.builder(
+          shrinkWrap: true,
+          primary: false,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          itemCount: group.childBudgets.length,
+          onReorderItem: onReorderChild,
+          itemBuilder: (context, index) {
+            final child = group.childBudgets[index];
+            return Column(
+              key: ValueKey(child.id),
+              children: [
+                Divider(
+                  height: 1,
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+                ReorderableDelayedDragStartListener(
+                  index: index,
+                  enabled: reorderEnabled,
+                  child: _BudgetRow(
+                    name: child.name,
+                    iconKey: child.iconKey,
+                    progress: child,
+                    onTap: () => _openBudgetDetail(context, child.id, month),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }

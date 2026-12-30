@@ -95,7 +95,9 @@ void main() {
     expect(find.text('保险'), findsOneWidget);
     expect(find.byTooltip('设置'), findsOneWidget);
 
-    final sections = find.byType(AppSurface);
+    final sections = find.byWidgetPredicate(
+      (widget) => widget is AppSurface || widget is SfListSection,
+    );
     expect(sections, findsNWidgets(6));
     const groups = [
       ['分类管理', '标签管理', '贷款计算器', '保险'],

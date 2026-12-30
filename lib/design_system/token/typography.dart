@@ -6,6 +6,7 @@ abstract final class AppTypography {
   static const double fontSizeSm = 14;
   static const double fontSizeMd = 15;
   static const double fontSizeMdLarge = 16;
+  static const double fontSizeLgSmall = 17;
   static const double fontSizeLgCompact = 18;
   static const double fontSizeLg = 20;
   static const double fontSizeXl = 22;

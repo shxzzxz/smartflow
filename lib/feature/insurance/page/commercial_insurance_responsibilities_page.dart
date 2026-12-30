@@ -400,7 +400,7 @@ class _ResponsibilityCard extends StatelessWidget {
               ],
             ),
           ),
-          const AppListDivider(),
+          const SfListDivider(),
           if (responsibility.points.isEmpty)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.space16),
@@ -433,7 +433,7 @@ class _ResponsibilityCard extends StatelessWidget {
                         onTap: enabled ? () => onEditPoint(point) : null,
                       ),
                       if (index < responsibility.points.length - 1)
-                        const AppListDivider(),
+                        const SfListDivider(),
                     ],
                   ),
                 );

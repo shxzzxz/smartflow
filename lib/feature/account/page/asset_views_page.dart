@@ -57,7 +57,7 @@ class AssetViewsPage extends ConsumerWidget {
                         bottom: AppSpacing.space12,
                       ),
                       child: AppSurface(
-                        child: ListTile(
+                        child: SfListItem(
                           onTap: busy ? null : () => _edit(context, view),
                           leading: view.isBuiltin
                               ? const Icon(RemixIcons.wallet_3_line)
@@ -66,8 +66,8 @@ class AssetViewsPage extends ConsumerWidget {
                                   enabled: !busy,
                                   child: const Icon(RemixIcons.draggable),
                                 ),
-                          title: Text(view.name),
-                          subtitle: Text('${view.accountIds.length} 个账户'),
+                          title: view.name,
+                          description: '${view.accountIds.length} 个账户',
                           trailing: SfPopupMenu.icon(
                             icon: const Icon(RemixIcons.more_2_fill),
                             tooltip: '视图操作',

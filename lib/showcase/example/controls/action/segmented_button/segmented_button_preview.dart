@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-
-import '../button_preview_layout.dart';
-import '../button_stage.dart';
+import 'package:smartflow/showcase/framework/showcase_stage.dart';
 
 class SegmentedButtonPreview extends StatefulWidget {
   const SegmentedButtonPreview({super.key});
@@ -27,7 +25,7 @@ class _SegmentedButtonPreviewState extends State<SegmentedButtonPreview> {
 
   List<Widget> _segments() => [
     for (final layout in SfSegmentLayout.values)
-      buttonGroup(
+      showcaseGroup(
         switch (layout) {
           SfSegmentLayout.compact => '紧凑等宽',
           SfSegmentLayout.expanded => '等宽铺满',
@@ -48,7 +46,7 @@ class _SegmentedButtonPreviewState extends State<SegmentedButtonPreview> {
           ),
         ],
       ),
-    buttonGroup('图标与禁用项', [
+    showcaseGroup('图标与禁用项', [
       SfSegmentedButton<int>(
         segments: const [
           SfSegment(value: 0, label: '列表', icon: Icons.list_rounded),
@@ -68,6 +66,6 @@ class _SegmentedButtonPreviewState extends State<SegmentedButtonPreview> {
         selected: _grid,
         onChanged: (v) => setState(() => _grid = v),
       ),
-    ], background: ButtonBackground.landscape),
+    ], background: ShowcaseBackground.landscape),
   ];
 }

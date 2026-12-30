@@ -1,7 +1,6 @@
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/token/component.dart';
-import 'package:smartflow/design_system/token/spacing.dart';
 
 class SelectionCreateTile extends StatelessWidget {
   const SelectionCreateTile({
@@ -19,10 +18,7 @@ class SelectionCreateTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space16,
-      ),
+    return SfListItem.custom(
       leading: creating
           ? const SizedBox.square(
               dimension: AppComponentTokens.loadingIndicatorSize,
@@ -31,18 +27,24 @@ class SelectionCreateTile extends StatelessWidget {
               ),
             )
           : const Icon(Icons.add),
-      title: Text(label),
-      subtitle: Semantics(
-        liveRegion: true,
-        child: Text(
-          error ?? (creating ? '正在创建…' : '使用当前输入内容创建并选择'),
-          style: error == null
-              ? null
-              : TextStyle(color: Theme.of(context).colorScheme.error),
-        ),
-      ),
       enabled: !creating,
       onTap: creating ? null : onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.titleMedium),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              error ?? (creating ? '正在创建…' : '使用当前输入内容创建并选择'),
+              style: error == null
+                  ? null
+                  : TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

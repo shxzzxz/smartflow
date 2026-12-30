@@ -114,8 +114,8 @@ class _CommercialInsuranceListPageState
           onChanged: (value) => setState(() => _selectedCategory = value),
         ),
         const SizedBox(height: AppSpacing.space16),
-        AppListSection(
-          border: true,
+        SfListSection(
+          variant: SfListSectionVariant.outlined,
           children: [
             for (final policy in visibleItems)
               InsurancePolicyTile(

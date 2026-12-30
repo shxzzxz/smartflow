@@ -241,23 +241,23 @@ class _CategoryFormContentState extends ConsumerState<_CategoryFormContent> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              ListTile(
+              SfListItem(
                 leading: Icon(
                   parentId == null
                       ? RemixIcons.checkbox_circle_fill
                       : RemixIcons.checkbox_blank_circle_line,
                 ),
-                title: const Text('无'),
+                title: '无',
                 onTap: () => Navigator.of(context).pop(''),
               ),
               for (final parent in parents)
-                ListTile(
+                SfListItem(
                   leading: Icon(
                     parentId == parent.id
                         ? RemixIcons.checkbox_circle_fill
                         : RemixIcons.checkbox_blank_circle_line,
                   ),
-                  title: Text(parent.name),
+                  title: parent.name,
                   onTap: () => Navigator.of(context).pop(parent.id),
                 ),
             ],

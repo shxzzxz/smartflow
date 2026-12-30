@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../application/ledger/ledger_query_api.dart';
-import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/component.dart';
-import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 
@@ -38,7 +36,6 @@ class _BookPickerList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight:
@@ -72,21 +69,10 @@ class _BookPickerList extends StatelessWidget {
               itemBuilder: (context, index) {
                 final book = books[index];
                 final selected = book.id == selectedBookId;
-                return ListTile(
+                return SfListItem(
                   leading: const Icon(RemixIcons.book_open_line),
-                  title: Text(
-                    book.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.appTextStyles.listTitle,
-                  ),
+                  title: book.name,
                   selected: selected,
-                  selectedTileColor: colors.primary.withValues(
-                    alpha: AppComponentTokens.selectedContainerOpacity,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.radiusLg),
-                  ),
                   trailing: selected ? const Icon(RemixIcons.check_line) : null,
                   onTap: () => onSelected(book.id),
                 );

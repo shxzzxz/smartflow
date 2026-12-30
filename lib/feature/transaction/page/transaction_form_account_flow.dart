@@ -303,7 +303,7 @@ class _AccountFlow extends StatelessWidget {
                     child: Align(child: first),
                   ),
                 ),
-                const AppListDivider(),
+                const SfListDivider(),
                 Expanded(
                   key: ValueKey((second.key,)),
                   child: Padding(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/showcase/catalog/showcase_catalog.dart';
@@ -54,21 +53,12 @@ class _ShowcaseCatalogPageState extends State<ShowcaseCatalogPage> {
         .where((example) => example.category == category.title)
         .length;
     final colors = Theme.of(context).colorScheme;
-    return ListTile(
+    return SfListItem.navigation(
       key: ValueKey('showcase-category-${category.id}'),
       leading: Icon(category.icon, color: colors.primary),
-      title: Text(category.title, style: context.appTextStyles.listTitle),
-      subtitle: Text(
-        category.description,
-        style: context.appTextStyles.listSupporting,
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('$count', style: context.appTextStyles.listSupporting),
-          Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
-        ],
-      ),
+      title: category.title,
+      description: category.description,
+      value: '$count',
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           settings: RouteSettings(name: '/showcase/category/${category.id}'),
@@ -82,24 +72,12 @@ class _ShowcaseCatalogPageState extends State<ShowcaseCatalogPage> {
   }
 
   Widget _exampleTile(ShowcaseExample example, {required bool globalSearch}) =>
-      ListTile(
+      SfListItem.navigation(
         key: ValueKey('showcase-entry-${example.id}'),
-        title: Text(example.title, style: context.appTextStyles.listTitle),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (globalSearch)
-              Text(
-                example.category,
-                style: context.appTextStyles.listSupporting,
-              ),
-            Text(
-              example.componentNames,
-              style: context.appTextStyles.listSupporting,
-            ),
-          ],
-        ),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        title: example.title,
+        description: globalSearch
+            ? '${example.category}\n${example.componentNames}'
+            : example.componentNames,
         onTap: () => _openExample(example),
       );
 
@@ -170,8 +148,8 @@ class _ShowcaseCatalogPageState extends State<ShowcaseCatalogPage> {
                 children: [
                   if (browsingCategories)
                     for (final group in showcaseCategoryGroups) ...[
-                      AppListSection(
-                        header: AppSectionHeader(title: group),
+                      SfListSection(
+                        header: SfSectionHeader(title: group),
                         children: [
                           for (final category in showcaseCategoryEntries)
                             if (category.group == group)
@@ -186,7 +164,7 @@ class _ShowcaseCatalogPageState extends State<ShowcaseCatalogPage> {
                       title: '未找到匹配组件',
                     )
                   else
-                    AppListSection(
+                    SfListSection(
                       children: [
                         for (final example in examples)
                           _exampleTile(example, globalSearch: category == null),

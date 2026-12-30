@@ -27,7 +27,7 @@ class AccountCreditSummaryList extends StatelessWidget {
       );
     }
 
-    return AppListSection(
+    return SfListSection(
       children: [
         for (final item in items)
           FinanceSummaryRow(presentation: item, onTap: () => onTap(item)),
