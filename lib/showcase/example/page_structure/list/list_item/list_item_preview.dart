@@ -331,6 +331,16 @@ class _ListItemPreviewState extends State<ListItemPreview> {
         showcaseGroup('自定义与扩展内容', [
           SfListSection(
             children: [
+              SfListItem(
+                title: '备份记录',
+                leading: Icon(Icons.history_rounded, color: colors.primary),
+                onTap: () => showcaseMessage(context, '已打开备份记录'),
+                trailing: SfButton(
+                  label: '备份',
+                  style: SfButtonDefaults.compact,
+                  onPressed: () => showcaseMessage(context, '已触发备份'),
+                ),
+              ),
               SfListItem.custom(
                 leading: Icon(Icons.cloud_done_outlined, color: colors.primary),
                 child: Wrap(

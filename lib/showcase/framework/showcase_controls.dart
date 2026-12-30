@@ -85,6 +85,43 @@ class ShowcaseToggle extends StatelessWidget {
   );
 }
 
+class ShowcaseStepper extends StatelessWidget {
+  const ShowcaseStepper({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.property,
+    this.min,
+    this.max,
+    this.step = 1,
+    super.key,
+  });
+
+  final String label;
+  final String? property;
+  final int value, step;
+  final int? min, max;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.space4),
+    child: SfListItem(
+      title: label,
+      description: ShowcasePropertyNames.description(context, property),
+      trailing: SfStepper(
+        semanticLabel: label,
+        size: SfStepperSize.small,
+        value: value,
+        min: min,
+        max: max,
+        step: step,
+        onChanged: onChanged,
+      ),
+    ),
+  );
+}
+
 class ShowcaseSlider extends StatelessWidget {
   const ShowcaseSlider({
     required this.label,

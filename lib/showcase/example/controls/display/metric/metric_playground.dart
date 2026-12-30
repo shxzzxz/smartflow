@@ -46,12 +46,12 @@ class _MetricPlaygroundState extends State<MetricPlayground> {
           : null,
     ),
     common: [
-      SfListItem(
-        title: '数值',
-        trailing: SfButton(
-          label: '+1',
-          onPressed: () => setState(() => _value++),
-        ),
+      ShowcaseStepper(
+        label: '数值',
+        property: 'value',
+        value: _value,
+        min: 0,
+        onChanged: (value) => setState(() => _value = value),
       ),
       ShowcaseToggle(
         label: '单位',

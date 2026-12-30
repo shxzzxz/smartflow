@@ -7,6 +7,7 @@ import 'choice_chip_group/choice_chip_group_playground.dart';
 import 'choice_chip_group/choice_chip_group_preview.dart';
 import 'radio/radio_preview.dart';
 import 'slider/slider_preview.dart';
+import 'stepper/stepper_preview.dart';
 import 'switch/switch_preview.dart';
 
 final selectionExamples = <ShowcaseExample>[
@@ -15,6 +16,7 @@ final selectionExamples = <ShowcaseExample>[
     ('checkbox', '复选框', 'SfCheckbox', CheckboxPreview()),
     ('radio', '单选按钮', 'SfRadio / RadioGroup', RadioPreview()),
     ('slider', '滑块', 'SfSlider', SliderPreview()),
+    ('stepper', '数字步进器', 'SfStepper', StepperPreview()),
     ('chip', '胶囊', 'SfChip', ChipPreview()),
   ])
     ShowcaseExample(

@@ -25,6 +25,8 @@ class _SelectionPlaygroundState extends State<SelectionPlayground> {
   var _chipSize = SfChipSize.medium;
   var _mode = '分档';
   var _progress = .6;
+  var _count = 5;
+  var _step = 1;
   int? _radio = 0;
   bool _toggleable = false;
   void _select(bool value) => setState(() => _checked = value);
@@ -179,6 +181,28 @@ class _SelectionPlaygroundState extends State<SelectionPlayground> {
             onChanged: (value) => setState(() => _indicator = value),
           ),
         ]);
+      case 'stepper':
+        preview = SfStepper(
+          semanticLabel: '数值',
+          value: _count,
+          min: 0,
+          max: 10,
+          step: _step,
+          enabled: _enabled,
+          size: _compact ? SfStepperSize.small : SfStepperSize.medium,
+          style: SfStepperStyle(material: _finish),
+          onChanged: (value) => setState(() => _count = value),
+        );
+        controls.add(
+          ShowcaseStepper(
+            label: '步长',
+            property: 'step',
+            value: _step,
+            min: 1,
+            max: 5,
+            onChanged: (value) => setState(() => _step = value),
+          ),
+        );
       case 'chip':
         preview = SfChip(
           label: '本月支出',
@@ -230,7 +254,7 @@ class _SelectionPlaygroundState extends State<SelectionPlayground> {
         if (widget.kind != 'slider' && widget.kind != 'chip')
           ShowcaseToggle(
             label: '紧凑尺寸',
-            property: 'style.size',
+            property: widget.kind == 'stepper' ? 'size' : 'style.size',
             value: _compact,
             onChanged: (value) => setState(() => _compact = value),
           ),
@@ -251,7 +275,7 @@ class _SelectionPlaygroundState extends State<SelectionPlayground> {
         ShowcaseToggle(
           label: '可用',
           property: switch (widget.kind) {
-            'radio' => 'enabled',
+            'radio' || 'stepper' => 'enabled',
             'chip' => 'onSelected',
             _ => 'onChanged',
           },

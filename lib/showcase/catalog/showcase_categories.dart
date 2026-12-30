@@ -72,7 +72,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'selection',
     title: '选择控件',
     group: '输入',
-    description: '开关、复选框、单选按钮、滑块、胶囊与胶囊选择组',
+    description: '开关、复选框、单选按钮、滑块、数字步进器、胶囊与胶囊选择组',
     icon: Icons.check_rounded,
   ),
   ShowcaseCategory(

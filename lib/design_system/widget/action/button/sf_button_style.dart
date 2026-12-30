@@ -119,6 +119,7 @@ class SfButtonColors {
 }
 
 abstract final class SfButtonDefaults {
+  static const compact = SfButtonStyle.tonal(size: SfButtonSize.small);
   static const inline = SfButtonStyle.borderless(
     size: SfButtonSize.small,
     iconSize: AppSpacing.space20,

@@ -48,6 +48,7 @@ export 'widget/selection/selection_style.dart'
 export 'widget/selection/checkbox/sf_checkbox.dart';
 export 'widget/selection/radio/sf_radio.dart';
 export 'widget/selection/slider/sf_slider.dart';
+export 'widget/selection/stepper/sf_stepper.dart';
 export 'widget/selection/chip/sf_chip.dart';
 export 'widget/selection/chip_group/sf_chip_group.dart';
 export 'widget/selection/switch/sf_switch.dart' hide SwitchRowInteraction;

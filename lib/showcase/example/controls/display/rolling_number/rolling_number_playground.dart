@@ -55,7 +55,6 @@ class _RollingNumberPlaygroundState extends State<RollingNumberPlayground> {
       ..minimumFractionDigits = _precision
       ..maximumFractionDigits = _precision;
     if (!_grouping) format.turnOffGrouping();
-    const small = SfButtonStyle.tonal(size: SfButtonSize.small);
     return ShowcaseTabbedPlayground(
       tabLabels: const ['数值', '格式', '动效'],
       backgroundTab: null,
@@ -83,23 +82,23 @@ class _RollingNumberPlaygroundState extends State<RollingNumberPlayground> {
             children: [
               SfButton(
                 label: '-1',
-                style: small,
+                style: SfButtonDefaults.compact,
                 onPressed: () => setState(() => _value--),
               ),
               SfButton(
                 label: '+1',
-                style: small,
+                style: SfButtonDefaults.compact,
                 onPressed: () => setState(() => _value++),
               ),
               SfButton(
                 label: '随机数',
-                style: small,
+                style: SfButtonDefaults.compact,
                 onPressed: () =>
                     setState(() => _value = _random.nextInt(200000) - 100000),
               ),
               SfButton(
                 label: _timer == null ? '连续变化' : '停止',
-                style: small,
+                style: SfButtonDefaults.compact,
                 onPressed: _toggleTimer,
               ),
             ],

@@ -377,6 +377,48 @@ void main() {
     expect(tester.widget<SfLabel>(label).variant, SfLabelVariant.tonal);
   });
 
+  testWidgets(
+    'the metric stepper changes the live count in both directions and resets',
+    (tester) async {
+      await pump(tester);
+      await open(tester, 'metric');
+      final liveNumber = find.descendant(
+        of: find.byType(ShowcaseTabbedPlayground),
+        matching: find.byType(SfRollingNumber),
+      );
+      num count() => tester.widget<SfRollingNumber>(liveNumber).value;
+      expect(count(), 128);
+      await tapVisible(tester, find.byIcon(Icons.remove_rounded));
+      expect(count(), 127);
+      await tapVisible(tester, find.byIcon(Icons.add_rounded));
+      await tapVisible(tester, find.byIcon(Icons.add_rounded));
+      expect(count(), 129);
+      await tapVisible(tester, find.byTooltip('恢复默认'));
+      expect(count(), 128);
+      expect(tester.widget<SfStepper>(find.byType(SfStepper)).value, 128);
+    },
+  );
+
+  testWidgets(
+    'the stepper playground changes the step and resets the preview',
+    (tester) async {
+      await pump(tester);
+      await open(tester, 'stepper');
+      final preview = find.byWidgetPredicate(
+        (w) => w is SfStepper && w.semanticLabel == '数值',
+      );
+      final step = find.widgetWithText(SfListItem, '步长');
+      final add = find.byIcon(Icons.add_rounded);
+      await tapVisible(tester, find.descendant(of: step, matching: add));
+      expect(tester.widget<SfStepper>(preview).step, 2);
+      await tapVisible(tester, find.descendant(of: preview, matching: add));
+      expect(tester.widget<SfStepper>(preview).value, 7);
+      await tapVisible(tester, find.byTooltip('恢复默认'));
+      expect(tester.widget<SfStepper>(preview).value, 5);
+      expect(tester.widget<SfStepper>(preview).step, 1);
+    },
+  );
+
   testWidgets('plays and resets the rolling number preview without a footer', (
     tester,
   ) async {
@@ -814,6 +856,7 @@ void main() {
         'checkbox',
         'radio',
         'slider',
+        'stepper',
         'chip',
         'choiceChips',
         'formSection',
