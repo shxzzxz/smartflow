@@ -20,7 +20,8 @@ class BillSummaryList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return AppSurface(
+      return SfCard(
+        padding: EdgeInsets.zero,
         child: SfStateView.empty(
           layout: SfStateViewLayout.inline,
           title: emptyMessage,

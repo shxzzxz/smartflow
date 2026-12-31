@@ -291,7 +291,7 @@ void main() {
       await tester.pumpAndSettle();
       final dailyCard = find.ancestor(
         of: find.text(Book.dailyName),
-        matching: find.byType(AppSurface),
+        matching: find.byType(SfCard),
       );
       expect(dailyCard, findsOneWidget);
       expect(find.text('当前账本'), findsOneWidget);
@@ -310,7 +310,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('旅行'), findsOneWidget);
       expect(
-        find.ancestor(of: find.text('旅行'), matching: find.byType(AppSurface)),
+        find.ancestor(of: find.text('旅行'), matching: find.byType(SfCard)),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

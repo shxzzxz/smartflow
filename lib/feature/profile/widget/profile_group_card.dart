@@ -28,7 +28,10 @@ class ProfileGroupCard extends StatelessWidget {
       spacing: AppSpacing.space8,
       children: [
         SfSectionHeader(title: group.title),
-        AppSurface(child: _ProfileGrid(entries: group.entries)),
+        SfCard(
+          padding: EdgeInsets.zero,
+          child: _ProfileGrid(entries: group.entries),
+        ),
       ],
     );
   }

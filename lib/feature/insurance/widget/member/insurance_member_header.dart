@@ -16,47 +16,44 @@ class InsuranceMemberHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final person = overview.insuredPerson;
     final styles = context.appTextStyles;
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.space16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            MemberAvatarView(preset: person.avatarPreset, size: 64),
-            const SizedBox(width: AppSpacing.space14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MemberAvatarView(preset: person.avatarPreset, size: 64),
+          const SizedBox(width: AppSpacing.space14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  person.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: styles.subsectionTitleStrong,
+                ),
+                const SizedBox(height: AppSpacing.space4),
+                Text(
+                  '${person.relationship.label} · '
+                  '${insuranceCalendarDateLabel(person.birthDate)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: styles.listSupporting,
+                ),
+                if (person.note case final note?) ...[
+                  const SizedBox(height: AppSpacing.space6),
                   Text(
-                    person.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: styles.subsectionTitleStrong,
-                  ),
-                  const SizedBox(height: AppSpacing.space4),
-                  Text(
-                    '${person.relationship.label} · '
-                    '${insuranceCalendarDateLabel(person.birthDate)}',
-                    maxLines: 1,
+                    note,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: styles.listSupporting,
                   ),
-                  if (person.note case final note?) ...[
-                    const SizedBox(height: AppSpacing.space6),
-                    Text(
-                      note,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: styles.listSupporting,
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -120,11 +120,11 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
                       ),
                       children: [
                         if (!widget.archived) ...[
-                          AppSummaryCard(
+                          SfSummaryCard(
                             title: '理财参考总值',
-                            variant: AppSummaryCardVariant.accent,
+                            variant: SfSummaryCardVariant.accent,
                             mainItems: [
-                              AppSummaryItem(
+                              SfSummaryItem(
                                 label:
                                     portfolio.baseTotal?.currency.code ??
                                     '参考总值',
@@ -133,7 +133,7 @@ class _InvestmentPageState extends ConsumerState<InvestmentPage> {
                             ],
                             supportingItems: [
                               for (final entry in portfolio.totals.entries)
-                                AppSummaryItem(
+                                SfSummaryItem(
                                   label: entry.key.code,
                                   value: entry.value?.format() ?? '待估',
                                 ),

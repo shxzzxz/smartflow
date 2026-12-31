@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:smartflow/design_system/token/chart.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/surface/section_card/app_section_card.dart';
+import 'package:smartflow/design_system/widget/surface/card/sf_card.dart';
 import 'package:smartflow/design_system/widget/chart/chart_expand_button/app_chart_expand_button.dart';
 import 'package:smartflow/design_system/widget/layout/scaffold/sf_scaffold.dart';
 
@@ -62,16 +62,16 @@ class AppChartCard extends StatelessWidget {
             ],
           )
         : chart;
-    return AppSectionCard(
+    return SfCard(
       title: title,
-      subtitle: subtitle,
+      description: subtitle,
       headerPadding: const EdgeInsets.fromLTRB(
         AppChartGeometry.chartCardHorizontalPadding,
         AppChartGeometry.chartCardHeaderTopPadding,
         AppChartGeometry.chartCardHorizontalPadding,
         AppChartGeometry.chartCardHeaderBottomPadding,
       ),
-      contentPadding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsets.fromLTRB(
         AppChartGeometry.chartCardHorizontalPadding,
         AppChartGeometry.chartCardHeaderToPlotGap,
         AppChartGeometry.chartCardHorizontalPadding,

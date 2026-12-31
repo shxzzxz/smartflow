@@ -88,7 +88,8 @@ class LogViewerPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.space12),
                     Expanded(
-                      child: AppSurface(
+                      child: SfCard(
+                        padding: EdgeInsets.zero,
                         child: _LogEntryList(entries: entries, state: state),
                       ),
                     ),

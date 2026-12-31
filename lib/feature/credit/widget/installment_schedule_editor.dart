@@ -46,37 +46,35 @@ class InstallmentScheduleEditor extends StatelessWidget {
           ),
           child: Text('还款计划', style: styles.dateSectionTitle),
         ),
-        AppSurface(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.space6,
-              vertical: AppSpacing.space4,
-            ),
-            child: Column(
-              children: [
-                _ScheduleHeader(),
-                Divider(
-                  height: 1,
-                  color: colors.outlineVariant.withValues(alpha: 0.55),
-                ),
-                for (var i = 0; i < draft.length; i++) ...[
-                  _ScheduleRow(
-                    key: ValueKey(
-                      draft[i].scheduleId ?? 'draft-${draft[i].periodNo}',
-                    ),
-                    row: draft[i],
-                    edited: manualPatched.contains(draft[i].periodNo),
-                    onApplyAmount: onApplyAmount,
-                    onEditDate: onEditDate,
+        SfCard(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.space6,
+            vertical: AppSpacing.space4,
+          ),
+          child: Column(
+            children: [
+              _ScheduleHeader(),
+              Divider(
+                height: 1,
+                color: colors.outlineVariant.withValues(alpha: 0.55),
+              ),
+              for (var i = 0; i < draft.length; i++) ...[
+                _ScheduleRow(
+                  key: ValueKey(
+                    draft[i].scheduleId ?? 'draft-${draft[i].periodNo}',
                   ),
-                  if (i < draft.length - 1)
-                    Divider(
-                      height: 1,
-                      color: colors.outlineVariant.withValues(alpha: 0.35),
-                    ),
-                ],
+                  row: draft[i],
+                  edited: manualPatched.contains(draft[i].periodNo),
+                  onApplyAmount: onApplyAmount,
+                  onEditDate: onEditDate,
+                ),
+                if (i < draft.length - 1)
+                  Divider(
+                    height: 1,
+                    color: colors.outlineVariant.withValues(alpha: 0.35),
+                  ),
               ],
-            ),
+            ],
           ),
         ),
       ],

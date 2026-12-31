@@ -171,7 +171,8 @@ class _IconList extends StatelessWidget {
         AppSpacing.space48,
       ),
       children: [
-        AppSurface(
+        SfCard(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               for (var index = 0; index < entries.length; index++) ...[

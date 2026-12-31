@@ -12,8 +12,14 @@ class SummaryCardPlayground extends StatefulWidget {
 }
 
 class _SummaryCardPlaygroundState extends State<SummaryCardPlayground> {
-  var _variant = AppSummaryCardVariant.surface;
-  var _count = 3;
+  var _variant = SfSummaryCardVariant.surface;
+  static const _metrics = [
+    SfSummaryItem(label: '收入', value: '18,600.00'),
+    SfSummaryItem(label: '支出', value: '10,340.00'),
+    SfSummaryItem(label: '结余', value: '8,260.00'),
+    SfSummaryItem(label: '预算', value: '12,000.00'),
+  ];
+  var _count = 2;
   var _longTitle = false;
   var _supporting = true;
   var _trailing = true;
@@ -21,42 +27,36 @@ class _SummaryCardPlaygroundState extends State<SummaryCardPlayground> {
   @override
   Widget build(BuildContext context) => ShowcasePlayground(
     previewOnPage: true,
-    preview: AppSummaryCard(
+    preview: SfSummaryCard(
       key: const ValueKey('playground-summary'),
-      title: _longTitle ? '较长的概览标题与右侧标注根据实际宽度排列' : '示例概览',
+      title: _longTitle ? '家庭日常支出与年度旅行计划联合账本' : '家庭账本',
       variant: _variant,
       trailing: _trailing
           ? const SfLabel(label: '汇总', size: SfLabelSize.small)
           : null,
-      mainItems: [
-        for (var index = 0; index < _count; index++)
-          AppSummaryItem(
-            label: '指标 ${index + 1}',
-            value: '${128 * (index + 1)}',
-          ),
-      ],
+      mainItems: _metrics.take(_count).toList(),
       supportingItems: _supporting
           ? const [
-              AppSummaryItem(
-                label: '说明',
-                value: '辅助信息随窄屏和大字号调整列数',
+              SfSummaryItem(
+                label: '统计期间',
+                value: '2026 年 1 月至 12 月',
                 span: 2,
                 maxLines: 2,
               ),
-              AppSummaryItem(label: '范围', value: '本月'),
-              AppSummaryItem(label: '来源', value: '示例'),
+              SfSummaryItem(label: '币种', value: '人民币'),
+              SfSummaryItem(label: '成员', value: '3 人'),
             ]
           : const [],
     ),
     controls: [
-      ShowcaseChoice<AppSummaryCardVariant>(
+      ShowcaseChoice<SfSummaryCardVariant>(
         label: '变体',
         property: 'variant',
         controlKey: const ValueKey('summary-variant'),
         value: _variant,
         options: const {
-          AppSummaryCardVariant.surface: '普通表面',
-          AppSummaryCardVariant.accent: '强调表面',
+          SfSummaryCardVariant.surface: '普通表面',
+          SfSummaryCardVariant.accent: '强调表面',
         },
         onChanged: (value) => setState(() => _variant = value),
       ),

@@ -254,7 +254,8 @@ class _CalendarContent extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space16),
       bottomPadding: AppSpacing.space24 + contentInset,
       leading: [
-        AppSurface(
+        SfCard(
+          padding: EdgeInsets.zero,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -317,36 +318,29 @@ class _DueBillItemsPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
-      child: InkWell(
-        onTap: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.space12,
-            vertical: AppSpacing.space10,
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      onTap: onPressed,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space12,
+        vertical: AppSpacing.space10,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            RemixIcons.bill_line,
+            size: AppSpacing.space20,
+            color: colors.primary,
           ),
-          child: Row(
-            children: [
-              Icon(
-                RemixIcons.bill_line,
-                size: AppSpacing.space20,
-                color: colors.primary,
-              ),
-              const SizedBox(width: AppSpacing.space8),
-              Expanded(
-                child: Text(
-                  '当日有 $count 条账单明细待还',
-                  style: context.appTextStyles.listTitle,
-                ),
-              ),
-              Icon(
-                RemixIcons.arrow_right_s_line,
-                color: colors.onSurfaceVariant,
-              ),
-            ],
+          const SizedBox(width: AppSpacing.space8),
+          Expanded(
+            child: Text(
+              '当日有 $count 条账单明细待还',
+              style: context.appTextStyles.listTitle,
+            ),
           ),
-        ),
+          Icon(RemixIcons.arrow_right_s_line, color: colors.onSurfaceVariant),
+        ],
       ),
     );
   }

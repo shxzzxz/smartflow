@@ -217,7 +217,8 @@ class _TagsPageState extends ConsumerState<TagsPage> {
         AppSpacing.space48,
       ),
       children: [
-        AppSurface(
+        SfCard(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               for (var i = 0; i < tags.length; i++) ...[
@@ -286,7 +287,8 @@ class _TagsPageState extends ConsumerState<TagsPage> {
         AppSpacing.space48,
       ),
       children: [
-        AppSurface(
+        SfCard(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               for (var i = 0; i < tags.length; i++) ...[

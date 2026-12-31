@@ -205,7 +205,7 @@ void main() {
     expect(find.text('动态记录'), findsOneWidget);
     expect(find.text('金额文本'), findsNothing);
 
-    await tester.enterText(find.byType(SearchBar), 'AppSurface');
+    await tester.enterText(find.byType(SearchBar), 'SfSurface');
     await tester.pump();
     expect(find.text('未找到匹配组件'), findsOneWidget);
 
@@ -225,7 +225,8 @@ void main() {
 
     const examples = <String, (String, Type?, Type?)>{
       '  CoLoRSeMaNtIcS  ': ('色彩语义', null, null),
-      'AppSummaryCard': ('概览卡片', null, null),
+      'SfSummaryCard': ('概览卡片', SfSummaryCard, null),
+      'SfCard': ('卡片', SfCard, null),
       'FinanceActivityRow': ('动态记录', null, null),
       'InsuranceCoverageOverviewCard': ('保障责任卡片', null, null),
       'SfTextField': ('文本输入', SfTextField, null),
@@ -254,7 +255,7 @@ void main() {
       'ComparedMoneyText': ('金额文本', ComparedMoneyText, null),
       'CashflowSummaryCard': ('现金流汇总卡', CashflowSummaryCard, null),
       'SfSegmentedButton': ('分段按钮', SfSegmentedButton<int>, null),
-      'AppSurface': ('通用表面', AppSurface, null),
+      'SfSurface': ('表面', SfSurface, null),
       'SfLabel': ('标签', SfLabel, SfProgressIndicator),
       'SfMetric': ('指标', SfMetric, null),
       'SfProgressIndicator': ('进度指示器', SfProgressIndicator, SfLabel),

@@ -64,36 +64,34 @@ class InsuranceOverviewPage extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.space20),
                     const SfSectionHeader(title: '家庭保障概况'),
                     const SizedBox(height: AppSpacing.space8),
-                    AppSurface(
-                      variant: AppSurfaceVariant.filled,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space8,
-                          vertical: AppSpacing.space8,
-                        ),
-                        child: InsuranceMetricStrip(
-                          metrics: [
-                            InsuranceMetric(
-                              icon: RemixIcons.shield_check_fill,
-                              label: '保单数量',
-                              value: '${state.overview.activePolicyCount}',
+                    SfCard(
+                      variant: SfCardVariant.filled,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.space8,
+                        vertical: AppSpacing.space8,
+                      ),
+                      child: InsuranceMetricStrip(
+                        metrics: [
+                          InsuranceMetric(
+                            icon: RemixIcons.shield_check_fill,
+                            label: '保单数量',
+                            value: '${state.overview.activePolicyCount}',
+                          ),
+                          InsuranceMetric(
+                            icon: RemixIcons.team_fill,
+                            label: '保障成员',
+                            value: '${state.overview.coveredMemberCount}',
+                            unit: '人',
+                          ),
+                          InsuranceMetric(
+                            icon: RemixIcons.calendar_fill,
+                            label: '年度保费',
+                            value: insuranceDisplayMoneyLabel(
+                              state.annualPremium,
                             ),
-                            InsuranceMetric(
-                              icon: RemixIcons.team_fill,
-                              label: '保障成员',
-                              value: '${state.overview.coveredMemberCount}',
-                              unit: '人',
-                            ),
-                            InsuranceMetric(
-                              icon: RemixIcons.calendar_fill,
-                              label: '年度保费',
-                              value: insuranceDisplayMoneyLabel(
-                                state.annualPremium,
-                              ),
-                            ),
-                          ],
-                          showDividers: false,
-                        ),
+                          ),
+                        ],
+                        showDividers: false,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.space20),
@@ -107,8 +105,9 @@ class InsuranceOverviewPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.space8),
                     if (state.overview.members.isEmpty)
-                      AppSurface(
-                        variant: AppSurfaceVariant.outlined,
+                      SfCard(
+                        variant: SfCardVariant.outlined,
+                        padding: EdgeInsets.zero,
                         child: SfStateView.empty(
                           title: '还没有家庭成员',
                           message: '先添加成员，再为家人记录商业保险和社保信息。',

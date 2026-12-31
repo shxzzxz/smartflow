@@ -11,8 +11,9 @@ class ActivityRowsPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           FinanceActivityRow(

@@ -359,49 +359,47 @@ class _AllocationSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
-      borderRadius: AppRadius.radiusMd,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.space8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(title, style: context.appTextStyles.formLabel),
-                ),
-                Text(
-                  '$itemCount项',
-                  style: context.appTextStyles.listSupporting.copyWith(
-                    color: colors.primary,
-                  ),
-                ),
-                if (statusInHeader) ...[
-                  const SizedBox(width: AppSpacing.space8),
-                  _AllocationStatus(
-                    allocated: allocated,
-                    expectedTotal: expectedTotal,
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: AppSpacing.space6),
-            child,
-            if (footer case final footer?) ...[
-              const SizedBox(height: AppSpacing.space6),
-              footer,
-            ],
-            if (!statusInHeader) ...[
-              const SizedBox(height: AppSpacing.space2),
-              _AllocationStatus(
-                allocated: allocated,
-                expectedTotal: expectedTotal,
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      style: const SfCardStyle(radius: AppRadius.radiusMd),
+      padding: const EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(title, style: context.appTextStyles.formLabel),
               ),
+              Text(
+                '$itemCount项',
+                style: context.appTextStyles.listSupporting.copyWith(
+                  color: colors.primary,
+                ),
+              ),
+              if (statusInHeader) ...[
+                const SizedBox(width: AppSpacing.space8),
+                _AllocationStatus(
+                  allocated: allocated,
+                  expectedTotal: expectedTotal,
+                ),
+              ],
             ],
+          ),
+          const SizedBox(height: AppSpacing.space6),
+          child,
+          if (footer case final footer?) ...[
+            const SizedBox(height: AppSpacing.space6),
+            footer,
           ],
-        ),
+          if (!statusInHeader) ...[
+            const SizedBox(height: AppSpacing.space2),
+            _AllocationStatus(
+              allocated: allocated,
+              expectedTotal: expectedTotal,
+            ),
+          ],
+        ],
       ),
     );
   }

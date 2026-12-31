@@ -46,6 +46,7 @@ class SfPressSurface extends StatefulWidget {
     required this.child,
     this.statesController,
     this.pressDepth,
+    this.tilt = false,
   });
   final bool scaleEnabled;
   final bool followPointer;
@@ -53,6 +54,7 @@ class SfPressSurface extends StatefulWidget {
   final Widget child;
   final WidgetStatesController? statesController;
   final double? pressDepth;
+  final bool tilt;
 
   @override
   State<SfPressSurface> createState() => _PressSurfaceState();
@@ -66,6 +68,7 @@ class _PressSurfaceState extends State<SfPressSurface>
   _DragMotion? _drag;
   int? _pointer;
   Offset _origin = Offset.zero;
+  Offset _tilt = Offset.zero;
   Size _size = Size.zero;
   bool _reduce = false;
   bool _statePressed = false;
@@ -128,6 +131,7 @@ class _PressSurfaceState extends State<SfPressSurface>
     _size = context.size!;
     _pointer = event.pointer;
     _origin = event.localPosition;
+    if (widget.tilt) _updateTilt(_origin);
     if (_light.hasListenersForPaint) {
       _glow ??= AnimationController(
         vsync: this,
@@ -153,9 +157,19 @@ class _PressSurfaceState extends State<SfPressSurface>
       return;
     }
     if (_glow != null) _light.value = (event.position, _glow!.value);
+    if (widget.tilt) _updateTilt(event.localPosition);
     if (widget.followPointer) {
       _drag!.follow(delta);
     }
+  }
+
+  void _updateTilt(Offset position) {
+    if (_size.isEmpty) return;
+    final next = Offset(
+      position.dx / _size.width - .5,
+      position.dy / _size.height - .5,
+    );
+    if (next != _tilt) setState(() => _tilt = next);
   }
 
   void _end({bool cancelled = false}) {
@@ -224,6 +238,19 @@ class _PressSurfaceState extends State<SfPressSurface>
       child: _LightScope(light: _light, child: widget.child),
       builder: (context, child) {
         final scale = 1 - _amount.value.clamp(-.35, 1.1) * _depth();
+        if (widget.tilt) {
+          final angle = _amount.value * .12;
+          return Transform(
+            alignment: Alignment.center,
+            transformHitTests: false,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, .001)
+              ..rotateX(-_tilt.dy * angle)
+              ..rotateY(_tilt.dx * angle)
+              ..scaleByDouble(scale, scale, 1, 1),
+            child: child,
+          );
+        }
         final stretch = 1 + (_drag?.stretch.value ?? 0).clamp(-.09, .09);
         return Transform.translate(
           offset: _drag?.offset ?? Offset.zero,

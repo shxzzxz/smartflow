@@ -51,7 +51,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppSummaryCard), findsOneWidget);
+    expect(find.byType(SfSummaryCard), findsOneWidget);
     final settledStatus = tester.widget<Text>(find.text('已了结'));
     final successColor = SmartFlowTheme.light()
         .extension<AppThemeExtension>()!

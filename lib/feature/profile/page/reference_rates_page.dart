@@ -140,8 +140,9 @@ class _ReferenceRatesPageState extends ConsumerState<ReferenceRatesPage> {
                             },
                           ),
                           const SizedBox(height: AppSpacing.space12),
-                          AppSurface(
-                            variant: AppSurfaceVariant.outlined,
+                          SfCard(
+                            variant: SfCardVariant.outlined,
+                            padding: EdgeInsets.zero,
                             child:
                                 current.loading &&
                                     (current.history?.rates.isEmpty ?? true)
@@ -195,44 +196,41 @@ class _OverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = context.appTextStyles;
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('今日参考利率', style: styles.groupTitle),
-            const SizedBox(height: AppSpacing.space24),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final metrics = [
-                  for (final type in group.types)
-                    _CurrentRate(type: type, group: group, state: state),
-                ];
-                if (constraints.maxWidth <
-                    280 * MediaQuery.textScalerOf(context).scale(1)) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      metrics.first,
-                      const SizedBox(height: AppSpacing.space24),
-                      metrics.last,
-                    ],
-                  );
-                }
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('今日参考利率', style: styles.groupTitle),
+          const SizedBox(height: AppSpacing.space24),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final metrics = [
+                for (final type in group.types)
+                  _CurrentRate(type: type, group: group, state: state),
+              ];
+              if (constraints.maxWidth <
+                  280 * MediaQuery.textScalerOf(context).scale(1)) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(child: metrics.first),
-                    const SizedBox(width: AppSpacing.space16),
-                    Expanded(child: metrics.last),
+                    metrics.first,
+                    const SizedBox(height: AppSpacing.space24),
+                    metrics.last,
                   ],
                 );
-              },
-            ),
-          ],
-        ),
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: metrics.first),
+                  const SizedBox(width: AppSpacing.space16),
+                  Expanded(child: metrics.last),
+                ],
+              );
+            },
+          ),
+        ],
       ),
     );
   }

@@ -252,65 +252,61 @@ class _RuleRow extends StatelessWidget {
       scope,
       if (!rule.enabled) '已禁用',
     ].join(' · ');
-    return AppSurface(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space16,
-          vertical: AppSpacing.space12,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    rule.keywords.join('、'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: rule.enabled && target != null
-                        ? context.appTextStyles.listTitle
-                        : context.appTextStyles.listTitle.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                  ),
-                  Text(
-                    supporting,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.appTextStyles.listSupporting,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.space8),
-            SfPopupMenu.icon(
-              tooltip: '更多${rule.displayName}',
-              icon: const Icon(RemixIcons.more_2_line),
-              items: [
-                SfMenuItem.action(
-                  label: '置顶',
-                  onPressed: enabled ? onMoveToTop : null,
+    return SfCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space16,
+        vertical: AppSpacing.space12,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  rule.keywords.join('、'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: rule.enabled && target != null
+                      ? context.appTextStyles.listTitle
+                      : context.appTextStyles.listTitle.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                 ),
-                SfMenuItem.action(
-                  label: rule.enabled ? '禁用' : '启用',
-                  onPressed: enabled ? onToggle : null,
-                ),
-                SfMenuItem.action(
-                  label: '编辑',
-                  onPressed: enabled ? onEdit : null,
-                ),
-                SfMenuItem.action(
-                  label: '删除',
-                  tone: SfActionTone.danger,
-                  onPressed: enabled ? onDelete : null,
+                Text(
+                  supporting,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.appTextStyles.listSupporting,
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.space8),
+          SfPopupMenu.icon(
+            tooltip: '更多${rule.displayName}',
+            icon: const Icon(RemixIcons.more_2_line),
+            items: [
+              SfMenuItem.action(
+                label: '置顶',
+                onPressed: enabled ? onMoveToTop : null,
+              ),
+              SfMenuItem.action(
+                label: rule.enabled ? '禁用' : '启用',
+                onPressed: enabled ? onToggle : null,
+              ),
+              SfMenuItem.action(
+                label: '编辑',
+                onPressed: enabled ? onEdit : null,
+              ),
+              SfMenuItem.action(
+                label: '删除',
+                tone: SfActionTone.danger,
+                onPressed: enabled ? onDelete : null,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

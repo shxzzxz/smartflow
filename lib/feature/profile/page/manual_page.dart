@@ -123,8 +123,9 @@ class _ManualEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      padding: EdgeInsets.zero,
       child: SfStateView.noResults(
         icon: const Icon(RemixIcons.search_eye_line, size: 32),
         title: '没有找到相关内容',

@@ -96,7 +96,7 @@ void main() {
     expect(find.byTooltip('设置'), findsOneWidget);
 
     final sections = find.byWidgetPredicate(
-      (widget) => widget is AppSurface || widget is SfListSection,
+      (widget) => widget is SfCard || widget is SfListSection,
     );
     expect(sections, findsNWidgets(6));
     const groups = [

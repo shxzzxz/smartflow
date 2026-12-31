@@ -20,27 +20,25 @@ class InsuranceMemberStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space12,
-          vertical: AppSpacing.space16,
-        ),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var index = 0; index < members.length; index++) ...[
-                if (index > 0) const SizedBox(width: AppSpacing.space12),
-                _MemberItem(
-                  member: members[index],
-                  onTap: () => onMemberTap(members[index]),
-                ),
-              ],
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space12,
+        vertical: AppSpacing.space16,
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var index = 0; index < members.length; index++) ...[
+              if (index > 0) const SizedBox(width: AppSpacing.space12),
+              _MemberItem(
+                member: members[index],
+                onTap: () => onMemberTap(members[index]),
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

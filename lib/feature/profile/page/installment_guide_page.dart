@@ -131,46 +131,43 @@ class _GuideSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = context.appTextStyles;
     final colors = Theme.of(context).colorScheme;
-    return AppSurface(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: styles.pageTitle),
-            const SizedBox(height: AppSpacing.space6),
-            Text(
-              description,
-              style: styles.listSupporting.copyWith(
-                color: colors.onSurfaceVariant,
+    return SfCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: styles.pageTitle),
+          const SizedBox(height: AppSpacing.space6),
+          Text(
+            description,
+            style: styles.listSupporting.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space12),
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.space12),
+            items[i],
+          ],
+          if (footnote != null) ...[
+            const SizedBox(height: AppSpacing.space12),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.space12,
+                vertical: AppSpacing.space10,
+              ),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                footnote!,
+                style: styles.listSupporting.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
             ),
-            const SizedBox(height: AppSpacing.space12),
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const SizedBox(height: AppSpacing.space12),
-              items[i],
-            ],
-            if (footnote != null) ...[
-              const SizedBox(height: AppSpacing.space12),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space12,
-                  vertical: AppSpacing.space10,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  footnote!,
-                  style: styles.listSupporting.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
   }

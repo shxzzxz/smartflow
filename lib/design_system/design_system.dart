@@ -52,9 +52,8 @@ export 'widget/selection/stepper/sf_stepper.dart';
 export 'widget/selection/chip/sf_chip.dart';
 export 'widget/selection/chip_group/sf_chip_group.dart';
 export 'widget/selection/switch/sf_switch.dart' hide SwitchRowInteraction;
-export 'widget/surface/frosted_surface/app_frosted_surface.dart';
-export 'widget/surface/section_card/app_section_card.dart';
-export 'widget/surface/summary_card/app_summary_card.dart';
-export 'widget/surface/surface/app_surface.dart';
+export 'widget/surface/surface/sf_surface.dart' hide SfHeaderGlassStyle;
+export 'widget/surface/card/sf_card.dart';
+export 'widget/surface/summary_card/sf_summary_card.dart';
 export 'widget/surface/surface_material/sf_surface_material.dart'
     show SfSurfaceFinish;

@@ -30,7 +30,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'surfaces',
     title: '表面与卡片',
     group: '基础控件',
-    description: '通用表面、玻璃表面、分组卡片与概览卡片',
+    description: '表面、卡片与概览卡片',
     icon: Icons.dashboard_outlined,
   ),
   ShowcaseCategory(

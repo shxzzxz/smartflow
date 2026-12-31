@@ -10,7 +10,8 @@ class EmptyTransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
+    return SfCard(
+      padding: EdgeInsets.zero,
       child: SfStateView.empty(
         layout: SfStateViewLayout.inline,
         icon: const Icon(RemixIcons.file_list_3_line),

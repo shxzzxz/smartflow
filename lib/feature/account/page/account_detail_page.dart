@@ -254,11 +254,9 @@ class _AccountDetailContent extends StatelessWidget {
         isLoadingMore: false,
         loadMoreErrorMessage: null as String?,
         emptyState:
-            AppSurface(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.space20),
-                    child: Text(message),
-                  ),
+            SfCard(
+                  padding: const EdgeInsets.all(AppSpacing.space20),
+                  child: Text(message),
                 )
                 as Widget?,
       ),
@@ -268,11 +266,9 @@ class _AccountDetailContent extends StatelessWidget {
         isLoadingMore: false,
         loadMoreErrorMessage: null as String?,
         emptyState:
-            const AppSurface(
-                  child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.space20),
-                    child: Center(child: SfProgressIndicator.circular()),
-                  ),
+            const SfCard(
+                  padding: EdgeInsets.all(AppSpacing.space20),
+                  child: Center(child: SfProgressIndicator.circular()),
                 )
                 as Widget?,
       ),
@@ -326,10 +322,10 @@ class _AccountInfoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppSummaryCard(
+    return SfSummaryCard(
       title: account.name,
       trailing: _AccountTypePill(label: account.kind.label),
-      variant: AppSummaryCardVariant.accent,
+      variant: SfSummaryCardVariant.accent,
       mainItems: _mainItems(account, creditOverview, colors),
       supportingItems: _supportingItems(account, creditOverview),
     );
@@ -375,14 +371,14 @@ String _balanceTitle(AccountView account) {
   };
 }
 
-List<AppSummaryItem> _mainItems(
+List<SfSummaryItem> _mainItems(
   AccountView account,
   AccountCreditOverviewState creditOverview,
   ColorScheme colors,
 ) {
   if (!account.isCreditLiability) {
     return [
-      AppSummaryItem(
+      SfSummaryItem(
         label: _balanceTitle(account),
         value: account.balance.format(),
         valueColor: account.balance.minorUnits < 0 ? colors.error : null,
@@ -392,49 +388,49 @@ List<AppSummaryItem> _mainItems(
 
   final loadedOverview = _loadedCreditOverview(creditOverview);
   return [
-    AppSummaryItem(
+    SfSummaryItem(
       label: '总欠款',
       value: account.balance.format(),
       valueColor: account.balance.minorUnits < 0 ? colors.error : null,
     ),
     if (loadedOverview != null)
-      AppSummaryItem(
+      SfSummaryItem(
         label: '账单欠款',
         value: loadedOverview.buckets.billDebt.format(),
       ),
     if (loadedOverview != null)
-      AppSummaryItem(
+      SfSummaryItem(
         label: '未归属欠款',
         value: loadedOverview.buckets.unattributedDebt.format(),
       ),
   ];
 }
 
-List<AppSummaryItem> _supportingItems(
+List<SfSummaryItem> _supportingItems(
   AccountView account,
   AccountCreditOverviewState creditOverview,
 ) {
   if (!account.isCreditLiability) return const [];
   final loadedOverview = _loadedCreditOverview(creditOverview);
-  final items = <AppSummaryItem>[];
+  final items = <SfSummaryItem>[];
   if (account.isCredit && account.billingDay != null) {
     items.add(
-      AppSummaryItem(label: '出账日', value: _monthlyDay(account.billingDay)),
+      SfSummaryItem(label: '出账日', value: _monthlyDay(account.billingDay)),
     );
   }
   if (account.isCredit && account.repaymentDay != null) {
     items.add(
-      AppSummaryItem(label: '还款日', value: _monthlyDay(account.repaymentDay)),
+      SfSummaryItem(label: '还款日', value: _monthlyDay(account.repaymentDay)),
     );
   }
   final creditLimit =
       loadedOverview?.creditAccount.creditLimit ?? account.creditLimit;
   if (creditLimit != null) {
-    items.add(AppSummaryItem(label: '信用额度', value: creditLimit.format()));
+    items.add(SfSummaryItem(label: '信用额度', value: creditLimit.format()));
   }
   final availableCredit = loadedOverview?.availableCredit;
   if (availableCredit != null) {
-    items.add(AppSummaryItem(label: '剩余额度', value: availableCredit.format()));
+    items.add(SfSummaryItem(label: '剩余额度', value: availableCredit.format()));
   }
   return items;
 }
@@ -490,37 +486,34 @@ class _ActionRow extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => AppSurface(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space6,
-      ),
-      child: children.length <= 3
-          ? Row(
-              children: [
-                for (var index = 0; index < children.length; index++) ...[
-                  Expanded(child: children[index]),
-                  if (index < children.length - 1)
-                    const SizedBox(width: AppSpacing.space6),
-                ],
-              ],
-            )
-          : LayoutBuilder(
-              builder: (context, constraints) {
-                final itemWidth =
-                    (constraints.maxWidth - AppSpacing.space6) / 2;
-                return Wrap(
-                  spacing: AppSpacing.space6,
-                  runSpacing: AppSpacing.space6,
-                  children: [
-                    for (final child in children)
-                      SizedBox(width: itemWidth, child: child),
-                  ],
-                );
-              },
-            ),
+  Widget build(BuildContext context) => SfCard(
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.space8,
+      vertical: AppSpacing.space6,
     ),
+    child: children.length <= 3
+        ? Row(
+            children: [
+              for (var index = 0; index < children.length; index++) ...[
+                Expanded(child: children[index]),
+                if (index < children.length - 1)
+                  const SizedBox(width: AppSpacing.space6),
+              ],
+            ],
+          )
+        : LayoutBuilder(
+            builder: (context, constraints) {
+              final itemWidth = (constraints.maxWidth - AppSpacing.space6) / 2;
+              return Wrap(
+                spacing: AppSpacing.space6,
+                runSpacing: AppSpacing.space6,
+                children: [
+                  for (final child in children)
+                    SizedBox(width: itemWidth, child: child),
+                ],
+              );
+            },
+          ),
   );
 }
 
@@ -619,17 +612,13 @@ class _BillSection extends StatelessWidget {
   Widget _buildBody(BuildContext context) {
     return switch (bills) {
       AccountBillsLoaded(:final bills) => AccountBillList(bills: bills),
-      AccountBillsError(:final message) => AppSurface(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space12),
-          child: Text(message),
-        ),
+      AccountBillsError(:final message) => SfCard(
+        padding: const EdgeInsets.all(AppSpacing.space12),
+        child: Text(message),
       ),
-      AccountBillsLoading() => const AppSurface(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.space20),
-          child: Center(child: SfProgressIndicator.circular()),
-        ),
+      AccountBillsLoading() => const SfCard(
+        padding: EdgeInsets.all(AppSpacing.space20),
+        child: Center(child: SfProgressIndicator.circular()),
       ),
       AccountBillsNotApplicable() => const SizedBox.shrink(),
     };
@@ -666,17 +655,13 @@ class _InstallmentSection extends StatelessWidget {
         emptyMessage: '暂无分期合同',
         onTap: (summary) => context.push('/installments/${summary.id}'),
       ),
-      AccountContractsError(:final message) => AppSurface(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space12),
-          child: Text(message),
-        ),
+      AccountContractsError(:final message) => SfCard(
+        padding: const EdgeInsets.all(AppSpacing.space12),
+        child: Text(message),
       ),
-      AccountContractsLoading() => const AppSurface(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.space20),
-          child: Center(child: SfProgressIndicator.circular()),
-        ),
+      AccountContractsLoading() => const SfCard(
+        padding: EdgeInsets.all(AppSpacing.space20),
+        child: Center(child: SfProgressIndicator.circular()),
       ),
       AccountContractsNotApplicable() => const SizedBox.shrink(),
     };

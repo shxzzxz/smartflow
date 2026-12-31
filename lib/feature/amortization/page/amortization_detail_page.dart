@@ -102,52 +102,50 @@ class _Body extends ConsumerWidget {
       children: [
         _SummaryCard(plan: plan),
         const SizedBox(height: AppSpacing.space8),
-        AppSurface(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.space8,
-              vertical: AppSpacing.space6,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: SfButton(
-                    label: '配置编辑',
-                    onPressed: () =>
-                        context.push('/amortizations/${plan.id}/configuration'),
-                    leading: const Icon(RemixIcons.settings_3_line),
-                    style: SfButtonDefaults.inline,
-                  ),
+        SfCard(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space6,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: SfButton(
+                  label: '配置编辑',
+                  onPressed: () =>
+                      context.push('/amortizations/${plan.id}/configuration'),
+                  leading: const Icon(RemixIcons.settings_3_line),
+                  style: SfButtonDefaults.inline,
                 ),
-                const SizedBox(width: AppSpacing.space6),
-                Expanded(
-                  child: SfButton(
-                    label: '摊销退款',
-                    onPressed: canCreateRefund
-                        ? () => context.push(
-                            '/transaction/${plan.initialTransactionId}/refund',
-                          )
-                        : null,
-                    leading: const Icon(RemixIcons.refund_2_line),
-                    style: SfButtonDefaults.inline,
-                  ),
+              ),
+              const SizedBox(width: AppSpacing.space6),
+              Expanded(
+                child: SfButton(
+                  label: '摊销退款',
+                  onPressed: canCreateRefund
+                      ? () => context.push(
+                          '/transaction/${plan.initialTransactionId}/refund',
+                        )
+                      : null,
+                  leading: const Icon(RemixIcons.refund_2_line),
+                  style: SfButtonDefaults.inline,
                 ),
-                const SizedBox(width: AppSpacing.space6),
-                Expanded(
-                  child: SfButton(
-                    label: '摊销终止',
-                    onPressed: canTerminate
-                        ? () => context.push(
-                            '/transaction/${plan.initialTransactionId}'
-                            '/amortization-terminate',
-                          )
-                        : null,
-                    leading: const Icon(RemixIcons.stop_circle_line),
-                    style: SfButtonDefaults.inline,
-                  ),
+              ),
+              const SizedBox(width: AppSpacing.space6),
+              Expanded(
+                child: SfButton(
+                  label: '摊销终止',
+                  onPressed: canTerminate
+                      ? () => context.push(
+                          '/transaction/${plan.initialTransactionId}'
+                          '/amortization-terminate',
+                        )
+                      : null,
+                  leading: const Icon(RemixIcons.stop_circle_line),
+                  style: SfButtonDefaults.inline,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.space16),
@@ -158,14 +156,13 @@ class _Body extends ConsumerWidget {
         Text('摊销动态', style: context.appTextStyles.dateSectionTitle),
         const SizedBox(height: AppSpacing.space6),
         if (state.activities.isEmpty)
-          const AppSurface(
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.space20),
-              child: Text('暂无摊销动态'),
-            ),
+          const SfCard(
+            padding: EdgeInsets.all(AppSpacing.space20),
+            child: Text('暂无摊销动态'),
           )
         else
-          AppSurface(
+          SfCard(
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
                 for (final activity in state.activities)
@@ -189,7 +186,7 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSummaryCard(
+    return SfSummaryCard(
       title: '摊销计划',
       trailing: SfLabel.fromData(
         data: SfLabelData(
@@ -198,23 +195,23 @@ class _SummaryCard extends StatelessWidget {
         ),
       ),
       mainItems: [
-        AppSummaryItem(label: '待摊金额', value: _money(plan.remainingAmount)),
-        AppSummaryItem(label: '已摊销', value: _money(plan.recognizedAmount)),
-        AppSummaryItem(label: '累计退款', value: _money(plan.refundedAmount)),
+        SfSummaryItem(label: '待摊金额', value: _money(plan.remainingAmount)),
+        SfSummaryItem(label: '已摊销', value: _money(plan.recognizedAmount)),
+        SfSummaryItem(label: '累计退款', value: _money(plan.refundedAmount)),
       ],
       supportingItems: [
-        AppSummaryItem(label: '原摊销额', value: _money(plan.originalAmount)),
-        AppSummaryItem(label: '净摊销额', value: _money(plan.netAmount)),
-        AppSummaryItem(
+        SfSummaryItem(label: '原摊销额', value: _money(plan.originalAmount)),
+        SfSummaryItem(label: '净摊销额', value: _money(plan.netAmount)),
+        SfSummaryItem(
           label: '首期日期',
           value: formatDateLabel(plan.firstRecognitionAt),
         ),
-        AppSummaryItem(label: '摊销期数', value: '${plan.recognitionCount} 期'),
-        AppSummaryItem(
+        SfSummaryItem(label: '摊销期数', value: '${plan.recognitionCount} 期'),
+        SfSummaryItem(
           label: '期次间隔',
           value: _cadenceUnitLabel(plan.cadenceUnit),
         ),
-        AppSummaryItem(label: '间隔数', value: '${plan.cadenceInterval}'),
+        SfSummaryItem(label: '间隔数', value: '${plan.cadenceInterval}'),
       ],
     );
   }

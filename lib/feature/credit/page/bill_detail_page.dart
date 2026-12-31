@@ -196,7 +196,8 @@ class _BillDetailContent extends StatelessWidget {
         const SizedBox(height: AppSpacing.space8),
         Text('明细', style: context.appTextStyles.dateSectionTitle),
         const SizedBox(height: AppSpacing.space4),
-        AppSurface(
+        SfCard(
+          padding: EdgeInsets.zero,
           child: detail.items.isEmpty
               ? const Padding(
                   padding: EdgeInsets.all(AppSpacing.space20),
@@ -223,7 +224,8 @@ class _BillDetailContent extends StatelessWidget {
         const SizedBox(height: AppSpacing.space12),
         Text('还款记录', style: context.appTextStyles.dateSectionTitle),
         const SizedBox(height: AppSpacing.space4),
-        AppSurface(
+        SfCard(
+          padding: EdgeInsets.zero,
           child: detail.repayments.isEmpty
               ? const Padding(
                   padding: EdgeInsets.all(AppSpacing.space20),
@@ -266,18 +268,18 @@ class _SummarySurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppSummaryCard(
+    return SfSummaryCard(
       title: _periodLabel(summary.period),
       trailing: SfLabel.fromData(
         data: billStatusBadgePresentation(summary.status),
       ),
       mainItems: [
-        AppSummaryItem(
+        SfSummaryItem(
           label: '账单总额',
           value: summary.totalAmount.format(),
           valueColor: colors.onSurface,
         ),
-        AppSummaryItem(
+        SfSummaryItem(
           label: '待还金额',
           value: summary.pendingAmount.format(),
           valueColor: summary.pendingAmount.minorUnits > 0
@@ -287,18 +289,18 @@ class _SummarySurface extends StatelessWidget {
       ],
       supportingItems: [
         if (summary.overdueItemCount > 0)
-          AppSummaryItem(
+          SfSummaryItem(
             label: '',
             value: '${summary.overdueItemCount} 条逾期',
             valueColor: colors.error,
           ),
         if (summary.windowStartDate != null)
-          AppSummaryItem(
+          SfSummaryItem(
             label: '起始日',
             value: formatDateLabel(summary.windowStartDate!),
           ),
         if (summary.windowBillingDate != null)
-          AppSummaryItem(
+          SfSummaryItem(
             label: '结束日',
             value: formatDateLabel(
               summary.windowBillingDate!.subtract(const Duration(days: 1)),
@@ -322,42 +324,40 @@ class _BillActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space6,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: SfButton(
-                label: '还款',
-                onPressed: onRepay,
-                leading: const Icon(RemixIcons.bank_card_line),
-                style: SfButtonDefaults.inline,
-              ),
+    return SfCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space6,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: SfButton(
+              label: '还款',
+              onPressed: onRepay,
+              leading: const Icon(RemixIcons.bank_card_line),
+              style: SfButtonDefaults.inline,
             ),
-            const SizedBox(width: AppSpacing.space6),
-            Expanded(
-              child: SfButton(
-                label: '账单分期',
-                onPressed: onInstallment,
-                leading: const Icon(RemixIcons.calendar_schedule_line),
-                style: SfButtonDefaults.inline,
-              ),
+          ),
+          const SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: SfButton(
+              label: '账单分期',
+              onPressed: onInstallment,
+              leading: const Icon(RemixIcons.calendar_schedule_line),
+              style: SfButtonDefaults.inline,
             ),
-            const SizedBox(width: AppSpacing.space6),
-            Expanded(
-              child: SfButton(
-                label: '刷新',
-                onPressed: onSync,
-                leading: const Icon(RemixIcons.refresh_line),
-                style: SfButtonDefaults.inline,
-              ),
+          ),
+          const SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: SfButton(
+              label: '刷新',
+              onPressed: onSync,
+              leading: const Icon(RemixIcons.refresh_line),
+              style: SfButtonDefaults.inline,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

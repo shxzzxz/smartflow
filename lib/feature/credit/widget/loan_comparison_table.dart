@@ -26,7 +26,8 @@ class LoanComparisonTable extends StatelessWidget {
       ),
       child: Text(text, style: header ? styles.formLabel : styles.formValue),
     );
-    return AppSurface(
+    return SfCard(
+      padding: EdgeInsets.zero,
       child: Table(
         columnWidths: const {
           0: FlexColumnWidth(1.15),

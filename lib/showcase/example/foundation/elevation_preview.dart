@@ -10,7 +10,7 @@ class ElevationPreview extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: AppSpacing.space16,
     children: [
-      const AppSurface(child: Text('普通表面阴影')),
+      const SfCard(padding: EdgeInsets.zero, child: Text('普通表面阴影')),
       Text(
         '模糊 ${AppElevation.surfaceShadowBlur}，'
         '偏移 ${AppElevation.surfaceShadowOffset}，'

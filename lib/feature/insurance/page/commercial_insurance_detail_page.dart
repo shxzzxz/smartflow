@@ -256,7 +256,7 @@ class _OverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final insurance = detail.insurance;
-    return AppSummaryCard(
+    return SfSummaryCard(
       key: const ValueKey('commercial-overview-card'),
       title: [
         insurance.name,
@@ -266,16 +266,16 @@ class _OverviewCard extends StatelessWidget {
         data: insuranceStatusBadgePresentation(detail.status),
       ),
       mainItems: [
-        AppSummaryItem(
+        SfSummaryItem(
           label: '被保人',
           value: detail.insuredPeople.map((person) => person.name).join('、'),
           maxLines: 2,
         ),
-        AppSummaryItem(
+        SfSummaryItem(
           label: '保障期限至',
           value: insuranceCoverageEndDateLabel(insurance.coverageTerm),
         ),
-        AppSummaryItem(
+        SfSummaryItem(
           label: '保额',
           value: insuranceCoverageAmountDisplayLabel(
             insurance.coverageAmount?.amount,
@@ -283,21 +283,17 @@ class _OverviewCard extends StatelessWidget {
         ),
       ],
       supportingItems: [
-        AppSummaryItem(
+        SfSummaryItem(
           label: '险种',
           value: insuranceCategoryDisplayLabel(insurance.category),
         ),
-        AppSummaryItem(
-          label: '保险公司',
-          value: insurance.insurerName,
-          maxLines: 2,
-        ),
-        AppSummaryItem(
+        SfSummaryItem(label: '保险公司', value: insurance.insurerName, maxLines: 2),
+        SfSummaryItem(
           label: '投保人',
           value: insurance.policyholderName ?? '',
           maxLines: 2,
         ),
-        AppSummaryItem(
+        SfSummaryItem(
           label: '受益人',
           value: insurance.beneficiaryDescription ?? '',
           maxLines: 3,
@@ -318,34 +314,32 @@ class _ActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
+    return SfCard(
       key: const ValueKey('commercial-action-bar'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space6,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: SfButton(
-                label: '缴费配置',
-                onPressed: onConfigurePremium,
-                leading: const Icon(RemixIcons.settings_3_line),
-                style: SfButtonDefaults.inline,
-              ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space6,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: SfButton(
+              label: '缴费配置',
+              onPressed: onConfigurePremium,
+              leading: const Icon(RemixIcons.settings_3_line),
+              style: SfButtonDefaults.inline,
             ),
-            const SizedBox(width: AppSpacing.space6),
-            Expanded(
-              child: SfButton(
-                label: '附件上传',
-                onPressed: onUploadAttachment,
-                leading: const Icon(RemixIcons.upload_2_line),
-                style: SfButtonDefaults.inline,
-              ),
+          ),
+          const SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: SfButton(
+              label: '附件上传',
+              onPressed: onUploadAttachment,
+              leading: const Icon(RemixIcons.upload_2_line),
+              style: SfButtonDefaults.inline,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -364,9 +358,10 @@ class _AttachmentSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
+    return SfCard(
       key: const ValueKey('commercial-attachments'),
-      variant: AppSurfaceVariant.outlined,
+      variant: SfCardVariant.outlined,
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

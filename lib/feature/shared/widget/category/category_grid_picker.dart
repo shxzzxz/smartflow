@@ -38,28 +38,26 @@ class CategoryGridPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (nodes.isEmpty) {
-      return AppSurface(
-        variant: AppSurfaceVariant.outlined,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space20),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  emptyLabel,
-                  style: context.appTextStyles.inputText.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+      return SfCard(
+        variant: SfCardVariant.outlined,
+        padding: const EdgeInsets.all(AppSpacing.space20),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                emptyLabel,
+                style: context.appTextStyles.inputText.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              SfButton(
-                onPressed: onAddRoot,
-                label: '新增',
-                leading: const Icon(Icons.add),
-                style: const SfButtonStyle.borderless(),
-              ),
-            ],
-          ),
+            ),
+            SfButton(
+              onPressed: onAddRoot,
+              label: '新增',
+              leading: const Icon(Icons.add),
+              style: const SfButtonStyle.borderless(),
+            ),
+          ],
         ),
       );
     }

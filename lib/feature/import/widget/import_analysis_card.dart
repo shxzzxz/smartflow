@@ -35,78 +35,75 @@ class ImportAnalysisCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
-      borderRadius: AppRadius.radiusXl,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.space16,
-          AppSpacing.space14,
-          AppSpacing.space16,
-          AppSpacing.space14,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: AppSpacing.space32,
-                  height: AppSpacing.space32,
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: AppSpacing.space18,
-                    color: colors.onPrimaryContainer,
-                  ),
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.space16,
+        AppSpacing.space14,
+        AppSpacing.space16,
+        AppSpacing.space14,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: AppSpacing.space32,
+                height: AppSpacing.space32,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(AppRadius.radiusMd),
                 ),
-                const SizedBox(width: AppSpacing.space10),
-                Expanded(
-                  child: Text(title, style: context.appTextStyles.listTitle),
+                child: Icon(
+                  icon,
+                  size: AppSpacing.space18,
+                  color: colors.onPrimaryContainer,
                 ),
-                if (showViewAll)
-                  SfButton(
-                    onPressed: onViewAll,
-                    label: '查看全部',
-                    style: const SfButtonStyle.borderless(),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.space16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var index = 0; index < metrics.length; index++) ...[
-                  if (index > 0) const SizedBox(width: AppSpacing.space8),
-                  Expanded(
-                    child: SfMetric(
-                      label: metrics[index].label,
-                      value: Text('${metrics[index].value}'),
-                      layout: SfMetricLayout.labelBelow,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: AppSpacing.space14),
-            Divider(
-              height: AppListTokens.dividerThickness,
-              thickness: AppListTokens.dividerThickness,
-              color: colors.outlineVariant.withValues(
-                alpha: AppListTokens.dividerOpacity,
               ),
-            ),
-            const SizedBox(height: AppSpacing.space10),
-            Text(description, style: context.appTextStyles.metricSupporting),
-            if (footer case final footer?) ...[
-              const SizedBox(height: AppSpacing.space12),
-              footer,
+              const SizedBox(width: AppSpacing.space10),
+              Expanded(
+                child: Text(title, style: context.appTextStyles.listTitle),
+              ),
+              if (showViewAll)
+                SfButton(
+                  onPressed: onViewAll,
+                  label: '查看全部',
+                  style: const SfButtonStyle.borderless(),
+                ),
             ],
+          ),
+          const SizedBox(height: AppSpacing.space16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var index = 0; index < metrics.length; index++) ...[
+                if (index > 0) const SizedBox(width: AppSpacing.space8),
+                Expanded(
+                  child: SfMetric(
+                    label: metrics[index].label,
+                    value: Text('${metrics[index].value}'),
+                    layout: SfMetricLayout.labelBelow,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: AppSpacing.space14),
+          Divider(
+            height: AppListTokens.dividerThickness,
+            thickness: AppListTokens.dividerThickness,
+            color: colors.outlineVariant.withValues(
+              alpha: AppListTokens.dividerOpacity,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space10),
+          Text(description, style: context.appTextStyles.metricSupporting),
+          if (footer case final footer?) ...[
+            const SizedBox(height: AppSpacing.space12),
+            footer,
           ],
-        ),
+        ],
       ),
     );
   }

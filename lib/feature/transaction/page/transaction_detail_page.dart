@@ -358,55 +358,52 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textStyles = context.appTextStyles;
-    return AppSurface(
+    return SfCard(
       key: const ValueKey('detail-category-card'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.space16),
-        child: Row(
-          children: [
-            TransactionAvatar(
-              businessPurpose: hero.businessPurpose,
-              hasMultipleCategories: hero.hasMultipleCategories,
-              preferCategoryArtwork: hero.preferCategoryArtwork,
-              kind: hero.avatarKind,
-              iconKey: hero.iconKey,
-              iconSize: AppSpacing.space28,
-            ),
-            const SizedBox(width: AppSpacing.space12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+      child: Row(
+        children: [
+          TransactionAvatar(
+            businessPurpose: hero.businessPurpose,
+            hasMultipleCategories: hero.hasMultipleCategories,
+            preferCategoryArtwork: hero.preferCategoryArtwork,
+            kind: hero.avatarKind,
+            iconKey: hero.iconKey,
+            iconSize: AppSpacing.space28,
+          ),
+          const SizedBox(width: AppSpacing.space12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  hero.title,
+                  style: textStyles.subsectionTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (hero.subtitle != null) ...[
+                  const SizedBox(height: AppSpacing.space4),
                   Text(
-                    hero.title,
-                    style: textStyles.subsectionTitle,
+                    hero.subtitle!,
+                    style: textStyles.listSupporting,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (hero.subtitle != null) ...[
-                    const SizedBox(height: AppSpacing.space4),
-                    Text(
-                      hero.subtitle!,
-                      style: textStyles.listSupporting,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.space12),
-            Expanded(
-              child: Text(
-                '${hero.amount.currency.code} ${hero.showSign && hero.amount.minorUnits > 0 ? '+' : ''}${hero.amount.format()}',
-                textAlign: TextAlign.end,
-                maxLines: 1,
-                softWrap: false,
-                style: context.financeTextStyles.amountPrimary,
-              ),
+          ),
+          const SizedBox(width: AppSpacing.space12),
+          Expanded(
+            child: Text(
+              '${hero.amount.currency.code} ${hero.showSign && hero.amount.minorUnits > 0 ? '+' : ''}${hero.amount.format()}',
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              softWrap: false,
+              style: context.financeTextStyles.amountPrimary,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -839,17 +836,12 @@ class _RowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) return const SizedBox.shrink();
-    return AppSurface(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space16,
-          vertical: AppSpacing.space6,
-        ),
-        child: SfFormSection(
-          variant: SfFormSectionVariant.plain,
-          children: rows,
-        ),
+    return SfCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space16,
+        vertical: AppSpacing.space6,
       ),
+      child: SfFormSection(variant: SfFormSectionVariant.plain, children: rows),
     );
   }
 }

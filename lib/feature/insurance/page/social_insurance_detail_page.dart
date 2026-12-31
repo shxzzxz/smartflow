@@ -89,7 +89,7 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                           AppSpacing.space32,
                         ),
                         children: [
-                          AppSummaryCard(
+                          SfSummaryCard(
                             key: const ValueKey('social-overview-card'),
                             title: '社保${detail.insuranceType.label}',
                             trailing: Text(
@@ -97,12 +97,12 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                               style: context.appTextStyles.listSupporting,
                             ),
                             mainItems: [
-                              AppSummaryItem(
+                              SfSummaryItem(
                                 label: '参保人',
                                 value: detail.insuredPersonName,
                                 maxLines: 2,
                               ),
-                              AppSummaryItem(
+                              SfSummaryItem(
                                 label: '参保地区',
                                 value: detail.region,
                                 maxLines: 2,
@@ -111,25 +111,23 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                             supportingItems: const [],
                           ),
                           const SizedBox(height: AppSpacing.space8),
-                          AppSurface(
+                          SfCard(
                             key: const ValueKey('social-action-bar'),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.space8,
-                                vertical: AppSpacing.space6,
-                              ),
-                              child: SfButton(
-                                label: '缴费',
-                                onPressed: detail.submitting
-                                    ? null
-                                    : () => _editContribution(
-                                        context,
-                                        ref,
-                                        notifier,
-                                      ),
-                                leading: const Icon(RemixIcons.bank_card_line),
-                                style: SfButtonDefaults.inline,
-                              ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.space8,
+                              vertical: AppSpacing.space6,
+                            ),
+                            child: SfButton(
+                              label: '缴费',
+                              onPressed: detail.submitting
+                                  ? null
+                                  : () => _editContribution(
+                                      context,
+                                      ref,
+                                      notifier,
+                                    ),
+                              leading: const Icon(RemixIcons.bank_card_line),
+                              style: SfButtonDefaults.inline,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.space12),
@@ -138,8 +136,9 @@ class SocialInsuranceDetailPage extends ConsumerWidget {
                             style: context.appTextStyles.dateSectionTitle,
                           ),
                           const SizedBox(height: AppSpacing.space6),
-                          AppSurface(
+                          SfCard(
                             key: const ValueKey('social-contribution-records'),
+                            padding: EdgeInsets.zero,
                             child: contributionRecords.isEmpty
                                 ? const Padding(
                                     padding: EdgeInsets.all(AppSpacing.space20),

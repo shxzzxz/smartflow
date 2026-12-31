@@ -57,7 +57,8 @@ class LoanCalculatorPage extends StatelessWidget {
     String description,
     IconData icon,
     Widget page,
-  ) => AppSurface(
+  ) => SfCard(
+    padding: EdgeInsets.zero,
     child: SfListItem.navigation(
       leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
       title: title,

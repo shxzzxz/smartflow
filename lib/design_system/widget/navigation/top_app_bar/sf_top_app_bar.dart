@@ -16,7 +16,7 @@ import 'package:smartflow/design_system/token/component.dart';
 import 'package:smartflow/design_system/token/header.dart';
 import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
-import 'package:smartflow/design_system/widget/surface/frosted_surface/app_frosted_surface.dart';
+import 'package:smartflow/design_system/widget/surface/surface/sf_surface.dart';
 import 'package:smartflow/design_system/widget/navigation/top_app_bar/sf_top_app_bar_appearance_scope.dart';
 import 'package:smartflow/design_system/widget/navigation/top_app_bar/sf_top_app_bar_control_surface.dart';
 import 'package:smartflow/design_system/widget/navigation/top_app_bar/sf_top_app_bar_background_scope.dart';
@@ -217,10 +217,10 @@ class SfTopAppBar extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 if (finish == SfSurfaceFinish.glass)
-                  AppFrostedSurface(
-                    variant: AppFrostedSurfaceVariant.background,
-                    borderRadius: AppSpacing.space0,
-                    glass: appearance.headerBackgroundGlass,
+                  SfSurface(
+                    style: SfHeaderGlassStyle.background(
+                      appearance.headerBackgroundGlass,
+                    ),
                     child: const SizedBox.expand(),
                   )
                 else

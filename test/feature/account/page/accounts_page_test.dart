@@ -151,7 +151,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: groupSurface, matching: find.byType(AppSurface)),
+      find.descendant(of: groupSurface, matching: find.byType(SfCard)),
       findsNothing,
     );
   });

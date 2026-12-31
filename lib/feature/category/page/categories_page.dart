@@ -119,7 +119,8 @@ class _CategoryManageTabState extends ConsumerState<_CategoryManageTab> {
                 top: index == 0 ? AppSpacing.space16 : 0,
                 bottom: index == nodes.length - 1 ? 0 : AppSpacing.space12,
               ),
-              child: AppSurface(
+              child: SfCard(
+                padding: EdgeInsets.zero,
                 child: Column(
                   children: [
                     ReorderableDelayedDragStartListener(

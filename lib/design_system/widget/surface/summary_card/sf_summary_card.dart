@@ -5,17 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/appearance.dart';
 import 'package:smartflow/design_system/token/display.dart';
-import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/token/typography.dart';
 import 'package:smartflow/design_system/widget/display/metric/sf_metric.dart';
-import 'package:smartflow/design_system/widget/surface/surface/app_surface.dart';
 
-enum AppSummaryCardVariant { surface, accent }
+import '../card/sf_card.dart';
+import '../surface/sf_surface.dart';
+import '../surface_material/sf_surface_material.dart';
+
+enum SfSummaryCardVariant { surface, accent }
 
 @immutable
-class AppSummaryItem {
-  const AppSummaryItem({
+class SfSummaryItem {
+  const SfSummaryItem({
     required this.label,
     required this.value,
     this.valueColor,
@@ -34,81 +36,71 @@ class AppSummaryItem {
 }
 
 /// 页面概览与详情概览共用的标题、主要指标及辅助信息。
-class AppSummaryCard extends StatelessWidget {
-  const AppSummaryCard({
+class SfSummaryCard extends StatelessWidget {
+  const SfSummaryCard({
     required this.title,
     required this.mainItems,
     this.supportingItems = const [],
     this.trailing,
-    this.variant = AppSummaryCardVariant.surface,
+    this.onTap,
+    this.onLongPress,
+    this.enabled = true,
+    this.pressFeedback = SfPressFeedback.tint,
+    this.variant = SfSummaryCardVariant.surface,
     super.key,
   });
 
   final String title;
   final Widget? trailing;
-  final List<AppSummaryItem> mainItems;
-  final List<AppSummaryItem> supportingItems;
-  final AppSummaryCardVariant variant;
+  final VoidCallback? onTap, onLongPress;
+  final bool enabled;
+  final SfPressFeedback pressFeedback;
+  final List<SfSummaryItem> mainItems;
+  final List<SfSummaryItem> supportingItems;
+  final SfSummaryCardVariant variant;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final accent = variant == AppSummaryCardVariant.accent;
-    final candidateEnd = Color.lerp(
-      colors.primary,
-      colors.primaryContainer,
-      AppDisplayTokens.summaryGradientBlend,
-    )!;
+    final accent = variant == SfSummaryCardVariant.accent;
     final backgroundColors = accent
-        ? [
-            colors.primary,
-            _hasContrast(colors.onPrimary, candidateEnd)
-                ? candidateEnd
-                : colors.primary,
-          ]
+        ? _accentColors(colors)
         : [colors.surfaceContainerLowest];
     final foreground = accent ? colors.onPrimary : colors.onSurface;
-    final content = Padding(
-      padding: const EdgeInsets.all(AppSpacing.space16),
+    return SfCard(
+      title: title,
+      trailing: trailing,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      enabled: enabled,
+      pressFeedback: pressFeedback,
+      variant: accent ? SfCardVariant.filled : SfCardVariant.outlined,
+      style: SfCardStyle(
+        titleStyle: context.appTextStyles.listTitle,
+        foregroundColor: foreground,
+        backgroundColor: backgroundColors.first,
+        material: SfSurfaceFinish.flat,
+        gradient: accent
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: backgroundColors,
+              )
+            : null,
+      ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DefaultTextStyle.merge(
-            style: TextStyle(color: foreground),
-            child: IconTheme.merge(
-              data: IconThemeData(color: foreground),
-              child: OverflowBar(
-                alignment: MainAxisAlignment.spaceBetween,
-                spacing: AppSpacing.space12,
-                overflowSpacing: AppSpacing.space8,
-                overflowAlignment: OverflowBarAlignment.start,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.appTextStyles.listTitle.copyWith(
-                        color: foreground,
-                      ),
-                    ),
-                  ),
-                  ?trailing,
-                ],
-              ),
-            ),
-          ),
-          if (mainItems.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.space16),
+          if (mainItems.isNotEmpty)
             _MainGrid(
               items: mainItems,
               foreground: accent ? foreground : null,
               backgroundColors: backgroundColors,
             ),
-          ],
           if (supportingItems.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.space12),
+            if (mainItems.isNotEmpty)
+              const SizedBox(height: AppSpacing.space12),
             _SupportingGrid(
               items: supportingItems,
               foreground: accent ? foreground : null,
@@ -116,25 +108,6 @@ class AppSummaryCard extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-    if (!accent) {
-      return AppSurface(variant: AppSurfaceVariant.outlined, child: content);
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.radiusXl),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: backgroundColors,
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.radiusXl),
-        clipBehavior: Clip.antiAlias,
-        child: content,
       ),
     );
   }
@@ -147,7 +120,7 @@ class _MainGrid extends StatelessWidget {
     required this.backgroundColors,
   });
 
-  final List<AppSummaryItem> items;
+  final List<SfSummaryItem> items;
   final Color? foreground;
   final List<Color> backgroundColors;
 
@@ -204,7 +177,7 @@ class _MainGrid extends StatelessWidget {
     );
   }
 
-  Widget _metric(BuildContext context, AppSummaryItem item) {
+  Widget _metric(BuildContext context, SfSummaryItem item) {
     final value = Text(
       item.value,
       maxLines: item.maxLines,
@@ -239,7 +212,7 @@ class _SupportingGrid extends StatelessWidget {
     required this.backgroundColors,
   });
 
-  final List<AppSummaryItem> items;
+  final List<SfSummaryItem> items;
   final Color? foreground;
   final List<Color> backgroundColors;
 
@@ -256,8 +229,8 @@ class _SupportingGrid extends StatelessWidget {
       builder: (context, constraints) {
         final columns =
             constraints.maxWidth >= minWidth * 2 + AppSpacing.space12 ? 2 : 1;
-        final rows = <List<AppSummaryItem>>[];
-        var current = <AppSummaryItem>[];
+        final rows = <List<SfSummaryItem>>[];
+        var current = <SfSummaryItem>[];
         var used = 0;
         for (final item in items) {
           final span = math.min(item.span, columns);
@@ -316,7 +289,7 @@ class _SupportingGrid extends StatelessWidget {
   }
 
   Widget _supporting(
-    AppSummaryItem item,
+    SfSummaryItem item,
     TextStyle style,
     Color labelColor,
     Color valueColor,
@@ -343,6 +316,24 @@ class _SupportingGrid extends StatelessWidget {
     maxLines: item.maxLines,
     overflow: TextOverflow.ellipsis,
   );
+}
+
+// 让渐变两端沿同一方向远离前景色，避免浅色主题下退化为单色或白字对比不足。
+List<Color> _accentColors(ColorScheme colors) {
+  final target =
+      colors.onPrimary.computeLuminance() > colors.primary.computeLuminance()
+      ? Colors.black
+      : Colors.white;
+  const step = AppDisplayTokens.summaryGradientBlend;
+  var start = colors.primary;
+  for (
+    var blend = step;
+    blend < 1 && !_hasContrast(colors.onPrimary, start);
+    blend += step
+  ) {
+    start = Color.lerp(colors.primary, target, blend)!;
+  }
+  return [start, Color.lerp(start, target, step)!];
 }
 
 bool _hasContrast(Color foreground, Color background) {

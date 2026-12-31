@@ -415,14 +415,14 @@ void main() {
           .getTopLeft(
             find.ancestor(
               of: find.byTooltip('返回'),
-              matching: find.byType(AppFrostedSurface),
+              matching: find.byType(SfSurface),
             ),
           )
           .dx,
       moreOrLessEquals(AppHeaderTokens.edgeInset),
     );
     expect(
-      width - tester.getBottomRight(find.byType(AppFrostedSurface).last).dx,
+      width - tester.getBottomRight(find.byType(SfSurface).last).dx,
       moreOrLessEquals(AppHeaderTokens.edgeInset),
     );
   });

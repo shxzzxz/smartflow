@@ -148,91 +148,87 @@ class _BookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppSurface(
-      child: InkWell(
-        onTap: enabled ? onRename : null,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.space16,
-            AppSpacing.space12,
-            AppSpacing.space4,
-            AppSpacing.space12,
+    return SfCard(
+      onTap: enabled ? onRename : null,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.space16,
+        AppSpacing.space12,
+        AppSpacing.space4,
+        AppSpacing.space12,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: AppSpacing.space32,
+            height: AppSpacing.space32,
+            decoration: BoxDecoration(
+              color: colors.primary.withValues(
+                alpha: AppComponentTokens.selectedContainerOpacity,
+              ),
+              borderRadius: BorderRadius.circular(AppRadius.radiusLg),
+            ),
+            child: Icon(
+              RemixIcons.book_open_line,
+              size: AppSpacing.space20,
+              color: colors.primary,
+            ),
           ),
-          child: Row(
-            children: [
-              Container(
-                width: AppSpacing.space32,
-                height: AppSpacing.space32,
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(
-                    alpha: AppComponentTokens.selectedContainerOpacity,
-                  ),
-                  borderRadius: BorderRadius.circular(AppRadius.radiusLg),
+          const SizedBox(width: AppSpacing.space12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  book.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.appTextStyles.listTitle,
                 ),
-                child: Icon(
-                  RemixIcons.book_open_line,
-                  size: AppSpacing.space20,
-                  color: colors.primary,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      book.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.appTextStyles.listTitle,
-                    ),
-                    if (book.isBuiltin || isCurrent) ...[
-                      const SizedBox(height: AppSpacing.space4),
-                      Wrap(
-                        spacing: AppSpacing.space6,
-                        runSpacing: AppSpacing.space4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (book.isBuiltin)
-                            Text(
-                              '内置账本 · 不可删除',
-                              style: context.appTextStyles.listSupporting,
-                            ),
-                          if (isCurrent)
-                            const SfLabel.fromData(
-                              data: SfLabelData(
-                                label: '当前账本',
-                                tone: SfStatusTone.primary,
-                              ),
-                              size: SfLabelSize.small,
-                            ),
-                        ],
-                      ),
+                if (book.isBuiltin || isCurrent) ...[
+                  const SizedBox(height: AppSpacing.space4),
+                  Wrap(
+                    spacing: AppSpacing.space6,
+                    runSpacing: AppSpacing.space4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (book.isBuiltin)
+                        Text(
+                          '内置账本 · 不可删除',
+                          style: context.appTextStyles.listSupporting,
+                        ),
+                      if (isCurrent)
+                        const SfLabel.fromData(
+                          data: SfLabelData(
+                            label: '当前账本',
+                            tone: SfStatusTone.primary,
+                          ),
+                          size: SfLabelSize.small,
+                        ),
                     ],
-                  ],
-                ),
-              ),
-              SfPopupMenu.icon(
-                enabled: enabled,
-                tooltip: '更多操作',
-                icon: Icon(
-                  RemixIcons.more_2_line,
-                  size: AppSpacing.space20,
-                  color: colors.onSurfaceVariant,
-                ),
-                items: [
-                  SfMenuItem.action(label: '重命名', onPressed: onRename),
-                  if (!book.isBuiltin)
-                    SfMenuItem.action(
-                      label: '删除',
-                      tone: SfActionTone.danger,
-                      onPressed: onDelete,
-                    ),
+                  ),
                 ],
-              ),
+              ],
+            ),
+          ),
+          SfPopupMenu.icon(
+            enabled: enabled,
+            tooltip: '更多操作',
+            icon: Icon(
+              RemixIcons.more_2_line,
+              size: AppSpacing.space20,
+              color: colors.onSurfaceVariant,
+            ),
+            items: [
+              SfMenuItem.action(label: '重命名', onPressed: onRename),
+              if (!book.isBuiltin)
+                SfMenuItem.action(
+                  label: '删除',
+                  tone: SfActionTone.danger,
+                  onPressed: onDelete,
+                ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }

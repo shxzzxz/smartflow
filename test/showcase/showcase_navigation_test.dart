@@ -44,6 +44,10 @@ void main() {
       unorderedEquals(['credit', 'insurance']),
     );
     expect(
+      showcaseExamples.where((e) => e.category == '表面与卡片').map((e) => e.id),
+      ['surface', 'card', 'summaryCard'],
+    );
+    expect(
       showcaseExamples.where((e) => e.category == '基础展示').map((e) => e.id),
       ['labels', 'metric', 'rollingNumber'],
     );
@@ -340,25 +344,25 @@ void main() {
     },
   );
 
-  testWidgets('drives surface variants and restores the selected parameters', (
+  testWidgets('drives card variants and restores the selected parameters', (
     tester,
   ) async {
     await pump(tester);
-    await open(tester, 'surface');
-    await choose<AppSurfaceVariant>(tester, 'playground-variant', 'outlined');
+    await open(tester, 'card');
+    await choose<SfCardVariant>(tester, 'playground-variant', '描边');
     expect(
       tester
-          .widget<AppSurface>(find.byKey(const ValueKey('playground-surface')))
+          .widget<SfCard>(find.byKey(const ValueKey('playground-card')))
           .variant,
-      AppSurfaceVariant.outlined,
+      SfCardVariant.outlined,
     );
     await tester.tap(find.byTooltip('恢复默认'));
     await tester.pump();
     expect(
       tester
-          .widget<AppSurface>(find.byKey(const ValueKey('playground-surface')))
+          .widget<SfCard>(find.byKey(const ValueKey('playground-card')))
           .variant,
-      AppSurfaceVariant.filled,
+      SfCardVariant.filled,
     );
   });
 
@@ -496,22 +500,26 @@ void main() {
       final slider = find.byKey(const ValueKey('playground-radius'));
       expect(card.hitTestable(), findsOneWidget);
       expect(slider.hitTestable(), findsOneWidget);
-      expect(find.byType(SfSelectMenu<AppSurfaceVariant>), findsOneWidget);
+      expect(find.byType(SfSelectMenu<SfSurfaceFinish>), findsOneWidget);
       final cardElement = tester.element(card);
-      final before = tester.widget<AppSurface>(card).borderRadius;
+      final before = tester.widget<SfSurface>(card).style.radius;
       await tester.drag(slider, const Offset(70, 0));
       await tester.pumpAndSettle();
-      final after = tester.widget<AppSurface>(card).borderRadius;
+      final after = tester.widget<SfSurface>(card).style.radius;
       expect(after, greaterThan(before));
       expect(tester.element(card), same(cardElement));
       expect(find.text('${after.round()} dp'), findsOneWidget);
       expect(
         tester.getTopLeft(card).dy,
-        lessThan(tester.getTopLeft(find.text('典型示例')).dy),
+        lessThan(
+          tester
+              .getTopLeft(find.byKey(const ValueKey('showcase-fixed-surface')))
+              .dy,
+        ),
       );
       await tester.tap(find.byTooltip('恢复默认'));
       await tester.pumpAndSettle();
-      expect(tester.widget<AppSurface>(card).borderRadius, before);
+      expect(tester.widget<SfSurface>(card).style.radius, before);
     },
   );
 
@@ -717,7 +725,7 @@ void main() {
     await pump(tester);
     await open(tester, 'motion');
     final size = find.byWidgetPredicate(
-      (widget) => widget is AppSurface && widget.onTap != null,
+      (widget) => widget is SfCard && widget.onTap != null,
     );
     final collapsed = tester.getSize(size).height;
     await tester.tap(find.text('展开'));
@@ -866,8 +874,7 @@ void main() {
         'searchField',
         'groupedChoiceGrid',
         'surface',
-        'frostedSurface',
-        'sectionCard',
+        'card',
         'labels',
         'metric',
         'moneyText',

@@ -40,7 +40,8 @@ class BillRowsPreview extends StatelessWidget {
           emptyMessage: '暂无账单',
           onTap: (_) => showcaseMessage(context, '打开账单详情'),
         ),
-        AppSurface(
+        SfCard(
+          padding: EdgeInsets.zero,
           child: BillItemRow(
             presentation: item,
             onTap: () => showcaseMessage(context, '打开账单明细'),

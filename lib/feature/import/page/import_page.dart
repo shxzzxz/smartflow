@@ -349,38 +349,30 @@ class _ImportPreviewDetailsEntry extends StatelessWidget {
       if (hasBlocked) '无法解析 $blockedCount',
       if (skippedCount > 0) '已跳过 $skippedCount',
     ].join(' · ');
-    return AppSurface(
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space16),
-          child: Row(
-            children: [
-              Icon(
-                hasBlocked
-                    ? RemixIcons.error_warning_line
-                    : RemixIcons.information_line,
-                size: AppSpacing.space20,
-                color: hasBlocked ? colors.error : colors.onSurfaceVariant,
-              ),
-              const SizedBox(width: AppSpacing.space12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('解析详情', style: context.appTextStyles.listTitle),
-                    const SizedBox(height: AppSpacing.space2),
-                    Text(subtitle, style: context.appTextStyles.pageSubtitle),
-                  ],
-                ),
-              ),
-              Icon(
-                RemixIcons.arrow_right_s_line,
-                color: colors.onSurfaceVariant,
-              ),
-            ],
+    return SfCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(
+            hasBlocked
+                ? RemixIcons.error_warning_line
+                : RemixIcons.information_line,
+            size: AppSpacing.space20,
+            color: hasBlocked ? colors.error : colors.onSurfaceVariant,
           ),
-        ),
+          const SizedBox(width: AppSpacing.space12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('解析详情', style: context.appTextStyles.listTitle),
+                const SizedBox(height: AppSpacing.space2),
+                Text(subtitle, style: context.appTextStyles.pageSubtitle),
+              ],
+            ),
+          ),
+          Icon(RemixIcons.arrow_right_s_line, color: colors.onSurfaceVariant),
+        ],
       ),
     );
   }
@@ -457,34 +449,31 @@ class ImportIssuesPage extends StatelessWidget {
 
   Widget _blockedGroupCard(BuildContext context, ImportGroupReview group) {
     final colors = Theme.of(context).colorScheme;
-    return AppSurface(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  RemixIcons.error_warning_line,
-                  size: AppSpacing.space18,
-                  color: colors.error,
+    return SfCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                RemixIcons.error_warning_line,
+                size: AppSpacing.space18,
+                color: colors.error,
+              ),
+              const SizedBox(width: AppSpacing.space8),
+              Expanded(
+                child: Text(
+                  '${importOperationLabel(group.group.topLevel.operationKind)}'
+                  ' · ${formatImportDateTime(group.group.topLevel.occurredAt)}',
+                  style: context.appTextStyles.listTitle,
                 ),
-                const SizedBox(width: AppSpacing.space8),
-                Expanded(
-                  child: Text(
-                    '${importOperationLabel(group.group.topLevel.operationKind)}'
-                    ' · ${formatImportDateTime(group.group.topLevel.occurredAt)}',
-                    style: context.appTextStyles.listTitle,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.space6),
-            for (final issue in group.issues.where((issue) => issue.isBlocking))
-              _IssueLine(issue: issue, color: colors.error),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.space6),
+          for (final issue in group.issues.where((issue) => issue.isBlocking))
+            _IssueLine(issue: issue, color: colors.error),
+        ],
       ),
     );
   }
@@ -502,33 +491,27 @@ class _SkippedRecordCard extends StatelessWidget {
       importFileTypeLabel(record.fileType),
       if (record.rowNumber != null) '第 ${record.rowNumber} 行',
     ].join(' · ');
-    return AppSurface(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.space16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              RemixIcons.information_line,
-              size: AppSpacing.space18,
-              color: colors.onSurfaceVariant,
+    return SfCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            RemixIcons.information_line,
+            size: AppSpacing.space18,
+            color: colors.onSurfaceVariant,
+          ),
+          const SizedBox(width: AppSpacing.space12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(location, style: context.appTextStyles.listTitle),
+                const SizedBox(height: AppSpacing.space2),
+                Text(record.reason, style: context.appTextStyles.pageSubtitle),
+              ],
             ),
-            const SizedBox(width: AppSpacing.space12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(location, style: context.appTextStyles.listTitle),
-                  const SizedBox(height: AppSpacing.space2),
-                  Text(
-                    record.reason,
-                    style: context.appTextStyles.pageSubtitle,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -920,7 +903,8 @@ class _ImportSourceList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppSurface(
+    return SfCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           for (
@@ -994,7 +978,8 @@ class _EmptyImportHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
+    return SfCard(
+      padding: EdgeInsets.zero,
       child: SfStateView.empty(
         icon: const Icon(RemixIcons.history_line),
         title: '暂无导入记录',
@@ -1014,22 +999,20 @@ class _UnavailableImportSource extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.space16),
       children: [
-        AppSurface(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.space20),
-            child: Column(
-              children: [
-                ImportSourceIcon(source: source, size: AppSpacing.space48),
-                const SizedBox(height: AppSpacing.space12),
-                Text(source.label, style: context.appTextStyles.groupTitle),
-                const SizedBox(height: AppSpacing.space6),
-                Text(
-                  '该导入来源尚未开放，文件选择与解析能力将在后续版本接入。',
-                  textAlign: TextAlign.center,
-                  style: context.appTextStyles.pageSubtitle,
-                ),
-              ],
-            ),
+        SfCard(
+          padding: const EdgeInsets.all(AppSpacing.space20),
+          child: Column(
+            children: [
+              ImportSourceIcon(source: source, size: AppSpacing.space48),
+              const SizedBox(height: AppSpacing.space12),
+              Text(source.label, style: context.appTextStyles.groupTitle),
+              const SizedBox(height: AppSpacing.space6),
+              Text(
+                '该导入来源尚未开放，文件选择与解析能力将在后续版本接入。',
+                textAlign: TextAlign.center,
+                style: context.appTextStyles.pageSubtitle,
+              ),
+            ],
           ),
         ),
       ],
@@ -1193,72 +1176,69 @@ class _ImportFilesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSurface(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.space16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    ImportSourceIcon(source: source),
-                    const SizedBox(width: AppSpacing.space12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            source.label,
-                            style: context.appTextStyles.listTitle,
-                          ),
-                          const SizedBox(height: AppSpacing.space2),
-                          Text(
-                            _fileSummary(files),
-                            style: context.appTextStyles.pageSubtitle,
-                          ),
-                        ],
-                      ),
+        SfCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  ImportSourceIcon(source: source),
+                  const SizedBox(width: AppSpacing.space12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          source.label,
+                          style: context.appTextStyles.listTitle,
+                        ),
+                        const SizedBox(height: AppSpacing.space2),
+                        Text(
+                          _fileSummary(files),
+                          style: context.appTextStyles.pageSubtitle,
+                        ),
+                      ],
                     ),
-                    if (files.isNotEmpty) ...[
-                      SfIconButton(
-                        onPressed: controlsDisabled ? null : onReset,
-                        icon: const Icon(RemixIcons.delete_bin_line),
-                        tooltip: '清空',
-                      ),
-                      SfIconButton(
-                        onPressed: controlsDisabled ? null : onAddFiles,
-                        icon: const Icon(RemixIcons.add_line),
-                        tooltip: '添加文件',
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.space8),
-                if (files.isEmpty) ...[
-                  _UploadDropzone(
-                    description: source.fileSelectionHint,
-                    onTap: controlsDisabled ? null : onAddFiles,
                   ),
-                ] else ...[
-                  for (var index = 0; index < files.length; index++) ...[
-                    _ImportFileRow(
-                      file: files[index],
-                      progress: state.fileProgressAt(index),
+                  if (files.isNotEmpty) ...[
+                    SfIconButton(
+                      onPressed: controlsDisabled ? null : onReset,
+                      icon: const Icon(RemixIcons.delete_bin_line),
+                      tooltip: '清空',
+                    ),
+                    SfIconButton(
+                      onPressed: controlsDisabled ? null : onAddFiles,
+                      icon: const Icon(RemixIcons.add_line),
+                      tooltip: '添加文件',
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.space8),
-                  SfButton(
-                    onPressed: controlsDisabled || files.isEmpty
-                        ? null
-                        : onParseFiles,
-                    label: isParsing ? '解析中' : '解析文件',
-                    loading: isParsing,
-                    leading: const Icon(RemixIcons.file_search_line),
-                    style: const SfButtonStyle.outlined(),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.space8),
+              if (files.isEmpty) ...[
+                _UploadDropzone(
+                  description: source.fileSelectionHint,
+                  onTap: controlsDisabled ? null : onAddFiles,
+                ),
+              ] else ...[
+                for (var index = 0; index < files.length; index++) ...[
+                  _ImportFileRow(
+                    file: files[index],
+                    progress: state.fileProgressAt(index),
                   ),
                 ],
+                const SizedBox(height: AppSpacing.space8),
+                SfButton(
+                  onPressed: controlsDisabled || files.isEmpty
+                      ? null
+                      : onParseFiles,
+                  label: isParsing ? '解析中' : '解析文件',
+                  loading: isParsing,
+                  leading: const Icon(RemixIcons.file_search_line),
+                  style: const SfButtonStyle.outlined(),
+                ),
               ],
-            ),
+            ],
           ),
         ),
         if (isParsing) ...[
@@ -1416,22 +1396,19 @@ class _FatalIssuesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('资料包无法继续解析', style: context.appTextStyles.groupTitle),
-            const SizedBox(height: AppSpacing.space8),
-            for (final issue in plan.fatalIssues)
-              _IssueLine(
-                issue: issue,
-                color: Theme.of(context).colorScheme.error,
-              ),
-          ],
-        ),
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('资料包无法继续解析', style: context.appTextStyles.groupTitle),
+          const SizedBox(height: AppSpacing.space8),
+          for (final issue in plan.fatalIssues)
+            _IssueLine(
+              issue: issue,
+              color: Theme.of(context).colorScheme.error,
+            ),
+        ],
       ),
     );
   }
@@ -1446,25 +1423,22 @@ class _PlanIssuesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final hasBlocking = issues.any((issue) => issue.isBlocking);
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              hasBlocking ? '解析步骤需要注意' : '解析提示',
-              style: context.appTextStyles.groupTitle,
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            hasBlocking ? '解析步骤需要注意' : '解析提示',
+            style: context.appTextStyles.groupTitle,
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          for (final issue in issues)
+            _IssueLine(
+              issue: issue,
+              color: issue.isBlocking ? colors.error : colors.primary,
             ),
-            const SizedBox(height: AppSpacing.space8),
-            for (final issue in issues)
-              _IssueLine(
-                issue: issue,
-                color: issue.isBlocking ? colors.error : colors.primary,
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -1551,8 +1525,9 @@ class _MappingList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurface(
+    return SfCard(
       key: ValueKey('import-mapping-${entityKind.name}-card'),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -2117,85 +2092,82 @@ class _ImportBatchCard extends StatelessWidget {
         : partial
         ? SfStatusTone.warning
         : SfStatusTone.success;
-    return AppSurface(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const ImportSourceIcon(source: ImportEntrySource.yimu),
-                const SizedBox(width: AppSpacing.space12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        formatImportTaskName(batch),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.appTextStyles.listTitle,
-                      ),
-                      const SizedBox(height: AppSpacing.space4),
-                      Text(
-                        '导入 ${batch.createdTransactionCount} 条交易 · '
-                        '${batch.importedGroupCount} 个交易组',
-                        style: context.appTextStyles.pageSubtitle,
-                      ),
-                    ],
-                  ),
+    return SfCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const ImportSourceIcon(source: ImportEntrySource.yimu),
+              const SizedBox(width: AppSpacing.space12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      formatImportTaskName(batch),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.appTextStyles.listTitle,
+                    ),
+                    const SizedBox(height: AppSpacing.space4),
+                    Text(
+                      '导入 ${batch.createdTransactionCount} 条交易 · '
+                      '${batch.importedGroupCount} 个交易组',
+                      style: context.appTextStyles.pageSubtitle,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.space8),
-                SfLabel(
-                  shape: SfLabelShape.pill,
-                  label: statusLabel,
-                  tone: statusTone,
+              ),
+              const SizedBox(width: AppSpacing.space8),
+              SfLabel(
+                shape: SfLabelShape.pill,
+                label: statusLabel,
+                tone: statusTone,
+              ),
+            ],
+          ),
+          if (batch.skippedGroupCount > 0) ...[
+            const SizedBox(height: AppSpacing.space8),
+            Padding(
+              padding: const EdgeInsets.only(
+                left: AppSpacing.space48 + AppSpacing.space4,
+              ),
+              child: Text(
+                '跳过 ${batch.skippedGroupCount} 个交易组',
+                style: context.appTextStyles.pageSubtitle.copyWith(
+                  color: _themeExtension(context).warning,
                 ),
-              ],
+              ),
             ),
-            if (batch.skippedGroupCount > 0) ...[
-              const SizedBox(height: AppSpacing.space8),
-              Padding(
-                padding: const EdgeInsets.only(
-                  left: AppSpacing.space48 + AppSpacing.space4,
-                ),
-                child: Text(
-                  '跳过 ${batch.skippedGroupCount} 个交易组',
-                  style: context.appTextStyles.pageSubtitle.copyWith(
-                    color: _themeExtension(context).warning,
-                  ),
-                ),
-              ),
-            ],
-            if (batch.revertedAt case final revertedAt?) ...[
-              const SizedBox(height: AppSpacing.space4),
-              Padding(
-                padding: const EdgeInsets.only(
-                  left: AppSpacing.space48 + AppSpacing.space4,
-                ),
-                child: Text(
-                  '撤销于 ${formatImportDateTime(revertedAt)}',
-                  style: context.appTextStyles.pageSubtitle,
-                ),
-              ),
-            ],
-            if (!reverted && onRevert != null) ...[
-              const SizedBox(height: AppSpacing.space12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: SfButton(
-                  onPressed: reverting ? null : onRevert,
-                  label: reverting ? '正在撤销' : '撤销批次',
-                  loading: reverting,
-                  leading: const Icon(RemixIcons.arrow_go_back_line),
-                  style: const SfButtonStyle.borderless(),
-                ),
-              ),
-            ],
           ],
-        ),
+          if (batch.revertedAt case final revertedAt?) ...[
+            const SizedBox(height: AppSpacing.space4),
+            Padding(
+              padding: const EdgeInsets.only(
+                left: AppSpacing.space48 + AppSpacing.space4,
+              ),
+              child: Text(
+                '撤销于 ${formatImportDateTime(revertedAt)}',
+                style: context.appTextStyles.pageSubtitle,
+              ),
+            ),
+          ],
+          if (!reverted && onRevert != null) ...[
+            const SizedBox(height: AppSpacing.space12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: SfButton(
+                onPressed: reverting ? null : onRevert,
+                label: reverting ? '正在撤销' : '撤销批次',
+                loading: reverting,
+                leading: const Icon(RemixIcons.arrow_go_back_line),
+                style: const SfButtonStyle.borderless(),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

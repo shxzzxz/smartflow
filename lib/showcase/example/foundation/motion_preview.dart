@@ -41,10 +41,11 @@ class _MotionPreviewState extends State<MotionPreview> {
           selected: _expanded,
           onChanged: (value) => setState(() => _expanded = value),
         ),
-        AppSurface(
-          variant: AppSurfaceVariant.outlined,
-          pressFeedback: AppSurfacePressFeedback.scale,
+        SfCard(
+          variant: SfCardVariant.outlined,
+          pressFeedback: SfPressFeedback.scale,
           onTap: () => setState(() => _expanded = !_expanded),
+          padding: EdgeInsets.zero,
           child: reduceMotion
               ? content
               : AnimatedSize(

@@ -121,67 +121,61 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final next = plan.nextPendingPeriod;
-    return AppSurface(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.space12),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return SfCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      categoryName,
-                      style: context.appTextStyles.listTitle,
-                    ),
-                  ),
-                  SfLabel.fromData(
-                    data: SfLabelData(
-                      label: _statusLabel(plan.status),
-                      tone: _statusTone(plan.status),
-                    ),
-                  ),
-                ],
+              Expanded(
+                child: Text(
+                  categoryName,
+                  style: context.appTextStyles.listTitle,
+                ),
               ),
-              const SizedBox(height: AppSpacing.space6),
-              Text(
-                '$deferralName · ${_kindLabel(plan.kind)}',
-                style: context.appTextStyles.listSupporting,
-              ),
-              const SizedBox(height: AppSpacing.space12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _Metric(
-                      label: '计划总额',
-                      value: MoneyText(money: plan.originalAmount),
-                    ),
-                  ),
-                  Expanded(
-                    child: _Metric(
-                      label: '剩余待确认',
-                      value: MoneyText(money: plan.remainingAmount),
-                    ),
-                  ),
-                  Expanded(
-                    child: _Metric(
-                      label: next == null ? '计划状态' : '下一期',
-                      value: Text(
-                        next == null
-                            ? _statusLabel(plan.status)
-                            : _date(next.dueAt),
-                        style: context.appTextStyles.formValue,
-                      ),
-                    ),
-                  ),
-                ],
+              SfLabel.fromData(
+                data: SfLabelData(
+                  label: _statusLabel(plan.status),
+                  tone: _statusTone(plan.status),
+                ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: AppSpacing.space6),
+          Text(
+            '$deferralName · ${_kindLabel(plan.kind)}',
+            style: context.appTextStyles.listSupporting,
+          ),
+          const SizedBox(height: AppSpacing.space12),
+          Row(
+            children: [
+              Expanded(
+                child: _Metric(
+                  label: '计划总额',
+                  value: MoneyText(money: plan.originalAmount),
+                ),
+              ),
+              Expanded(
+                child: _Metric(
+                  label: '剩余待确认',
+                  value: MoneyText(money: plan.remainingAmount),
+                ),
+              ),
+              Expanded(
+                child: _Metric(
+                  label: next == null ? '计划状态' : '下一期',
+                  value: Text(
+                    next == null
+                        ? _statusLabel(plan.status)
+                        : _date(next.dueAt),
+                    style: context.appTextStyles.formValue,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

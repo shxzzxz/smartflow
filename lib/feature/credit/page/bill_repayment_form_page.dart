@@ -428,75 +428,71 @@ class _AllocationResultSection extends StatelessWidget {
             ],
           ),
         ),
-        AppSurface(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.space10,
-              vertical: AppSpacing.space8,
-            ),
-            child: Column(
-              children: [
-                _AllocationHeader(),
+        SfCard(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.space10,
+            vertical: AppSpacing.space8,
+          ),
+          child: Column(
+            children: [
+              _AllocationHeader(),
+              Divider(
+                height: 1,
+                color: colors.outlineVariant.withValues(alpha: 0.55),
+              ),
+              for (var i = 0; i < state.lines.length; i++) ...[
+                _AllocationResultRow(
+                  line: state.lines[i],
+                  breakdown: state.manualAllocation(state.lines[i].billItemId),
+                  onChanged: onChanged,
+                ),
                 Divider(
                   height: 1,
-                  color: colors.outlineVariant.withValues(alpha: 0.55),
-                ),
-                for (var i = 0; i < state.lines.length; i++) ...[
-                  _AllocationResultRow(
-                    line: state.lines[i],
-                    breakdown: state.manualAllocation(
-                      state.lines[i].billItemId,
-                    ),
-                    onChanged: onChanged,
-                  ),
-                  Divider(
-                    height: 1,
-                    color: colors.outlineVariant.withValues(alpha: 0.35),
-                  ),
-                ],
-                for (final allocation in state.missingAllocations)
-                  Column(
-                    key: ValueKey('missing-${allocation.id}'),
-                    children: [
-                      _AllocationSummaryRow(
-                        label: '无明细',
-                        breakdown: credit.RepaymentAmountBreakdown(
-                          principal: allocation.allocated.principal,
-                          interest: allocation.allocated.interest,
-                          fee: allocation.allocated.fee,
-                          discount: allocation.allocated.discount,
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: SfButton(
-                          onPressed: state.submitting
-                              ? null
-                              : () => onRemoveMissing(allocation.id),
-                          label: '移除此分项',
-                          style: const SfButtonStyle.borderless(),
-                        ),
-                      ),
-                    ],
-                  ),
-                if (unallocated != null && _hasNonZeroAmount(unallocated)) ...[
-                  _AllocationSummaryRow(
-                    label: '未分摊',
-                    breakdown: unallocated,
-                    color: colors.error,
-                  ),
-                  Divider(
-                    height: 1,
-                    color: colors.outlineVariant.withValues(alpha: 0.35),
-                  ),
-                ],
-                _AllocationSummaryRow(
-                  label: '合计',
-                  breakdown: totalAllocated,
-                  emphasize: true,
+                  color: colors.outlineVariant.withValues(alpha: 0.35),
                 ),
               ],
-            ),
+              for (final allocation in state.missingAllocations)
+                Column(
+                  key: ValueKey('missing-${allocation.id}'),
+                  children: [
+                    _AllocationSummaryRow(
+                      label: '无明细',
+                      breakdown: credit.RepaymentAmountBreakdown(
+                        principal: allocation.allocated.principal,
+                        interest: allocation.allocated.interest,
+                        fee: allocation.allocated.fee,
+                        discount: allocation.allocated.discount,
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: SfButton(
+                        onPressed: state.submitting
+                            ? null
+                            : () => onRemoveMissing(allocation.id),
+                        label: '移除此分项',
+                        style: const SfButtonStyle.borderless(),
+                      ),
+                    ),
+                  ],
+                ),
+              if (unallocated != null && _hasNonZeroAmount(unallocated)) ...[
+                _AllocationSummaryRow(
+                  label: '未分摊',
+                  breakdown: unallocated,
+                  color: colors.error,
+                ),
+                Divider(
+                  height: 1,
+                  color: colors.outlineVariant.withValues(alpha: 0.35),
+                ),
+              ],
+              _AllocationSummaryRow(
+                label: '合计',
+                breakdown: totalAllocated,
+                emphasize: true,
+              ),
+            ],
           ),
         ),
       ],

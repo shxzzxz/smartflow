@@ -47,7 +47,8 @@ class FinanceScheduleList extends StatelessWidget {
   final String emptyMessage;
 
   @override
-  Widget build(BuildContext context) => AppSurface(
+  Widget build(BuildContext context) => SfCard(
+    padding: EdgeInsets.zero,
     child: Column(
       children: [
         if (items.isEmpty)

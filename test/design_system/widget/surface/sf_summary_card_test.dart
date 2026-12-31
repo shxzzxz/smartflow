@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartflow/design_system/theme/app_theme.dart';
+import 'package:smartflow/design_system/token/appearance.dart';
 import 'package:smartflow/design_system/design_system.dart';
 
 void main() {
-  testWidgets('surface style renders black text content in an AppSurface', (
-    tester,
-  ) async {
+  testWidgets('surface style uses an outlined card', (tester) async {
     await tester.pumpWidget(
       _app(
-        const AppSummaryCard(
+        const SfSummaryCard(
           title: '2026年07月账单',
           trailing: Text('已出账'),
           mainItems: [
-            AppSummaryItem(label: '账单总额', value: '100.00'),
-            AppSummaryItem(label: '待还金额', value: '80.00'),
+            SfSummaryItem(label: '账单总额', value: '100.00'),
+            SfSummaryItem(label: '待还金额', value: '80.00'),
           ],
           supportingItems: [
-            AppSummaryItem(
+            SfSummaryItem(
               label: '',
               value: '窗口覆盖 2026-06-05 至 2026-07-04',
               span: 2,
@@ -27,7 +26,10 @@ void main() {
       ),
     );
 
-    expect(find.byType(AppSurface), findsOneWidget);
+    expect(
+      tester.widget<SfCard>(find.byType(SfCard)).variant,
+      SfCardVariant.outlined,
+    );
     expect(find.text('2026年07月账单'), findsOneWidget);
     expect(find.text('账单总额'), findsOneWidget);
     expect(find.text('待还金额'), findsOneWidget);
@@ -35,26 +37,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('accent style renders without an AppSurface', (tester) async {
+  testWidgets('accent style shares the card layout and adds a gradient', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _app(
-        const AppSummaryCard(
+        const SfSummaryCard(
           title: '测试账户',
           mainItems: [
-            AppSummaryItem(label: '总欠款', value: '100.00'),
-            AppSummaryItem(label: '账单欠款', value: '60.00'),
-            AppSummaryItem(label: '未归属欠款', value: '40.00'),
+            SfSummaryItem(label: '总欠款', value: '100.00'),
+            SfSummaryItem(label: '账单欠款', value: '60.00'),
+            SfSummaryItem(label: '未归属欠款', value: '40.00'),
           ],
           supportingItems: [
-            AppSummaryItem(label: '出账日', value: '每月05日'),
-            AppSummaryItem(label: '还款日', value: '每月25日'),
+            SfSummaryItem(label: '出账日', value: '每月05日'),
+            SfSummaryItem(label: '还款日', value: '每月25日'),
           ],
-          variant: AppSummaryCardVariant.accent,
+          variant: SfSummaryCardVariant.accent,
         ),
       ),
     );
 
-    expect(find.byType(AppSurface), findsNothing);
+    final style = tester.widget<SfSurface>(find.byType(SfSurface)).style;
+    final gradient = style.gradient! as LinearGradient;
+    expect(gradient.colors.first, isNot(gradient.colors.last));
+    for (final color in gradient.colors) {
+      final foreground = style.foregroundColor!.computeLuminance() + .05;
+      final background = color.computeLuminance() + .05;
+      final ratio = foreground > background
+          ? foreground / background
+          : background / foreground;
+      expect(
+        ratio,
+        greaterThanOrEqualTo(AppAppearanceTokens.minContentContrast),
+      );
+    }
     expect(find.text('测试账户'), findsOneWidget);
     expect(find.text('总欠款'), findsOneWidget);
     expect(find.text('未归属欠款'), findsOneWidget);
@@ -67,10 +84,10 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _app(
-        const AppSummaryCard(
+        const SfSummaryCard(
           title: '账单',
-          mainItems: [AppSummaryItem(label: '账单总额', value: '100.00')],
-          supportingItems: [AppSummaryItem(label: '起始日', value: '2026-07-01')],
+          mainItems: [SfSummaryItem(label: '账单总额', value: '100.00')],
+          supportingItems: [SfSummaryItem(label: '起始日', value: '2026-07-01')],
         ),
       ),
     );
@@ -87,10 +104,10 @@ void main() {
     expect(title.style!.fontSize, greaterThan(label.style!.fontSize!));
     expect(value.style!.fontSize, greaterThan(title.style!.fontSize!));
     expect(supporting.text.toPlainText(), '起始日 2026-07-01');
-    expect(find.byType(AppSurface), findsOneWidget);
+    expect(find.byType(SfSurface), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-  for (final style in AppSummaryCardVariant.values) {
+  for (final style in SfSummaryCardVariant.values) {
     testWidgets('text metrics wrap at phone width with large text ($style)', (
       tester,
     ) async {
@@ -106,16 +123,12 @@ void main() {
               data: const MediaQueryData(textScaler: TextScaler.linear(1.8)),
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: AppSummaryCard(
+                child: SfSummaryCard(
                   title: '家庭保障信息',
                   mainItems: const [
-                    AppSummaryItem(
-                      label: '被保人',
-                      value: '张一、张二、张三',
-                      maxLines: 2,
-                    ),
-                    AppSummaryItem(label: '保障期限至', value: '2026/12/31'),
-                    AppSummaryItem(label: '保额', value: '100 万'),
+                    SfSummaryItem(label: '被保人', value: '张一、张二、张三', maxLines: 2),
+                    SfSummaryItem(label: '保障期限至', value: '2026/12/31'),
+                    SfSummaryItem(label: '保额', value: '100 万'),
                   ],
                   supportingItems: const [],
                   variant: style,
@@ -144,12 +157,12 @@ void main() {
             data: MediaQueryData(textScaler: TextScaler.linear(scale)),
             child: SizedBox(
               width: width,
-              child: const AppSummaryCard(
+              child: const SfSummaryCard(
                 title: '概览',
                 mainItems: [
-                  AppSummaryItem(label: '第一项', value: '123456.78'),
-                  AppSummaryItem(label: '第二项', value: '200.00'),
-                  AppSummaryItem(label: '第三项', value: '300.00'),
+                  SfSummaryItem(label: '第一项', value: '123456.78'),
+                  SfSummaryItem(label: '第二项', value: '200.00'),
+                  SfSummaryItem(label: '第三项', value: '300.00'),
                 ],
               ),
             ),
@@ -182,12 +195,12 @@ void main() {
       MaterialApp(
         theme: theme,
         home: Scaffold(
-          body: AppSummaryCard(
+          body: SfSummaryCard(
             title: '概览',
-            variant: AppSummaryCardVariant.accent,
+            variant: SfSummaryCardVariant.accent,
             trailing: const Text('附加信息'),
             mainItems: [
-              AppSummaryItem(
+              SfSummaryItem(
                 label: '主要信息',
                 value: '128',
                 valueColor: theme.colorScheme.primary,

@@ -31,38 +31,32 @@ class CashflowSummaryCard extends StatelessWidget {
         final metricWidth =
             (constraints.maxWidth - AppSpacing.space16 * 2 - dividersWidth) /
             metrics.length;
-        return AppSurface(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.space16,
-              vertical: AppSpacing.space16,
-            ),
-            child: IntrinsicHeight(
-              child: Row(
-                children: [
-                  for (var i = 0; i < metrics.length; i++) ...[
-                    if (i > 0)
-                      _VerticalSummaryDivider(color: colors.outlineVariant),
-                    Expanded(
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: InkWell(
-                          onTap: metricActions[metrics[i].kind],
-                          child: _SummaryMetric(
-                            metric: metrics[i],
-                            showCaption: showCaptions,
-                            amountMaxWidth: metricWidth,
-                            amountColor: financeToneColor(
-                              context,
-                              metrics[i].tone,
-                            ),
+        return SfCard(
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                for (var i = 0; i < metrics.length; i++) ...[
+                  if (i > 0)
+                    _VerticalSummaryDivider(color: colors.outlineVariant),
+                  Expanded(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        onTap: metricActions[metrics[i].kind],
+                        child: _SummaryMetric(
+                          metric: metrics[i],
+                          showCaption: showCaptions,
+                          amountMaxWidth: metricWidth,
+                          amountColor: financeToneColor(
+                            context,
+                            metrics[i].tone,
                           ),
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         );

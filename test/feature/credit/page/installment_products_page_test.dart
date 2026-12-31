@@ -46,7 +46,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppSurface), findsOneWidget);
+    expect(find.byType(SfCard), findsOneWidget);
     expect(find.text('借呗先息后本'), findsOneWidget);
     expect(find.text('先息后本'), findsOneWidget);
     expect(find.text('1 个阶段'), findsNothing);

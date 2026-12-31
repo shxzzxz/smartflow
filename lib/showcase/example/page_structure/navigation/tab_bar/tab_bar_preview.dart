@@ -86,7 +86,8 @@ class _TabBarPreviewState extends State<TabBarPreview>
   @override
   Widget build(BuildContext context) => ShowcaseState(
     label: '滑动切换同一列表',
-    child: AppSurface(
+    child: SfCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           SfTabBar(

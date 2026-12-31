@@ -138,25 +138,22 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
       children: [
         InsuranceMemberHeader(overview: overview),
         const SizedBox(height: AppSpacing.space12),
-        AppSurface(
-          variant: AppSurfaceVariant.outlined,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.space16),
-            child: InsuranceMetricStrip(
-              metrics: [
-                InsuranceMetric(
-                  label: '保障中保单',
-                  value: '${overview.activeCommercialInsuranceCount}',
-                  unit: '份',
+        SfCard(
+          variant: SfCardVariant.outlined,
+          child: InsuranceMetricStrip(
+            metrics: [
+              InsuranceMetric(
+                label: '保障中保单',
+                value: '${overview.activeCommercialInsuranceCount}',
+                unit: '份',
+              ),
+              InsuranceMetric(
+                label: '保额总计',
+                value: insuranceCoverageTotalsLabel(
+                  overview.activeCoverageAmountsByCurrency.values,
                 ),
-                InsuranceMetric(
-                  label: '保额总计',
-                  value: insuranceCoverageTotalsLabel(
-                    overview.activeCoverageAmountsByCurrency.values,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.space20),
@@ -194,8 +191,9 @@ class _MemberCoveragePageState extends ConsumerState<MemberCoveragePage> {
           ),
         const SizedBox(height: AppSpacing.space12),
         if (rows.isEmpty)
-          AppSurface(
-            variant: AppSurfaceVariant.outlined,
+          SfCard(
+            variant: SfCardVariant.outlined,
+            padding: EdgeInsets.zero,
             child: SfStateView.empty(
               title: emptyMessage,
               layout: SfStateViewLayout.inline,

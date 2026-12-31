@@ -12,9 +12,9 @@ void main() {
       MaterialApp(
         theme: AppTheme.light(),
         home: Scaffold(
-          body: AppSectionCard(
+          body: SfCard(
             title: '预算趋势',
-            subtitle: '本月',
+            description: '本月',
             onTitleTap: () => tapped = true,
             titleActionIcon: Icons.chevron_right,
             trailing: const Text('设置'),
@@ -29,7 +29,7 @@ void main() {
     expect(find.text('设置'), findsOneWidget);
     expect(find.text('图表'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('app-section-title-action')));
+    await tester.tap(find.text('预算趋势'));
     expect(tapped, isTrue);
   });
 
@@ -47,7 +47,7 @@ void main() {
               data: const MediaQueryData(textScaler: TextScaler.linear(2)),
               child: SizedBox(
                 width: 280,
-                child: AppSectionCard(
+                child: SfCard(
                   title: title,
                   onTitleTap: () => titleTaps++,
                   trailing: TextButton(

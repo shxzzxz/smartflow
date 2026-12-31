@@ -185,7 +185,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppSummaryCard), findsOneWidget);
+    expect(find.byType(SfSummaryCard), findsOneWidget);
     expect(find.text('分期详情'), findsOneWidget);
     expect(find.textContaining('借款日期 2026-01-01'), findsOneWidget);
     expect(find.text('待还本金'), findsOneWidget);

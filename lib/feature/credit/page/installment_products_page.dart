@@ -69,66 +69,62 @@ class InstallmentProductsPage extends ConsumerWidget {
     WidgetRef ref,
     InstallmentProductReadModel p,
   ) {
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
-      child: InkWell(
-        onTap: () => context.push('/installment-products/${p.id}/edit'),
-        child: Padding(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.space16,
-            top: AppSpacing.space8,
-            right: AppSpacing.space8,
-            bottom: AppSpacing.space8,
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      onTap: () => context.push('/installment-products/${p.id}/edit'),
+      padding: const EdgeInsets.only(
+        left: AppSpacing.space16,
+        top: AppSpacing.space8,
+        right: AppSpacing.space8,
+        bottom: AppSpacing.space8,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: SfListItem(
+              style: const SfListItemStyle(padding: EdgeInsets.zero),
+              title: '${p.name}${p.archived ? '（已归档）' : ''}',
+              description: p.stages
+                  .map(
+                    (s) => s.method == null
+                        ? '免还期'
+                        : loanRepaymentMethodLabel(s.method!),
+                  )
+                  .join(' → '),
+            ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: SfListItem(
-                  style: const SfListItemStyle(padding: EdgeInsets.zero),
-                  title: '${p.name}${p.archived ? '（已归档）' : ''}',
-                  description: p.stages
-                      .map(
-                        (s) => s.method == null
-                            ? '免还期'
-                            : loanRepaymentMethodLabel(s.method!),
-                      )
-                      .join(' → '),
+          SfPopupMenu.icon(
+            tooltip: '产品操作',
+            icon: const Icon(Icons.more_vert),
+            items: [
+              SfMenuItem.action(
+                label: '复制产品',
+                onPressed: () => context.push(
+                  '/installment-products/${p.id}/edit?copy=true',
                 ),
               ),
-              SfPopupMenu.icon(
-                tooltip: '产品操作',
-                icon: const Icon(Icons.more_vert),
-                items: [
-                  SfMenuItem.action(
-                    label: '复制产品',
-                    onPressed: () => context.push(
-                      '/installment-products/${p.id}/edit?copy=true',
-                    ),
-                  ),
-                  SfMenuItem.action(
-                    label: p.archived ? '恢复产品' : '归档产品',
-                    onPressed: () async {
-                      final outcome = await ref
-                          .read(installmentProductsViewModelProvider.notifier)
-                          .archive(p.id, !p.archived);
-                      if (context.mounted) _showFailure(context, outcome);
-                    },
-                  ),
-                  SfMenuItem.action(
-                    label: '删除产品',
-                    tone: SfActionTone.danger,
-                    onPressed: () async {
-                      final outcome = await ref
-                          .read(installmentProductsViewModelProvider.notifier)
-                          .delete(p.id);
-                      if (context.mounted) _showFailure(context, outcome);
-                    },
-                  ),
-                ],
+              SfMenuItem.action(
+                label: p.archived ? '恢复产品' : '归档产品',
+                onPressed: () async {
+                  final outcome = await ref
+                      .read(installmentProductsViewModelProvider.notifier)
+                      .archive(p.id, !p.archived);
+                  if (context.mounted) _showFailure(context, outcome);
+                },
+              ),
+              SfMenuItem.action(
+                label: '删除产品',
+                tone: SfActionTone.danger,
+                onPressed: () async {
+                  final outcome = await ref
+                      .read(installmentProductsViewModelProvider.notifier)
+                      .delete(p.id);
+                  if (context.mounted) _showFailure(context, outcome);
+                },
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }

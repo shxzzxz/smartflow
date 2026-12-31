@@ -210,7 +210,8 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
           ),
           if (content.layout.isEmpty) ...[
             const SizedBox(height: AppSpacing.space24),
-            AppSurface(
+            SfCard(
+              padding: EdgeInsets.zero,
               child: SfStateView.empty(
                 layout: SfStateViewLayout.inline,
                 icon: const Icon(RemixIcons.wallet_3_line),
@@ -347,32 +348,31 @@ class _ArchivedAccountsEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppSurface(
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: AppSpacing.space48 + AppSpacing.space8,
+    return SfCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: AppSpacing.space48 + AppSpacing.space8,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.space16,
+            vertical: AppSpacing.space8,
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.space16,
-              vertical: AppSpacing.space8,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text('已归档账户', style: context.appTextStyles.listTitle),
-                ),
-                Text('$count', style: context.appTextStyles.detailLabel),
-                const SizedBox(width: AppSpacing.space8),
-                Icon(
-                  RemixIcons.arrow_right_s_line,
-                  size: AppSpacing.space20,
-                  color: colors.onSurfaceVariant,
-                ),
-              ],
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text('已归档账户', style: context.appTextStyles.listTitle),
+              ),
+              Text('$count', style: context.appTextStyles.detailLabel),
+              const SizedBox(width: AppSpacing.space8),
+              Icon(
+                RemixIcons.arrow_right_s_line,
+                size: AppSpacing.space20,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
           ),
         ),
       ),

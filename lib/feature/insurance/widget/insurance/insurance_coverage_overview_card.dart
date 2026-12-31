@@ -40,97 +40,96 @@ class InsuranceCoverageOverviewCard extends StatelessWidget {
     final waitingPeriod = waitingPeriodDescription?.trim() ?? '';
     final highlightLines = insuranceTextLines(highlights);
     final exclusions = exclusionsDescription?.trim() ?? '';
-    return AppSurface(
-      child: InkWell(
-        onTap: enabled && !editing ? onTap : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (title case final heading?)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.space16,
-                  AppSpacing.space12,
-                  AppSpacing.space16,
-                  AppSpacing.space4,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      RemixIcons.shield_check_fill,
-                      size: AppSpacing.space18,
-                      color: colors.primary,
-                    ),
-                    const SizedBox(width: AppSpacing.space8),
-                    Expanded(
-                      child: Text(
-                        heading,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: styles.subsectionTitleStrong,
-                      ),
-                    ),
-                  ],
-                ),
+    return SfCard(
+      onTap: enabled && !editing ? onTap : null,
+      padding: EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title case final heading?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.space16,
+                AppSpacing.space12,
+                AppSpacing.space16,
+                AppSpacing.space4,
               ),
+              child: Row(
+                children: [
+                  Icon(
+                    RemixIcons.shield_check_fill,
+                    size: AppSpacing.space18,
+                    color: colors.primary,
+                  ),
+                  const SizedBox(width: AppSpacing.space8),
+                  Expanded(
+                    child: Text(
+                      heading,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: styles.subsectionTitleStrong,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          _CoverageSection(
+            label: InsuranceCoverageField.summary.label,
+            onTap: _editCallback(InsuranceCoverageField.summary),
+            child: Text(
+              summaryText.isEmpty && editing ? '点击填写' : summaryText,
+              style: styles.listSupporting,
+            ),
+          ),
+          _CoverageSection(
+            label: InsuranceCoverageField.highlights.label,
+            onTap: _editCallback(InsuranceCoverageField.highlights),
+            child: highlightLines.isEmpty && editing
+                ? Text('点击填写', style: styles.listSupporting)
+                : _CoverageHighlights(lines: highlightLines),
+          ),
+          if (editing || waitingPeriod.isNotEmpty)
+            _WaitingPeriodRow(
+              value: waitingPeriod.isEmpty ? '点击填写' : waitingPeriod,
+              onTap: _editCallback(InsuranceCoverageField.waitingPeriod),
+            ),
+          if (editing || exclusions.isNotEmpty)
             _CoverageSection(
-              label: InsuranceCoverageField.summary.label,
-              onTap: _editCallback(InsuranceCoverageField.summary),
+              label: InsuranceCoverageField.exclusions.label,
+              onTap: _editCallback(InsuranceCoverageField.exclusions),
               child: Text(
-                summaryText.isEmpty && editing ? '点击填写' : summaryText,
+                exclusions.isEmpty ? '点击填写' : exclusions,
                 style: styles.listSupporting,
               ),
             ),
-            _CoverageSection(
-              label: InsuranceCoverageField.highlights.label,
-              onTap: _editCallback(InsuranceCoverageField.highlights),
-              child: highlightLines.isEmpty && editing
-                  ? Text('点击填写', style: styles.listSupporting)
-                  : _CoverageHighlights(lines: highlightLines),
-            ),
-            if (editing || waitingPeriod.isNotEmpty)
-              _WaitingPeriodRow(
-                value: waitingPeriod.isEmpty ? '点击填写' : waitingPeriod,
-                onTap: _editCallback(InsuranceCoverageField.waitingPeriod),
+          if (showResponsibilitiesLink)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.space16,
+                vertical: AppSpacing.space12,
               ),
-            if (editing || exclusions.isNotEmpty)
-              _CoverageSection(
-                label: InsuranceCoverageField.exclusions.label,
-                onTap: _editCallback(InsuranceCoverageField.exclusions),
-                child: Text(
-                  exclusions.isEmpty ? '点击填写' : exclusions,
-                  style: styles.listSupporting,
-                ),
-              ),
-            if (showResponsibilitiesLink)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space16,
-                  vertical: AppSpacing.space12,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '具体保障项目',
-                        style: styles.onPrimaryTinyStrong.copyWith(
-                          color: colors.onSurface,
-                        ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '具体保障项目',
+                      style: styles.onPrimaryTinyStrong.copyWith(
+                        color: colors.onSurface,
                       ),
                     ),
-                    Text('查看全部', style: styles.listSupporting),
-                    const SizedBox(width: AppSpacing.space4),
-                    Icon(
-                      RemixIcons.arrow_right_s_line,
-                      size: AppSpacing.space16,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ],
-                ),
+                  ),
+                  Text('查看全部', style: styles.listSupporting),
+                  const SizedBox(width: AppSpacing.space4),
+                  Icon(
+                    RemixIcons.arrow_right_s_line,
+                    size: AppSpacing.space16,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ],
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

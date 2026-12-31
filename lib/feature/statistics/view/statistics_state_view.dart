@@ -113,10 +113,10 @@ class _StateBreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSectionCard(
+    return SfCard(
       title: title,
-      subtitle: subtitle,
-      contentPadding: const EdgeInsets.fromLTRB(
+      description: subtitle,
+      padding: const EdgeInsets.fromLTRB(
         AppSpacing.space16,
         AppSpacing.space12,
         AppSpacing.space16,
@@ -210,10 +210,10 @@ class _StateInstallmentsSectionState
     final updating = value.isLoading && presentation != null;
     return Column(
       children: [
-        AppSectionCard(
+        SfCard(
           key: const ValueKey('statistics-installment-composition-card'),
           title: '分期构成',
-          subtitle: '仅进行中 · 待还构成',
+          description: '仅进行中 · 待还构成',
           trailing: SfSegmentedButton<StatisticsInstallmentCompositionMetric>(
             key: const ValueKey('statistics-installment-composition-metric'),
             segments: const [
@@ -242,10 +242,10 @@ class _StateInstallmentsSectionState
           ),
         ),
         const SizedBox(height: AppSpacing.space16),
-        AppSectionCard(
+        SfCard(
           key: const ValueKey('statistics-installment-cashflow-card'),
           title: '分期还款走势',
-          subtitle: '仅进行中 · 按当前计划估算',
+          description: '仅进行中 · 按当前计划估算',
           trailing: SfSegmentedButton<StatisticsInstallmentCashflowHorizon>(
             key: const ValueKey('statistics-installment-cashflow-horizon'),
             segments: const [

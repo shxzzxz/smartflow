@@ -197,7 +197,8 @@ class _ManualArticlePageState extends State<ManualArticlePage> {
             const SizedBox(height: AppSpacing.space24),
             Text('相关文章', style: styles.groupTitle),
             const SizedBox(height: AppSpacing.space8),
-            AppSurface(
+            SfCard(
+              padding: EdgeInsets.zero,
               child: Column(
                 children: [
                   for (var index = 0; index < related.length; index++) ...[

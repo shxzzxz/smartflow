@@ -114,8 +114,9 @@ class CommercialInsuranceResponsibilitiesPage extends ConsumerWidget {
                         ),
                         const SizedBox(height: AppSpacing.space12),
                         if (visible.isEmpty)
-                          AppSurface(
-                            variant: AppSurfaceVariant.outlined,
+                          SfCard(
+                            variant: SfCardVariant.outlined,
+                            padding: EdgeInsets.zero,
                             child: SfStateView.empty(
                               title: '还没有保障责任',
                               message: '新增卡片后填写责任类型和名称，要点可在卡片中补充。',
@@ -336,9 +337,10 @@ class _ResponsibilityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = context.appTextStyles;
-    return AppSurface(
+    return SfCard(
       key: ValueKey('manage-responsibility-${responsibility.id}'),
-      variant: AppSurfaceVariant.outlined,
+      variant: SfCardVariant.outlined,
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

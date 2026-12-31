@@ -190,7 +190,8 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
                     AppSpacing.space48,
                   ),
                   children: [
-                    AppSurface(
+                    SfCard(
+                      padding: EdgeInsets.zero,
                       child: Column(
                         children: [
                           for (
@@ -261,7 +262,8 @@ class _CounterpartiesPageState extends ConsumerState<CounterpartiesPage> {
         AppSpacing.space48,
       ),
       children: [
-        AppSurface(
+        SfCard(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               for (var index = 0; index < counterparties.length; index++) ...[

@@ -40,7 +40,7 @@ void main() {
       );
       expect(filters.left, 16);
       expect(filters.right, config.width - 16);
-      final card = tester.getRect(find.byType(AppSurface));
+      final card = tester.getRect(find.byType(SfCard));
       expect(card.left, 16);
       expect(card.right, config.width - 16);
       expect(card.top, greaterThan(header.bottom));
@@ -55,7 +55,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '没有结果');
     await tester.pump();
     expect(find.text('没有匹配的日志'), findsOneWidget);
-    expect(find.byType(AppSurface), findsOneWidget);
+    expect(find.byType(SfCard), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '');
     await tester.tap(find.text('错误'));

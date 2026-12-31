@@ -65,7 +65,8 @@ class TransactionDayCard extends StatelessWidget {
         if (group.rows.isEmpty)
           EmptyTransactionCard(message: emptyMessage ?? '本月暂无交易记录')
         else
-          AppSurface(
+          SfCard(
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
                 for (var i = 0; i < group.rows.length; i++) ...[

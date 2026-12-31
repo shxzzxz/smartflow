@@ -51,7 +51,8 @@ class ScaffoldPreview extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.space16),
               child: Column(
                 children: [
-                  AppSurface(
+                  SfCard(
+                    padding: EdgeInsets.zero,
                     child: Row(
                       children: [
                         Container(

@@ -31,8 +31,9 @@ class _TransactionRowsPreviewState extends State<TransactionRowsPreview> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.space12,
       children: [
-        AppSurface(
-          variant: AppSurfaceVariant.outlined,
+        SfCard(
+          variant: SfCardVariant.outlined,
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               for (
@@ -53,14 +54,16 @@ class _TransactionRowsPreviewState extends State<TransactionRowsPreview> {
         ),
         ShowcaseState(
           label: '长标题、业务摘要与大额支出',
-          child: AppSurface(
+          child: SfCard(
+            padding: EdgeInsets.zero,
             child: TransactionRow(presentation: sampleLargeExpenseRow),
           ),
         ),
         ShowcaseState(
           label: '批量选择 · 已选 ${_selectedIds.length} 笔',
-          child: AppSurface(
-            variant: AppSurfaceVariant.outlined,
+          child: SfCard(
+            variant: SfCardVariant.outlined,
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
                 for (final row in sampleTransactionRows) ...[

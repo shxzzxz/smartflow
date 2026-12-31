@@ -32,7 +32,8 @@ class _TransactionRowPlaygroundState extends State<TransactionRowPlayground> {
     preview: Column(
       spacing: AppSpacing.space8,
       children: [
-        AppSurface(
+        SfCard(
+          padding: EdgeInsets.zero,
           child: TransactionRow(
             key: const ValueKey('playground-transaction-row'),
             presentation: _row.copyWith(

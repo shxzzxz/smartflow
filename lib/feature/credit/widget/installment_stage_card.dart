@@ -65,7 +65,8 @@ class _InstallmentStageCardState extends State<InstallmentStageCard> {
     validator: (_) => _validate(),
     onSaved: (_) => _formKey.currentState!.save(),
     onReset: () => _formKey.currentState!.reset(),
-    builder: (field) => AppSurface(
+    builder: (field) => SfCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

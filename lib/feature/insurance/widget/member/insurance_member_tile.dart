@@ -23,8 +23,9 @@ class InsuranceMemberTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final styles = context.appTextStyles;
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      padding: EdgeInsets.zero,
       child: Row(
         children: [
           Expanded(

@@ -962,7 +962,7 @@ void main() {
     expect(find.widgetWithText(SfLabel, '工作'), findsOneWidget);
     final tagCard = find.ancestor(
       of: find.text('标签'),
-      matching: find.byType(AppSurface),
+      matching: find.byType(SfCard),
     );
     expect(tagCard, findsOneWidget);
     expect(

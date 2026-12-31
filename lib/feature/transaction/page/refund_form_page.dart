@@ -256,15 +256,13 @@ class _RefundFormContentState extends ConsumerState<_RefundFormContent> {
                 ),
                 const SizedBox(height: AppSpacing.space14),
                 if (state.installmentContractId != null) ...[
-                  AppSurface(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.space12),
-                      child: Text(
-                        '退回到分期负债的部分会作为退款还本重算后续计划；'
-                        '分期账户金额不能超过退款日之后的待还本金，'
-                        '超出部分请直接分配到资产账户。',
-                        style: context.appTextStyles.listSupporting,
-                      ),
+                  SfCard(
+                    padding: const EdgeInsets.all(AppSpacing.space12),
+                    child: Text(
+                      '退回到分期负债的部分会作为退款还本重算后续计划；'
+                      '分期账户金额不能超过退款日之后的待还本金，'
+                      '超出部分请直接分配到资产账户。',
+                      style: context.appTextStyles.listSupporting,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.space8),

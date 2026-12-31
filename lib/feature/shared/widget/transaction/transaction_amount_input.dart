@@ -3,7 +3,6 @@ import 'package:smartflow/core/money/currency.dart';
 
 import 'package:smartflow/design_system/theme/app_text_styles.dart';
 import 'package:smartflow/design_system/token/form.dart';
-import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import 'package:smartflow/feature/shared/widget/finance/money_input.dart';
@@ -39,8 +38,8 @@ class TransactionAmountInput extends StatelessWidget {
       _ => colors.onSurface,
     };
 
-    return AppSurface(
-      borderRadius: AppRadius.radiusXl,
+    return SfCard(
+      padding: EdgeInsets.zero,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
           minHeight: AppFormTokens.rowMinHeight,

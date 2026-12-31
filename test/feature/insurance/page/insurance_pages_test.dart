@@ -998,7 +998,7 @@ void main() {
 
     final newCard = find.ancestor(
       of: find.text('质子重离子医疗'),
-      matching: find.byType(AppSurface),
+      matching: find.byType(SfCard),
     );
     await tester.tap(
       find.descendant(of: newCard, matching: find.byTooltip('编辑卡片')),
@@ -1030,7 +1030,7 @@ void main() {
       find.descendant(
         of: find.ancestor(
           of: find.text('质子重离子治疗'),
-          matching: find.byType(AppSurface),
+          matching: find.byType(SfCard),
         ),
         matching: find.byTooltip('删除卡片'),
       ),

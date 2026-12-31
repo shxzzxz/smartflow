@@ -37,47 +37,43 @@ class BackupPage extends ConsumerWidget {
                     message: '恢复会整体替换当前数据。恢复前请先导出一份安全快照。',
                   ),
                   const SizedBox(height: AppSpacing.space16),
-                  AppSurface(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.space16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            '手动备份',
-                            style: context.appTextStyles.sectionTitleStrong,
+                  SfCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          '手动备份',
+                          style: context.appTextStyles.sectionTitleStrong,
+                        ),
+                        const SizedBox(height: AppSpacing.space8),
+                        Text(
+                          '备份包含全部账本的业务数据、用户偏好和用户图标，保存为 ZIP 文件。',
+                          style: context.appTextStyles.listSupporting.copyWith(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
-                          const SizedBox(height: AppSpacing.space8),
-                          Text(
-                            '备份包含全部账本的业务数据、用户偏好和用户图标，保存为 ZIP 文件。',
-                            style: context.appTextStyles.listSupporting
-                                .copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                          const SizedBox(height: AppSpacing.space16),
-                          SfButton(
-                            label: '导出备份',
-                            loading: state.busy,
-                            onPressed: state.working
-                                ? null
-                                : () => ref
-                                      .read(backupViewModelProvider.notifier)
-                                      .export(),
-                          ),
-                          const SizedBox(height: AppSpacing.space8),
-                          SfButton(
-                            onPressed: state.working
-                                ? null
-                                : () => _restore(context, ref),
-                            label: '选择备份并恢复',
-                            leading: const Icon(RemixIcons.download_2_line),
-                            style: const SfButtonStyle.outlined(),
-                          ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: AppSpacing.space16),
+                        SfButton(
+                          label: '导出备份',
+                          loading: state.busy,
+                          onPressed: state.working
+                              ? null
+                              : () => ref
+                                    .read(backupViewModelProvider.notifier)
+                                    .export(),
+                        ),
+                        const SizedBox(height: AppSpacing.space8),
+                        SfButton(
+                          onPressed: state.working
+                              ? null
+                              : () => _restore(context, ref),
+                          label: '选择备份并恢复',
+                          leading: const Icon(RemixIcons.download_2_line),
+                          style: const SfButtonStyle.outlined(),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.space16),

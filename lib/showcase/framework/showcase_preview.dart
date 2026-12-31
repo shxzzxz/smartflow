@@ -13,14 +13,7 @@ class ShowcasePreview extends StatelessWidget {
   final bool onPage;
 
   @override
-  Widget build(BuildContext context) => onPage
-      ? child
-      : AppSurface(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.space16),
-            child: child,
-          ),
-        );
+  Widget build(BuildContext context) => onPage ? child : SfCard(child: child);
 }
 
 void showcaseMessage(BuildContext context, String message) {

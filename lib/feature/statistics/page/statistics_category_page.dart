@@ -93,7 +93,7 @@ class StatisticsCategoryPage extends ConsumerWidget {
                   AppSpacing.space24,
                 ),
                 children: [
-                  AppSectionCard(
+                  SfCard(
                     title: '分类构成',
                     child: children.isEmpty
                         ? const AppChartEmptyState(message: '该分类暂无二级分类数据')

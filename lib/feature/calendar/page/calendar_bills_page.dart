@@ -80,7 +80,8 @@ class _CalendarBillList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.space16),
       children: [
-        AppSurface(
+        SfCard(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               for (var index = 0; index < rows.length; index++) ...[

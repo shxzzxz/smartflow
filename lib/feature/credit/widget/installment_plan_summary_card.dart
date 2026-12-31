@@ -23,7 +23,7 @@ class InstallmentPlanSummaryCard extends StatelessWidget {
   final InstallmentContractStatus? contractStatus;
 
   @override
-  Widget build(BuildContext context) => AppSummaryCard(
+  Widget build(BuildContext context) => SfSummaryCard(
     title: title,
     trailing: contractStatus != null
         ? SfLabel.fromData(
@@ -38,20 +38,20 @@ class InstallmentPlanSummaryCard extends StatelessWidget {
             ),
           ),
     mainItems: [
-      AppSummaryItem(label: '总还款', value: metrics.totalRepayment.format()),
-      AppSummaryItem(label: '总利息', value: metrics.totalInterest.format()),
-      AppSummaryItem(label: '总手续费', value: metrics.totalFee.format()),
+      SfSummaryItem(label: '总还款', value: metrics.totalRepayment.format()),
+      SfSummaryItem(label: '总利息', value: metrics.totalInterest.format()),
+      SfSummaryItem(label: '总手续费', value: metrics.totalFee.format()),
     ],
     supportingItems: [
       if (principal case final amount?)
-        AppSummaryItem(label: '本金', value: amount.format()),
+        SfSummaryItem(label: '本金', value: amount.format()),
       if (metrics.isAvailable)
-        AppSummaryItem(
+        SfSummaryItem(
           label: '实际年化（XIRR）',
           value: formatRatePercent(metrics.xirr),
         )
       else
-        AppSummaryItem(
+        SfSummaryItem(
           label: '指标不可用',
           value: contractMetricsUnavailableLabel(metrics.unavailableReason!),
           span: 2,

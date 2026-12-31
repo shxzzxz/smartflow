@@ -1,48 +1,57 @@
 import 'package:flutter/material.dart';
-
 import 'package:smartflow/design_system/design_system.dart';
+import 'package:smartflow/design_system/token/radius.dart';
 import 'package:smartflow/design_system/token/spacing.dart';
 import 'package:smartflow/showcase/framework/showcase_preview.dart';
+import 'package:smartflow/showcase/framework/showcase_stage.dart';
+
+import 'surface_playground.dart';
 
 class SurfacePreview extends StatelessWidget {
   const SurfacePreview({super.key});
 
   @override
   Widget build(BuildContext context) {
+    Widget sample(SfSurfaceFinish finish, {SfPressFeedback? feedback}) {
+      final label = feedback == null
+          ? surfaceFinishes[finish]!
+          : surfaceFeedback[feedback]!;
+      return SfSurface(
+        style: SfSurfaceStyle(
+          material: finish,
+          radius: AppRadius.radiusXl,
+          shadow: SfSurfaceShadow.low,
+        ),
+        onTap: feedback == null
+            ? null
+            : () => showcaseMessage(context, '按压反馈 · $label'),
+        pressFeedback: feedback ?? SfPressFeedback.tint,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.space16),
+          child: Center(child: Text(label)),
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.space12,
+      spacing: AppSpacing.space24,
       children: [
-        for (final variant in AppSurfaceVariant.values)
-          ShowcaseState(
-            label: variant == AppSurfaceVariant.filled ? '柔和填充与阴影' : '细描边，无阴影',
-            child: AppSurface(
-              variant: variant,
-              child: const Padding(
-                padding: EdgeInsets.all(AppSpacing.space16),
-                child: Text('通用表面承载调用方内容'),
-              ),
-            ),
+        showcaseGroup('表面材质', [
+          showcasePair(
+            sample(SfSurfaceFinish.flat),
+            sample(SfSurfaceFinish.soft),
           ),
-        ShowcaseState(
-          label: '可点击入口，轻微缩放',
-          child: AppSurface(
-            onTap: () => showcaseMessage(context, '已打开示例入口'),
-            pressFeedback: AppSurfacePressFeedback.scale,
-            child: const Padding(
-              padding: EdgeInsets.all(AppSpacing.space16),
-              child: Text('按住查看反馈，松开执行操作'),
-            ),
+          sample(SfSurfaceFinish.translucent),
+          showcasePair(
+            sample(SfSurfaceFinish.frosted),
+            sample(SfSurfaceFinish.glass),
           ),
-        ),
-        AppSurface(
-          enabled: false,
-          onTap: () => showcaseMessage(context, '此操作已禁用'),
-          child: const Padding(
-            padding: EdgeInsets.all(AppSpacing.space16),
-            child: Text('禁用操作，内容保持可读'),
-          ),
-        ),
+        ], background: ShowcaseBackground.landscape),
+        showcaseGroup('按压反馈', [
+          for (final feedback in SfPressFeedback.values)
+            sample(SfSurfaceFinish.soft, feedback: feedback),
+        ], background: ShowcaseBackground.dots),
       ],
     );
   }

@@ -27,21 +27,15 @@ class StatisticsOverviewSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final summary = overview.cashflowComparison.current;
-    return AppSurface(
+    return SfCard(
       key: const ValueKey('statistics-overview-card'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space16,
-          vertical: AppSpacing.space16,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _OverviewSummary(summary: summary, comparison: comparison),
-            const SizedBox(height: AppSpacing.space16),
-            _KpiStrip(kpis: overview.kpis),
-          ],
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _OverviewSummary(summary: summary, comparison: comparison),
+          const SizedBox(height: AppSpacing.space16),
+          _KpiStrip(kpis: overview.kpis),
+        ],
       ),
     );
   }

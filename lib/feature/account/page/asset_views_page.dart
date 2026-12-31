@@ -56,7 +56,8 @@ class AssetViewsPage extends ConsumerWidget {
                       padding: const EdgeInsets.only(
                         bottom: AppSpacing.space12,
                       ),
-                      child: AppSurface(
+                      child: SfCard(
+                        padding: EdgeInsets.zero,
                         child: SfListItem(
                           onTap: busy ? null : () => _edit(context, view),
                           leading: view.isBuiltin

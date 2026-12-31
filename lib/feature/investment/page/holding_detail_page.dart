@@ -116,21 +116,21 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                         AppSpacing.space24,
                       ),
                       children: [
-                        AppSummaryCard(
+                        SfSummaryCard(
                           title:
                               '${holding.product.name} · ${holding.product.currency.code}',
-                          variant: AppSummaryCardVariant.accent,
+                          variant: SfSummaryCardVariant.accent,
                           mainItems: [
-                            AppSummaryItem(
+                            SfSummaryItem(
                               label: '参考市值',
                               value: holding.value?.format() ?? '待估',
                             ),
-                            AppSummaryItem(
+                            SfSummaryItem(
                               label: '当前价格',
                               value:
                                   holding.quote?.price.price.toString() ?? '待估',
                             ),
-                            AppSummaryItem(
+                            SfSummaryItem(
                               label: '持有收益',
                               valueColor:
                                   holding.profit == null ||
@@ -145,33 +145,33 @@ class _HoldingDetailPageState extends ConsumerState<HoldingDetailPage> {
                             ),
                           ],
                           supportingItems: [
-                            AppSummaryItem(
+                            SfSummaryItem(
                               label: '剩余成本',
                               maxLines: 3,
                               value:
                                   '${holding.cost.format()} ${holding.product.currency.code}',
                             ),
-                            AppSummaryItem(
+                            SfSummaryItem(
                               label: '成本单价',
                               maxLines: 3,
                               value: investmentCostPrice(holding),
                             ),
-                            AppSummaryItem(
+                            SfSummaryItem(
                               label: '数量',
                               maxLines: 3,
                               value:
                                   '${investmentQuantity(holding.holding.quantity)} ${holding.product.kind == InvestmentProductKind.stock ? '股' : '份'}',
                             ),
-                            AppSummaryItem(
+                            SfSummaryItem(
                               label: '代码',
                               maxLines: 3,
                               value: holding.product.code,
                             ),
-                            AppSummaryItem(
+                            SfSummaryItem(
                               label: '交易所',
                               value: holding.product.exchange?.label ?? '未填写',
                             ),
-                            AppSummaryItem(
+                            SfSummaryItem(
                               label: '报价口径／来源／时间',
                               value: holding.quote == null
                                   ? '行情暂缺，仍可查动态和记账'

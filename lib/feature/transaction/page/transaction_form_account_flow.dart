@@ -283,8 +283,9 @@ class _AccountFlow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppSurface(
-      variant: AppSurfaceVariant.outlined,
+    return SfCard(
+      variant: SfCardVariant.outlined,
+      padding: EdgeInsets.zero,
       child: Stack(
         alignment: Alignment.center,
         children: [

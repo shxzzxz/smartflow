@@ -253,14 +253,13 @@ class _Body extends StatelessWidget {
         Text('分期动态', style: context.appTextStyles.dateSectionTitle),
         const SizedBox(height: AppSpacing.space6),
         if (activities.isEmpty)
-          AppSurface(
-            child: const Padding(
-              padding: EdgeInsets.all(AppSpacing.space20),
-              child: Text('暂无分期动态'),
-            ),
+          SfCard(
+            padding: const EdgeInsets.all(AppSpacing.space20),
+            child: const Text('暂无分期动态'),
           )
         else
-          AppSurface(
+          SfCard(
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
                 for (var i = 0; i < activities.length; i++) ...[
@@ -291,21 +290,21 @@ class _Header extends StatelessWidget {
       repricing,
       DateTime.now(),
     );
-    return AppSummaryCard(
+    return SfSummaryCard(
       title: installment.name,
       trailing: SfLabel.fromData(
         data: contractStatusBadgePresentation(installment.status),
       ),
       mainItems: [
-        AppSummaryItem(
+        SfSummaryItem(
           label: '待还本金',
           value: progress.remainingPrincipal.format(),
         ),
-        AppSummaryItem(label: '已还利息', value: progress.repaid.interest.format()),
-        AppSummaryItem(label: '已还手续费', value: progress.repaid.fee.format()),
+        SfSummaryItem(label: '已还利息', value: progress.repaid.interest.format()),
+        SfSummaryItem(label: '已还手续费', value: progress.repaid.fee.format()),
       ],
       supportingItems: [
-        AppSummaryItem(
+        SfSummaryItem(
           label: '分期方式',
           value: installment.stageTerms.stages.length > 1
               ? installment.stageTerms.stages
@@ -317,16 +316,16 @@ class _Header extends StatelessWidget {
                     .join(' → ')
               : _methodLabel(installment.stageTerms.repayments.first.method),
         ),
-        AppSummaryItem(label: '本金', value: installment.principal.format()),
-        AppSummaryItem(
+        SfSummaryItem(label: '本金', value: installment.principal.format()),
+        SfSummaryItem(
           label: '借款日期',
           value: formatDateLabel(installment.borrowingDate),
         ),
-        AppSummaryItem(
+        SfSummaryItem(
           label: '期数',
           value: '${installment.repaymentProgress.totalPeriodCount} 期',
         ),
-        AppSummaryItem(
+        SfSummaryItem(
           label: '计息方式',
           value: installment.stageTerms.stages.length > 1
               ? '按各阶段条款'
@@ -334,7 +333,7 @@ class _Header extends StatelessWidget {
                   installment.stageTerms.repayments.first.accrual,
                 ),
         ),
-        AppSummaryItem(
+        SfSummaryItem(
           label: '利率',
           value: installment.stageTerms.stages.length > 1
               ? '按各阶段条款'
@@ -354,46 +353,44 @@ class _ActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = contract.status == InstallmentContractStatus.active;
-    return AppSurface(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space6,
-        ),
-        child: Row(
-          children: [
-            if (active) ...[
-              Expanded(
-                child: SfButton(
-                  label: '提前还款',
-                  onPressed: () =>
-                      context.push('/installments/${contract.id}/repay'),
-                  leading: const Icon(RemixIcons.bank_card_line),
-                  style: SfButtonDefaults.inline,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space6),
-            ],
+    return SfCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space6,
+      ),
+      child: Row(
+        children: [
+          if (active) ...[
             Expanded(
               child: SfButton(
-                label: '编辑分期',
+                label: '提前还款',
                 onPressed: () =>
-                    context.push('/installments/${contract.id}/edit'),
-                leading: const Icon(RemixIcons.edit_line),
+                    context.push('/installments/${contract.id}/repay'),
+                leading: const Icon(RemixIcons.bank_card_line),
                 style: SfButtonDefaults.inline,
               ),
             ),
             const SizedBox(width: AppSpacing.space6),
-            Expanded(
-              child: SfButton(
-                label: '校验状态',
-                onPressed: onValidate,
-                leading: const Icon(RemixIcons.refresh_line),
-                style: SfButtonDefaults.inline,
-              ),
-            ),
           ],
-        ),
+          Expanded(
+            child: SfButton(
+              label: '编辑分期',
+              onPressed: () =>
+                  context.push('/installments/${contract.id}/edit'),
+              leading: const Icon(RemixIcons.edit_line),
+              style: SfButtonDefaults.inline,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: SfButton(
+              label: '校验状态',
+              onPressed: onValidate,
+              leading: const Icon(RemixIcons.refresh_line),
+              style: SfButtonDefaults.inline,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -398,7 +398,8 @@ class _BudgetContentState extends ConsumerState<_BudgetContent> {
             const SizedBox(height: AppSpacing.space16),
             _TrendSection(month: report.month, progress: total),
           ] else
-            const AppSurface(
+            const SfCard(
+              padding: EdgeInsets.zero,
               child: SfStateView.empty(
                 layout: SfStateViewLayout.inline,
                 icon: Icon(RemixIcons.funds_line),
