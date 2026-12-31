@@ -18,15 +18,10 @@ runs:
         dart pub global activate fvm
         echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
+    # Let the first project dependency resolution enforce the committed lockfile.
     - name: Install Flutter SDK
       shell: bash
-      run: fvm install
-
-    # The committed lockfile uses the CN mirror for local development.
-    # Normalize only this CI workspace so GitHub resolves from pub.dev.
-    - name: Align lockfile with official Pub source
-      shell: bash
-      run: sed -i 's#https://pub.flutter-io.cn#https://pub.dev#g' pubspec.lock
+      run: fvm install --skip-pub-get
 
     - name: Get dependencies
       shell: bash
