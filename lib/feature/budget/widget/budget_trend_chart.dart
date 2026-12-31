@@ -16,7 +16,7 @@ class BudgetTrendChart extends StatefulWidget {
   const BudgetTrendChart({
     required this.month,
     required this.progress,
-    this.height = AppChartGeometry.secondaryPlotHeight,
+    this.height = SfChartGeometry.secondaryPlotHeight,
     super.key,
   });
 
@@ -59,7 +59,7 @@ class _BudgetTrendChartState extends State<BudgetTrendChart> {
       targetDays: axisDayCount,
       initialRemaining: widget.progress.budget,
     );
-    List<AppChartSeries> seriesFor(
+    List<SfChartSeries> seriesFor(
       _BudgetTrendMetric metric, {
       required String label,
       required Color color,
@@ -82,7 +82,7 @@ class _BudgetTrendChartState extends State<BudgetTrendChart> {
             points: previousMonthPoints,
             originValue: originValue,
             value: value,
-            dashArray: AppChartGeometry.dashedLinePattern,
+            lineStyle: SfChartLineStyle.dashed,
           ),
         if (_showPreviousYear)
           _budgetSeries(
@@ -91,7 +91,7 @@ class _BudgetTrendChartState extends State<BudgetTrendChart> {
             points: previousYearPoints,
             originValue: originValue,
             value: value,
-            dashArray: AppChartGeometry.dottedLinePattern,
+            lineStyle: SfChartLineStyle.dotted,
           ),
       ];
     }
@@ -112,20 +112,15 @@ class _BudgetTrendChartState extends State<BudgetTrendChart> {
         value: (point) => point.spent,
       ),
     ];
-    final chartSignature = [
-      axisDayCount,
-      for (final item in series) item.label,
-    ].join('|');
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppCartesianChart(
-          key: ValueKey('budget-trend-chart-$chartSignature'),
-          data: AppCartesianChartData(
+        SfCartesianChart(
+          data: SfCartesianChartData(
             axisPoints: [
-              const AppChartAxisPoint(x: -1, label: '', showOnAxis: false),
+              const SfChartAxisPoint(x: -1, label: '', showOnAxis: false),
               for (var day = 1; day <= axisDayCount; day++)
-                AppChartAxisPoint(
+                SfChartAxisPoint(
                   x: (day - 1).toDouble(),
                   label: '$day日',
                   showOnAxis: day == 1 || day == 15 || day == axisDayCount,
@@ -133,28 +128,52 @@ class _BudgetTrendChartState extends State<BudgetTrendChart> {
             ],
             series: series,
           ),
-          form: AppCartesianChartForm.line,
+          variant: SfCartesianChartVariant.line,
           height: widget.height,
           maxAxisLabels: 3,
           includeZero: true,
           emptyMessage: '请选择剩余或支出',
         ),
         const SizedBox(height: AppSpacing.space4),
-        _BudgetTrendLegend(
-          showRemaining: _visibleMetrics.contains(_BudgetTrendMetric.remaining),
-          showSpent: _visibleMetrics.contains(_BudgetTrendMetric.spent),
-          showPreviousMonth: _showPreviousMonth,
-          showPreviousYear: _showPreviousYear,
-          remainingColor: chartColors.chart1,
-          spentColor: chartColors.chart2,
-          onRemainingChanged: (selected) =>
-              _setMetricVisible(_BudgetTrendMetric.remaining, selected),
-          onSpentChanged: (selected) =>
-              _setMetricVisible(_BudgetTrendMetric.spent, selected),
-          onPreviousMonthChanged: (selected) =>
-              setState(() => _showPreviousMonth = selected),
-          onPreviousYearChanged: (selected) =>
-              setState(() => _showPreviousYear = selected),
+        SfChartLegend(
+          items: [
+            SfChartLegendItem(
+              key: const ValueKey('budget-trend-legend-remaining'),
+              label: '余',
+              color: chartColors.chart1,
+              marker: SfChartLegendMarker.line,
+              selected: _visibleMetrics.contains(_BudgetTrendMetric.remaining),
+              onChanged: (show) =>
+                  _setMetricVisible(_BudgetTrendMetric.remaining, show),
+            ),
+            SfChartLegendItem(
+              key: const ValueKey('budget-trend-legend-spent'),
+              label: '支',
+              color: chartColors.chart2,
+              marker: SfChartLegendMarker.line,
+              selected: _visibleMetrics.contains(_BudgetTrendMetric.spent),
+              onChanged: (show) =>
+                  _setMetricVisible(_BudgetTrendMetric.spent, show),
+            ),
+            SfChartLegendItem(
+              key: const ValueKey('budget-trend-legend-previous-month'),
+              label: '环比',
+              color: chartColors.chart1,
+              secondaryColor: chartColors.chart2,
+              marker: SfChartLegendMarker.dashed,
+              selected: _showPreviousMonth,
+              onChanged: (show) => setState(() => _showPreviousMonth = show),
+            ),
+            SfChartLegendItem(
+              key: const ValueKey('budget-trend-legend-previous-year'),
+              label: '同比',
+              color: chartColors.chart1,
+              secondaryColor: chartColors.chart2,
+              marker: SfChartLegendMarker.dotted,
+              selected: _showPreviousYear,
+              onChanged: (show) => setState(() => _showPreviousYear = show),
+            ),
+          ],
         ),
       ],
     );
@@ -184,188 +203,26 @@ class _BudgetTrendChartState extends State<BudgetTrendChart> {
   }
 }
 
-class _BudgetTrendLegend extends StatelessWidget {
-  const _BudgetTrendLegend({
-    required this.showRemaining,
-    required this.showSpent,
-    required this.showPreviousMonth,
-    required this.showPreviousYear,
-    required this.remainingColor,
-    required this.spentColor,
-    required this.onRemainingChanged,
-    required this.onSpentChanged,
-    required this.onPreviousMonthChanged,
-    required this.onPreviousYearChanged,
-  });
-
-  final bool showRemaining;
-  final bool showSpent;
-  final bool showPreviousMonth;
-  final bool showPreviousYear;
-  final Color remainingColor;
-  final Color spentColor;
-  final ValueChanged<bool> onRemainingChanged;
-  final ValueChanged<bool> onSpentChanged;
-  final ValueChanged<bool> onPreviousMonthChanged;
-  final ValueChanged<bool> onPreviousYearChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: AppSpacing.space16,
-      runSpacing: AppSpacing.space8,
-      children: [
-        AppChartLegendItem(
-          key: const ValueKey('budget-trend-legend-remaining'),
-          label: '余',
-          color: remainingColor,
-          selected: showRemaining,
-          onTap: () => onRemainingChanged(!showRemaining),
-        ),
-        AppChartLegendItem(
-          key: const ValueKey('budget-trend-legend-spent'),
-          label: '支',
-          color: spentColor,
-          selected: showSpent,
-          onTap: () => onSpentChanged(!showSpent),
-        ),
-        AppChartLegendItem(
-          key: const ValueKey('budget-trend-legend-previous-month'),
-          label: '环比',
-          color: colors.onSurfaceVariant,
-          marker: _BudgetComparisonLegendMarker(
-            remainingColor: remainingColor,
-            spentColor: spentColor,
-            dashArray: AppChartGeometry.dashedLinePattern,
-          ),
-          selected: showPreviousMonth,
-          onTap: () => onPreviousMonthChanged(!showPreviousMonth),
-        ),
-        AppChartLegendItem(
-          key: const ValueKey('budget-trend-legend-previous-year'),
-          label: '同比',
-          color: colors.onSurfaceVariant,
-          marker: _BudgetComparisonLegendMarker(
-            remainingColor: remainingColor,
-            spentColor: spentColor,
-            dashArray: AppChartGeometry.dottedLinePattern,
-          ),
-          selected: showPreviousYear,
-          onTap: () => onPreviousYearChanged(!showPreviousYear),
-        ),
-      ],
-    );
-  }
-}
-
-class _BudgetComparisonLegendMarker extends StatelessWidget {
-  const _BudgetComparisonLegendMarker({
-    required this.remainingColor,
-    required this.spentColor,
-    required this.dashArray,
-  });
-
-  final Color remainingColor;
-  final Color spentColor;
-  final List<int> dashArray;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: AppSpacing.space12,
-      height: AppSpacing.space4,
-      child: CustomPaint(
-        painter: _BudgetComparisonLegendMarkerPainter(
-          remainingColor: remainingColor,
-          spentColor: spentColor,
-          dashArray: dashArray,
-        ),
-      ),
-    );
-  }
-}
-
-class _BudgetComparisonLegendMarkerPainter extends CustomPainter {
-  const _BudgetComparisonLegendMarkerPainter({
-    required this.remainingColor,
-    required this.spentColor,
-    required this.dashArray,
-  });
-
-  final Color remainingColor;
-  final Color spentColor;
-  final List<int> dashArray;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    _paintDashedLine(
-      canvas,
-      y: size.height / 4,
-      width: size.width,
-      color: remainingColor,
-    );
-    _paintDashedLine(
-      canvas,
-      y: size.height * 3 / 4,
-      width: size.width,
-      color: spentColor,
-    );
-  }
-
-  void _paintDashedLine(
-    Canvas canvas, {
-    required double y,
-    required double width,
-    required Color color,
-  }) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = AppChartGeometry.lineWidth / 2
-      ..strokeCap = StrokeCap.round;
-    var x = 0.0;
-    var index = 0;
-    while (x < width) {
-      final end = math.min(x + dashArray[index % dashArray.length], width);
-      if (index.isEven) {
-        canvas.drawLine(Offset(x, y), Offset(end, y), paint);
-      }
-      x = end;
-      index++;
-    }
-  }
-
-  @override
-  bool shouldRepaint(
-    covariant _BudgetComparisonLegendMarkerPainter oldDelegate,
-  ) {
-    return remainingColor != oldDelegate.remainingColor ||
-        spentColor != oldDelegate.spentColor ||
-        dashArray != oldDelegate.dashArray;
-  }
-}
-
-AppChartSeries _budgetSeries({
+SfChartSeries _budgetSeries({
   required String label,
   required Color color,
   required List<_BudgetDayPoint> points,
   required Money originValue,
   required Money Function(_BudgetDayPoint point) value,
-  List<int>? dashArray,
+  SfChartLineStyle lineStyle = SfChartLineStyle.solid,
 }) {
-  return AppChartSeries(
+  return SfChartSeries(
     label: label,
     color: color,
-    dashArray: dashArray,
+    lineStyle: lineStyle,
     points: [
-      AppChartPoint(
+      SfChartPoint(
         x: -1,
         value: originValue.minorUnits / originValue.currency.scale,
         formattedValue: originValue.format(),
       ),
       for (final point in points)
-        AppChartPoint(
+        SfChartPoint(
           x: (point.day - 1).toDouble(),
           value: value(point).minorUnits / value(point).currency.scale,
           formattedValue: value(point).format(),

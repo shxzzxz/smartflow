@@ -39,13 +39,15 @@ void main() {
           ),
         ),
       );
-      final chart = tester.widget<AppDonutChart>(find.byType(AppDonutChart));
+      final chart = tester.widget<SfCircularChart>(
+        find.byType(SfCircularChart),
+      );
       expect(chart.slices.single.formattedValue, amount.format());
     });
   }
 
   test('snaps chart range to clean tick multiples', () {
-    final scale = AppChartScale.fromValues([120, 840, 1160], includeZero: true);
+    final scale = SfChartScale.fromValues([120, 840, 1160], includeZero: true);
 
     expect(scale.min, 0);
     expect(scale.max, 1500);
@@ -53,7 +55,7 @@ void main() {
   });
 
   test('spans negative and positive values around zero', () {
-    final scale = AppChartScale.fromValues([-1234, 2600], includeZero: true);
+    final scale = SfChartScale.fromValues([-1234, 2600], includeZero: true);
 
     expect(scale.min, -2000);
     expect(scale.max, 4000);
@@ -62,7 +64,7 @@ void main() {
   });
 
   test('pads a flat series into a readable band', () {
-    final scale = AppChartScale.fromValues([5000, 5000]);
+    final scale = SfChartScale.fromValues([5000, 5000]);
 
     expect(scale.min, lessThan(5000));
     expect(scale.max, greaterThan(5000));
@@ -70,13 +72,13 @@ void main() {
   });
 
   test('formats axis amounts compactly', () {
-    expect(appChartAxisLabel(0), '0');
-    expect(appChartAxisLabel(500), '500');
-    expect(appChartAxisLabel(-500), '-500');
-    expect(appChartAxisLabel(15000), '1.5万');
-    expect(appChartAxisLabel(20000), '2万');
-    expect(appChartAxisLabel(-25000), '-2.5万');
-    expect(appChartAxisLabel(120000000), '1.2亿');
+    expect(sfChartAxisLabel(0), '0');
+    expect(sfChartAxisLabel(500), '500');
+    expect(sfChartAxisLabel(-500), '-500');
+    expect(sfChartAxisLabel(15000), '1.5万');
+    expect(sfChartAxisLabel(20000), '2万');
+    expect(sfChartAxisLabel(-25000), '-2.5万');
+    expect(sfChartAxisLabel(120000000), '1.2亿');
   });
 
   test('pads a shorter comparison period to the current horizon', () {
@@ -162,9 +164,9 @@ void main() {
   );
 
   test('limits adaptive axis labels by available chart width', () {
-    expect(AppChartGeometry.adaptiveAxisLabelLimit(320), 5);
-    expect(AppChartGeometry.adaptiveAxisLabelLimit(800), 10);
-    expect(AppChartGeometry.adaptiveAxisLabelLimit(40), 2);
+    expect(SfChartGeometry.adaptiveAxisLabelLimit(320), 5);
+    expect(SfChartGeometry.adaptiveAxisLabelLimit(800), 10);
+    expect(SfChartGeometry.adaptiveAxisLabelLimit(40), 2);
   });
 
   testWidgets('uses finer cashflow buckets when the chart gets wider', (
@@ -214,7 +216,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final data = tester
-          .widget<AppCartesianChart>(find.byType(AppCartesianChart))
+          .widget<SfCartesianChart>(find.byType(SfCartesianChart))
           .data;
       final finance = theme.extension<FinanceTheme>()!;
       expect(data.series.map((series) => series.color), [
@@ -272,7 +274,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<AppCartesianChart>(find.byType(AppCartesianChart))
+          .widget<SfCartesianChart>(find.byType(SfCartesianChart))
           .data
           .axisPoints,
       hasLength(12),
@@ -282,7 +284,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<AppCartesianChart>(find.byType(AppCartesianChart))
+          .widget<SfCartesianChart>(find.byType(SfCartesianChart))
           .data
           .axisPoints,
       hasLength(53),
@@ -316,7 +318,7 @@ void main() {
     );
 
     final points = tester
-        .widget<AppCartesianChart>(find.byType(AppCartesianChart))
+        .widget<SfCartesianChart>(find.byType(SfCartesianChart))
         .data
         .axisPoints;
     expect(points.map((point) => point.label), [
@@ -367,7 +369,7 @@ void main() {
     );
 
     final data = tester
-        .widget<AppCartesianChart>(find.byType(AppCartesianChart))
+        .widget<SfCartesianChart>(find.byType(SfCartesianChart))
         .data;
     expect(data.axisPoints, hasLength(31));
     expect(data.series.map((series) => series.points.length), [31, 31]);
@@ -400,10 +402,10 @@ void main() {
       ),
     );
 
-    final chart = tester.widget<AppCartesianChart>(
-      find.byType(AppCartesianChart),
+    final chart = tester.widget<SfCartesianChart>(
+      find.byType(SfCartesianChart),
     );
-    expect(chart.form, AppCartesianChartForm.bar);
+    expect(chart.variant, SfCartesianChartVariant.bar);
     expect(chart.data.series.map((series) => series.label), ['待还本金', '待还利息']);
     expect(chart.data.series.first.points.single.value, 100);
     expect(chart.data.series.last.points.single.value, 12);

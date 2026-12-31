@@ -44,7 +44,7 @@ const showcaseCategoryEntries = <ShowcaseCategory>[
     id: 'charts',
     title: '图表',
     group: '基础控件',
-    description: '折线、柱状、环形与图表容器',
+    description: '直角坐标图、饼图与环形图、图例',
     icon: Icons.bar_chart_rounded,
   ),
   ShowcaseCategory(

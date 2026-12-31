@@ -281,12 +281,14 @@ const statisticsSeriesSlotCount = 8;
 
 class StatisticsDonutSlice {
   const StatisticsDonutSlice({
+    this.id,
     required this.title,
     required this.amount,
     this.isOther = false,
   });
 
   final String title;
+  final String? id;
   final Money amount;
   int get valueMinor => amount.minorUnits;
   final bool isOther;
@@ -299,6 +301,7 @@ List<StatisticsDonutSlice> buildStatisticsDonutSlices(
     [
       for (final item in items)
         StatisticsDonutSlice(
+          id: item.id,
           title: item.title,
           amount: Money(
             minorUnits: statisticsCategoryMagnitude(item),

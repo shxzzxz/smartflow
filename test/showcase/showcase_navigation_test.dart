@@ -174,6 +174,49 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('chart previews switch variants, control series and reset', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      mode: ThemeMode.dark,
+      scaler: const TextScaler.linear(1.3),
+    );
+    await open(tester, 'cartesianChart');
+    final chart = find.byKey(const ValueKey('playground-cartesian'));
+    await choose<SfCartesianChartVariant>(tester, 'chart-variant', '柱状图');
+    expect(
+      tester.widget<SfCartesianChart>(chart).variant,
+      SfCartesianChartVariant.bar,
+    );
+    await tester.tap(find.byTooltip('恢复默认'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SfCartesianChart>(chart).variant,
+      SfCartesianChartVariant.line,
+    );
+    await open(tester, 'circularChart');
+    await choose<SfCircularChartVariant>(tester, 'circular-variant', '饼图');
+    expect(
+      tester
+          .widget<SfCircularChart>(
+            find.byKey(const ValueKey('playground-circular')),
+          )
+          .variant,
+      SfCircularChartVariant.pie,
+    );
+    await open(tester, 'chartLegend');
+    await tapVisible(tester, find.byKey(const ValueKey('legend-系列一')));
+    expect(
+      tester
+          .widget<SfCartesianChart>(find.byKey(const ValueKey('legend-chart')))
+          .data
+          .series,
+      hasLength(2),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'header reset restores both chip parameters and the sample filter',
     (tester) async {

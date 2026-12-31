@@ -3,6 +3,7 @@ import 'package:remixicon/remixicon.dart';
 import '../../../application/analytics/analytics_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/money_formatter.dart';
+import '../../../design_system/design_system.dart';
 import '../../../design_system/theme/app_text_styles.dart';
 import '../../../design_system/token/radius.dart';
 import '../../../design_system/token/spacing.dart';
@@ -68,7 +69,8 @@ class AssetSummaryCard extends StatelessWidget {
             final valuation = value as AssetViewValuation;
             final asset = valuation.assets.minorUnits.toDouble().abs();
             final liability = valuation.liabilities.minorUnits.toDouble().abs();
-            final total = asset + liability;
+            const chartSize = AppSpacing.space40 * 2;
+            const ringWidth = AppSpacing.space18;
             final stacked =
                 constraints.maxWidth < AppSpacing.space48 * 6 ||
                 MediaQuery.textScalerOf(context).scale(1) > 1.3;
@@ -93,16 +95,43 @@ class AssetSummaryCard extends StatelessWidget {
                   child: Column(
                     children: [
                       SizedBox.square(
-                        dimension: AppSpacing.space40 * 2,
+                        dimension: chartSize,
                         child: hideBalances
                             ? null
-                            : CustomPaint(
-                                painter: _AssetDonutPainter(
-                                  assetRatio: total == 0 ? 0 : asset / total,
-                                  liabilityRatio: total == 0
-                                      ? 0
-                                      : liability / total,
-                                  baseColor: colors.onPrimary,
+                            : SfCircularChart(
+                                height: chartSize,
+                                ringWidth: ringWidth,
+                                gap: AppSpacing.space2,
+                                interactive: false,
+                                slices: [
+                                  SfChartSlice(
+                                    label: '资产',
+                                    value: asset,
+                                    formattedValue: valuation.assets.format(),
+                                    color: colors.onPrimary.withValues(
+                                      alpha: .72,
+                                    ),
+                                  ),
+                                  SfChartSlice(
+                                    label: '负债',
+                                    value: liability,
+                                    formattedValue: valuation.liabilities
+                                        .format(),
+                                    color: colors.onPrimary.withValues(
+                                      alpha: .42,
+                                    ),
+                                  ),
+                                ],
+                                empty: Container(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      width: ringWidth,
+                                      color: colors.onPrimary.withValues(
+                                        alpha: .22,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                       ),
@@ -185,53 +214,6 @@ class AssetSummaryCard extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _AssetDonutPainter extends CustomPainter {
-  const _AssetDonutPainter({
-    required this.assetRatio,
-    required this.liabilityRatio,
-    required this.baseColor,
-  });
-
-  final double assetRatio;
-  final double liabilityRatio;
-  final Color baseColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final strokeWidth = size.width * 0.22;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.butt;
-    paint.color = baseColor.withValues(alpha: 0.22);
-    canvas.drawArc(rect.deflate(strokeWidth / 2), 0, 6.283, false, paint);
-    paint.color = baseColor.withValues(alpha: 0.72);
-    canvas.drawArc(
-      rect.deflate(strokeWidth / 2),
-      -1.57,
-      6.283 * assetRatio,
-      false,
-      paint,
-    );
-    paint.color = baseColor.withValues(alpha: 0.42);
-    canvas.drawArc(
-      rect.deflate(strokeWidth / 2),
-      -1.57 + 6.283 * assetRatio,
-      6.283 * liabilityRatio,
-      false,
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _AssetDonutPainter oldDelegate) {
-    return oldDelegate.assetRatio != assetRatio ||
-        oldDelegate.liabilityRatio != liabilityRatio ||
-        oldDelegate.baseColor != baseColor;
   }
 }
 

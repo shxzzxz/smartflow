@@ -1174,7 +1174,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byTooltip('返回'), findsNothing);
       expect(
-        find.byType(AppCartesianChart).evaluate().isNotEmpty ||
+        find.byType(SfCartesianChart).evaluate().isNotEmpty ||
             find.byType(StatisticsDonutChart).evaluate().isNotEmpty,
         isTrue,
       );
@@ -1317,6 +1317,10 @@ void main() {
     expect(find.text('收支统计'), findsNothing);
     expect(find.byTooltip('返回'), findsNothing);
     expect(find.byType(LineChart), findsOneWidget);
+    expect(
+      tester.widget<LineChart>(find.byType(LineChart)).data.lineBarsData,
+      hasLength(1),
+    );
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 

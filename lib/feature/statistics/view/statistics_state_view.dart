@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../application/ledger/ledger_query_api.dart';
 import '../../../core/money/money.dart';
 import '../../../design_system/theme/app_text_styles.dart';
-import '../../../design_system/token/chart.dart';
 import '../../../design_system/token/component.dart';
 import '../../../design_system/token/spacing.dart';
 import 'package:smartflow/design_system/design_system.dart';
@@ -615,29 +614,7 @@ class _InstallmentCashflowCurrencyContent extends StatelessWidget {
         else if (!hasRepayment)
           Text('所选期间暂无还款', style: context.appTextStyles.listSupporting)
         else
-          Stack(
-            children: [
-              StatisticsInstallmentCashflowChart(months: months),
-              Positioned(
-                top: 0,
-                right: 0,
-                child: AppChartExpandButton(
-                  key: const ValueKey('chart-expand-分期还款走势'),
-                  tooltip: '横屏查看分期还款走势',
-                  onTap: () => openAppChartExpanded(
-                    context,
-                    chartBuilder: (height) =>
-                        StatisticsInstallmentCashflowChart(
-                          months: months,
-                          height: height,
-                        ),
-                    reservedHeight:
-                        AppChartGeometry.interactiveLegendReservedHeight,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          StatisticsInstallmentCashflowChart(months: months),
       ],
     );
   }

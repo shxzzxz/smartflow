@@ -1,57 +1,57 @@
 import 'package:smartflow/showcase/catalog/showcase_example.dart';
 
 import 'cartesian_chart/cartesian_chart_preview.dart';
-import 'chart_card/chart_card_preview.dart';
-import 'chart_empty_state/chart_empty_state_preview.dart';
-import 'chart_expand_button/chart_expand_button_preview.dart';
-import 'donut_chart/donut_chart_preview.dart';
+import 'chart_legend/chart_legend_preview.dart';
+import 'circular_chart/circular_chart_preview.dart';
 
 final chartsExamples = <ShowcaseExample>[
   ShowcaseExample(
-    id: 'analyticsCharts',
+    id: 'cartesianChart',
     category: '图表',
-    title: '图表卡片',
-    componentNames: 'AppChartCard',
-    keywords: ['展开', '趋势', '分析图表'],
-    description: '展开图表查看系列趋势。',
-    previewBuilder: (_) => const ChartCardPreview(),
+    title: '直角坐标图',
+    componentNames: 'SfCartesianChart / SfCartesianChartData / SfChartSeries',
+    keywords: [
+      '曲线',
+      '折线图',
+      '面积图',
+      '柱状图',
+      '分组',
+      '堆叠',
+      '水平条形图',
+      '图表卡片',
+      '放大',
+      '横屏',
+      '空状态',
+      'showSfChartFullscreen',
+    ],
+    description: '切换趋势与分组对比，滑动读数或横屏查看。',
+    playgroundBuilder: (_) => const CartesianChartPlayground(),
+    previewBuilder: (_) => const CartesianChartPreview(),
+    previewHasHeadings: true,
     previewOnPage: true,
   ),
   ShowcaseExample(
-    id: 'cartesianChart',
+    id: 'circularChart',
     category: '图表',
-    title: '折线图与柱状图',
-    componentNames:
-        'AppCartesianChart / AppCartesianChartData / AppChartSeries',
-    keywords: ['折线', '柱状', '图例'],
-    description: '对比同一组数据的两种图表。',
-    previewBuilder: (_) => const ChartComparisonPreview(),
+    title: '饼图与环形图',
+    componentNames: 'SfCircularChart / SfChartSlice',
+    keywords: ['构成', '比例', '占比', '扇区', '圆环', '迷你环形图'],
+    description: '调整环宽、间距与圆角，点选扇区查看明细。',
+    playgroundBuilder: (_) => const CircularChartPlayground(),
+    previewBuilder: (_) => const CircularChartPreview(),
+    previewHasHeadings: true,
+    previewOnPage: true,
   ),
   ShowcaseExample(
-    id: 'donutChart',
+    id: 'chartLegend',
     category: '图表',
-    title: '环形图',
-    componentNames: 'AppDonutChart / AppDonutSlice',
-    keywords: ['比例', '环形'],
-    description: '查看类别占比和合计。',
-    previewBuilder: (_) => const DonutChartPreview(),
-  ),
-  ShowcaseExample(
-    id: 'chartEmptyState',
-    category: '图表',
-    title: '图表空状态',
-    componentNames: 'AppChartEmptyState',
-    keywords: ['空状态', '无数据'],
-    description: '当前区间没有数据时的图表占位。',
-    previewBuilder: (_) => const ChartEmptyStatePreview(),
-  ),
-  ShowcaseExample(
-    id: 'chartExpandButton',
-    category: '图表',
-    title: '图表放大按钮',
-    componentNames: 'AppChartExpandButton / openAppChartExpanded',
-    keywords: ['展开', '横屏'],
-    description: '点击按钮展开图表。',
-    previewBuilder: (_) => const ChartExpandButtonPreview(),
+    title: '图例',
+    componentNames: 'SfChartLegend / SfChartLegendItem',
+    keywords: ['标记', '系列', '显隐', '虚线', '点线'],
+    description: '调整标记和布局，切换图表中的数据系列。',
+    playgroundBuilder: (_) => const ChartLegendPlayground(),
+    previewBuilder: (_) => const ChartLegendPreview(),
+    previewHasHeadings: true,
+    previewOnPage: true,
   ),
 ];

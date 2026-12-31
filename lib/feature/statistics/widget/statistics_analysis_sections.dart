@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../design_system/token/chart.dart';
 import 'package:smartflow/design_system/design_system.dart';
 import '../presentation/statistics_period_presentation.dart';
 import '../view_model/statistics_view_model.dart';
@@ -22,10 +21,8 @@ class StatisticsComparisonSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(statisticsViewModelProvider.notifier);
-    return AppChartCard(
+    return SfCard(
       title: '对比趋势',
-      showExpandIcon: true,
-      expandedReservedHeight: AppChartGeometry.interactiveLegendReservedHeight,
       trailing: SfSegmentedButton<StatisticsComparisonMetric>(
         key: const ValueKey('statistics-comparison-metric'),
         segments: const [
@@ -35,7 +32,7 @@ class StatisticsComparisonSection extends ConsumerWidget {
         selected: control.comparisonMetric,
         onChanged: notifier.selectComparisonMetric,
       ),
-      chart: StatisticsComparisonTrendChart(
+      child: StatisticsComparisonTrendChart(
         key: const ValueKey('statistics-comparison-chart'),
         from: cashflow.from,
         until: cashflow.until,
@@ -45,18 +42,6 @@ class StatisticsComparisonSection extends ConsumerWidget {
         comparisonDailySummaries: comparison.dailySummaries,
         metric: control.comparisonMetric,
         comparisonLabel: comparison.label,
-        currency: comparison.cashflow.income.currency,
-      ),
-      expandedChartBuilder: (height) => StatisticsComparisonTrendChart(
-        from: cashflow.from,
-        until: cashflow.until,
-        comparisonFrom: comparison.from,
-        comparisonUntil: comparison.until,
-        currentDailySummaries: cashflow.dailySummaries,
-        comparisonDailySummaries: comparison.dailySummaries,
-        metric: control.comparisonMetric,
-        comparisonLabel: comparison.label,
-        height: height,
         currency: comparison.cashflow.income.currency,
       ),
     );
@@ -76,10 +61,8 @@ class StatisticsCashflowSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(statisticsViewModelProvider.notifier);
-    return AppChartCard(
+    return SfCard(
       title: '收支统计',
-      showExpandIcon: true,
-      expandedReservedHeight: AppChartGeometry.interactiveLegendReservedHeight,
       trailing: SfSegmentedButton<CashflowChartForm>(
         key: const ValueKey('statistics-cashflow-form'),
         segments: const [
@@ -89,19 +72,12 @@ class StatisticsCashflowSection extends ConsumerWidget {
         selected: control.chartForm,
         onChanged: notifier.selectChartForm,
       ),
-      chart: StatisticsCashflowChart(
+      child: StatisticsCashflowChart(
         key: const ValueKey('statistics-cashflow-chart'),
         from: cashflow.from,
         until: cashflow.until,
         dailySummaries: cashflow.dailySummaries,
         form: control.chartForm,
-      ),
-      expandedChartBuilder: (height) => StatisticsCashflowChart(
-        from: cashflow.from,
-        until: cashflow.until,
-        dailySummaries: cashflow.dailySummaries,
-        form: control.chartForm,
-        height: height,
       ),
     );
   }
@@ -114,13 +90,9 @@ class StatisticsBalanceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppChartCard(
+    return SfCard(
       title: '资产走势',
-      showExpandIcon: true,
-      expandedReservedHeight: AppChartGeometry.interactiveLegendReservedHeight,
-      chart: StatisticsBalanceTrendChart(points: balance.points),
-      expandedChartBuilder: (height) =>
-          StatisticsBalanceTrendChart(points: balance.points, height: height),
+      child: StatisticsBalanceTrendChart(points: balance.points),
     );
   }
 }
@@ -132,14 +104,10 @@ class StatisticsWeekdaySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppChartCard(
+    return SfCard(
       title: '支出习惯',
-      subtitle: '按星期 · 日均支出',
-      chart: StatisticsWeekdayChart(dailySummaries: cashflow.dailySummaries),
-      expandedChartBuilder: (height) => StatisticsWeekdayChart(
-        dailySummaries: cashflow.dailySummaries,
-        height: height,
-      ),
+      description: '按星期 · 日均支出',
+      child: StatisticsWeekdayChart(dailySummaries: cashflow.dailySummaries),
     );
   }
 }

@@ -1,16 +1,15 @@
-abstract final class AppChartGeometry {
+abstract final class SfChartGeometry {
   static const double primaryPlotHeight = 180;
   static const double secondaryPlotHeight = 148;
   static const double donutPlotHeight = 176;
-  static const double emptyStateHeight = 120;
   static const double barWidthMin = 1;
   static const double barWidthMax = 14;
   static const double barWidthRatio = .48;
   static const double groupedBarGap = 2;
-  static const double lineWidth = 2;
+  static const double lineWidth = 2.5;
   static const List<int> dashedLinePattern = [6, 4];
   static const List<int> dottedLinePattern = [2, 3];
-  static const double lineDotRadius = 4;
+  static const double lineDotRadius = 3;
   static const double lineDotStrokeWidth = 2;
   static const double lineDotMinSpacing = 14;
   static const double trendLineMinSlotWidth = 8.5;
@@ -18,28 +17,28 @@ abstract final class AppChartGeometry {
   static const double gridLineWidth = 1;
   static const double gridLineOpacity = .45;
   static const double zeroLineOpacity = .9;
-  static const double areaFillOpacity = .10;
+  static const double areaFillOpacity = .23;
+  static const double areaFadeOpacity = .015;
+  static const double barEndOpacity = .72;
   static const double hiddenLegendMarkerOpacity = .35;
   static const double hiddenLegendLabelOpacity = .55;
-  static const double pieCenterRadius = 44;
-  static const double pieSectionRadius = 36;
-  static const double pieSelectedSectionBump = 4;
+  static const double donutWidthRatio = .4;
+  static const double sliceGap = 3;
+  static const double sliceCornerRadius = 4;
+  static const double selectedSliceBump = 5;
+  static const double dimmedSliceOpacity = .55;
+  static const double centerInsetRatio = 1.55;
+  static const double legendMarkerWidth = 18;
+  static const double legendMarkerSize = 10;
   static const double leftAxisReservedWidth = 60;
   static const double leftAxisMinReservedWidth = 20;
   static const double leftAxisLabelGap = 6;
-  static const double interactiveLegendReservedHeight = 36;
   static const double expandIconSize = 18;
-  static const double chartCardHorizontalPadding = 16;
-  static const double chartCardHeaderTopPadding = 12;
-  static const double chartCardHeaderBottomPadding = 12;
-  static const double chartCardHeaderToPlotGap = 8;
-  static const double chartCardPlotBottomPadding = 8;
   static const double expandButtonVisualSize = 32;
   static const double expandButtonHitSize = 44;
   static const double legendItemHeight = 32;
   static const double bottomAxisBaseReservedHeight = 28;
   static const int defaultAxisLabelLimit = 5;
-  static const int trendAxisLabelLimit = 4;
   static const int weekdayAxisLabelLimit = 7;
   static const double adaptiveAxisLabelMinSpacing = 56;
   static const int adaptiveAxisLabelLimitMax = 10;
@@ -51,10 +50,6 @@ abstract final class AppChartGeometry {
         .clamp(2, adaptiveAxisLabelLimitMax)
         .toInt();
   }
-}
-
-abstract final class AppChartMotion {
-  static const Duration switchDuration = Duration(milliseconds: 250);
 }
 
 /// 热力底色透明度区间。强度按 0..1 线性映射到 [minAlpha, maxAlpha]。

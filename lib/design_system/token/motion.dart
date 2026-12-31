@@ -1,6 +1,8 @@
 import 'package:flutter/animation.dart';
 
 abstract final class AppMotion {
+  static const chartUpdate = Duration(milliseconds: 380);
+  static const chartDecelerate = Cubic(.18, .88, .24, 1);
   static const numberRoll = Duration(milliseconds: 280);
   static const numberDecelerate = Cubic(.22, 1, .36, 1);
   static const listExpand = Duration(milliseconds: 280);

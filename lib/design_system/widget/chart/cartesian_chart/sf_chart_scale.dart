@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-class AppChartScale {
-  const AppChartScale._(this.min, this.max, this.interval);
+class SfChartScale {
+  const SfChartScale._(this.min, this.max, this.interval);
 
-  factory AppChartScale.fromValues(
+  factory SfChartScale.fromValues(
     List<double> values, {
     bool includeZero = false,
   }) {
@@ -30,7 +30,7 @@ class AppChartScale {
     final niceLo = (lo / interval).floorToDouble() * interval;
     var niceHi = (hi / interval).ceilToDouble() * interval;
     if (niceHi == niceLo) niceHi = niceLo + interval;
-    return AppChartScale._(niceLo, niceHi, interval);
+    return SfChartScale._(niceLo, niceHi, interval);
   }
 
   final double min;
@@ -54,7 +54,7 @@ class AppChartScale {
   }
 }
 
-String appChartAxisLabel(double value) {
+String sfChartAxisLabel(double value) {
   final sign = value < 0 ? '-' : '';
   final abs = value.abs();
   if (abs >= 100000000) {

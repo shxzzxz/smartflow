@@ -18,7 +18,7 @@ class StatisticsCashflowChart extends StatelessWidget {
     required this.until,
     required this.dailySummaries,
     required this.form,
-    this.height = AppChartGeometry.primaryPlotHeight,
+    this.height = SfChartGeometry.primaryPlotHeight,
     super.key,
   });
 
@@ -37,20 +37,19 @@ class StatisticsCashflowChart extends StatelessWidget {
           until: until,
           availableWidth: constraints.maxWidth,
           minimumSlotWidth: form == CashflowChartForm.bar
-              ? AppChartGeometry.trendBarMinSlotWidth
-              : AppChartGeometry.trendLineMinSlotWidth,
+              ? SfChartGeometry.trendBarMinSlotWidth
+              : SfChartGeometry.trendLineMinSlotWidth,
         );
-        final buckets = buildStatisticsCashflowBuckets(
+        final allBuckets = buildStatisticsCashflowBuckets(
           dailySummaries,
           grouping: grouping,
         );
-        if (buckets.isEmpty ||
-            buckets.every(
-              (bucket) => bucket.incomeMinor == 0 && bucket.expenseMinor == 0,
-            )) {
-          return const AppChartEmptyState(message: '区间内暂无收支数据');
-        }
-
+        final buckets =
+            allBuckets.any(
+              (bucket) => bucket.incomeMinor != 0 || bucket.expenseMinor != 0,
+            )
+            ? allBuckets
+            : const <StatisticsCashflowBucket>[];
         final financeColors = FinanceTheme.of(context);
         final series = [
           _cashflowSeries(
@@ -68,11 +67,13 @@ class StatisticsCashflowChart extends StatelessWidget {
             valueMinor: (bucket) => bucket.expenseMinor,
           ),
         ];
-        return AppCartesianChart(
-          data: AppCartesianChartData(
+        return SfCartesianChart(
+          fullscreenTitle: '收支统计',
+          fullscreenBuilder: (_) => this,
+          data: SfCartesianChartData(
             axisPoints: [
               for (var index = 0; index < buckets.length; index++)
-                AppChartAxisPoint(
+                SfChartAxisPoint(
                   x: index.toDouble(),
                   label: buckets[index].label,
                   tooltipLabel: grouping.tooltipLabelFor(buckets[index].date),
@@ -80,12 +81,12 @@ class StatisticsCashflowChart extends StatelessWidget {
             ],
             series: series,
           ),
-          form: form == CashflowChartForm.bar
-              ? AppCartesianChartForm.bar
-              : AppCartesianChartForm.line,
+          variant: form == CashflowChartForm.bar
+              ? SfCartesianChartVariant.bar
+              : SfCartesianChartVariant.line,
           includeZero: true,
           height: height,
-          maxAxisLabels: AppChartGeometry.adaptiveAxisLabelLimit(
+          maxAxisLabels: SfChartGeometry.adaptiveAxisLabelLimit(
             constraints.maxWidth,
           ),
           showLegend: true,
@@ -108,7 +109,7 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
     required this.comparisonDailySummaries,
     required this.metric,
     required this.comparisonLabel,
-    this.height = AppChartGeometry.primaryPlotHeight,
+    this.height = SfChartGeometry.primaryPlotHeight,
     super.key,
   });
 
@@ -131,7 +132,7 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
           from: from,
           until: until,
           availableWidth: constraints.maxWidth,
-          minimumSlotWidth: AppChartGeometry.trendLineMinSlotWidth,
+          minimumSlotWidth: SfChartGeometry.trendLineMinSlotWidth,
         );
         final trend = buildStatisticsComparisonCashflowTrend(
           currentItems: currentDailySummaries,
@@ -145,9 +146,6 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
         );
         final current = trend.current;
         final comparison = trend.comparison;
-        if (current.isEmpty) {
-          return const AppChartEmptyState(message: '区间内暂无可对比数据');
-        }
         final financeColors = FinanceTheme.of(context);
         final color = metric == StatisticsComparisonMetric.expense
             ? financeColors.expense
@@ -157,12 +155,12 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
             ? bucket.expenseMinor
             : bucket.incomeMinor;
 
-        final currentSeries = AppChartSeries(
+        final currentSeries = SfChartSeries(
           label: '本期',
           color: color,
           points: [
             for (var index = 0; index < current.length; index++)
-              AppChartPoint(
+              SfChartPoint(
                 x: index.toDouble(),
                 value: valueOf(current[index]) / current[index].currency.scale,
                 formattedValue: Money(
@@ -172,13 +170,13 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
               ),
           ],
         );
-        final comparisonSeries = AppChartSeries(
+        final comparisonSeries = SfChartSeries(
           label: comparisonLabel,
           color: color.withValues(alpha: .45),
-          dashArray: const [6, 4],
+          lineStyle: SfChartLineStyle.dashed,
           points: [
             for (var index = 0; index < comparison.length; index++)
-              AppChartPoint(
+              SfChartPoint(
                 x: index.toDouble(),
                 value:
                     valueOf(comparison[index]) /
@@ -191,11 +189,13 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
           ],
         );
 
-        return AppCartesianChart(
-          data: AppCartesianChartData(
+        return SfCartesianChart(
+          fullscreenTitle: '对比趋势',
+          fullscreenBuilder: (_) => this,
+          data: SfCartesianChartData(
             axisPoints: [
               for (var index = 0; index < current.length; index++)
-                AppChartAxisPoint(
+                SfChartAxisPoint(
                   x: index.toDouble(),
                   label: current[index].label,
                   tooltipLabel: grouping.tooltipLabelFor(current[index].date),
@@ -203,10 +203,10 @@ class StatisticsComparisonTrendChart extends StatelessWidget {
             ],
             series: [currentSeries, comparisonSeries],
           ),
-          form: AppCartesianChartForm.line,
+          variant: SfCartesianChartVariant.line,
           height: height,
           includeZero: true,
-          maxAxisLabels: AppChartGeometry.adaptiveAxisLabelLimit(
+          maxAxisLabels: SfChartGeometry.adaptiveAxisLabelLimit(
             constraints.maxWidth,
           ),
           showLegend: true,
@@ -353,20 +353,20 @@ int _calendarDayOffset(DateTime from, DateTime date) {
   return target.difference(start).inDays;
 }
 
-AppChartSeries _cashflowSeries({
+SfChartSeries _cashflowSeries({
   required String label,
   required Color color,
   required List<StatisticsCashflowBucket> buckets,
   required int Function(StatisticsCashflowBucket bucket) valueMinor,
   bool fillArea = false,
 }) {
-  return AppChartSeries(
+  return SfChartSeries(
     label: label,
     color: color,
     fillArea: fillArea,
     points: [
       for (var index = 0; index < buckets.length; index++)
-        AppChartPoint(
+        SfChartPoint(
           x: index.toDouble(),
           value: valueMinor(buckets[index]) / buckets[index].currency.scale,
           formattedValue: Money(
@@ -381,7 +381,7 @@ AppChartSeries _cashflowSeries({
 class StatisticsInstallmentCashflowChart extends StatelessWidget {
   const StatisticsInstallmentCashflowChart({
     required this.months,
-    this.height = AppChartGeometry.primaryPlotHeight,
+    this.height = SfChartGeometry.primaryPlotHeight,
     super.key,
   });
 
@@ -390,14 +390,13 @@ class StatisticsInstallmentCashflowChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (months.isEmpty) {
-      return const AppChartEmptyState(message: '暂无未来分期还款');
-    }
-    return AppCartesianChart(
-      data: AppCartesianChartData(
+    return SfCartesianChart(
+      fullscreenTitle: '分期还款走势',
+      fullscreenBuilder: (_) => this,
+      data: SfCartesianChartData(
         axisPoints: [
           for (var index = 0; index < months.length; index++)
-            AppChartAxisPoint(
+            SfChartAxisPoint(
               x: index.toDouble(),
               label: months[index].month.month == 1
                   ? '${months[index].month.year}年'
@@ -405,12 +404,12 @@ class StatisticsInstallmentCashflowChart extends StatelessWidget {
             ),
         ],
         series: [
-          AppChartSeries(
+          SfChartSeries(
             label: '待还本金',
             color: statisticsChartSeriesColor(context, 0),
             points: [
               for (var index = 0; index < months.length; index++)
-                AppChartPoint(
+                SfChartPoint(
                   x: index.toDouble(),
                   value:
                       months[index].principal.minorUnits /
@@ -419,12 +418,12 @@ class StatisticsInstallmentCashflowChart extends StatelessWidget {
                 ),
             ],
           ),
-          AppChartSeries(
+          SfChartSeries(
             label: '待还利息',
             color: statisticsChartSeriesColor(context, 1),
             points: [
               for (var index = 0; index < months.length; index++)
-                AppChartPoint(
+                SfChartPoint(
                   x: index.toDouble(),
                   value:
                       months[index].interest.minorUnits /
@@ -435,7 +434,7 @@ class StatisticsInstallmentCashflowChart extends StatelessWidget {
           ),
         ],
       ),
-      form: AppCartesianChartForm.bar,
+      variant: SfCartesianChartVariant.bar,
       height: height,
       includeZero: true,
       showLegend: true,
@@ -447,7 +446,7 @@ class StatisticsInstallmentCashflowChart extends StatelessWidget {
 class StatisticsBalanceTrendChart extends StatelessWidget {
   const StatisticsBalanceTrendChart({
     required this.points,
-    this.height = AppChartGeometry.secondaryPlotHeight,
+    this.height = SfChartGeometry.secondaryPlotHeight,
     super.key,
   });
 
@@ -465,21 +464,20 @@ class StatisticsBalanceTrendChart extends StatelessWidget {
                 from: bounds.from,
                 until: bounds.until,
                 availableWidth: constraints.maxWidth,
-                minimumSlotWidth: AppChartGeometry.trendLineMinSlotWidth,
+                minimumSlotWidth: SfChartGeometry.trendLineMinSlotWidth,
               );
         final buckets = buildStatisticsBalanceTrendBuckets(
           points,
           grouping: grouping,
         );
-        if (buckets.isEmpty) {
-          return const AppChartEmptyState(message: '区间内暂无资产数据');
-        }
         final financeColors = FinanceTheme.of(context);
-        return AppCartesianChart(
-          data: AppCartesianChartData(
+        return SfCartesianChart(
+          fullscreenTitle: '资产走势',
+          fullscreenBuilder: (_) => this,
+          data: SfCartesianChartData(
             axisPoints: [
               for (var index = 0; index < buckets.length; index++)
-                AppChartAxisPoint(
+                SfChartAxisPoint(
                   x: index.toDouble(),
                   label: buckets[index].label,
                   tooltipLabel: grouping.tooltipLabelFor(buckets[index].date),
@@ -507,9 +505,9 @@ class StatisticsBalanceTrendChart extends StatelessWidget {
               ),
             ],
           ),
-          form: AppCartesianChartForm.line,
+          variant: SfCartesianChartVariant.line,
           height: height,
-          maxAxisLabels: AppChartGeometry.adaptiveAxisLabelLimit(
+          maxAxisLabels: SfChartGeometry.adaptiveAxisLabelLimit(
             constraints.maxWidth,
           ),
           showLegend: true,
@@ -536,20 +534,20 @@ class StatisticsBalanceTrendChart extends StatelessWidget {
   return (from: from, until: until);
 }
 
-AppChartSeries _balanceSeries({
+SfChartSeries _balanceSeries({
   required String label,
   required Color color,
   required List<StatisticsBalanceTrendBucket> buckets,
   required Money Function(StatisticsBalanceTrendBucket bucket) value,
   bool fillArea = false,
 }) {
-  return AppChartSeries(
+  return SfChartSeries(
     label: label,
     color: color,
     fillArea: fillArea,
     points: [
       for (var index = 0; index < buckets.length; index++)
-        AppChartPoint(
+        SfChartPoint(
           x: index.toDouble(),
           value: value(buckets[index]).minorUnits / 100,
           formattedValue: value(buckets[index]).format(),
@@ -561,7 +559,7 @@ AppChartSeries _balanceSeries({
 class StatisticsWeekdayChart extends StatelessWidget {
   const StatisticsWeekdayChart({
     required this.dailySummaries,
-    this.height = AppChartGeometry.secondaryPlotHeight,
+    this.height = SfChartGeometry.secondaryPlotHeight,
     super.key,
   });
 
@@ -572,22 +570,27 @@ class StatisticsWeekdayChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final buckets = buildStatisticsWeekdayExpenseBuckets(dailySummaries);
     if (buckets.every((bucket) => bucket.totalExpenseMinor == 0)) {
-      return const AppChartEmptyState(message: '区间内暂无支出数据');
+      return SfCartesianChart(
+        data: const SfCartesianChartData(axisPoints: [], series: []),
+        height: height,
+        variant: SfCartesianChartVariant.bar,
+        emptyMessage: '区间内暂无支出数据',
+      );
     }
     final financeColors = FinanceTheme.of(context);
-    return AppCartesianChart(
-      data: AppCartesianChartData(
+    return SfCartesianChart(
+      data: SfCartesianChartData(
         axisPoints: [
           for (var index = 0; index < buckets.length; index++)
-            AppChartAxisPoint(x: index.toDouble(), label: buckets[index].label),
+            SfChartAxisPoint(x: index.toDouble(), label: buckets[index].label),
         ],
         series: [
-          AppChartSeries(
+          SfChartSeries(
             label: '日均支出',
             color: financeColors.expense,
             points: [
               for (var index = 0; index < buckets.length; index++)
-                AppChartPoint(
+                SfChartPoint(
                   x: index.toDouble(),
                   value:
                       buckets[index].averageExpenseMinor /
@@ -599,9 +602,9 @@ class StatisticsWeekdayChart extends StatelessWidget {
           ),
         ],
       ),
-      form: AppCartesianChartForm.bar,
+      variant: SfCartesianChartVariant.bar,
       height: height,
-      maxAxisLabels: AppChartGeometry.weekdayAxisLabelLimit,
+      maxAxisLabels: SfChartGeometry.weekdayAxisLabelLimit,
       includeZero: true,
       showLegend: false,
       showSeriesLabelInTooltip: false,
@@ -615,7 +618,7 @@ class StatisticsDonutChart extends StatelessWidget {
     required this.items,
     required this.centerLabel,
     required this.centerValue,
-    this.height = AppChartGeometry.donutPlotHeight,
+    this.height = SfChartGeometry.donutPlotHeight,
     super.key,
   });
 
@@ -627,10 +630,14 @@ class StatisticsDonutChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final slices = buildStatisticsDonutSlices(items);
-    return AppDonutChart(
+    return SfCircularChart(
       slices: [
         for (var index = 0; index < slices.length; index++)
-          AppDonutSlice(
+          SfChartSlice(
+            id: (
+              slices[index].isOther,
+              slices[index].id ?? slices[index].title,
+            ),
             label: slices[index].title,
             value: slices[index].valueMinor.toDouble(),
             formattedValue: slices[index].amount.format(),
@@ -639,8 +646,12 @@ class StatisticsDonutChart extends StatelessWidget {
                 : statisticsChartSeriesColor(context, index),
           ),
       ],
-      centerLabel: centerLabel,
-      centerValue: centerValue,
+      center: SfMetric(
+        label: centerLabel,
+        value: Text(centerValue, maxLines: 1),
+        size: SfMetricSize.small,
+        alignment: CrossAxisAlignment.center,
+      ),
       height: height,
       emptyMessage: '区间内暂无分类数据',
     );

@@ -150,15 +150,15 @@ class _BreakdownAnalysisCard extends StatelessWidget {
           ),
       ],
     );
-    return AppChartCard(
+    return SfCard(
       title: title,
       trailing: controls,
-      chart: Column(
-        children: [
-          if (items.isEmpty)
-            AppChartEmptyState(message: emptyMessage)
-          else
-            Column(
+      child: items.isEmpty
+          ? SfStateView.empty(
+              message: emptyMessage,
+              size: SfStateViewSize.small,
+            )
+          : Column(
               children: [
                 StatisticsDonutChart(
                   items: items,
@@ -186,14 +186,6 @@ class _BreakdownAnalysisCard extends StatelessWidget {
                   ),
               ],
             ),
-        ],
-      ),
-      expandedChartBuilder: (height) => StatisticsDonutChart(
-        items: items,
-        centerLabel: centerLabel,
-        centerValue: centerValue,
-        height: height,
-      ),
     );
   }
 }

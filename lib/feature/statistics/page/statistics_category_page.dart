@@ -96,7 +96,10 @@ class StatisticsCategoryPage extends ConsumerWidget {
                   SfCard(
                     title: '分类构成',
                     child: children.isEmpty
-                        ? const AppChartEmptyState(message: '该分类暂无二级分类数据')
+                        ? const SfStateView.empty(
+                            message: '该分类暂无二级分类数据',
+                            size: SfStateViewSize.small,
+                          )
                         : Column(
                             children: [
                               StatisticsDonutChart(
